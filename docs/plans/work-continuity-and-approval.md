@@ -35,6 +35,14 @@ publication; public byline/disclosure is a separate owner decision.
 before sizing release units. The week target is audit, measured burndown and pilot evidence,
 not a promise of terminal dispositions for every source lead.
 
+## Current verification
+
+The reproducible [cohort audit](../research/audits/work-continuity-2026-12-03.md) is read-only.
+The focused audit-reuse helper and fixtures establish a deterministic decision for one trusted
+receipt. They do not wire ledger persistence, publishing, a new permission or a global skip.
+Full Gate 0 still requires actual native execution and an isolated database, and full Gate 1
+still requires a cross-session integration test. Do not use the sample as individual clearance.
+
 ## Prevent drift
 
 Follow [Diátaxis](https://diataxis.fr/start-here/) to separate instructions, reference and
