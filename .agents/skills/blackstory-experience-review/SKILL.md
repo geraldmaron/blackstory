@@ -6,8 +6,9 @@ description: Review or change BlackStory web and native mobile flows for task su
 # Experience review
 
 Use the [UI index](../../../docs/ui/README.md), its
-[task-based review](../../../docs/ui/README.md#task-based-experience-review), and
-[component registry](../../../docs/ui/patterns-registry.md). Read the affected
+[public critical journeys](../../../docs/ui/experience-standard.md#2-critical-user-journeys),
+[private work journeys](../../../docs/ui/patterns-work-review.md#critical-journeys-and-failure-checks), and
+[component references](../../../docs/ui/README.md#behavior-references). Read the affected
 surface's code and pattern before proposing a change. Existing conventions are candidates
 for reuse, not proof of usability: challenge a rule when observed reader harm or stronger
 platform evidence warrants it, and update its owning contract in the same change.

@@ -27,6 +27,26 @@ second authority. Do not recover an old decision merely because code cites its n
 current rule cannot be found, inspect the behavior, record the uncertainty, and resolve it here
 or in the owning contract. Update existing authoritative prose instead of adding another memo.
 
+### Keeping artifacts current
+
+The [public experience standard](./ui/experience-standard.md) owns public journeys;
+[management request review](./ui/patterns-work-review.md) owns private operator journeys.
+The [research framework](./research/README.md#resuming-work-and-reusing-audits) owns the
+cross-session handoff and audit method. The [delivery plan](./plans/work-continuity-and-approval.md)
+owns sequencing and remaining proof, not policy or deployment status.
+
+Change the owning artifact with the behavior it governs. A spec records testable behavior and
+constraints; design owns interaction; a decision record keeps rationale, alternatives and
+supersession; a plan tracks remaining work; and a runbook explains safe execution. Link to the
+owner rather than copying rules, routes or commands. Keep verification observations and dates
+out of stable requirements. If prose, code and deployed behavior disagree, document the gap
+and exercise the actual surface before declaring it verified.
+
+For a load-bearing change, identify the affected authority and journey IDs in the PR, link
+test evidence or mark the affected outcome unverified. Prefer affected-path checks and
+drift-triggered freshness reviews over repeated blanket audits. These are maintenance
+requirements; see the delivery plan for CI checks still to implement.
+
 ## Runtime and module map
 
 | Surface | Responsibility |

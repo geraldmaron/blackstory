@@ -189,6 +189,30 @@ captures without an origin link need a custody review; their storage references 
 orphan deletion. Hash-only or excerpt-only rows do not prove full-page recoverability, and
 archiving does not establish truth.
 
+## Resuming work and reusing audits
+
+Resume by durable work or run ID and expected revision, not a transcript or scratch folder.
+Read the saved scope, prior checkpoint, pending checks, evidence references and blockers. Recheck
+authority, lease and entity baseline. A handoff changes the actor, not the decision. A changed
+scope needs a new revision. An expired lease can be reclaimed, but the stale worker must not
+commit over it. An identical retry returns the existing result; conflicting input with the same
+operation key must fail. Never retry a publish write to fix failed readback.
+
+The proposed reusable receipt contains a target ID and relevant revision/fingerprints, check ID
+and version, policy version, evidence and dependency references/digests, authenticated actor
+and reviewer, UTC time, outcome and reason, and a reopen trigger or next step. Link predecessor
+receipts where applicable. Store references, not raw prompts, private captures, sensitive
+locations or secrets. A model/session label is reported metadata, not proof of identity or
+review independence. See [W3C PROV](https://www.w3.org/TR/prov-dm/) for separation of record,
+activity and actor. The full receipt contract is a target, not verified production behavior.
+
+Reuse only an applicable passed check whose relevant inputs, controls and freshness still match.
+Evidence or policy change, expiry, rights or privacy change, identity conflict, credible report
+or changed dependencies reopen the affected checks. A write timestamp, content digest alone,
+missing receipt or old approval is not sufficient. Use the same benchmark fixtures across
+harnesses, compare reasoned decisions and investigate disagreements; do not demand identical
+editorial prose.
+
 ## Skills and harness portability
 
 The canonical skills are plain Agent Skills folders at

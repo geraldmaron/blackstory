@@ -33,8 +33,13 @@ row, never browsable.
 
 ## 2. Critical user journeys
 
-Each journey names its success signal so a change can be judged against it. "Friction" is what
-the 2026-11-16 audit observed; strike a line when it is fixed and verified on the rendered page.
+Keep each journey ID and measurable reader outcome stable. The route steps and friction below
+are the 2026-11-16 observation baseline, not proof of current behavior. J1, J2, J3, J5 and J14
+need a fresh pass against [current design](./DESIGN.md) and the destination registry for
+the retired tour, old Records/Explore/Rooms paths and 404 behavior. Verify aliases, selection
+retention and outcomes before rewriting the observations. Keep proof dated and scoped to build
+and platform; exercise native separately from web. Private iPhone admin journeys live in
+[Management request review](./patterns-work-review.md). See [Google SRE's journey-based measurement](https://sre.google/workbook/implementing-slos/).
 
 | # | Actor and goal | Entry | Path | Success signal | Open friction |
 |---|---|---|---|---|---|
