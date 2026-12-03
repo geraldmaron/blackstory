@@ -41,8 +41,11 @@ The reproducible [cohort audit](../research/audits/work-continuity-2026-12-03.md
 The focused audit-reuse helper and fixtures establish a deterministic decision for one trusted
 receipt. The [isolated ledger proof](../../packages/ops-data/fixtures/audit-receipt-ledger/README.md)
 defines a private append-only receipt store and executable PostgreSQL assertions, not an
-application migration. It requires an isolated PostgreSQL run. No runtime wiring, publishing
-permission or global skip is enabled.
+application migration. On December 3, 2026, the SQL schema and assertions passed on a new,
+local PostgreSQL 17.12 cluster with synthetic data. A second backend process read back the
+committed pass and subsequent failure. This run used the standalone backend, not the `psql`
+wrapper or simultaneous connections. Work integration, hosted-role behavior and cross-harness
+handoff are unverified. No runtime wiring, publishing permission or global skip is enabled.
 Full Gate 0 still requires actual native execution and an isolated database, and full Gate 1
 still requires a cross-session integration test. Do not use the sample as individual clearance.
 
