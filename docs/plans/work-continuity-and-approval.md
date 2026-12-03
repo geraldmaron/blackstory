@@ -44,10 +44,20 @@ defines a private append-only receipt store and executable PostgreSQL assertions
 application migration. On December 3, 2026, the SQL schema and assertions passed on a new,
 local PostgreSQL 17.12 cluster with synthetic data. A second backend process read back the
 committed pass and subsequent failure. This run used the standalone backend, not the `psql`
-wrapper or simultaneous connections. Work integration, hosted-role behavior and cross-harness
-handoff are unverified. No runtime wiring, publishing permission or global skip is enabled.
-Full Gate 0 still requires actual native execution and an isolated database, and full Gate 1
-still requires a cross-session integration test. Do not use the sample as individual clearance.
+wrapper or simultaneous connections.
+
+The advisory Work lookup now pins owner, Work revision and the active research
+lease before reading the exact server-selected receipt generation. Ten focused
+tests cover decision and lookup boundaries. A two-process synthetic run on
+an embedded PostgreSQL 17.5 engine showed readback after restart, new-lease
+reuse, denial of wrong owner, wrong version and expired/superseded lease,
+input-change invalidation, and no fallback after reopen or failure. It used a
+minimal Work table with matching columns, not hosted Supabase or the native
+Claude/Codex sessions. No route calls the helper, no production migration has
+run, and no approval, publication or checklist skip is enabled. Still required:
+an authoritative generation allocator, checked role grants and concurrent
+native Postgres proof, and a real cross-harness session. Do not use the cohort
+sample as individual clearance.
 
 ## Prevent drift
 

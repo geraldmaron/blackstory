@@ -5,6 +5,11 @@ import type { Pool, PoolClient } from 'pg';
 import { assertContract } from '@repo/research-kernel';
 import { validateCanonicalPromotionRecord, type CanonicalPromotionRecord } from '@repo/domain';
 import { managementEntitySnapshot } from './catalog.js';
+import {
+  inspectLeasedWorkAudit,
+  type WorkAuditCheckpoint,
+  type WorkAuditCheckpointDecision,
+} from './work-audit-checkpoint.js';
 import { stableJson } from '../postgres/canonical-convergence.js';
 import {
   workRequestSchema,
@@ -160,6 +165,14 @@ export class ManagementWorkStore {
       throw error;
     } finally {
       db.release();
+    }
+  }
+  /** Internal advisory preview. No route calls this until the ledger and allocator are enabled. */
+  async inspectAuditCheckpoint(input: WorkAuditCheckpoint): Promise<WorkAuditCheckpointDecision> {
+    try {
+      return await this.transaction((db) => inspectLeasedWorkAudit(db, input));
+    } catch {
+      return { reusable: false, reason: 'checkpoint_unavailable' };
     }
   }
   async submit(actor: WorkActor, value: unknown): Promise<WorkItem> {
