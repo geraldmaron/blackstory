@@ -371,7 +371,7 @@ still costs an invocation).
 | `bs_bot_ai_crawlers` | Block | every token in `AI_TRAINING_USER_AGENTS` (`apps/web/src/lib/traffic-class/agent-lists.ts`) |
 | `bs_bot_seo_crawlers` | Block | every token in `SEO_TOOL_USER_AGENTS` (same file): Semrush, Ahrefs, MJ12, DotBot, BLEX, DataForSEO, Seekport, Serpstat, Barkrowler, MegaIndex, SE Ranking |
 | `bs_bot_scanner_paths` | Block | `/.git*`, `/.env*`, `/wp-*`, `*.php`, `/phpmyadmin`, `/cgi-bin` |
-| `bs_bot_crawl_trap` | Managed challenge | `/records`, `/explore` or `/archive` with `&` in the query, or any address with `seed=` in the query; not a verified bot. `/archive` and `seed=` are in the script since 2026-12-04 and **not yet applied to the zone** |
+| `bs_bot_crawl_trap` | Managed challenge | `/records`, `/explore` or `/archive` with `&` in the query, or any address with `seed=` in the query; not a verified bot. `/archive` and `seed=` added and applied 2026-12-04 |
 | `bs_bot_scripted_clients` | Managed challenge | python-requests, Go-http-client, scrapy, headless browsers, empty UA; not `/api/*`, the maintenance bypass, or verified bots (`curl` deliberately allowed) |
 
 Plus Cloudflare's **AI bot policies** (Security Settings → Configure AI bot policies), which
@@ -396,6 +396,32 @@ nothing here targets it. robots.txt and `/ai.txt` only list the newer agents onc
 deployed; the edge enforces them already. Apply or re-apply (idempotent, dry run by default) with
 `scripts/cloudflare-bot-rules.mts`; after editing the agent list, re-run it so the edge matches
 robots.txt. Watch Security → Events for a day after any change: Free has no log-only action.
+
+### The Archive seed trap (2026-12-04)
+
+Every `/archive` visit draws a new shuffle seed and writes it on about 424 links (100 rows such
+as `/place/x?from=list&seed=…`, 324 lens links). To a crawler that is an endless supply of new
+addresses, and seeded record addresses bypass the edge cache. Cloudflare, 24 hours to
+2026-12-04 22:30 UTC: 431k requests, 84% Dynamic, 85% served by origin, 228k from China, from
+residential and mobile proxy addresses (China Mobile, an Algerian telecom, rotating IPv6 ranges)
+with current Chrome user agents and one or two requests per address. `bs_bot_crawl_trap` had not
+followed the Archive to `/archive` when it moved on 2026-11-23.
+
+Applied 2026-12-04 with `scripts/cloudflare-bot-rules.mts`, and verified the same hour. With a
+browser user agent and no clearance cookie: `/place/*?from=list&seed=…`, `/entity/*?…seed=…`,
+`/archive?seed=…` and two-parameter `/archive` addresses answer 403 `cf-mitigated: challenge`;
+bare `/archive`, single-parameter `/archive`, plain record pages, `/place/*?from=list`, `/`,
+`/lives`, `/sitemap.xml` and `/robots.txt` answer 200. In a real browser a reader's first click
+from the Archive into a record becomes a full page load, because the in-app fetch is challenged
+and Next falls back to a document navigation that clears the challenge without interaction; the
+next-record and back-to-list steps after it are in-app again. Archive rows are not prefetched, so
+viewing the list triggers no challenges. `robots.txt` also disallows the seeded shapes.
+
+The cause was the size of the seed set, about 2.2 billion random values. The seed is now drawn
+from sixteen fixed values (`DISCOVERY_SEEDS` in `lib/records/records-query.ts`), which makes the
+seeded address space finite: sixteen times the records and lenses. The challenge and the robots
+lines stay until a few days of analytics show the crawl has stopped growing. With a finite set,
+seeded record pages could be edge-cached and the `seed=` challenge dropped; neither is done.
 
 ### WebSocket upgrade requests are refused in the proxy (2026-12-04)
 
