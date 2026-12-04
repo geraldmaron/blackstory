@@ -27,7 +27,7 @@ const ROWS: readonly (readonly [from: string, to: string])[] = [
   ['/records?periodStart=1920&periodEnd=1880', '/archive?periodStart=1880&periodEnd=1920'],
   ['/records?collection=story:the-count', '/archive?collection=story%3Athe-count'],
   ['/records?selected=rec_1&place=state-ga', '/archive?selected=rec_1&place=state-ga'],
-  ['/records?seed=abc123&page=2', '/archive?seed=abc123&page=2'],
+  ['/records?seed=c&page=2', '/archive?seed=c&page=2'],
   ['/records?zz=1&utm_source=mail&kind=people', '/archive?kind=people'],
   ['/explore', '/archive?view=map'],
   ['/explore?state=GA', '/archive?view=map&state=GA'],

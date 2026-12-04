@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  DISCOVERY_SEEDS,
   EMPTY_RECORDS_QUERY,
   isRecordsCombinationQuery,
   parseRecordsQuery,
@@ -15,6 +16,21 @@ import {
 test('real narrowings survive parse and build unchanged', () => {
   const query = parseRecordsQuery({ kind: 'school', era: '1950s', state: 'ga', evidence: 'b' });
   assert.equal(recordsHref(query), '/archive?kind=school&era=1950s&state=GA&evidence=B');
+});
+
+test('the shuffle seed is one of a small fixed set, so seeded addresses are finite', () => {
+  assert.ok(DISCOVERY_SEEDS.length <= 32, 'the seed set is the crawlable address space');
+  assert.equal(new Set(DISCOVERY_SEEDS).size, DISCOVERY_SEEDS.length);
+  for (const seed of DISCOVERY_SEEDS) {
+    assert.equal(parseRecordsQuery({ seed }).seed, seed);
+    assert.equal(recordsHref(parseRecordsQuery({ seed })), `/archive?seed=${seed}`);
+  }
+  assert.equal(parseRecordsQuery({ seed: 'A' }).seed, 'a', 'case folds to the canonical spelling');
+  // The shape drawn before 2026-12-04, and anything a crawler invents: no seed, no new address.
+  for (const minted of ['ou7we3', '74nehy', 'abc', '10', 'g', '']) {
+    assert.equal(parseRecordsQuery({ seed: minted }).seed, '', minted);
+    assert.equal(recordsHref(parseRecordsQuery({ seed: minted })), '/archive', minted);
+  }
 });
 
 test('values outside a facet shape narrow nothing', () => {
