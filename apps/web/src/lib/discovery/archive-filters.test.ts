@@ -89,13 +89,13 @@ describe('shared archive filters', () => {
       ...EMPTY_RECORDS_QUERY,
       kind: 'people',
       page: 3,
-      seed: 'abc',
+      seed: 'a',
     });
-    assert.equal(href, '/archive?view=map&kind=people&seed=abc&page=3');
+    assert.equal(href, '/archive?view=map&kind=people&seed=a&page=3');
     const back = recordsQueryFromExplore(
       parseExploreSearchParams(Object.fromEntries(new URLSearchParams(href.split('?')[1]))),
     );
-    assert.equal(recordsHref(back), '/archive?kind=people&seed=abc&page=3');
+    assert.equal(recordsHref(back), '/archive?kind=people&seed=a&page=3');
   });
 
   it('never serializes a camera or a device location', () => {

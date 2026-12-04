@@ -561,10 +561,7 @@ test('/archive prints the list keys or the map keys by view, and one spelling of
   assert.equal(norm('?lens=inventions&state=ga'), '?kind=inventions&state=GA');
   assert.equal(norm('?theme=education&floor=a'), '?topic=education&evidence=A');
   assert.equal(norm('?view=map&lat=1&lng=2&zoom=3&sat=1'), '?view=map&sat=1');
-  assert.equal(
-    norm('?view=map&seed=abc&page=4&kind=people'),
-    '?view=map&kind=people&seed=abc&page=4',
-  );
+  assert.equal(norm('?view=map&seed=a&page=4&kind=people'), '?view=map&kind=people&seed=a&page=4');
   assert.equal(norm('?utm_source=x&zz=1'), '');
   // A reordering alone never redirects.
   assert.equal(
