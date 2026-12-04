@@ -19,6 +19,10 @@ import {
 import type { WarmRecordCatalogs } from '../lib/public-data/source';
 import { peekStoryCollectionSource } from '../lib/stories/source';
 import {
+  peekExploreMapSource,
+  type ExploreMapSource,
+} from '../lib/map-experience/build-explore-map-source';
+import {
   collectionMemberIds,
   resolveStoryCollection,
   storyCollectionSlug,
@@ -35,6 +39,21 @@ export function familyForKind(kind: string | undefined): RecordFamily {
 type ListNeighbors = Parameters<typeof placeDiscoveryReturn>[2];
 
 const NO_DRAWN_HREFS: ReadonlyMap<string, string> = new Map();
+const hrefsByMap = new WeakMap<ExploreMapSource, ReadonlyMap<string, string>>();
+
+function warmDrawnHrefs(warm: WarmRecordCatalogs): ReadonlyMap<string, string> {
+  const source = warm.entities === undefined ? undefined : peekExploreMapSource(warm.entities);
+  if (source === undefined) return NO_DRAWN_HREFS;
+  const existing = hrefsByMap.get(source);
+  if (existing !== undefined) return existing;
+  const hrefs = new Map(
+    source.featureCollection.features.map(
+      (feature) => [feature.properties.entityId, feature.properties.href] as const,
+    ),
+  );
+  hrefsByMap.set(source, hrefs);
+  return hrefs;
+}
 
 /** Previous/next is an enhancement, not a reason to fetch either catalog from a record page. */
 function recordListNeighbors(
@@ -70,7 +89,7 @@ function recordListNeighbors(
     entityId,
     placeArrivalQuery(arrival, 'list'),
     members,
-    NO_DRAWN_HREFS,
+    warmDrawnHrefs(warm),
   );
   if (!found) return undefined;
   return {

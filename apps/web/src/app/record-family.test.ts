@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PublicSearchIndexDoc } from '@repo/domain/search';
 import { discoveryFromSearchParams } from '../lib/discovery/discovery-state';
+import { listPublicEntities } from '../data/public-seed';
+import { exploreMapSourceFor } from '../lib/map-experience/build-explore-map-source';
 import type { WarmRecordCatalogs } from '../lib/public-data/source';
 import { recordDiscoveryReturn } from './record-family';
 
@@ -69,4 +71,34 @@ test('a warm but insufficiently graded search index does not guess the pager', (
   });
   assert.equal(result.nextHref, undefined);
   assert.match(result.listHref, /state=AL/);
+});
+
+test('an already drawn map preserves the direct link for same-name neighbors', () => {
+  const sample = listPublicEntities()[0]!;
+  const entities = ['ent_al_1', 'ent_al_2'].map((id) => ({
+    ...sample,
+    id,
+    displayName: 'Union Hall',
+    jurisdictionLabel: 'Alabama',
+    geoAnchor: { lat: 32.377, lng: -86.298, geohash: 'djf85', matchMethod: 'fixture' },
+  }));
+  const query = discoveryFromSearchParams({ from: 'list', state: 'AL', sort: 'name' });
+  const catalogs = {
+    ...warm,
+    entities,
+    search: search.map((doc) =>
+      doc.jurisdictionState === 'Alabama'
+        ? { ...doc, displayName: 'Union Hall', nameLower: 'union hall' }
+        : doc,
+    ),
+  };
+  assert.match(
+    recordDiscoveryReturn('ent_al_1', query, true, catalogs).nextHref ?? '',
+    /^\/entity\/ent_al_2\?/,
+  );
+  exploreMapSourceFor(entities);
+  assert.match(
+    recordDiscoveryReturn('ent_al_1', query, true, catalogs).nextHref ?? '',
+    /^\/place\/union-hall--ent_al_2\?/,
+  );
 });
