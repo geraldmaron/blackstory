@@ -11,12 +11,12 @@ const EXPIRED_REFRESH_ERROR = '[public-data] active release refresh exceeded fre
 export function createActiveReleasePointerMemo<T>(
   load: () => Promise<T | undefined>,
   now: () => number = Date.now,
-): () => Promise<T | undefined> {
+) {
   const singleFlight = createSingleFlight();
   let memo: { value: T; expiresAtMs: number } | undefined;
   let flightDeadline: number | undefined;
 
-  return function getActiveRelease(): Promise<T | undefined> {
+  function getActiveRelease(): Promise<T | undefined> {
     const startedAt = now();
     if (memo && memo.expiresAtMs > startedAt) return Promise.resolve(memo.value);
     memo = undefined;
@@ -38,5 +38,9 @@ export function createActiveReleasePointerMemo<T>(
         flightDeadline = undefined;
       }
     });
-  };
+  }
+  // Optional record enhancements must not start or wait on a refresh.
+  return Object.assign(getActiveRelease, {
+    peek: (): T | undefined => (memo && memo.expiresAtMs > now() ? memo.value : undefined),
+  });
 }

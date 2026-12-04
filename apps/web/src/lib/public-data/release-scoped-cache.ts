@@ -50,6 +50,8 @@ export type ReleaseScopedCache<T> = {
     release: ReleaseMeta,
     load: () => Promise<T | undefined>,
   ) => Promise<T | undefined>;
+  /** Read existing memory without joining or starting any load. */
+  readonly peek: (release: ReleaseMeta) => T | undefined;
   /** Test seam: drop every in-process entry. */
   readonly clearMemory: () => void;
 };
@@ -108,6 +110,9 @@ export function createReleaseScopedCache<T>(
       const hit = memory.get(memKey);
       if (hit !== undefined) return Promise.resolve(hit);
       return singleFlight(memKey, () => loadAndCache(memKey, release, load));
+    },
+    peek(release) {
+      return memory.get(liveCatalogCacheKey(options.kind, release.releaseId, release.activatedAt));
     },
     clearMemory() {
       memory.clear();

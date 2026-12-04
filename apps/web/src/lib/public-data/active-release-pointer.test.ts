@@ -111,3 +111,27 @@ test('no caller gets a pointer from an overlong refresh', async () => {
   assert.equal(await get(), 'fresh');
   assert.equal(loads, 2);
 });
+
+test('an optional pointer peek never starts or waits on a refresh and stops at expiry', async () => {
+  let time = 0;
+  let loads = 0;
+  const inFlight = deferred<string>();
+  const get = createActiveReleasePointerMemo(
+    () => {
+      loads += 1;
+      return inFlight.promise;
+    },
+    () => time,
+  );
+  assert.equal(get.peek(), undefined);
+  assert.equal(loads, 0);
+  const pending = get();
+  assert.equal(get.peek(), undefined);
+  assert.equal(loads, 1);
+  inFlight.resolve('release');
+  assert.equal(await pending, 'release');
+  assert.equal(get.peek(), 'release');
+  time = 30_000;
+  assert.equal(get.peek(), undefined);
+  assert.equal(loads, 1);
+});
