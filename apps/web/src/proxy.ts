@@ -150,6 +150,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 async function resolveProxyResponse(request: NextRequest): Promise<NextResponse> {
+  // The site has no WebSocket endpoint. Vercel hands an upgrade request to the page function as a
+  // socket, the streamed page never closes it, and the function runs to its 300-second limit
+  // (two such timeouts from `/ws` probes on 2026-12-04). Answering here ends the request before
+  // any render. Paths the matcher excludes (`/brand/`, static assets) are not covered.
+  if (request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+    return new NextResponse(null, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   // First, always. A walled request must not reach a route, a React render, or `published` —
   // and that includes `/admin`: a maintenance window is not staff-exempt by default. Staff use
   // the same MAINTENANCE_BYPASS_TOKEN cookie redemption as anyone let through on purpose.
