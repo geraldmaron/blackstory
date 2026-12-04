@@ -47,29 +47,11 @@ test('cold list arrival keeps filters and chronology without guessing a pager', 
   assert.match(result.mapHref, /selected=ent_al_1/);
 });
 
-test('a warm slim index keeps the filtered sequence with stable ID links', () => {
+test('a warm slim index alone preserves the filter without creating an alias hop', () => {
   const arrival = discoveryFromSearchParams({ from: 'list', state: 'AL', sort: 'name' });
   const result = recordDiscoveryReturn('ent_al_1', arrival, true, warm);
-  assert.match(result.nextHref ?? '', /^\/entity\/ent_al_2\?/);
-  assert.match(result.nextHref ?? '', /state=AL/);
+  assert.equal(result.nextHref, undefined);
   assert.equal(result.previousHref, undefined);
-});
-
-test('a cold story bibliography never substitutes the full list', () => {
-  const arrival = discoveryFromSearchParams({ from: 'list', collection: 'story:example' });
-  const result = recordDiscoveryReturn('ent_al_1', arrival, false, warm);
-  assert.equal(result.nextHref, undefined);
-  assert.match(result.listHref, /collection=story%3Aexample/);
-});
-
-test('a warm but insufficiently graded search index does not guess the pager', () => {
-  const arrival = discoveryFromSearchParams({ from: 'list', state: 'AL' });
-  const { evidenceInputs: _evidence, ...withoutEvidence } = search[0]!;
-  const result = recordDiscoveryReturn('ent_al_1', arrival, true, {
-    ...warm,
-    search: [withoutEvidence, ...search.slice(1)],
-  });
-  assert.equal(result.nextHref, undefined);
   assert.match(result.listHref, /state=AL/);
 });
 
@@ -92,13 +74,35 @@ test('an already drawn map preserves the direct link for same-name neighbors', (
         : doc,
     ),
   };
-  assert.match(
-    recordDiscoveryReturn('ent_al_1', query, true, catalogs).nextHref ?? '',
-    /^\/entity\/ent_al_2\?/,
-  );
+  assert.equal(recordDiscoveryReturn('ent_al_1', query, true, catalogs).nextHref, undefined);
   exploreMapSourceFor(entities);
   assert.match(
     recordDiscoveryReturn('ent_al_1', query, true, catalogs).nextHref ?? '',
     /^\/place\/union-hall--ent_al_2\?/,
   );
+  const collection = discoveryFromSearchParams({ from: 'list', collection: 'story:example' });
+  const result = recordDiscoveryReturn('ent_al_1', collection, true, catalogs);
+  assert.equal(result.nextHref, undefined);
+  assert.match(result.listHref, /collection=story%3Aexample/);
+});
+
+test('an undrawn next record does not turn into a generated ID alias', () => {
+  const sample = listPublicEntities()[0]!;
+  const entities = [
+    {
+      ...sample,
+      id: 'ent_al_1',
+      geoAnchor: {
+        lat: 32.377,
+        lng: -86.298,
+        geohash: 'djf85',
+        matchMethod: 'fixture',
+      },
+    },
+  ];
+  exploreMapSourceFor(entities);
+  const arrival = discoveryFromSearchParams({ from: 'list', state: 'AL', sort: 'name' });
+  const result = recordDiscoveryReturn('ent_al_1', arrival, true, { ...warm, entities });
+  assert.equal(result.nextHref, undefined);
+  assert.match(result.listHref, /state=AL/);
 });

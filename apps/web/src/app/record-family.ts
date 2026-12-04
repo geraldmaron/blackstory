@@ -38,12 +38,11 @@ export function familyForKind(kind: string | undefined): RecordFamily {
 
 type ListNeighbors = Parameters<typeof placeDiscoveryReturn>[2];
 
-const NO_DRAWN_HREFS: ReadonlyMap<string, string> = new Map();
 const hrefsByMap = new WeakMap<ExploreMapSource, ReadonlyMap<string, string>>();
 
-function warmDrawnHrefs(warm: WarmRecordCatalogs): ReadonlyMap<string, string> {
+function warmDrawnHrefs(warm: WarmRecordCatalogs): ReadonlyMap<string, string> | undefined {
   const source = warm.entities === undefined ? undefined : peekExploreMapSource(warm.entities);
-  if (source === undefined) return NO_DRAWN_HREFS;
+  if (source === undefined) return undefined;
   const existing = hrefsByMap.get(source);
   if (existing !== undefined) return existing;
   const hrefs = new Map(
@@ -62,6 +61,10 @@ function recordListNeighbors(
   warm: WarmRecordCatalogs | undefined,
 ): ListNeighbors {
   if (arrival.view !== 'list' || warm === undefined) return undefined;
+  // Do not present a new ID alias merely because enrichment is cold. An alias to
+  // a standable record can reopen the search-index dependency on the next click.
+  const drawnHrefs = warmDrawnHrefs(warm);
+  if (drawnHrefs === undefined) return undefined;
   const catalog =
     warm.search !== undefined && searchIndexReadyForRecords(warm.search)
       ? warm.search
@@ -89,14 +92,15 @@ function recordListNeighbors(
     entityId,
     placeArrivalQuery(arrival, 'list'),
     members,
-    warmDrawnHrefs(warm),
+    drawnHrefs,
   );
   if (!found) return undefined;
+  const previous = found.previous && drawnHrefs.get(found.previous.id) ? found.previous : undefined;
+  const next = found.next && drawnHrefs.get(found.next.id) ? found.next : undefined;
+  if (!previous && !next) return undefined;
   return {
-    ...(found.previous
-      ? { previous: { href: found.previous.href, name: found.previous.name } }
-      : {}),
-    ...(found.next ? { next: { href: found.next.href, name: found.next.name } } : {}),
+    ...(previous ? { previous: { href: previous.href, name: previous.name } } : {}),
+    ...(next ? { next: { href: next.href, name: next.name } } : {}),
     index: found.index,
     total: found.total,
   };
