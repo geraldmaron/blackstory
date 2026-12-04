@@ -4,5 +4,12 @@
   "regions": ["pdx1"],
   "installCommand": "cd ../.. && node scripts/install-vercel-dependencies.mjs",
   "buildCommand": "pnpm run build",
-  "ignoreCommand": "bash ../../scripts/vercel-ignore-build.sh web"
+  "ignoreCommand": "bash ../../scripts/vercel-ignore-build.sh web",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [{ "type": "header", "key": "upgrade" }],
+      "mitigate": { "action": "deny" }
+    }
+  ]
 }
