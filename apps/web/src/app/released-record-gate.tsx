@@ -7,8 +7,8 @@
  * give the same status; the gate keeps the lookup in one place for both families.
  *
  * Each family passes the lookup its own page uses (`loadPlaceRecord`, `loadInventionRecord`), so
- * the gate and the page ask the same question. A store that cannot be reached already resolves
- * to no record and renders the not-found room; the gate only gives that the status it claims.
+ * the gate and the page ask the same question. Only a resolved miss enters the not-found room;
+ * an unavailable reader's error propagates to the error boundary.
  */
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';

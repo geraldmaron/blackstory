@@ -28,6 +28,7 @@ import {
   shouldUseLivePublicProjections,
 } from './public-readers';
 import { isPostgresPublicDataMisconfigured, shouldPreferReleaseArtifacts } from './live-policy';
+import { createActiveReleasePointerMemo } from './active-release-pointer';
 import { createReleaseScopedCache } from './release-scoped-cache';
 import {
   hydrateEntityLearningLinks,
@@ -53,27 +54,7 @@ import { fetchReleaseEntitiesListArtifact, fetchReleaseSearchIndexArtifact } fro
  */
 const RELEASE_CATALOG_REVALIDATE_SECONDS = 1_800; // 30m
 
-/**
- * Share the active-release pointer briefly across requests without materially delaying a newly
- * activated release.
- */
-const ACTIVE_RELEASE_POINTER_TTL_MS = 30_000;
-
-type ActiveReleaseResult = Awaited<ReturnType<typeof fetchActiveRelease>>;
-let activeReleaseMemo: { value: ActiveReleaseResult; expiresAtMs: number } | undefined;
-
-async function fetchActiveReleaseMemoized(): Promise<ActiveReleaseResult> {
-  const now = Date.now();
-  if (activeReleaseMemo && activeReleaseMemo.expiresAtMs > now) {
-    return activeReleaseMemo.value;
-  }
-  const value = await fetchActiveRelease();
-  // Only memoize successful reads; a missing pointer should retry next request.
-  if (value !== undefined) {
-    activeReleaseMemo = { value, expiresAtMs: now + ACTIVE_RELEASE_POINTER_TTL_MS };
-  }
-  return value;
-}
+const fetchActiveReleaseMemoized = createActiveReleasePointerMemo(fetchActiveRelease);
 
 /**
  * Cross-request stores for the public release catalogs (never private/research docs). Memory,
