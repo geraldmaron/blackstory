@@ -397,21 +397,23 @@ deployed; the edge enforces them already. Apply or re-apply (idempotent, dry run
 `scripts/cloudflare-bot-rules.mts`; after editing the agent list, re-run it so the edge matches
 robots.txt. Watch Security → Events for a day after any change: Free has no log-only action.
 
-### Upgrade requests are denied at Vercel (2026-12-04)
+### WebSocket upgrade requests are refused in the proxy (2026-12-04)
 
-The site has no WebSocket endpoint. A request that carries an `Upgrade` header (scanners probe
-`/ws`) gets its status line from a page route but the streamed response never closes, so the
-function runs until the 300-second limit: two such timeouts on 2026-12-04, reproduced on `/ws`,
-`/lives`, `/corrections` and the 404 page. Route handlers and static files close normally.
-`apps/web/vercel.json` carries a firewall rule that denies any request with an `Upgrade` header
-before a function is invoked. It lives in the repo, not the dashboard, so it deploys and rolls
-back with the code. Check after a platform change:
+The site has no WebSocket endpoint. Vercel Functions accept WebSocket upgrades, so a request with
+`Upgrade: websocket` (scanners probe `/ws`) reaches the page function as a socket: the page sends
+its status line, the stream never closes, and the function runs to the 300-second limit. Two such
+timeouts on 2026-12-04, reproduced on `/ws`, `/lives`, `/corrections` and the 404 page. Route
+handlers and static files close normally. `apps/web/src/proxy.ts` now answers these with an empty
+400 before any render. A `vercel.json` firewall rule matching the `Upgrade` header was tried first
+and did not match on a preview deployment, so it was removed. Paths the proxy matcher excludes
+(`/brand/`, static assets) are not covered; turning WebSockets off in Cloudflare (Network) closes
+that gap for everything behind the proxy. Check after a platform change:
 
 ```bash
 curl -s -o /dev/null --http1.1 --max-time 15 -H "Connection: Upgrade" -H "Upgrade: websocket" -w "%{http_code} %{time_total}s\n" https://blackstory.app/ws
 ```
 
-A 403 in well under a second is correct; a 404 that runs to the time limit means the rule is gone.
+A 400 in well under a second is correct; a 404 that runs to the time limit means the guard is gone.
 
 `api.blackstory.app` is not proxied by Cloudflare, so none of this covers it (`repo-ogo3j.7`), and
 neither does traffic that reaches Vercel directly (`repo-4wb0e.4`, see "Origin lock" below). If

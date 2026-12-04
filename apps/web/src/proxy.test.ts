@@ -16,6 +16,19 @@ function requestFor(pathname: string): NextRequest {
   return new NextRequest(new URL(pathname, 'https://blackstory.app'));
 }
 
+test('a WebSocket upgrade request is refused before any page renders', async () => {
+  for (const value of ['websocket', 'WebSocket']) {
+    const request = new NextRequest(new URL('/lives', 'https://blackstory.app'), {
+      headers: { connection: 'Upgrade', upgrade: value },
+    });
+    const response = await proxy(request);
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(response.headers.get('x-middleware-next'), null, 'must not pass through');
+  }
+  assert.notEqual((await proxy(requestFor('/lives'))).status, 400);
+});
+
 test('proxy sets a nonce-based CSP with no unsafe-inline in script-src', async () => {
   const response = await proxy(requestFor('/'));
   const csp = response.headers.get('Content-Security-Policy');
