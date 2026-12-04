@@ -397,6 +397,22 @@ deployed; the edge enforces them already. Apply or re-apply (idempotent, dry run
 `scripts/cloudflare-bot-rules.mts`; after editing the agent list, re-run it so the edge matches
 robots.txt. Watch Security → Events for a day after any change: Free has no log-only action.
 
+### Upgrade requests are denied at Vercel (2026-12-04)
+
+The site has no WebSocket endpoint. A request that carries an `Upgrade` header (scanners probe
+`/ws`) gets its status line from a page route but the streamed response never closes, so the
+function runs until the 300-second limit: two such timeouts on 2026-12-04, reproduced on `/ws`,
+`/lives`, `/corrections` and the 404 page. Route handlers and static files close normally.
+`apps/web/vercel.json` carries a firewall rule that denies any request with an `Upgrade` header
+before a function is invoked. It lives in the repo, not the dashboard, so it deploys and rolls
+back with the code. Check after a platform change:
+
+```bash
+curl -s -o /dev/null --http1.1 --max-time 15 -H "Connection: Upgrade" -H "Upgrade: websocket" -w "%{http_code} %{time_total}s\n" https://blackstory.app/ws
+```
+
+A 403 in well under a second is correct; a 404 that runs to the time limit means the rule is gone.
+
 `api.blackstory.app` is not proxied by Cloudflare, so none of this covers it (`repo-ogo3j.7`), and
 neither does traffic that reaches Vercel directly (`repo-4wb0e.4`, see "Origin lock" below). If
 `api.blackstory.app` is ever proxied, exempt it from `bs_bot_scripted_clients` first: that rule
