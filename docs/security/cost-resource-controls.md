@@ -417,8 +417,11 @@ and Next falls back to a document navigation that clears the challenge without i
 next-record and back-to-list steps after it are in-app again. Archive rows are not prefetched, so
 viewing the list triggers no challenges. `robots.txt` also disallows the seeded shapes.
 
-The cause is still there: the seed is on the links (`docs/ui/archive-url-contract.md`). Keeping it
-out of hrefs would end the trap without challenging anyone.
+The cause was the size of the seed set, about 2.2 billion random values. The seed is now drawn
+from sixteen fixed values (`DISCOVERY_SEEDS` in `lib/records/records-query.ts`), which makes the
+seeded address space finite: sixteen times the records and lenses. The challenge and the robots
+lines stay until a few days of analytics show the crawl has stopped growing. With a finite set,
+seeded record pages could be edge-cached and the `seed=` challenge dropped; neither is done.
 
 ### WebSocket upgrade requests are refused in the proxy (2026-12-04)
 

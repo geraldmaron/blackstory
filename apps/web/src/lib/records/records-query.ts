@@ -113,7 +113,15 @@ const MAX_QUERY_LENGTH = 120;
 const TIMELINE_SPELLINGS = new Set(['chronology', 'timeline']);
 /** Far above any real page count (the catalog is a few thousand rows); bounds `?page=<huge>`. */
 const MAX_PAGE = 1000;
-const SEED = /^[a-z0-9]{1,8}$/;
+/**
+ * Every shuffle the Archive can show. The seed rides on the list's own row, page and lens links,
+ * so the size of this set is the size of the address space a crawler can walk. Drawn at random
+ * per request it was about 2.2 billion values, and on 2026-12-04 crawlers following those links
+ * were most of 431k requests in a day. Sixteen keeps a visit's order varied and the space finite.
+ * A value outside the set reads as no seed, so an old link opens on a fresh shuffle.
+ */
+export const DISCOVERY_SEEDS: readonly string[] = [...'0123456789abcdef'];
+const SEED = new Set(DISCOVERY_SEEDS);
 /** A record id as the catalog writes one. Shared with the Explore parser (`url-state.ts`). */
 const RECORD_ID = /^[A-Za-z0-9][A-Za-z0-9_.:|~-]{0,159}$/;
 
@@ -163,7 +171,7 @@ export function parseRecordsQuery(
     sort: (RECORDS_SORTS as readonly string[]).includes(one('sort').toLowerCase())
       ? (one('sort').toLowerCase() as RecordsSort)
       : 'discovery',
-    seed: SEED.test(one('seed').toLowerCase()) ? one('seed').toLowerCase() : '',
+    seed: SEED.has(one('seed').toLowerCase()) ? one('seed').toLowerCase() : '',
     evidence: EVIDENCE_GRADES.has(evidence) ? evidence : '',
     selected: RECORD_ID.test(one('selected')) ? one('selected') : '',
     place: PLACE_KEY_PATTERN.test(one('place')) ? one('place') : '',
