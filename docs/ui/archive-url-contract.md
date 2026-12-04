@@ -349,8 +349,8 @@ plain pagination indexable; any combination, search, range, collection or carrie
 nofollow`; every narrowed map canonical to `/archive?view=map`; `/law`, `/books` and
 `/presidents` as section 7 left them. `rel="prev"` and `rel="next"` on the list and timeline.
 
-**robots.txt** lists `/archive?*&`, `/archive?q=`, `/*?*seed=`, `/records?*&`, `/records?q=`,
-`/explore?`. The seed line exists because every Archive visit writes a new seed on its row and
+**robots.txt** lists `/archive?*&`, `/archive?q=`, `/archive?seed=`, `/place/*?*seed=`,
+`/entity/*?*seed=`, `/invention/*?*seed=`, `/records?*&`, `/records?q=`, `/explore?`. The seed line exists because every Archive visit writes a new seed on its row and
 lens links, which is an unbounded set of addresses to a crawler (2026-12-04).
 
 **Sitemap.** 4,488 addresses. `/archive` and `/archive?view=map` are in it (the latter is the one

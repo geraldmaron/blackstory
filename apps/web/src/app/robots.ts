@@ -30,7 +30,12 @@ export const CRAWL_DISALLOWED_QUERY_SHAPES: readonly string[] = [
   // each visit mints hundreds of addresses no crawler has seen (`/archive?seed=…`,
   // `/place/x?from=list&seed=…`). On 2026-12-04 a crawler walking them was most of 431k requests
   // in a day, 85% of them origin renders, because seeded record addresses bypass the edge cache.
-  '/*?*seed=',
+  // Named per family, not `/*?*seed=`: a Disallow must never reach a noindexed route
+  // (`metadata-builders.test.ts`).
+  '/archive?seed=',
+  '/place/*?*seed=',
+  '/entity/*?*seed=',
+  '/invention/*?*seed=',
   // The 4a addresses redirect to `/archive` in phase 4b. Their rules stay so that switching the
   // redirects off needs no change here.
   '/records?*&',
