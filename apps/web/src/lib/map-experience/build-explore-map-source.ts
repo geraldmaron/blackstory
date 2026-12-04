@@ -351,6 +351,13 @@ function enrichFeature(
  */
 const defaultSourceByCatalog = new WeakMap<readonly PublicEntityView[], ExploreMapSource>();
 
+/** Optional record-page context can only use a map already built for this catalog. */
+export function peekExploreMapSource(
+  entities: readonly PublicEntityView[],
+): ExploreMapSource | undefined {
+  return defaultSourceByCatalog.get(entities);
+}
+
 export function exploreMapSourceFor(entities: readonly PublicEntityView[]): ExploreMapSource {
   const hit = defaultSourceByCatalog.get(entities);
   if (hit) return hit;
