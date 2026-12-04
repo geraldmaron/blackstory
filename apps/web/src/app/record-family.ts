@@ -12,15 +12,21 @@ import {
   type DiscoveryState,
   type PlaceDiscoveryReturn,
 } from '../lib/discovery/discovery-state';
-import { findRecordsNeighbors } from '../lib/records/build-records-index';
-import { resolveStoryCollectionSource } from '../lib/stories/source';
+import {
+  findRecordsNeighbors,
+  searchIndexReadyForRecords,
+} from '../lib/records/build-records-index';
+import type { WarmRecordCatalogs } from '../lib/public-data/source';
+import { peekStoryCollectionSource } from '../lib/stories/source';
+import {
+  peekExploreMapSource,
+  type ExploreMapSource,
+} from '../lib/map-experience/build-explore-map-source';
 import {
   collectionMemberIds,
   resolveStoryCollection,
   storyCollectionSlug,
 } from '../lib/discovery/story-collection';
-import { loadRecordsCatalog } from '../lib/records/records-catalog';
-import { loadDrawnRecordHrefs } from '../lib/map-experience/door-catalog';
 
 /** The public families a released record can address. */
 export type RecordFamily = 'place' | 'invention';
@@ -32,20 +38,38 @@ export function familyForKind(kind: string | undefined): RecordFamily {
 
 type ListNeighbors = Parameters<typeof placeDiscoveryReturn>[2];
 
-/**
- * Previous/next within the list the reader came from, for any record family. Only a list origin
- * has an order to step through; a map or direct arrival yields nothing. Reads the one released
- * bibliography (`loadRecordsCatalog`), already cached per request.
- */
-async function loadRecordListNeighbors(
+const hrefsByMap = new WeakMap<ExploreMapSource, ReadonlyMap<string, string>>();
+
+function warmDrawnHrefs(warm: WarmRecordCatalogs): ReadonlyMap<string, string> | undefined {
+  const source = warm.entities === undefined ? undefined : peekExploreMapSource(warm.entities);
+  if (source === undefined) return undefined;
+  const existing = hrefsByMap.get(source);
+  if (existing !== undefined) return existing;
+  const hrefs = new Map(
+    source.featureCollection.features.map(
+      (feature) => [feature.properties.entityId, feature.properties.href] as const,
+    ),
+  );
+  hrefsByMap.set(source, hrefs);
+  return hrefs;
+}
+
+/** Previous/next is an enhancement, not a reason to fetch either catalog from a record page. */
+function recordListNeighbors(
   arrival: DiscoveryState,
   entityId: string,
-): Promise<ListNeighbors> {
-  if (arrival.view !== 'list') return undefined;
-  const [{ data: catalog }, drawnHrefs] = await Promise.all([
-    loadRecordsCatalog(),
-    loadDrawnRecordHrefs(),
-  ]);
+  warm: WarmRecordCatalogs | undefined,
+): ListNeighbors {
+  if (arrival.view !== 'list' || warm === undefined) return undefined;
+  // Do not present a new ID alias merely because enrichment is cold. An alias to
+  // a standable record can reopen the search-index dependency on the next click.
+  const drawnHrefs = warmDrawnHrefs(warm);
+  if (drawnHrefs === undefined) return undefined;
+  const catalog =
+    warm.search !== undefined && searchIndexReadyForRecords(warm.search)
+      ? warm.search
+      : warm.entities;
+  if (catalog === undefined) return undefined;
   const query = recordsQueryFromDiscovery(arrival);
   // A named collection steps through its own released members. When it cannot be resolved
   // (unknown story, failed read, malformed token) there is no list to step through; the arrival
@@ -56,7 +80,7 @@ async function loadRecordListNeighbors(
     if (slug === undefined) return undefined;
     members = collectionMemberIds(
       resolveStoryCollection(
-        await resolveStoryCollectionSource(slug),
+        peekStoryCollectionSource(warm.release, slug),
         new Set((catalog as readonly { readonly id: string }[]).map((entry) => entry.id)),
       ),
     );
@@ -71,22 +95,28 @@ async function loadRecordListNeighbors(
     drawnHrefs,
   );
   if (!found) return undefined;
+  const previous = found.previous && drawnHrefs.get(found.previous.id) ? found.previous : undefined;
+  const next = found.next && drawnHrefs.get(found.next.id) ? found.next : undefined;
+  if (!previous && !next) return undefined;
   return {
-    ...(found.previous
-      ? { previous: { href: found.previous.href, name: found.previous.name } }
-      : {}),
-    ...(found.next ? { next: { href: found.next.href, name: found.next.name } } : {}),
+    ...(previous ? { previous: { href: previous.href, name: previous.name } } : {}),
+    ...(next ? { next: { href: next.href, name: next.name } } : {}),
     index: found.index,
     total: found.total,
   };
 }
 
 /** Shared return builder so every family derives its map/list paths from the same arrival. */
-export async function recordDiscoveryReturn(
+export function recordDiscoveryReturn(
   entityId: string,
   arrival: DiscoveryState,
-  mapped = true,
-): Promise<PlaceDiscoveryReturn> {
-  const neighbors = await loadRecordListNeighbors(arrival, entityId);
-  return placeDiscoveryReturn(entityId, arrival, neighbors, mapped);
+  mapped: boolean,
+  warm: WarmRecordCatalogs | undefined,
+): PlaceDiscoveryReturn {
+  return placeDiscoveryReturn(
+    entityId,
+    arrival,
+    recordListNeighbors(arrival, entityId, warm),
+    mapped,
+  );
 }

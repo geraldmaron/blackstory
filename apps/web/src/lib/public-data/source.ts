@@ -29,7 +29,7 @@ import {
 } from './public-readers';
 import { isPostgresPublicDataMisconfigured, shouldPreferReleaseArtifacts } from './live-policy';
 import { createActiveReleasePointerMemo } from './active-release-pointer';
-import { createReleaseScopedCache } from './release-scoped-cache';
+import { createReleaseScopedCache, type ReleaseMeta } from './release-scoped-cache';
 import {
   hydrateEntityLearningLinks,
   loadEntityNeighborhood,
@@ -73,6 +73,27 @@ const liveSearchIndexCache = createReleaseScopedCache<readonly PublicSearchIndex
 });
 /** One active-release pointer read per request (shared across entities/search). */
 const getCachedActiveRelease = cache(fetchActiveReleaseMemoized);
+
+/**
+ * Optional record context can reuse only this runtime's already loaded catalog for the record's
+ * release. A cold or mismatched pointer/catalog omits the enhancement without I/O or a new TTL.
+ * Neither cached projection decides that an individual record exists.
+ */
+export type WarmRecordCatalogs = {
+  readonly release: ReleaseMeta;
+  readonly search: readonly PublicSearchIndexDoc[] | undefined;
+  readonly entities: readonly PublicEntityView[] | undefined;
+};
+
+export function peekRecordCatalogs(releaseId: string): WarmRecordCatalogs | undefined {
+  const release = fetchActiveReleaseMemoized.peek();
+  if (release === undefined || release.releaseId !== releaseId) return undefined;
+  return {
+    release,
+    search: liveSearchIndexCache.peek(release),
+    entities: liveEntitiesCache.peek(release),
+  };
+}
 
 /**
  * Thin active-release meta for sitemap / cache keys — one pointer read, no catalog load.
