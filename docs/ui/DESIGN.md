@@ -166,7 +166,11 @@ drawn in CSS (2026-12-04), not generated images, so there is no asset or prompt 
 `--ds-texture-paper` in `tokens.css` is SVG fractal noise at about 3% mean and at most 12%
 alpha, the sheet's own background under the ink; `.ds-halftone` in `components.css` prints
 display type through a dot screen over a half-strength fill. Paper goes on every
-`[data-ground='paper']` element in the light theme, on screen only (`components.css`). `grain`, `dust`,
+`[data-ground='paper']` element in the light theme, on screen only (`components.css`). Halftone
+is on the year and decade numerals (front page, record pages, the Archive's decades, a story's
+years) and on the copper and sand fills of the `/data` figures (`.ds-hbar__fill`, and per-drawing
+SVG patterns in `portraits.tsx`); counts, legend swatches, pins and ground bands stay solid, and
+both print solid. `grain`, `dust`,
 `ember-haze` and `deckle` are deleted: none carries a meaning. No texture ever sits over a
 photograph, a document or body text.
 
