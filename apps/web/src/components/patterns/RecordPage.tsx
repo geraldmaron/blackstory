@@ -352,11 +352,13 @@ export function RecordPage({
                   className="ds-recpage__numeral ds-recpage__numeral--captioned"
                   aria-hidden="true"
                 >
-                  <DisplayNumeral tone="soft">{numeral.value}</DisplayNumeral>
+                  <DisplayNumeral tone="soft" className="ds-halftone">
+                    {numeral.value}
+                  </DisplayNumeral>
                   <span className="ds-recpage__numeral-caption">{numeral.caption}</span>
                 </div>
               ) : numeral ? (
-                <DisplayNumeral className="ds-recpage__numeral" tone="soft" decorative>
+                <DisplayNumeral className="ds-recpage__numeral ds-halftone" tone="soft" decorative>
                   {numeral.value}
                 </DisplayNumeral>
               ) : null}

@@ -23,7 +23,7 @@ import {
 import { themeImpactPacketToView, type ThemeImpactPacketView } from '@repo/domain';
 import type { PublicEntityView } from '../../data/public-seed';
 import { hasPostgresConnection } from '../public-data/live-policy';
-import { createReleaseScopedCache } from '../public-data/release-scoped-cache';
+import { createReleaseScopedCache, type ReleaseMeta } from '../public-data/release-scoped-cache';
 import { getPublicActiveReleaseMeta, listPublicEntityViewsByIds } from '../public-data/source';
 import { listThemeImpactPacketsByIds } from '../theme-impact/source';
 import {
@@ -207,6 +207,16 @@ export const resolveStoryCollectionSource = cache(
     }
   },
 );
+
+/** A record pager never starts a release-wide story read or a slug point fallback. */
+export function peekStoryCollectionSource(
+  release: ReleaseMeta,
+  slug: string,
+): StoryCollectionSource {
+  const doc = releaseStoriesCache.peek(release)?.find((entry) => entry.slug === slug);
+  if (!doc) return { state: 'unavailable', slug };
+  return { state: 'live', slug, title: doc.title, linkedIds: [...storyCitedEntities(doc).keys()] };
+}
 
 /** Slugs of every published story, for `generateStaticParams`. */
 export async function listPublishedStorySlugs(): Promise<readonly string[]> {

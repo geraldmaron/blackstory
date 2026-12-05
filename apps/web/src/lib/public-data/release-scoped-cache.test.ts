@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createReleaseScopedCache, type NextCacheLike } from './release-scoped-cache';
-import { NEXT_DATA_CACHE_SAFE_BYTES } from './live-catalog-cache';
+import { createLiveCatalogMemoryCache, NEXT_DATA_CACHE_SAFE_BYTES } from './live-catalog-cache';
 
 function fakeNextCache(): { readonly cache: NextCacheLike; readonly store: Map<string, unknown> } {
   const store = new Map<string, unknown>();
@@ -133,4 +133,23 @@ test('a sentinel already in Next (another instance found it oversized) triggers 
   assert.deepEqual(await scoped.get(release, load), ['local']);
   assert.deepEqual(await scoped.get(release, load), ['local']);
   assert.equal(loads, 1);
+});
+
+test('optional peeks use only unexpired memory, never Next, a loader, or another release key', async () => {
+  const next = fakeNextCache();
+  let now = 0;
+  const memory = createLiveCatalogMemoryCache<number>({ defaultTtlMs: 5, now: () => now });
+  const scoped = createReleaseScopedCache<number>({
+    kind: 'k',
+    deps: { nextCache: next.cache, memory },
+  });
+  next.store.set(['k', release.releaseId, release.activatedAt].join('|'), 7);
+  assert.equal(scoped.peek(release), undefined);
+  assert.equal(await scoped.get(release, async () => assert.fail('must use Next')), 7);
+  assert.equal(scoped.peek(release), 7);
+  assert.equal(scoped.peek({ ...release, activatedAt: 'different' }), undefined);
+  assert.equal(scoped.peek({ ...release, releaseId: 'different' }), undefined);
+  now = 5;
+  assert.equal(scoped.peek(release), undefined);
+  assert.equal(next.store.size, 1);
 });

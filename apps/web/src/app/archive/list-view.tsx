@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { parseRecordsQuery, recordsHref } from '../../lib/records/build-records-index';
-import { legacyRecordsHref } from '../../lib/records/records-query';
+import { DISCOVERY_SEEDS, legacyRecordsHref } from '../../lib/records/records-query';
 import { ARCHIVE_REDIRECTS_ENABLED } from '../../lib/redirects/archive-redirects.mjs';
 import { RecordsIndexPage } from '../records/RecordsIndex';
 import { SeedInAddress } from '../records/SeedInAddress';
@@ -29,7 +29,9 @@ export type ArchiveParams = Record<string, string | string[] | undefined>;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3048';
 
 /** One shuffle seed per request, shared by the metadata and the page. */
-const requestSeed = cache(() => Math.random().toString(36).slice(2, 8) || '0');
+const requestSeed = cache(
+  () => DISCOVERY_SEEDS[Math.floor(Math.random() * DISCOVERY_SEEDS.length)] ?? '0',
+);
 
 /**
  * The default browse order is a shuffle: a visit without a seed draws one, and the page's own
@@ -104,8 +106,9 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
     if (photo) photos[row.id] = photo.url;
   }
 
-  // The rows on this page that have a public point are the lights beside the list.
-  const listed = new Set(pageRows.map((row) => row.id));
+  // The map beside the list lights the whole list, not one page of it: every record the
+  // narrowing matches that has a public point. A page is a way to read the list, not a set.
+  const listed = new Set(model.matchedIds);
   const lights = exploreMapSourceFor(entities).featureCollection.features.filter((feature) =>
     listed.has(feature.properties.entityId),
   );
@@ -130,7 +133,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         // The timeline lays its decades out across the full window, so it stays a document. So
         // does a page with nothing to light: an empty map beside a list says nothing.
         {...(model.chronology === undefined && lights.length > 0
-          ? { world: <IndexCountry lights={lights} listed={listed.size} /> }
+          ? { world: <IndexCountry lights={lights} /> }
           : {})}
       />
     </>

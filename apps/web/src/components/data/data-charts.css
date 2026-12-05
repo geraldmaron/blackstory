@@ -697,7 +697,19 @@ button.ds-mark {
   left: 0;
   max-width: 100%;
   border-radius: 0;
-  background: var(--fig-hi);
+  /* The copper fill takes the dot screen (DESIGN.md 7.1, `.ds-halftone-fill`); ink tones stay solid. */
+  background:
+    radial-gradient(circle, var(--fig-hi) 34%, transparent 42%) 0 0 / var(--ds-halftone-cell)
+      var(--ds-halftone-cell),
+    radial-gradient(circle, var(--fig-hi) 34%, transparent 42%) calc(var(--ds-halftone-cell) / 2)
+      calc(var(--ds-halftone-cell) / 2) / var(--ds-halftone-cell) var(--ds-halftone-cell),
+    color-mix(in srgb, var(--fig-hi) 68%, transparent);
+}
+
+@media print {
+  .ds-hbar__fill {
+    background: var(--fig-hi);
+  }
 }
 
 .ds-hbar__fill[data-tone='lo'] {

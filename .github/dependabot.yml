@@ -136,6 +136,16 @@ updates:
       - dependency-name: 'react-dom'
       - dependency-name: '@types/react'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # react-native and its test preset move with the SDK too. Under 0.x a minor is a breaking
+      # step, so 0.86 to 0.88 rode in the minor group and failed install against react 19.2.3
+      # (#347), and jest-expo 58 wanted @react-native/jest-preset 0.88 against SDK 57's 0.86
+      # (#336). `jest-expo` is not matched by 'expo-*', so it needs its own entry.
+      - dependency-name: 'react-native'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@react-native/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'jest-expo'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: pip
     directory: /

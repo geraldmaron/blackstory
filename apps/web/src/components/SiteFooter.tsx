@@ -42,8 +42,7 @@ export function SiteFooter() {
                 pages carry no per-record note about it; this line, the FAQ and the methodology
                 say it for every page. */}
             <p className="ds-shell-footer__note">
-              AI helps with the research and drafting here, and for most records a model from
-              another company checks proposed claims against the sources they link to.{' '}
+              AI helps with the research, drafting and checking here.{' '}
               <Link href="/methodology#how-a-record-gets-in" prefetch={false}>
                 How a record gets in
               </Link>

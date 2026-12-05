@@ -49,8 +49,7 @@ import { humanizeToken } from '../../../components/entity/format';
 import { RecordFigures } from '../../../components/data/figures/RecordFigures';
 import { RecordMap } from '../../../components/map-embed/RecordMap';
 import {
-  loadRecordCounty,
-  loadRecordPlace,
+  readWarmRecordMapContext,
   mapHrefInPlace,
   type RecordPlace,
 } from '../../../lib/map-experience/record-place';
@@ -91,6 +90,7 @@ import {
 import { resolveCitesEdgeIndex } from '../../../lib/stories/source';
 import { storiesCiting } from '../../../lib/release/build-cites-edge';
 import { recordDiscoveryReturn } from '../../record-family';
+import { peekRecordCatalogs } from '../../../lib/public-data/source';
 import {
   isQuietRecord,
   publisherOf,
@@ -665,12 +665,12 @@ export async function EntityRecordPage({
   const jurisdiction = findUsStateFromJurisdictionLabel(entity.jurisdictionLabel);
   // A law labeled Washington, D.C. is a federal law, as `mapPrecisionFor` already reads it.
   const state = isLaw && jurisdiction?.postalCode === 'DC' ? undefined : jurisdiction?.name;
-  const [returns, crossReferences, cites, place, county] = await Promise.all([
-    recordDiscoveryReturn(entity.id, arrival, feature !== undefined),
+  const warm = peekRecordCatalogs(entity.revision.releaseId);
+  const returns = recordDiscoveryReturn(entity.id, arrival, feature !== undefined, warm);
+  const [crossReferences, cites, { place, county }] = await Promise.all([
     resolveEntityCrossReferences(entity.id),
     resolveCitesEdgeIndex(),
-    feature ? loadRecordPlace(entity.id) : undefined,
-    feature ? loadRecordCounty(entity.id) : undefined,
+    readWarmRecordMapContext(entity.id, feature ? warm?.entities : undefined),
   ]);
   const figures = await RecordFigures({
     record: {
@@ -681,7 +681,7 @@ export async function EntityRecordPage({
       nationwide: isLaw && state === undefined,
       quiet: isQuietRecord(entity),
     },
-  });
+  }).catch(() => null);
   return (
     <EntityRecordView
       entity={entity}

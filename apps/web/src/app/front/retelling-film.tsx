@@ -266,6 +266,23 @@ export function RetellingFilm({
         padding: NO_PADDING,
       };
       const padding = framePadding(landing, plateBox) ?? NO_PADDING;
+      // Where scenes pin, the landing starts to the right of the words. A scene with words and
+      // no photograph gives the country everything from there to the window's far edge, so the
+      // lights stand beside the words instead of under them. Stacked, the landing is the band
+      // over the words and the country is fitted to it.
+      const beside =
+        landing.left - plateBox.left > 1
+          ? { ...padding, right: padding.top, bottom: padding.top / 2 }
+          : padding;
+      // Fitted to the inset box's width and its height (the lower 48 are about 1.6 wide to 1
+      // tall on this projection), and never so far out that the style drops its state lines.
+      const countryIn = (inset: typeof padding): TourCamera => {
+        const world = (512 * COUNTRY_SPAN_DEG) / 360;
+        const wide = plateBox.width - inset.left - inset.right;
+        const tall = (plateBox.height - inset.top - inset.bottom) * 1.6;
+        const zoom = Math.log2((Math.min(wide, tall) * 0.96) / world);
+        return { ...country, zoom: Math.max(zoom, ORBIT_MAX_ZOOM + 0.05), padding: inset };
+      };
       orbit = country;
       span = Math.min(plateBox.width, plateBox.height);
       anchors = sceneIds.map((id, i) => {
@@ -275,7 +292,10 @@ export function RetellingFilm({
           return { center: stop.lngLat, zoom: ground.zoom, pitch: ground.pitch, padding };
         }
         const town = id === 'your-story' ? townRef.current : null;
-        return town ? { center: town.lngLat, zoom: TOWN_ZOOM, pitch: 0, padding } : country;
+        if (town) return { center: town.lngLat, zoom: TOWN_ZOOM, pitch: 0, padding };
+        // The last scene's words are centered on the whole country where scenes pin.
+        if (id === 'black-story') return beside === padding ? countryIn(padding) : country;
+        return countryIn(beside);
       });
       return true;
     };
@@ -333,6 +353,8 @@ export function RetellingFilm({
         if (current === lastScene) markSeen();
       }
       const traveling = phase.from !== phase.to;
+      // The rail's route line: how far along the six stops the scroll is.
+      root.style.setProperty('--rail-at', (phase.from + (traveling ? phase.t : 0)).toFixed(3));
       const to = traveling ? (sceneIds[phase.to] ?? '') : '';
       if (root.dataset.to !== to) root.dataset.to = to;
 

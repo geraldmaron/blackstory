@@ -217,7 +217,7 @@ export async function StoryDetail({
             {lede.rest ? <p className="ds-story-mast__rest">{lede.rest}</p> : null}
           </div>
           {year && !isEntry ? (
-            <DisplayNumeral className="ds-story-mast__numeral" tone="soft" decorative>
+            <DisplayNumeral className="ds-story-mast__numeral ds-halftone" tone="soft" decorative>
               {year}
             </DisplayNumeral>
           ) : null}

@@ -32,5 +32,5 @@ export function archiveSentence(total: string): string {
 export const FRONT_START = 'Start the opening';
 export const FRONT_CONTENTS = 'See what is in the archive';
 
-/** Scene 6: the line under the name once "Black History" has closed into it. */
+/** Scene 6: the line under the name. */
 export const RETELLING_CLOSING = 'It happened here.';

@@ -35,7 +35,9 @@ export type GestureTarget = {
   readonly touchPitch: GestureHandle;
   readonly doubleClickZoom: GestureHandle;
   readonly keyboard: GestureHandle;
-  /** MapLibre's two-finger mode. Never used; switched off explicitly so no posture inherits it.
+  /** MapLibre's two-finger mode. Never used on the plate; switched off explicitly so no posture
+   * inherits it. The record embed (`RecordMap.tsx`) is a separate map inside a scrolling page and
+   * does use it, as embedded maps conventionally do.
    * Optional because older builds and test fakes may not carry it. */
   readonly cooperativeGestures?: GestureHandle;
 };

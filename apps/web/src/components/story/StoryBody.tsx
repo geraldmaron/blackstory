@@ -131,7 +131,7 @@ function Block({
       if (block.level === 2 && numerals && year) {
         return (
           <>
-            <DisplayNumeral as="p" className="ds-story-year" decorative>
+            <DisplayNumeral as="p" className="ds-story-year ds-halftone" decorative>
               {year}
             </DisplayNumeral>
             <h2 id={headingId} className="ds-section-heading ds-story-h2 ds-story-h2--dated">

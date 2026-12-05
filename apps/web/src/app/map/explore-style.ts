@@ -603,13 +603,41 @@ function hatchOpacityExpression(postalCodes: readonly string[]): ExpressionSpeci
   ] as unknown as ExpressionSpecification;
 }
 
+/**
+ * A mark's size follows the frame: small at the country, where there are thousands in view, and
+ * its full size from the city frame, where it is one of a few. One ramp for every surface, so a
+ * record looks the same on the front page, beside the list and in the map view.
+ */
+export const MARK_SMALL_ZOOM = 4;
+export const MARK_FULL_ZOOM = 12;
+/** A mark at the country frame, as a share of its full size. */
+export const MARK_SMALL_SCALE = 0.45;
+
+function byZoom(small: ExpressionSpecification | number, full: ExpressionSpecification | number) {
+  return [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    MARK_SMALL_ZOOM,
+    small,
+    MARK_FULL_ZOOM,
+    full,
+  ] as unknown as ExpressionSpecification;
+}
+
 /** The pin layers for one entities buffer: a site disc and an area ring, shape by precision. */
 function pinPaint(plate: MapPlate, opacity: number) {
   return {
-    'circle-radius': byMark(PIN_RADIUS_PX, RING_RADIUS_PX),
+    'circle-radius': byZoom(
+      byMark(PIN_RADIUS_PX * MARK_SMALL_SCALE, RING_RADIUS_PX * MARK_SMALL_SCALE),
+      byMark(PIN_RADIUS_PX, RING_RADIUS_PX),
+    ),
     'circle-color': byMark(plate.markInk, 'rgba(0,0,0,0)'),
     'circle-opacity': opacity,
-    'circle-stroke-width': byMark(PIN_RING_PX, RING_STROKE_PX),
+    'circle-stroke-width': byZoom(
+      byMark(PIN_RING_PX * MARK_SMALL_SCALE, RING_STROKE_PX * MARK_SMALL_SCALE),
+      byMark(PIN_RING_PX, RING_STROKE_PX),
+    ),
     'circle-stroke-color': byMark(plate.markRing, plate.markInk),
     'circle-stroke-opacity': opacity,
   };
