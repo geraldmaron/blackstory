@@ -26,19 +26,21 @@ void React;
 const WIDE = '(min-width: 64rem)';
 
 export type IndexCountryProps = {
-  /** The rows on this page that have a public point. */
+  /** The records in the list (every page of it) that have a public point. */
   readonly lights: readonly ExploreMapFeature[];
-  /** How many rows the page lists, lit or not. */
+  /** How many records the list holds, lit or not. */
   readonly listed: number;
 };
 
 /** The legend's sentence. Exported for the test. */
 export function countryLegend(lit: number, listed: number): string {
   if (listed === 0) return '';
-  if (lit === 0) return 'None of the records on this page has a mapped place.';
+  if (lit === 0) return 'None of the records in this list has a mapped place.';
   const unlit = listed - lit;
   const lights =
-    lit === 1 ? '1 light, a record on this page.' : `${lit} lights, each a record on this page.`;
+    lit === 1
+      ? '1 light, a record in this list.'
+      : `${lit.toLocaleString('en-US')} lights, each a record in this list.`;
   return unlit === 0
     ? lights
     : `${lights} ${unlit} more ${unlit === 1 ? 'has' : 'have'} no mapped place.`;

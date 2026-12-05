@@ -5,6 +5,7 @@ import {
   placeDrillZoom,
   placeFrameBounds,
   placeOpenZooms,
+  placeTokenIsSpoken,
   STATE_FRAME_ALLOWANCE_DEG,
 } from './place-map';
 
@@ -67,4 +68,15 @@ test('a state frame allows for county tokens that have not loaded yet', () => {
   const frame = placeFrameBounds(groups).get('state:state-x:0')!;
   assert.equal(frame[0], -5 - STATE_FRAME_ALLOWANCE_DEG);
   assert.equal(frame[3], 7 + STATE_FRAME_ALLOWANCE_DEG);
+});
+
+test('a count is dropped only for one record that has its own mark', () => {
+  const one = { site: 1, area: 0, county: 0, state: 0 };
+  assert.equal(placeTokenIsSpoken('county', one), true);
+  assert.equal(placeTokenIsSpoken('city', { ...one, site: 0, area: 1 }), true);
+  // A record with no mark is only ever its count.
+  assert.equal(placeTokenIsSpoken('county', { site: 0, area: 0, county: 1, state: 0 }), false);
+  assert.equal(placeTokenIsSpoken('county', { ...one, county: 1 }), false);
+  assert.equal(placeTokenIsSpoken('county', { ...one, site: 2 }), false);
+  assert.equal(placeTokenIsSpoken('state', one), false);
 });

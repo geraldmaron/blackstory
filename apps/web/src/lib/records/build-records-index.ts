@@ -208,6 +208,8 @@ export function decadeAnchor(decade: number | null): string {
 export type RecordsIndex = {
   readonly query: RecordsQuery;
   readonly rows: readonly RecordsRow[];
+  /** Every record the narrowing matches, on any page: the set the map beside the list lights. */
+  readonly matchedIds: readonly string[];
   readonly totalMatched: number;
   readonly totalAll: number;
   readonly page: number;
@@ -821,6 +823,7 @@ export function buildRecordsIndex(
     query: { ...query, page },
     rows,
     ...(didYouMean === undefined ? {} : { didYouMean }),
+    matchedIds: matched.map((record) => record.row.id),
     totalMatched: matched.length,
     totalAll: facts.length,
     page,
