@@ -143,7 +143,8 @@
 }
 
 .ds-front:has(.ds-retelling[data-plate='live']) > :not(.ds-retelling),
-.ds-retelling[data-plate='live'] > :not(.ds-scene, .ds-retelling__stage, .ds-retelling__landing),
+.ds-retelling[data-plate='live']
+  > :not(.ds-scene, .ds-retelling__stage, .ds-retelling__landing, .ds-retelling__shade),
 .ds-retelling[data-plate='live'] .ds-scene__pin > :not(.ds-scene__words, .ds-scene__year),
 .ds-retelling[data-plate='live'] .ds-scene__words > :not(.ds-scene__ways),
 .ds-retelling[data-plate='live'] :is(.ds-scene__year, .ds-scene__ways) > * {
@@ -614,6 +615,9 @@ body:has(.ds-retelling) .ds-map-callout--flag {
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: var(--ds-tracking-numeral);
   color: var(--front-accent);
+  --ds-halftone-ink: var(--front-accent);
+  /* The halo as a filter: a text-shadow would paint over the halftone (`.ds-halftone`). */
+  filter: drop-shadow(0 0 0.08em var(--front-ground)) drop-shadow(0 0 0.3em var(--front-ground));
 }
 
 .ds-scene__year-caption {

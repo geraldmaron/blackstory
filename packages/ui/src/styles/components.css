@@ -1080,6 +1080,39 @@ span.ds-tabs__tab {
   }
 }
 
+/* —— Halftone: display type printed through a dot screen ——————————————————————————— */
+/* For year numerals and sand or copper fields only (DESIGN.md section 7.1). The dots sit on a
+   half-strength fill of the same ink, so the glyph still reads as one shape at display size.
+   Set `--ds-halftone-ink`; it defaults to copper. Without clip-to-text the type stays solid. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .ds-halftone {
+    --ds-halftone-dot: radial-gradient(
+      circle,
+      var(--ds-halftone-ink, var(--ds-accent-graphic)) 34%,
+      transparent 42%
+    );
+    /* Two offset grids make the 45-degree screen print uses; a square grid reads as gingham. */
+    background:
+      var(--ds-halftone-dot) 0 0 / var(--ds-halftone-cell) var(--ds-halftone-cell),
+      var(--ds-halftone-dot) calc(var(--ds-halftone-cell) / 2) calc(var(--ds-halftone-cell) / 2) /
+        var(--ds-halftone-cell) var(--ds-halftone-cell),
+      color-mix(in srgb, var(--ds-halftone-ink, var(--ds-accent-graphic)) 68%, transparent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    /* The fill, not `color`, goes clear, so a page's own color stays the fallback. A text-shadow
+       paints over clipped type, so any halo goes on as `filter: drop-shadow()` instead. */
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-halftone {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
 /* —— Block: a full-bleed color band that breaks a page into chapters ————————————— */
 .ds-block {
   position: relative;

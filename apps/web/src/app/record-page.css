@@ -29,6 +29,12 @@
   align-items: start;
 }
 
+/* The paper material's flagship: rag fiber in the sheet itself, before it rolls out to sheets.
+   Light theme only: on the dark table the sheet is ink, and the fiber belongs to paper. */
+:root:not([data-theme='dark']) .ds-recpage__grid {
+  background-image: var(--ds-texture-paper);
+}
+
 .ds-recpage__icon {
   width: 0.875em;
   height: 0.875em;

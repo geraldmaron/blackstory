@@ -277,7 +277,11 @@ export async function Retelling({
               </div>
               {scene.id === 'history' && firstDecade !== null && lastDecade !== null ? (
                 <p className="ds-scene__year">
-                  <span className="ds-scene__year-numeral" data-year="" aria-hidden="true">
+                  <span
+                    className="ds-scene__year-numeral ds-halftone"
+                    data-year=""
+                    aria-hidden="true"
+                  >
                     {lastDecade}
                   </span>
                   <span className="ds-scene__year-caption" data-year-caption="">

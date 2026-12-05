@@ -162,7 +162,11 @@ and the stored choice keep working. Print always uses paper.
 
 Materials (decision 3): `paper` (fine rag fiber, on the paper ground only) and `halftone` (dot
 screen, as a fill for sand and copper fields in figures and for year numerals). Both are
-abstract generated textures recorded in a manifest with their prompts. `grain`, `dust`,
+drawn in CSS (2026-12-04), not generated images, so there is no asset or prompt manifest:
+`--ds-texture-paper` in `tokens.css` is SVG fractal noise at about 3% mean and at most 12%
+alpha, the sheet's own background under the ink; `.ds-halftone` in `components.css` prints
+display type through a dot screen over a half-strength fill. Flagship before rollout: paper on
+the record page's sheet, halftone on the front page's year numeral. `grain`, `dust`,
 `ember-haze` and `deckle` are deleted: none carries a meaning. No texture ever sits over a
 photograph, a document or body text.
 
