@@ -5,7 +5,7 @@
  * The public header is `.ds-bar` in apps/web's command-bar.css: a flush 52px bar fixed to the top
  * from 48rem up, and an in-flow 48px bar below that. `--ds-island-clearance` is what anything
  * fixed or sticky under the header clears. Below 48rem the header scrolls with the page, so the
- * clearance is 0 there, except on the Door (`/`, `/explore`), where the map sits fixed under it.
+ * clearance is 0 there, on every page.
  */
 
 :root {
@@ -65,9 +65,5 @@ html {
   :root {
     --ds-header-h: 48px;
     --ds-island-clearance: 0px;
-  }
-
-  :root:has([data-surface='door']) {
-    --ds-island-clearance: calc(var(--ds-header-h) + env(safe-area-inset-top, 0px));
   }
 }

@@ -574,7 +574,8 @@ body:has(.ds-retelling) .ds-map-callout--flag {
    camera to whichever it is). */
 .ds-scene[data-scene='history'] .ds-scene__pin {
   grid-template-rows: 1fr auto;
-  min-height: calc(100svh - var(--front-bar));
+  /* Less the header whether it is fixed or, on a phone, in flow above this scene. */
+  min-height: calc(100svh - var(--ds-header-h));
   padding-top: calc(var(--front-band) + var(--ds-space-6));
   /* Clear of the phone's tab bar, so the year and its sentence are on the first screen. */
   padding-bottom: calc(var(--ds-tabbar-h, 0px) + var(--ds-space-10));
