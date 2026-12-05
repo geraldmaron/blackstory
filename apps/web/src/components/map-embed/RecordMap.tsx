@@ -475,12 +475,11 @@ export function RecordMap({
 
   return (
     <figure className={className ? `ds-record-map ${className}` : 'ds-record-map'}>
-      {/* Fixed: the plate is night in both themes (color-scheme.ts), so its ground is too. */}
+      {/* The plate follows the theme (color-scheme.ts), and so does its ground. */}
       <div
         ref={slotRef}
         className="ds-record-map__frame"
         data-ground="ink"
-        data-ground-fixed=""
         data-status={status}
         data-still={still ? '' : undefined}
       >
@@ -491,7 +490,7 @@ export function RecordMap({
           aria-label={
             still
               ? `Map of ${named}.`
-              : `Map of ${named}. Use two fingers, or Control and scroll, to move it.`
+              : `Map of ${named}. Drag or use the arrow keys to move it, plus and minus to zoom; on a touch screen, use two fingers.`
           }
         />
         {/* The plate before the canvas paints, and the whole map where it never does. */}

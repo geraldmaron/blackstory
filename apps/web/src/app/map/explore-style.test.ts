@@ -35,6 +35,9 @@ import {
   EXPLORE_STATE_LABEL_SELECTED_LAYER_ID,
   EXPLORE_STATE_LABELS_SOURCE_ID,
   EXPLORE_UNCLUSTERED_POINT_LAYER_ID,
+  MARK_FULL_ZOOM,
+  MARK_SMALL_SCALE,
+  MARK_SMALL_ZOOM,
   EXPLORE_US_LAND_LAYER_ID,
   JURISDICTION_TAG_MIN_ZOOM,
   PLATE_BACKGROUND_OPACITY,
@@ -726,7 +729,17 @@ test('county- and state-precision records never reach the map as points', () => 
 test('the mark is a dot for site precision and a hollow ring for neighborhood or city', () => {
   const style = buildStyleFixture('off');
   const point = layerById(style, EXPLORE_UNCLUSTERED_POINT_LAYER_ID);
-  const radius = point.paint?.['circle-radius'] as unknown[];
+  // One size ramp for every surface: small at the country frame, full size from the city frame.
+  const ramp = point.paint?.['circle-radius'] as unknown[];
+  assert.deepEqual(ramp.slice(0, 4), ['interpolate', ['linear'], ['zoom'], MARK_SMALL_ZOOM]);
+  assert.equal(ramp[5], MARK_FULL_ZOOM);
+  const small = ramp[4] as unknown[];
+  assert.deepEqual(
+    [small[2], small[3]],
+    [6 * MARK_SMALL_SCALE, 7 * MARK_SMALL_SCALE],
+    'the same two shapes, smaller',
+  );
+  const radius = ramp[6] as unknown[];
   assert.equal(radius[0], 'case');
   const match = radius[1] as unknown[];
   assert.equal(match[0], 'match');

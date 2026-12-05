@@ -28,6 +28,47 @@ const round = (value: number) => Math.round(value * 100) / 100;
 /** Label size in each drawing's own units. The narrow drawing renders near one unit per pixel. */
 const LABEL_SIZE = { narrow: 11, wide: 12.5 } as const;
 
+/**
+ * The halftone screen of docs/ui/DESIGN.md section 7.1 for copper and sand fills: the same two
+ * offset dot grids over a 68% underlay as `.ds-halftone-fill`, at a 5 unit cell. An SVG paint
+ * server cannot reach the page's `.ds-halftone-fill`, so each drawing carries its own pair (ids
+ * are per drawing: a pattern inside a `display: none` sibling does not paint). `figure.css`
+ * points the copper and sand fields and stretches at them through `--ht-*`.
+ */
+function screenFor(uid: string, size: string) {
+  const id = `ds-ht-${uid.replace(/[^a-zA-Z0-9]/g, '')}-${size}`;
+  const style = {
+    '--ht-copper': `url(#${id}-copper)`,
+    '--ht-sand': `url(#${id}-sand)`,
+  } as React.CSSProperties;
+  const defs = (
+    <defs>
+      {(['copper', 'sand'] as const).map((tone) => (
+        <pattern
+          key={tone}
+          id={`${id}-${tone}`}
+          className={`ds-portrait__screen ds-portrait__screen--${tone}`}
+          width={5}
+          height={5}
+          patternUnits="userSpaceOnUse"
+        >
+          <rect className="ds-portrait__screen-ground" width={5} height={5} opacity={0.68} />
+          {[
+            [0, 0],
+            [5, 0],
+            [0, 5],
+            [5, 5],
+            [2.5, 2.5],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={1.35} />
+          ))}
+        </pattern>
+      ))}
+    </defs>
+  );
+  return { style, defs };
+}
+
 function pathOf(points: readonly Point[]): string {
   return points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${round(point.x)} ${round(point.y)}`)
@@ -82,11 +123,13 @@ export function CoiledBarPortrait({
   /** The key, set beside the bar. */
   readonly children: ReactNode;
 }) {
+  const uid = React.useId();
   return (
     <div className="ds-portrait ds-portrait--coil">
       {(['narrow', 'wide'] as const).map((size) => {
         const layout = COIL_LAYOUTS[size];
         const geometry = coiledBar(items, layout);
+        const screen = screenFor(uid, size);
         return (
           <svg
             key={size}
@@ -95,7 +138,9 @@ export function CoiledBarPortrait({
             role="img"
             aria-label={label}
             data-layout={size}
+            style={screen.style}
           >
+            {screen.defs}
             {geometry.stretches.map((stretch, index) => {
               const item = items[index]!;
               const d = pathOf(stretch.points);
@@ -192,12 +237,14 @@ export function StackedFieldsPortrait({
   readonly columns: readonly FieldPortraitColumn[];
   readonly children: ReactNode;
 }) {
+  const uid = React.useId();
   return (
     <div className="ds-portrait ds-portrait--fields">
       <div className="ds-portrait__key">{children}</div>
       {(['narrow', 'wide'] as const).map((size) => {
         const layout = FIELD_LAYOUTS[size];
         const geometry = stackedFields(columns, layout);
+        const screen = screenFor(uid, size);
         return (
           <svg
             key={size}
@@ -206,7 +253,9 @@ export function StackedFieldsPortrait({
             role="img"
             aria-label={label}
             data-layout={size}
+            style={screen.style}
           >
+            {screen.defs}
             {geometry.columns.map((column, index) => {
               const center = round(column.x + geometry.columnWidth / 2);
               return (
@@ -331,12 +380,14 @@ export function FoldedBarPortrait({
   /** How to read the form, set above the bars. */
   readonly children: ReactNode;
 }) {
+  const uid = React.useId();
   return (
     <div className="ds-portrait ds-portrait--fold">
       <div className="ds-portrait__key">{children}</div>
       {(['narrow', 'wide'] as const).map((size) => {
         const layout = FOLD_LAYOUTS[size];
         const geometry = foldedBars(items, layout);
+        const screen = screenFor(uid, size);
         const half = layout.thickness / 2;
         return (
           <svg
@@ -346,7 +397,9 @@ export function FoldedBarPortrait({
             role="img"
             aria-label={label}
             data-layout={size}
+            style={screen.style}
           >
+            {screen.defs}
             {geometry.bars.map((bar, index) => {
               const item = items[index]!;
               const d = pathOf(bar.points);

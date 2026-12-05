@@ -158,7 +158,10 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     '2. Every sentence of fact in "summary" and "historicalContext" must be traceable to at ' +
     "least one citation whose quote is copied verbatim from a supplied evidence document's " +
     'text.\n' +
-    '3. Never invent dates, names, events, or quotes that are not present in the evidence.',
+    '3. Never invent dates, names, events, or quotes that are not present in the evidence.\n' +
+    '4. Write each sentence so that one cited quote states its fact. A sentence that connects, ' +
+    'sums up or draws a conclusion from several facts has no single quote behind it and fails ' +
+    'review; cut it or split it into sentences that each rest on one quote.',
 
   'WHAT AN ENTRY IS FOR. Significance, not fabric.\n' +
     'An entry says who the subject mattered to, what happened there, which people, ' +
@@ -176,7 +179,9 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     'padding with generic prose. If the supplied evidence establishes nothing about Black ' +
     'history beyond the bare fact of listing, write only what the evidence supports and return ' +
     'null for "historicalContext". A short honest entry is correct; a padded architectural one ' +
-    'is not.',
+    'is not. Do not fill space with sentences about the evidence itself ("the record says ' +
+    'nothing about his career"); state a limit only when a reader needs it, such as a disputed ' +
+    'attribution.',
 
   'VOICE. Neo, the house narrator (docs/content/neo-voice.md).\n' +
     'Write like a well-read Black American in their early thirties explaining this place or ' +
@@ -185,6 +190,13 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     '("trailblazer", "paved the way", "rich history", "testament to", "pivotal role", "served ' +
     'as the hub/heart/headquarters of"), never use "Negro" or "colored" as your own word outside ' +
     'a proper name or quotation, no em dashes, use contractions, and no slang, dialect or "we".',
+
+  'DATED SOURCES. A source speaks for its own date.\n' +
+    'Who runs, owns or leads something, and what a person is doing, are facts about the ' +
+    'moment the source was written. State them in past tense tied to that moment ("A 2009 ' +
+    'profile said his son ran the paper"), never with "now", "currently" or "today", ' +
+    'unless the evidence itself is current and says so. Never name a month without its ' +
+    'year ("launched in June"); if the evidence gives no year, leave the month out.',
 
   'PRIVACY. A hard safety rule.\n' +
     'Never state a street address, house number, coordinate pair, or other parcel-precise ' +
@@ -233,7 +245,9 @@ export function buildEnrichmentUserPrompt(
           '"ENTERTAINMENT/RECREATION" are NPS form vocabulary, not English. Say what the ' +
           'classification means in plain words ("recognized for its Black heritage") or leave it out',
         'topicIds must only use ids from allowedTopicIds; omit if none clearly apply',
-        'eraBuckets must be decade labels ("1950s") grounded in a year present in the evidence',
+        'eraBuckets must be decade labels ("1950s") grounded in a year present in the evidence, ' +
+          "and only years of the subject's own history (founded, built, operating, events at or by " +
+          "the subject), not years of a related person's separate activities",
         ...(addressGuardApplies(subject)
           ? [
               'PRIVACY (hard rule for this subject): never state a street address, house number, ' +

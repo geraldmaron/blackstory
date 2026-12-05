@@ -114,6 +114,19 @@
   line-height: 1;
 }
 
+/* Between the phone bar and a wide one the four tabs leave the field about 7rem: the key hint
+   goes so the word "Search" is not cut to its first letter. */
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .ds-bar__search:not(:focus-within)::after {
+    display: none;
+  }
+
+  .ds-bar__search-region {
+    flex-shrink: 0;
+    width: 7.75rem;
+  }
+}
+
 .ds-bar__search:hover {
   border-color: var(--ds-bar-ink-muted);
 }
@@ -414,42 +427,4 @@
   .ds-bar__tool {
     transition-duration: 0.01ms;
   }
-}
-
-/* —— v11 corner chrome ————————————————————————————————————————————————————————
-   On the Door the bar is not a bar: the wordmark, the four destinations and search sit in the
-   world's top corners in the mono caps voice, on a shade that fades into the scene instead of a
-   glass strip with a hairline (design-direction-v11.md §4.4). Destinations stay in words. Every
-   other surface keeps the bar, because a sheet scrolls under it there. The bar holds
-   its ink ground there in either theme (`data-ground-fixed`, CommandBar.tsx). */
-body:has([data-surface='door']) .ds-bar {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--ds-canvas) 82%, transparent) 0,
-    color-mix(in srgb, var(--ds-canvas) 55%, transparent) 60%,
-    transparent 100%
-  );
-  box-shadow: none;
-  padding-bottom: var(--ds-space-4);
-}
-
-/* The front page ends on paper (its contents), and a shade that fades to nothing lets the paper
-   and its search field show through the nav. There the bar is solid ink from edge to edge. */
-body:has(.ds-front) .ds-bar {
-  background: var(--ds-canvas);
-}
-
-/* Corners, not a centered column: from 64rem the wordmark and the tools sit at the same inset as
-   the world's other corner pieces (the reader switches, the time rail), however wide the window. */
-@media (min-width: 64rem) {
-  body:has([data-surface='door']) .ds-bar__inner {
-    width: calc(100% - var(--ds-space-6) * 2);
-  }
-}
-
-body:has([data-surface='door']) .ds-bar__tabs .ds-tabs__tab {
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-caption);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }

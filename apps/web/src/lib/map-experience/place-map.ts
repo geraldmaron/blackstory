@@ -282,6 +282,24 @@ export type PlaceMapCollection = {
 const collectionCache = new WeakMap<PlaceGroups, PlaceMapCollection>();
 
 /** Tokens plus record marks, the data of the entities source on a grouped plate. */
+/**
+ * Whether a place's count says nothing its marks do not: one record, and that record has its own
+ * mark. A "1" beside one dot is noise. A count stays wherever it holds a record with no mark
+ * (county or state precision), and a state always keeps its count.
+ */
+export function placeTokenIsSpoken(
+  level: PlaceToken['level'],
+  breakdown: {
+    readonly site: number;
+    readonly area: number;
+    readonly county: number;
+    readonly state: number;
+  },
+): boolean {
+  if (level === 'state') return false;
+  return breakdown.site + breakdown.area === 1 && breakdown.county + breakdown.state === 0;
+}
+
 export function placeMapCollection(
   collection: ExploreMapFeatureCollection,
   counties: CountyGeometryCollection | undefined,
@@ -290,12 +308,12 @@ export function placeMapCollection(
   const cached = collectionCache.get(groups);
   if (cached) return cached;
   const drawnAt = new Map(groups.sites.map((site) => [site.id, site.drawnPoint] as const));
-  const squared = (id: string) => groups.pathById.get(id)?.square !== undefined;
   const features: PlaceMapFeature[] = [];
   const openZooms = placeOpenZooms(groups);
   const frames = placeFrameBounds(groups);
   for (const token of groups.tokens) {
     const count = token.memberIds.length;
+    if (placeTokenIsSpoken(token.level, token.breakdown)) continue;
     features.push({
       type: 'Feature',
       id: token.id,
@@ -335,12 +353,9 @@ export function placeMapCollection(
       geometry: { type: 'Point', coordinates: drawn ?? feature.geometry.coordinates },
       properties: {
         ...feature.properties,
-        minZoom:
-          band !== 'site'
-            ? PLACE_NEVER_ZOOM
-            : squared(feature.properties.entityId)
-              ? PLACE_LEVEL_MIN_ZOOM.site
-              : SITE_MIN_ZOOM,
+        // A record that has a mark shows it at every zoom, as it does on the front page and
+        // beside the list. The place tokens count; they do not stand in for marks that exist.
+        minZoom: 0,
         maxZoom: PLACE_NEVER_ZOOM,
       } as ExploreMapFeature['properties'],
     });

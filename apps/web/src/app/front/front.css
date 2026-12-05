@@ -19,13 +19,104 @@
   --front-bar: var(--ds-island-clearance, 4rem);
   --front-rail: 2.75rem;
   --front-word: var(--ds-text-display);
-  --front-accent: var(--ds-fixed-accent);
+  /* The map's ground and its type follow the reader's theme: ink with paper type in the dark
+     theme, paper with ink type in the light one. Copper is the text copper of that ground. */
+  --front-ground: var(--ds-canvas);
+  --front-ink: var(--ds-ink);
+  --front-accent: var(--ds-accent);
+  --front-light: var(--ds-accent-graphic);
+  /* How far the shade steps the map toward the ground under the words. */
+  --front-shade: 52%;
+  /* Stacked: the window Y where the map's own band ends and the words begin. */
+  --front-band: calc(var(--front-bar) + var(--front-rail) + 30svh);
+  /* How far along the six stops the scroll is; the film sets it. */
+  --rail-at: 0;
+  /* Type over a map is cut out of it by a tight halo in the ground's own color, never by a
+     sheet behind it. */
+  --front-halo:
+    0 0 0.08em var(--front-ground), 0 0 0.3em var(--front-ground),
+    0 0 0.9em color-mix(in srgb, var(--front-ground) 75%, transparent);
   position: relative;
   z-index: var(--ds-z-content);
-  color: var(--ds-fixed-paper);
-  /* Ink until the map's own frame has landed; then the map is the ground. Without WebGL it
-     stays ink and nothing else changes. */
-  background: var(--ds-fixed-ink);
+  color: var(--front-ink);
+  /* The ground until the map's own frame has landed; then the map is the ground. Without WebGL
+     it stays and nothing else changes. */
+  background: var(--front-ground);
+}
+
+/* Paper takes more of a step than ink does: the light map's lights are ringed in ink. */
+:root:not([data-theme='dark']) .ds-retelling {
+  --front-shade: 66%;
+}
+
+/* The brand's artwork in the ink that reads on the nearest ground, as the header picks its
+   lockup (tokens.css `--ds-lockup-on-*`). */
+.ds-retelling img[data-on='light'] {
+  display: var(--ds-lockup-on-light, block);
+}
+
+.ds-retelling img[data-on='dark'] {
+  display: var(--ds-lockup-on-dark, none);
+}
+
+/* —— The shade: one layer for the whole retelling, fixed to the window ———————————— */
+
+/* Under the words the map falls out of focus and a step toward the ground; everywhere else it
+   is untouched. The layer is as tall as the window and holds still while the scenes scroll, so
+   nothing a scene carries can draw an edge across the map. Its shape is a mask with soft edges:
+   stacked, everything below the map's band; pinned, the side the words are on. */
+.ds-retelling__shade {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.ds-retelling__shade::before,
+.ds-retelling__shade::after {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--front-ground) var(--front-shade), transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(1.2);
+  backdrop-filter: blur(9px) saturate(1.2);
+  content: '';
+}
+
+.ds-retelling__shade::before {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--front-band) - 8svh),
+    var(--ds-material-ink) calc(var(--front-band) + 6svh)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--front-band) - 8svh),
+    var(--ds-material-ink) calc(var(--front-band) + 6svh)
+  );
+}
+
+.ds-retelling__shade::after {
+  display: none;
+}
+
+/* Without the blur the tint does all of it, so it is a step stronger. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ds-retelling {
+    --front-shade: 78%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ds-retelling {
+    --front-shade: 88%;
+  }
+
+  .ds-retelling__shade::before,
+  .ds-retelling__shade::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* The ground is stated on the page (`data-ground="ink"`); the retelling paints it, so the map can
@@ -52,7 +143,8 @@
 }
 
 .ds-front:has(.ds-retelling[data-plate='live']) > :not(.ds-retelling),
-.ds-retelling[data-plate='live'] > :not(.ds-scene, .ds-retelling__stage, .ds-retelling__landing),
+.ds-retelling[data-plate='live']
+  > :not(.ds-scene, .ds-retelling__stage, .ds-retelling__landing, .ds-retelling__shade),
 .ds-retelling[data-plate='live'] .ds-scene__pin > :not(.ds-scene__words, .ds-scene__year),
 .ds-retelling[data-plate='live'] .ds-scene__words > :not(.ds-scene__ways),
 .ds-retelling[data-plate='live'] :is(.ds-scene__year, .ds-scene__ways) > * {
@@ -79,65 +171,201 @@
   display: none;
 }
 
-/* —— The rail: all six words, the current one marked, and the way out ———————————— */
+/* —— The rail: the route through the six words ——————————————————————————————————— */
 
+/* Six stops on one line, drawn as the map draws a record: a ring, filled once the scroll has
+   reached it. The line between two stops fills in copper as the scroll crosses it (`--rail-at`,
+   set by the film; 0 without script, which leaves six open rings and their words). */
 .ds-retelling__rail {
   position: sticky;
   top: var(--front-bar);
   z-index: 3; /* local: order inside the retelling's own scenes */
   display: flex;
   align-items: center;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-4);
   height: var(--front-rail);
   margin-bottom: calc(-1 * var(--front-rail));
   padding: 0 var(--front-edge);
-  background: color-mix(in srgb, var(--ds-fixed-ink) 90%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 18%, transparent);
   font: var(--ds-text-meta) / 1 var(--ds-font-mono);
+  text-shadow: var(--front-halo);
+}
+
+/* No bar and no rule under it: the ground thins out below the rail into the map. */
+.ds-retelling__rail::before {
+  position: absolute;
+  /* Up to the window's top, so nothing shows over the rail where a phone has no header. */
+  inset: calc(-1 * var(--front-bar)) 0 calc(-1 * var(--ds-space-8));
+  z-index: -1; /* local: under the rail's own stops and words */
+  background: linear-gradient(
+    to bottom,
+    var(--front-ground) 0,
+    color-mix(in srgb, var(--front-ground) 92%, transparent) 55%,
+    transparent 100%
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .ds-retelling__rail ol {
   display: flex;
   flex: 1 1 auto;
+  align-items: center;
   min-width: 0;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
   list-style: none;
-  scrollbar-width: none;
+}
+
+.ds-retelling__rail li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+
+.ds-retelling__rail li:last-child {
+  flex: none;
+}
+
+/* The line to the next stop. Its traveled part is copper: this line's own share of `--rail-at`,
+   so the five lines fill as one. */
+.ds-retelling__rail li:not(:last-child)::after {
+  --rail-seg: calc(clamp(0, calc(var(--rail-at) - var(--i)), 1) * 100%);
+  flex: 1 1 0;
+  min-width: var(--ds-space-3);
+  height: 2px;
+  margin-inline: var(--ds-space-2);
+  background: linear-gradient(
+    to right,
+    var(--front-light) var(--rail-seg),
+    color-mix(in srgb, var(--front-ink) 30%, transparent) var(--rail-seg)
+  );
+  content: '';
 }
 
 .ds-retelling__rail a {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  min-height: var(--front-rail);
-  padding: 0 var(--ds-space-3);
-  color: color-mix(in srgb, var(--ds-fixed-paper) 72%, transparent);
+  gap: var(--ds-space-2);
+  min-height: 2.75rem;
+  color: color-mix(in srgb, var(--front-ink) 74%, transparent);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.ds-retelling__rail a:hover,
-.ds-retelling__rail a[aria-current] {
-  color: var(--ds-fixed-paper);
+/* A stop is a light: the ring a record has on the map, filled as the scroll reaches it. */
+.ds-retelling__stop {
+  position: relative;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border: 1.5px solid var(--front-light);
+  border-radius: 50%;
 }
 
+.ds-retelling__stop::after {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  background: var(--front-light);
+  content: '';
+  opacity: clamp(0, calc((var(--rail-at) - var(--i)) * 4 + 1), 1);
+}
+
+.ds-retelling__label em {
+  font-style: normal;
+}
+
+.ds-retelling__rail a:hover,
 .ds-retelling__rail a[aria-current] {
-  box-shadow: inset 0 -2px 0 var(--front-accent);
+  color: var(--front-ink);
+}
+
+/* The stop the scroll is on: a larger light with a glow, and its word in the scene's own
+   voice, the changing word in copper italic. */
+.ds-retelling__rail a[aria-current] .ds-retelling__stop {
+  scale: 1.35;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--front-light) 28%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--front-light) 55%, transparent);
+}
+
+.ds-retelling__rail a[aria-current] .ds-retelling__label {
+  font: 600 var(--ds-text-body-sm) / 1 var(--ds-font-display);
+}
+
+.ds-retelling__rail a[aria-current] .ds-retelling__label em {
+  font: italic 500 var(--ds-text-body) / 1 var(--ds-font-editorial);
+  color: var(--front-accent);
 }
 
 .ds-retelling__rail .ds-retelling__skip {
   flex: none;
-  padding: 0;
-  color: var(--ds-fixed-paper);
+  color: var(--front-ink);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+/* Where six words do not fit, the rail is the six lights and the current word only. */
+@media (max-width: 63.99rem) {
+  .ds-retelling__rail a:not([aria-current]) .ds-retelling__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ds-retelling__rail a:not([aria-current]) {
+    /* Still a full-size target around a small light. */
+    min-width: 1.5rem;
+    justify-content: center;
+  }
+
+  .ds-retelling__rail li:not(:last-child)::after {
+    margin-inline: var(--ds-space-1);
+    min-width: var(--ds-space-1);
+  }
 }
 
 .ds-retelling a:focus-visible,
 .ds-retelling button:focus-visible {
   outline: var(--ds-focus-width) solid var(--front-accent);
   outline-offset: var(--ds-focus-offset);
+}
+
+/* A phone: the route takes the rail's first row, and the way out and the switch its second. */
+@media (max-width: 40rem) {
+  .ds-retelling {
+    --front-rail: 5rem;
+  }
+
+  .ds-retelling__rail {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: space-between;
+    row-gap: 0;
+  }
+
+  .ds-retelling__rail ol {
+    flex-basis: 100%;
+  }
+}
+
+/* Stacked, a scene's words scroll through the map's band, where the map's own name flag for the
+   ringed place would sit across them. The scene names the place right under the band, so the
+   ring stays and the flag goes. Pinned, the flag has the landing to itself and stays. */
+body:has(.ds-retelling) .ds-map-callout--flag {
+  visibility: hidden;
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body:has(.ds-retelling:not([data-still])) .ds-map-callout--flag {
+    visibility: visible;
+  }
 }
 
 /* —— A scene, stacked ————————————————————————————————————————————————————————— */
@@ -148,27 +376,46 @@
   scroll-margin-top: calc(var(--front-bar) + var(--front-rail));
 }
 
+/* No ground of its own: the map runs under every scene and the shade above does the rest. */
 .ds-scene__pin {
   display: grid;
   gap: var(--ds-space-4);
-  padding: 0 var(--front-edge) var(--ds-space-6);
-  /* Ink under everything but the heading's window. */
-  background: linear-gradient(
-    to bottom,
-    transparent 0,
-    var(--ds-fixed-ink) 30svh,
-    var(--ds-fixed-ink) 100%
-  );
+  padding: 0 var(--front-edge) var(--ds-space-10);
+  text-shadow: var(--front-halo);
 }
 
-/* The heading's window onto the map. */
+/* The scene opens on the map's band, where its place lands, and its word stands under that. */
 .ds-scene__words {
   display: grid;
   align-content: end;
   gap: var(--ds-space-3);
   box-sizing: border-box;
-  min-height: 32svh;
+  min-height: calc(var(--front-band) + 6svh);
   padding-top: calc(var(--front-bar) + var(--front-rail) + var(--ds-space-6));
+}
+
+/* Stacked, the words scroll up toward the map's band, where the lights are in focus and type
+   would sit across them. So each piece of type goes as it crosses the band's foot and comes back
+   on the way down, tied to the scroll. The photograph is its own ground and passes over the
+   band whole. Without view timelines the shade below covers the band instead. */
+@supports (animation-timeline: view()) {
+  .ds-scene__words > :not(.ds-scene__heading--mark),
+  .ds-scene__heading--mark img,
+  .ds-scene__record,
+  .ds-scene__slip,
+  .ds-scene__year,
+  .ds-scene__leg,
+  .ds-town {
+    animation: front-out linear both;
+    animation-timeline: view(block var(--front-band) 0%);
+    animation-range: exit 0% exit 100%;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .ds-retelling {
+    --front-band: calc(var(--front-bar) + var(--front-rail) + 10svh);
+  }
 }
 
 .ds-scene__heading {
@@ -190,16 +437,33 @@
 .ds-scene__sentence {
   max-width: 34rem;
   margin: 0;
-  font: var(--ds-text-editorial-lede) / 1.4 var(--ds-font-editorial);
+  font: 500 var(--ds-text-editorial-lede) / 1.4 var(--ds-font-editorial);
 }
 
+/* The way to the next place: distance and direction on the route's own copper line, with no
+   band behind it. Stacked it stands at the head of its scene, over the map's band; pinned it
+   rides the foot of the window while the camera travels. */
 .ds-scene__leg {
+  position: absolute;
+  top: var(--ds-space-3);
+  left: var(--front-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
   margin: 0;
-  padding: var(--ds-space-3) var(--front-edge);
-  border-top: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 18%, transparent);
-  background: var(--ds-fixed-ink);
-  color: color-mix(in srgb, var(--ds-fixed-paper) 78%, transparent);
+  color: var(--front-ink);
   font: var(--ds-text-meta) / 1.3 var(--ds-font-mono);
+  letter-spacing: var(--ds-tracking-meta);
+  text-shadow: var(--front-halo);
+  text-transform: uppercase;
+}
+
+.ds-scene__leg::before {
+  flex: none;
+  width: var(--ds-space-8);
+  height: 2px;
+  background: var(--front-light);
+  content: '';
 }
 
 .ds-scene__record {
@@ -214,7 +478,7 @@
   align-items: center;
   min-height: 2.75rem;
   justify-self: start;
-  color: var(--ds-fixed-paper);
+  color: var(--front-ink);
   font: 700 var(--ds-text-display-2) / 1.08 var(--ds-font-display);
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -225,25 +489,26 @@
 }
 
 .ds-scene__place {
-  color: color-mix(in srgb, var(--ds-fixed-paper) 78%, transparent);
+  color: var(--front-ink);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-meta);
   letter-spacing: var(--ds-tracking-meta);
   text-transform: uppercase;
 }
 
-/* The mounted plate: the print, its credit, and its label hung directly under it. The label
-   never covers the print's credit line. */
+/* The photograph, then its one claim. The photograph is the largest thing in the scene and is
+   never covered; the claim is type on the ground with a copper rule beside it, not a sheet. */
 .ds-scene__plate {
   display: grid;
-  max-width: 34rem;
+  gap: var(--ds-space-5);
+  max-width: 44rem;
 }
 
-.ds-scene__plate .ds-scene__slip {
-  position: relative;
-  margin: var(--ds-space-3) 0 0;
-  border-inline-start: 3px solid var(--front-accent);
-  box-shadow: var(--ds-shadow-sheet);
+.ds-scene__slip {
+  box-sizing: border-box;
+  max-width: 34rem;
+  padding-inline-start: var(--ds-space-4);
+  border-inline-start: 2px solid var(--front-light);
 }
 
 /* One claim, so no ordinal and no ruled list: the statement is the label's text. */
@@ -266,7 +531,6 @@
 }
 
 .ds-scene__exhibit {
-  max-width: 34rem;
   margin: 0;
 }
 
@@ -274,17 +538,18 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 30svh;
+  max-height: 46svh;
   object-fit: cover;
 }
 
-.ds-scene__slip,
 .ds-town {
   box-sizing: border-box;
   max-width: 34rem;
-  padding: var(--ds-space-4);
-  background: var(--ds-surface);
-  color: var(--ds-ink);
+}
+
+/* A control keeps its own face. */
+.ds-town__fields {
+  text-shadow: none;
 }
 
 /* —— Scene 1 and scene 6: the word alone on the map ———————————————————————————— */
@@ -298,44 +563,28 @@
   background: none;
 }
 
+/* The last scene is as tall as the window, so its words land in the shade under the country. */
 .ds-scene[data-kind='country'] .ds-scene__pin {
-  min-height: 70svh;
+  min-height: 100svh;
+  align-content: end;
+  padding-bottom: 14svh;
 }
 
-/* Scene 1 is the first screen: the map at full brightness, with ink at the left where the brand
-   panel and the year are read, thinning to nothing past the middle of the window. */
-.ds-scene[data-kind='word'] {
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--ds-fixed-ink) 86%, transparent) 0,
-    color-mix(in srgb, var(--ds-fixed-ink) 70%, transparent) 40%,
-    transparent 72%
-  );
-}
-
+/* Scene 1 is the first screen. Stacked, the country stands in the map's band and the brand
+   panel under it; pinned, the panel is at the left and the country beside it (the film fits the
+   camera to whichever it is). */
 .ds-scene[data-scene='history'] .ds-scene__pin {
   grid-template-rows: 1fr auto;
-  min-height: calc(100svh - var(--front-bar));
-  padding-top: calc(var(--front-rail) + var(--ds-space-6));
+  /* Less the header whether it is fixed or, on a phone, in flow above this scene. */
+  min-height: calc(100svh - var(--ds-header-h));
+  padding-top: calc(var(--front-band) + var(--ds-space-6));
   /* Clear of the phone's tab bar, so the year and its sentence are on the first screen. */
   padding-bottom: calc(var(--ds-tabbar-h, 0px) + var(--ds-space-10));
 }
 
 .ds-scene[data-scene='history'] .ds-scene__words {
-  align-self: center;
+  align-self: start;
   gap: var(--ds-space-4);
-}
-
-/* A phone's column puts the mark's right half over the densest lights, so the ink runs the
-   whole width there instead of thinning out by the middle. */
-@media (max-width: 40rem) {
-  .ds-scene[data-kind='word'] {
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--ds-fixed-ink) 86%, transparent) 0,
-      color-mix(in srgb, var(--ds-fixed-ink) 60%, transparent) 100%
-    );
-  }
 }
 
 /* Scene 1 shows the brand, not the word: "History" is read, not seen, until the scroll leaves. */
@@ -346,14 +595,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* The line crosses the lights, so each of its lines stands on its own strip of ink. */
-.ds-scene__year-caption {
-  padding: 0 var(--ds-space-2);
-  background: color-mix(in srgb, var(--ds-fixed-ink) 82%, transparent);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 .ds-scene__year-caption {
@@ -374,6 +615,8 @@
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: var(--ds-tracking-numeral);
   color: var(--front-accent);
+  /* The halo as a filter: a text-shadow would paint over the halftone (`.ds-halftone`). */
+  filter: drop-shadow(0 0 0.08em var(--front-ground)) drop-shadow(0 0 0.3em var(--front-ground));
 }
 
 .ds-scene__year-caption {
@@ -395,152 +638,46 @@
   justify-items: center;
   justify-self: center;
   max-width: 40rem;
-  padding: var(--ds-space-6);
-  background: color-mix(in srgb, var(--ds-fixed-ink) 82%, transparent);
   text-align: center;
 }
 
-.ds-scene[data-kind='country'] .ds-scene__heading {
-  /* "Black History" has to fit a phone's column on one line, or it cannot close into the name. */
-  font-size: min(var(--front-word), 11.5vw);
-  /* The mark stands taller than the letters. */
-  line-height: 1.8;
-  white-space: nowrap;
+/* The last scene shows the name once, as the official lockup, at the largest size the page
+   gives the brand. */
+.ds-scene__arrival {
+  display: block;
+  /* Sized from the window, not its column: the centered column takes its width from this. */
+  width: min(100vw - 2 * var(--front-edge), clamp(16rem, 56vw, 48rem));
+}
+
+.ds-scene__arrival img {
+  width: 100%;
+  height: auto;
 }
 
 .ds-scene[data-kind='country'] .ds-scene__ways {
   justify-content: center;
 }
 
-/* "Black History" closes into "BlackStory", and the typed word is then the wordmark itself: the
-   site's display face is the wordmark's (Outfit), set here at the wordmark's weight and tracking
-   (live-lockup.css, generated from the kit). The "Hi" with its space and the small "s" are tracks that
-   shut, and the capital is one that opens, so no letter's width is written down. The symbol
-   stands beside the word exactly where the lockup has it; its place is in ems of the type, from
-   the same file. Closed, with the symbol, is the resting state: without script, held still or
-   under reduced motion the lockup is just there. */
-.ds-scene__closing {
-  position: relative;
-  display: inline-block;
-  /* The heading's line is taller than the word (above), which is the symbol's room. */
-  line-height: 1;
-  /* The kit's numbers, generated into live-lockup.css. */
-  font-weight: var(--lockup-weight);
-  letter-spacing: var(--lockup-tracking);
-  translate: var(--lockup-shift) 0;
-}
-
-.ds-scene__closing-word > span {
-  display: inline-grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-}
-
-.ds-scene__closing-word > span > span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: pre;
-}
-
-.ds-scene__closing-word > [data-part='cap'] {
-  grid-template-columns: 1fr;
-  opacity: 1;
-}
-
-/* The symbol's 2048 square, sized and placed in ems of the type so that it stands beside the
-   word exactly where the lockup has it. */
-.ds-scene__closing-mark {
-  position: absolute;
-  top: var(--lockup-symbol-top);
-  left: var(--lockup-symbol-left);
-  width: var(--lockup-symbol-size);
-  max-width: none;
-  height: auto;
-}
-
-/* These states exist only once the film has started (it sets `data-plate`) and only where motion
-   is wanted. If the script never arrives, or motion is reduced, the scene rests closed with its
-   symbol and its line showing. */
+/* The arrival: as the last scene crosses the window the map under it goes out of focus (the
+   shade) and the name comes into focus over it, then its line and its link come up. Tied to the
+   lockup's own crossing of the window, so it plays the same stacked or pinned and backward on
+   the way up. Without script, held still, under reduced motion or without view timelines the
+   lockup is just there. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* One movement, not three steps: the word starts to close after a short hold, the symbol
-     starts to arrive from the left while the word is still closing, and the line under them
-     comes up as the two settle. */
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing,
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-word > span {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      translate calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75);
-  }
+  @supports (animation-timeline: view()) {
+    .ds-retelling[data-plate]:not([data-still]) .ds-scene__arrival {
+      animation: front-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
 
-  /* The letters that leave fade before their tracks finish shutting, and the capital comes up
-     as its track opens, so no letter is seen sliced at a track's edge. */
-  .ds-retelling[data-plate]:not([data-still])
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      opacity var(--ds-duration-slow) var(--ds-ease-standard) calc(var(--ds-duration-slow) * 0.75);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-word > [data-part='cap'] {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      opacity calc(var(--ds-duration-slow) * 1.4) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 1.5);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-mark {
-    transition:
-      opacity calc(var(--ds-duration-slow) * 2) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 1.25),
-      translate calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-entrance)
-        calc(var(--ds-duration-slow) * 1.1);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene[data-kind='country'] .ds-scene__tagline {
-    transition: opacity calc(var(--ds-duration-slow) * 1.5) var(--ds-ease-standard)
-      calc(var(--ds-duration-slow) * 2.75);
-  }
-
-  /* Until the scene is the current one it reads "Black History" and the rest waits. */
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    :is(.ds-scene__closing, .ds-scene__closing-mark, .ds-scene__closing-word > span),
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene[data-kind='country']
-    .ds-scene__tagline {
-    transition-delay: 0s;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story']) .ds-scene__closing {
-    translate: 0 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-mark {
-    translate: -0.35em 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    grid-template-columns: 1fr;
-    opacity: 1;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-word
-    > [data-part='cap'] {
-    grid-template-columns: 0fr;
-    opacity: 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    :is(.ds-scene__closing-mark, .ds-scene[data-kind='country'] .ds-scene__tagline) {
-    opacity: 0;
+    .ds-retelling[data-plate]:not([data-still])
+      .ds-scene[data-kind='country']
+      :is(.ds-scene__tagline, .ds-scene__ways) {
+      animation: front-in linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 14%;
+    }
   }
 }
 
@@ -575,7 +712,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--ds-fixed-paper);
+  color: var(--front-ink);
+  font-weight: 600;
+  text-decoration-color: var(--front-light);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
 
@@ -652,13 +792,17 @@
       --scene-his-story, --scene-her-story, --scene-your-story, --scene-their-story,
       --scene-black-story;
     --front-top: calc(var(--front-bar) + var(--front-rail) + var(--ds-space-8));
+    /* The words' column and the photograph's. Both give way as the window narrows, so the
+       landing between them keeps room for the place. */
+    --front-col-a: clamp(22rem, 30vw, 28rem);
+    --front-col-b: clamp(18rem, 44vw - 10rem, 38rem);
   }
 
   .ds-retelling:not([data-still]) .ds-retelling__landing {
     top: var(--front-top);
-    right: min(38vw, 34rem);
+    right: calc(var(--front-edge) + var(--front-col-b) + var(--ds-space-4));
     bottom: 12svh;
-    left: min(40vw, 32rem);
+    left: calc(var(--front-edge) + var(--front-col-a) + var(--ds-space-4));
     height: auto;
   }
 
@@ -681,6 +825,7 @@
     margin: 0;
     font: 600 var(--front-word) / 1 var(--ds-font-display);
     letter-spacing: -0.01em;
+    text-shadow: var(--front-halo);
     white-space: nowrap;
   }
 
@@ -708,18 +853,16 @@
     grid-area: 1 / 1;
   }
 
-  /* The space, the "s" and the capital "S" each open from nothing: a track that grows to its
-     letter's own width, so no letter's width is written down here. */
+  /* The space and the "s" each open from nothing: a track that grows to its letter's own
+     width, so no letter's width is written down here. */
   .ds-retelling:not([data-still]) .ds-retelling__gap,
-  .ds-retelling:not([data-still]) .ds-retelling__s,
-  .ds-retelling:not([data-still]) .ds-retelling__cap {
+  .ds-retelling:not([data-still]) .ds-retelling__s {
     display: inline-grid;
     grid-template-columns: 0fr;
   }
 
   .ds-retelling:not([data-still]) .ds-retelling__gap > span,
-  .ds-retelling:not([data-still]) .ds-retelling__s > span,
-  .ds-retelling:not([data-still]) .ds-retelling__cap > span {
+  .ds-retelling:not([data-still]) .ds-retelling__s > span {
     min-width: 0;
   }
 
@@ -753,7 +896,7 @@
     position: sticky;
     top: 0;
     box-sizing: border-box;
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr) minmax(0, min(32vw, 30rem));
+    grid-template-columns: var(--front-col-a) minmax(0, 1fr) var(--front-col-b);
     grid-template-rows: auto auto 1fr;
     align-content: start;
     column-gap: var(--ds-space-8);
@@ -767,6 +910,16 @@
   .ds-retelling:not([data-still]) .ds-scene__pin > * {
     grid-column: 1;
     align-self: start;
+  }
+
+  /* Pinned, nothing scrolls into a band: the stacked layout's leaving fade is off. */
+  .ds-retelling:not([data-still]) .ds-scene__words > *,
+  .ds-retelling:not([data-still]) .ds-scene__heading--mark img,
+  .ds-retelling:not([data-still]) .ds-scene__record,
+  .ds-retelling:not([data-still]) .ds-scene__slip,
+  .ds-retelling:not([data-still]) .ds-scene__year,
+  .ds-retelling:not([data-still]) .ds-town {
+    animation: none;
   }
 
   .ds-retelling:not([data-still]) .ds-scene__words {
@@ -784,8 +937,14 @@
     white-space: nowrap;
   }
 
-  /* The plate rises beside the word, which only fills the left of the window. */
+  /* Pinned, the plate is not a column of its own: the claim stands with the words, in the
+     shade, and the photograph takes the far side of the window at the largest size the window
+     gives it. The landing is between the two. */
   .ds-retelling:not([data-still]) .ds-scene__plate {
+    display: contents;
+  }
+
+  .ds-retelling:not([data-still]) .ds-scene__exhibit {
     grid-column: 3;
     grid-row: 1 / -1;
     align-self: start;
@@ -793,16 +952,20 @@
     margin-top: calc(-1 * (var(--front-word) * 1.08 + var(--ds-space-4)));
   }
 
-  /* Wide: the label reaches out of the plate toward the words, so the two columns read as one
-     exhibit rather than text here and a picture there. */
-  .ds-retelling:not([data-still]) .ds-scene__plate .ds-scene__slip {
-    margin-inline: calc(-1 * var(--ds-space-10)) var(--ds-space-8);
+  .ds-retelling:not([data-still]) .ds-scene__exhibit img {
+    max-height: min(62svh, 100svh - 20rem);
   }
 
-  /* The print gives up height before its label leaves the window: about 33rem holds the plate's
-     top, the credit, the label and the foot padding. */
-  .ds-retelling:not([data-still]) .ds-scene__exhibit img {
-    max-height: min(48svh, 100svh - 33rem);
+  .ds-retelling:not([data-still]) .ds-scene__slip {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  /* A short window: the claim gives up size before it leaves the window. */
+  @media (max-height: 50rem) {
+    .ds-retelling:not([data-still]) .ds-scene__slip .ds-evidence__statement {
+      font-size: var(--ds-text-body);
+    }
   }
 
   /* Scene 1 keeps its dark ground; scene 6 lands its artwork where the word was. */
@@ -872,46 +1035,10 @@
     align-self: end;
   }
 
-  /* Pinned, the scene becomes current while it is still below the window, so the close also
-     waits for it to land. */
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    :is(.ds-scene__closing, .ds-scene__closing-mark, .ds-scene__closing-word > span),
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene[data-kind='country']
-    .ds-scene__tagline {
-    transition-delay: 0s;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story'] .ds-scene__closing {
-    translate: 0 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story'] .ds-scene__closing-mark {
-    translate: -0.35em 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    grid-template-columns: 1fr;
-    opacity: 1;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene__closing-word
-    > [data-part='cap'] {
-    grid-template-columns: 0fr;
-    opacity: 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    :is(.ds-scene__closing-mark, .ds-scene[data-kind='country'] .ds-scene__tagline) {
-    opacity: 0;
-  }
-
   /* The last scene stands in the middle of the window on the whole country, and the persistent
      word steps aside for it. */
-  .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__stage {
+  .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__stage,
+  .ds-retelling:not([data-still])[data-to='black-story'] .ds-retelling__stage {
     opacity: 0;
   }
 
@@ -921,6 +1048,19 @@
     align-content: center;
     padding-top: var(--front-top);
     padding-bottom: var(--ds-space-10);
+  }
+
+  /* Pinned, the lockup lands in the middle of the window, so its arrival runs until there. */
+  @supports (animation-timeline: view()) {
+    .ds-retelling[data-plate]:not([data-still]) .ds-scene__arrival {
+      animation-range: entry 0% cover 44%;
+    }
+
+    .ds-retelling[data-plate]:not([data-still])
+      .ds-scene[data-kind='country']
+      :is(.ds-scene__tagline, .ds-scene__ways) {
+      animation-range: cover 18% cover 34%;
+    }
   }
 
   .ds-retelling:not([data-still]) .ds-scene[data-kind='country'] .ds-scene__words {
@@ -935,39 +1075,45 @@
     height: auto;
     overflow: visible;
     clip-path: none;
-    font-size: min(var(--ds-text-hero), 9vw);
   }
 
-  /* Ink behind the middle of the window, thinning to the lights at its edges. */
-  .ds-retelling:not([data-still]) .ds-scene[data-kind='country'] {
-    background: radial-gradient(
-      ellipse at center,
-      color-mix(in srgb, var(--ds-fixed-ink) 86%, transparent) 0,
-      color-mix(in srgb, var(--ds-fixed-ink) 66%, transparent) 45%,
-      transparent 85%
+  /* The shade, pinned: the side the words are on, and for the last scene the middle of the
+     window. The one becomes the other as that scene crosses the window (below). */
+  .ds-retelling:not([data-still]) .ds-retelling__shade::before {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--ds-material-ink) calc(var(--front-edge) + var(--front-col-a) - 6rem),
+      transparent calc(var(--front-edge) + var(--front-col-a) + 9rem)
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-material-ink) calc(var(--front-edge) + var(--front-col-a) - 6rem),
+      transparent calc(var(--front-edge) + var(--front-col-a) + 9rem)
     );
   }
 
-  /* Words on the left read against the ink ground, thinning toward the map. */
-  .ds-retelling:not([data-still]) .ds-scene[data-kind='record'] .ds-scene__pin,
-  .ds-retelling:not([data-still]) .ds-scene[data-kind='town'] .ds-scene__pin {
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--ds-fixed-ink) 84%, transparent) 0,
-      color-mix(in srgb, var(--ds-fixed-ink) 70%, transparent) 26rem,
-      transparent 44rem
+  .ds-retelling:not([data-still]) .ds-retelling__shade::after {
+    display: block;
+    opacity: 0;
+    -webkit-mask-image: radial-gradient(
+      ellipse 46% 38% at center,
+      var(--ds-material-ink) 35%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 46% 38% at center,
+      var(--ds-material-ink) 35%,
+      transparent 100%
     );
   }
 
   /* Where the camera is going, while it travels: one line at the foot of the window. */
   .ds-retelling:not([data-still]) .ds-scene__leg {
     position: fixed;
+    top: auto;
     bottom: var(--ds-space-8);
     left: 50%;
     z-index: 3; /* local: order inside the retelling's own scenes */
-    padding: var(--ds-space-2) var(--ds-space-4);
-    border: 0;
-    background: color-mix(in srgb, var(--ds-fixed-ink) 80%, transparent);
     opacity: 0;
     translate: -50% 0;
     pointer-events: none;
@@ -981,6 +1127,26 @@
       animation: front-leg linear both;
       animation-timeline: --scene;
       animation-range: entry 0% entry 100%;
+    }
+
+    .ds-retelling:not([data-still]) .ds-retelling__shade::before {
+      animation: front-out linear both;
+      animation-timeline: --scene-black-story;
+      animation-range: entry 10% entry 90%;
+    }
+
+    .ds-retelling:not([data-still]) .ds-retelling__shade::after {
+      animation: front-in linear both;
+      animation-timeline: --scene-black-story;
+      animation-range: entry 10% entry 90%;
+    }
+
+    /* The photograph is uncovered from its top edge as its scene crosses the window, and is
+       whole when the scene lands. */
+    .ds-retelling:not([data-still]) .ds-scene__exhibit {
+      animation: front-uncover linear both;
+      animation-timeline: --scene;
+      animation-range: entry 30% entry 100%;
     }
 
     /* A prefix comes in as its own scene crosses the window and goes as the next one does:
@@ -1016,12 +1182,9 @@
       animation-timeline: --scene-their-story;
     }
 
-    .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='black-story'],
+    /* The last word stays as the last scene comes up: the whole word steps aside for the
+       lockup instead (above). */
     .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='their-story'] > * {
-      animation-timeline: --scene-black-story;
-    }
-
-    .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='black-story'] > * {
       animation: none;
     }
 
@@ -1032,41 +1195,35 @@
       animation-timeline: --scene-his-story;
       animation-range: entry 30% entry 56%;
     }
-
-    /* BlackStory closes it again and takes its capital. */
-    .ds-retelling:not([data-still]) .ds-retelling__gap > span,
-    .ds-retelling:not([data-still]) .ds-retelling__s > span {
-      animation: front-close linear both;
-      animation-timeline: --scene-black-story;
-      animation-range: entry 38% entry 56%;
-    }
-
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
-      animation: front-open linear both;
-      animation-timeline: --scene-black-story;
-      animation-range: entry 38% entry 56%;
-    }
   }
 
   /* No view timelines: the same states from the attribute the camera's listener sets. */
   @supports not (animation-timeline: view()) {
     .ds-retelling:not([data-still]) .ds-retelling__prefixes > span,
     .ds-retelling:not([data-still]) .ds-retelling__word,
+    .ds-retelling:not([data-still]) .ds-retelling__shade::before,
+    .ds-retelling:not([data-still]) .ds-retelling__shade::after,
     .ds-retelling:not([data-still]) .ds-scene__leg {
       transition: opacity var(--ds-duration-base) var(--ds-ease-entrance);
     }
 
+    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__shade::before {
+      opacity: 0;
+    }
+
+    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__shade::after {
+      opacity: 1;
+    }
+
     .ds-retelling:not([data-still]) .ds-retelling__gap,
-    .ds-retelling:not([data-still]) .ds-retelling__s,
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
+    .ds-retelling:not([data-still]) .ds-retelling__s {
       transition:
         grid-template-columns var(--ds-duration-base) var(--ds-ease-entrance),
         opacity var(--ds-duration-base) var(--ds-ease-entrance);
     }
 
     .ds-retelling:not([data-still]) .ds-retelling__prefixes > span,
-    .ds-retelling:not([data-still])[data-scene='history'] .ds-retelling__s,
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
+    .ds-retelling:not([data-still])[data-scene='history'] .ds-retelling__s {
       opacity: 0;
     }
 
@@ -1075,7 +1232,7 @@
     .ds-retelling:not([data-still])[data-scene='her-story'] [data-for='her-story'],
     .ds-retelling:not([data-still])[data-scene='your-story'] [data-for='your-story'],
     .ds-retelling:not([data-still])[data-scene='their-story'] [data-for='their-story'],
-    .ds-retelling:not([data-still])[data-scene='black-story'] [data-for='black-story'],
+    .ds-retelling:not([data-still])[data-scene='black-story'] [data-for='their-story'],
     .ds-retelling:not([data-still])[data-to='his-story'] [data-leg='his-story'],
     .ds-retelling:not([data-still])[data-to='her-story'] [data-leg='her-story'],
     .ds-retelling:not([data-still])[data-to='your-story'] [data-leg='your-story'],
@@ -1084,17 +1241,10 @@
       opacity: 1;
     }
 
-    .ds-retelling:not([data-still]):not([data-scene='history']):not([data-scene='black-story'])
-      .ds-retelling__gap,
-    .ds-retelling:not([data-still]):not([data-scene='history']):not([data-scene='black-story'])
-      .ds-retelling__s,
-    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__cap {
+    .ds-retelling:not([data-still]):not([data-scene='history']) .ds-retelling__gap,
+    .ds-retelling:not([data-still]):not([data-scene='history']) .ds-retelling__s {
       grid-template-columns: 1fr;
       opacity: 1;
-    }
-
-    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__s {
-      opacity: 0;
     }
   }
 }
@@ -1119,6 +1269,32 @@
   }
 }
 
+@keyframes front-focus {
+  from {
+    filter: blur(1.25rem);
+    opacity: 0;
+    scale: 1.1;
+  }
+
+  to {
+    filter: blur(0);
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes front-uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 6svh;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+
 @keyframes front-open {
   from {
     grid-template-columns: 0fr;
@@ -1128,19 +1304,6 @@
   to {
     grid-template-columns: 1fr;
     opacity: 1;
-  }
-}
-
-/* The inner letter narrows to nothing: its track above then has nothing to hold open. */
-@keyframes front-close {
-  from {
-    max-width: 1em;
-    opacity: 1;
-  }
-
-  to {
-    max-width: 0;
-    opacity: 0;
   }
 }
 
@@ -1281,9 +1444,15 @@
 /* A short window (a laptop with the dock and toolbars showing): the first scene gives up padding
    and sentence size before it gives up the year, which has to be on the first screen. */
 @media (max-height: 600px) {
+  /* No room for a band of map over the words: the shade runs from the rail down, and type
+     stays until it is under the rail. */
+  .ds-retelling {
+    --front-band: calc(var(--front-bar) + var(--front-rail));
+  }
+
   .ds-retelling .ds-scene[data-scene='history'] .ds-scene__pin,
   .ds-retelling:not([data-still]) .ds-scene[data-scene='history'] .ds-scene__pin {
-    padding-top: calc(var(--front-rail) + var(--ds-space-2));
+    padding-top: calc(var(--front-bar) + var(--front-rail) + var(--ds-space-2));
     padding-bottom: calc(var(--ds-tabbar-h, 0px) + var(--ds-space-4));
   }
 
@@ -1307,5 +1476,14 @@
 @media (max-height: 480px) {
   .ds-scene[data-scene='history'] .ds-scene__ways {
     display: none;
+  }
+
+  /* The header's own lockup is a few lines above: the large one is read, not seen, here. */
+  .ds-scene[data-scene='history'] .ds-scene__heading--mark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

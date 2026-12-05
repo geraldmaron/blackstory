@@ -98,17 +98,34 @@
 
 .ds-portrait [data-tone='copper'] {
   --portrait-tone: var(--ds-material-copper);
+  --portrait-paint: var(--ht-copper, var(--portrait-tone));
 }
 
 .ds-portrait [data-tone='sand'] {
   --portrait-tone: var(--ds-material-sand);
+  --portrait-paint: var(--ht-sand, var(--portrait-tone));
+}
+
+/* The dot screen of DESIGN.md section 7.1 (`.ds-halftone-fill`): the patterns are built in
+   `portraits.tsx`, one pair per drawing, and ink stays solid. */
+.ds-portrait__screen--copper {
+  fill: var(--ds-material-copper);
+}
+
+.ds-portrait__screen--sand {
+  fill: var(--ds-material-sand);
 }
 
 .ds-portrait__edge,
 .ds-portrait__stretch {
   fill: none;
-  stroke: var(--portrait-tone, var(--ds-ink));
+  stroke: var(--portrait-paint, var(--portrait-tone, var(--ds-ink)));
   stroke-linecap: butt;
+}
+
+/* The outline under a stretch is ink, never screened. */
+.ds-portrait__edge {
+  stroke: var(--portrait-tone, var(--ds-ink));
 }
 
 /* A gap: the dashed edge shows, the inside is the page. */
@@ -122,6 +139,10 @@
   fill: var(--portrait-tone, none);
   stroke: var(--ds-ink);
   stroke-width: 1.5;
+}
+
+.ds-portrait__field {
+  fill: var(--portrait-paint, var(--portrait-tone, none));
 }
 
 .ds-portrait__break {
@@ -264,5 +285,13 @@
 
   .ds-figure--embed:has(input[value='portrait']:checked) [data-figure-view='plain'] {
     display: block;
+  }
+}
+
+/* Print fills solid. */
+@media print {
+  .ds-portrait [data-tone='copper'],
+  .ds-portrait [data-tone='sand'] {
+    --portrait-paint: var(--portrait-tone);
   }
 }
