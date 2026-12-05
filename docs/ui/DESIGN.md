@@ -183,12 +183,10 @@ the display face is Outfit, the wordmark's own, in place of Schibsted Grotesk. C
   window and at most 30rem, with the brand line, one sentence on what the archive is and two
   links under it, and the counting year at headline size at the foot. "History" is that scene's
   heading for a screen reader and the rail, and the persistent word shows it as the scroll leaves
-  the first screen. The last scene is centered: it arrives reading "Black History", set in
-  the display face at the wordmark's weight and tracking, which closes into "BlackStory" once
-  the scene lands. The typed word is then the wordmark itself, and the symbol comes in beside it
-  where the lockup has it, placed from the kit's numbers (`front/live-lockup.css`, generated);
-  the close, the symbol and "It happened here." overlap as one movement (owner's direction, 2026-11-24). Held still, under reduced motion or without
-  script the lockup is there from the start.
+  the first screen. The last scene is centered and shows the lockup artwork again, at the
+  largest size the page gives the brand, coming into focus as the scene arrives (9.7; owner,
+  2026-12-04, replacing the typed "Black History" that closed into the name). Held still, under
+  reduced motion or without script the lockup is there from the start.
 
 ### 7.3 The exhibit frame
 
@@ -453,7 +451,7 @@ chapter rail naming all six and "Skip to the archive" on screen throughout.
 | 3 | *Her* story | One sourced record of a woman | Traverse, land |
 | 4 | *Your* story | A field: "Type a town." It answers with the nearest records and the distance, or says plainly that nothing near there is researched yet | Traverse to the town |
 | 5 | *Their* story | A place many people made: a church, a school, a district | Traverse, land |
-| 6 | BlackStory | Centered on the whole country: "Black History" closing into "BlackStory" in the wordmark's own face, the symbol joining it to make the lockup, "It happened here.", "How coverage works", every light on, then the contents: Archive, Stories, Data, Memorial with one true line each, and search | Rise to the country; ground turns to paper below |
+| 6 | BlackStory | Centered on the whole country: the official lockup coming into focus as the map under it goes out of focus (owner, 2026-12-04: the typed "Black History" that closed into the name is removed), "It happened here.", "How coverage works", every light on, then the contents: Archive, Stories, Data, Memorial with one true line each, and search | Rise to the country; ground turns to paper below |
 
 **How it is drawn (2026-12-04, flagship: scene 2; the rest follow it and wait on sign-off).**
 No scene has a ground or an overlay of its own, so nothing a scene carries can cross the window
@@ -482,8 +480,14 @@ as an edge.
   window. The claim is type on the ground with a copper rule beside it. Pinned, the claim stands
   with the words and the photograph takes the far side, with the landing between them.
 
-The word changes with the *turn* verb: the italic prefix swaps while "story" holds still, and
-the final step closes the gap and hands off to the official wordmark artwork. The existing
+- **The arrival.** The last scene shows the name once, as the lockup artwork. It goes from
+  blurred and faint to sharp as it crosses the window, tied to the scroll, then its line and
+  link come up. The persistent word steps aside as soon as the camera leaves scene 5, so the
+  name is not also typed at the corner. `front/live-lockup.css` is no longer imported; the brand
+  kit still generates it.
+
+The word changes with the *turn* verb: the italic prefix swaps while "story" holds still. The
+final step no longer closes the typed word into the name (see the arrival above). The existing
 `hero-headline-morph.ts` supplies the phase model and timing; it renders the last word as text
 in the display face, so the artwork handoff is new work. Without JavaScript and under reduced motion the page is
 six stacked sections with the same content, and the heading reads "BlackStory".

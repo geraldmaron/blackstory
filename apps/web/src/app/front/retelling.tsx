@@ -41,7 +41,6 @@ import { RETELLING_PICKS, pickedRecord } from './retelling-picks';
 import { RETELLING_SCENES, isRecordScene, type RetellingSceneId } from './retelling-scenes';
 import { TownField } from './town-field';
 import './front.css';
-import './live-lockup.css';
 
 void React;
 
@@ -252,39 +251,11 @@ export async function Retelling({
                 ) : null}
                 <h2 className="ds-scene__heading" id={`${scene.id}-h`}>
                   {scene.kind === 'country' ? (
-                    // The name, read once. What is seen is "Black History", set in the
-                    // wordmark's own face (the site's display face) at its own spacing, closing into
-                    // "BlackStory" as the scene lands: the "Hi" and the space shut and the "s"
-                    // takes its capital. The typed word is then the wordmark itself, and the
-                    // symbol comes in beside it where the lockup has it (front.css).
-                    <>
-                      <span className="ds-visually-hidden">{scene.heading}</span>
-                      <span className="ds-scene__closing" aria-hidden="true">
-                        <span className="ds-scene__closing-word">
-                          Black
-                          <span data-part="hi">
-                            <span> Hi</span>
-                          </span>
-                          <span data-part="s">
-                            <span>s</span>
-                          </span>
-                          <span data-part="cap">
-                            <span>S</span>
-                          </span>
-                          tory
-                        </span>
-                        {(['dark', 'light'] as const).map((theme) => (
-                          // eslint-disable-next-line @next/next/no-img-element -- brand artwork
-                          <img
-                            key={theme}
-                            data-on={theme}
-                            className="ds-scene__closing-mark"
-                            src={BRAND_ASSETS.vector.symbol[theme]}
-                            alt=""
-                          />
-                        ))}
-                      </span>
-                    </>
+                    // The name, once, as the official lockup. It comes into focus as the scene
+                    // crosses the window (front.css); its alt text is the heading's name.
+                    <span className="ds-scene__arrival">
+                      <Lockup />
+                    </span>
                   ) : (
                     <SceneWord prefix={scene.prefix} heading={scene.heading} />
                   )}

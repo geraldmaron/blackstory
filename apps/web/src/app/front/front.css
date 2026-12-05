@@ -182,7 +182,8 @@
 /* No bar and no rule under it: the ground thins out below the rail into the map. */
 .ds-retelling__rail::before {
   position: absolute;
-  inset: 0 0 calc(-1 * var(--ds-space-8));
+  /* Up to the window's top, so nothing shows over the rail where a phone has no header. */
+  inset: calc(-1 * var(--front-bar)) 0 calc(-1 * var(--ds-space-8));
   z-index: -1; /* local: under the rail's own stops and words */
   background: linear-gradient(
     to bottom,
@@ -589,147 +590,43 @@
   text-align: center;
 }
 
-.ds-scene[data-kind='country'] .ds-scene__heading {
-  /* "Black History" has to fit a phone's column on one line, or it cannot close into the name. */
-  font-size: min(var(--front-word), 11.5vw);
-  /* The mark stands taller than the letters. */
-  line-height: 1.8;
-  white-space: nowrap;
+/* The last scene shows the name once, as the official lockup, at the largest size the page
+   gives the brand. */
+.ds-scene__arrival {
+  display: block;
+  /* Sized from the window, not its column: the centered column takes its width from this. */
+  width: min(100vw - 2 * var(--front-edge), clamp(16rem, 56vw, 48rem));
+}
+
+.ds-scene__arrival img {
+  width: 100%;
+  height: auto;
 }
 
 .ds-scene[data-kind='country'] .ds-scene__ways {
   justify-content: center;
 }
 
-/* "Black History" closes into "BlackStory", and the typed word is then the wordmark itself: the
-   site's display face is the wordmark's (Outfit), set here at the wordmark's weight and tracking
-   (live-lockup.css, generated from the kit). The "Hi" with its space and the small "s" are tracks that
-   shut, and the capital is one that opens, so no letter's width is written down. The symbol
-   stands beside the word exactly where the lockup has it; its place is in ems of the type, from
-   the same file. Closed, with the symbol, is the resting state: without script, held still or
-   under reduced motion the lockup is just there. */
-.ds-scene__closing {
-  position: relative;
-  display: inline-block;
-  /* The heading's line is taller than the word (above), which is the symbol's room. */
-  line-height: 1;
-  /* The kit's numbers, generated into live-lockup.css. */
-  font-weight: var(--lockup-weight);
-  letter-spacing: var(--lockup-tracking);
-  translate: var(--lockup-shift) 0;
-}
-
-.ds-scene__closing-word > span {
-  display: inline-grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-}
-
-.ds-scene__closing-word > span > span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: pre;
-}
-
-.ds-scene__closing-word > [data-part='cap'] {
-  grid-template-columns: 1fr;
-  opacity: 1;
-}
-
-/* The symbol's 2048 square, sized and placed in ems of the type so that it stands beside the
-   word exactly where the lockup has it. */
-.ds-scene__closing-mark {
-  position: absolute;
-  top: var(--lockup-symbol-top);
-  left: var(--lockup-symbol-left);
-  width: var(--lockup-symbol-size);
-  max-width: none;
-  height: auto;
-}
-
-/* These states exist only once the film has started (it sets `data-plate`) and only where motion
-   is wanted. If the script never arrives, or motion is reduced, the scene rests closed with its
-   symbol and its line showing. */
+/* The arrival: as the last scene crosses the window the map under it goes out of focus (the
+   shade) and the name comes into focus over it, then its line and its link come up. Tied to the
+   lockup's own crossing of the window, so it plays the same stacked or pinned and backward on
+   the way up. Without script, held still, under reduced motion or without view timelines the
+   lockup is just there. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* One movement, not three steps: the word starts to close after a short hold, the symbol
-     starts to arrive from the left while the word is still closing, and the line under them
-     comes up as the two settle. */
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing,
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-word > span {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      translate calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75);
-  }
+  @supports (animation-timeline: view()) {
+    .ds-retelling[data-plate]:not([data-still]) .ds-scene__arrival {
+      animation: front-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
 
-  /* The letters that leave fade before their tracks finish shutting, and the capital comes up
-     as its track opens, so no letter is seen sliced at a track's edge. */
-  .ds-retelling[data-plate]:not([data-still])
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      opacity var(--ds-duration-slow) var(--ds-ease-standard) calc(var(--ds-duration-slow) * 0.75);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-word > [data-part='cap'] {
-    transition:
-      grid-template-columns calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 0.75),
-      opacity calc(var(--ds-duration-slow) * 1.4) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 1.5);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene__closing-mark {
-    transition:
-      opacity calc(var(--ds-duration-slow) * 2) var(--ds-ease-standard)
-        calc(var(--ds-duration-slow) * 1.25),
-      translate calc(var(--ds-duration-slow) * 2.3) var(--ds-ease-entrance)
-        calc(var(--ds-duration-slow) * 1.1);
-  }
-
-  .ds-retelling[data-plate]:not([data-still]) .ds-scene[data-kind='country'] .ds-scene__tagline {
-    transition: opacity calc(var(--ds-duration-slow) * 1.5) var(--ds-ease-standard)
-      calc(var(--ds-duration-slow) * 2.75);
-  }
-
-  /* Until the scene is the current one it reads "Black History" and the rest waits. */
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    :is(.ds-scene__closing, .ds-scene__closing-mark, .ds-scene__closing-word > span),
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene[data-kind='country']
-    .ds-scene__tagline {
-    transition-delay: 0s;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story']) .ds-scene__closing {
-    translate: 0 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-mark {
-    translate: -0.35em 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    grid-template-columns: 1fr;
-    opacity: 1;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    .ds-scene__closing-word
-    > [data-part='cap'] {
-    grid-template-columns: 0fr;
-    opacity: 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still]):not([data-scene='black-story'])
-    :is(.ds-scene__closing-mark, .ds-scene[data-kind='country'] .ds-scene__tagline) {
-    opacity: 0;
+    .ds-retelling[data-plate]:not([data-still])
+      .ds-scene[data-kind='country']
+      :is(.ds-scene__tagline, .ds-scene__ways) {
+      animation: front-in linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 14%;
+    }
   }
 }
 
@@ -1079,46 +976,10 @@
     align-self: end;
   }
 
-  /* Pinned, the scene becomes current while it is still below the window, so the close also
-     waits for it to land. */
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    :is(.ds-scene__closing, .ds-scene__closing-mark, .ds-scene__closing-word > span),
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene[data-kind='country']
-    .ds-scene__tagline {
-    transition-delay: 0s;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story'] .ds-scene__closing {
-    translate: 0 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story'] .ds-scene__closing-mark {
-    translate: -0.35em 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene__closing-word
-    > :is([data-part='hi'], [data-part='s']) {
-    grid-template-columns: 1fr;
-    opacity: 1;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    .ds-scene__closing-word
-    > [data-part='cap'] {
-    grid-template-columns: 0fr;
-    opacity: 0;
-  }
-
-  .ds-retelling[data-plate]:not([data-still])[data-to='black-story']
-    :is(.ds-scene__closing-mark, .ds-scene[data-kind='country'] .ds-scene__tagline) {
-    opacity: 0;
-  }
-
   /* The last scene stands in the middle of the window on the whole country, and the persistent
      word steps aside for it. */
-  .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__stage {
+  .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__stage,
+  .ds-retelling:not([data-still])[data-to='black-story'] .ds-retelling__stage {
     opacity: 0;
   }
 
@@ -1128,6 +989,19 @@
     align-content: center;
     padding-top: var(--front-top);
     padding-bottom: var(--ds-space-10);
+  }
+
+  /* Pinned, the lockup lands in the middle of the window, so its arrival runs until there. */
+  @supports (animation-timeline: view()) {
+    .ds-retelling[data-plate]:not([data-still]) .ds-scene__arrival {
+      animation-range: entry 0% cover 44%;
+    }
+
+    .ds-retelling[data-plate]:not([data-still])
+      .ds-scene[data-kind='country']
+      :is(.ds-scene__tagline, .ds-scene__ways) {
+      animation-range: cover 18% cover 34%;
+    }
   }
 
   .ds-retelling:not([data-still]) .ds-scene[data-kind='country'] .ds-scene__words {
@@ -1142,7 +1016,6 @@
     height: auto;
     overflow: visible;
     clip-path: none;
-    font-size: min(var(--ds-text-hero), 9vw);
   }
 
   /* The shade, pinned: the side the words are on, and for the last scene the middle of the
@@ -1360,6 +1233,20 @@
 
   to {
     opacity: 0;
+  }
+}
+
+@keyframes front-focus {
+  from {
+    filter: blur(1.25rem);
+    opacity: 0;
+    scale: 1.1;
+  }
+
+  to {
+    filter: blur(0);
+    opacity: 1;
+    scale: 1;
   }
 }
 
