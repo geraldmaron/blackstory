@@ -1357,17 +1357,17 @@ main[tabindex='-1']:focus-visible {
   top: 0;
   left: 0;
   translate: -50% -50%;
-  /* v12: a count is a label, not a record, so it is never ember. The world is night in both
-     themes, so it takes the night's ink and a night halo whatever the reader's theme is. */
-  color: var(--ds-fixed-paper);
+  /* v12: a count is a label, not a record, so it is never ember. The map follows the theme
+     (color-scheme.ts), so the count takes the theme's ink and a halo in its ground. */
+  color: var(--ds-ink);
   font-family: var(--ds-font-display);
   font-size: var(--ds-place-count);
   font-variant-numeric: tabular-nums;
   font-weight: 650;
   line-height: 1;
   text-shadow:
-    0 0 2px var(--ds-fixed-ink),
-    0 0 5px var(--ds-fixed-ink);
+    0 0 2px var(--ds-canvas),
+    0 0 5px var(--ds-canvas);
   white-space: nowrap;
   transition:
     color var(--ds-duration-fast) var(--ds-ease-entrance),
@@ -1381,15 +1381,15 @@ main[tabindex='-1']:focus-visible {
   top: 0;
   left: calc(var(--ds-place-digits, 2) * var(--ds-place-count) * 0.31 + 8px);
   translate: 0 -50%;
-  color: var(--ds-fixed-paper);
+  color: var(--ds-ink);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-place-name);
   font-weight: 500;
   letter-spacing: var(--ds-tracking-meta);
   line-height: 1;
   text-shadow:
-    0 0 2px var(--ds-fixed-ink),
-    0 0 5px var(--ds-fixed-ink);
+    0 0 2px var(--ds-canvas),
+    0 0 5px var(--ds-canvas);
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
@@ -1587,9 +1587,10 @@ pointer, because its hit circle is no longer under it; the pseudo-element pads i
   visibility: hidden;
 }
 
-/* The map stands on the ink ground (docs/ui/DESIGN.md section 7.1), in both themes. */
+/* The map stands on the theme's ground (docs/ui/DESIGN.md section 7.1): ink in the dark theme,
+   paper in the light one. */
 .ds-map-stage {
-  background: var(--ds-fixed-ink);
+  background: var(--ds-canvas);
 }
 
 /*

@@ -27,6 +27,8 @@
   --front-light: var(--ds-accent-graphic);
   /* How far the shade steps the map toward the ground under the words. */
   --front-shade: 52%;
+  /* Stacked: the window Y where the map's own band ends and the words begin. */
+  --front-band: calc(var(--front-bar) + var(--front-rail) + 30svh);
   /* How far along the six stops the scroll is; the film sets it. */
   --rail-at: 0;
   /* Type over a map is cut out of it by a tight halo in the ground's own color, never by a
@@ -82,8 +84,16 @@
 }
 
 .ds-retelling__shade::before {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 28svh, var(--ds-material-ink) 50svh);
-  mask-image: linear-gradient(to bottom, transparent 28svh, var(--ds-material-ink) 50svh);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--front-band) - 8svh),
+    var(--ds-material-ink) calc(var(--front-band) + 6svh)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--front-band) - 8svh),
+    var(--ds-material-ink) calc(var(--front-band) + 6svh)
+  );
 }
 
 .ds-retelling__shade::after {
@@ -344,6 +354,19 @@
   }
 }
 
+/* Stacked, a scene's words scroll through the map's band, where the map's own name flag for the
+   ringed place would sit across them. The scene names the place right under the band, so the
+   ring stays and the flag goes. Pinned, the flag has the landing to itself and stays. */
+body:has(.ds-retelling) .ds-map-callout--flag {
+  visibility: hidden;
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body:has(.ds-retelling:not([data-still])) .ds-map-callout--flag {
+    visibility: visible;
+  }
+}
+
 /* —— A scene, stacked ————————————————————————————————————————————————————————— */
 
 .ds-scene {
@@ -366,8 +389,32 @@
   align-content: end;
   gap: var(--ds-space-3);
   box-sizing: border-box;
-  min-height: 46svh;
+  min-height: calc(var(--front-band) + 6svh);
   padding-top: calc(var(--front-bar) + var(--front-rail) + var(--ds-space-6));
+}
+
+/* Stacked, the words scroll up toward the map's band, where the lights are in focus and type
+   would sit across them. So each piece of type goes as it crosses the band's foot and comes back
+   on the way down, tied to the scroll. The photograph is its own ground and passes over the
+   band whole. Without view timelines the shade below covers the band instead. */
+@supports (animation-timeline: view()) {
+  .ds-scene__words > :not(.ds-scene__heading--mark),
+  .ds-scene__heading--mark img,
+  .ds-scene__record,
+  .ds-scene__slip,
+  .ds-scene__year,
+  .ds-scene__leg,
+  .ds-town {
+    animation: front-out linear both;
+    animation-timeline: view(block var(--front-band) 0%);
+    animation-range: exit 0% exit 100%;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .ds-retelling {
+    --front-band: calc(var(--front-bar) + var(--front-rail) + 10svh);
+  }
 }
 
 .ds-scene__heading {
@@ -528,7 +575,7 @@
 .ds-scene[data-scene='history'] .ds-scene__pin {
   grid-template-rows: 1fr auto;
   min-height: calc(100svh - var(--front-bar));
-  padding-top: calc(var(--front-rail) + 32svh);
+  padding-top: calc(var(--front-band) + var(--ds-space-6));
   /* Clear of the phone's tab bar, so the year and its sentence are on the first screen. */
   padding-bottom: calc(var(--ds-tabbar-h, 0px) + var(--ds-space-10));
 }
@@ -859,6 +906,16 @@
   .ds-retelling:not([data-still]) .ds-scene__pin > * {
     grid-column: 1;
     align-self: start;
+  }
+
+  /* Pinned, nothing scrolls into a band: the stacked layout's leaving fade is off. */
+  .ds-retelling:not([data-still]) .ds-scene__words > *,
+  .ds-retelling:not([data-still]) .ds-scene__heading--mark img,
+  .ds-retelling:not([data-still]) .ds-scene__record,
+  .ds-retelling:not([data-still]) .ds-scene__slip,
+  .ds-retelling:not([data-still]) .ds-scene__year,
+  .ds-retelling:not([data-still]) .ds-town {
+    animation: none;
   }
 
   .ds-retelling:not([data-still]) .ds-scene__words {
@@ -1383,9 +1440,15 @@
 /* A short window (a laptop with the dock and toolbars showing): the first scene gives up padding
    and sentence size before it gives up the year, which has to be on the first screen. */
 @media (max-height: 600px) {
+  /* No room for a band of map over the words: the shade runs from the rail down, and type
+     stays until it is under the rail. */
+  .ds-retelling {
+    --front-band: calc(var(--front-bar) + var(--front-rail));
+  }
+
   .ds-retelling .ds-scene[data-scene='history'] .ds-scene__pin,
   .ds-retelling:not([data-still]) .ds-scene[data-scene='history'] .ds-scene__pin {
-    padding-top: calc(var(--front-rail) + var(--ds-space-2));
+    padding-top: calc(var(--front-bar) + var(--front-rail) + var(--ds-space-2));
     padding-bottom: calc(var(--ds-tabbar-h, 0px) + var(--ds-space-4));
   }
 
@@ -1409,5 +1472,14 @@
 @media (max-height: 480px) {
   .ds-scene[data-scene='history'] .ds-scene__ways {
     display: none;
+  }
+
+  /* The header's own lockup is a few lines above: the large one is read, not seen, here. */
+  .ds-scene[data-scene='history'] .ds-scene__heading--mark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

@@ -155,7 +155,8 @@ Light theme (owner, 2026-12-04: both themes on every surface): the map's ground 
 ink type and the light theme's copper. The map plate itself follows the stored theme
 (`map-stage/color-scheme.ts`), on the front page, the Archive and a record's embedded map. This
 replaces v11's "the world is always night". Chrome that still draws a fixed ink plate over a
-light map (the embedded map's place chip, its info button) is the open part of that rollout.
+light map was moved to the theme's roles the same day: the embedded map's frame, the Archive's
+place counts and names, and the stage's ground before the map paints.
 Light is the default for paper pages because projectors and printers need it; the theme toggle
 and the stored choice keep working. Print always uses paper.
 
@@ -480,6 +481,17 @@ as an edge.
   window. The claim is type on the ground with a copper rule beside it. Pinned, the claim stands
   with the words and the photograph takes the far side, with the landing between them.
 
+- **Stacked, type leaves at the band's foot.** The map's band under the rail stays in focus, so
+  each piece of type fades as it crosses the band's foot and returns on the way down, tied to
+  the scroll (`--front-band`). The photograph passes over the band whole. The map's own name
+  flag for the ringed place is hidden while scenes stack, since the scene names the place right
+  under the band; pinned, it stays. A window under 600px tall has no band: the shade runs from
+  the rail down. Without view timelines the band shrinks to a strip instead.
+- **Cost of the blur (2026-12-04, dev build, 4x CPU, real GPU, end to end and back, twice
+  each).** Laptop 1280 by 800: 27 and 32 long tasks over 50ms with the blur, 25 and 26 without,
+  none over 200ms either way. Phone profile 390 by 844: 4 with and 4 without. CPU throttling
+  does not slow the GPU, so this does not answer for a weak GPU, and a dev build is not
+  comparable with the production numbers in 7.5.
 - **The arrival.** The last scene shows the name once, as the lockup artwork. It goes from
   blurred and faint to sharp as it crosses the window, tied to the scroll, then its line and
   link come up. The persistent word steps aside as soon as the camera leaves scene 5, so the

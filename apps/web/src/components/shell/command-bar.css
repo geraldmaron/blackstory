@@ -114,6 +114,19 @@
   line-height: 1;
 }
 
+/* Between the phone bar and a wide one the four tabs leave the field about 7rem: the key hint
+   goes so the word "Search" is not cut to its first letter. */
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .ds-bar__search:not(:focus-within)::after {
+    display: none;
+  }
+
+  .ds-bar__search-region {
+    flex-shrink: 0;
+    width: 7.75rem;
+  }
+}
+
 .ds-bar__search:hover {
   border-color: var(--ds-bar-ink-muted);
 }
