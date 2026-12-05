@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { cache } from 'react';
 import { pathIncludes } from '@repo/domain/map/place-groups';
 import { loadDoorPinPlate } from './door-catalog';
-import type { ExploreMapFeatureCollection } from './build-explore-map-source';
+import { peekExploreMapSource, type ExploreMapFeatureCollection } from './build-explore-map-source';
+import type { PublicEntityView } from '../../data/public-seed';
 import type { CountyGeometryCollection } from './county-hatch';
 import { placeGroupsFor } from './place-map';
 import { DEFAULT_EXPLORE_FILTERS } from './filters';
@@ -79,6 +80,26 @@ function loadCounties(): Promise<CountyGeometryCollection | undefined> {
     .then((text) => JSON.parse(text) as CountyGeometryCollection)
     .catch(() => undefined);
   return countiesOnDisk;
+}
+
+/** Individual record pages never build or load a national plate for an optional label or count. */
+type RecordMapContext = { readonly place?: RecordPlace; readonly county?: string };
+
+export async function readWarmRecordMapContext(
+  entityId: string,
+  entities: readonly PublicEntityView[] | undefined,
+): Promise<RecordMapContext> {
+  const collection =
+    entities === undefined ? undefined : peekExploreMapSource(entities)?.featureCollection;
+  if (collection === undefined) return {};
+  const counties = await loadCounties();
+  const place = recordPlaceFor(collection, counties, entityId);
+  const groups = placeGroupsFor(collection, counties);
+  const countyKey = groups.pathById.get(entityId)?.county;
+  const county = countyKey
+    ? groups.places.get(countyKey)?.name.replace(/, [A-Z]{2}$/, '')
+    : undefined;
+  return { ...(place ? { place } : {}), ...(county ? { county } : {}) };
 }
 
 const collections = new WeakMap<object, ExploreMapFeatureCollection>();

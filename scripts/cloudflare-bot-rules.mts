@@ -103,11 +103,15 @@ export const BOT_RULES: readonly Rule[] = [
   },
   {
     ref: 'bs_bot_crawl_trap',
-    description: 'Challenge unverified bots on /records and /explore multi-parameter URLs',
+    description: 'Challenge unverified bots on Archive multi-parameter and per-visit seed URLs',
     action: 'managed_challenge',
+    // `/archive` joined on 2026-12-04: the Archive moved there on 2026-11-23 and this rule did not
+    // follow. `seed=` covers the per-visit shuffle seed the Archive writes on its row and lens
+    // links (`/place/x?from=list&seed=…`), an unbounded address space that bypasses the edge cache.
     expression:
-      '(http.request.uri.path in {"/records" "/explore"}) and ' +
-      '(http.request.uri.query contains "&") and not cf.client.bot',
+      '(((http.request.uri.path in {"/records" "/explore" "/archive"}) and ' +
+      '(http.request.uri.query contains "&")) or (http.request.uri.query contains "seed=")) ' +
+      'and not cf.client.bot',
   },
   {
     ref: 'bs_bot_scripted_clients',

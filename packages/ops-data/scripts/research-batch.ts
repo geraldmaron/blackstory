@@ -5,14 +5,20 @@
  * step is incomplete. Exit codes of those steps are not trusted: the reviewer exits 0 with
  * verdicts missing and the ledger apply exits 0 with refusals, so each result is read and counted.
  *
- * Dry run by default: packets, Sol's claim review and the ledger dry run, nothing written.
+ * Dry run by default: packets, Sol's claim review and the ledger dry run, nothing written. Capture
+ * writes, so a dry run never captures: a new record whose sources are not yet captured has no
+ * reviewable claims until a run with --apply. Keep the same --work-dir across a correction loop:
+ * verdict-cache.jsonl there lets claims whose packetHash did not change skip Sol.
  * DATA LEAVES THIS MACHINE in both modes (claim and source text go to OpenAI through Codex).
  *
  *   cd apps/web && set -a && . ./.env.local && set +a && cd - && export DATABASE_SSL=1
  *   DATABASE_URL="$ADMIN_DATABASE_URL" node --conditions development --import tsx \
  *     packages/ops-data/scripts/research-batch.ts --ids=id1,id2 --work-dir=<dir outside the repo> \
  *     --drafter-actor=<who wrote the text> --drafter-family=anthropic \
- *     [--preservation-decisions=<file>] [--max=10] [--apply] [--correct]
+ *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct]
+ *
+ * Before anything else, records whose text fails `preReviewTextCheck` (lowercase display name, a
+ * month with no year, an em dash) are held with the reason, so they never cost a Sol cycle.
  *
  * --correct changes records that are already live, in place, after the same review.
  * Captures use the standing rule below plus any decisions passed in; a source with neither stays
@@ -27,6 +33,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
+import { preReviewTextCheck } from './lib/pre-review-text-check.ts';
 import { lookupSourceRegisterByUrl } from './lib/source-register.ts';
 import { isReputableSecondaryHost, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
 
@@ -119,6 +126,33 @@ export function passingEntities(
   return { passing: all.filter((id) => held[id] === undefined), held };
 }
 
+/**
+ * Split packets into those a cached verdict already covers and those Sol still has to read. A
+ * verdict binds to `packetHash`, which covers the claim, its capture and the text, so an unchanged
+ * hash from the same reviewer is the same review; the ledger apply re-checks every quote either
+ * way. A correction loop that only rewords the summary then re-reviews nothing at claim level.
+ */
+export function splitByCachedVerdict<P extends { packetHash: string }>(
+  packets: readonly P[],
+  cache: readonly Record<string, unknown>[],
+  reviewerActorId: string,
+): { cached: Record<string, unknown>[]; todo: P[] } {
+  const byHash = new Map<string, Record<string, unknown>>();
+  for (const verdict of cache) {
+    if (verdict.reviewerActorId === reviewerActorId && typeof verdict.packetHash === 'string') {
+      byHash.set(verdict.packetHash, verdict);
+    }
+  }
+  const cached: Record<string, unknown>[] = [];
+  const todo: P[] = [];
+  for (const packet of packets) {
+    const hit = byHash.get(packet.packetHash);
+    if (hit === undefined) todo.push(packet);
+    else cached.push(hit);
+  }
+  return { cached, todo };
+}
+
 function flag(name: string, fallback?: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
   if (hit) return hit.slice(name.length + 3);
@@ -189,7 +223,7 @@ const log: Record<string, unknown> = {};
 
 async function main(): Promise<void> {
   const apply = process.argv.includes('--apply');
-  const ids = [
+  const requested = [
     ...new Set(
       flag('ids')
         .split(',')
@@ -197,25 +231,60 @@ async function main(): Promise<void> {
         .filter(Boolean),
     ),
   ];
-  const max = Number(flag('max', '10'));
+  const max = Number(flag('max', '50'));
   const workDir = resolve(flag('work-dir'));
   const drafter = [
     `--drafter-actor=${flag('drafter-actor')}`,
     `--drafter-family=${flag('drafter-family')}`,
   ];
   const decisions = flag('preservation-decisions', '');
-  if (ids.length === 0 || ids.length > max)
-    throw new Error(`${ids.length} ids; this run allows 1 to ${max}`);
+  if (requested.length === 0 || requested.length > max)
+    throw new Error(`${requested.length} ids; this run allows 1 to ${max}`);
   if (workDir.startsWith(REPO_ROOT)) throw new Error('--work-dir must be outside the repository');
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required (the admin login)');
   const correct = process.argv.includes('--correct');
-  Object.assign(log, { startedAt: new Date().toISOString(), apply, correct, attempted: ids });
+  Object.assign(log, {
+    startedAt: new Date().toISOString(),
+    apply,
+    correct,
+    attempted: requested,
+  });
   const switches = await query<{ enabled: boolean }>(
     'SELECT enabled FROM ops.kill_switches WHERE id = $1',
     [KILL_SWITCH_ID],
   );
   if (switches[0]?.enabled === true)
     throw new Error(`kill switch ${KILL_SWITCH_ID} is engaged; nothing run`);
+
+  // Hold records whose text would bounce at Sol's text review anyway, before any capture or call.
+  const textRows = await query<{
+    id: string;
+    display_name: string;
+    summary: string;
+    historical_context: string | null;
+  }>(
+    `SELECT id, display_name, coalesce(summary, '') AS summary,
+            payload->>'historicalContext' AS historical_context
+       FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
+    [requested],
+  );
+  const heldAtPreReview: Record<string, readonly string[]> = {};
+  for (const row of textRows) {
+    const { problems, warnings } = preReviewTextCheck({
+      displayName: row.display_name,
+      summary: row.summary,
+      historicalContext: row.historical_context,
+    });
+    for (const warning of warnings) console.log(`Warning ${row.id}: ${warning}`);
+    if (problems.length > 0) {
+      heldAtPreReview[row.id] = problems;
+      console.log(`Held ${row.id} before review: ${problems.join('; ')}`);
+    }
+  }
+  log.heldAtPreReview = heldAtPreReview;
+  const ids = requested.filter((id) => heldAtPreReview[id] === undefined);
+  if (ids.length === 0)
+    throw new Error('every record failed the pre-review text check; nothing run');
   mkdirSync(join(workDir, 'codex'), { recursive: true });
   const S = 'packages/ops-data/scripts';
   const packets = join(workDir, 'packets.jsonl');
@@ -254,7 +323,7 @@ async function main(): Promise<void> {
   ]);
   const blocked = JSON.parse(readFileSync(join(workDir, 'packets.blocked.json'), 'utf8')) as {
     missingEntityIds: string[];
-    blocked: { entityId: string }[];
+    blocked: { entityId: string; reason?: string }[];
   };
   const blockedEntityIds = [
     ...new Set([...blocked.missingEntityIds, ...blocked.blocked.map((claim) => claim.entityId)]),
@@ -263,13 +332,50 @@ async function main(): Promise<void> {
     packetId: String(packet.packetId),
     entityId: String(packet.entityId),
   }));
+  const uncaptured = blocked.blocked.filter((c) => c.reason === 'no_retained_capture_text').length;
+  if (!apply && uncaptured > 0) {
+    // Capture writes, so a dry run never captures: a new record's claims cannot be reviewed yet.
+    console.log(
+      `\n${uncaptured} claim(s) cite sources not captured yet. Capture runs only with --apply; ` +
+        'a first run on a new record has to use it. It still holds each record on any blocked, ' +
+        'rejected or unreviewed claim and publishes nothing that fails review.',
+    );
+  }
   if (packetList.length === 0) throw new Error('no claims to review; see packets.blocked.json');
 
-  step('claim review (Sol)', `${S}/session-claim-review-codex.ts`, [
-    `--packets-file=${packets}`,
-    `--out=${verdicts}`,
-    `--work-dir=${join(workDir, 'codex')}`,
-  ]);
+  // Reuse the work dir across a correction loop and unchanged claims skip Sol.
+  const cacheFile = join(workDir, 'verdict-cache.jsonl');
+  const { cached, todo } = splitByCachedVerdict(
+    jsonl(packets) as (Record<string, unknown> & { packetHash: string })[],
+    existsSync(cacheFile) ? jsonl(cacheFile) : [],
+    REVIEWER.actorId,
+  );
+  const fresh = join(workDir, 'verdicts.fresh.jsonl');
+  writeFileSync(fresh, '');
+  if (todo.length > 0) {
+    const todoPackets = join(workDir, 'packets.todo.jsonl');
+    writeFileSync(todoPackets, todo.map((packet) => `${JSON.stringify(packet)}\n`).join(''));
+    try {
+      step('claim review (Sol)', `${S}/session-claim-review-codex.ts`, [
+        `--packets-file=${todoPackets}`,
+        `--out=${fresh}`,
+        `--work-dir=${join(workDir, 'codex')}`,
+      ]);
+    } finally {
+      // Cache whatever Sol returned even if the step failed, so a retry does not pay for it again.
+      const landed = existsSync(fresh) ? jsonl(fresh) : [];
+      if (landed.length > 0) {
+        appendFileSync(cacheFile, landed.map((v) => `${JSON.stringify(v)}\n`).join(''));
+      }
+    }
+  }
+  const freshVerdicts = existsSync(fresh) ? jsonl(fresh) : [];
+  writeFileSync(
+    verdicts,
+    [...cached, ...freshVerdicts].map((verdict) => `${JSON.stringify(verdict)}\n`).join(''),
+  );
+  console.log(`claim verdicts: ${cached.length} reused, ${freshVerdicts.length} new`);
+  log.claimVerdictsReused = cached.length;
   const verdictPacketIds = existsSync(verdicts)
     ? jsonl(verdicts).map((verdict) => String(verdict.packetId))
     : [];

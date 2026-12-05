@@ -69,6 +69,10 @@ Explore's list has three display orders that are never in the URL: earliest, lat
   not. A bare `/records` draws a seed per request, writes it into the address without a
   navigation (`SeedInAddress`), and carries it on its own page, filter and row links, so page 2
   continues the same shuffle. The seed is dropped under any other sort or when there is a query.
+  The seed is one of sixteen fixed values (`DISCOVERY_SEEDS`, `0` to `f`), not a random string:
+  it rides on every row and lens link, so the size of the set is the number of addresses a
+  crawler can walk. Any other value reads as no seed and the edge canonicalizes it away, so a
+  link saved before 2026-12-04 opens on a fresh shuffle.
 - The map does not receive the seed. Going list to map to list starts a new shuffle.
 - On the map the default order is best evidence first.
 
@@ -349,7 +353,9 @@ plain pagination indexable; any combination, search, range, collection or carrie
 nofollow`; every narrowed map canonical to `/archive?view=map`; `/law`, `/books` and
 `/presidents` as section 7 left them. `rel="prev"` and `rel="next"` on the list and timeline.
 
-**robots.txt** lists `/archive?*&`, `/archive?q=`, `/records?*&`, `/records?q=`, `/explore?`.
+**robots.txt** lists `/archive?*&`, `/archive?q=`, `/archive?seed=`, `/place/*?*seed=`,
+`/entity/*?*seed=`, `/invention/*?*seed=`, `/records?*&`, `/records?q=`, `/explore?`. The seed line exists because every Archive visit writes a new seed on its row and
+lens links, which is an unbounded set of addresses to a crawler (2026-12-04).
 
 **Sitemap.** 4,488 addresses. `/archive` and `/archive?view=map` are in it (the latter is the one
 address with a query); `/explore`, `/records` and `/collections` are not.

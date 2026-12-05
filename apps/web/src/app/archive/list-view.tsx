@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { parseRecordsQuery, recordsHref } from '../../lib/records/build-records-index';
-import { legacyRecordsHref } from '../../lib/records/records-query';
+import { DISCOVERY_SEEDS, legacyRecordsHref } from '../../lib/records/records-query';
 import { ARCHIVE_REDIRECTS_ENABLED } from '../../lib/redirects/archive-redirects.mjs';
 import { RecordsIndexPage } from '../records/RecordsIndex';
 import { SeedInAddress } from '../records/SeedInAddress';
@@ -29,7 +29,9 @@ export type ArchiveParams = Record<string, string | string[] | undefined>;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3048';
 
 /** One shuffle seed per request, shared by the metadata and the page. */
-const requestSeed = cache(() => Math.random().toString(36).slice(2, 8) || '0');
+const requestSeed = cache(
+  () => DISCOVERY_SEEDS[Math.floor(Math.random() * DISCOVERY_SEEDS.length)] ?? '0',
+);
 
 /**
  * The default browse order is a shuffle: a visit without a seed draws one, and the page's own

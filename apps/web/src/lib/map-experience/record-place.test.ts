@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ExploreMapFeature, ExploreMapFeatureCollection } from './build-explore-map-source';
-import { mapHrefInPlace, recordPlaceFor, recordPlaceHref } from './record-place';
+import { listPublicEntities } from '../../data/public-seed';
+import {
+  exploreMapSourceFor,
+  peekExploreMapSource,
+  type ExploreMapFeature,
+  type ExploreMapFeatureCollection,
+} from './build-explore-map-source';
+import {
+  mapHrefInPlace,
+  readWarmRecordMapContext,
+  recordPlaceFor,
+  recordPlaceHref,
+} from './record-place';
 
 function record(
   id: string,
@@ -62,4 +73,16 @@ describe('recordPlaceFor', () => {
     assert.equal(params.get('selected'), 'a');
     assert.equal(params.get('place'), 'state-ga');
   });
+});
+
+it('record context never constructs a cold map, but can use the same already-built catalog', async () => {
+  const entities = [...listPublicEntities()];
+  const id = 'ent_15th_st_church_001';
+  assert.deepEqual(await readWarmRecordMapContext(id, undefined), {});
+  assert.deepEqual(await readWarmRecordMapContext(id, entities), {});
+  assert.equal(peekExploreMapSource(entities), undefined);
+  const map = exploreMapSourceFor(entities);
+  assert.equal(peekExploreMapSource(entities), map);
+  assert.equal(peekExploreMapSource([...entities]), undefined);
+  assert.ok((await readWarmRecordMapContext(id, entities)).place);
 });

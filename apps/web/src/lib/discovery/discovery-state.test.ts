@@ -177,8 +177,8 @@ describe('DiscoveryState map/list continuity', () => {
 });
 
 test('a shuffled list arrival returns to the same seed and the page that holds the record', () => {
-  const raw = { from: 'list', seed: '4ywe5m', kind: 'places', state: 'AL' };
-  const search = 'from=list&kind=places&seed=4ywe5m&state=AL';
+  const raw = { from: 'list', seed: 'e', kind: 'places', state: 'AL' };
+  const search = 'from=list&kind=places&seed=e&state=AL';
   assert.equal(normalizeQueryString('/place/some-place', new URLSearchParams(raw)), search);
   assert.equal(
     [...new URLSearchParams(recordArrivalQuery(raw))].sort().join(),
@@ -189,10 +189,10 @@ test('a shuffled list arrival returns to the same seed and the page that holds t
     index: 150,
     total: 400,
   });
-  assert.equal(ret.listHref, '/archive?kind=places&state=AL&seed=4ywe5m&page=2');
+  assert.equal(ret.listHref, '/archive?kind=places&state=AL&seed=e&page=2');
   // A search has no shuffle, so a stray seed never reaches the list address.
   assert.equal(
-    listHrefFromDiscovery(discoveryFromSearchParams({ from: 'list', q: 'church', seed: '4ywe5m' })),
+    listHrefFromDiscovery(discoveryFromSearchParams({ from: 'list', q: 'church', seed: 'e' })),
     '/archive?q=church',
   );
 });

@@ -148,7 +148,8 @@ test('robots.txt adds no Disallow for the routes that carry a noindex', () => {
   for (const pattern of wildcardDisallows) {
     assert.match(
       pattern,
-      /^\/(archive|records|explore)\?/,
+      // Record families are here for their seeded addresses only (`/place/*?*seed=`).
+      /^\/(archive|records|explore)\?|^\/(place|entity|invention)\/\*\?\*seed=$/,
       `${pattern} must be a query shape, not a route`,
     );
     for (const noindexed of ['/design-system', '/corrections/status/abc123']) {

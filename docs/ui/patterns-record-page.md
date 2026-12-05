@@ -89,7 +89,14 @@ A pin on a jurisdiction record is a false claim with a coordinate attached. A bo
 - `A` returns to the map with this record selected.
 - **Explore this place** hands the Framed plate to the map and unlocks it.
 - Browser back returns to the referring surface with scroll restored.
-- Session prev and next, a map return and a correction path are all mandatory.
+- Preserve the map/list return and correction path even when the reader's sequence is unavailable.
+  Previous and next reflect the same filtered order when the current release's catalog is already
+  in memory. A cold or unavailable catalog must not make a verified record wait or fail; omit the
+  pager rather than guessing an order. A named collection only pages within that collection.
+  Reuse resolved record links from an already drawn map. Do not substitute a new alias or guess
+  a slug from the slim search index when the resolved link is unavailable.
+- A record's own public point does not require the national map. Its optional aggregate place count
+  and county context only appear when the map for the same cached catalog already exists.
 
 ---
 

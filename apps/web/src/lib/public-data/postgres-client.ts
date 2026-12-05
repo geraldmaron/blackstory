@@ -78,6 +78,28 @@ export function normalizePgConnectionString(
   };
 }
 
+/**
+ * Supavisor's transaction-mode port. A transaction-mode pooler shares one backend between
+ * clients, so it cannot honor a per-client `statement_timeout` startup option. There the role's
+ * own setting (`ALTER ROLE blackstory_web_runtime SET statement_timeout`) is the server-side cap,
+ * and `query_timeout` stays as the client-side one.
+ */
+export function publicPoolSettings(
+  connectionString: string,
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): Partial<ReturnType<typeof resolvePostgresPoolSettings>> {
+  const settings = resolvePostgresPoolSettings(environment);
+  let port = '';
+  try {
+    port = new URL(connectionString).port;
+  } catch {
+    // An unparseable URL fails at connect with the real error; keep the session-mode settings.
+  }
+  if (port !== '6543') return settings;
+  const { statement_timeout: _startupOptionOnly, ...transactionSafe } = settings;
+  return transactionSafe;
+}
+
 export function getPostgresPool(
   environment: Readonly<Record<string, string | undefined>> = process.env,
 ): pg.Pool {
@@ -92,7 +114,7 @@ export function getPostgresPool(
       // The same bounds as the admin pool. Without them a connection the database or the pooler
       // dropped never answers, and every page that reads the catalog (the map first) waits on it
       // for minutes instead of failing and retrying.
-      ...resolvePostgresPoolSettings(environment),
+      ...publicPoolSettings(connectionString, environment),
       ...(conn.ssl ? { ssl: conn.ssl } : {}),
     });
     // An idle client erroring out (server restart, pooler eviction) emits on the pool. Without a
