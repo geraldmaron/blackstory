@@ -4,7 +4,7 @@ import { assessmentBrief, combineAssessments } from './source-assess.ts';
 
 test('the brief names the host and never mentions a record or claim to unblock', () => {
   const brief = assessmentBrief('seattlemedium.com');
-  assert.match(brief, /seattlemedium\.com/u);
+  assert.ok(brief.includes('seattlemedium.com'));
   assert.doesNotMatch(brief, /record id|entity|claim/iu);
 });
 

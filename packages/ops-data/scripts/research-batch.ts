@@ -28,7 +28,7 @@
  * alone, and so does a record the publisher's own gates skip.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -189,6 +189,16 @@ const jsonl = (path: string): Record<string, unknown>[] =>
     .filter((line) => line.trim())
     .map((line) => JSON.parse(line) as Record<string, unknown>);
 
+/** A JSONL file that may not exist yet. Read it directly rather than check first, which races. */
+const jsonlIfPresent = (path: string): Record<string, unknown>[] => {
+  try {
+    return jsonl(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+};
+
 async function query<T extends pg.QueryResultRow>(sql: string, params: unknown[]): Promise<T[]> {
   const client = new pg.Client(normalizePgConnectionString(process.env.DATABASE_URL ?? ''));
   await client.connect();
@@ -347,7 +357,7 @@ async function main(): Promise<void> {
   const cacheFile = join(workDir, 'verdict-cache.jsonl');
   const { cached, todo } = splitByCachedVerdict(
     jsonl(packets) as (Record<string, unknown> & { packetHash: string })[],
-    existsSync(cacheFile) ? jsonl(cacheFile) : [],
+    jsonlIfPresent(cacheFile),
     REVIEWER.actorId,
   );
   const fresh = join(workDir, 'verdicts.fresh.jsonl');
@@ -363,22 +373,20 @@ async function main(): Promise<void> {
       ]);
     } finally {
       // Cache whatever Sol returned even if the step failed, so a retry does not pay for it again.
-      const landed = existsSync(fresh) ? jsonl(fresh) : [];
+      const landed = jsonlIfPresent(fresh);
       if (landed.length > 0) {
         appendFileSync(cacheFile, landed.map((v) => `${JSON.stringify(v)}\n`).join(''));
       }
     }
   }
-  const freshVerdicts = existsSync(fresh) ? jsonl(fresh) : [];
+  const freshVerdicts = jsonlIfPresent(fresh);
   writeFileSync(
     verdicts,
     [...cached, ...freshVerdicts].map((verdict) => `${JSON.stringify(verdict)}\n`).join(''),
   );
   console.log(`claim verdicts: ${cached.length} reused, ${freshVerdicts.length} new`);
   log.claimVerdictsReused = cached.length;
-  const verdictPacketIds = existsSync(verdicts)
-    ? jsonl(verdicts).map((verdict) => String(verdict.packetId))
-    : [];
+  const verdictPacketIds = jsonlIfPresent(verdicts).map((verdict) => String(verdict.packetId));
   const reviewerEnv = {
     CLAIM_REVIEW_REVIEWER_ACTOR_ID: REVIEWER.actorId,
     CLAIM_REVIEW_REVIEWER_MODEL_FAMILY: REVIEWER.family,
