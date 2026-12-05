@@ -171,24 +171,19 @@ export async function Retelling({
               <span data-for="history">
                 <span>His</span>
               </span>
-              {RETELLING_SCENES.filter((scene) => scene.prefix).map((scene) => (
-                <span key={scene.id} data-for={scene.id}>
-                  {scene.id === 'black-story' ? (
-                    <span>{scene.prefix}</span>
-                  ) : (
+              {RETELLING_SCENES.filter((scene) => scene.prefix && scene.kind !== 'country').map(
+                (scene) => (
+                  <span key={scene.id} data-for={scene.id}>
                     <em>{scene.prefix}</em>
-                  )}
-                </span>
-              ))}
+                  </span>
+                ),
+              )}
             </span>
             <span className="ds-retelling__gap">
               <span> </span>
             </span>
             <span className="ds-retelling__s">
               <span>s</span>
-            </span>
-            <span className="ds-retelling__cap">
-              <span>S</span>
             </span>
             tory
           </span>

@@ -802,18 +802,16 @@
     grid-area: 1 / 1;
   }
 
-  /* The space, the "s" and the capital "S" each open from nothing: a track that grows to its
-     letter's own width, so no letter's width is written down here. */
+  /* The space and the "s" each open from nothing: a track that grows to its letter's own
+     width, so no letter's width is written down here. */
   .ds-retelling:not([data-still]) .ds-retelling__gap,
-  .ds-retelling:not([data-still]) .ds-retelling__s,
-  .ds-retelling:not([data-still]) .ds-retelling__cap {
+  .ds-retelling:not([data-still]) .ds-retelling__s {
     display: inline-grid;
     grid-template-columns: 0fr;
   }
 
   .ds-retelling:not([data-still]) .ds-retelling__gap > span,
-  .ds-retelling:not([data-still]) .ds-retelling__s > span,
-  .ds-retelling:not([data-still]) .ds-retelling__cap > span {
+  .ds-retelling:not([data-still]) .ds-retelling__s > span {
     min-width: 0;
   }
 
@@ -1123,12 +1121,9 @@
       animation-timeline: --scene-their-story;
     }
 
-    .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='black-story'],
+    /* The last word stays as the last scene comes up: the whole word steps aside for the
+       lockup instead (above). */
     .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='their-story'] > * {
-      animation-timeline: --scene-black-story;
-    }
-
-    .ds-retelling:not([data-still]) .ds-retelling__prefixes > span[data-for='black-story'] > * {
       animation: none;
     }
 
@@ -1138,20 +1133,6 @@
       animation: front-open linear both;
       animation-timeline: --scene-his-story;
       animation-range: entry 30% entry 56%;
-    }
-
-    /* BlackStory closes it again and takes its capital. */
-    .ds-retelling:not([data-still]) .ds-retelling__gap > span,
-    .ds-retelling:not([data-still]) .ds-retelling__s > span {
-      animation: front-close linear both;
-      animation-timeline: --scene-black-story;
-      animation-range: entry 38% entry 56%;
-    }
-
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
-      animation: front-open linear both;
-      animation-timeline: --scene-black-story;
-      animation-range: entry 38% entry 56%;
     }
   }
 
@@ -1174,16 +1155,14 @@
     }
 
     .ds-retelling:not([data-still]) .ds-retelling__gap,
-    .ds-retelling:not([data-still]) .ds-retelling__s,
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
+    .ds-retelling:not([data-still]) .ds-retelling__s {
       transition:
         grid-template-columns var(--ds-duration-base) var(--ds-ease-entrance),
         opacity var(--ds-duration-base) var(--ds-ease-entrance);
     }
 
     .ds-retelling:not([data-still]) .ds-retelling__prefixes > span,
-    .ds-retelling:not([data-still])[data-scene='history'] .ds-retelling__s,
-    .ds-retelling:not([data-still]) .ds-retelling__cap {
+    .ds-retelling:not([data-still])[data-scene='history'] .ds-retelling__s {
       opacity: 0;
     }
 
@@ -1192,7 +1171,7 @@
     .ds-retelling:not([data-still])[data-scene='her-story'] [data-for='her-story'],
     .ds-retelling:not([data-still])[data-scene='your-story'] [data-for='your-story'],
     .ds-retelling:not([data-still])[data-scene='their-story'] [data-for='their-story'],
-    .ds-retelling:not([data-still])[data-scene='black-story'] [data-for='black-story'],
+    .ds-retelling:not([data-still])[data-scene='black-story'] [data-for='their-story'],
     .ds-retelling:not([data-still])[data-to='his-story'] [data-leg='his-story'],
     .ds-retelling:not([data-still])[data-to='her-story'] [data-leg='her-story'],
     .ds-retelling:not([data-still])[data-to='your-story'] [data-leg='your-story'],
@@ -1201,17 +1180,10 @@
       opacity: 1;
     }
 
-    .ds-retelling:not([data-still]):not([data-scene='history']):not([data-scene='black-story'])
-      .ds-retelling__gap,
-    .ds-retelling:not([data-still]):not([data-scene='history']):not([data-scene='black-story'])
-      .ds-retelling__s,
-    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__cap {
+    .ds-retelling:not([data-still]):not([data-scene='history']) .ds-retelling__gap,
+    .ds-retelling:not([data-still]):not([data-scene='history']) .ds-retelling__s {
       grid-template-columns: 1fr;
       opacity: 1;
-    }
-
-    .ds-retelling:not([data-still])[data-scene='black-story'] .ds-retelling__s {
-      opacity: 0;
     }
   }
 }
@@ -1271,19 +1243,6 @@
   to {
     grid-template-columns: 1fr;
     opacity: 1;
-  }
-}
-
-/* The inner letter narrows to nothing: its track above then has nothing to hold open. */
-@keyframes front-close {
-  from {
-    max-width: 1em;
-    opacity: 1;
-  }
-
-  to {
-    max-width: 0;
-    opacity: 0;
   }
 }
 

@@ -483,8 +483,8 @@ as an edge.
 - **The arrival.** The last scene shows the name once, as the lockup artwork. It goes from
   blurred and faint to sharp as it crosses the window, tied to the scroll, then its line and
   link come up. The persistent word steps aside as soon as the camera leaves scene 5, so the
-  name is not also typed at the corner. `front/live-lockup.css` is no longer imported; the brand
-  kit still generates it.
+  name is not also typed at the corner. `front/live-lockup.css` is deleted and the brand kit no
+  longer writes it; `brand/tokens/live-lockup.json` stays as a brand token.
 
 The word changes with the *turn* verb: the italic prefix swaps while "story" holds still. The
 final step no longer closes the typed word into the name (see the arrival above). The existing
