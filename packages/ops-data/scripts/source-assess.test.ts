@@ -4,7 +4,11 @@ import { assessmentBrief, combineAssessments } from './source-assess.ts';
 
 test('the brief names the host and never mentions a record or claim to unblock', () => {
   const brief = assessmentBrief('seattlemedium.com');
-  assert.ok(brief.includes('seattlemedium.com'));
+  // The host is named in the brief's opening line, exactly.
+  assert.equal(
+    brief.split('\n')[0],
+    'Assess the web publisher at seattlemedium.com as a source for a history catalog. You are judging the',
+  );
   assert.doesNotMatch(brief, /record id|entity|claim/iu);
 });
 
