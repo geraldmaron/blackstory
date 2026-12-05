@@ -490,7 +490,7 @@ export function RecordMap({
           aria-label={
             still
               ? `Map of ${named}.`
-              : `Map of ${named}. Use two fingers, or Control and scroll, to move it.`
+              : `Map of ${named}. Drag or use the arrow keys to move it, plus and minus to zoom; on a touch screen, use two fingers.`
           }
         />
         {/* The plate before the canvas paints, and the whole map where it never does. */}

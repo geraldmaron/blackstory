@@ -4,11 +4,16 @@
  * The map's own controls: move, zoom, locate, and north. Every maps app puts these on the map itself,
  * so that is where readers look for them.
  *
- * The four move buttons are the single-pointer way to pan (WCAG 2.5.7): dragging is never the
- * only one. One vertical stack, 44px targets (WCAG 2.5.5). Grouping nearby records is not a control: it is
- * always on. The compass only appears once the plate is rotated, and pressing it straightens it.
- * The stack never changes shape while the column changes state, so nothing under a reader's
- * pointer moves: locate is always here, and it is the page's one locate control.
+ * One column in the corner, laid out the way the familiar maps lay theirs out, most used nearest
+ * the corner: zoom in the corner (Google Maps), the compass on top of zoom when the map is turned
+ * (Mapbox's navigation group), the view resets above that as one group (fit the list, near me),
+ * and the move pad on top. Zoom never moves: the column is anchored at the bottom, so the compass
+ * appearing pushes only what is above it.
+ *
+ * The move pad is the single-pointer way to pan (WCAG 2.5.7): dragging is never the only one. It
+ * is the least used control, so it is the smallest: 32px keys (WCAG 2.5.8's 24px floor, with
+ * room), against 44px for everything else. Grouping nearby records is not a control: it is
+ * always on.
  */
 import React from 'react';
 import { cx } from '@repo/ui';
@@ -82,10 +87,13 @@ export type MapControlsProps = {
   readonly onPan: (direction: PanDirection) => void;
   /** Zoom by a whole step; the caller drives the camera. */
   readonly onZoom: (delta: 1 | -1) => void;
-  readonly onLocate: () => void;
-  readonly locating: boolean;
+  /** Omit on a map with no "near me" (the list's map), and no locate button is drawn. */
+  readonly onLocate?: () => void;
+  readonly locating?: boolean;
   /** True while the reader's own position is the active "near" constraint. */
-  readonly located: boolean;
+  readonly located?: boolean;
+  /** Frame every record again: the list's map, whose camera the reader can now leave. */
+  readonly onFit?: () => void;
   readonly bearing: number;
   readonly onResetBearing: () => void;
   /** True while the catalog loads: the controls are drawn but cannot be used. */
@@ -100,8 +108,9 @@ export function MapControls({
   onPan,
   onZoom,
   onLocate,
-  locating,
-  located,
+  locating = false,
+  located = false,
+  onFit,
   bearing,
   onResetBearing,
   inert = false,
@@ -141,35 +150,61 @@ export function MapControls({
           </button>
         ))}
       </div>
-      <ZoomStack onZoom={onZoom} />
-      <button
-        type="button"
-        className="ds-map-controls__btn ds-map-controls__locate"
-        onClick={onLocate}
-        aria-label={located ? 'Re-center on your location' : 'Show records near your location'}
-        aria-pressed={located}
-        aria-busy={locating}
-        data-state={locating ? 'locating' : located ? 'located' : 'idle'}
-        title={located ? 'Re-center on you' : 'Near me'}
-      >
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle
-            cx="10"
-            cy="10"
-            r="4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            fill={located ? 'currentColor' : 'none'}
-          />
-          <path
-            d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-
+      {/* View resets, one group: the whole list, or the reader's own place. */}
+      {onLocate || onFit ? (
+        <div className="ds-map-controls__stack">
+          {onLocate ? (
+            <button
+              type="button"
+              className="ds-map-controls__btn ds-map-controls__locate"
+              onClick={onLocate}
+              aria-label={
+                located ? 'Re-center on your location' : 'Show records near your location'
+              }
+              aria-pressed={located}
+              aria-busy={locating}
+              data-state={locating ? 'locating' : located ? 'located' : 'idle'}
+              title={located ? 'Re-center on you' : 'Near me'}
+            >
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  fill={located ? 'currentColor' : 'none'}
+                />
+                <path
+                  d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          ) : null}
+          {onFit ? (
+            <button
+              type="button"
+              className="ds-map-controls__btn"
+              onClick={onFit}
+              aria-label="Show every record in the list"
+              title="Fit the list"
+            >
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {rotated ? (
         <button
           type="button"
@@ -190,6 +225,8 @@ export function MapControls({
           </svg>
         </button>
       ) : null}
+      {/* Zoom sits in the corner, where every maps app puts it. */}
+      <ZoomStack onZoom={onZoom} />
     </div>
   );
 }

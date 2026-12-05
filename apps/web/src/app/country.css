@@ -7,10 +7,6 @@
  * side is plain ground, not a half-drawn map. Without scripting the query is false and the index
  * is a document. With no plate (`html[data-world-off]`) it goes back to one.
  */
-.ds-country__legend {
-  display: none;
-}
-
 @media (min-width: 64rem) and (scripting: enabled) {
   html:not([data-world-off]) body:has(.ds-country) {
     --ds-country-sheet-w: min(46rem, 56vw);
@@ -41,9 +37,9 @@
     font-size: clamp(3rem, 1rem + 4.2vw, 4.75rem);
   }
 
-  /* Each light opens its record (IndexCountry.tsx). The page's window-wide wrappers cover the
-     world's side with nothing, so they pass the pointer through and the sheet takes it back.
-     The plate answers no wheel or drag here, so the page still scrolls over it. */
+  /* The world's side is the reader's map (IndexCountry.tsx): drag, wheel, keys, and each light
+     opens its record. The page's window-wide wrappers cover that side with nothing, so they pass
+     the pointer through and the sheet takes it back. The wheel over the sheet scrolls the list. */
   html[data-world-on] .ds-shell-page-transition:has(.ds-country),
   html[data-world-on] .ds-shell-page-transition__content:has(.ds-country) {
     pointer-events: none;
@@ -51,26 +47,5 @@
 
   html[data-world-on] .ds-shell-page-transition__content:has(.ds-country) > * {
     pointer-events: auto;
-  }
-
-  /* What the lights are, on the world's side, in the chrome voice. */
-  html[data-world-on] .ds-country__legend {
-    position: fixed;
-    bottom: var(--ds-space-4);
-    left: calc(var(--ds-country-sheet-w) + var(--ds-space-4));
-    display: block;
-    max-width: min(26rem, 100vw - var(--ds-country-sheet-w) - 14rem);
-    margin: 0;
-    padding: var(--ds-space-2) var(--ds-space-3);
-    border-radius: var(--ds-radius-sm);
-    background: color-mix(in srgb, var(--ds-fixed-ink) 80%, transparent);
-    color: var(--ds-fixed-paper);
-    font-family: var(--ds-font-mono);
-    font-size: var(--ds-text-caption);
-    line-height: 1.5;
-  }
-
-  html[data-world-on] .ds-country__legend a {
-    color: inherit;
   }
 }

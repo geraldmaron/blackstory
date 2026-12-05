@@ -98,8 +98,9 @@ body {
 
 /* Any full-screen map, including the Door's "Browse the map": the page under it must not scroll
    or rubber-band, or a pan that reaches the edge drags the document (and a phone's toolbar)
-   instead of the map. */
-html:has(.ds-map-stage[data-plate-posture='live']) {
+   instead of the map. The Archive list's map is live too, but it sits beside a list the page
+   scrolls (country.css), so that page keeps its scroll. */
+html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   overflow: hidden;
   overscroll-behavior: none;
 }

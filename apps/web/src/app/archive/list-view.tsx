@@ -131,7 +131,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         // The timeline lays its decades out across the full window, so it stays a document. So
         // does a page with nothing to light: an empty map beside a list says nothing.
         {...(model.chronology === undefined && lights.length > 0
-          ? { world: <IndexCountry lights={lights} listed={listed.size} /> }
+          ? { world: <IndexCountry lights={lights} /> }
           : {})}
       />
     </>
