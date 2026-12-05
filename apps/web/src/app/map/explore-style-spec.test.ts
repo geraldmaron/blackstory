@@ -18,7 +18,13 @@ import {
 } from '@maplibre/maplibre-gl-style-spec';
 import { listPublicEntities } from '../../data/public-seed';
 import { buildExploreMapSource } from '../../lib/map-experience/build-explore-map-source';
-import { buildExploreMapStyle, EXPLORE_UNCLUSTERED_POINT_LAYER_ID } from './explore-style';
+import {
+  EXPLORE_UNCLUSTERED_POINT_LAYER_ID,
+  MARK_FULL_ZOOM,
+  MARK_SMALL_SCALE,
+  MARK_SMALL_ZOOM,
+  buildExploreMapStyle,
+} from './explore-style';
 
 const source = buildExploreMapSource(listPublicEntities());
 
@@ -81,12 +87,16 @@ test('the record mark radius follows stored precision, evaluated by the style-sp
   assert.equal(created.result, 'success', 'circle-radius must be a valid expression');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- exercising the runtime evaluator, not its TS surface
   const expression = (created as any).value;
-  const radius = (precision: string): number =>
-    expression.evaluate({ zoom: 10 }, { properties: { precision }, id: 0, type: 1 });
+  const radius = (precision: string, zoom = MARK_FULL_ZOOM): number =>
+    expression.evaluate({ zoom }, { properties: { precision }, id: 0, type: 1 });
   assert.equal(radius('site'), 6);
   assert.equal(radius('address'), 6);
   assert.equal(radius('city'), 7);
   assert.equal(radius('neighborhood'), 7);
+  // At the country frame the same two shapes, smaller, and never larger than full size beyond it.
+  assert.equal(radius('site', MARK_SMALL_ZOOM), 6 * MARK_SMALL_SCALE);
+  assert.equal(radius('city', MARK_SMALL_ZOOM), 7 * MARK_SMALL_SCALE);
+  assert.equal(radius('site', 14), 6);
 });
 
 test('no paint or layout property nests a zoom-driven expression inside another', () => {

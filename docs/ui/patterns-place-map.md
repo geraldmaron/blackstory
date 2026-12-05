@@ -11,9 +11,36 @@ The map groups records by the place they belong to, never by how close their dot
 
 Three promises follow:
 
-1. Every record with a public point is counted somewhere at every zoom. County- and state-precision records included.
+1. Every record with a public point is counted or drawn at every zoom. County- and state-precision records included.
 2. No mark is ever drawn sharper than the record's stored public precision.
 3. The map and the list always show the same set of records.
+
+### One presentation on every surface (2026-12-04)
+
+The front page, the map beside the Archive's list and the Archive's map view used to draw three
+different maps from one style: large marks at every zoom on the first two, and on the third no
+marks at all between zoom 6 and 11, only numbers. The cause was one switch
+(`clusteringEnabled`) set differently per surface, a mark size with no zoom term, and a list
+view that passed the map one page of rows. Since 2026-12-04:
+
+- **A record that has a mark shows it at every zoom, on every surface.** The site disc and the
+  area ring are the same two shapes everywhere. In the grouped map view they are no longer held
+  back until zoom 11 or 14, and area rings are no longer withheld altogether. Rings are not
+  spread: records placed in one city still draw one ring at its anchor, and the city's count
+  says how many.
+- **One size ramp.** A mark is 45% of its full size at the country frame (zoom 4 and out) and
+  full size from zoom 12 (`MARK_SMALL_ZOOM`, `MARK_FULL_ZOOM`, `MARK_SMALL_SCALE` in
+  `explore-style.ts`). Thousands of records in view read as small lights; a few in view read
+  as marks.
+- **Counts are for what a mark cannot show.** Place tokens stay in the map view as counts, names
+  and the way into a place. A token for one record that has its own mark is not drawn. County-
+  and state-precision records still never get a point (promise 2); their count, the county's
+  outline and the list beside the map are how a reader reaches them.
+- **The map beside the list lights the whole list.** It shows every record the narrowing
+  matches, not the 100 rows on the current page.
+
+Still different on purpose: only the map view has count tokens and free pan and zoom. The front
+page's map is driven by the scroll, and the map beside the list stays at the country frame.
 
 ---
 

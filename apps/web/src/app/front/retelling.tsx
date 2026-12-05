@@ -41,7 +41,6 @@ import { RETELLING_PICKS, pickedRecord } from './retelling-picks';
 import { RETELLING_SCENES, isRecordScene, type RetellingSceneId } from './retelling-scenes';
 import { TownField } from './town-field';
 import './front.css';
-import './live-lockup.css';
 
 void React;
 
@@ -66,9 +65,22 @@ function SceneWord({ prefix, heading }: { readonly prefix: string; readonly head
  * here has to know where the letters end. 1274 by 354 is that crop's own shape.
  */
 function Lockup() {
+  // Both inks are in the HTML and front.css shows the one for the reader's theme, so the mark is
+  // right before script runs. The hidden one is `display: none`, so it is read once.
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- brand artwork
-    <img src={BRAND_ASSETS.vector.lockupTight.dark} alt="BlackStory" width={1274} height={354} />
+    <>
+      {(['dark', 'light'] as const).map((theme) => (
+        // eslint-disable-next-line @next/next/no-img-element -- brand artwork
+        <img
+          key={theme}
+          data-on={theme}
+          src={BRAND_ASSETS.vector.lockupTight[theme]}
+          alt="BlackStory"
+          width={1274}
+          height={354}
+        />
+      ))}
+    </>
   );
 }
 
@@ -144,6 +156,10 @@ export async function Retelling({
       {/* The persistent word, shown only where scenes pin (front.css). Decorative: every
           section below carries the same word as its real heading. The invisible first line
           holds the widest word's width, so "tory" never moves while the rest changes. */}
+      {/* One shade for the whole retelling, fixed to the window (front.css): the map under the
+          words falls out of focus and a step toward the ground. It never scrolls, so no scene
+          brings an edge across the window. */}
+      <div className="ds-retelling__shade" aria-hidden="true" />
       <div className="ds-retelling__stage" aria-hidden="true">
         <p className="ds-retelling__word">
           <span className="ds-retelling__sizer">
@@ -155,24 +171,19 @@ export async function Retelling({
               <span data-for="history">
                 <span>His</span>
               </span>
-              {RETELLING_SCENES.filter((scene) => scene.prefix).map((scene) => (
-                <span key={scene.id} data-for={scene.id}>
-                  {scene.id === 'black-story' ? (
-                    <span>{scene.prefix}</span>
-                  ) : (
+              {RETELLING_SCENES.filter((scene) => scene.prefix && scene.kind !== 'country').map(
+                (scene) => (
+                  <span key={scene.id} data-for={scene.id}>
                     <em>{scene.prefix}</em>
-                  )}
-                </span>
-              ))}
+                  </span>
+                ),
+              )}
             </span>
             <span className="ds-retelling__gap">
               <span> </span>
             </span>
             <span className="ds-retelling__s">
               <span>s</span>
-            </span>
-            <span className="ds-retelling__cap">
-              <span>S</span>
             </span>
             tory
           </span>
@@ -181,10 +192,19 @@ export async function Retelling({
 
       <nav className="ds-retelling__rail" aria-label="The opening, word by word">
         <ol>
-          {RETELLING_SCENES.map((scene) => (
-            <li key={scene.id}>
+          {/* A route, not a tab bar: six stops on one line, and the line fills with the scroll
+              (`--rail-at`, set by the film). Each link keeps its word as its name. */}
+          {RETELLING_SCENES.map((scene, i) => (
+            <li key={scene.id} style={{ '--i': i } as React.CSSProperties}>
               <a href={`#${scene.id}`} data-rail={scene.id}>
-                {scene.heading}
+                <span className="ds-retelling__stop" aria-hidden="true" />
+                <span className="ds-retelling__label">
+                  {scene.kind === 'country' ? (
+                    scene.heading
+                  ) : (
+                    <SceneWord prefix={scene.prefix} heading={scene.heading} />
+                  )}
+                </span>
               </a>
             </li>
           ))}
@@ -226,35 +246,11 @@ export async function Retelling({
                 ) : null}
                 <h2 className="ds-scene__heading" id={`${scene.id}-h`}>
                   {scene.kind === 'country' ? (
-                    // The name, read once. What is seen is "Black History", set in the
-                    // wordmark's own face (the site's display face) at its own spacing, closing into
-                    // "BlackStory" as the scene lands: the "Hi" and the space shut and the "s"
-                    // takes its capital. The typed word is then the wordmark itself, and the
-                    // symbol comes in beside it where the lockup has it (front.css).
-                    <>
-                      <span className="ds-visually-hidden">{scene.heading}</span>
-                      <span className="ds-scene__closing" aria-hidden="true">
-                        <span className="ds-scene__closing-word">
-                          Black
-                          <span data-part="hi">
-                            <span> Hi</span>
-                          </span>
-                          <span data-part="s">
-                            <span>s</span>
-                          </span>
-                          <span data-part="cap">
-                            <span>S</span>
-                          </span>
-                          tory
-                        </span>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- brand artwork */}
-                        <img
-                          className="ds-scene__closing-mark"
-                          src={BRAND_ASSETS.vector.symbol.dark}
-                          alt=""
-                        />
-                      </span>
-                    </>
+                    // The name, once, as the official lockup. It comes into focus as the scene
+                    // crosses the window (front.css); its alt text is the heading's name.
+                    <span className="ds-scene__arrival">
+                      <Lockup />
+                    </span>
                   ) : (
                     <SceneWord prefix={scene.prefix} heading={scene.heading} />
                   )}
@@ -281,7 +277,11 @@ export async function Retelling({
               </div>
               {scene.id === 'history' && firstDecade !== null && lastDecade !== null ? (
                 <p className="ds-scene__year">
-                  <span className="ds-scene__year-numeral" data-year="" aria-hidden="true">
+                  <span
+                    className="ds-scene__year-numeral ds-halftone"
+                    data-year=""
+                    aria-hidden="true"
+                  >
                     {lastDecade}
                   </span>
                   <span className="ds-scene__year-caption" data-year-caption="">
@@ -301,8 +301,9 @@ export async function Retelling({
                       {precisionInWords(record.precision)}.
                     </span>
                   </p>
-                  {/* The photograph and its claim as one mounted plate: the label overlaps the
-                      print the way a museum label sits on its object. */}
+                  {/* The photograph and its one claim. The claim is set on the ground itself, with
+                      no sheet behind it; where scenes pin it stands with the words and the
+                      photograph takes the far side of the window (front.css). */}
                   <div className="ds-scene__plate">
                     <RecordImage
                       entityId={record.pinId ?? record.entityId}
@@ -311,7 +312,7 @@ export async function Retelling({
                       width={720}
                       className="ds-scene__exhibit"
                     />
-                    <div className="ds-scene__slip" data-ground="paper" data-ground-fixed="">
+                    <div className="ds-scene__slip">
                       <EvidenceList items={[{ ...record.claim, id: `${scene.id}-claim` }]} />
                     </div>
                   </div>

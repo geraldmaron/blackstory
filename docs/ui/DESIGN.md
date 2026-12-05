@@ -151,12 +151,26 @@ A ground is a full surface with a meaning. There are four, and a page states whi
 | Sand | Page Sand, ink type and an ink outline | A measured quantity | Fills inside figures only, never a page section |
 
 Dark theme: paper pages become charcoal sheets with paper type; the ink ground does not change.
+Light theme (owner, 2026-12-04: both themes on every surface): the map's ground is paper, with
+ink type and the light theme's copper. The map plate itself follows the stored theme
+(`map-stage/color-scheme.ts`), on the front page, the Archive and a record's embedded map. This
+replaces v11's "the world is always night". Chrome that still draws a fixed ink plate over a
+light map was moved to the theme's roles the same day: the embedded map's frame, the Archive's
+place counts and names, and the stage's ground before the map paints.
 Light is the default for paper pages because projectors and printers need it; the theme toggle
 and the stored choice keep working. Print always uses paper.
 
 Materials (decision 3): `paper` (fine rag fiber, on the paper ground only) and `halftone` (dot
 screen, as a fill for sand and copper fields in figures and for year numerals). Both are
-abstract generated textures recorded in a manifest with their prompts. `grain`, `dust`,
+drawn in CSS (2026-12-04), not generated images, so there is no asset or prompt manifest:
+`--ds-texture-paper` in `tokens.css` is SVG fractal noise at about 3% mean and at most 12%
+alpha, the sheet's own background under the ink; `.ds-halftone` in `components.css` prints
+display type through a dot screen over a half-strength fill. Paper goes on every
+`[data-ground='paper']` element in the light theme, on screen only (`components.css`). Halftone
+is on the year and decade numerals (front page, record pages, the Archive's decades, a story's
+years) and on the copper and sand fills of the `/data` figures (`.ds-hbar__fill`, and per-drawing
+SVG patterns in `portraits.tsx`); counts, legend swatches, pins and ground bands stay solid, and
+both print solid. `grain`, `dust`,
 `ember-haze` and `deckle` are deleted: none carries a meaning. No texture ever sits over a
 photograph, a document or body text.
 
@@ -178,12 +192,10 @@ the display face is Outfit, the wordmark's own, in place of Schibsted Grotesk. C
   window and at most 30rem, with the brand line, one sentence on what the archive is and two
   links under it, and the counting year at headline size at the foot. "History" is that scene's
   heading for a screen reader and the rail, and the persistent word shows it as the scroll leaves
-  the first screen. The last scene is centered: it arrives reading "Black History", set in
-  the display face at the wordmark's weight and tracking, which closes into "BlackStory" once
-  the scene lands. The typed word is then the wordmark itself, and the symbol comes in beside it
-  where the lockup has it, placed from the kit's numbers (`front/live-lockup.css`, generated);
-  the close, the symbol and "It happened here." overlap as one movement (owner's direction, 2026-11-24). Held still, under reduced motion or without
-  script the lockup is there from the start.
+  the first screen. The last scene is centered and shows the lockup artwork again, at the
+  largest size the page gives the brand, coming into focus as the scene arrives (9.7; owner,
+  2026-12-04, replacing the typed "Black History" that closed into the name). Held still, under
+  reduced motion or without script the lockup is there from the start.
 
 ### 7.3 The exhibit frame
 
@@ -225,7 +237,8 @@ Credit · license · source page        [Cite]     receipt line, always visible
 - **Radius:** 0 for exhibits, sheets and fields; 8px for controls; full for chips. The 14px and
   28px steps are retired with their users.
 - **Depth:** none on the page. A shadow exists only where something floats over the map (the
-  record panel, a dialog, a phone sheet). Glass and backdrop blur are removed.
+  record panel, a dialog, a phone sheet). Glass and backdrop blur are removed, with one named
+  exception: the retelling's shade (9.7), which has no edge and is not a surface.
 - **Rules:** a 1px hairline separates; a 2px ink rule opens a section.
 - **Space:** the 4px rhythm stays. Section spacing drops one step everywhere (compact), and a
   12-column grid capped at 72rem replaces per-page grids. Dense is allowed where rows are rows;
@@ -437,7 +450,7 @@ it is small and real.
 
 ### 9.7 Front and the retelling
 
-**Is:** six scenes on ink, one per word, each at most a screen and a half of scroll, with a
+**Is:** six scenes on the map's ground (ink in the dark theme, paper in the light), one per word, each at most a screen and a half of scroll, with a
 chapter rail naming all six and "Skip to the archive" on screen throughout.
 
 | Scene | Word | Shows | Ground action |
@@ -447,10 +460,54 @@ chapter rail naming all six and "Skip to the archive" on screen throughout.
 | 3 | *Her* story | One sourced record of a woman | Traverse, land |
 | 4 | *Your* story | A field: "Type a town." It answers with the nearest records and the distance, or says plainly that nothing near there is researched yet | Traverse to the town |
 | 5 | *Their* story | A place many people made: a church, a school, a district | Traverse, land |
-| 6 | BlackStory | Centered on the whole country: "Black History" closing into "BlackStory" in the wordmark's own face, the symbol joining it to make the lockup, "It happened here.", "How coverage works", every light on, then the contents: Archive, Stories, Data, Memorial with one true line each, and search | Rise to the country; ground turns to paper below |
+| 6 | BlackStory | Centered on the whole country: the official lockup coming into focus as the map under it goes out of focus (owner, 2026-12-04: the typed "Black History" that closed into the name is removed), "It happened here.", "How coverage works", every light on, then the contents: Archive, Stories, Data, Memorial with one true line each, and search | Rise to the country; ground turns to paper below |
 
-The word changes with the *turn* verb: the italic prefix swaps while "story" holds still, and
-the final step closes the gap and hands off to the official wordmark artwork. The existing
+**How it is drawn (2026-12-04, flagship: scene 2; the rest follow it and wait on sign-off).**
+No scene has a ground or an overlay of its own, so nothing a scene carries can cross the window
+as an edge.
+
+- **The shade.** One layer for the whole retelling, as tall as the window and fixed to it. Under
+  the words the map falls out of focus (a 9px backdrop blur) and takes a step toward the ground;
+  its shape is a mask with soft edges, so it has no outline. Stacked it is everything below the
+  map's band; pinned it is the words' side, and it becomes the middle of the window as the last
+  scene crosses (tied to the scroll). Type over the map also carries a tight halo in the
+  ground's color. No sheet, strip or box stands behind any text. Without backdrop blur, or with
+  reduced transparency, the tint alone does it and is stronger.
+- **The camera makes room.** A scene with words and no photograph fits the country beside the
+  words where scenes pin and into the band above them where they stack, so the lights are not
+  under the text to begin with.
+- **The rail is the route.** Six stops drawn as the map draws a record (a copper ring, filled
+  once reached), joined by a line that fills with the scroll (`--rail-at`, set by the film). The
+  current stop is larger, glows, and carries its word in the scene's voice. Under 64rem only
+  the current word is shown; on a phone the route is the rail's first row and "Skip to the
+  archive" and "Hold still" its second. It has no bar and no rule; the ground thins into the map.
+- **The way between two scenes** is a line of mono caps on a short copper rule: at the head of
+  its scene when stacked, at the foot of the window while the camera travels when pinned. No
+  band. It still says only distance and direction.
+- **The photograph and its claim.** The photograph is the largest thing in its scene, in the
+  exhibit frame, never covered, and is uncovered from its top edge as its scene crosses the
+  window. The claim is type on the ground with a copper rule beside it. Pinned, the claim stands
+  with the words and the photograph takes the far side, with the landing between them.
+
+- **Stacked, type leaves at the band's foot.** The map's band under the rail stays in focus, so
+  each piece of type fades as it crosses the band's foot and returns on the way down, tied to
+  the scroll (`--front-band`). The photograph passes over the band whole. The map's own name
+  flag for the ringed place is hidden while scenes stack, since the scene names the place right
+  under the band; pinned, it stays. A window under 600px tall has no band: the shade runs from
+  the rail down. Without view timelines the band shrinks to a strip instead.
+- **Cost of the blur (2026-12-04, dev build, 4x CPU, real GPU, end to end and back, twice
+  each).** Laptop 1280 by 800: 27 and 32 long tasks over 50ms with the blur, 25 and 26 without,
+  none over 200ms either way. Phone profile 390 by 844: 4 with and 4 without. CPU throttling
+  does not slow the GPU, so this does not answer for a weak GPU, and a dev build is not
+  comparable with the production numbers in 7.5.
+- **The arrival.** The last scene shows the name once, as the lockup artwork. It goes from
+  blurred and faint to sharp as it crosses the window, tied to the scroll, then its line and
+  link come up. The persistent word steps aside as soon as the camera leaves scene 5, so the
+  name is not also typed at the corner. `front/live-lockup.css` is deleted and the brand kit no
+  longer writes it; `brand/tokens/live-lockup.json` stays as a brand token.
+
+The word changes with the *turn* verb: the italic prefix swaps while "story" holds still. The
+final step no longer closes the typed word into the name (see the arrival above). The existing
 `hero-headline-morph.ts` supplies the phase model and timing; it renders the last word as text
 in the display face, so the artwork handoff is new work. Without JavaScript and under reduced motion the page is
 six stacked sections with the same content, and the heading reads "BlackStory".

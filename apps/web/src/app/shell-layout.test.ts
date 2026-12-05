@@ -167,7 +167,7 @@ describe('shell footer theme tokens', () => {
     assert.match(footer, /className="ds-shell-footer" data-ground="ink"/);
     assert.doesNotMatch(footer, /<Sheet|History, pinned to place|data-ground="(copper|sand)"/);
     // The AI-help disclosure stays.
-    assert.match(footer, /AI helps with the research and drafting here/);
+    assert.match(footer, /AI helps with the research, drafting and checking here/);
     assert.match(shellCss, /\.ds-shell-footer__links a\s*\{[^}]*color:\s*var\(--ds-ink\)/s);
     const footerRules = shellCss.slice(
       shellCss.indexOf('/* —— Footer: plain navigation'),

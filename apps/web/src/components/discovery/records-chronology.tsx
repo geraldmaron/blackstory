@@ -71,7 +71,9 @@ export function RecordsTimeline({ bands }: RecordsTimelineProps) {
                   ) : (
                     <>
                       <span className="ds-visually-hidden">Documented in the </span>
-                      <DisplayNumeral tone="accent">{label}</DisplayNumeral>
+                      <DisplayNumeral tone="accent" className="ds-halftone">
+                        {label}
+                      </DisplayNumeral>
                     </>
                   )}
                 </h2>

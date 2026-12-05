@@ -6,49 +6,67 @@
  * this is the one `MapStage`.
  *
  * The lights and the list are the same set. Every light is a row on this page; a row with no
- * public point has no light, and the legend says how many. The list is the accessible
- * equivalent, so nothing here is reachable only through the map.
+ * public point has no light. The list is the accessible equivalent, so nothing here is reachable
+ * only through the map.
+ *
+ * The map beside the list is the reader's, as on every search-results map: drag pans, the wheel
+ * and double-click zoom, the canvas is a Tab stop for arrow keys and +/-, and the shared control
+ * stack gives the single-pointer way to move it (WCAG 2.5.7) plus a way back to the whole list.
  *
  * Wide screens with a working plate only (`country.css` lays the sheet out from 64rem). Narrower,
  * or without WebGL, the index is the document it always was and no plate is built.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 import { US_CONUS_BOUNDS } from '@repo/domain/map/geography';
 import type { ExploreMapFeature } from '../../lib/map-experience/build-explore-map-source';
 import { nationalFieldPatch } from '../../lib/map-experience/national-field';
+import { CAMERA_EASING_SLOW_OUT } from '../../lib/map-experience/camera-presets';
+import { useReducedMotion } from '../../lib/motion/use-reduced-motion';
+import { MapControls, PAN_OFFSETS } from '../map-experience/MapControls';
 import { useOptionalMapStage } from './MapStage';
 import { OverlapChooser } from './OverlapChooser';
 
 void React;
 
 const WIDE = '(min-width: 64rem)';
+/** The Map view's step sizes (AtlasExperience.tsx), so both maps move the same distance. */
+const STEP_MS = 250;
+const PAN_STEP_PX = 100;
 
 export type IndexCountryProps = {
-  /** The rows on this page that have a public point. */
+  /** The records in the list (every page of it) that have a public point. */
   readonly lights: readonly ExploreMapFeature[];
-  /** How many rows the page lists, lit or not. */
-  readonly listed: number;
 };
 
-/** The legend's sentence. Exported for the test. */
-export function countryLegend(lit: number, listed: number): string {
-  if (listed === 0) return '';
-  if (lit === 0) return 'None of the records on this page has a mapped place.';
-  const unlit = listed - lit;
-  const lights =
-    lit === 1 ? '1 light, a record on this page.' : `${lit} lights, each a record on this page.`;
-  return unlit === 0
-    ? lights
-    : `${lights} ${unlit} more ${unlit === 1 ? 'has' : 'have'} no mapped place.`;
-}
-
-export function IndexCountry({ lights, listed }: IndexCountryProps) {
+export function IndexCountry({ lights }: IndexCountryProps) {
   const stage = useOptionalMapStage();
   const router = useRouter();
   const [wide, setWide] = useState(false);
   const available = stage?.mapAvailable ?? false;
+  const reducedMotion = useReducedMotion();
+  const [bearing, setBearing] = useState(0);
+
+  /** The country, in the part of the window the sheet leaves uncovered. */
+  const land = useCallback(
+    (mode: 'fly' | 'cut') => {
+      const sheet = document.querySelector('.ds-country')?.getBoundingClientRect().right ?? 0;
+      stage?.flyPreset(
+        'national',
+        { bounds: US_CONUS_BOUNDS },
+        {
+          mode,
+          // The world's side can be narrower than the country at the plate's national floor.
+          zoomFloor: 'fit',
+          pitch: 0,
+          bearing: 0,
+          padding: { top: 72, bottom: 48, left: sheet + 24, right: 24 },
+        },
+      );
+    },
+    [stage],
+  );
 
   useEffect(() => {
     const query = window.matchMedia(WIDE);
@@ -79,22 +97,6 @@ export function IndexCountry({ lights, listed }: IndexCountryProps) {
       selectedEdge: undefined,
       selectedEntity: undefined,
     });
-    // The country, in the part of the window the sheet leaves uncovered.
-    const land = (mode: 'fly' | 'cut') => {
-      const sheet = document.querySelector('.ds-country')?.getBoundingClientRect().right ?? 0;
-      stage.flyPreset(
-        'national',
-        { bounds: US_CONUS_BOUNDS },
-        {
-          mode,
-          // The world's side can be narrower than the country at the plate's national floor.
-          zoomFloor: 'fit',
-          pitch: 0,
-          bearing: 0,
-          padding: { top: 72, bottom: 48, left: sheet + 24, right: 24 },
-        },
-      );
-    };
     // Cold, there is no plate to fly yet: land the frame as a cut once it exists.
     let timer: number | undefined;
     if (stage.getMap() === null) {
@@ -108,11 +110,16 @@ export function IndexCountry({ lights, listed }: IndexCountryProps) {
       land('fly');
     }
     root.dataset.worldOn = '';
+    // The reader steers it: live posture, the same hand-off the Map view makes (ArchiveMap.tsx).
+    stage.setBrowseLive(true);
+    const unsubscribeRotate = stage.subscribe('rotate', setBearing);
     return () => {
       window.clearInterval(timer);
+      unsubscribeRotate();
+      stage.setBrowseLive(false);
       delete root.dataset.worldOn;
     };
-  }, [available, lights, stage, wide]);
+  }, [available, land, lights, stage, wide]);
 
   /** Pointing at a row, or focusing it, lifts its light. */
   useEffect(() => {
@@ -150,16 +157,33 @@ export function IndexCountry({ lights, listed }: IndexCountryProps) {
     [lights, router, stage],
   );
 
-  const legend = countryLegend(lights.length, listed);
+  const ease = (options: Record<string, unknown>) =>
+    stage?.getMap()?.easeTo({
+      ...options,
+      duration: reducedMotion ? 0 : STEP_MS,
+      easing: CAMERA_EASING_SLOW_OUT,
+    } as never);
+
+  if (!stage || !wide || !available) return null;
   return (
     <>
-      {legend ? (
-        <p className="ds-country__legend">
-          {legend} Unlit places are not yet researched.{' '}
-          <a href="/methodology">How coverage works</a>
-        </p>
-      ) : null}
-      {wide && available ? <OverlapChooser stage={stage} records={lights} /> : null}
+      <MapControls
+        className="ds-country__controls"
+        onPan={(direction) => {
+          const map = stage.getMap();
+          if (!map) return;
+          const [x, y] = PAN_OFFSETS[direction];
+          ease({ center: map.getCenter(), offset: [-x * PAN_STEP_PX, -y * PAN_STEP_PX] });
+        }}
+        onZoom={(delta) => {
+          const map = stage.getMap();
+          if (map) ease({ zoom: map.getZoom() + delta });
+        }}
+        onFit={() => land('fly')}
+        bearing={bearing}
+        onResetBearing={() => ease({ bearing: 0 })}
+      />
+      <OverlapChooser stage={stage} records={lights} />
     </>
   );
 }

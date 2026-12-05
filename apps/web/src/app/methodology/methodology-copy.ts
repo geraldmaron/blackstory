@@ -47,7 +47,7 @@ export const ADMISSION_STEPS = [
   },
   {
     title: 'Checked',
-    body: 'A model from another company tests each proposed claim against a saved copy of its source.',
+    body: 'An AI check tests each proposed claim against a saved copy of its source.',
   },
   {
     title: 'Published',

@@ -101,7 +101,6 @@ paper cover and paper letters.
 | --- | ----- |
 | `apps/web/public/brand`, `apps/docs/public/brand` | `lockup-*.png` (1600 by 900), `lockup-*.svg`, `lockup-tight-*.svg` (cropped to the ink, no margin), `symbol-*.png` (512), `symbol-*.svg`, `favicon-*-{16,32,48}.png` (rounded tile), `apple-touch-icon-*-180.png`, `open-graph-*-1200x630.png` |
 | `apps/web/public/brand` only | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon-maskable-dark-512.png`, `email-lockup.png` |
-| `apps/web/src/app/front` | `live-lockup.css`, the numbers for the one place the web sets the wordmark as live text |
 | `apps/mobile/assets/brand` | the lockup and the 1024 symbol |
 | `apps/mobile/assets/images` | `icon.png`, `icon-dark.png` (iOS, dark home screen), `favicon.png`, and Android's `android-icon-{foreground,background,monochrome}.png` |
 
@@ -112,11 +111,10 @@ link previews refetch it.
 
 ## Setting the wordmark as live text
 
-Use the artwork wherever it will do. Where the letters have to be real text (the front page's
-last scene, where "Black History" closes into "BlackStory"), set them in the display face at the
+Use the artwork wherever it will do. Where the letters have to be real text, set them in the display face at the
 weight and tracking in `tokens/live-lockup.json` and stand the symbol beside them using the same
-file. The build writes those numbers as CSS custom properties for the web
-(`apps/web/src/app/front/live-lockup.css`), so the page holds no copy of its own. Its values are in ems of the text: how far the "B"'s ink sits inside its box, where the
+file. No page does today (the front page's last scene used to, and shows the artwork since
+2026-12-04). Its values are in ems of the text: how far the "B"'s ink sits inside its box, where the
 baseline falls in a line of height 1, and the symbol's square relative to the ink's left edge
 and the baseline. Set that way, the text and the symbol are the lockup, to the pixel. Typing the
 name in any other face, weight or spacing beside the symbol is still misuse

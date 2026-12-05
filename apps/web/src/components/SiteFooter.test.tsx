@@ -20,7 +20,7 @@ describe('SiteFooter', () => {
     assert.match(html, /ds-shell-wordmark__img--theme-light/);
     assert.match(html, /ds-shell-wordmark__img--theme-dark/);
     assert.match(html, new RegExp(`aria-label="${PRODUCT_NAME}, home"`));
-    assert.match(html, /AI helps with the research and drafting here/);
+    assert.match(html, /AI helps with the research, drafting and checking here/);
     assert.match(html, /href="\/methodology#how-a-record-gets-in"/);
     assert.match(html, /aria-label="Footer"/);
     assert.match(html, /class="ds-shell-footer__column-title"[^>]*>Find</);

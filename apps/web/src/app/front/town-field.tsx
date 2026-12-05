@@ -132,7 +132,7 @@ export function TownField({
   const locating = status === 'locating';
 
   return (
-    <div className="ds-town" data-ground="paper" data-ground-fixed="">
+    <div className="ds-town">
       <p className="ds-town__prompt">Type a town.</p>
       <fieldset className="ds-town__fields" disabled={!ready}>
         <legend className="ds-visually-hidden">Find the records nearest a town</legend>

@@ -65,7 +65,7 @@ Recorded so nobody “fixes” the codebase back to a retired rule:
 4. **Lockup rendering.** Use the kit's artwork (`BRAND_ASSETS`). The wordmark is Outfit
    Regular, kerned, tracked -0.03em. Where the letters must be live text, set them in the
    display face at that weight and tracking and place the symbol from
-   `brand/tokens/live-lockup.json`, as the front page's last scene does; then the text and the
+   `brand/tokens/live-lockup.json`; then the text and the
    symbol are the lockup. Never type the name in any other face, weight or spacing next to a
    symbol.
 5. **Copper text.** Use `#8E4F2A` on light / `#D07A32` on dark

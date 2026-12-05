@@ -22,7 +22,7 @@ import { Button, Chip, FilterButton, Notice, Segmented } from '@repo/ui';
 import { recordsHref } from '../../lib/records/records-query';
 import { featuresInView, narrowingBounds } from '../../lib/map-experience/view-scope';
 import { QuickFilters } from '../../components/map-experience/QuickFilters';
-import { findUsStateByPostalCode, US_CONUS_BOUNDS } from '@repo/domain/map/geography';
+import { findUsStateByPostalCode } from '@repo/domain/map/geography';
 import type { ExploreMapBounds, ExploreViewState } from '../../lib/map-experience/url-state';
 import {
   drawableCollection,
@@ -477,16 +477,20 @@ export function AtlasExperience({ initial, embedded = false }: AtlasExperiencePr
         : { now: 0, selected: 0 },
     [phone, shownDetent, viewportHeight],
   );
+  const stateCodeRef = useRef(stateCode);
+  stateCodeRef.current = stateCode;
   const { camera, readout, spotlight, bearing, selectionPadding } = useAtlasCamera(
     stage,
     sheetReach,
     setLayers,
     // A selection, or one about to be restored from the home hand-off, holds the camera.
-    // A `?place=` arrival frames its place instead.
+    // A `?place=` arrival frames its place instead, and a `?state=` arrival its state: the
+    // establishing shot would otherwise pull back to the country over the frame they asked for.
     () =>
       selectedIdRef.current !== undefined ||
       readPinContinuity() !== null ||
-      initial.viewState.place !== undefined,
+      initial.viewState.place !== undefined ||
+      stateCodeRef.current !== '',
   );
   const { selectedFeature, selectedIndex, select, selectById, stepRecord, inspectorRecord } =
     useRecordSelection(
@@ -515,10 +519,24 @@ export function AtlasExperience({ initial, embedded = false }: AtlasExperiencePr
     if (!plateReady || framedStateRef.current === stateCode) return;
     const previous = framedStateRef.current;
     framedStateRef.current = stateCode;
-    const bbox = stateCode ? findUsStateByPostalCode(stateCode)?.bbox : undefined;
-    if (bbox) stage.flyPreset('state', { bounds: bbox });
-    else if (previous) stage.flyPreset('national', { bounds: US_CONUS_BOUNDS });
-  }, [plateReady, stage, stateCode]);
+    const state = stateCode ? findUsStateByPostalCode(stateCode) : undefined;
+    // Through the camera contract, as entering a place is, so the frame clears the list column
+    // and an arrival by address (`?state=FL`) is framed the same as a choice in the control.
+    if (state?.bbox) {
+      const [west, south, east, north] = state.bbox;
+      camera.frameArea(
+        {
+          kind: 'bounds',
+          bounds: [
+            [west, south],
+            [east, north],
+          ],
+          label: state.name,
+        },
+        { trigger: 'reader', durationMs: PLACE_FLIGHT_MS },
+      );
+    } else if (previous) camera.wide({ trigger: 'reader', durationMs: PLACE_FLIGHT_MS });
+  }, [camera, plateReady, stateCode]);
   useEffect(() => {
     const pending = deepLinkRef.current;
     if (!plateReady || pending === undefined) return;
