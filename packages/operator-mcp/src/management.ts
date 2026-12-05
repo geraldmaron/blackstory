@@ -42,7 +42,7 @@ export function registerManagementTools(server: McpServer, call: ManagementClien
         `/source-library?${new URLSearchParams(
           Object.entries(input)
             .filter(([, value]) => value !== undefined)
-            .map(([key, value]) => [key, String(value)]),
+            .map(([key, value]): [string, string] => [key, String(value)]),
         )}`,
       ),
   );
