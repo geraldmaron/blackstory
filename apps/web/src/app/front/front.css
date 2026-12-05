@@ -615,7 +615,6 @@ body:has(.ds-retelling) .ds-map-callout--flag {
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: var(--ds-tracking-numeral);
   color: var(--front-accent);
-  --ds-halftone-ink: var(--front-accent);
   /* The halo as a filter: a text-shadow would paint over the halftone (`.ds-halftone`). */
   filter: drop-shadow(0 0 0.08em var(--front-ground)) drop-shadow(0 0 0.3em var(--front-ground));
 }

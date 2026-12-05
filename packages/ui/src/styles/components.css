@@ -1080,29 +1080,48 @@ span.ds-tabs__tab {
   }
 }
 
-/* —— Halftone: display type printed through a dot screen ——————————————————————————— */
-/* For year numerals and sand or copper fields only (DESIGN.md section 7.1). The dots sit on a
-   half-strength fill of the same ink, so the glyph still reads as one shape at display size.
-   Set `--ds-halftone-ink`; it defaults to copper. Without clip-to-text the type stays solid. */
-@supports (background-clip: text) or (-webkit-background-clip: text) {
+/* —— Paper: rag fiber wherever the ground is paper (DESIGN.md section 7.1) ———————————— */
+/* Every Sheet, the front page's contents, a story's contents sheet, the map's selection card.
+   Light theme only: on the dark table these grounds turn ink. Screen only: print stays plain. */
+@media screen {
+  :root:not([data-theme='dark']) [data-ground='paper'] {
+    background-image: var(--ds-texture-paper);
+  }
+}
+
+/* —— Halftone: a dot screen for year numerals and figure fills ———————————————————— */
+/* DESIGN.md section 7.1: year and decade numerals at display size (`.ds-halftone`, clipped to
+   the type) and sand or copper fills in figures (`.ds-halftone-fill`, a box). The dots sit on a
+   68% fill of the same ink, so a glyph or a bar still reads as one shape. The ink is
+   `--ds-halftone-ink`, defaulting to the element's own `color`. */
+.ds-halftone,
+.ds-halftone-fill {
+  --ds-halftone-dot: radial-gradient(
+    circle,
+    var(--ds-halftone-ink, currentColor) 34%,
+    transparent 42%
+  );
+  /* Two offset grids make the 45-degree screen print uses; a square grid reads as gingham. */
+  background:
+    var(--ds-halftone-dot) 0 0 / var(--ds-halftone-cell) var(--ds-halftone-cell),
+    var(--ds-halftone-dot) calc(var(--ds-halftone-cell) / 2) calc(var(--ds-halftone-cell) / 2) /
+      var(--ds-halftone-cell) var(--ds-halftone-cell),
+    color-mix(in srgb, var(--ds-halftone-ink, currentColor) 68%, transparent);
+}
+
+/* The fill, not `color`, goes clear, so the page's own color stays the fallback. A text-shadow
+   paints over clipped type, so a halo goes on as `filter: drop-shadow()` instead. */
+.ds-halftone {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
   .ds-halftone {
-    --ds-halftone-dot: radial-gradient(
-      circle,
-      var(--ds-halftone-ink, var(--ds-accent-graphic)) 34%,
-      transparent 42%
-    );
-    /* Two offset grids make the 45-degree screen print uses; a square grid reads as gingham. */
-    background:
-      var(--ds-halftone-dot) 0 0 / var(--ds-halftone-cell) var(--ds-halftone-cell),
-      var(--ds-halftone-dot) calc(var(--ds-halftone-cell) / 2) calc(var(--ds-halftone-cell) / 2) /
-        var(--ds-halftone-cell) var(--ds-halftone-cell),
-      color-mix(in srgb, var(--ds-halftone-ink, var(--ds-accent-graphic)) 68%, transparent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    /* The fill, not `color`, goes clear, so a page's own color stays the fallback. A text-shadow
-       paints over clipped type, so any halo goes on as `filter: drop-shadow()` instead. */
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 }
 
@@ -1110,6 +1129,13 @@ span.ds-tabs__tab {
   .ds-halftone {
     background: none;
     -webkit-text-fill-color: CanvasText;
+  }
+}
+
+@media print {
+  .ds-halftone {
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 }
 

@@ -165,8 +165,8 @@ screen, as a fill for sand and copper fields in figures and for year numerals). 
 drawn in CSS (2026-12-04), not generated images, so there is no asset or prompt manifest:
 `--ds-texture-paper` in `tokens.css` is SVG fractal noise at about 3% mean and at most 12%
 alpha, the sheet's own background under the ink; `.ds-halftone` in `components.css` prints
-display type through a dot screen over a half-strength fill. Flagship before rollout: paper on
-the record page's sheet, halftone on the front page's year numeral. `grain`, `dust`,
+display type through a dot screen over a half-strength fill. Paper goes on every
+`[data-ground='paper']` element in the light theme, on screen only (`components.css`). `grain`, `dust`,
 `ember-haze` and `deckle` are deleted: none carries a meaning. No texture ever sits over a
 photograph, a document or body text.
 
