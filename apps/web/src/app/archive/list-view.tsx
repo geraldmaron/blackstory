@@ -4,7 +4,7 @@
  * is the list. It must never 404 and must render something honest for any param combination a
  * stale bookmark carries.
  *
- * From 64rem the list is a left sheet and the persistent plate shows this page's rows as lights
+ * From 64rem the list is a left sheet and the persistent plate lights every matching record
  * beside it (`IndexCountry`). Narrower, or with no plate, it is a document.
  */
 import type { Metadata } from 'next';
@@ -19,6 +19,7 @@ import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-
 import { getSharedPublicEntities } from '../../lib/map-experience/shared-map-data';
 import { buildEntityPhotoIndex } from '../../lib/map-experience/entity-photo-index';
 import { exploreMapSourceFor } from '../../lib/map-experience/build-explore-map-source';
+import { toListLight } from '../../lib/map-experience/list-lights';
 import { IndexCountry } from '../../components/map-stage/IndexCountry';
 import '../country.css';
 import '../reading-page.css';
@@ -109,9 +110,9 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
   // The map beside the list lights the whole list, not one page of it: every record the
   // narrowing matches that has a public point. A page is a way to read the list, not a set.
   const listed = new Set(model.matchedIds);
-  const lights = exploreMapSourceFor(entities).featureCollection.features.filter((feature) =>
-    listed.has(feature.properties.entityId),
-  );
+  const lights = exploreMapSourceFor(entities)
+    .featureCollection.features.filter((feature) => listed.has(feature.properties.entityId))
+    .map(toListLight);
 
   return (
     <>
