@@ -5,9 +5,9 @@
  * list is showing, and the world holds the right of the screen beside the list. No second map:
  * this is the one `MapStage`.
  *
- * The lights and the list are the same set. Every light is a row on this page; a row with no
- * public point has no light. The list is the accessible equivalent, so nothing here is reachable
- * only through the map.
+ * The lights and the list are the same set. Every light is a row on some page of the list; a row
+ * with no public point has no light. The list is the accessible equivalent, so nothing here is
+ * reachable only through the map.
  *
  * The map beside the list is the reader's, as on every search-results map: drag pans, the wheel
  * and double-click zoom, the canvas is a Tab stop for arrow keys and +/-, and the shared control
@@ -21,6 +21,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { US_CONUS_BOUNDS } from '@repo/domain/map/geography';
 import type { ExploreMapFeature } from '../../lib/map-experience/build-explore-map-source';
+import type { ListLight } from '../../lib/map-experience/list-lights';
 import { nationalFieldPatch } from '../../lib/map-experience/national-field';
 import { CAMERA_EASING_SLOW_OUT } from '../../lib/map-experience/camera-presets';
 import { useReducedMotion } from '../../lib/motion/use-reduced-motion';
@@ -37,7 +38,7 @@ const PAN_STEP_PX = 100;
 
 export type IndexCountryProps = {
   /** The records in the list (every page of it) that have a public point. */
-  readonly lights: readonly ExploreMapFeature[];
+  readonly lights: readonly ListLight[];
 };
 
 export function IndexCountry({ lights }: IndexCountryProps) {
@@ -88,7 +89,8 @@ export function IndexCountry({ lights }: IndexCountryProps) {
     }
     stage.patchData(
       nationalFieldPatch(
-        { type: 'FeatureCollection', features: [...lights] },
+        // `ListLight` is every field the ungrouped plate reads; the rest is not worth sending.
+        { type: 'FeatureCollection', features: lights as readonly ExploreMapFeature[] },
         { clusteringEnabled: false },
       ),
     );

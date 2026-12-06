@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { ExploreMapFeature } from '../../lib/map-experience/build-explore-map-source';
+import type { ExploreMapFeatureProperties } from '../../lib/map-experience/build-explore-map-source';
 import type { MapStageHandle } from './MapStage';
 import './overlap-chooser.css';
 
@@ -29,7 +29,9 @@ export function OverlapChooser({
 }: {
   readonly stage: MapStageHandle | null;
   /** The lights on the map, for their names and links. */
-  readonly records: readonly ExploreMapFeature[];
+  readonly records: readonly {
+    readonly properties: Pick<ExploreMapFeatureProperties, 'entityId' | 'href' | 'displayName'>;
+  }[];
 }) {
   const [open, setOpen] = useState<Open | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
