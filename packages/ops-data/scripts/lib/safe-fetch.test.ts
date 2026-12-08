@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkMalwareSignatures, parseTextOnly } from './safe-fetch.ts';
+import { checkMalwareSignatures, parseTextOnly, refusedStatus } from './safe-fetch.ts';
 
 test('parseTextOnly treats ordinary <script>-bearing HTML as safe', async () => {
   const html = `<html><head><script>gtag('config', 'X');</script></head>
@@ -38,4 +38,10 @@ test('checkMalwareSignatures does not flag ordinary text', () => {
     '<html><body><p>Nothing suspicious here.</p></body></html>',
   );
   assert.deepEqual(checkMalwareSignatures(content), []);
+});
+
+test('an error page is a refusal, not a source', () => {
+  for (const status of [403, 404, 429, 503]) assert.equal(refusedStatus(status), `http_${status}`);
+  assert.equal(refusedStatus(200), undefined);
+  assert.equal(refusedStatus(undefined), undefined);
 });

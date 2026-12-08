@@ -40,7 +40,7 @@ import {
 } from './lib/evidence-collectors/reference-hops.ts';
 import { hostLineageKey, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
 import { wikipediaPageAnchored } from './lib/wikipedia-anchor.ts';
-import { safeFetchPage } from './lib/safe-fetch.ts';
+import { LEAD_PAGE_OPTIONS, safeFetchPage } from './lib/safe-fetch.ts';
 import { collectNcesNavigatorEvidence } from './lib/evidence-collectors/nces-navigator.ts';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -522,7 +522,7 @@ async function collectWebSearchLeads(
 
   const evidence: EvidenceRow[] = [];
   for (const url of urls) {
-    const page = await safeFetchPage(url, { allowedContentTypes: ['text/html'] });
+    const page = await safeFetchPage(url, LEAD_PAGE_OPTIONS);
     if (page === undefined) continue;
     const quality = assessText(page.text);
     const identity = checkSubjectIdentity(

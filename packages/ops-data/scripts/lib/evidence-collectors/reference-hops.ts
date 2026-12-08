@@ -347,7 +347,8 @@ export function extractReferenceLinks(html: string, baseUrl: string): readonly H
 
     let absolute: string;
     try {
-      absolute = new URL(href, baseUrl).toString();
+      // An href is HTML text: `&amp;` left encoded asks the server for a parameter named "amp;pid".
+      absolute = new URL(href.replace(/&(?:amp|#38);/giu, '&'), baseUrl).toString();
     } catch {
       continue;
     }
