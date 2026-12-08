@@ -178,6 +178,130 @@
       "verifiedAt": "2026-11-26T03:20:57.695Z"
     },
     {
+      "host": "archaeology.org",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Archaeology Magazine",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "learned_society",
+            "reason": "Published continuously for more than 75 years by the Archaeological Institute of America, with a named editorial staff (editor in chief, deputy, executive and senior editors). A general-interest magazine reporting archaeological news and features, not a site promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://archaeology.org/about-us/",
+                "quote": "A RCHAEOLOGY has been published continuously for more than 75 years by the Archaeological Institute of America"
+              },
+              {
+                "url": "https://homerton.cam.ac.uk/access-and-outreach/resources/archaeology-magazine",
+                "quote": "A Publication by the Archaeological Institute of America."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "ARCHAEOLOGY is published by the nonprofit Archaeological Institute of America, founded in 1879; independent university-library records date the magazine to 1948. It has a named editorial staff and public editorial contact channels, although I did not establish a formal corrections policy. University-library cataloging and JSTOR archival coverage independently establish its standing as a longstanding publication. Its principal content reports archaeological discoveries and human history worldwide, supporting registration as an accountable specialist news publisher rather than an owner-promotional site.",
+            "evidence": [
+              {
+                "url": "https://archaeology.org/privacy-policy/",
+                "quote": "a nonprofit organization founded in 1879."
+              },
+              {
+                "url": "https://library.usask.ca/ejournals/view.php?id=99537898509201",
+                "quote": "New York, N.Y. : Archaeological Institute of America, ©1948-"
+              },
+              {
+                "url": "https://archaeology.org/about-us/",
+                "quote": "Jarrett A. Lobell\n\nEditor in Chief\n\nEric A. Powell\n\nDeputy Editor"
+              },
+              {
+                "url": "https://archaeology.org/contact-us/",
+                "quote": "Questions, comments, and suggestions regarding content on our website can be sent to editorial@archaeology.org."
+              },
+              {
+                "url": "https://www.jstor.org/journal/archaeology",
+                "quote": "1948-2023 (Vol. 1, No. 1 - Vol. 76, No. 6)"
+              },
+              {
+                "url": "https://archaeology.org/",
+                "quote": "How diverse and far-flung Iron Age chiefdoms united to challenge the Assyrian Empire"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "avery.charleston.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "archive",
+      "label": "Avery Research Center for African American History and Culture",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "A division of the College of Charleston library system that collects and preserves African American history and culture of Charleston and the Lowcountry, publishing finding aids and archival collections. The National Park Service describes it as an established center that opened in 1985.",
+            "evidence": [
+              {
+                "url": "https://www.nps.gov/articles/000/the-college-of-charleston-s-avery-research-center-for-african-american-history-and-culture.htm",
+                "quote": "which opened in 1985, is located in Charleston, South Carolina on the campus of the College of Charleston."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "The publisher is the College of Charleston’s Avery Research Center, established in 1985, with roots in the Avery Normal Institute founded in 1865; the supporting Avery Institute is a separate nonprofit. Named leadership and professional archivists provide accountability, and a published archival-description remediation process accepts public feedback, although no general website corrections policy was found. The National Park Service independently recognizes its archival and educational work and its Civil Rights Network membership. Its substantive purpose is preserving and interpreting African American history, making it a suitable historical publisher despite institutional news and fundraising content.",
+            "evidence": [
+              {
+                "url": "https://avery.charleston.edu/about/avery-institute-of-afro-american-history-culture/",
+                "quote": "In 1985, The Avery Research Center for African American History and Culture was established as part of the academic program of the College of Charleston."
+              },
+              {
+                "url": "https://avery.charleston.edu/about/history-of-avery/",
+                "quote": "Founded in 1865 as the Avery Normal Institute"
+              },
+              {
+                "url": "https://avery.charleston.edu/about/staff/",
+                "quote": "Dr. Tamara Butler\n\nExecutive Director"
+              },
+              {
+                "url": "https://avery.charleston.edu/about/staff/",
+                "quote": "Aaisha Haykal\n\nManager of Archival Services"
+              },
+              {
+                "url": "https://avery.charleston.edu/description_remediation/",
+                "quote": "We review and remediate language to ensure that those represented in our holdings are accurately described."
+              },
+              {
+                "url": "https://home.nps.gov/articles/000/the-college-of-charleston-s-avery-research-center-for-african-american-history-and-culture.htm",
+                "quote": "Located in the Avery Normal Institute buildings, the Avery Research Center operates a museum and research center and houses a large archival collection."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
       "host": "baseballhall.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -200,6 +324,134 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "blog.lib.uiowa.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "University of Iowa Libraries Blogs",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Blogs run by the University of Iowa Libraries, a university library with named staff bylines, including the Iowa Women's Archives collection blog. The University of Iowa Libraries are recognized by the American Library Association; the blog is institutional but about collections and archives.",
+            "evidence": [
+              {
+                "url": "https://blog.lib.uiowa.edu/",
+                "quote": "The University of Iowa Libraries welcomed four new members to its Advancement Council (LAC) during its fall 2026 meeting."
+              },
+              {
+                "url": "https://www.ala.org/winner/university-iowa-libraries",
+                "quote": "An award to honor an individual library, library consortium, group of librarians, or support organization for innovative planning for, applications of, or development of patron training programs about information technology in a library setting."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "The University of Iowa Libraries publishes this university-owned blog network; the library traces its origins to 1855. Named bylines provide accountability, although I found no explicit corrections policy or blog-wide editor designation. The Association of Research Libraries independently lists it in its membership roster. Coverage emphasizes its own collections, services, and activities, including promotional announcements, but its established library and archival responsibilities support registration as an institutional historical source.",
+            "evidence": [
+              {
+                "url": "https://www.lib.uiowa.edu/about/",
+                "quote": "More than 250,000 rare books and miles of manuscript materials are also stewarded among its extensive distinctive collections."
+              },
+              {
+                "url": "https://www.lib.uiowa.edu/history/timeline/",
+                "quote": "1855"
+              },
+              {
+                "url": "https://www.lib.uiowa.edu/history/timeline/",
+                "quote": "In November, approximately 50 books arrive from New York sent by Amos Dean, president of the university."
+              },
+              {
+                "url": "https://blog.lib.uiowa.edu/",
+                "quote": "by Anne Bassett on November 18, 2026 at 10:35 pm"
+              },
+              {
+                "url": "https://blog.lib.uiowa.edu/",
+                "quote": "Ten years of collecting at the UI Music Library"
+              },
+              {
+                "url": "https://www.arl.org/wp-content/uploads/2024/09/ARL_September_2024_Roster.pdf",
+                "quote": "University of Iowa Libraries\n100 Main Library\nIowa City, IA 52242-1420\nJohn Culshaw\nJack B. King University Librarian"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "btpm.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "public_broadcaster",
+      "label": "Buffalo Toronto Public Media",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "The public media brand of the Western New York Public Broadcasting Association, operating PBS and NPR member stations (WNED) in Buffalo with an in-house news and documentary operation. PBS lists its history programming.",
+            "evidence": [
+              {
+                "url": "https://www.pbs.org/show/wned-tv-history",
+                "quote": "WNED-TV is an award-winning producer of historical programs that shine a spotlight on Western New York and Southern Ontarios people, treasures and extraordinary moments in history that have shaped our past and present."
+              },
+              {
+                "url": "https://www.btpm.org/about",
+                "quote": "© 2026 Western New York Public Broadcasting Association"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "Buffalo Toronto Public Media is published by the Western New York Public Broadcasting Association, with broadcasting roots extending to WBFO’s founding in 1959; the University at Buffalo documents its subsequent acquisition by the association. It has named reporters and managing and digital editors, independently corroborated by the Public Media Journalists Association, although I did not locate a formal corrections policy. Its site carries substantive reporting on public affairs, courts, and community issues alongside educational programming and documentaries, rather than primarily promoting its owner. This is an identifiable, editorially accountable public broadcaster suitable for registration.",
+            "evidence": [
+              {
+                "url": "https://www.btpm.org/",
+                "quote": "© 2026 Western New York Public Broadcasting Association"
+              },
+              {
+                "url": "https://www.buffalo.edu/news/releases/2012/01/13143.html",
+                "quote": "WBFO-FM was founded in 1959 by a group of students and faculty members at the then-private University of Buffalo."
+              },
+              {
+                "url": "https://www.pmja.org/medium-staff-directory/wbfo-638067187140402106",
+                "quote": "Michael Mroziak Managing Editor, BTPM News"
+              },
+              {
+                "url": "https://www.btpm.org/listen/staff",
+                "quote": "Digital News Editor"
+              },
+              {
+                "url": "https://www.btpm.org/news/local",
+                "quote": "Prosecutors and defense attorneys presented opening statements as Payton Gendron’s federal death penalty trial got underway in Buffalo Monday."
+              },
+              {
+                "url": "https://www.btpm.org/about",
+                "quote": "We produce original documentaries for local and national audiences."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
       "host": "buffalo.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -219,6 +471,62 @@
       "reviewedBy": "Burn-down pilot session (Claude, 2026-11-25), Wikidata basis",
       "reviewedAt": "2026-11-26T02:59:08.080Z",
       "verifiedAt": "2026-11-26T02:58:12.722Z"
+    },
+    {
+      "host": "cbsnews.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "CBS News",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The news division of CBS, a long-established national broadcast news organization with real reporting and named correspondents. Independent bodies, such as the Radio Television Digital News Association, have given it Edward R. Murrow Awards.",
+            "evidence": [
+              {
+                "url": "https://www.cbsnews.com/news/peabody-award-winners-announced/",
+                "quote": "CBS News won a Peabody Award on Thursday for its report on abuse at the Abu Ghraib prison in Iraq"
+              },
+              {
+                "url": "https://www.adweek.com/tvnewser/cbs-news-wins-8-edward-r-murrow-awards/",
+                "quote": "The Radio, Television & Digital News Association (RTDNA) announced today that CBS News"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "CBSNews.com is published by CBS News and Stations, part of CBS under Skydance ownership following its acquisition of Paramount. Its organized news operation dates to 1933, giving it more than nine decades of reporting history. It has identifiable editorial leadership and a published corrections policy requiring corrections and explanatory editor’s notes. Its broad national, international and local reporting, independently documented by Axios, makes it an accountable news publisher suitable for a history catalog rather than a site mainly promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://www.paramountpressexpress.com/cbs-entertainment/releases/download?id=5134",
+                "quote": "1933 - CBS News Editor Paul White organizes the Columbia News Service, the first network news operation, with bureaus in New York, Washington, Chicago and Los Angeles and stringers, who are newspaper reporters, in most of the country's large cities."
+              },
+              {
+                "url": "https://www.cbsnews.com/news/cbs-news-publishing-principles/",
+                "quote": "Newsroom leadership will decide where the correction or clarification is made and will approve the language."
+              },
+              {
+                "url": "https://www.axios.com/2026/03/20/cbs-news-layoffs-paramount-skydance",
+                "quote": "CBS' parent Paramount was acquired by Skydance Media last summer."
+              },
+              {
+                "url": "https://www.axios.com/2026/03/20/cbs-news-layoffs-paramount-skydance",
+                "quote": "editor-in-chief Bari Weiss and president Tom Cibrowski"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "chipublib.org",
@@ -259,6 +567,66 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "clearinghouse.net",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Civil Rights Litigation Clearinghouse",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Published by the University of Michigan Law School and founded and run by Professor Margo Schlanger. It collects court documents and case summaries with a stated case-processing method and named staff. Independent coverage by a legal newspaper and a law library repository confirms the host institution.",
+            "evidence": [
+              {
+                "url": "https://legalnews.com/jackson/1511129",
+                "quote": "Housed at the University of Michigan Law School, the Clearinghouse (clearinghouse.net) brings together and analyzes civil rights cases from across the United States, making those cases easier to find and use, at no cost."
+              },
+              {
+                "url": "https://clearinghouse.net/about/",
+                "quote": "University of Michigan"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The Clearinghouse is a University of Michigan Law School project founded and run by Professor Margo Schlanger, launched at Washington University in November 2006. Its institutional home, named director, and law-student-authored summaries provide accountability, although I could not verify a formal corrections policy or individual bylines. Northwestern’s law library independently includes it in its research guide. It publishes civil-rights litigation records and analysis rather than primarily promoting its university, making it suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://michigan.law.umich.edu/news/new-look-and-new-features-civil-rights-litigation-clearinghouse-expands",
+                "quote": "Housed at Michigan Law, the Clearinghouse brings together and analyzes civil rights cases from across the United States"
+              },
+              {
+                "url": "https://repository.law.umich.edu/facarticles/3131/",
+                "quote": "In November 2006, Washington University School of Law launched a new internet resource, the Civil Rights Litigation Clearinghouse."
+              },
+              {
+                "url": "https://repository.law.umich.edu/facarticles/2438/",
+                "quote": "Each case has a litigation summary by a law student."
+              },
+              {
+                "url": "https://library.law.northwestern.edu/mjc/litigation",
+                "quote": "The Civil Rights Litigation Clearinghouse collects and presents documents and information from large-scale civil rights cases across the United States."
+              },
+              {
+                "url": "https://clearinghouse.net/about",
+                "quote": "The Civil Rights Litigation Clearinghouse collects and presents documents and information from large-scale civil rights cases across the United States."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
       "host": "cogreatwomen.org",
       "sourceClass": "reputable_secondary",
       "orgType": "hall_of_fame",
@@ -296,6 +664,66 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "crdl.usg.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Civil Rights Digital Library",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Run by the Digital Library of Georgia and University of Georgia Libraries as a portal to digitized civil rights collections held by libraries, archives and museums. The federal Institute of Museum and Library Services funded it with a National Leadership Grant and wrote about it.",
+            "evidence": [
+              {
+                "url": "https://imls.gov/grant-spotlights/february-2009-civil-rights-digital-libraries-enhance-americans%E2%80%99-understanding",
+                "quote": "The Institute of Museum and Library Services (IMLS) awarded the University of Georgia a National Leadership Grant (NLG) to create the digital library in 2005."
+              },
+              {
+                "url": "https://crdl.usg.edu/about/",
+                "quote": "The Civil Rights Digital Library Initiative represents one of the most ambitious and comprehensive efforts to"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Launched in 2008, the Civil Rights Digital Library is administered by the Digital Library of Georgia within GALILEO and the University of Georgia Libraries, under the University System of Georgia. Named scholarly and archival leadership and a published commitment to revise harmful descriptions provide accountability, although I found no general corrections policy. Harvard Library independently lists it as a historical research resource. Its focus is civil rights history and primary sources, rather than promoting its administering institutions.",
+            "evidence": [
+              {
+                "url": "https://www.libs.uga.edu/news/civil-rights-digital-library-relaunches-new-look-15-years-updated-content",
+                "quote": "the Civil Rights Digital Library was launched in 2008 as part of the University System of Georgia’s GALILEO statewide virtual library initiative."
+              },
+              {
+                "url": "https://crdl.usg.edu/about/overview/",
+                "quote": "The Digital Library of Georgia is part of the GALILEO Initiative and located at The University of Georgia Libraries"
+              },
+              {
+                "url": "https://crdl.usg.edu/about/steering_committee",
+                "quote": "Barbara McCaskill (Assoc. Professor, English, UGA and Project Co-Director)"
+              },
+              {
+                "url": "https://crdl.usg.edu/about/harmful-content",
+                "quote": "The DLG pledges to help its partners assess and update harmful descriptions."
+              },
+              {
+                "url": "https://guides.library.harvard.edu/aaeducation/digital",
+                "quote": "An online, open-access database of photographs and documents related to the Civil Rights and Black Power movements."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "csmonitor.com",
@@ -352,6 +780,24 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "dlg.usg.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Digital Library of Georgia",
+      "basis": {
+        "wikidata": "Q5275908",
+        "officialWebsite": "https://dlg.usg.edu",
+        "authorityIds": {
+          "lcnaf": "n2003010439",
+          "viaf": "123351506"
+        },
+        "instanceOf": ["Q212805"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:46:14.742Z",
+      "verifiedAt": "2026-12-08T04:46:05.814Z"
     },
     {
       "host": "docsouth.unc.edu",
@@ -413,6 +859,78 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-11-26T03:20:57.695Z",
       "verifiedAt": "2026-11-26T03:20:57.695Z"
+    },
+    {
+      "host": "educationnext.org",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Education Next",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "research_institute",
+            "reason": "A quarterly journal of research and opinion with a named editor-in-chief, managing and manuscript editors and an editorial advisory board, sponsored by Harvard's Program on Education Policy and Governance. Education Week describes it as straddling magazines and academic journals; it leans toward a policy view but is accountable. It is mainly education policy, so history use is narrow.",
+            "evidence": [
+              {
+                "url": "https://www.educationnext.org/about/",
+                "quote": "Editor-in-Chief Martin R. West"
+              },
+              {
+                "url": "https://www.edweek.org/education/education-next-offers-policy-views-with-an-edge/2015/03",
+                "quote": "Education Next , a crisply produced quarterly that straddles the worlds of newsstand magazines and academic journals"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Founded in 2001, Education Next identifies itself as a joint project of the Education Next Institute and Harvard University, with Harvard holding the site's copyright; Education Week documented its earlier Hoover Institution publishing arrangement. It has named editors, bylined articles, a research peer-review policy, and published corrections. Its substantive education reporting, research, and commentary concern public policy rather than primarily promoting its owners. Register as an accountable specialist publisher, while recognizing the school-choice and accountability perspective documented by Education Week.",
+            "evidence": [
+              {
+                "url": "https://www.educationnext.org/user-agreement/",
+                "quote": "is a joint project of the Education Next Institute and President and Fellows of Harvard College (“Harvard University”)."
+              },
+              {
+                "url": "https://www.educationnext.org/about/",
+                "quote": "Editor-in-Chief\n\nMartin R. West"
+              },
+              {
+                "url": "https://www.educationnext.org/about/",
+                "quote": "All papers published in the research section of Education Next have been subjected to peer review."
+              },
+              {
+                "url": "https://www.educationnext.org/about/",
+                "quote": "© Copyright President & Fellows of Harvard College"
+              },
+              {
+                "url": "https://www.educationnext.org/education-next/",
+                "quote": "Our first two issues, in the spring and summer of 2001, ran under the banner Education Matters."
+              },
+              {
+                "url": "https://www.edweek.org/education/education-next-offers-policy-views-with-an-edge/2015/03",
+                "quote": "Education Next has been closely associated with such approaches to improving education as charter schools, private school vouchers, greater teacher accountability, and digital learning."
+              },
+              {
+                "url": "https://www.educationnext.org/randversushanushekeducationalmccarthyismmore/",
+                "quote": "Correction: The printed version of Figure 1 in Eric Hanushek’s “Deconstructing RAND” (Check the Facts, Spring 2001) contains an error"
+              },
+              {
+                "url": "https://www.educationnext.org/",
+                "quote": "By Frederick Hess"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "encyclopedia.com",
@@ -486,6 +1004,66 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-11-26T03:20:57.695Z",
       "verifiedAt": "2026-11-26T03:20:57.695Z"
+    },
+    {
+      "host": "encyclopediaofarkansas.net",
+      "sourceClass": "reputable_secondary",
+      "orgType": "encyclopedia",
+      "label": "Encyclopedia of Arkansas",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "A digital encyclopedia of Arkansas history and culture produced by the Butler Center for Arkansas Studies at the Central Arkansas Library System, with oversight and editorial boards. The site itself blocked automated access (Cloudflare), so this rests on an independent university page and the search listing of its board page.",
+            "evidence": [
+              {
+                "url": "https://archeology.uark.edu/who-we-are/50moments/encyclopedias/",
+                "quote": "In 2002, the Butler Center for Arkansas Studies at the Central Arkansas Library System in Little Rock embarked on a project to develop a digital Encyclopedia of Arkansas History and Culture that would be free and accessible via the Web."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "The Central Arkansas Library System owns and operates this encyclopedia, planned from 2002 and publicly launched on May 2, 2006. Named editors, attributed entries, expert review, fact-checking, and an updating process establish editorial accountability. University of Arkansas Libraries recommends it as an authoritative reference source. Its subject is Arkansas history and culture broadly, rather than promotion of its library owner.",
+            "evidence": [
+              {
+                "url": "https://guides.loc.gov/arkansas-state-guide/external-websites",
+                "quote": "The Central Arkansas Library System (CALS) created and maintains this online encyclopedia"
+              },
+              {
+                "url": "https://encyclopediaofarkansas.net/about-the-encyclopedia/",
+                "quote": "The CALS Encyclopedia of Arkansas debuted online to the public on May 2, 2006, as a work in progress."
+              },
+              {
+                "url": "https://encyclopediaofarkansas.net/about-the-encyclopedia/staff/",
+                "quote": "Guy Lancaster, Editor"
+              },
+              {
+                "url": "https://arkansashistoryday.org/dictionaries-encyclopedias/",
+                "quote": "All entries are reviewed by three experts in that subject area and fact-checked by CALS Encyclopedia of Arkansas staff and volunteers"
+              },
+              {
+                "url": "https://encyclopediaofarkansas.net/wp-content/uploads/2020/12/Author-Guidelines-DONE-updated-12.11.20.pdf",
+                "quote": "You should feel free to contact the Encyclopedia of Arkansas staff should you become aware of information that needs updating."
+              },
+              {
+                "url": "https://libguides.uark.edu/c.php?g=78737&p=11316910",
+                "quote": "A free, authoritative source of information about the history, geography, and culture of Arkansas."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "era3.eji.org",
@@ -652,6 +1230,24 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "history.denverlibrary.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "archive",
+      "label": "Western History and Genealogy",
+      "basis": {
+        "wikidata": "Q105029509",
+        "officialWebsite": "https://history.denverlibrary.org/",
+        "authorityIds": {
+          "lcnaf": "n99056060",
+          "viaf": "132712822"
+        },
+        "instanceOf": ["Q166118"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:46:14.742Z",
+      "verifiedAt": "2026-12-08T04:46:05.814Z"
+    },
+    {
       "host": "hnoc.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -701,6 +1297,138 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "indyencyclopedia.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "encyclopedia",
+      "label": "Encyclopedia of Indianapolis",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "Digital edition of the 1994 print Encyclopedia of Indianapolis from the Polis Center at IU Indianapolis, now sustained by the Indianapolis Public Library with an editor-in-chief, editor, written editorial standards and heritage-institution partners. A proper reference work with editorial accountability.",
+            "evidence": [
+              {
+                "url": "https://indyencyclopedia.org/about/",
+                "quote": "It is sustained by The Indianapolis Public Library as a civic resource."
+              },
+              {
+                "url": "https://indyencyclopedia.org/editorial/",
+                "quote": "Benjamin Looker, PhD Editor-in-Chief"
+              },
+              {
+                "url": "https://iu.libguides.com/encyclopedias/encyclopedias_subjectspecific",
+                "quote": "Subject-Specific Dictionaries - Encyclopedias, Dictionaries, and Thesauri - LibGuides at Indiana University Indianapolis"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "The Indianapolis Public Library owns and maintains this encyclopedia, launched online in November 2021 with roots in a 1994 print edition; the library’s predecessor dates to 1873. Named editors, documented research standards, and a formal corrections process establish editorial accountability, while independent WFYI reporting confirms its continuing historical coverage. Its subject is Indianapolis broadly, rather than promotion of its library owner.",
+            "evidence": [
+              {
+                "url": "https://indyencyclopedia.org/about/",
+                "quote": "The Indianapolis Public Library holds the copyright to and maintains the Encyclopedia of Indianapolis in trust as a public resource."
+              },
+              {
+                "url": "https://www.indypl.org/uploads/blog/pdfs/2021-IndyPL-ACFR.pdf",
+                "quote": "The Library was formed in 1968 by the merger of the Indianapolis Public Library, a division of the Indianapolis Public Schools, organized in 1873, and the Marion County Public Library, formed in 1966."
+              },
+              {
+                "url": "https://www.indypl.org/news-and-announcements/the-indianapolis-public-library-appoints-new-editor-in-chief-for-the-encyclopedia-of-indianapolis",
+                "quote": "The Indianapolis Public Library has announced the appointment of Dr. Benjamin Looker as the new Editor-in-Chief of the Encyclopedia of Indianapolis."
+              },
+              {
+                "url": "https://indyencyclopedia.org/editorial/",
+                "quote": "The documentation you provide will guide our staff through an investigative process and, if warranted, revision of the entry."
+              },
+              {
+                "url": "https://www.wfyi.org/wfyi-news/2022-07-25/encyclopedia-of-indianapolis-gets-updated",
+                "quote": "Managing Editor of the Encyclopedia Beth Van Allen said the new material includes information on local churches and firsts for Black Indianapolis residents."
+              },
+              {
+                "url": "https://indianapolisrecorder.com/digital-encyclopedia-indianapolis-launches/",
+                "quote": "When the Encyclopedia of Indianapolis was published in 1994, the Indianapolis Colts played in the RCA Dome"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "inthesetimes.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "In These Times",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "An independent nonprofit magazine published by the Institute for Public Affairs in Chicago since November 1976, founded by historian James Weinstein. It does original reporting and investigations and states it follows Institute for Nonprofit News editorial independence standards; Ithaca College's Park Center gave it a 2024 Izzy Award.",
+            "evidence": [
+              {
+                "url": "https://www.ithaca.edu/news/izzy-award-independent-media-be-shared-these-times-mohammed-el-kurd-lynzy-billing-and-trina-reynolds-tyler-and-sarah-conway",
+                "quote": "for outstanding achievement in independent media"
+              },
+              {
+                "url": "https://inthesetimes.com/about",
+                "quote": "The first issue of In These Times was on released November 15th, 1976."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "In These Times is a reader-supported nonprofit news magazine published by the Institute for Public Affairs, founded by James Weinstein in 1976 and operating for 50 years. It has named editors, bylined journalism, published corrections, and policies protecting editorial decisions from donors. Independent directory recognition and Ithaca College’s 2024 Izzy Award substantiate its reporting credentials; its principal subject is politics, labor, and public affairs, rather than promotion of its owning organization. Its explicit progressive perspective warrants contextual reading but does not negate its editorial accountability.",
+            "evidence": [
+              {
+                "url": "https://www.altpress.org/directory/in-these-times",
+                "quote": "Publisher\n    Institute for Public Affairs"
+              },
+              {
+                "url": "https://inthesetimes.com/about",
+                "quote": "The first issue of In These Times was on released November 15th, 1976."
+              },
+              {
+                "url": "https://inthesetimes.com/about",
+                "quote": "J. Patrick Patterson\n\n#### News Editor"
+              },
+              {
+                "url": "https://inthesetimes.com/article/ranked-choice-voting-big-idea-election",
+                "quote": "CORRECTION: A previous version of this story incorrectly stated that Charlottesville, Va., Portland, Ore., Washington, D.C., and Westbrook, Maine all voted on RCV in November 2024."
+              },
+              {
+                "url": "https://www.ithaca.edu/news/izzy-award-independent-media-be-shared-these-times-mohammed-el-kurd-lynzy-billing-and-trina-reynolds-tyler-and-sarah-conway",
+                "quote": "In 2023, In These Times redoubled its focus on economic justice and social movements that strive for a more humane world"
+              },
+              {
+                "url": "https://inthesetimes.com/",
+                "quote": "Investigation As Corporate Landlords Spread, a Mold Epidemic Takes Root Thomas Birmingham"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "invent.org",
@@ -877,6 +1605,66 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "lsc.berkeley.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Louisiana Slave Conspiracies",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "A digital humanities archive led by Professor Bryan Wagner at UC Berkeley, with named scholars, transcribed and translated manuscripts from the Pointe Coupee clerk of court, and datasets published in a scholarly journal. UC Berkeley's D-Lab reports on the associated articles and datasets.",
+            "evidence": [
+              {
+                "url": "https://dlab.berkeley.edu/news/black-history-data",
+                "quote": "D-Lab is excited to share with you the publication of two articles and associated datasets on which D-Lab staff and student researchers worked in collaboration with Prof. Bryan Wagner, PI of the Louisiana Slave Conspiracies Project"
+              },
+              {
+                "url": "https://lsc.berkeley.edu/about/",
+                "quote": "Digital Humanities at University of California, Berkeley"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Louisiana Slave Conspiracies is a UC Berkeley research publication directed by Bryan Wagner, with institutional responsibility at the University of California, Berkeley; the project is documented by 2017 and its website is recorded as a 2020 publication. Named project leads, translators, research associates, and an academic advisory board provide scholarly accountability, although I found no explicit corrections policy. The University of Bonn independently includes it in its inventory of slavery research resources, and NEH records its university grant and digital archive. Its primary purpose is publishing historical manuscripts, translations, and research data, rather than promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://lsc.berkeley.edu/about",
+                "quote": "Director: Bryan Wagner (University of California, Berkeley)"
+              },
+              {
+                "url": "https://lsc.berkeley.edu/about",
+                "quote": "ADVISORY BOARD\n    Edward Ayers (University of Richmond)\n    Vincent Brown (Harvard University)"
+              },
+              {
+                "url": "https://awardsearch.neh.gov/AwardDetail.aspx?gn=HAA-258706-18",
+                "quote": "University of California, Berkeley (Berkeley, CA 94704-5940)\nBryan E. Wagner (Project Director: June 2017 to October 2025)"
+              },
+              {
+                "url": "https://awardsearch.neh.gov/AwardDetail.aspx?gn=HAA-258706-18",
+                "quote": "Year: 2020\nPrimary URL: lsc.berkeley.edu\nAccess Model: Open Access"
+              },
+              {
+                "url": "https://www.dependency.uni-bonn.de/en/research/slavery-digital-humanities",
+                "quote": "The user can search and browse documents from the Pointe Coupée slave conspiracy trials, data and bibliography."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
       "host": "lynnmuseum.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -914,6 +1702,84 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "michiganpublic.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "public_broadcaster",
+      "label": "Michigan Public",
+      "basis": {
+        "wikidata": "Q16974093",
+        "officialWebsite": "https://michiganpublic.org",
+        "authorityIds": {
+          "lcnaf": "n2019008245",
+          "viaf": "7333155044884672520006"
+        },
+        "instanceOf": ["Q126368900", "Q14350"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:46:14.742Z",
+      "verifiedAt": "2026-12-08T04:46:05.814Z"
+    },
+    {
+      "host": "mississippifreepress.org",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Mississippi Free Press",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "A nonprofit newsroom launched in March 2020 that publishes staffed, public-interest reporting and has a board and advisory board. Independent bodies such as the Institute for Nonprofit News and Ithaca College's Izzy Award have recognized it; this is a real reporting outlet, though young.",
+            "evidence": [
+              {
+                "url": "https://www.mississippifreepress.org/about/",
+                "quote": "The mission of the Mississippi Free Press, a nonprofit journalism website and multimedia network that launched in March 2020, is to publish deep public-interest reporting"
+              },
+              {
+                "url": "https://niemanlab.org/?p=196074",
+                "quote": "The Mississippi Free Press, cofounded by Griffin and executive director Donna Ladd, is currently a fund"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Mississippi Free Press is published by the nonprofit Mississippi Journalism and Education Group and launched in March 2020, co-founded by Donna Ladd and Kimberly Griffin. It has named editors, reporter bylines, and published corrections demonstrating editorial accountability. The Institute for Nonprofit News independently recognized it as its 2021 Startup of the Year. Its principal content is public-interest reporting about Mississippi, rather than promotion of its owner.",
+            "evidence": [
+              {
+                "url": "https://www.mississippifreepress.org/women-founded-nonprofit-acquires-jackson-free-press-assets/",
+                "quote": "The nonprofit Mississippi Journalism and Education Group, which launched the Mississippi Free Press in March 2020"
+              },
+              {
+                "url": "https://www.mississippifreepress.org/staff/",
+                "quote": "CEO and Executive Editor Donna Ladd is an award-winning journalist, editor and social entrepreneur from Philadelphia, Miss."
+              },
+              {
+                "url": "https://www.mississippifreepress.org/editors-note-stay-in-your-lane-labors-of-love-and-truth-in-local-journalism/",
+                "quote": "Correction: Donna Ladd’s original column said that Dan Kennedy teaches at Northwestern University. He is, in fact, a professor at Northeastern University"
+              },
+              {
+                "url": "https://inn.org/awardee/mississippi-free-press/",
+                "quote": "They have created a statewide presence in a short period of time"
+              },
+              {
+                "url": "https://www.mississippifreepress.org/",
+                "quote": "Gov. Tate Reeves Calls Special Session to Redraw the Mississippi Legislature’s District Maps"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "mnhs.org",
@@ -1025,6 +1891,86 @@
       "verifiedAt": "2026-11-26T04:39:00.767Z"
     },
     {
+      "host": "msbluestrail.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "cultural_institution",
+      "label": "The Mississippi Blues Trail",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "Official site of the Mississippi Blues Trail, a project of the state Mississippi Blues Commission (marker texts approved by the commission, built with NEH and NEA funding). Marker texts are researched history; the site also carries tourism calendar items. It is a state commission project on a .org domain, so register as a cultural program rather than as an agency.",
+            "evidence": [
+              {
+                "url": "https://msbluestrail.org/",
+                "quote": "The Mississippi Blues Trail is an ongoing project of the Mississippi Blues Commission."
+              },
+              {
+                "url": "https://www.neh.gov/project/mississippi-blues",
+                "quote": "via publicly financed Blues Trail markers across the state"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "The publisher and content owner is the Mississippi Blues Commission, established by statute in 2004; its Blues Trail began in December 2006, with fundraising support from the separate nonprofit Mississippi Blues Foundation. Named researchers Jim O’Neal and Scott Barretta, a published commission roster, and research contacts provide accountability, although I found no published corrections policy. Independent coverage documents scholarly research and NEH support; the site's principal historical content concerns blues musicians, places, and cultural history, despite its accompanying tourism promotion.",
+            "evidence": [
+              {
+                "url": "https://msbluestrail.org/app-about",
+                "quote": "All content is © Mississippi Blues Commission unless otherwise noted on our website."
+              },
+              {
+                "url": "https://msbluestrail.org/commission",
+                "quote": "Mississippi Blues Trail Writing and Research Team\n\nJim O’Neal – Kansas City, Missouri\n\nScott Barretta – Oxford, Miss."
+              },
+              {
+                "url": "https://msbluestrail.org/foundation-and-commission",
+                "quote": "The Mississippi Blues Foundation is a support organization made up of a diverse group of business and community leaders."
+              },
+              {
+                "url": "https://mississippiencyclopedia.org/entries/mississippi-blues-trail/",
+                "quote": "Blues historians and scholars carefully research and write each story"
+              },
+              {
+                "url": "https://www.neh.gov/project/mississippi-blues",
+                "quote": "NEH awarded the Mississippi Blues Commission a grant of $305,000 to create and maintain the markers."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "myfloridahistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "Florida Historical Society",
+      "basis": {
+        "wikidata": "Q5461442",
+        "officialWebsite": "http://myfloridahistory.org/",
+        "authorityIds": {
+          "lcnaf": "n50004453",
+          "viaf": "158243270",
+          "isni": "0000000107097720",
+          "imls": "8403600492"
+        },
+        "instanceOf": ["Q163740", "Q5774403"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:44:42.228Z",
+      "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
       "host": "nbcnews.com",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -1063,6 +2009,66 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "nvdatabase.swarthmore.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Global Nonviolent Action Database",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "A project of Swarthmore College's Peace and Conflict Studies Program, Peace Collection and Lang Center, built by faculty and students since 2011. Waging Nonviolence covered its launch.",
+            "evidence": [
+              {
+                "url": "https://wagingnonviolence.org/2011/09/global-nonviolent-action-database-launched/",
+                "quote": "A project of Swarthmore College (including Peace and Conflict Studies, the Peace Collection, and the Lang Center for Civic and Social Responsibility), this database offers an initial 430 cases of nonviolent campaigns"
+              },
+              {
+                "url": "https://nvdatabase.swarthmore.edu/",
+                "quote": "The Global Nonviolent Action Database is a project of Swarthmore College"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Swarthmore College publishes this research project, launched in September 2011 and founded and managed by George Lakey. It documents worldwide historical campaigns rather than promoting its owner, with named researchers, source lists, credited editors, and disclosed revisions; no formal corrections policy was located. Independent university recognition and external coverage support registration as an accountable academic publisher, while its student authorship and activist perspective warrant normal historical source criticism.",
+            "evidence": [
+              {
+                "url": "https://www.nonviolent-conflict.org/resource/swarthmore-colleges-global-nonviolent-action-database/",
+                "quote": "A project of Swarthmore College, 2011-present Case studies of nonviolent campaigns"
+              },
+              {
+                "url": "https://nvdatabase.swarthmore.edu/content/who-made-database",
+                "quote": "Major work in editing and supporting the database was done by Lakey’s research assistants Markus Schlotterbeck, Max Rennebohm, Michael A. Hall, and Laura Rigell."
+              },
+              {
+                "url": "https://csop.cmu.ca/2012/05/global-nonviolent-action-database/",
+                "quote": "The database was envisioned and is managed by George Lakey, activist, professor and CSOP 2011 Instructor."
+              },
+              {
+                "url": "https://www.pressenza.com/2011/09/global-nonviolent-action-database-launched/",
+                "quote": "In the spirit of nonviolence, the database welcomes suggested changes and additions."
+              },
+              {
+                "url": "https://nvdatabase.swarthmore.edu/content/macalester-students-stage-sit-oppose-sweatshop-apparel-2000",
+                "quote": "Samantha Shain, 16/09/2012"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
       "host": "nypl.org",
@@ -1243,6 +2249,74 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "seamheads.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "research_institute",
+      "label": "Seamheads.com",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "research_institute",
+            "reason": "Baseball history site whose Negro Leagues Database, built by Gary Ashwill and colleagues, was adopted by Baseball-Reference and cited by MLB in recognizing Negro Leagues statistics; SABR launched and described it. The rest of the site is bylined volunteer writing, so the database is the strong part. Register with care about which section is cited.",
+            "evidence": [
+              {
+                "url": "https://sabr.org/latest/seamheads-com-and-the-baseball-gauge-launch-negro-leagues-database/",
+                "quote": "the first comprehensive online statistical encyclopedia of the great black baseball teams and leagues that operated behind the color line in the days of Jim Crow segregation"
+              },
+              {
+                "url": "https://www.mlb.com/news/mlb-working-to-add-negro-leagues-stats-to-record",
+                "quote": "Seamheads became the go-to s"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "Seamheads.com is an independently owned baseball research publisher founded by Mike Lynch in October 2007; its profile identifies Lynch as president and describes ownership as self-owned. It publishes named authors and identifies research and data-integrity leads, although I found no publisher-wide corrections policy or editorial masthead. SABR independently recommends its award-winning database and licenses its research, supporting registration as an accountable specialist historical reference publisher. Its main subject is baseball history and statistics, rather than promotion of its owners.",
+            "evidence": [
+              {
+                "url": "https://seamheads.com/blog/about-us/",
+                "quote": "When Seamheads.com was launched in October 2007, it was founder Mike Lynch’s goal to build a large writing staff"
+              },
+              {
+                "url": "https://www.linkedin.com/company/seamheads.com",
+                "quote": "Type\n     Self-Owned"
+              },
+              {
+                "url": "https://www.linkedin.com/company/seamheads.com",
+                "quote": "Michael Lynch Founder and President of Seamheads.com"
+              },
+              {
+                "url": "https://seamheads.com/blog/",
+                "quote": "November 22, 2026 · by Frank Jackson"
+              },
+              {
+                "url": "https://seamheads.com/blog/2020/12/28/the-seamheads-negro-leagues-db-a-brief-introduction/",
+                "quote": "•Gary Ashwill, Co-Creator & Lead Researcher\n•Kevin Johnson, Co-Creator & Data Integrity Coordinator"
+              },
+              {
+                "url": "https://sabr.org/how-to/researching-negro-leagues",
+                "quote": "The award-winning Seamheads Negro Leagues Database, developed by SABR members Gary Ashwill, Scott Simkus, Dan Hirsch and Kevin Johnson"
+              },
+              {
+                "url": "https://sabr.org/latest/negro-leagues-statistics-added-to-sabr-lahman-baseball-database/",
+                "quote": "The Negro Leagues data, licensed from Seamheads.com, includes major leagues and teams from the late 19th century through the 1948 Negro American and National League seasons."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
       "host": "seattlemedium.com",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -1309,6 +2383,223 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-11-26T02:16:44.685Z",
       "verifiedAt": "2026-11-26T02:16:44.685Z"
+    },
+    {
+      "host": "snccdigital.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "SNCC Digital Gateway",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "A collaborative documentary site of the SNCC Legacy Project, Duke Center for Documentary Studies and Duke University Libraries, funded by the Mellon Foundation, with a published editorial policy and SNCC veterans as co-authors. Strong institutional accountability and primary-source documents.",
+            "evidence": [
+              {
+                "url": "https://snccdigital.org/about/",
+                "quote": "is a collaborative project of the Student Nonviolent Coordinating Committee (SNCC—pronounced “Snick”) Legacy Project, Duke’s Center for Documentary Studies, and Duke University Libraries."
+              },
+              {
+                "url": "https://www.mellon.org/grant-details/duke-university-20444931",
+                "quote": "Grant to support planning for the further development of the Student Nonviolent Coordinating Committee Digital Gateway"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Published jointly by the SNCC Legacy Project, Duke’s Center for Documentary Studies, and Duke University Libraries, this documentary history project grew from a 2013 partnership and a March 2015 pilot; the Legacy Project dates to 2010 and owns unattributed site content, while named authors retain their copyrights. A named editorial board, published sourcing policy, attributed contributions, and a channel for corrections provide accountability, although no formal corrections log was found. Independent recognition includes a Journal of American History review and inclusion in the University of Pennsylvania’s civil rights resources. Although veterans shape the interpretation of their own organization’s history, the scholarly and archival governance supports registration as an accountable historical resource rather than a primarily promotional site.",
+            "evidence": [
+              {
+                "url": "https://snccdigital.org/about/sncc-digital-gateway/",
+                "quote": "In 2013, the SNCC Legacy Project and Duke University formed a partnership"
+              },
+              {
+                "url": "https://snccdigital.org/about/sncc-digital-gateway/",
+                "quote": "Editorial Board members: Geri Augusto (SLP), Molly Bragg (Duke-Libraries), Charlie Cobb (SLP)"
+              },
+              {
+                "url": "https://sncclegacyproject.org/category/major-projects/",
+                "quote": "Since its founding in 2010, the SNCC Legacy Project (SLP) has undertaken the creation of the following programs:"
+              },
+              {
+                "url": "https://snccdigital.org/citation-copyright-policy/",
+                "quote": "If an article or work on the site includes the name of the author, that author owns the copyright to the article or work."
+              },
+              {
+                "url": "https://snccdigital.org/about/editorial-policy/",
+                "quote": "Please send us your comments, corrections, and suggestions by using the Contact Us form found at the bottom of each page."
+              },
+              {
+                "url": "https://academic.oup.com/jah/article-abstract/104/4/1100/4932736",
+                "quote": "The Web site combines narrative with hundreds of videos and documents to tell the story of one of America's most influential black freedom movement organizations."
+              },
+              {
+                "url": "https://cpcrs.upenn.edu/resource/sncc-digital-gateway",
+                "quote": "By Duke University Libraries"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "southernchanges.digitalscholarship.emory.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "archive",
+      "label": "Southern Changes Digital Archive",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "Full-text digital archive of the Southern Regional Council's journal (1978-2003), produced with Emory University's Beck Center for Electronic Collections. Emory's Kenan Research Center finding aid independently documents the Southern Regional Council as an established research organization.",
+            "evidence": [
+              {
+                "url": "https://southernchanges.digitalscholarship.emory.edu/",
+                "quote": "The Southern Changes Digital Archive is a searchable database that provides full-text versions of each issue of Southern Changes over this twenty-five year period."
+              },
+              {
+                "url": "https://ahc.galileo.usg.edu/repositories/2/resources/3013",
+                "quote": "The Southern Regional Council was founded in 1919 in Atlanta, Georgia, as the Commission on Interracial Cooperation (CIC)."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "Emory University’s Beck Center and the Southern Regional Council jointly produced this archive of the Council’s journal, published from 1978 to 2003; the nonprofit Council was founded in 1944, and the digital archive appeared in 2006. Named editors, managing editors, publishers, and article bylines establish accountability, although no formal corrections policy was found in the pages reviewed. Independent recognition from the New Georgia Encyclopedia supports its historical research value. Its advocacy perspective and organizational reports require context, but the broader reporting, cultural analysis, and reviews make it more than an owner-promotional publication.",
+            "evidence": [
+              {
+                "url": "https://southernchanges.digitalscholarship.emory.edu/",
+                "quote": "The Southern Changes Digital Archive is produced in collaboration with the Beck Center for Electronic Collections at Emory University and the Southern Regional Council."
+              },
+              {
+                "url": "https://southernchanges.digitalscholarship.emory.edu/acknowledgments/",
+                "quote": "Editors: Betty Norwood Chaney, 1979-1982; Allen Tullos, 1982-2003."
+              },
+              {
+                "url": "https://history.emory.edu/documents/tullos_allen_cv.pdf",
+                "quote": "Published in 2006 in collaboration with the Beck Electronic Collections of Woodruff Library, Emory University, and the Southern Regional Council, a nonprofit research organization."
+              },
+              {
+                "url": "https://www.georgiaencyclopedia.org/articles/government-politics/southern-regional-council/",
+                "quote": "The council’s journal, originally titled New South and later renamed Southern Changes, and various reports and surveys provided important data for reformers in the South."
+              },
+              {
+                "url": "https://southernchanges.digitalscholarship.emory.edu/issueid/sc05-1_001/",
+                "quote": "Delta Politics and the Almost Possible By Rims Barber Vol. 5, No. 1, 1983, pp. 4-7"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "stlamerican.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "The St. Louis American",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "A weekly Black newspaper in St. Louis founded in 1928 with a long-serving publisher (Donald Suggs), editorial, opinion and letters sections and a foundation. Independent coverage confirms it as a 93-year-old weekly and a Missouri Press Association general-excellence winner several times.",
+            "evidence": [
+              {
+                "url": "https://gatewayjr.org/?p=11759",
+                "quote": "The awards include the first place award for general excellence, which the American has won seven times."
+              },
+              {
+                "url": "https://www.stlamerican.com/about_us/",
+                "quote": "Newspaper in Education"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The St. Louis American is an established Black community newspaper, continuously published since 1928, whose identified owner and publisher is Donald M. Suggs. It has named editors, reporter bylines, and public newsroom contact information, although I did not establish a formal corrections policy. Independent journalism coverage documents its reporting and press awards. Its website primarily covers community news, politics, culture, and sports, rather than promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://www.stlamerican.com/about-us/",
+                "quote": "Published continuously since 1928"
+              },
+              {
+                "url": "https://www.stlamerican.com/news/local-news/suggs-celebrates-nearly-40-years-at-helm-of-the-american/",
+                "quote": "When he became publisher/owner of The American in 1984"
+              },
+              {
+                "url": "https://www.stlamerican.com/contact-us/",
+                "quote": "Rod Hicks – Executive Editor"
+              },
+              {
+                "url": "https://www.stlamerican.com/contact-us/",
+                "quote": "Alvin A. Reid – City Editor"
+              },
+              {
+                "url": "https://www.stlamerican.com/",
+                "quote": "by Kenya Vaughn | The St. Louis American"
+              },
+              {
+                "url": "https://missouriindependent.com/2023/11/28/donald-suggs-legacy-with-st-louis-american-local-history-would-look-entirely-different/",
+                "quote": "The American has won the state press association’s top honor – the Gold Cup – seven of the last 11 years."
+              },
+              {
+                "url": "https://gatewayjr.org/gjr-honors-publisher-editor-of-the-st-louis-american-with-lifetime-award/",
+                "quote": "Suggs is this year’s recipient of the Gateway Journalism Review’s Lifetime Achievement Award."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T04:54:03.331Z",
+      "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "umbc.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Maryland, Baltimore County",
+      "basis": {
+        "wikidata": "Q735049",
+        "officialWebsite": "https://www.umbc.edu/",
+        "authorityIds": {
+          "lcnaf": "n79107914",
+          "viaf": "145133422",
+          "isni": "0000000419370052",
+          "ror": "02qskvh78",
+          "grid": "grid.266673.0"
+        },
+        "instanceOf": ["Q15936437", "Q23002039", "Q3918"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:44:42.228Z",
+      "verifiedAt": "2026-12-08T04:44:08.786Z"
     },
     {
       "host": "washingtoninformer.com",
@@ -1388,6 +2679,28 @@
       "verifiedAt": "2026-11-26T03:20:57.695Z"
     },
     {
+      "host": "whitney.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Whitney Museum of American Art",
+      "basis": {
+        "wikidata": "Q639791",
+        "officialWebsite": "https://whitney.org/",
+        "authorityIds": {
+          "lcnaf": "n79032811",
+          "viaf": "157861829",
+          "isni": "0000000120977634",
+          "ror": "01g1t6g78",
+          "grid": "grid.447675.3",
+          "imls": "8403600764"
+        },
+        "instanceOf": ["Q15090615", "Q163740", "Q207694"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:44:42.228Z",
+      "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
       "host": "wisconsinhistory.org",
       "sourceClass": "reputable_secondary",
       "orgType": "archive",
@@ -1408,6 +2721,48 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "www.amacad.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "learned_society",
+      "label": "American Academy of Arts and Sciences",
+      "basis": {
+        "wikidata": "Q463303",
+        "officialWebsite": "http://www.amacad.org",
+        "authorityIds": {
+          "lcnaf": "n79082160",
+          "viaf": "142551606",
+          "isni": "0000000109438824",
+          "ror": "018224621",
+          "grid": "grid.299848.6"
+        },
+        "instanceOf": ["Q163740", "Q955824", "Q96888669"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:44:42.228Z",
+      "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
+      "host": "www.facs.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "learned_society",
+      "label": "American College of Surgeons",
+      "basis": {
+        "wikidata": "Q463720",
+        "officialWebsite": "http://www.facs.org/",
+        "authorityIds": {
+          "lcnaf": "n79063969",
+          "viaf": "121814777",
+          "isni": "0000000403880875",
+          "ror": "009mk5659",
+          "grid": "grid.417954.a"
+        },
+        "instanceOf": ["Q10729872", "Q43229"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
+      "reviewedAt": "2026-12-08T04:46:14.742Z",
+      "verifiedAt": "2026-12-08T04:46:05.814Z"
     }
   ]
 }

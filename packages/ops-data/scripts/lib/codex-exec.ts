@@ -15,11 +15,17 @@ export type CodexExecInput = {
   readonly timeoutMs: number;
   /** Extra `-c key=value` settings, e.g. `web_search=live`. */
   readonly config?: readonly string[];
+  /**
+   * Skip `~/.codex/config.toml`. Web-search calls need this: a custom `model_provider` there
+   * removes the built-in search, and the reviewer then refuses everything it cannot open.
+   */
+  readonly ignoreUserConfig?: boolean;
 };
 
 export function codexExecArgs(input: CodexExecInput): string[] {
   return [
     'exec',
+    ...(input.ignoreUserConfig ? ['--ignore-user-config'] : []),
     '-m',
     input.model,
     ...(input.config ?? []).flatMap((setting) => ['-c', setting]),

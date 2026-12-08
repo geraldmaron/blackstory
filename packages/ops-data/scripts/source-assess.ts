@@ -148,6 +148,7 @@ async function runSol(): Promise<void> {
         prompt: assessmentBrief(host),
         timeoutMs: 15 * 60_000,
         config: ['web_search=live'],
+        ignoreUserConfig: true,
       });
       if (result.status !== 0 || !existsSync(outputPath)) {
         console.error(
@@ -156,6 +157,10 @@ async function runSol(): Promise<void> {
         return undefined;
       }
       const parsed = JSON.parse(readFileSync(outputPath, 'utf8')) as Record<string, unknown>;
+      if (!Array.isArray(parsed.evidence) || parsed.evidence.length === 0) {
+        console.error(`${host}: no page was opened, so this is a failed run and not a refusal`);
+        return undefined;
+      }
       const { label, ...rest } = parsed;
       console.log(`${host}: ${String(parsed.recommendation)} (${String(parsed.orgType)})`);
       return JSON.stringify({
