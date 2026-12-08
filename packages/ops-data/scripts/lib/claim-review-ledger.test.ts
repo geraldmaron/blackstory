@@ -82,6 +82,15 @@ test('locateQuote matches across whitespace runs and returns the capture’s own
   assert.equal(Array.from(astral).slice(hit!.start, hit!.end).join(''), 'the quoted words');
 });
 
+test('locateQuote ignores the spaces a capture leaves around linked words, and nothing else', () => {
+  const capture = 'She led the branch in Atlanta , part of the Association ( NAACP ) , until 1948.';
+  const found = locateQuote(capture, 'in Atlanta, part of the Association (NAACP), until');
+  assert.equal(found?.exact, 'in Atlanta , part of the Association ( NAACP ) , until');
+  assert.ok(locateQuote('in Atlanta, part', 'in Atlanta , part'));
+  assert.equal(locateQuote(capture, 'in Atlanta part of the Association'), null);
+  assert.equal(locateQuote(capture, 'inAtlanta, part'), null);
+});
+
 test('rebuildPassageText joins overlapping code-point windows and rejects gaps', () => {
   const text = 'abc𝔄defghij';
   const points = Array.from(text);
