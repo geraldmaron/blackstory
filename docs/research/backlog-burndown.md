@@ -547,9 +547,9 @@ heuristic candidates by design. The release graph only takes relationships with 
   All but one went through review and `--republish --correct`. Mary Esther's decade and the case name on
   Euphemia Lofton Haynes (Hobson v. Hansen, not Gardner) were corrected in place with an audit event.
   `review-greenbook-registry-exact.ts` now looks a renamed listing up by the name in the NYPL file.
-- The release builder writes an empty alias list, so `--republish --correct` on a renamed record drops
-  its former names from search, and with them the redirect from an old `/place` address. Thin listings
-  open at `/entity/{id}` and aren't affected.
+- Changed 2026-12-08 (`ee8780df7`): `--republish --correct` used to empty a renamed record's alias list,
+  dropping its former names from search and the redirect from its old `/place` address. The publisher now
+  keeps them. Tested only against a temporary table that was rolled back, not yet on a live rename.
 
 Next is one measured wave of 50 from the research pool, recording time, quota and records live after
 each correction pass. The stop rule is unchanged.
@@ -605,3 +605,61 @@ search. `source-assess.ts` now skips that config, and a review that opened no pa
 
 New `/place` pages can return 404 for about 30 minutes after publishing, because each server keeps its
 list of places that long. Check them after that.
+
+## Full burn-down, days 3 and 4 (2026-12-08): chosen rows
+
+Neither wave was a random draw, so don't compare their rates with day 2's 20 of 50. Day 3 took rows with
+a solid packet from the Corsair plus 14 hand-picked ones. Day 4 took only rows with a packet and skipped
+the Claude research and source-check agents.
+
+| | Day 2 | Day 3 | Day 4 |
+|---|---|---|---|
+| Rows | 50, random | 50, chosen | 38, chosen |
+| Published | 20 | 46 | 30 |
+| Minutes | 46 | 94 | 78 |
+| Subagent tokens | 1.8 million | 1.88 million | 0.98 million |
+| Tokens per published record | 90,000 | 41,000 | 33,000 |
+
+Minutes on days 3 and 4 include retries after dropped connections. Tokens leave out the main session,
+which did more of the work on day 4: it found better sources for 11 of the 38 rows.
+
+| Day 3 group | Rows | Published |
+|---|---|---|
+| Packet only, no Claude research | 15 | 14 |
+| Packet plus Claude research | 21 | 18 |
+| No packet, Claude research | 14 | 14 |
+
+| Not published | Day 3 | Day 4 |
+|---|---|---|
+| Merged into a live record | 0 | 2 |
+| Held, evidence | 3 | 3 |
+| Held, no sourced death | 1 | 3 |
+
+Correction passes mattered again: day 3 went 9, 34, 45, 46 and day 4 went 17, 25, 30.
+
+### The source finder
+
+`find-source-leads.ts` builds the packets on the Corsair. It starts from links the record already has,
+then Wikipedia's references, then the search feeds of edited encyclopedias, and runs one free web search
+last. On 179 unseen rows it covered 151 rows an hour, and about 28% of packets were good after review.
+
+### What the waves taught
+
+1. **A packet can replace the research step, not the judgment.** Its pages can be thin, omit a death or
+   repeat a discredited account, so read them before drafting.
+2. **Every clause needs a quote.** Two records Sol approved were still refused by the text ledger because
+   one clause had no claim behind it.
+3. **Where sources disagree, give both or leave the detail out.** Earl Hines has no birth date in his
+   summary because the only approved page carries two ages at death.
+4. **Publish in threes when the connection drops.** Large uploads from the home network arrive corrupted.
+   Encryption rejects them, so the step fails and can be retried.
+
+### What is left
+
+763 rows are pending, down from 4,358 on 2026-12-07. 628 are in the research pool: 514 the finder hasn't
+tried, 56 waiting on a web search, and the rest tried without a good packet. The other 135 are the groups
+held on day 1.
+
+At day 4's rate, the 570 rows still to search should give about 120 to 160 more records, in four or five
+waves. The free search allowance sets the pace, two to three days. Researching the whole pool with Claude
+at day 2's rate would reach about 250, for roughly 90,000 tokens each.
