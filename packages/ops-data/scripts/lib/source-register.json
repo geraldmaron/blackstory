@@ -550,6 +550,23 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "civilandhumanrights.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "National Center for Civil and Human Rights",
+      "basis": {
+        "wikidata": "Q6971312",
+        "officialWebsite": "http://www.civilandhumanrights.org/",
+        "authorityIds": {
+          "imls": "8401300217"
+        },
+        "instanceOf": ["Q33506", "Q54934129"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:23.411Z",
+      "verifiedAt": "2026-12-08T16:26:16.656Z"
+    },
+    {
       "host": "clarabartonmuseum.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -1365,6 +1382,24 @@
       "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-08T04:54:03.331Z",
       "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "inquirer.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "The Philadelphia Inquirer",
+      "basis": {
+        "wikidata": "Q600111",
+        "officialWebsite": "https://inquirer.com",
+        "authorityIds": {
+          "lcnaf": "no2019087951",
+          "viaf": "66156130952258311171"
+        },
+        "instanceOf": ["Q11032", "Q1110794", "Q35127"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:16.588Z",
+      "verifiedAt": "2026-12-08T16:24:11.507Z"
     },
     {
       "host": "inthesetimes.com",
@@ -2453,6 +2488,70 @@
       "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
+      "host": "socialwelfare.library.vcu.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Social Welfare History Project",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Curated, hosted and maintained by Virginia Commonwealth University Libraries, an academic library, and launched in 2010. Harvard Library's research guide independently lists it among selected primary-source resources for social welfare history.",
+            "evidence": [
+              {
+                "url": "https://socialwelfare.library.vcu.edu/about/",
+                "quote": "The SWHP is curated, hosted and maintained by Virginia Commonwealth University Libraries"
+              },
+              {
+                "url": "https://guides.library.harvard.edu/historyprimarysources/sw",
+                "quote": "Documenting Social Welfare Social Welfare History Project"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Virginia Commonwealth University Libraries publishes and maintains this institutional resource, launched by John E. Hansan in 2010 and assumed by VCU Libraries in 2016. Named project leadership, author bylines, and a documented two-reader editing process establish editorial accountability, although I found no explicit corrections policy. UC Berkeley independently lists it as a historical research resource; its subject is American social welfare history, rather than promotion of VCU.",
+            "evidence": [
+              {
+                "url": "https://socialwelfare.library.vcu.edu/about/",
+                "quote": "The SWHP is curated, hosted and maintained by Virginia Commonwealth University Libraries."
+              },
+              {
+                "url": "https://socialwelfare.library.vcu.edu/about/project-history/",
+                "quote": "launched the Social Welfare History Project in 2010."
+              },
+              {
+                "url": "https://www.library.vcu.edu/about/news/2025-news/social-welfare-history-project-gets-a-fresh-updated-design.html",
+                "quote": "In 2016, VCU Libraries transformed the site into a sustainable institutional resource"
+              },
+              {
+                "url": "https://socialwelfare.library.vcu.edu/about/call-for-proposals/",
+                "quote": "Articles undergo a two-reader editing process before publication"
+              },
+              {
+                "url": "https://guides.lib.berkeley.edu/history/science/multi",
+                "quote": "An extensive guide of resources illuminating the history of social reform and social welfare services in the United States."
+              },
+              {
+                "url": "https://socialwelfare.library.vcu.edu/",
+                "quote": "H. D. C. Maclachlan Social reformer, community leader and advocate for juvenile courts Alice W. Campbell January 3, 2022"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T16:28:52.788Z",
+      "verifiedAt": "2026-12-08T16:28:52.788Z"
+    },
+    {
       "host": "southernchanges.digitalscholarship.emory.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "archive",
@@ -2723,6 +2822,70 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "womenshistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "National Women's History Museum",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "Nonprofit online museum founded in 1996 with named leadership and a board; biographies carry works-cited lists. Independent library guides (Central Michigan University Libraries) recommend its biographies.",
+            "evidence": [
+              {
+                "url": "https://www.womenshistory.org/about-us/our-history",
+                "quote": "The National Women’s History Museum (NWHM) was founded in 1996"
+              },
+              {
+                "url": "https://libguides.cmich.edu/biographies/SelectedWebsites",
+                "quote": "Includes biographies of varying lengths. Some, such as the biography of Clara Barton, include lists of resources for additional information as well as a list of works cited."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The site is published and maintained by the National Women’s History Museum, a private nonprofit founded in 1996 and independent of the Smithsonian and government. Named scholarly bylines, source citations, and independently documented historian-curated exhibitions provide accountability, although I found no explicit corrections policy in the pages reviewed. DC Public Library confirms its exhibition partnership with the museum. Its substantive historical biographies and exhibitions support registration as an educational museum publisher, rather than a primarily self-promotional site.",
+            "evidence": [
+              {
+                "url": "https://www.womenshistory.org/terms-use",
+                "quote": "The National Women’s History Museum (NWHM) has created and maintains this Web site in support of its mission."
+              },
+              {
+                "url": "https://www.womenshistory.org/about-us/our-history",
+                "quote": "The National Women’s History Museum (NWHM) was founded in 1996"
+              },
+              {
+                "url": "https://www.womenshistory.org/about-us/our-history",
+                "quote": "As a private, nonprofit, nonpartisan institution"
+              },
+              {
+                "url": "https://www.womenshistory.org/education-resources/biographies/harriet-tubman",
+                "quote": "By Shay Dawson, NWHM Predoctoral Fellow in Gender Studies l 2022-2024"
+              },
+              {
+                "url": "https://www.dclibrary.org/we-who-believe-freedom-black-feminist-dc",
+                "quote": "presented as part of a groundbreaking partnership with the National Women’s History Museum."
+              },
+              {
+                "url": "https://www.dclibrary.org/we-who-believe-freedom-black-feminist-dc",
+                "quote": "Curated by renowned historians Sherie M. Randolph and Kendra T. Field"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-08T16:28:52.788Z",
+      "verifiedAt": "2026-12-08T16:28:52.788Z"
+    },
+    {
       "host": "www.amacad.org",
       "sourceClass": "reputable_secondary",
       "orgType": "learned_society",
@@ -2763,6 +2926,85 @@
       "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
       "reviewedAt": "2026-12-08T04:46:14.742Z",
       "verifiedAt": "2026-12-08T04:46:05.814Z"
+    },
+    {
+      "host": "www.fdrlibrary.marist.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Franklin D. Roosevelt Presidential Library and Museum",
+      "basis": {
+        "wikidata": "Q1421442",
+        "officialWebsite": "http://www.fdrlibrary.marist.edu/",
+        "authorityIds": {
+          "lcnaf": "n50061526",
+          "viaf": "239265856",
+          "isni": "0000000404326163"
+        },
+        "instanceOf": ["Q33506", "Q7075"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:16.588Z",
+      "verifiedAt": "2026-12-08T16:24:11.507Z"
+    },
+    {
+      "host": "www.historians.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "American Historical Association",
+      "basis": {
+        "wikidata": "Q464915",
+        "officialWebsite": "http://www.historians.org/",
+        "authorityIds": {
+          "lcnaf": "n79063583",
+          "viaf": "129676962",
+          "isni": "0000000110340496",
+          "ror": "04yqx6497",
+          "grid": "grid.426756.4"
+        },
+        "instanceOf": ["Q1391517", "Q163740", "Q5774403", "Q955824"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:16.588Z",
+      "verifiedAt": "2026-12-08T16:24:11.507Z"
+    },
+    {
+      "host": "www.marinersmuseum.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "The Mariners' Museum",
+      "basis": {
+        "wikidata": "Q2598142",
+        "officialWebsite": "https://www.marinersmuseum.org/",
+        "authorityIds": {
+          "lcnaf": "n79054935",
+          "viaf": "132272075",
+          "isni": "000000040367203X",
+          "ror": "0390yrq93",
+          "grid": "grid.447054.6",
+          "imls": "8405100595"
+        },
+        "instanceOf": ["Q163740", "Q2085381", "Q33506"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:16.588Z",
+      "verifiedAt": "2026-12-08T16:24:11.507Z"
+    },
+    {
+      "host": "www.theguardian.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "The Guardian",
+      "basis": {
+        "wikidata": "Q11148",
+        "officialWebsite": "https://www.theguardian.com",
+        "authorityIds": {
+          "viaf": "147107172"
+        },
+        "instanceOf": ["Q11032", "Q1110794"]
+      },
+      "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
+      "reviewedAt": "2026-12-08T16:26:16.588Z",
+      "verifiedAt": "2026-12-08T16:24:11.507Z"
     }
   ]
 }
