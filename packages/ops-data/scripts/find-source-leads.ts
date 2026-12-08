@@ -353,7 +353,12 @@ async function post(url: string, body: object): Promise<string> {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) throw new Error(`http_${response.status}`);
+  if (!response.ok) {
+    const seconds = Number(response.headers.get('retry-after'));
+    throw new Error(`http_${response.status}`, {
+      cause: seconds > 0 ? seconds * 1_000 : undefined,
+    });
+  }
   return response.text();
 }
 
@@ -389,9 +394,12 @@ const SEARCHES: readonly {
   },
 ];
 
-/** A service that says no is left alone for ten minutes; the next one answers meanwhile. */
+/**
+ * A service that says no is left alone for as long as it asks, or ten minutes; the next one answers
+ * meanwhile. Exa's free allowance is daily. Undefined means no service could take the row.
+ */
 const restingUntil = new Map<string, number>();
-async function webLeads(row: Row): Promise<readonly HopCandidate[]> {
+async function webLeads(row: Row): Promise<readonly HopCandidate[] | undefined> {
   if (!WEB_SEARCH) return [];
   for (const { name, run } of SEARCHES) {
     if (Date.now() < (restingUntil.get(name) ?? 0)) continue;
@@ -401,11 +409,12 @@ async function webLeads(row: Row): Promise<readonly HopCandidate[]> {
       log({ k: 'search', id: row.id, name, n: leads.length, urls: leads.map((lead) => lead.url) });
       return leads;
     } catch (error) {
-      restingUntil.set(name, Date.now() + SEARCH_COOL_OFF_MS);
+      const asked = error instanceof Error && typeof error.cause === 'number' ? error.cause : 0;
+      restingUntil.set(name, Date.now() + Math.max(asked, SEARCH_COOL_OFF_MS));
       log({ k: 'search', id: row.id, name, n: -1, reason: String(error) });
     }
   }
-  return [];
+  return undefined;
 }
 
 async function findSources(row: Row): Promise<void> {
@@ -469,7 +478,12 @@ async function findSources(row: Row): Promise<void> {
       MAX_OPENS,
     );
   }
-  if (!enough()) await work(await webLeads(row), opens + MAX_SEARCH_OPENS);
+  let needsSearch = false;
+  if (!enough()) {
+    const found = await webLeads(row);
+    needsSearch = found === undefined;
+    await work(found ?? [], opens + MAX_SEARCH_OPENS);
+  }
 
   const agree = enough() && (await sourcesAgree(row, sources));
   const grade = agree ? 'solid' : enough() ? 'conflict' : sources.length > 0 ? 'partial' : 'none';
@@ -479,6 +493,8 @@ async function findSources(row: Row): Promise<void> {
     grade,
     seconds: (Date.now() - started) / 1000,
     opens,
+    /** No search service had room: a later run over the same folder takes this row again. */
+    needsSearch,
     sources,
   };
   writeFileSync(join(PACKETS, `${row.id}.json`), JSON.stringify(packet, null, 1));
@@ -495,7 +511,13 @@ const rows = readFileSync(flag('rows'), 'utf8')
   .split('\n')
   .filter((line) => line.trim() !== '')
   .map((line) => JSON.parse(line) as Row)
-  .filter((row) => !existsSync(join(PACKETS, `${row.id}.json`)));
+  .filter((row) => {
+    const file = join(PACKETS, `${row.id}.json`);
+    if (!existsSync(file)) return true;
+    return (
+      (JSON.parse(readFileSync(file, 'utf8')) as { needsSearch?: boolean }).needsSearch === true
+    );
+  });
 await pool(rows, Number(flag('concurrency', '6')), async (row) => {
   if (Date.now() / 1000 >= STOP) return;
   await findSources(row).catch((error: unknown) => console.error('ROW FAILED', row.id, error));
