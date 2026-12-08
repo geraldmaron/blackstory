@@ -203,7 +203,7 @@ export function isDesignationClaim(claim: EraEvidenceClaim): boolean {
  * restaurant at 1510 South St.", which once dated a 1956 listing to the 1510s.
  */
 const STREET_AFTER =
-  /^\s+(?:Broadway|(?:[A-Z0-9][\w'’.-]*\s+){1,3}(?:St|Street|Ave|Avenue|Blvd|Boulevard|Rd|Road|Dr|Drive|Pl|Ln|Lane|Ct|Ter|Terrace|Pkwy|Parkway|Hwy|Highway|Pike|Sq))\b\.?(?=[,;)]|\s*$|\s+[A-Z(])/;
+  /^\s+(?:Broadway|(?:[A-Z0-9][\w'’.-]*\s+){1,3}(?:St|Streets?|Ave|Avenues?|Blvd|Boulevard|Rd|Road|Dr|Drive|Pl|Ln|Lane|Ct|Ter|Terrace|Pkwy|Parkway|Hwy|Highway|Pike|Sq))\b\.?(?=[,;)]|\s*$|\s+[A-Z(])/;
 
 function yearsInClaim(claim: EraEvidenceClaim): readonly string[] {
   const text = claim.object ?? '';
