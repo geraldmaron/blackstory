@@ -505,3 +505,49 @@ because the measurement showed they would hold correct records.
 | 7. Month without a year | Drafting prompt rule, plus a warning before review. | Fixed |
 | 8. Sentences with no claim | Drafting prompt now asks for one quote per sentence and no padding about what the evidence lacks; the check before review warns on such sentences. A word-overlap hold was tested and dropped: it flagged 9 of 22 records that had passed review. | Mitigated at drafting |
 | 9. Self-published sites | Owner decision. | Open |
+
+## Full burn-down, day 1 (2026-12-07)
+
+Pending went from 4,358 to 901. Every decision except the publishes is in `payload.burndown` (wave
+`2026-12-07`) with its reason and prior status, so it can be reversed.
+
+| Outcome | Rows | What they are |
+|---|---|---|
+| Published | 339 | Green Book hotels and restaurants, each with one claim matched to the NYPL file |
+| Merged | 206 | 126 names and 2 DC sites already live under another record; 78 relationships already live |
+| Dropped | 742 | 665 off-mission names, 76 that aren't a subject, 1 NRHP row |
+| Parked | 2,170 | 2,040 Green Book rows, 77 relationships, 36 duplicate rows, 12 Divine Nine, 5 DC sites |
+| Still pending | 901 | 766 to research, 86 `sundown_*` held as a group, 20 identity checks, 17 relationships needing a source, 12 pilot holds |
+
+The parked Green Book rows are 1,385 listing types outside hotels and restaurants, 301 with no reliable
+location, 295 that need the scan read, 26 duplicates, 18 identity checks and 15 private persons.
+
+**Drop audit.** 2 of 40 randomly sampled drops were wrong, both vague or truncated names. Reading the
+rest of the vague drops and the audit together pulled 53 names back (9 merged, 44 to research). Expect
+some wrong drops to remain.
+
+**Relationships need evidence before they count.** `promote-relationship-candidates.ts` refuses
+heuristic candidates by design. The release graph only takes relationships with attached evidence, and
+2 of the 1,094 published ones have any.
+
+### Fixes
+
+- The listing matcher checks every place field and holds garbled names.
+- A house number before "Streets" or "Avenues" is no longer read as a year.
+- `persistReleaseGraphArtifact` sends only graph rows that changed. Each publish used to resend the
+  whole 1.8 MB graph, and on a connection that corrupts large uploads one batch failed 25 times in a
+  row. After the change the last four batches each went through on the first try.
+- Three names garbled in transcription were corrected with `--republish --correct`: J & J, A & J and
+  Morris' Restaurant.
+
+### Open on live records
+
+- 26 older Green Book records still show a decade read from a house number. A republish clears it.
+- 130 older 1956 listings say "Negro Motorist Green Book". The Spring 1956 cover reads "The Negro
+  Travelers' Green Book", which the new listings use.
+- The release builder writes an empty alias list, so `--republish --correct` on a renamed record drops
+  its former names from search, and with them the redirect from an old `/place` address. Thin listings
+  open at `/entity/{id}` and aren't affected.
+
+Next is one measured wave of 50 from the research pool, recording time, quota and records live after
+each correction pass. The stop rule is unchanged.
