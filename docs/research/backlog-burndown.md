@@ -666,12 +666,50 @@ last. On 179 unseen rows it covered 151 rows an hour, and about 28% of packets w
 4. **Publish in threes when the connection drops.** Large uploads from the home network arrive corrupted.
    Encryption rejects them, so the step fails and can be retried.
 
-### What is left
+### What was left after day 4
 
-763 rows are pending, down from 4,358 on 2026-12-07. 628 are in the research pool: 514 the finder hasn't
+763 rows were pending, down from 4,358 on 2026-12-07. 628 are in the research pool: 514 the finder hasn't
 tried, 56 waiting on a web search, and the rest tried without a good packet. The other 135 are the groups
 held on day 1.
 
 At day 4's rate, the 570 rows still to search should give about 120 to 160 more records, in four or five
 waves. The free search allowance sets the pace, two to three days. Researching the whole pool with Claude
 at day 2's rate would reach about 250, for roughly 90,000 tokens each.
+
+## Full burn-down, day 5 (2026-12-08): the rest of the finder's first pass
+
+The finder ran the 570 rows still to search. Both free web search services refused requests that day, so
+the pass used only existing links, Wikipedia references and encyclopedia search feeds. It graded 93
+packets solid, 5 conflicting, 207 partial and 265 empty. 472 rows still need a web search.
+
+The solid packets went through in three waves.
+
+| | Wave 1 | Wave 2 | Wave 3 |
+|---|---|---|---|
+| Drafted | 28 | 21 | 34 |
+| Published | 28 | 21 | 34 |
+| Drafting tokens | 761,648 | 698,366 | 865,344 |
+
+All 83 drafted records were published, at about 28,000 drafting tokens each. That isn't comparable with a
+rate per row tried, because rows with weak evidence, no single place or a live duplicate were held or
+merged before drafting. The main session's tokens aren't counted, and it rewrote most of wave 3's drafts.
+
+### Two person rules the owner approved
+
+1. Living public figures can be published with their public role and a city-level place. Family, health
+   and accusations stay out, and roles carry a date. Private living people stay held.
+2. Historical figures who could not still be alive no longer need a sourced death date. The date is left
+   out when no source gives it.
+
+### What the waves taught
+
+1. **Don't cut a quote short to avoid a curly apostrophe.** This replaces day 2's third rule. Five of wave
+   3's quotes stopped before a possessive, and each was rejected as a different, broader claim. Full quotes
+   with the curly apostrophe passed.
+2. **A rejected fact has to leave the text.** Sol refused the sentence even when a better quote supported
+   it.
+3. **One encyclopedia entry can be wrong.** BlackPast says the 101st Airborne guarded the Little Rock Nine
+   all year. The National Park Service says it left in October.
+4. **Add the city when a church shares its name with live ones.** The publisher refuses an exact match.
+
+669 rows are pending.
