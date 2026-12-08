@@ -493,7 +493,7 @@ test('accepts prose that uses the words "ethnic heritage" naturally', () => {
     ],
   });
   const summary =
-    'The congregation preserved its ethnic heritage through music and language after 1925, and ' +
+    'Music and language kept the ethnic heritage of this congregation alive after 1925, and ' +
     'the church remained the center of Black community life in the district for several decades.';
   assert.ok(
     atMinimumSummary(summary).length >= SUMMARY_MIN_CHARS &&
@@ -510,6 +510,32 @@ test('accepts prose that uses the words "ethnic heritage" naturally', () => {
     }),
   );
   assert.equal(attempt.validation.ok, true);
+});
+
+test('rejects a summary copied from the evidence even when every quote is anchored', () => {
+  const text =
+    'The school opened in 1925 with two teachers and served Black children from four counties. ' +
+    'Its principal raised money for a library that the county had refused to build for years.';
+  const evidence = [{ id: 'ev_1', sourceTier: 'tier1', title: 'History', text }] as const;
+  const answer = (summary: string) =>
+    validateEnrichmentResponse(
+      baseSubject({ evidence }),
+      ['business'],
+      validResponse({
+        summary: atMinimumSummary(summary),
+        summaryCitations: [{ evidenceId: 'ev_1', quote: 'opened in 1925 with two teachers' }],
+      }),
+    ).validation;
+  const copied = answer(text);
+  assert.equal(copied.ok, false);
+  assert.match(JSON.stringify(copied), /copied word for word/u);
+  assert.equal(
+    answer(
+      'Two teachers ran the school when it opened in 1925. Black children came to it from four ' +
+        "counties. When the county wouldn't pay for a library, the principal found the money.",
+    ).ok,
+    true,
+  );
 });
 
 test('user prompt tells the drafter not to copy registry classification fields', () => {

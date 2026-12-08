@@ -222,20 +222,24 @@ export function quotedFacts(quotes: unknown, text: string): readonly string[] {
 }
 
 const COPY_RUN_WORDS = 8;
-const COPY_SHARE = 0.15;
+export const COPY_SHARE = 0.15;
+
+const wordRuns = (text: string): Set<string> => {
+  const all = words(text);
+  return new Set(
+    all.slice(COPY_RUN_WORDS - 1).map((_, i) => all.slice(i, i + COPY_RUN_WORDS).join(' ')),
+  );
+};
+
+/** The share of a text's eight-word runs that appear word for word in the source. */
+export function copiedShare(text: string, source: string): number {
+  const runs = wordRuns(text);
+  const known = wordRuns(source);
+  return runs.size === 0 ? 0 : [...runs].filter((run) => known.has(run)).length / runs.size;
+}
 
 /** True when much of the shorter text appears word for word in the other: one source, not two. */
 export function isCopy(a: string, b: string): boolean {
-  const runs = (text: string): Set<string> => {
-    const all = words(text);
-    return new Set(
-      all.slice(COPY_RUN_WORDS - 1).map((_, i) => all.slice(i, i + COPY_RUN_WORDS).join(' ')),
-    );
-  };
-  const [small, large] = [runs(a), runs(b)].sort((x, y) => x.size - y.size) as [
-    Set<string>,
-    Set<string>,
-  ];
-  if (small.size === 0) return false;
-  return [...small].filter((run) => large.has(run)).length / small.size >= COPY_SHARE;
+  const [small, large] = words(a).length <= words(b).length ? [a, b] : [b, a];
+  return copiedShare(small, large) >= COPY_SHARE;
 }

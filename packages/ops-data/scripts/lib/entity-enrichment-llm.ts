@@ -9,6 +9,7 @@ import { isValidTopicId } from '@repo/domain';
 import { findProseVoiceIssues } from '@repo/domain/editorial';
 import { redactStreetAddresses } from './evidence-collectors/redact-address.ts';
 import { findRawRegistryVocabulary } from './nrhp-area-labels.ts';
+import { COPY_SHARE, copiedShare } from './source-leads.ts';
 import {
   stripMarkdownCodeFence,
   type LlmCompletionRequest,
@@ -161,7 +162,10 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     '3. Never invent dates, names, events, or quotes that are not present in the evidence.\n' +
     '4. Write each sentence so that one cited quote states its fact. A sentence that connects, ' +
     'sums up or draws a conclusion from several facts has no single quote behind it and fails ' +
-    'review; cut it or split it into sentences that each rest on one quote.',
+    'review; cut it or split it into sentences that each rest on one quote.\n' +
+    '5. Write every sentence in your own words. Only the citation quote is copied. Change the ' +
+    'shape of the sentence, not just a word or two, and keep names, titles, dates, numbers and ' +
+    'limits exact. Text that repeats the source is rejected.',
 
   'WHAT AN ENTRY IS FOR. Significance, not fabric.\n' +
     'An entry says who the subject mattered to, what happened there, which people, ' +
@@ -489,6 +493,23 @@ function checkNeoVoice(text: string | null, errors: string[], fieldLabel: string
   }
 }
 
+/** A citation proves the fact; it doesn't license publishing the source's own sentences. */
+function checkOwnWords(
+  text: string | null | undefined,
+  subject: EnrichmentSubject,
+  errors: string[],
+  fieldLabel: string,
+): void {
+  if (!text) return;
+  const share = copiedShare(text, subject.evidence.map((item) => item.text).join('\n'));
+  if (share >= COPY_SHARE) {
+    errors.push(
+      `${fieldLabel}: ${Math.round(share * 100)}% is copied word for word from the evidence; ` +
+        'write it in your own words',
+    );
+  }
+}
+
 export function validateEnrichmentResponse(
   subject: EnrichmentSubject,
   allowedTopicIds: readonly string[],
@@ -590,6 +611,8 @@ export function validateEnrichmentResponse(
 
   checkNeoVoice(summary, errors, 'summary');
   checkNeoVoice(historicalContext ?? null, errors, 'historicalContext');
+  checkOwnWords(summary, subject, errors, 'summary');
+  checkOwnWords(historicalContext, subject, errors, 'historicalContext');
   checkNoRawRegistryVocabulary(summary, errors, 'summary');
   checkNoRawRegistryVocabulary(historicalContext ?? null, errors, 'historicalContext');
   checkNoRawRegistryVocabulary(keywords.join('; '), errors, 'keywords');
