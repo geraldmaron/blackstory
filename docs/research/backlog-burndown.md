@@ -542,9 +542,11 @@ heuristic candidates by design. The release graph only takes relationships with 
 
 ### Open on live records
 
-- 26 older Green Book records still show a decade read from a house number. A republish clears it.
-- 130 older 1956 listings say "Negro Motorist Green Book". The Spring 1956 cover reads "The Negro
-  Travelers' Green Book", which the new listings use.
+- Fixed 2026-12-08: 26 older Green Book records showed a decade read from a house number, and 130
+  listings from 1956 carried the "Negro Motorist" title instead of "The Negro Travelers' Green Book".
+  All but one went through review and `--republish --correct`. Mary Esther's decade and the case name on
+  Euphemia Lofton Haynes (Hobson v. Hansen, not Gardner) were corrected in place with an audit event.
+  `review-greenbook-registry-exact.ts` now looks a renamed listing up by the name in the NYPL file.
 - The release builder writes an empty alias list, so `--republish --correct` on a renamed record drops
   its former names from search, and with them the redirect from an old `/place` address. Thin listings
   open at `/entity/{id}` and aren't affected.
