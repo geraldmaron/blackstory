@@ -19,12 +19,57 @@ export type ListingFacts = {
 };
 
 const STATE_NAMES: Readonly<Record<string, string>> = {
-  MI: 'Michigan',
-  IL: 'Illinois',
-  PA: 'Pennsylvania',
-  NJ: 'New Jersey',
-  WI: 'Wisconsin',
+  AL: 'Alabama',
+  AK: 'Alaska',
+  AZ: 'Arizona',
+  AR: 'Arkansas',
   CA: 'California',
+  CO: 'Colorado',
+  CT: 'Connecticut',
+  DE: 'Delaware',
+  DC: 'District of Columbia',
+  FL: 'Florida',
+  GA: 'Georgia',
+  HI: 'Hawaii',
+  ID: 'Idaho',
+  IL: 'Illinois',
+  IN: 'Indiana',
+  IA: 'Iowa',
+  KS: 'Kansas',
+  KY: 'Kentucky',
+  LA: 'Louisiana',
+  ME: 'Maine',
+  MD: 'Maryland',
+  MA: 'Massachusetts',
+  MI: 'Michigan',
+  MN: 'Minnesota',
+  MS: 'Mississippi',
+  MO: 'Missouri',
+  MT: 'Montana',
+  NE: 'Nebraska',
+  NV: 'Nevada',
+  NH: 'New Hampshire',
+  NJ: 'New Jersey',
+  NM: 'New Mexico',
+  NY: 'New York',
+  NC: 'North Carolina',
+  ND: 'North Dakota',
+  OH: 'Ohio',
+  OK: 'Oklahoma',
+  OR: 'Oregon',
+  PA: 'Pennsylvania',
+  RI: 'Rhode Island',
+  SC: 'South Carolina',
+  SD: 'South Dakota',
+  TN: 'Tennessee',
+  TX: 'Texas',
+  UT: 'Utah',
+  VT: 'Vermont',
+  VA: 'Virginia',
+  WA: 'Washington',
+  WV: 'West Virginia',
+  WI: 'Wisconsin',
+  WY: 'Wyoming',
 };
 
 const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
@@ -32,6 +77,61 @@ const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/gu, 
 export function stateName(raw: string): string {
   const trimmed = raw.trim();
   return STATE_NAMES[trimmed.toUpperCase()] ?? trimmed;
+}
+
+/** The postal code for a state named either way; undefined when the row names no known state. */
+export function stateCode(raw: string): string | undefined {
+  const name = stateName(raw).toLowerCase();
+  return Object.keys(STATE_NAMES).find((code) => STATE_NAMES[code]?.toLowerCase() === name);
+}
+
+/**
+ * Why a listing cannot be trusted as transcribed, or null. The 1956 file lost its punctuation:
+ * "&" became "46", an apostrophe "47", a half in a house number a trailing "46", and the hyphen in
+ * a number range a space. The source agrees with itself on these, so exact matching cannot see them.
+ */
+export function transcriptionDefect(facts: ListingFacts): string | null {
+  if (/\b46\b|[A-Za-z]47|[[\]?]/u.test(facts.name)) return 'garbled name';
+  if (/[[\]?]/u.test(`${facts.address}${facts.city}`)) return 'editorial mark in address';
+  if (facts.year === 1956 && /^\d+46 /u.test(facts.address)) return 'house number may hide a half';
+  if (/^\d+ \d+ /u.test(facts.address)) return 'house number range lost its hyphen';
+  return null;
+}
+
+const ADDRESS_WORDS: Readonly<Record<string, string>> = {
+  street: 'st',
+  streets: 'st',
+  avenue: 'ave',
+  boulevard: 'blvd',
+  square: 'sq',
+  north: 'n',
+  south: 's',
+  east: 'e',
+  west: 'w',
+  northeast: 'ne',
+  northwest: 'nw',
+  southeast: 'se',
+  southwest: 'sw',
+  first: '1st',
+  second: '2nd',
+  third: '3rd',
+  fourth: '4th',
+  fifth: '5th',
+  sixth: '6th',
+  seventh: '7th',
+  eighth: '8th',
+  ninth: '9th',
+};
+
+/** One key per building, so a business printed in both editions is recognized as one place. */
+export function listingPlaceKey(facts: ListingFacts): string {
+  const address = facts.address
+    .toLowerCase()
+    .replace(/\./gu, '')
+    .split(/\s+/u)
+    .map((word) => ADDRESS_WORDS[word] ?? word)
+    .join(' ');
+  return `${address}|${facts.city.toLowerCase()}|${stateName(facts.state).toLowerCase()}`;
 }
 
 // The same two source files are searched once per listing, so keep their collapsed form.
@@ -46,7 +146,7 @@ function normalized(raw: string): string {
   return hit;
 }
 
-/** Verbatim passages from `source` that together state name, address, category, year and city. */
+/** Verbatim passages from `source` that together state every fact the claim asserts. */
 export function listingQuotes(rawSource: string, facts: ListingFacts): string[] | null {
   // The ledger compares quotes with whitespace runs collapsed, and the 1947 file is pretty-printed.
   const source = normalized(rawSource);
@@ -57,14 +157,17 @@ export function listingQuotes(rawSource: string, facts: ListingFacts): string[] 
     if (source.split(first).length !== 2) return null;
     const rest = source.slice(source.indexOf(first) + first.length, source.indexOf(first) + 2000);
     const second = new RegExp(
-      `"year": 1947, "city": ${escape(JSON.stringify(facts.city.toUpperCase()))}, "state": "[^"]*", "category": ${escape(category)}`,
+      `"year": 1947, "city": ${escape(JSON.stringify(facts.city.toUpperCase()))}, "state": ${escape(JSON.stringify(stateName(facts.state).toUpperCase()))}, "category": ${escape(category)}`,
       'u',
     ).exec(rest);
     return second ? [first, second[0]] : null;
   }
   if (facts.year === 1956) {
+    const code = stateCode(facts.state);
+    if (code === undefined || facts.city === '') return null;
+    const place = `, ${escape(JSON.stringify(facts.city).slice(1, -1))}, ${code}\\b`;
     const pattern = new RegExp(
-      `\\[${escape(name)}, "${escape(JSON.stringify(facts.address).slice(1, -1))}[^"]*", ${escape(category)}, "1956"`,
+      `\\[${escape(name)}, "${escape(JSON.stringify(facts.address).slice(1, -1))}${place}[^"]*", ${escape(category)}, "1956"`,
       'gu',
     );
     const hits = source.match(pattern);
@@ -73,9 +176,14 @@ export function listingQuotes(rawSource: string, facts: ListingFacts): string[] 
   return null;
 }
 
+/** The guide's title as printed on the edition's cover; "Motorist" was gone by 1956. */
+export function editionTitle(year: number): string {
+  return year >= 1956 ? "Negro Travelers' Green Book" : 'Negro Motorist Green Book';
+}
+
 export function listingClaim(facts: ListingFacts): string {
   return (
-    `Listed in the ${facts.year} edition of the Negro Motorist Green Book as a ` +
+    `Listed in the ${facts.year} edition of the ${editionTitle(facts.year)} as a ` +
     `${facts.category.toLowerCase()} at ${facts.address}, ${facts.city}, ${stateName(facts.state)}.`
   );
 }
@@ -129,7 +237,7 @@ export function isRestatedListing(input: {
 export function listingCitation(year: number): { citationSource: string; citationLabel: string } {
   return {
     citationSource: 'New York Public Library',
-    citationLabel: `Negro Motorist Green Book, ${year} edition`,
+    citationLabel: `${editionTitle(year)}, ${year} edition`,
   };
 }
 
