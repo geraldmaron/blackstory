@@ -441,7 +441,9 @@ async function upsertSearchIndex(client: pg.PoolClient, row: SearchIndexUpsertRo
        entity_id = EXCLUDED.entity_id,
        name = EXCLUDED.name,
        name_lower = EXCLUDED.name_lower,
-       aliases = EXCLUDED.aliases,
+       -- Landscape rows carry no aliases, so an empty list means "not supplied", not "remove them".
+       aliases = CASE WHEN cardinality(EXCLUDED.aliases) = 0
+                      THEN search_index.aliases ELSE EXCLUDED.aliases END,
        topics = EXCLUDED.topics,
        kind = EXCLUDED.kind,
        status = EXCLUDED.status,
