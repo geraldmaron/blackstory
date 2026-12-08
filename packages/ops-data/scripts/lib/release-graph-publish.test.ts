@@ -23,7 +23,7 @@ test('caller-managed graph persistence leaves rollback to the outer transaction'
     },
   };
   await assert.rejects(
-    persistReleaseGraphArtifact(client as never, 'release-1', {} as never, {
+    persistReleaseGraphArtifact(client as never, 'release-1', twoPlaceGraph(), {
       manageTransaction: false,
     }),
     /write failed/u,
@@ -31,6 +31,69 @@ test('caller-managed graph persistence leaves rollback to the outer transaction'
   assert.ok(!statements.includes('BEGIN'));
   assert.ok(!statements.includes('COMMIT'));
   assert.ok(!statements.includes('ROLLBACK'));
+});
+
+function twoPlaceGraph() {
+  return buildReleaseGraphArtifact({
+    releaseId: 'release-1',
+    generatedAt: '2026-12-07T00:00:00.000Z',
+    releaseRows: ['a', 'b'].map((id) => ({
+      entity_id: id,
+      kind: 'place',
+      projection: { eraBuckets: ['1950s'] },
+    })),
+    canonicalById: new Map(),
+    relationshipRows: [],
+  }).artifact;
+}
+
+test('graph persistence sends only rows that differ and drops rows the rebuild no longer has', async () => {
+  const tables = {
+    adjacency: new Map<string, unknown>(),
+    decades: new Map<string, unknown>(),
+  };
+  let sent: string[] = [];
+  const client = {
+    async query(statement: string, params: unknown[] = []) {
+      const name = /release_graph_(adjacency|decades)/u.exec(statement)?.[1] as
+        keyof typeof tables | undefined;
+      if (!name) return { rows: [] };
+      const table = tables[name];
+      if (statement.startsWith('SELECT')) {
+        return { rows: [...table].map(([key, value]) => ({ key, value })) };
+      }
+      if (statement.startsWith('DELETE')) {
+        for (const key of params[1] as string[]) table.delete(key);
+        return { rows: [] };
+      }
+      for (let i = 1; i < params.length; i += 2) {
+        const key = params[i] as string;
+        assert.ok(!table.has(key), `${key} must be removed before it is inserted again`);
+        table.set(key, JSON.parse(params[i + 1] as string));
+        sent.push(`${name}:${key}`);
+      }
+      return { rows: [] };
+    },
+  };
+  const persist = async () => {
+    sent = [];
+    await persistReleaseGraphArtifact(client as never, 'release-1', twoPlaceGraph());
+  };
+
+  await persist();
+  const complete = structuredClone(tables);
+  assert.deepEqual([...complete.adjacency.keys()].sort(), ['a', 'b']);
+  assert.ok(complete.decades.has('1950'));
+
+  await persist();
+  assert.deepEqual(sent, []);
+
+  tables.adjacency.set('a', { old: true });
+  tables.adjacency.set('withdrawn', {});
+  tables.decades.set('1700', {});
+  await persist();
+  assert.deepEqual(sent, ['adjacency:a']);
+  assert.deepEqual(tables, complete);
 });
 
 /** A passing audit; individual tests bend the one field they are about. */
