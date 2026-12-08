@@ -551,3 +551,55 @@ heuristic candidates by design. The release graph only takes relationships with 
 
 Next is one measured wave of 50 from the research pool, recording time, quota and records live after
 each correction pass. The stop rule is unchanged.
+
+## Full burn-down, day 2 (2026-12-07 to 12-08): one measured wave
+
+50 rows drawn at random from the 766 in the research pool. 20 went live in 46 minutes.
+
+| Outcome | Rows | Why |
+|---|---|---|
+| Published | 20 | 7 people, 13 places, groups, events and cases |
+| Merged | 7 | Already live under another name; day 1 matching missed them |
+| Held, evidence | 14 | No approved source, or too little in it about the subject |
+| Held, person | 7 | Living, or no captured page states the death |
+| Held, location | 2 | No citable page places the subject |
+
+20 of the 43 rows that weren't duplicates went live, against a stop rule of 1 in 4.
+
+| Step | Finished at | Live so far |
+|---|---|---|
+| Research, capture, source checks | 17 min | 0 |
+| Drafting and validation | 24 min | 0 |
+| Review and publish, first pass | 33 min | 8 of 21 |
+| Correction pass 1 | 40 min | 16 |
+| Correction pass 2 | 43 min | 17 |
+| Correction pass 3 | 46 min | 20 |
+
+Correction passes took the wave from 8 to 20, so they stay. Subagents used about 1.8 million tokens:
+772,000 on research, 398,000 on source checks and 665,000 on drafting. The weekly limit read 22% before
+and 23% after; it is shown in whole points, so one wave costs at most about 2.
+
+### Forecast
+
+716 rows remain in the research pool. At this rate that is 14 or 15 waves and about 11 hours of running
+time, or two working days. At 40%, about 290 more records go live. A sample of 50 is small, so the
+plausible range is about 200 to 390.
+
+### What to change before the next wave
+
+1. **Match the remaining 716 against live records again.** 7 of 50 were already live (Dunbar Creek is
+   Igbo Landing; Ollie's Barbecue is Katzenbach v. McClung). About 100 more may be.
+2. **Quote the limits.** A quote clipped before "built in Atlanta" was rejected as an unlimited "first".
+   Review then refused the fact even with the limit restored, so the live Booker T. Washington High
+   School record doesn't say it was Atlanta's first Black public high school.
+3. **Keep quotes clear of curly apostrophes and links.** The reviewer's capture can put spaces around
+   them, and the ledger then refuses the quote.
+4. **Check name clashes and summary length before review.** The publisher caught one of each after review
+   had already been spent.
+
+Sol had refused all 37 new source sites because a custom provider in the Codex config removed its web
+search. `source-assess.ts` now skips that config, and a review that opened no page counts as failed.
+19 sites passed both reviewers, and 8 more were added on a Wikidata basis.
+
+New `/place` pages can return 404 for about 30 minutes after publishing, because each server keeps its
+list of places that long. Check them after that.
