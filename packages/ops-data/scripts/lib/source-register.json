@@ -3008,6 +3008,28 @@
       "verifiedAt": "2026-12-08T16:24:11.507Z"
     },
     {
+      "host": "www.georgiahistory.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "Georgia Historical Society",
+      "basis": {
+        "wikidata": "Q5547536",
+        "officialWebsite": "http://www.georgiahistory.com",
+        "authorityIds": {
+          "lcnaf": "n50068526",
+          "viaf": "141864876",
+          "isni": "0000000106670724",
+          "ror": "04y821h28",
+          "grid": "grid.446882.4",
+          "imls": "8401300360"
+        },
+        "instanceOf": ["Q163740", "Q5774403"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T20:45:13.467Z",
+      "verifiedAt": "2026-12-08T20:44:22.254Z"
+    },
+    {
       "host": "www.historians.org",
       "sourceClass": "reputable_secondary",
       "orgType": "historical_society",
