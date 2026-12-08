@@ -220,6 +220,18 @@ Person rule for the pilot: the owner's 2026-11-10 decision lets a session record
 whose death is sourced gets `payload.personReview` from the session with that source as its basis. A
 person with no sourced death date is held as living-unknown, not published.
 
+**Person rule from 2026-12-08 (owner decision, replaces the paragraph above).** Every case still needs
+good sources and the independent review.
+
+- **Living public figures may publish** (elected officials, judges, performers, athletes) with
+  `livingStatus: living`. The record covers the public role and a city-level place. It leaves out
+  family, health, other private details and accusations, and it dates roles ("elected in 2021") because
+  "current" goes stale.
+- **Historical figures who could not still be alive may publish** with `livingStatus:
+  presumed_deceased` when sourced dates show it. The text gives no death date.
+- **Private living people stay held**, and anyone whose status is unclear is treated as living. No
+  record gives a home address.
+
 ## Owner decisions this cannot make
 
 - Whether to widen Green Book beyond the six states. The other-state rows could go through the existing

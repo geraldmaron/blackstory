@@ -93,7 +93,7 @@ export type ReleaseSourceEntity = {
     readonly datePrecision: string;
     readonly basisClaimIds: readonly string[];
   }[];
-  readonly livingStatus?: 'living' | 'deceased' | 'unknown';
+  readonly livingStatus?: LivingStatus;
   /** Bootstrap catalog related shortcuts; prefer `ReleaseBuildContext.relatedEntries` from graph. */
   readonly related?: readonly ReleaseSourceRelatedEntry[];
   /**

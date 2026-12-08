@@ -8,11 +8,13 @@ import {
   findUsStateByPostalCode,
   findUsStateForPoint,
   findUsStateFromJurisdictionLabel,
+  livingStatuses,
   normalizeReleaseClaims,
   normalizeReleaseRelated,
   normalizePublicPrecision,
   PUBLIC_PRECISION_TIERS,
   type CanonicalStatusSnapshot,
+  type LivingStatus,
   type PublicVisit,
   type ReleaseBuildContext,
   type ReleaseEntityProjectionFields,
@@ -175,8 +177,8 @@ export type SearchIndexUpsertRow = {
   readonly facets: unknown;
 };
 
-function isLivingStatus(value: string): value is 'living' | 'deceased' | 'unknown' {
-  return value === 'living' || value === 'deceased' || value === 'unknown';
+function isLivingStatus(value: unknown): value is LivingStatus {
+  return (livingStatuses() as readonly unknown[]).includes(value);
 }
 
 function buildContext(input: {
@@ -273,12 +275,7 @@ export function parseCanonicalStatusSnapshot(
   const statusHistory = parseStatusHistory(row.status_history);
   const livingRaw = row.living_status?.trim();
   const livingStatus =
-    livingRaw === 'living' ||
-    livingRaw === 'deceased' ||
-    livingRaw === 'unknown' ||
-    livingRaw === 'not_applicable'
-      ? livingRaw
-      : undefined;
+    isLivingStatus(livingRaw) || livingRaw === 'not_applicable' ? livingRaw : undefined;
   if (livingStatus === undefined && statusHistory.length === 0) return undefined;
   return {
     ...(livingStatus !== undefined ? { livingStatus } : {}),
@@ -320,11 +317,7 @@ export function canonicalUpsertParamsFromLandscape(
   entityId: string,
 ): CanonicalEntityUpsertParams {
   const review = asRecord(row.payload.personReview);
-  const reviewLivingRaw = review.livingStatus;
-  const reviewLiving =
-    typeof reviewLivingRaw === 'string' && isLivingStatus(reviewLivingRaw)
-      ? reviewLivingRaw
-      : undefined;
+  const reviewLiving = isLivingStatus(review.livingStatus) ? review.livingStatus : undefined;
   const livingStatus = row.kind === 'person' ? (reviewLiving ?? 'unknown') : 'not_applicable';
   return {
     id: entityId,
@@ -340,8 +333,10 @@ export function canonicalUpsertParamsFromLandscape(
  * recorded on the row: payload.personReview must be an object with approved=true plus
  * approvedBy/approvedAt/basis strings.
  *
- * The gate is the recorded basis, not who typed it. `basis` has to name the evidence that the
- * subject is a deceased historical figure rather than a living private person, and `approvedBy`
+ * The gate is the recorded basis, not who typed it. `basis` has to name the evidence for one of
+ * three cases (owner decision, 2026-12-08): a sourced death (`deceased`), dates that rule out a
+ * living person (`presumed_deceased`), or a living public figure (`living`), whose record carries
+ * public role and city-level place only. A private living person does not qualify. `approvedBy`
  * has to name who stands behind that call. An unreviewed person row still cannot publish, and a
  * bad approval stays attributable after the fact.
  */
@@ -685,12 +680,7 @@ export function buildReleaseSourceFromLandscape(
 
   // Operator-attested living status from the privacy review marker (person rows).
   const review = asRecord(row.payload.personReview);
-  const livingStatus =
-    review.livingStatus === 'deceased' ||
-    review.livingStatus === 'living' ||
-    review.livingStatus === 'unknown'
-      ? review.livingStatus
-      : undefined;
+  const livingStatus = isLivingStatus(review.livingStatus) ? review.livingStatus : undefined;
 
   // A geocode fallback (e.g. reconcile-nrhp-county-locations.ts) records the real precision
   // of its coordinates here so the map renders an honest radius affordance instead of a
