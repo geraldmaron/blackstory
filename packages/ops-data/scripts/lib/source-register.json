@@ -2127,6 +2127,25 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "oaklandlibrary.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Oakland Public Library",
+      "basis": {
+        "wikidata": "Q1090829",
+        "officialWebsite": "http://www.oaklandlibrary.org/",
+        "authorityIds": {
+          "isni": "0000000405976803",
+          "ror": "04b5fcb71",
+          "grid": "grid.447241.0"
+        },
+        "instanceOf": ["Q26271642", "Q28564"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T17:30:07.194Z",
+      "verifiedAt": "2026-12-08T17:29:41.191Z"
+    },
+    {
       "host": "okhistory.org",
       "sourceClass": "reputable_secondary",
       "orgType": "historical_society",
@@ -2261,6 +2280,27 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "rockhall.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Rock and Roll Hall of Fame",
+      "basis": {
+        "wikidata": "Q179191",
+        "officialWebsite": "https://rockhall.com",
+        "authorityIds": {
+          "lcnaf": "no95009930",
+          "viaf": "142188875",
+          "isni": "0000000406445609",
+          "ror": "0295yjh78",
+          "grid": "grid.431440.6"
+        },
+        "instanceOf": ["Q1046088", "Q17455058", "Q24699794", "Q618779"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T17:30:07.194Z",
+      "verifiedAt": "2026-12-08T17:29:41.191Z"
     },
     {
       "host": "samford.edu",
@@ -2907,6 +2947,27 @@
       "verifiedAt": "2026-12-08T04:44:08.786Z"
     },
     {
+      "host": "www.atlantahistorycenter.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Atlanta History Center",
+      "basis": {
+        "wikidata": "Q2945111",
+        "officialWebsite": "https://www.atlantahistorycenter.com/",
+        "authorityIds": {
+          "lcnaf": "n2005071166",
+          "viaf": "148753251",
+          "isni": "0000000100076679",
+          "ror": "04xg2vm10",
+          "grid": "grid.446498.3"
+        },
+        "instanceOf": ["Q1595639"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T17:30:07.194Z",
+      "verifiedAt": "2026-12-08T17:29:41.191Z"
+    },
+    {
       "host": "www.facs.org",
       "sourceClass": "reputable_secondary",
       "orgType": "learned_society",
@@ -2988,6 +3049,44 @@
       "reviewedBy": "Claude session (backlog burn-down day 3, 2026-12-08)",
       "reviewedAt": "2026-12-08T16:26:16.588Z",
       "verifiedAt": "2026-12-08T16:24:11.507Z"
+    },
+    {
+      "host": "www.seattlepi.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Seattle Post-Intelligencer",
+      "basis": {
+        "wikidata": "Q286261",
+        "officialWebsite": "https://www.seattlepi.com/",
+        "authorityIds": {
+          "viaf": "260596353"
+        },
+        "instanceOf": ["Q11032", "Q1110794", "Q1153191"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T17:30:07.194Z",
+      "verifiedAt": "2026-12-08T17:29:41.191Z"
+    },
+    {
+      "host": "www.spelman.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Spelman College",
+      "basis": {
+        "wikidata": "Q7575916",
+        "officialWebsite": "http://www.spelman.edu",
+        "authorityIds": {
+          "lcnaf": "n82236379",
+          "viaf": "124366085",
+          "isni": "0000000122152150",
+          "ror": "02fvaj957",
+          "grid": "grid.263934.9"
+        },
+        "instanceOf": ["Q1620945", "Q23002054", "Q8031137"]
+      },
+      "reviewedBy": "Burn-down session (Claude Opus 5.5, 2026-12-08)",
+      "reviewedAt": "2026-12-08T17:30:07.194Z",
+      "verifiedAt": "2026-12-08T17:29:41.191Z"
     },
     {
       "host": "www.theguardian.com",
