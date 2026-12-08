@@ -13,7 +13,7 @@ import pg from 'pg';
 import { TOPIC_REGISTRY } from '@repo/domain';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import { validateEnrichmentResponse, type EnrichmentAttempt } from './lib/entity-enrichment-llm.ts';
-import { fetchEnrichmentSubjects } from './lib/entity-enrichment-fetch.ts';
+import { fetchEnrichmentSubjects, wholeEvidence } from './lib/entity-enrichment-fetch.ts';
 import {
   applyEnrichmentResult,
   applyLaneSignificanceRefusal,
@@ -93,10 +93,11 @@ async function main(): Promise<void> {
   if (!databaseUrl) throw new Error('DATABASE_URL is required (source apps/web/.env.local)');
   const pool = new pg.Pool(normalizePgConnectionString(databaseUrl));
 
-  const { subjects, skippedNoEvidence } = await fetchEnrichmentSubjects(pool, [
-    ...answers.map((answer) => answer.entityId),
-    ...refusals.map((refusal) => refusal.entityId),
-  ]);
+  const { subjects, skippedNoEvidence } = await fetchEnrichmentSubjects(
+    pool,
+    [...answers.map((answer) => answer.entityId), ...refusals.map((refusal) => refusal.entityId)],
+    wholeEvidence,
+  );
   const subjectById = new Map(subjects.map((subject) => [subject.entityId, subject]));
   if (skippedNoEvidence.length > 0) {
     console.log(
