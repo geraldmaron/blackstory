@@ -214,7 +214,12 @@
 .ds-recpage__grade::after {
   content: '';
   position: absolute;
-  inset: -0.5rem 0;
+  inset: -0.5625rem 0; /* measured from inside the 1px border: 9px each way makes 44 */
+}
+
+/* Above the detail line that follows, which otherwise takes the lower half of the hit area. */
+.ds-recpage__grade {
+  z-index: 1; /* local: inside its own fact row */
 }
 
 .ds-recpage__pill--link:hover {
@@ -1092,11 +1097,13 @@
 
   /* Two steps share one phone row: the 32px desktop padding left no room for a long name. */
   .ds-recpage__step {
+    grid-template-columns: minmax(0, 1fr); /* or one long word sets the width and leaves the box */
     padding: var(--ds-space-4);
   }
 
   .ds-recpage__step-name {
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .ds-recpage__position {

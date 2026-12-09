@@ -391,7 +391,7 @@ body:has(.ds-records) .ds-reading-progress {
   /* The mark and the name share the first lines; the summary and the evidence foot take the
      card's full width under them. */
   .ds-record__link {
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
     grid-template-areas:
       'mark name decade'
       'mark place place'
@@ -408,6 +408,28 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-record__kind-icon {
     width: 1.25rem;
     height: 1.25rem;
+  }
+
+  /* A phone tile is 80px: "Organization" just fits and "Black epicenter" takes two lines. */
+  .ds-record__kind-word {
+    text-align: center;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  /* Over a photograph there is no room for the word beside the glyph; it stays for screen
+     readers, as on the timeline's row. */
+  .ds-thumb > .ds-record__kind .ds-record__kind-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-thumb > .ds-record__kind {
+    padding: 0.1875rem;
   }
 
   .ds-record__decade {

@@ -8,7 +8,8 @@ import { collectErrors, openStable } from './page.ts';
 /**
  * Rendered-page rules, run in every viewport/theme project:
  *   hard   no horizontal overflow; exactly the SEO head (title, canonical, og:title);
- *          at most one <h1>; images, tables and figures stay inside the sheet they sit on.
+ *          at most one <h1>; images, tables and figures stay inside the sheet they sit on;
+ *          no heading, text, link, control or image past the screen edge.
  *   ratchet  count of interactive targets under 44px per route+project may not rise above
  *          src/visual/rules-baseline.json. Update with VISUAL_UPDATE=1 after paying debt down.
  */
@@ -56,8 +57,26 @@ for (const route of [...VISUAL_ROUTES, ...RULE_ONLY_ROUTES]) {
           })
           .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80));
       });
+      // The same clip hides a column pushed past the screen edge: the phone Stories lead cover
+      // once kept its desktop columns and its title sat wholly off screen with zero `overflow`.
+      const offscreen = [
+        ...document.querySelectorAll<HTMLElement>('h1,h2,h3,h4,p,li,a[href],button,img,table'),
+      ]
+        .filter(rendered)
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.right <= window.innerWidth + 1 && r.left >= -1) return false;
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const s = getComputedStyle(p);
+            // A scroller or cropping frame owns its overflow; fixed chrome is not page layout.
+            if (s.overflowX !== 'visible' || s.position === 'fixed') return false;
+          }
+          return getComputedStyle(el).position !== 'fixed';
+        })
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80));
       return {
         spill,
+        offscreen: [...new Set(offscreen)],
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         // Headings a reader can reach. The map page keeps the home journey mounted under
         // `visibility: hidden` for the morph back to it; that heading is outside the
@@ -77,6 +96,7 @@ for (const route of [...VISUAL_ROUTES, ...RULE_ONLY_ROUTES]) {
 
     expect(facts.overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(0);
     expect(facts.spill, 'images, tables or figures outside their sheet').toEqual([]);
+    expect(facts.offscreen, 'content past the screen edge').toEqual([]);
     expect(facts.title, 'document title').not.toBe('');
     expect(facts.canonical, 'canonical href').toMatch(/^https?:\/\//);
     expect(facts.canonicalCount, 'canonical count').toBe(1);

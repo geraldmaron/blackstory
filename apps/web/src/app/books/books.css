@@ -300,6 +300,7 @@ body:has(.ds-books) .ds-reading-progress {
 
 .ds-books-tiles__tile[data-step='2'] {
   background: color-mix(in srgb, var(--ds-fixed-accent) 70%, var(--ds-fixed-ink));
+  color: var(--ds-fixed-paper); /* ink on this step is 3.5:1; paper is 4.9:1 */
 }
 
 .ds-books-tiles__tile[data-step='3'] {

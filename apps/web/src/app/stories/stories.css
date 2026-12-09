@@ -29,12 +29,15 @@
   border-top: var(--ds-border-width-strong) solid var(--ds-ink);
 }
 
-.ds-stories-cover[data-media='photo'] {
-  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-}
+/* Beside the title only from tablet up: a phone stacks the cover over its title block. */
+@media (min-width: 48rem) {
+  .ds-stories-cover[data-media='photo'] {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  }
 
-.ds-stories-cover[data-media='photo'][data-lead] {
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  .ds-stories-cover[data-media='photo'][data-lead] {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
 }
 
 /* A tall scan is letterboxed inside the cap, never cropped. */
@@ -396,8 +399,7 @@
     padding-top: var(--ds-space-8);
   }
 
-  .ds-stories-cover.ds-stories-cover {
-    grid-template-columns: minmax(0, 1fr);
+  .ds-stories-cover {
     padding-block: var(--ds-space-6);
   }
 

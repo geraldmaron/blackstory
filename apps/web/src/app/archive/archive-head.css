@@ -20,7 +20,9 @@
 .ds-archive-head__lenses {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
+  /* Rows a full touch target apart: each chip's hit area reaches 7px past its box, and on a
+     phone the lenses wrap. */
+  gap: var(--ds-space-4) var(--ds-space-2);
   margin-top: var(--ds-space-3);
 }
 

@@ -293,7 +293,11 @@ function BookBands({ view }: { readonly view: BooksBrowseViewModel }) {
             </div>
             <div className="ds-books-groups">
               {band.map((group) => (
-                <section key={group.label} aria-label={group.label}>
+                <section
+                  key={group.label}
+                  // A band of one group already carries this name; two landmarks must not share it.
+                  aria-label={band.length > 1 ? group.label : undefined}
+                >
                   {band.length > 1 ? (
                     <h3 className="ds-books-group__label">{group.label}</h3>
                   ) : null}
