@@ -175,6 +175,14 @@ export function searchQuery(row: {
   return [row.displayName, row.city, row.state, clue || 'history'].filter(Boolean).join(' ');
 }
 
+/** Exa's MCP URL; a key, when given, goes in the query string as Exa documents. Never log the result. */
+export function exaEndpoint(apiKey: string | undefined): string {
+  const key = apiKey?.trim();
+  return key
+    ? `https://mcp.exa.ai/mcp?exaApiKey=${encodeURIComponent(key)}`
+    : 'https://mcp.exa.ai/mcp';
+}
+
 /** Exa's MCP answer is one text block: `Title:` / `URL:` / `Highlights:` entries split by rules. */
 export function parseExaResults(body: string): readonly HopCandidate[] {
   const data = body

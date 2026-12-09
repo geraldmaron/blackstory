@@ -9,6 +9,10 @@
  * Pages pass the repo's identity and text gates before `--judge`, a command that answers one
  * prompt on stdin, is asked whether the page is really about the subject.
  *
+ * Exa's keyless allowance stops after about 150 searches a day. When EXA_API_KEY is in the
+ * environment the finder searches with it instead (the operator supplies it with `op run`); the
+ * key and the keyed URL are never logged, and without the variable nothing changes.
+ *
  *   find-source-leads.ts --rows=rows.jsonl --out=/abs/dir [--judge=/abs/cmd] [--judge-slots=2]
  *     [--concurrency=6] [--stop=<epoch seconds>]
  */
@@ -53,6 +57,7 @@ import {
   judgeExcerpt,
   knownDetail,
   originalUrl,
+  exaEndpoint,
   parseExaResults,
   quotedFacts,
   rankLeads,
@@ -371,7 +376,7 @@ const SEARCHES: readonly {
     name: 'exa',
     run: async (query) =>
       parseExaResults(
-        await post('https://mcp.exa.ai/mcp', {
+        await post(exaEndpoint(process.env.EXA_API_KEY), {
           jsonrpc: '2.0',
           id: 1,
           method: 'tools/call',

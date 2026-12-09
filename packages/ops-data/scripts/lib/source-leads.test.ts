@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   archivedCopies,
+  exaEndpoint,
   encyclopediaHosts,
   failureAction,
   hasEnough,
@@ -142,4 +143,10 @@ test('a page that repeats another word for word is the same source', () => {
     ),
     false,
   );
+});
+
+test('Exa is searched keyless unless a key is set', () => {
+  assert.equal(exaEndpoint(undefined), 'https://mcp.exa.ai/mcp');
+  assert.equal(exaEndpoint('  '), 'https://mcp.exa.ai/mcp');
+  assert.equal(exaEndpoint('k 1'), 'https://mcp.exa.ai/mcp?exaApiKey=k%201');
 });
