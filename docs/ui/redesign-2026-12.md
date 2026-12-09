@@ -289,7 +289,7 @@ The prototype proves the feel and nothing else. The flagship is the same journey
 signed off against section 9, with the front-page code it replaces deleted in the same change.
 It needs one real single-subject story; the owner names the subject and Neo writes it to draft.
 
-### What is built (2026-12-09, uncommitted on `redesign/2026-12-ground-up`)
+### What is built (2026-12-09, committed locally on `redesign/2026-12-ground-up`, not pushed)
 
 The web flagship is built: `/` is the journey and `/near` is Nearby, both in the route group
 `apps/web/src/app/(night)/` over one night stage that stays alive between them. The app is not
@@ -345,10 +345,59 @@ Checked on the dev server with a real GPU on 2026-12-09:
   read as plain documents and Nearby still lists records. Both stored themes keep the night
   ground.
 
+### The record page (2026-12-09, commit `dfc234e26`)
+
+Every record route (`/place`, `/entity`, `/invention`, `/law`, `/books`) is on the stage. The
+stage mounts once in the shell (`SiteShellProviders`) for any path `isNightPath` names, so one
+map lives from the front page through Nearby to a record and back. A surface joins by being
+added there.
+
+- **A record is a caption tied to its own light, over a solid page.** The top band is the map
+  with the record held at the zoom its stored precision allows, the timeline lit for the
+  record's decades, and the caption on glass: name, where, when, evidence, "Explore nearby"
+  and "Cite". Below it the page is ink: the summary, what the sources say, connections, and a
+  side column with the photograph, the four nearest places with distances, "Next place", "Open
+  in maps" and "Suggest a correction". The page draws no map of its own.
+- **Nothing is claimed past the record's placement.** Distances appear only for a record placed
+  to a neighborhood or finer. A record placed in a town opens that town in Nearby. A record
+  known only to a county or a state offers no "nearby". A quiet record gets a still stage and
+  a plain light. A law or a book has no light, so the stage rests behind a shorter top.
+- **Back keeps the reader's place.** Nearby holds its last list and record in memory, so Back
+  from a full record returns to them. Nothing is stored or put in the address.
+- **Gone with it:** the map exhibit on record pages, the display numeral beside the title, the
+  phone action bar and the clamped lede. `RecordMap` itself stays until Stories leaves it
+  (`theme-spine/MapInsetMoment`).
+
+Checked on the dev server with a real GPU on 2026-12-09:
+
+- Seventeen window shapes (320×568, 360×640, 375×667, 390×844, 412×915, 430×932, 568×320,
+  667×375, 844×390, 768×1024, 820×1180, 1024×768, 1024×1366, 1280×720, 1440×900, 1728×1117,
+  1920×1080) on twelve records: an exact site, a quiet site, a campus, a neighborhood, a
+  county, a state, a person, a law at both of its routes, a book, an invention and a
+  120-character name. No
+  sideways overflow, the caption clear of the header, the timeline and the map credit, no
+  caption scrolling inside its card, the page's last line clear of the tab bar, every control
+  at least 44 px.
+- axe (WCAG 2.0 to 2.2, A and AA) clean at 390×844 and 1440×900 on the site, quiet, law and
+  book records. Keyboard order runs header, map credit, caption, side column, sources.
+- The map turns slowly behind a lit record and holds under reduced motion and under "Hold
+  still". With no WebGL the page is the same document and the nearest places still list.
+- Back from a full record returns Nearby to the same record. "Explore nearby" opens on the
+  record and leaves it out of its own list.
+- Web unit suite, 2,775 tests, no failures. Site tests, 135, no failures. ESLint, typecheck
+  and the entity visibility guard pass. `pnpm lint:tokens` passes for every file this work
+  touched; it still reports one spacing value each in `records-index.css` and `story.css`,
+  both from before this work and both in surfaces that are rebuilt next.
+
 Known limits:
 
-- On the smallest windows (360×640, 320×568, and phones held sideways) a record's caption is
-  taller than its room and scrolls inside its card.
+- The town path of "Explore nearby" (a record placed in a town and no finer) is built and
+  typechecked but was not opened in a browser: none of the nine records measured takes it.
+- A law's "Records from the 1860s on the map" still opens the Archive's old map view, until
+  the Archive moves.
+- On the front page and Nearby, on the smallest windows (360×640, 320×568, and phones held
+  sideways) a record's caption is taller than its room and scrolls inside its card. The
+  record page itself does not: its caption is part of the page.
 - The headline asks for "Hold still" once a second instead of subscribing to it.
 - The "last added" day is read in Eastern time for every reader and carries no year.
 - At 568×320 the opening clears the header by 5 px, the tightest of the seventeen shapes.
