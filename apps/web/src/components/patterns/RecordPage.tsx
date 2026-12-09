@@ -14,7 +14,7 @@
  * read renders on the server and reads the same with no map. A `quiet` record (violence-adjacent
  * or sensitive) gets quiet exhibits and a still stage.
  */
-import React, { type ReactNode } from 'react';
+import React, { type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { SectionHeading } from '@repo/ui';
 import { SITED_RANK, type Light } from '../../lib/night/lights';
@@ -97,6 +97,15 @@ export type RecordPageProps = {
   readonly pager?: RecordPagerProps;
   /** A violence-adjacent or sensitive record: quiet exhibits, a paper-white light, a still stage. */
   readonly quiet?: boolean;
+  /**
+   * What the record's cloth and weave are drawn from: its kind picks the motif, its first and
+   * last year the dyed blocks, and its count of accepted sources the rows of the weave.
+   */
+  readonly cloth: {
+    readonly kind: string;
+    readonly years?: readonly [first: number, last: number] | undefined;
+    readonly sources?: number | undefined;
+  };
 };
 
 export { formatRecordDate } from './format-record-date';
@@ -226,6 +235,7 @@ export function RecordPage({
   file,
   pager,
   quiet = false,
+  cloth,
 }: RecordPageProps) {
   // The stage reads the record's quiet state from the light it is handed.
   const held = light ? { ...light, quiet: quiet || light.quiet } : null;
@@ -255,8 +265,11 @@ export function RecordPage({
       <NightHold light={held} />
       <article aria-labelledby="record-title">
         <header className="ds-night-doc__top">
-          <div className="ds-night-card ds-night-glass ds-night-lit ds-recpage__caption">
-            <NightCloth seed={title} size={12} length={720} className="ds-night-card__cloth" />
+          <div
+            className="ds-night-card ds-night-glass ds-night-lit ds-recpage__caption"
+            style={{ '--sources': Math.min(cloth.sources ?? 0, 10) } as CSSProperties}
+          >
+            <NightCloth {...cloth} size={12} className="ds-night-card__cloth" />
             <div className="ds-night-card__in">
               <Link className="ds-recpage__crumb" href={crumb.href} prefetch={false}>
                 <span aria-hidden="true">←</span> {crumb.label}
@@ -301,7 +314,7 @@ export function RecordPage({
         </header>
 
         <div className="ds-night-doc__sheet">
-          <NightCloth seed={title} size={28} />
+          <NightCloth {...cloth} size={28} />
           <div className="ds-recpage__grid">
             <div className="ds-recpage__intro">
               {hasSummary ? <p className="ds-recpage__lede">{lede ?? ledeText}</p> : null}
@@ -361,7 +374,7 @@ export function RecordPage({
           </div>
 
           <footer className="ds-recpage__file" aria-labelledby="record-file-title">
-            <NightCloth seed={title} size={16} />
+            <NightCloth {...cloth} size={16} />
             <h2 id="record-file-title" className="ds-night-eyebrow">
               Record file
             </h2>

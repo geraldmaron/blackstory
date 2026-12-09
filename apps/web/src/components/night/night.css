@@ -1787,8 +1787,9 @@ html:has(.ds-night-near) {
 }
 
 /*
- * Cloth (NightCloth): a strip of pieced color where the map meets the page, along the top of a
- * caption and at the head of a section. Four threads. A light crosses it now and then.
+ * Cloth (NightCloth): a record's strip. Its motif is the record's kind and its dyed blocks are
+ * the record's decades on the timeline. It runs where the map meets the page, along the top of a
+ * caption and above the record file. A light crosses it now and then.
  */
 .ds-night-cloth {
   display: block;
@@ -1843,12 +1844,8 @@ html:has(.ds-night-near) {
   animation: none;
 }
 
-.ds-night-doc[data-quiet] .ds-night-cloth :is(.a, .c) {
-  color: color-mix(in srgb, var(--ds-fixed-paper) 62%, transparent);
-}
-
-.ds-night-doc[data-quiet] .ds-night-cloth :is(.b, .d) {
-  color: color-mix(in srgb, var(--ds-fixed-paper) 26%, transparent);
+.ds-night-doc[data-quiet] .ds-night-cloth :is(.a, .b, .c) {
+  color: color-mix(in srgb, var(--ds-fixed-paper) 72%, transparent);
 }
 
 .ds-night-doc__sheet > .ds-night-cloth {
@@ -1887,20 +1884,18 @@ html:has(.ds-night-near) {
   mask-composite: intersect;
 }
 
-/* Full strength beside the way back, where a caption never has text, and faint below it. */
+/* In a caption it is a count: one diamond beside the way back for each accepted source, to ten. */
 .ds-night-doc__top .ds-night-card::after {
-  width: min(78%, 21rem);
-  height: min(100%, 17rem);
-  -webkit-mask:
-    var(--weave) 100% 0 / 3rem 4rem,
-    radial-gradient(100% 4.5rem at 100% 0, black 50%, transparent),
-    radial-gradient(110% 110% at 100% 0, rgb(0 0 0 / 0.4), transparent 64%);
-  -webkit-mask-composite: source-in, source-over;
-  mask:
-    var(--weave) 100% 0 / 3rem 4rem,
-    radial-gradient(100% 4.5rem at 100% 0, black 50%, transparent),
-    radial-gradient(110% 110% at 100% 0, rgb(0 0 0 / 0.4), transparent 64%);
-  mask-composite: intersect, add;
+  inset: var(--ds-space-6) var(--ds-space-6) auto auto;
+  width: calc(var(--sources, 0) * 1.5rem);
+  height: 1.25rem;
+  border-radius: 0;
+  background: var(--ds-night-sand);
+  opacity: 0.8;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 6-6 6-6-6z'/%3E%3C/svg%3E")
+    0 0 / 1.5rem 1.25rem;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 6-6 6-6-6z'/%3E%3C/svg%3E")
+    0 0 / 1.5rem 1.25rem;
 }
 
 /* On the page it is one ghost row under the cloth, in the room the header's scrim leaves empty. */
@@ -1925,6 +1920,10 @@ html:has(.ds-night-near) {
 .ds-night-doc[data-quiet] .ds-night-doc__sheet::before {
   background: var(--ds-fixed-paper);
   opacity: 0.12;
+}
+
+.ds-night-doc[data-quiet] .ds-night-doc__top .ds-night-card::after {
+  opacity: 0.55;
 }
 
 /* Set into the flat of a caption's top edge, clear of its round corners. */

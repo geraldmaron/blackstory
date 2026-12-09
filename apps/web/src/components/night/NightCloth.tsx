@@ -1,136 +1,111 @@
 import React, { type ReactNode } from 'react';
 
+import { BUCKET_STARTS, bucketOf } from './night-math';
+
 // The test runner compiles JSX to React.createElement.
 void React;
 
 /**
- * A strip of pieced cloth, drawn from a seed, so a record always wears the same one and no two
- * records wear alike. Geometry only: night.css dyes the four threads and leaves a quiet record's
- * undyed. Decoration, so it is hidden from assistive technology and never sits under text.
+ * A record's cloth: one strip that says what kind of record it is and when it stands in time.
+ * The strip is the site's timeline laid flat, one block for each of its decades (half-centuries
+ * before 1800). Every block carries the motif of the record's kind, and the blocks for the
+ * record's own decades are dyed bright; the rest are left dim. A record with no date on it has
+ * none dyed. Geometry only: night.css dyes the threads and leaves a quiet record's undyed. The
+ * same facts are in words beside it, so it is hidden from assistive technology.
  */
-const TALL = 24;
-const WIDTHS = [12, 18, 24, 30, 42, 54] as const;
-/** ember, sand, light, indigo (night.css). */
-const THREADS = ['a', 'b', 'c', 'd'] as const;
-/** The lead thread of a block: the warm three more often than the dark one. */
-const LEADS = ['a', 'a', 'a', 'b', 'b', 'b', 'c', 'c', 'd'] as const;
-/** Plain color carries the strip, so it comes up most often. */
-const KINDS = [
-  'plain',
-  'plain',
-  'plain',
-  'bars',
-  'bars',
-  'check',
-  'check',
-  'teeth',
-  'teeth',
-  'eye',
-  'eye',
-  'vee',
-  'vee',
-  'warp',
-] as const;
+export const CLOTH_MOTIFS = ['plain', 'eye', 'vee', 'check', 'teeth', 'bars', 'warp'] as const;
+export type ClothMotif = (typeof CLOTH_MOTIFS)[number];
 
-/** FNV-1a into mulberry32: the same string always gives the same run of numbers. */
-function seeded(seed: string): () => number {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  return () => {
-    h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/** The set: one motif for each family of record kinds. A kind not named here is plain. */
+const MOTIF_BY_KIND: Readonly<Record<string, ClothMotif>> = {
+  place: 'eye',
+  state: 'eye',
+  person: 'vee',
+  organization: 'check',
+  institution: 'check',
+  school: 'check',
+  event: 'teeth',
+  movement: 'teeth',
+  law: 'bars',
+  case: 'bars',
+  book: 'warp',
+  invention: 'warp',
+};
+export const clothMotif = (kind: string): ClothMotif => MOTIF_BY_KIND[kind] ?? 'plain';
+
+const WIDE = 48;
+const TALL = 24;
+const SEAM = 2;
+/** Dyed blocks take the three warm threads in turn (night.css). */
+const DYES = ['a', 'b', 'c'] as const;
 
 const box = (x: number, y: number, w: number, h: number): string => `M${x} ${y}h${w}v${h}h${-w}z`;
 
-/**
- * One repeat of the strip, at least `length` long in its own units (24 to its thickness): blocks
- * of unlike widths, no two of a kind side by side, a seam between.
- */
-export function clothTile(
-  seed: string,
-  length = 1440,
-): { readonly width: number; readonly shapes: ReactNode[] } {
-  const next = seeded(seed);
-  const pick = <T,>(from: readonly T[]): T => from[Math.floor(next() * from.length)]!;
-  const shapes: ReactNode[] = [];
-  let x = 0;
-  let last = '';
-  while (x < length) {
-    const w = pick(WIDTHS);
-    let kind: string = pick(KINDS);
-    if (kind === last || (w < 24 && (kind === 'eye' || kind === 'vee'))) kind = 'plain';
-    last = kind;
-    const a = pick(LEADS);
-    const b = THREADS[(THREADS.indexOf(a) + 1 + Math.floor(next() * 3)) % 4]!;
-    const mid = x + w / 2;
-    let d = '';
-    let drawn = false;
-    if (kind === 'bars') {
-      for (let y = 2; y < TALL; y += 8) d += box(x, y, w, 4);
-    } else if (kind === 'check') {
-      for (let row = 0; row < 4; row += 1)
-        for (let i = row % 2; i < w / 6; i += 2) d += box(x + i * 6, row * 6, 6, 6);
-    } else if (kind === 'warp') {
-      for (let i = x; i + 3 <= x + w; i += 6) d += box(i, 0, 3, TALL);
-    } else if (kind === 'teeth') {
-      shapes.push(<path key={`${x}g`} className={b} d={box(x, 0, w, TALL)} opacity={0.5} />);
-      for (let i = x; i < x + w; i += 6) d += `M${i} ${TALL}l3 ${-TALL}l3 ${TALL}z`;
-    } else if (kind === 'eye') {
-      shapes.push(<path key={`${x}c`} className={b} d={`M${mid} 7l6 5l-6 5l-6 -5z`} />);
-      d = `M${mid} 2L${x + w - 2} ${TALL / 2}L${mid} ${TALL - 2}L${x + 2} ${TALL / 2}z`;
-      drawn = true;
-    } else if (kind === 'vee') {
-      for (let y = 3; y < 18; y += 6) d += `M${x + 1} ${y}L${mid} ${y + 6}L${x + w - 1} ${y}`;
-      drawn = true;
-    } else {
-      d = box(x, 0, w, TALL);
-    }
-    shapes.push(<path key={x} className={drawn ? `${a} line` : a} d={d} />);
-    x += w + 2;
+function block(motif: ClothMotif, x: number, thread: string, lit: boolean): ReactNode {
+  const dim = lit ? undefined : 0.3;
+  const mid = x + WIDE / 2;
+  let d = '';
+  let drawn = false;
+  let ground: ReactNode = null;
+  if (motif === 'bars') {
+    for (let y = 2; y < TALL; y += 8) d += box(x, y, WIDE, 4);
+  } else if (motif === 'check') {
+    for (let row = 0; row < 4; row += 1)
+      for (let i = row % 2; i < WIDE / 6; i += 2) d += box(x + i * 6, row * 6, 6, 6);
+  } else if (motif === 'warp') {
+    for (let i = x; i + 3 <= x + WIDE; i += 6) d += box(i, 0, 3, TALL);
+  } else if (motif === 'teeth') {
+    ground = <path className={thread} d={box(x, 0, WIDE, TALL)} opacity={0.35} />;
+    for (let i = x; i < x + WIDE; i += 8) d += `M${i} ${TALL}l4 ${-TALL}l4 ${TALL}z`;
+  } else if (motif === 'eye') {
+    ground = <path className={thread} d={`M${mid} 7l8 5l-8 5l-8 -5z`} />;
+    d = `M${mid} 2L${x + WIDE - 2} ${TALL / 2}L${mid} ${TALL - 2}L${x + 2} ${TALL / 2}z`;
+    drawn = true;
+  } else if (motif === 'vee') {
+    for (let y = 3; y < 18; y += 6) d += `M${x + 1} ${y}L${mid} ${y + 6}L${x + WIDE - 1} ${y}`;
+    drawn = true;
+  } else {
+    d = box(x, 0, WIDE, TALL);
   }
-  return { width: x, shapes };
+  return (
+    <g key={x} opacity={dim}>
+      {ground}
+      <path className={drawn ? `${thread} line` : thread} d={d} />
+    </g>
+  );
 }
 
 export function NightCloth({
-  seed,
+  kind,
+  years,
   size = 20,
-  length,
-  upright = false,
   className,
 }: {
-  readonly seed: string;
+  readonly kind: string;
+  /** The first and last year on the record. Left out, or zero, when the record carries no date. */
+  readonly years?: readonly [first: number, last: number] | undefined;
   /** The strip's thickness in pixels. */
   readonly size?: number;
-  /** How much of the strip to draw before it repeats, in pixels. A short swatch needs little. */
-  readonly length?: number;
-  /** Runs down the page instead of across it. */
-  readonly upright?: boolean;
   readonly className?: string;
 }) {
-  const { width, shapes } = clothTile(seed, length ? (length * TALL) / size : undefined);
-  const id = `cloth-${seed.replace(/[^a-z0-9]+/gi, '').slice(0, 40)}-${size}${upright ? 'u' : ''}`;
+  const motif = clothMotif(kind);
+  const from = years && years[0] > 0 ? bucketOf(years[0]) : -1;
+  const to = years && years[0] > 0 ? bucketOf(Math.max(years[0], years[1])) : -1;
   return (
     <svg
       className={`ds-night-cloth${className ? ` ${className}` : ''}`}
       aria-hidden="true"
       focusable="false"
-      width={upright ? size : '100%'}
-      height={upright ? '100%' : size}
+      width="100%"
+      height={size}
+      viewBox={`0 0 ${BUCKET_STARTS.length * (WIDE + SEAM) - SEAM} ${TALL}`}
+      preserveAspectRatio="none"
+      data-motif={motif}
     >
-      <pattern
-        id={id}
-        width={width}
-        height={TALL}
-        patternUnits="userSpaceOnUse"
-        patternTransform={`${upright ? 'rotate(90) ' : ''}scale(${size / TALL})`}
-      >
-        {shapes}
-      </pattern>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
+      {BUCKET_STARTS.map((_, i) => {
+        const lit = i >= from && i <= to;
+        return block(motif, i * (WIDE + SEAM), lit ? DYES[i % 3]! : 'a', lit);
+      })}
     </svg>
   );
 }

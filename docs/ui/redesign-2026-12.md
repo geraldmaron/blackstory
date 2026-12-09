@@ -364,17 +364,22 @@ added there.
   a plain light. A law or a book has no light, so the stage rests behind a shorter top.
 - **Back keeps the reader's place.** Nearby holds its last list and record in memory, so Back
   from a full record returns to them. Nothing is stored or put in the address.
-- **Cloth and weave (owner, 2026-12-09: "more soul / patterns in the text panel"; shown, not yet
-  approved).** `NightCloth` draws a strip of pieced color from a seed, here the record's name,
-  so a record always wears the same strip and no two wear alike. It runs where the map meets
-  the page, along the flat of the caption's top edge, and above the record file. A second
-  pattern, rows of drawn marks used as a mask (`--weave` in `night.css`), sits in the caption's
-  far corner, as one ghost row under the page's cloth, and as the mark over each section head.
-  The page's ground is no longer one flat ink: ember rises under the cloth and indigo sits in
-  the far corner. A light crosses the cloth now and then and stops with reduced motion and
-  "Hold still". A quiet record's cloth is undyed and still. Both patterns are decoration,
-  hidden from assistive technology, and the weave is faint wherever text can reach it. Only
-  the record page has them; the front page and Nearby captions wait on the owner's read.
+- **Cloth (owner, 2026-12-09: "more soul / patterns in the text panel", then asked whether
+  the first, seeded version was random, and chose one that means something, "possibly with a
+  set"; shown, not yet approved).** `NightCloth` draws a record's strip from the record. The
+  motif is the kind of record, from a fixed set of seven: diamond for a place, chevron for a
+  person, check for an organization, institution or school, sawtooth for an event or movement,
+  bars for a law or case, stripes for a book or invention, plain for anything else. The strip
+  is the timeline laid flat, one block for each of its steps, and the blocks for the record's
+  own decades are dyed bright; a record with no date has none. It runs where the map meets the
+  page, along the caption's top edge, and above the record file. Beside the way back, the
+  caption shows one small diamond for each accepted source, to ten. All three facts are also in
+  words in the caption, so the cloth is hidden from assistive technology. A light crosses the
+  cloth now and then and stops with reduced motion and "Hold still". A quiet record's cloth is
+  undyed and still. There is no key on the page; if one is wanted it belongs on Methodology.
+  Still ornament, and said so: the ghost row of marks under the page's cloth, the zigzag over
+  each section head (`--weave` in `night.css`) and the ember and indigo in the page's ground.
+  Only the record page has any of this.
 - **Gone with it:** the map exhibit on record pages, the display numeral beside the title, the
   phone action bar and the clamped lede. `RecordMap` itself stays until Stories leaves it
   (`theme-spine/MapInsetMoment`).

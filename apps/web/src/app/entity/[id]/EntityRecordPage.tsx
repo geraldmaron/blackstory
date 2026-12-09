@@ -473,6 +473,11 @@ export function EntityRecordView({
     <RecordPage
       crumb={crumb}
       title={entity.displayName}
+      cloth={{
+        kind: String(entity.kind),
+        years: light ? [light.first, light.last] : undefined,
+        sources: light?.sources,
+      }}
       quiet={quiet}
       meta={meta}
       {...(topicTags.length > 0 ? { tags: topicTags } : {})}

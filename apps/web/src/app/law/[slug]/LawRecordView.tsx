@@ -140,6 +140,13 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
     <RecordPage
       crumb={{ href: '/law', label: 'Law' }}
       title={snapshot.title}
+      cloth={{
+        kind: 'law',
+        years: snapshot.effectiveYear
+          ? [snapshot.effectiveYear, snapshot.effectiveYear]
+          : undefined,
+        sources: sources.length,
+      }}
       meta={meta}
       ledeText={explainer?.whatItSays ?? 'A plain-language explainer for this entry is in review.'}
       facts={[

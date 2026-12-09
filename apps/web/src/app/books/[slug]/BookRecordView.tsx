@@ -104,6 +104,14 @@ export function BookRecordView({
   const isbn = book.identifiers.find((id) => id.system === 'isbn-13' || id.system === 'isbn-10');
   const stateName = (code: string) => states.find((entry) => entry.code === code)?.name ?? code;
 
+  const when = challengeWhen(challenges);
+  // The cloth's dyed decades are the years the When cell states, and no others.
+  const whenYears = (typeof when.value === 'string' ? when.value.match(/\d{4}/g) : null)?.map(
+    Number,
+  );
+  const clothYears = whenYears?.length
+    ? ([Math.min(...whenYears), Math.max(...whenYears)] as const)
+    : undefined;
   const meta = ['Book', ...(authors.length > 0 ? [authors.join(', ')] : []), published].filter(
     (part): part is string => !!part,
   );
@@ -183,6 +191,7 @@ export function BookRecordView({
     <RecordPage
       crumb={{ href: '/books', label: 'Books' }}
       title={book.title}
+      cloth={{ kind: 'book', years: clothYears }}
       meta={meta}
       ledeText={book.description}
       facts={[
@@ -194,7 +203,7 @@ export function BookRecordView({
               : 'No state on file',
           ...(states.length > 0 ? { detail: states.map((state) => state.name).join(', ') } : {}),
         },
-        challengeWhen(challenges),
+        when,
         {
           label: 'Evidence',
           value: (
