@@ -105,6 +105,18 @@
   --ds-fixed-paper: #f4efe5;
   --ds-fixed-stone: #bdb5a9;
   --ds-fixed-accent: #d07a32;
+
+  /*
+   * The night world (docs/ui/redesign-2026-12.md section 8). Fixed like the ink ground: the map is
+   * night in both themes. Cool tones are the world; sand and ember belong to records and controls.
+   */
+  --ds-night-ink: #05060b;
+  --ds-night-indigo: #17265a;
+  --ds-night-glass: #131726;
+  --ds-night-glass-deep: #080910;
+  --ds-night-sand: #e9bf85;
+  --ds-night-ember: #e08f49;
+  --ds-night-light: #ffe0b8;
 }
 
 [data-theme='dark'] [data-ground='paper']:not([data-ground-fixed]),

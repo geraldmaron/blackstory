@@ -22,10 +22,12 @@ import {
   fetchPublicEntityProjection,
   fetchPublicEntityProjectionsByIds,
   fetchPublicEntityRedirect,
+  listNewestPublicEntityAdditions,
   listPublicEntityProjections,
   listPublicSearchIndexDocs,
   parseSearchIndexDoc,
   shouldUseLivePublicProjections,
+  type PublicEntityAddition,
 } from './public-readers';
 import { isPostgresPublicDataMisconfigured, shouldPreferReleaseArtifacts } from './live-policy';
 import { createActiveReleasePointerMemo } from './active-release-pointer';
@@ -283,6 +285,29 @@ export const resolvePublicEntityRedirect = cache(async function resolvePublicEnt
     const message = error instanceof Error ? error.message : String(error);
     console.warn(`[public-data] redirect lookup failed for ${entityId}: ${message}`);
     return undefined;
+  }
+});
+
+const additionsCache = createReleaseScopedCache<readonly PublicEntityAddition[]>({
+  kind: 'public-release-additions',
+});
+
+/**
+ * The newest additions to the live release, for a count's "last added" line. That line is not
+ * worth a failed page, so a read that cannot answer returns none and the count stands alone.
+ */
+export const listNewestPublicAdditions = cache(async function listNewestPublicAdditions(): Promise<
+  readonly PublicEntityAddition[]
+> {
+  if (!shouldUseLivePublicProjections()) return [];
+  try {
+    const active = await getCachedActiveRelease();
+    if (!active) return [];
+    return (await additionsCache.get(active, listNewestPublicEntityAdditions)) ?? [];
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`[public-data] newest additions read failed: ${message}`);
+    return [];
   }
 });
 
