@@ -364,6 +364,17 @@ added there.
   a plain light. A law or a book has no light, so the stage rests behind a shorter top.
 - **Back keeps the reader's place.** Nearby holds its last list and record in memory, so Back
   from a full record returns to them. Nothing is stored or put in the address.
+- **Cloth and weave (owner, 2026-12-09: "more soul / patterns in the text panel"; shown, not yet
+  approved).** `NightCloth` draws a strip of pieced color from a seed, here the record's name,
+  so a record always wears the same strip and no two wear alike. It runs where the map meets
+  the page, along the flat of the caption's top edge, and above the record file. A second
+  pattern, rows of drawn marks used as a mask (`--weave` in `night.css`), sits in the caption's
+  far corner, as one ghost row under the page's cloth, and as the mark over each section head.
+  The page's ground is no longer one flat ink: ember rises under the cloth and indigo sits in
+  the far corner. A light crosses the cloth now and then and stops with reduced motion and
+  "Hold still". A quiet record's cloth is undyed and still. Both patterns are decoration,
+  hidden from assistive technology, and the weave is faint wherever text can reach it. Only
+  the record page has them; the front page and Nearby captions wait on the owner's read.
 - **Gone with it:** the map exhibit on record pages, the display numeral beside the title, the
   phone action bar and the clamped lede. `RecordMap` itself stays until Stories leaves it
   (`theme-spine/MapInsetMoment`).

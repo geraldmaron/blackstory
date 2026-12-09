@@ -1694,7 +1694,8 @@ html:has(.ds-night-near) {
   }
 
   .ds-night .ds-night-cue i,
-  .ds-night .ds-night-panel {
+  .ds-night .ds-night-panel,
+  .ds-night .ds-night-cloth {
     animation: none;
   }
 
@@ -1770,9 +1771,166 @@ html:has(.ds-night-near) {
         var(--night-line)
       )
       top / 100% 1px no-repeat,
+    radial-gradient(
+      70% 20rem at 50% 0,
+      color-mix(in srgb, var(--ds-night-ember) 15%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      52rem 36rem at 100% 4rem,
+      color-mix(in srgb, var(--ds-night-indigo) 46%, transparent),
+      transparent 72%
+    ),
     var(--ds-night-ink);
   box-shadow: 0 -28px 60px rgba(0, 0, 0, 0.5);
   pointer-events: auto;
+}
+
+/*
+ * Cloth (NightCloth): a strip of pieced color where the map meets the page, along the top of a
+ * caption and at the head of a section. Four threads. A light crosses it now and then.
+ */
+.ds-night-cloth {
+  display: block;
+  flex: none;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(105deg, rgb(0 0 0 / 0.74) 40%, black 50%, rgb(0 0 0 / 0.74) 60%) 0
+    0 / 56rem 100%;
+  mask: linear-gradient(105deg, rgb(0 0 0 / 0.74) 40%, black 50%, rgb(0 0 0 / 0.74) 60%) 0 0 / 56rem
+    100%;
+  animation: ds-night-glint 14s linear infinite;
+}
+
+@keyframes ds-night-glint {
+  to {
+    -webkit-mask-position: 56rem 0;
+    mask-position: 56rem 0;
+  }
+}
+
+.ds-night[data-still] .ds-night-cloth {
+  animation: none;
+}
+
+.ds-night-cloth path {
+  fill: currentColor;
+}
+
+.ds-night-cloth .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.ds-night-cloth .a {
+  color: var(--ds-night-ember);
+}
+
+.ds-night-cloth .b {
+  color: var(--ds-night-sand);
+}
+
+.ds-night-cloth .c {
+  color: var(--ds-night-light);
+}
+
+.ds-night-cloth .d {
+  color: color-mix(in srgb, var(--ds-night-indigo) 78%, var(--ds-night-light));
+}
+
+/* A quiet record's cloth is undyed and still. */
+.ds-night-doc[data-quiet] .ds-night-cloth {
+  animation: none;
+}
+
+.ds-night-doc[data-quiet] .ds-night-cloth :is(.a, .c) {
+  color: color-mix(in srgb, var(--ds-fixed-paper) 62%, transparent);
+}
+
+.ds-night-doc[data-quiet] .ds-night-cloth :is(.b, .d) {
+  color: color-mix(in srgb, var(--ds-fixed-paper) 26%, transparent);
+}
+
+.ds-night-doc__sheet > .ds-night-cloth {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+/*
+ * Weave: rows of drawn marks (a zigzag, dots, diamonds, ticks) in the panel's own light, laid in
+ * the corner of a caption and under the page's cloth, and gone before the reading. The marks are
+ * a mask (`--weave`), so the color is the stage's.
+ */
+.ds-night-doc {
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 12l12-8 12 8 12-8 12 8M12 30l6 6-6 6-6-6zM36 30l6 6-6 6-6-6zM4 51v7M12 51v7M20 51v7M28 51v7M36 51v7M44 51v7'/%3E%3Cpath stroke-width='3.2' d='M6 22h.01M18 22h.01M30 22h.01M42 22h.01'/%3E%3C/svg%3E");
+}
+
+.ds-night-doc__top .ds-night-card::after,
+.ds-night-doc__sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: -1; /* local: under the panel's own text, over its ground */
+  width: min(100%, 30rem);
+  height: min(100%, 22rem);
+  border-radius: inherit;
+  background: linear-gradient(200deg, var(--ds-night-light), var(--ds-night-ember));
+  opacity: 0.3;
+  pointer-events: none;
+  -webkit-mask:
+    var(--weave) 100% 0 / 3rem 4rem,
+    radial-gradient(110% 110% at 100% 0, black 8%, transparent 70%);
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--weave) 100% 0 / 3rem 4rem,
+    radial-gradient(110% 110% at 100% 0, black 8%, transparent 70%);
+  mask-composite: intersect;
+}
+
+/* Full strength beside the way back, where a caption never has text, and faint below it. */
+.ds-night-doc__top .ds-night-card::after {
+  width: min(78%, 21rem);
+  height: min(100%, 17rem);
+  -webkit-mask:
+    var(--weave) 100% 0 / 3rem 4rem,
+    radial-gradient(100% 4.5rem at 100% 0, black 50%, transparent),
+    radial-gradient(110% 110% at 100% 0, rgb(0 0 0 / 0.4), transparent 64%);
+  -webkit-mask-composite: source-in, source-over;
+  mask:
+    var(--weave) 100% 0 / 3rem 4rem,
+    radial-gradient(100% 4.5rem at 100% 0, black 50%, transparent),
+    radial-gradient(110% 110% at 100% 0, rgb(0 0 0 / 0.4), transparent 64%);
+  mask-composite: intersect, add;
+}
+
+/* On the page it is one ghost row under the cloth, in the room the header's scrim leaves empty. */
+.ds-night-doc__sheet::before {
+  inset: 1.75rem 0 auto;
+  z-index: auto;
+  width: auto;
+  height: calc(var(--night-scrim) - 1.75rem);
+  border-radius: 0;
+  opacity: 0.34;
+  -webkit-mask:
+    var(--weave) 50% 0 / 3rem 4rem,
+    linear-gradient(black 20%, transparent 88%);
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--weave) 50% 0 / 3rem 4rem,
+    linear-gradient(black 20%, transparent 88%);
+  mask-composite: intersect;
+}
+
+.ds-night-doc[data-quiet] .ds-night-doc__top .ds-night-card::after,
+.ds-night-doc[data-quiet] .ds-night-doc__sheet::before {
+  background: var(--ds-fixed-paper);
+  opacity: 0.12;
+}
+
+/* Set into the flat of a caption's top edge, clear of its round corners. */
+.ds-night-card__cloth {
+  width: auto;
+  margin-inline: var(--ds-space-6);
 }
 
 /* The header floats over a page that scrolls, so whatever passes under it falls to ink first. */

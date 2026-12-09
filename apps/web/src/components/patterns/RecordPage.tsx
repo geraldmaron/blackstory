@@ -20,6 +20,7 @@ import { SectionHeading } from '@repo/ui';
 import { SITED_RANK, type Light } from '../../lib/night/lights';
 import { LocateGlyph, NearLink } from '../night/NearLink';
 import { NightHold } from '../night/NightHold';
+import { NightCloth } from '../night/NightCloth';
 import { RecordCite, type RecordCiteSource } from './RecordCite';
 import { RecordNearby } from './RecordNearby';
 import '../../app/record-page.css';
@@ -255,6 +256,7 @@ export function RecordPage({
       <article aria-labelledby="record-title">
         <header className="ds-night-doc__top">
           <div className="ds-night-card ds-night-glass ds-night-lit ds-recpage__caption">
+            <NightCloth seed={title} size={12} length={720} className="ds-night-card__cloth" />
             <div className="ds-night-card__in">
               <Link className="ds-recpage__crumb" href={crumb.href} prefetch={false}>
                 <span aria-hidden="true">←</span> {crumb.label}
@@ -299,6 +301,7 @@ export function RecordPage({
         </header>
 
         <div className="ds-night-doc__sheet">
+          <NightCloth seed={title} size={28} />
           <div className="ds-recpage__grid">
             <div className="ds-recpage__intro">
               {hasSummary ? <p className="ds-recpage__lede">{lede ?? ledeText}</p> : null}
@@ -358,6 +361,7 @@ export function RecordPage({
           </div>
 
           <footer className="ds-recpage__file" aria-labelledby="record-file-title">
+            <NightCloth seed={title} size={16} />
             <h2 id="record-file-title" className="ds-night-eyebrow">
               Record file
             </h2>
