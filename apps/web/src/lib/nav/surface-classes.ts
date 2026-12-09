@@ -33,7 +33,7 @@ export type SurfaceClass = 'door' | 'instrument' | 'reading' | 'record' | 'utili
  * (`/stories/mosaic-credits` is Utility) can never be swallowed by its parent's prefix rule.
  */
 const SURFACE_CLASS_BY_PATH: ReadonlyMap<string, SurfaceClass> = new Map([
-  // The front page: the retelling over the map plate, then the contents on paper.
+  // The front page: the country at night, then one place (app/(night), redesign-2026-12.md).
   ['/', 'door'],
 
   // Reading: one scrolling column on paper. The Archive is one too in every view; its map view
@@ -82,6 +82,8 @@ const SURFACE_CLASS_PREFIXES: readonly (readonly [string, SurfaceClass])[] = [
   // `/corrections/appeal` and `/corrections/abuse` are API-only directories. Their forms render
   // inside the receipt status page, so classifying the directory paths would advertise chrome for
   // URLs that return 404.
+  // Nearby shares the front page's night map; off the exact table for the same reason as above.
+  ['/near', 'door'],
   ['/stories/', 'reading'],
   ['/presidents/', 'reading'],
   ['/data/', 'reading'],
@@ -106,6 +108,7 @@ export const ENDPOINT_ROUTES: readonly string[] = [
   '/history',
   '/explore/api',
   '/atlas/catalog',
+  '/atlas/lights',
   '/search/api',
   '/locate/api',
   '/submit/api',
@@ -175,3 +178,12 @@ const UNLISTED_PATHS = new Set(['/explore', '/records']);
 export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.keys()].filter(
   (path) => !UNLISTED_PATHS.has(path),
 );
+
+/**
+ * The night surfaces (app/(night), docs/ui/redesign-2026-12.md section 8): the living map is
+ * behind the page, so the header, tab bar and footer stay on ink in both themes.
+ */
+export const isNightPath = (pathname: string): boolean => pathname === '/' || pathname === '/near';
+
+/** Nearby fills the window and its map takes the gestures, so the document has no foot to scroll to. */
+export const isFullWindowPath = (pathname: string): boolean => pathname === '/near';

@@ -21,7 +21,11 @@ import { BRAND_ASSETS } from '@repo/config';
 import { cx, ShellWordmark, Tabs, toggleDocumentTheme, type TabItem } from '@repo/ui';
 import { BAR_SEARCH_INPUT_ID, CommandBarSearch } from './CommandBarSearch';
 import { PhoneTabBar } from './PhoneTabBar';
+import { isNightPath } from '../../lib/nav/surface-classes';
+import { LocateGlyph, NearLink } from '../night/NearLink';
+import { NightWhere } from '../night/NightWhere';
 import { DestinationIcon } from '../patterns/DestinationIcon';
+import { WorldControls } from './WorldControls';
 import { SHELL_TABS, currentTabFor } from './shell-tabs';
 import './command-bar.css';
 
@@ -165,6 +169,9 @@ export function CommandBar({
     };
   }, [searchOpen, closeSearch]);
 
+  // On the night surfaces the bar floats over the living map as two glass groups, on ink in both
+  // themes, and carries the map's own controls (night.css).
+  const night = isNightPath(pathname);
   const current = currentTabFor(pathname);
   const tabs: TabItem[] = SHELL_TABS.map((tab) => ({
     label: tabLabel(tab),
@@ -177,101 +184,122 @@ export function CommandBar({
       <header
         className={cx('ds-bar', className)}
         data-ground="ink"
+        data-ground-fixed={night ? '' : undefined}
+        data-world={night ? 'night' : undefined}
         data-browse-chrome="true"
         data-search-open={searchOpen ? 'true' : undefined}
       >
         <div className="ds-bar__inner">
-          <Link className="ds-bar__brand ds-shell-wordmark" href="/" aria-label="BlackStory, home">
-            <ShellWordmark lockup={BRAND_ASSETS.lockup} />
-          </Link>
-
-          <Tabs className="ds-bar__tabs" label="Main" items={tabs} linkAs={Link} />
-
-          <div
-            className="ds-bar__search-region"
-            role={searchOpen ? 'dialog' : undefined}
-            aria-modal={searchOpen ? 'true' : undefined}
-            aria-label={searchOpen ? 'Search' : undefined}
-          >
-            <CommandBarSearch placeholder="Search" query={query} />
-            <button type="button" className="ds-bar__search-cancel" onClick={closeSearch}>
-              Cancel
-            </button>
+          {/* The two groups are `display: contents` everywhere but the night surfaces. */}
+          <div className="ds-bar__group">
+            <Link
+              className="ds-bar__brand ds-shell-wordmark"
+              href="/"
+              aria-label="BlackStory, home"
+            >
+              <ShellWordmark lockup={BRAND_ASSETS.lockup} />
+            </Link>
+            {night ? <NightWhere /> : null}
           </div>
 
-          <div className="ds-bar__tools">
-            {onOpenSaved ? (
+          <div className="ds-bar__group ds-bar__group--end">
+            <Tabs className="ds-bar__tabs" label="Main" items={tabs} linkAs={Link} />
+
+            <div
+              className="ds-bar__search-region"
+              role={searchOpen ? 'dialog' : undefined}
+              aria-modal={searchOpen ? 'true' : undefined}
+              aria-label={searchOpen ? 'Search' : undefined}
+            >
+              <CommandBarSearch placeholder="Search" query={query} />
+              <button type="button" className="ds-bar__search-cancel" onClick={closeSearch}>
+                Cancel
+              </button>
+            </div>
+
+            <div className="ds-bar__tools">
+              {night ? (
+                <NearLink className="ds-night-btn is-primary ds-bar__near">
+                  <LocateGlyph />
+                  <span>Near me</span>
+                </NearLink>
+              ) : null}
+              {onOpenSaved ? (
+                <button
+                  type="button"
+                  className="ds-bar__tool"
+                  onClick={onOpenSaved}
+                  aria-label={
+                    savedCount === 0 ? 'Saved records' : `Saved records, ${savedCount} saved`
+                  }
+                >
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 2.6h8a.6.6 0 0 1 .6.6v10.2L8 10.6l-4.6 2.8V3.2a.6.6 0 0 1 .6-.6Z"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {savedCount > 0 ? (
+                    <span className="ds-bar__badge" aria-hidden="true">
+                      {savedCount}
+                    </span>
+                  ) : null}
+                </button>
+              ) : null}
+
+              {onOpenShortcuts ? (
+                <button
+                  type="button"
+                  className="ds-bar__tool"
+                  onClick={onOpenShortcuts}
+                  aria-label="Keyboard shortcuts"
+                >
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect
+                      x="1.4"
+                      y="3.6"
+                      width="13.2"
+                      height="8.8"
+                      rx="1.6"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                    />
+                    <path
+                      d="M4 6.4h.01M6.3 6.4h.01M8.6 6.4h.01M10.9 6.4h.01M4.6 9.4h6.8"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              ) : null}
+
+              <button
+                ref={openerRef}
+                type="button"
+                className="ds-bar__tool ds-bar__search-open"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search"
+                aria-haspopup="dialog"
+                aria-expanded={searchOpen}
+              >
+                <SearchGlyph />
+              </button>
+
+              {/* The night surfaces are dark in both themes, so the switch would change nothing a
+                reader could see there; the motion switch takes its place. */}
+              {night ? <WorldControls inline /> : null}
               <button
                 type="button"
-                className="ds-bar__tool"
-                onClick={onOpenSaved}
-                aria-label={
-                  savedCount === 0 ? 'Saved records' : `Saved records, ${savedCount} saved`
-                }
+                className="ds-bar__tool ds-bar__theme"
+                onClick={onToggleTheme ?? toggleDocumentTheme}
+                aria-label={`Switch to ${switchTo} theme`}
               >
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 2.6h8a.6.6 0 0 1 .6.6v10.2L8 10.6l-4.6 2.8V3.2a.6.6 0 0 1 .6-.6Z"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {savedCount > 0 ? (
-                  <span className="ds-bar__badge" aria-hidden="true">
-                    {savedCount}
-                  </span>
-                ) : null}
+                <ThemeGlyphs />
               </button>
-            ) : null}
-
-            {onOpenShortcuts ? (
-              <button
-                type="button"
-                className="ds-bar__tool"
-                onClick={onOpenShortcuts}
-                aria-label="Keyboard shortcuts"
-              >
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect
-                    x="1.4"
-                    y="3.6"
-                    width="13.2"
-                    height="8.8"
-                    rx="1.6"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M4 6.4h.01M6.3 6.4h.01M8.6 6.4h.01M10.9 6.4h.01M4.6 9.4h6.8"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            ) : null}
-
-            <button
-              ref={openerRef}
-              type="button"
-              className="ds-bar__tool ds-bar__search-open"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              aria-haspopup="dialog"
-              aria-expanded={searchOpen}
-            >
-              <SearchGlyph />
-            </button>
-
-            <button
-              type="button"
-              className="ds-bar__tool"
-              onClick={onToggleTheme ?? toggleDocumentTheme}
-              aria-label={`Switch to ${switchTo} theme`}
-            >
-              <ThemeGlyphs />
-            </button>
+            </div>
           </div>
         </div>
       </header>

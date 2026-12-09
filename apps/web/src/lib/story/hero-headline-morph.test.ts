@@ -14,15 +14,15 @@ import {
   resolveHeroHeadlinePhaseIndex,
 } from './hero-headline-morph';
 
-test('phases read History, His story, Her story, Your story, Their story, BlackStory', () => {
+test('phases read History, His story, Her story, Their story, Your story, BlackStory', () => {
   assert.deepEqual(
     HERO_HEADLINE_PHASES.map((phase) => phase.subjectLabel),
-    ['History', 'His story', 'Her story', 'Your story', 'Their story', 'BlackStory'],
+    ['History', 'His story', 'Her story', 'Their story', 'Your story', 'BlackStory'],
   );
   assert.equal(HERO_HEADLINE_FINAL_PHASE_ID, 'black-story');
   assert.equal(
     getHeroHeadlinePhaseById('black-story').accessibleLabel,
-    'BlackStory happened here.',
+    'BlackStory, pinned to place.',
   );
 });
 

@@ -37,6 +37,11 @@
   margin-inline: auto;
 }
 
+/* Grouping for the night surfaces only (night.css); everywhere else the groups are not boxes. */
+.ds-bar__group {
+  display: contents;
+}
+
 .ds-bar__brand {
   --ds-lockup-size: 3.75rem;
   color: var(--ds-ink);

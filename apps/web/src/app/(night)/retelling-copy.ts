@@ -1,18 +1,21 @@
 /**
- * The retelling's sentences, one per scene (docs/ui/DESIGN.md section 9.7).
+ * The retelling's sentences, one per word: History, His story, Her story, Your story, Their
+ * story, BlackStory.
  *
- * Each says only what its word means. None is a claim about history, so none needs a source. The
- * first scene has none: it is the brand's own panel (the mark, the brand line and `archiveSentence`).
+ * The web front page no longer shows these: since 2026-12-09 it says the words inside its own
+ * headline (`headline-morph.tsx`). The app's opening still tells the retelling with them
+ * (apps/mobile/src/features/opening), and its test reads this file to hold the two together, so
+ * the file stays here until the app's opening is redone.
+ *
+ * Each says only what its word means. None is a claim about history, so none needs a source.
  * PROVISIONAL: first drafts, with two alternatives each in docs/ui/v13/retelling-copy.md, waiting
  * on the owner and a prose review (docs/ui/story.md, docs/content/neo-voice.md).
  */
-import type { RetellingSceneId } from './retelling-scenes';
+import type { HeroHeadlinePhaseId } from '../../lib/story/hero-headline-morph';
 
 export const RETELLING_COPY_PROVISIONAL = true;
 
-export const RETELLING_SENTENCES: Readonly<Partial<Record<RetellingSceneId, string>>> = {
-  // The web's first screen is the brand panel and does not show this one. The app's opening
-  // still does, and reads its words from here (apps/mobile/src/features/opening).
+export const RETELLING_SENTENCES: Readonly<Partial<Record<HeroHeadlinePhaseId, string>>> = {
   history: 'History is the story that got told, so keep going and watch the word change.',
   'his-story': 'His story is one man’s part of it.',
   'her-story': 'Her story is one woman’s part of it.',
@@ -23,14 +26,10 @@ export const RETELLING_SENTENCES: Readonly<Partial<Record<RetellingSceneId, stri
 /** The brand line under the wordmark. Not provisional: it is the brand's own. */
 export const RETELLING_TAGLINE = 'History, pinned to place.';
 
-/** Scene 1: what the archive is. `total` is a formatted count. */
+/** What the archive is, said under its name. `total` is a formatted count. */
 export function archiveSentence(total: string): string {
   return `BlackStory is an archive of ${total} sourced records of Black history in the United States, each pinned to the place it happened.`;
 }
 
-/** Scene 1's two ways on: into the opening, or past it to the contents. */
-export const FRONT_START = 'Start the opening';
-export const FRONT_CONTENTS = 'See what is in the archive';
-
-/** Scene 6: the line under the name. */
+/** The last word's line. */
 export const RETELLING_CLOSING = 'It happened here.';

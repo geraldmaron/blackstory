@@ -1,0 +1,362 @@
+/**
+ * `/` is the front page: the country at night, then one place, then a short walk between its
+ * records, then "now find the ones near you" (docs/ui/redesign-2026-12.md sections 5 and 8).
+ *
+ * Everything a reader can read is in this file as server HTML: a real heading for each scene and
+ * each record's own published summary, place and count of claims. It reads with no script and no
+ * map. `Journey` adds the camera, the year and the lights once the stage is in.
+ *
+ * What a scene may say about a record: its published name, kind, decades, summary, how exactly it
+ * is placed, and how many claims and sources stand behind it. Nothing here says one record led to
+ * the next; the line between them on the map is a route, not a cause.
+ */
+import React from 'react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { connection } from 'next/server';
+import { loadDoorPinPlate } from '../../lib/map-experience/door-catalog';
+import { listNewestPublicAdditions } from '../../lib/public-data/source';
+import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
+import {
+  eraLabel,
+  freshness,
+  fromLightRows,
+  kindLabel,
+  proofLabel,
+  SITED_RANK,
+  toLightRow,
+  type Light,
+} from '../../lib/night/lights';
+import { precisionInWords } from '../../lib/map-experience/geo-precision';
+import { RANK_PRECISION } from '../../lib/night/lights';
+import { ABOUT_LINE } from '../about/about-copy';
+import { HERO_HEADLINE_PHASES } from '../../lib/story/hero-headline-morph';
+import { HeadlineMorph } from './headline-morph';
+import { Journey } from './journey';
+import { LocateGlyph, NearLink } from '../../components/night/NearLink';
+
+void React;
+
+// shortcut: a day is read in Eastern time for every reader and carries no year; use the reader's
+// own zone and add the year if additions ever stop for long enough to make the date unclear.
+const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'America/New_York',
+});
+const ADDED_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+
+/**
+ * No `title`: the root layout's default is the product name.
+ * Canonical is the bare `/` (SP-19).
+ */
+export const metadata: Metadata = {
+  description: ABOUT_LINE,
+  alternates: { canonical: absolutePublicUrl('/') },
+};
+
+/**
+ * The place the front page travels to and the records it walks between, by entity id. Durham's
+ * Parrish Street is a stand-in chosen for how many sited records sit within a short walk; which
+ * place leads is the owner's call (redesign-2026-12.md section 12). A record that is not in the
+ * release, or is no longer placed at a real site, is left out and the walk closes up.
+ */
+const JOURNEY_PLACE = {
+  id: 'ent_research_case_20260902_black-wall-street-parrish-street-durham',
+  step: 'Parrish Street',
+} as const;
+const JOURNEY_WALK = [
+  { id: 'ent_research_case_20260902_mechanics-and-farmers-bank-durham', step: 'The bank' },
+  { id: 'gap_st_joseph_s_ame_church', step: 'The church' },
+  { id: 'nrhp-black-heritage-13001026', step: 'The school' },
+] as const;
+
+type Shown = {
+  readonly sceneId: string;
+  readonly step: string;
+  readonly light: Light;
+  readonly summary: string;
+};
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
+
+/** A heading split into words, so each can rise on its own (night.css). Read as one line. */
+function Words({ text }: { readonly text: string }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        <React.Fragment key={`${word}-${i}`}>
+          {i > 0 ? ' ' : null}
+          <span className="ds-night-w">
+            <span style={{ '--i': i } as React.CSSProperties}>{word}</span>
+          </span>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: boolean }) {
+  const { light, summary, sceneId } = shown;
+  const marks = Math.min(light.claims, 14);
+  return (
+    <section
+      className="ds-night-scene"
+      id={sceneId}
+      data-light={light.id}
+      {...(first ? { 'data-in': '.42' } : {})}
+      style={{ '--screens': first ? 2.6 : 2 } as React.CSSProperties}
+      aria-labelledby={`${sceneId}-h`}
+      tabIndex={-1}
+    >
+      <div className="ds-night-pin">
+        <article className="ds-night-card ds-night-glass ds-night-lit">
+          <div className="ds-night-card__in">
+            <p className="ds-night-eyebrow">
+              {kindLabel(light.kind)} · {eraLabel(light)}
+            </p>
+            <h2 id={`${sceneId}-h`}>
+              <Words text={light.name} />
+            </h2>
+            <p className="ds-night-body" id={`${sceneId}-text`} data-clamp="">
+              {summary}
+            </p>
+            <button
+              className="ds-night-more"
+              type="button"
+              data-more=""
+              aria-expanded="false"
+              aria-controls={`${sceneId}-text`}
+              hidden
+            >
+              Read more
+            </button>
+            <dl className="ds-night-proof">
+              <div>
+                <dt>Evidence</dt>
+                <dd>
+                  <span className="ds-night-ev" aria-hidden="true">
+                    {Array.from({ length: marks }, (_, n) => (
+                      <i key={n} style={{ '--n': n } as React.CSSProperties} />
+                    ))}
+                  </span>
+                  {proofLabel(light)}
+                </dd>
+              </div>
+              <div>
+                <dt>Place</dt>
+                <dd>{precisionInWords(RANK_PRECISION[light.rank] ?? 'city')}</dd>
+              </div>
+            </dl>
+            <p className="ds-night-actions">
+              <Link className="ds-night-btn" href={light.href}>
+                Open the record
+              </Link>
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+export default async function HomePage() {
+  // The live catalog is runtime data. Its loaders cache release data across requests.
+  await connection();
+  const [{ features }, additions] = await Promise.all([
+    loadDoorPinPlate(),
+    listNewestPublicAdditions(),
+  ]);
+  const byId = new Map(features.map((feature) => [feature.properties.entityId, feature] as const));
+  const show = (
+    pick: { readonly id: string; readonly step: string },
+    sceneId: string,
+  ): Shown | null => {
+    const feature = byId.get(pick.id);
+    const light = feature ? fromLightRows([toLightRow(feature)])[0] : undefined;
+    // Only a record with a real site or area is traveled to: the camera lands at street level.
+    if (!feature || !light || light.rank < SITED_RANK) return null;
+    return { sceneId, step: pick.step, light, summary: feature.properties.oneLineStory };
+  };
+  const place = show(JOURNEY_PLACE, 'the-place');
+  const walk = JOURNEY_WALK.flatMap((pick, i) => show(pick, `stop-${i + 1}`) ?? []);
+  const shown = [...(place ? [place] : []), ...walk];
+
+  const total = features.length.toLocaleString('en-US');
+  const fresh = freshness(additions, byId);
+  const lastAdded = fresh ? new Date(fresh.last) : null;
+  const firstYears = features
+    .map((feature) => Number.parseInt(feature.properties.eraBuckets[0] ?? '', 10))
+    .filter(Number.isFinite);
+  const earliest = firstYears.length > 0 ? Math.min(...firstYears) : null;
+  const steps = [
+    { href: '#the-country', label: 'The country' },
+    { href: '#by-decade', label: 'By decade' },
+    ...shown.map((scene) => ({ href: `#${scene.sceneId}`, label: scene.step })),
+    { href: '#near-you', label: 'Near you' },
+  ];
+  const home = place ?? walk[0] ?? null;
+  const city = home ? home.light.place.split(',')[0] : null;
+
+  return (
+    <main id="main" className="ds-night-main">
+      <Journey
+        total={features.length}
+        place={place ? { sceneId: place.sceneId, light: place.light } : null}
+        walk={walk.map(({ sceneId, light }) => ({ sceneId, light }))}
+      >
+        <nav className="ds-night-rail" aria-label="Steps in this story">
+          <ol>
+            {steps.map((step) => (
+              <li key={step.href}>
+                <a href={step.href}>
+                  <span>{step.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <section
+          className="ds-night-scene ds-night-scene--hero"
+          id="the-country"
+          data-in="-1"
+          style={{ '--screens': 1.25 } as React.CSSProperties}
+          aria-labelledby="the-country-h"
+          tabIndex={-1}
+        >
+          <div className="ds-night-pin">
+            <div className="ds-night-card ds-night-card--bare">
+              {/* The project's position, in the words its About already uses. One such line a page. */}
+              <p className="ds-night-stance">History shouldn’t be erased.</p>
+              {/* The first word changes in place, so the heading's name is the settled brand line
+                  and the sequence is written out once for a screen reader. */}
+              <h1 id="the-country-h" aria-label={HERO_HEADLINE_PHASES[0]!.accessibleLabel}>
+                <span aria-hidden="true">
+                  <span className="ds-night-w">
+                    <span style={{ '--i': 0 } as React.CSSProperties}>
+                      <HeadlineMorph />
+                    </span>
+                  </span>{' '}
+                  <br />
+                  <span className="ds-night-w">
+                    <span style={{ '--i': 1 } as React.CSSProperties}>pinned</span>
+                  </span>{' '}
+                  <span className="ds-night-w">
+                    <span style={{ '--i': 2 } as React.CSSProperties}>to</span>
+                  </span>{' '}
+                  <em className="ds-night-w">
+                    <span style={{ '--i': 3 } as React.CSSProperties}>place.</span>
+                  </em>
+                </span>
+              </h1>
+              <p className="ds-visually-hidden">
+                The first word of the headline changes in turn.{' '}
+                {HERO_HEADLINE_PHASES.map((phase) => phase.subjectLabel).join(', ')}.
+              </p>
+              <p className="ds-night-tally">
+                <strong data-total="">{total}</strong> sourced records
+              </p>
+              {fresh && lastAdded ? (
+                <p className="ds-night-delta">
+                  {fresh.week > 0
+                    ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
+                    : 'Last added '}
+                  <time dateTime={ADDED_DATE.format(lastAdded)}>{ADDED_DAY.format(lastAdded)}</time>
+                </p>
+              ) : null}
+              <p className="ds-night-actions">
+                <NearLink className="ds-night-btn is-primary">
+                  <LocateGlyph />
+                  Near me
+                </NearLink>
+                <a className="ds-night-btn" href="#by-decade">
+                  Travel through it <span aria-hidden="true">↓</span>
+                </a>
+              </p>
+            </div>
+            <p className="ds-night-cue" aria-hidden="true">
+              Scroll
+              <i />
+            </p>
+          </div>
+        </section>
+
+        <section
+          className="ds-night-scene"
+          id="by-decade"
+          style={{ '--screens': 2.4 } as React.CSSProperties}
+          aria-labelledby="by-decade-h"
+          tabIndex={-1}
+        >
+          <div className="ds-night-pin">
+            <div className="ds-night-card ds-night-glass">
+              <h2 className="ds-night-eyebrow" id="by-decade-h">
+                By decade
+              </h2>
+              <p className="ds-visually-hidden">
+                The map lights each record at the decade its history begins
+                {earliest ? `, from the ${earliest}s to today` : ''}. {total} records are on the
+                map.
+              </p>
+              <div aria-hidden="true">
+                <p className="ds-night-year" data-year="">
+                  2025
+                </p>
+                <p className="ds-night-lede">
+                  <span data-count="">{total}</span> <span data-count-noun="">records</span> by this
+                  year
+                </p>
+                <p className="ds-night-delta" data-delta="" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {shown.map((scene, i) => (
+          <RecordScene key={scene.sceneId} shown={scene} first={scene === place && i === 0} />
+        ))}
+
+        <section
+          className="ds-night-scene"
+          id="near-you"
+          data-in=".2"
+          data-out="2"
+          style={{ '--screens': 1.6 } as React.CSSProperties}
+          aria-labelledby="near-you-h"
+          tabIndex={-1}
+        >
+          <div className="ds-night-pin">
+            <div className="ds-night-card ds-night-glass">
+              <p className="ds-night-eyebrow">
+                {shown.length > 0
+                  ? `${NUMBER_WORDS[shown.length] ?? shown.length} records out of ${total}`
+                  : `${total} records`}
+              </p>
+              <h2 id="near-you-h">
+                <Words text="Now find the ones" />{' '}
+                <em className="ds-night-w">
+                  <span style={{ '--i': 4 } as React.CSSProperties}>near you.</span>
+                </em>
+              </h2>
+              <p className="ds-night-actions">
+                <NearLink className="ds-night-btn is-primary">
+                  <LocateGlyph />
+                  Near me
+                </NearLink>
+                {home && city ? (
+                  <NearLink place={{ name: home.light.place, c: home.light.c }}>
+                    Explore {city}
+                  </NearLink>
+                ) : null}
+                <Link className="ds-night-btn" href="/archive">
+                  Browse the archive
+                </Link>
+              </p>
+            </div>
+          </div>
+        </section>
+      </Journey>
+    </main>
+  );
+}

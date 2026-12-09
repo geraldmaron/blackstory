@@ -55,6 +55,8 @@ export type PlaceControlProps = {
   readonly onRadiusChange: (id: ExploreRadiusPresetId) => void;
   /** Focus the field on mount (`?find=place`). */
   readonly autoFocus?: boolean;
+  /** False where no records are passed: the field then does not offer to find one. */
+  readonly offersRecords?: boolean;
   readonly className?: string;
 };
 
@@ -81,6 +83,7 @@ export function PlaceControl({
   radiusId,
   onRadiusChange,
   autoFocus = false,
+  offersRecords = true,
   className,
 }: PlaceControlProps) {
   const [query, setQuery] = useState('');
@@ -188,7 +191,7 @@ export function PlaceControl({
           <circle cx="8" cy="6.4" r="1.6" stroke="currentColor" strokeWidth="1.4" />
         </svg>
         <label className="ds-visually-hidden" htmlFor={fieldId}>
-          Place, ZIP or record name
+          {offersRecords ? 'Place, ZIP or record name' : 'Place or ZIP'}
         </label>
         <input
           ref={inputRef}
@@ -199,7 +202,7 @@ export function PlaceControl({
           name="place"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="City, state, ZIP or record"
+          placeholder={offersRecords ? 'City, state, ZIP or record' : 'City, state or ZIP'}
           value={query}
           aria-describedby={statusId}
           aria-controls={showList ? listId : undefined}

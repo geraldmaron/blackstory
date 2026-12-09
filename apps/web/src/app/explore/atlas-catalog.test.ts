@@ -75,7 +75,7 @@ test('the catalog is CDN-cacheable and served from a fixed path', () => {
 
 test('the map view never puts the catalog back in the initial prop', async () => {
   const { readFileSync } = await import('node:fs');
-  const pageSource = readFileSync(new URL('../page.tsx', import.meta.url), 'utf8');
+  const pageSource = readFileSync(new URL('../(night)/page.tsx', import.meta.url), 'utf8');
   const explorePage = readFileSync(new URL('./page.tsx', import.meta.url), 'utf8');
   const mapView = readFileSync(new URL('../archive/map-view.tsx', import.meta.url), 'utf8');
   const mount = readFileSync(new URL('../archive/ArchiveMap.tsx', import.meta.url), 'utf8');
@@ -86,8 +86,8 @@ test('the map view never puts the catalog back in the initial prop', async () =>
   assert.doesNotMatch(pageSource, /toSerializableExploreViewModel/);
   assert.doesNotMatch(pageSource, /buildExploreViewModelAsync/);
   assert.doesNotMatch(pageSource, /wantsAtlasInstrument|atlas=1/);
-  assert.match(pageImports, /front\/front-page/);
-  assert.match(pageSource, /front\/front-page/);
+  assert.match(pageImports, /components\/night\/NearLink/);
+  assert.match(pageSource, /loadDoorPinPlate/);
   assert.doesNotMatch(pageSource, /AtlasHome/);
   assert.match(explorePage, /MapView/);
   assert.doesNotMatch(explorePage, /AtlasHome|DoorHome/);

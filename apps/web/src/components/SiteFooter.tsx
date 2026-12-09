@@ -18,7 +18,7 @@ import { DestinationIcon } from './patterns/DestinationIcon';
 
 void React;
 
-export function SiteFooter() {
+export function SiteFooter({ night = false }: { readonly night?: boolean } = {}) {
   const year = new Date().getFullYear();
   // Derived from the destination registry, not authored here. The hand-written list is why this
   // footer went on linking `/history` for months after that route became a redirect — every page
@@ -26,7 +26,11 @@ export function SiteFooter() {
   const columns = footerColumns();
 
   return (
-    <footer className="ds-shell-footer" data-ground="ink">
+    <footer
+      className="ds-shell-footer"
+      data-ground="ink"
+      data-ground-fixed={night ? '' : undefined}
+    >
       <div className="ds-shell-footer__inner">
         <div className="ds-shell-footer__top">
           <div className="ds-shell-footer__mast">

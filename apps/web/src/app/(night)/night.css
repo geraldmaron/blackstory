@@ -1,0 +1,1695 @@
+/*
+ * The night world (docs/ui/redesign-2026-12.md section 8): the front page and Nearby.
+ *
+ * Cool color is the world, warm color is a record. Text sits on glass over 80% ink, never on a
+ * dimmed map. The frame (header, tab bar, timeline, step rail) is drawn as instruments over the
+ * map, so the sky runs to the top edge between them.
+ *
+ * Layers inside `.ds-night`, back to front: sky gradient, stars, the map, the horizon glow, air,
+ * the caption's line to its place (9), the page (10), the timeline (12). The header and the phone
+ * tab bar live outside it in the shell and are reskinned here by `[data-world='night']`.
+ *
+ * The page reads before the map exists: nothing below hides text unless `data-night='ready'`.
+ */
+
+.ds-night,
+[data-world='night'] {
+  --night-text: color-mix(in srgb, var(--ds-fixed-paper) 96%, transparent);
+  --night-soft: color-mix(in srgb, var(--ds-fixed-paper) 78%, transparent);
+  --night-faint: color-mix(in srgb, var(--ds-fixed-paper) 64%, transparent);
+  --night-line: color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+  --night-glass: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ds-night-glass) 80%, transparent),
+    color-mix(in srgb, var(--ds-night-glass-deep) 82%, transparent)
+  );
+  --night-shadow: 0 20px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --night-radius: calc(var(--ds-radius-md) + 4px);
+  --night-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The floating header's foot: what a pinned caption and the timeline start under. */
+  --night-bar: calc(var(--ds-header-h) + var(--ds-space-3) + env(safe-area-inset-top, 0px));
+  /* The floating phone tab bar's top edge; 0 from 48rem up, where there is none. */
+  --night-tab: 0px;
+  /* Room under a heading's clipped words for their descenders, relative to the type size. */
+  --night-descender: 0.14em;
+}
+
+/* ---- the page under the stage ------------------------------------------- */
+
+html:has(.ds-night),
+body:has(.ds-night) {
+  background: var(--ds-night-ink);
+}
+
+/* The header floats here, so the page starts at the top edge under it. */
+.ds-shell-body:has(.ds-night) {
+  padding-top: 0;
+}
+
+/* The old paper plate is not part of this world (MapStage builds no map unless spoken to). */
+body:has(.ds-night) .ds-map-stage {
+  display: none;
+}
+
+/* The footer comes after the stage's fixed layers, so it is lifted over them on its own ground. */
+body:has(.ds-night) .ds-shell-footer {
+  position: relative;
+  z-index: 1; /* local: over the fixed night stage, which the footer scrolls across */
+  background: var(--ds-night-ink);
+}
+
+/* Nearby fills the window and its map takes the gestures: the document under it does not scroll. */
+html:has(.ds-night-near) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.ds-night {
+  position: relative;
+  z-index: 0; /* local: the stage sits under the page; its layers order themselves inside it */
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--night-text);
+  font-family: var(--ds-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* `:where` keeps the reset under every rule below that sets a margin of its own. */
+.ds-night :where(h1, h2, p, ol, ul, dl) {
+  margin: 0;
+}
+
+.ds-night :focus-visible {
+  outline: 2px solid var(--ds-night-sand);
+  outline-offset: 3px;
+  border-radius: var(--ds-radius-sm);
+}
+
+/* A scene or a panel body takes focus only as a landing place, never as a control. */
+.ds-night [tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ---- the stage's layers ------------------------------------------------- */
+
+/* The sky behind the world: cool above, a low ember where the ground would be. */
+.ds-night__sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* local: night stage layer: the sky is the back */
+  pointer-events: none;
+  background:
+    radial-gradient(
+      95% 75% at 80% -10%,
+      var(--ds-night-indigo) 0%,
+      color-mix(in srgb, var(--ds-night-indigo) 38%, transparent) 40%,
+      transparent 72%
+    ),
+    radial-gradient(
+      70% 55% at 12% 112%,
+      color-mix(in srgb, var(--ds-fixed-accent) 20%, transparent),
+      transparent 70%
+    ),
+    var(--ds-night-ink);
+}
+
+.ds-night__stars {
+  position: fixed;
+  top: -6%;
+  left: -6%;
+  z-index: 0; /* local: night stage layer: stars share the back with the sky */
+  width: 112%;
+  height: 112%;
+  pointer-events: none;
+}
+
+.ds-night__map {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* local: night stage layer: the map over the sky */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.6s ease;
+}
+
+.ds-night[data-night='ready'] .ds-night__map {
+  opacity: 1;
+}
+
+/* Stars above the horizon and the band of light along it, drawn over the map at street level. */
+.ds-night__horizon {
+  position: fixed;
+  inset: 0;
+  z-index: 2; /* local: night stage layer: the horizon glow over the map */
+  opacity: var(--sky, 0);
+  pointer-events: none;
+}
+
+.ds-night__horizon canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: linear-gradient(
+    black calc(var(--hz, 0px) - 90px),
+    transparent calc(var(--hz, 0px) - 6px)
+  );
+  mask: linear-gradient(black calc(var(--hz, 0px) - 90px), transparent calc(var(--hz, 0px) - 6px));
+}
+
+.ds-night__horizon i {
+  position: absolute;
+  top: calc(var(--hz, 0px) - 130px);
+  right: 0;
+  left: 0;
+  height: 330px;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    rgba(255, 150, 90, 0.08) 22%,
+    rgba(255, 172, 112, 0.26) 38.5%,
+    rgba(160, 170, 235, 0.24) 40.5%,
+    rgba(52, 66, 124, 0.3) 52%,
+    rgba(20, 28, 60, 0.16) 74%,
+    transparent 100%
+  );
+}
+
+/* Air: the edges fall away, and a little grain keeps the dark from going flat. */
+.ds-night__air {
+  position: fixed;
+  inset: 0;
+  z-index: 2; /* local: night stage layer: the air over the map */
+  pointer-events: none;
+  background:
+    radial-gradient(125% 95% at 58% 46%, transparent 52%, rgba(3, 4, 10, 0.6) 100%),
+    linear-gradient(
+      180deg,
+      rgba(4, 6, 16, 0.55) 0,
+      transparent 17%,
+      transparent 74%,
+      rgba(4, 5, 11, 0.5) 100%
+    );
+}
+
+.ds-night__air::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ds-night__tether {
+  position: fixed;
+  inset: 0;
+  z-index: 9; /* local: night stage layer: the tether over the map, under the captions */
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ds-night__tether path {
+  fill: none;
+  stroke: rgba(255, 226, 190, 0.85);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+.ds-night__tether circle {
+  fill: var(--ds-night-sand);
+}
+
+.ds-night__note {
+  position: fixed;
+  bottom: calc(var(--night-tab) + var(--ds-space-3));
+  left: var(--ds-space-3);
+  z-index: 13; /* local: night stage layer: the unavailable note over the captions and timeline */
+  max-width: calc(100% - var(--ds-space-3) * 2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-night-glass-deep);
+  color: var(--night-soft);
+  font-size: var(--ds-text-caption);
+}
+
+/* The map's credits: one tap away behind the "i", in the night's own colors. */
+.ds-night .maplibregl-ctrl {
+  pointer-events: auto;
+}
+
+.ds-night .maplibregl-ctrl-bottom-right {
+  z-index: 13; /* local: night stage layer: map attribution over the captions and timeline */
+  bottom: var(--ds-space-1);
+}
+
+.ds-night .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: color-mix(in srgb, var(--ds-night-glass-deep) 88%, transparent);
+  color: var(--night-soft);
+}
+
+.ds-night .maplibregl-ctrl-attrib a {
+  color: var(--night-soft);
+}
+
+/* The "i" is a full-size target, as on every other map here (shell.css). */
+.ds-night .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--ds-radius-full);
+}
+
+/* Closed, it is the round button and nothing else. */
+.ds-night .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) {
+  padding: 0;
+}
+
+.ds-night .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  display: flex;
+  align-items: center;
+  padding-right: calc(var(--ds-space-10) + var(--ds-space-1));
+}
+
+.ds-night .maplibregl-ctrl-attrib-button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ds-radius-full);
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: invert(1);
+}
+
+/* ---- shared pieces ------------------------------------------------------ */
+
+.ds-night-glass {
+  border: 1px solid var(--night-line);
+  background: var(--night-glass);
+  box-shadow: var(--night-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* The edge of a panel catches the light of the record it describes (--a, --lit: night-engine). */
+.ds-night-lit {
+  position: relative;
+  box-shadow:
+    var(--night-shadow),
+    calc(sin(var(--a, 90deg)) * 14px) calc(cos(var(--a, 90deg)) * -14px) 46px -14px
+      rgba(236, 150, 84, calc(var(--lit, 0) * 0.85));
+}
+
+.ds-night-lit::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  opacity: var(--lit, 0);
+  pointer-events: none;
+  background: conic-gradient(
+    from calc(var(--a, 90deg) - 70deg),
+    transparent 0,
+    color-mix(in srgb, var(--ds-night-light) 95%, transparent) 70deg,
+    transparent 140deg
+  );
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+}
+
+.ds-night-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--ds-space-5);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-full);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  color: var(--night-text);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--ds-duration-base),
+    transform var(--ds-duration-base) var(--night-ease),
+    box-shadow var(--ds-duration-base);
+}
+
+.ds-night-btn:hover {
+  background: color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+}
+
+.ds-night-btn:active {
+  transform: scale(0.97);
+}
+
+.ds-night-btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ds-night-btn.is-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--ds-night-ember), var(--ds-fixed-accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--ds-fixed-ink);
+}
+
+.ds-night-btn.is-primary:hover {
+  box-shadow:
+    0 6px 28px color-mix(in srgb, var(--ds-fixed-accent) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  filter: brightness(1.07);
+}
+
+.ds-night-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ds-night-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 1.4rem;
+  height: 1px;
+  background: var(--ds-fixed-accent);
+}
+
+.ds-night-eyebrow--gap {
+  margin-top: var(--ds-space-6);
+}
+
+/* The line over the headline is a position the project holds, so it is a sentence in the
+   headline's own face and not a label. */
+.ds-night-stance {
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-title);
+  font-weight: var(--ds-weight-headline);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* Headlines are Outfit, the wordmark's own face, on its weight axis: the logo and the words under
+   it are one typeface (docs/ui/brand.md, Type). The reading serif stays with long prose. */
+.ds-night :is(h1, h2) {
+  font-family: var(--ds-font-display);
+  font-weight: var(--ds-weight-headline);
+  text-wrap: balance;
+}
+
+/* Display role: once per surface. Held to the window in both directions, so the line never
+   outgrows a narrow phone or a phone on its side. */
+.ds-night h1 {
+  margin: var(--ds-space-4) 0;
+  font-size: min(var(--ds-text-display), 13vw, 12svh);
+  font-weight: var(--ds-weight-display);
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+}
+
+/* A caption's name: the title role, stepped up to carry a whole scene. */
+.ds-night :is(h2, .ds-night-h2) {
+  margin: var(--ds-space-3) 0;
+  font-size: calc(var(--ds-text-title) * 1.4);
+  font-weight: var(--ds-weight-headline);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* The lit word: color, not a slant. Outfit has no italic and a faked one is worse than none. */
+.ds-night :is(h1, h2) em {
+  color: var(--ds-night-sand);
+  font-style: normal;
+}
+
+.ds-night h2.ds-night-eyebrow {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+}
+
+/* The count is the front page's proof, so it is set in the brand's numeral role, flush with the
+   headline above it, and its two words ride its baseline. */
+.ds-night-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ds-space-3);
+  margin-top: var(--ds-space-5);
+  color: var(--night-soft);
+  font-size: var(--ds-text-subtitle);
+  line-height: 1.2;
+}
+
+.ds-night-tally strong {
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: min(calc(var(--ds-text-numeral) * 0.8), 13vw, 11svh);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--ds-weight-numeral);
+  letter-spacing: var(--ds-tracking-numeral);
+  line-height: var(--ds-leading-numeral);
+}
+
+.ds-night-lede {
+  max-width: 30rem;
+  color: var(--night-soft);
+  font-size: var(--ds-text-subtitle);
+  line-height: 1.55;
+}
+
+.ds-night-lede span {
+  color: var(--night-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-night-body {
+  color: var(--night-soft);
+  font-size: var(--ds-text-body);
+  line-height: 1.55;
+}
+
+.ds-night-body.is-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.ds-night-note {
+  margin-top: var(--ds-space-2);
+  color: var(--night-faint);
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+}
+
+.ds-night-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-6);
+}
+
+.ds-night-more {
+  min-height: 2.75rem;
+  padding: var(--ds-space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ds-night-proof {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--night-line);
+  color: var(--night-soft);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.45;
+}
+
+.ds-night-proof div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+}
+
+.ds-night-proof dt {
+  flex: 0 0 5.2rem;
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ds-night-proof dd {
+  margin: 0;
+}
+
+/* One tick for each claim on the record. */
+.ds-night-ev {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: var(--ds-space-2);
+  vertical-align: -2px;
+}
+
+.ds-night-ev i {
+  width: 3px;
+  height: 0.85rem;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--ds-night-sand), var(--ds-fixed-accent));
+}
+
+/* ---- the journey -------------------------------------------------------- */
+
+.ds-night-main {
+  position: relative;
+  z-index: 10; /* local: night stage layer: the captions over the map and its tether */
+  pointer-events: none;
+}
+
+.ds-night-scene {
+  position: relative;
+  height: calc(var(--screens, 1) * 100vh);
+}
+
+.ds-night-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--night-bar) + var(--ds-space-6)) clamp(1rem, 4.5vw, 4.5rem)
+    clamp(1.25rem, 7vh, 5rem);
+}
+
+.ds-night-card {
+  width: min(27.5rem, 100%);
+  opacity: var(--vis, 1);
+  pointer-events: auto;
+  transform: translateY(calc((1 - var(--vis, 1)) * 26px));
+  filter: blur(calc((1 - var(--vis, 1)) * 8px));
+}
+
+/* Never taller than the room the pin leaves between the header and the foot: it scrolls inside. */
+.ds-night-card.ds-night-glass {
+  max-height: 100%;
+  padding: var(--ds-space-6);
+  overflow: auto;
+  border-radius: calc(var(--ds-radius-lg) - 4px);
+}
+
+/* The lit edge is drawn outside the card, so the card itself must not clip: its inside scrolls. */
+.ds-night-card.ds-night-lit {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible;
+}
+
+.ds-night-card__in {
+  min-height: 0;
+  padding: var(--ds-space-6);
+  overflow: auto;
+  border-radius: inherit;
+}
+
+.ds-night-card--bare {
+  position: relative;
+  width: min(35rem, 100%);
+}
+
+/* The opening line sits on the map itself, so the map falls to ink behind it. */
+.ds-night-card--bare::before {
+  content: '';
+  position: absolute;
+  inset: -3.5rem -4rem;
+  z-index: -1; /* local: the glow sits behind its own caption */
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ds-night-ink) 80%, transparent) 30%,
+    transparent
+  );
+}
+
+.ds-night-year {
+  margin: var(--ds-space-2) 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-numeral);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--ds-weight-numeral);
+  letter-spacing: var(--ds-tracking-numeral);
+  line-height: var(--ds-leading-numeral);
+}
+
+.ds-night-delta {
+  min-height: 1.1rem;
+  margin-top: var(--ds-space-2);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ds-night-cue {
+  position: absolute;
+  bottom: var(--ds-space-5);
+  left: 50%;
+  display: none;
+  opacity: var(--vis, 1);
+  color: var(--night-soft);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.ds-night[data-night='ready'] .ds-night-cue {
+  display: block;
+}
+
+.ds-night-cue i {
+  display: block;
+  width: 1px;
+  height: 2.4rem;
+  margin: var(--ds-space-2) auto 0;
+  background: linear-gradient(var(--ds-night-sand), transparent);
+  transform-origin: top;
+  animation: ds-night-cue 2.4s var(--night-ease) infinite;
+}
+
+@keyframes ds-night-cue {
+  0% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+/* Headings arrive a word at a time when their scene does. Only once the map is in: until then,
+   and where it never arrives, every word is simply there. */
+.ds-night-w {
+  display: inline-block;
+  margin-bottom: calc(var(--night-descender) * -1);
+  padding-bottom: var(--night-descender);
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.ds-night-w > span {
+  display: inline-block;
+}
+
+.ds-night[data-night='ready'] .ds-night-scene .ds-night-w > span {
+  transform: translateY(112%);
+  transition: transform 0.95s var(--night-ease);
+  transition-delay: calc(var(--i) * 55ms + 60ms);
+}
+
+.ds-night[data-night='ready'] .ds-night-scene .ds-night-eyebrow::before {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--night-ease) 0.1s;
+}
+
+.ds-night[data-night='ready']
+  .ds-night-scene
+  :is(
+    .ds-night-lede,
+    .ds-night-tally,
+    .ds-night-body,
+    .ds-night-more,
+    .ds-night-proof,
+    .ds-night-actions,
+    .ds-night-delta
+  ) {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.7s ease 0.32s,
+    transform 0.8s var(--night-ease) 0.32s;
+}
+
+.ds-night[data-night='ready'] .ds-night-scene .ds-night-ev i {
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s var(--night-ease) calc(var(--n) * 70ms + 0.7s);
+}
+
+.ds-night[data-night='ready'] .ds-night-scene.is-live .ds-night-w > span,
+.ds-night[data-night='ready'] .ds-night-scene.is-live .ds-night-eyebrow::before,
+.ds-night[data-night='ready'] .ds-night-scene.is-live .ds-night-ev i {
+  transform: none;
+}
+
+.ds-night[data-night='ready']
+  .ds-night-scene.is-live
+  :is(
+    .ds-night-lede,
+    .ds-night-tally,
+    .ds-night-body,
+    .ds-night-more,
+    .ds-night-proof,
+    .ds-night-actions,
+    .ds-night-delta
+  ) {
+  opacity: 1;
+  transform: none;
+}
+
+/* The headline's first word changes in place (headline-morph.tsx): History, His story, Her story,
+   Their story, Your story, BlackStory. Each alternative is stacked in the word's own box, the one
+   in use is the only one seen, and the box eases to its width so "story" slides and never jumps. */
+.ds-night-morph {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.ds-night-morph__slot {
+  position: relative;
+  flex: none;
+  /* Room each side for ink that sits past its own advance under tight tracking. The width set on
+     the box is the word's own, so the room is added outside it and taken back by the margin. */
+  box-sizing: content-box;
+  margin-inline: -0.06em;
+  padding-inline: 0.06em;
+  overflow: hidden;
+  transition: width var(--morph-ms, 1.1s) var(--night-ease);
+}
+
+.ds-night-morph__slot > span {
+  display: inline-block;
+  /* No blur here: the word's box clips, and a clipped blur shows the box. */
+  transition:
+    opacity calc(var(--morph-ms, 1.1s) * 0.55) ease,
+    transform var(--morph-ms, 1.1s) var(--night-ease);
+}
+
+/* Drawn, not written: the heading's text stays "History, pinned to place." */
+.ds-night-morph [data-t]::before {
+  content: attr(data-t);
+}
+
+.ds-night-morph__slot > span:not(:first-child) {
+  position: absolute;
+  top: 0;
+  left: 0.06em;
+}
+
+.ds-night-morph__slot > [data-at='next'] {
+  opacity: 0;
+  transform: translateY(0.45em);
+}
+
+.ds-night-morph__slot > [data-at='past'] {
+  opacity: 0;
+  transform: translateY(-0.45em);
+}
+
+.ds-night-morph__gap {
+  flex: none;
+  width: 0;
+  transition: width var(--morph-ms, 1.1s) var(--night-ease);
+}
+
+.ds-night-morph__gap[data-open] {
+  width: 0.22em;
+}
+
+/* The opening scene reads at first paint and rises on its own, with no script and no map. */
+.ds-night .ds-night-scene--hero .ds-night-w > span {
+  transform: none;
+  animation: ds-night-rise 0.9s var(--night-ease) calc(var(--i) * 60ms + 80ms) backwards;
+}
+
+.ds-night .ds-night-scene--hero :is(.ds-night-lede, .ds-night-actions) {
+  opacity: 1;
+  transform: none;
+  animation: ds-night-up 0.8s var(--night-ease) 0.45s backwards;
+}
+
+@keyframes ds-night-rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes ds-night-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* The steps of the story, at the right edge: a tick each, named on hover, focus and when current. */
+.ds-night-rail {
+  position: fixed;
+  top: 50%;
+  right: var(--ds-space-1);
+  z-index: 12; /* local: night stage layer: the step rail over the captions */
+  display: none;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+.ds-night[data-night='ready'] .ds-night-rail {
+  display: block;
+}
+
+.ds-night-rail ol {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-night-rail a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-right: var(--ds-space-2);
+  color: var(--night-text);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.ds-night-rail a::after {
+  content: '';
+  width: 0.85rem;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ds-fixed-paper) 62%, transparent);
+  box-shadow: 0 0 0 1px rgba(4, 5, 11, 0.55);
+  transition:
+    width 0.45s var(--night-ease),
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.ds-night-rail a span {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-night-glass-deep) 86%, transparent);
+  opacity: 0;
+  white-space: nowrap;
+  transform: translateX(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s var(--night-ease);
+}
+
+.ds-night-rail a:is(:hover, :focus-visible, [aria-current]) span {
+  opacity: 1;
+  transform: none;
+}
+
+.ds-night-rail a:hover::after {
+  width: 1.4rem;
+  background: var(--ds-fixed-paper);
+}
+
+.ds-night-rail a[aria-current]::after {
+  width: 2rem;
+  background: var(--ds-night-sand);
+  box-shadow: 0 0 14px var(--ds-fixed-accent);
+}
+
+/* ---- the timeline ------------------------------------------------------- */
+
+/* Lit as far as the year, or only where the chosen record lives. */
+.ds-night-ribbon {
+  position: fixed;
+  right: 4.6rem;
+  bottom: var(--ds-space-4);
+  z-index: 12; /* local: night stage layer: the timeline over the captions */
+  display: none;
+  width: min(31rem, 38vw);
+  padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-2);
+  border-radius: var(--night-radius);
+}
+
+.ds-night[data-night='ready'] .ds-night-ribbon {
+  display: block;
+}
+
+.ds-night-ribbon__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  margin-bottom: var(--ds-space-2);
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.ds-night-ribbon__head b {
+  color: var(--ds-night-sand);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ds-night-ribbon__bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 2.5rem;
+}
+
+.ds-night-ribbon__bars i {
+  flex: 1;
+  height: max(2px, calc(var(--h, 0) * 100%));
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--ds-fixed-paper) 17%, transparent);
+  transition:
+    background 0.45s,
+    box-shadow 0.45s,
+    opacity 0.45s;
+}
+
+.ds-night-ribbon__bars i.is-on {
+  background: linear-gradient(180deg, var(--ds-night-sand), var(--ds-fixed-accent));
+}
+
+.ds-night-ribbon.is-focus .ds-night-ribbon__bars i {
+  opacity: 0.42;
+}
+
+.ds-night-ribbon.is-focus .ds-night-ribbon__bars i.is-era {
+  opacity: 1;
+  background: linear-gradient(180deg, var(--ds-night-light), var(--ds-night-sand));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ds-fixed-accent) 75%, transparent);
+}
+
+.ds-night-ribbon__bars::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--ds-space-1) * -1);
+  bottom: 0;
+  left: calc(var(--u, 1) * 100%);
+  width: 1px;
+  background: var(--ds-fixed-paper);
+  box-shadow: 0 0 8px var(--ds-fixed-paper);
+}
+
+.ds-night-ribbon.is-focus .ds-night-ribbon__bars::after {
+  opacity: 0;
+}
+
+.ds-night-ribbon__axis {
+  position: relative;
+  height: 1.1rem;
+  margin-top: var(--ds-space-1);
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1rem;
+}
+
+.ds-night-ribbon__axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.ds-night-ribbon__axis span:first-child {
+  transform: none;
+}
+
+/* ---- Nearby ------------------------------------------------------------- */
+
+.ds-night-near {
+  height: 100svh;
+}
+
+.ds-night-panel {
+  position: fixed;
+  top: calc(var(--night-bar) + var(--ds-space-3));
+  left: var(--ds-space-3);
+  z-index: 15; /* local: night stage layer: the Nearby panel over the timeline */
+  display: flex;
+  flex-direction: column;
+  width: min(25.5rem, calc(100vw - var(--ds-space-6)));
+  max-height: calc(100svh - var(--night-bar) - var(--ds-space-6));
+  border-radius: calc(var(--ds-radius-lg) - 4px);
+  pointer-events: auto;
+  animation: ds-night-in 0.55s var(--night-ease);
+}
+
+@keyframes ds-night-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.ds-night-panel__body {
+  padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+
+.ds-night-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-top: 1px solid var(--night-line);
+}
+
+.ds-night-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+}
+
+.ds-night-place {
+  margin-top: var(--ds-space-3);
+}
+
+.ds-night-rows {
+  margin: var(--ds-space-4) calc(var(--ds-space-2) * -1) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: night-row;
+}
+
+.ds-night-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  width: 100%;
+  min-height: 3.75rem;
+  padding: var(--ds-space-3);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ds-duration-fast);
+}
+
+.ds-night-row::before {
+  content: counter(night-row, decimal-leading-zero);
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  counter-increment: night-row;
+}
+
+.ds-night-row:hover {
+  background: color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
+}
+
+.ds-night-row b {
+  grid-column: 2;
+  font-weight: 500;
+}
+
+.ds-night-row small {
+  grid-column: 2;
+  color: var(--night-soft);
+  font-size: var(--ds-text-caption);
+}
+
+.ds-night-row__d {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  align-self: center;
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The chosen record's place on the map, and the reader's own. */
+.ds-night-pulse {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.ds-night-pulse::before,
+.ds-night-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border: 1px solid var(--ds-night-sand);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ds-night-ring 2.8s var(--night-ease) infinite;
+}
+
+.ds-night-pulse::after {
+  animation-delay: 1.4s;
+}
+
+/* A record in the quiet state does not pulse. */
+.ds-night-pulse.is-quiet::before,
+.ds-night[data-still] .ds-night-pulse::before {
+  border-color: var(--ds-fixed-paper);
+  opacity: 0.55;
+  transform: scale(0.8);
+  animation: none;
+}
+
+.ds-night-pulse.is-quiet::after,
+.ds-night[data-still] .ds-night-pulse::after {
+  display: none;
+}
+
+@keyframes ds-night-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* "You are here": paper white, which no record's light is. */
+.ds-night-me {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ds-fixed-paper);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--ds-fixed-paper) 22%, transparent),
+    0 0 26px color-mix(in srgb, var(--ds-fixed-paper) 65%, transparent);
+}
+
+.ds-night[data-still] .ds-night-cue i {
+  animation: none;
+}
+
+/* ---- the header, as two glass groups ------------------------------------ */
+
+.ds-bar[data-world='night'] {
+  position: fixed;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.ds-bar[data-world='night'] .ds-bar__inner {
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  width: calc(100% - var(--ds-space-3) * 2);
+}
+
+.ds-bar[data-world='night'] .ds-bar__group {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  height: 100%;
+  padding-inline: var(--ds-space-4);
+  border-radius: var(--night-radius);
+  pointer-events: auto;
+}
+
+/* The glass is a layer of its own, so the group does not become the containing block of the
+   phone search sheet, which is fixed to the window. */
+.ds-bar[data-world='night'] .ds-bar__group::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* local: the glass sits behind its own group */
+  border: 1px solid var(--night-line);
+  border-radius: inherit;
+  background: var(--night-glass);
+  box-shadow: var(--night-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+.ds-bar[data-world='night'] .ds-bar__group--end {
+  flex: none;
+  padding-inline: var(--ds-space-2);
+}
+
+.ds-bar[data-world='night'] .ds-bar__tools {
+  gap: var(--ds-space-2);
+  margin-inline: 0;
+}
+
+.ds-bar[data-world='night'] .ds-bar__theme {
+  display: none;
+}
+
+.ds-bar[data-world='night'] .ds-bar__brand {
+  margin-right: 0;
+}
+
+/* Where the map is looking: compass, place, and the middle of the view. */
+.ds-night-where {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  margin: 0;
+  padding-left: var(--ds-space-4);
+  border-left: 1px solid var(--night-line);
+  color: var(--night-text);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ds-night-where svg {
+  flex: none;
+  color: var(--ds-fixed-paper);
+  transform: rotate(var(--night-north, 0deg));
+}
+
+.ds-night-where__north {
+  fill: var(--ds-night-sand);
+}
+
+.ds-night-where b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.ds-night-where span {
+  color: var(--night-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The motion switch as the bar's own icon: two bars to hold still, a triangle once held. The
+   words stay in the button as its name. */
+.ds-bar[data-world='night'] .ds-world-controls__button {
+  position: relative;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-full);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  box-shadow: none;
+  color: var(--night-text);
+  text-indent: -99rem;
+}
+
+.ds-bar[data-world='night'] .ds-world-controls__button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.ds-bar[data-world='night'] .ds-world-controls__button[aria-pressed='true'] {
+  border-color: var(--ds-night-sand);
+  color: var(--ds-night-sand);
+}
+
+.ds-bar[data-world='night'] .ds-world-controls__button[aria-pressed='true']::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
+}
+
+/* ---- narrower windows --------------------------------------------------- */
+
+/* The coordinates go first: the place name says where, and the tabs need the room. */
+@media (max-width: 79.9375rem) {
+  .ds-night-where span {
+    display: none;
+  }
+}
+
+/* A phone on its side has no room for the timeline between the header and a caption: the year
+   card and the captions carry the dates by themselves. */
+@media (max-height: 26rem) {
+  .ds-night[data-night] .ds-night-ribbon {
+    display: none;
+  }
+
+  /* The headline runs on one line here: two would push the opening caption under the header. It
+     is sized so its longest wording ("BlackStory, pinned to place.") still fits that line. */
+  .ds-night h1 {
+    margin: var(--ds-space-2) 0;
+    font-size: min(12svh, 6vw, 2.6rem);
+  }
+
+  .ds-night h1 br {
+    display: none;
+  }
+
+  /* The count gives up its size before the caption gives up its room. */
+  .ds-night-tally {
+    margin-top: var(--ds-space-2);
+  }
+
+  .ds-night-tally strong {
+    font-size: min(8svh, 1.75rem);
+  }
+
+  .ds-night-scene--hero .ds-night-actions {
+    margin-top: var(--ds-space-3);
+  }
+
+  .ds-night-stance {
+    font-size: var(--ds-text-subtitle);
+  }
+}
+
+/* Below 72rem there is no room beside the caption, so the timeline moves up under the header. */
+@media (max-width: 71.9375rem), (max-height: 38.75rem) {
+  /* `[data-night]` lifts these over the rules that show the rail and the cue once the map is in. */
+  .ds-night[data-night] .ds-night-rail,
+  .ds-night[data-night] .ds-night-cue,
+  .ds-night-ribbon__axis {
+    display: none;
+  }
+
+  .ds-night-ribbon {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+    right: var(--ds-space-3);
+    bottom: auto;
+    width: min(24rem, calc(100vw - var(--ds-space-6)));
+    padding: var(--ds-space-2) var(--ds-space-3);
+  }
+
+  .ds-night-ribbon__head {
+    margin-bottom: var(--ds-space-1);
+  }
+
+  .ds-night-ribbon__bars {
+    height: 1.3rem;
+  }
+
+  .ds-night-pin {
+    padding-top: calc(var(--night-bar) + var(--ds-space-18));
+  }
+
+  .ds-night-panel {
+    top: calc(var(--night-bar) + var(--ds-space-18));
+    max-height: calc(100svh - var(--night-bar) - var(--ds-space-18) - var(--ds-space-3));
+  }
+}
+
+/* Between the phone bar and a wide one the four tabs take the row: the place readout goes, and
+   "Near me" is its glyph alone. */
+@media (max-width: 63.9375rem) {
+  .ds-night-where {
+    display: none;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__near {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__near span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night,
+  [data-world='night'] {
+    --night-tab: calc(var(--ds-tabbar-h) + var(--ds-space-2));
+  }
+
+  /* The phone bar: the lockup and the place on the left, search and the motion switch on the
+     right. Nearby is the first tab at the foot. */
+  .ds-night-where {
+    display: flex;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__near {
+    display: none;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__group {
+    gap: var(--ds-space-3);
+    padding-inline: var(--ds-space-3);
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__group--end {
+    padding-inline: var(--ds-space-1);
+  }
+
+  .ds-night-where {
+    padding-left: var(--ds-space-3);
+  }
+
+  /* The tab bar floats as one glass capsule over the map. */
+  .ds-tabbar[data-world='night'] {
+    right: var(--ds-space-2);
+    bottom: max(var(--ds-space-2), env(safe-area-inset-bottom, 0px));
+    left: var(--ds-space-2);
+    height: 3.5rem;
+    padding: 0 var(--ds-space-1);
+    border: 1px solid var(--night-line);
+    border-radius: var(--night-radius);
+    background: var(--night-glass);
+    box-shadow: var(--night-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .ds-tabbar[data-world='night'] .ds-tabbar__tab {
+    color: var(--night-soft);
+  }
+
+  .ds-tabbar[data-world='night'] .ds-tabbar__tab[aria-current='page'] {
+    color: var(--ds-night-sand);
+  }
+
+  .ds-night-ribbon {
+    left: var(--ds-space-3);
+    width: auto;
+  }
+
+  .ds-night .maplibregl-ctrl-bottom-right {
+    top: calc(var(--night-bar) + var(--ds-space-16));
+    bottom: auto;
+  }
+
+  .ds-night-pin {
+    padding: calc(var(--night-bar) + var(--ds-space-4)) var(--ds-space-2)
+      calc(var(--night-tab) + var(--ds-space-2));
+  }
+
+  /* The caption keeps to the lower half, so the place it describes shows above it. */
+  .ds-night-card.ds-night-glass {
+    max-height: min(54svh, 100%);
+    padding: var(--ds-space-4) var(--ds-space-5);
+  }
+
+  .ds-night-card.ds-night-lit {
+    padding: 0;
+  }
+
+  .ds-night-card__in {
+    padding: var(--ds-space-4) var(--ds-space-5);
+  }
+
+  .ds-night-card--bare {
+    padding: 0 var(--ds-space-2) var(--ds-space-2);
+  }
+
+  .ds-night-card--bare::before {
+    inset: -2.5rem -1rem -1rem;
+  }
+
+  .ds-night-body.is-clamped {
+    -webkit-line-clamp: 4;
+  }
+
+  .ds-night-panel {
+    top: auto;
+    right: var(--ds-space-2);
+    bottom: calc(var(--night-tab) + var(--ds-space-2));
+    left: var(--ds-space-2);
+    width: auto;
+    max-height: 52svh;
+  }
+}
+
+/* A short phone: the caption may take three fifths of the window and its summary one line less,
+   so its last button is on the card and not under its edge. */
+@media (max-width: 47.9375rem) and (max-height: 50rem) {
+  .ds-night-card.ds-night-glass {
+    max-height: min(60svh, 100%);
+  }
+
+  .ds-night-body.is-clamped {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-width: 47.9375rem) and (max-height: 42rem) {
+  .ds-night-body.is-clamped {
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ---- where the map cannot start, and with no script --------------------- */
+
+/* The scenes are a plain document: each caption in turn, on the night sky. */
+.ds-night[data-night='unavailable'] .ds-night-scene {
+  height: auto;
+}
+
+.ds-night[data-night='unavailable'] .ds-night-pin {
+  position: static;
+  height: auto;
+  padding-block: var(--ds-space-12);
+}
+
+.ds-night[data-night='unavailable'] .ds-night-scene--hero .ds-night-pin {
+  padding-top: calc(var(--night-bar) + var(--ds-space-12));
+}
+
+@media (scripting: none) {
+  .ds-night .ds-night-scene {
+    height: auto;
+  }
+
+  .ds-night .ds-night-pin {
+    position: static;
+    height: auto;
+    padding-block: var(--ds-space-12);
+  }
+
+  .ds-night .ds-night-scene--hero .ds-night-pin {
+    padding-top: calc(var(--night-bar) + var(--ds-space-12));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-night .ds-night__map,
+  .ds-night .ds-night-btn,
+  .ds-night .ds-night-rail a::after,
+  .ds-night .ds-night-rail a span,
+  .ds-night .ds-night-ribbon__bars i {
+    transition: none;
+  }
+
+  .ds-night .ds-night-card {
+    filter: none;
+    transform: none;
+  }
+
+  .ds-night .ds-night-morph :is(span, .ds-night-morph__slot) {
+    transition: none;
+  }
+
+  .ds-night[data-night] .ds-night-scene .ds-night-w > span,
+  .ds-night[data-night] .ds-night-scene .ds-night-eyebrow::before,
+  .ds-night[data-night] .ds-night-scene .ds-night-ev i {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .ds-night[data-night]
+    .ds-night-scene
+    :is(
+      .ds-night-lede,
+      .ds-night-body,
+      .ds-night-more,
+      .ds-night-proof,
+      .ds-night-actions,
+      .ds-night-delta
+    ) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .ds-night .ds-night-cue i,
+  .ds-night .ds-night-panel {
+    animation: none;
+  }
+
+  .ds-night .ds-night-pulse::before {
+    opacity: 0.55;
+    transform: scale(0.8);
+    animation: none;
+  }
+
+  .ds-night .ds-night-pulse::after {
+    display: none;
+  }
+}

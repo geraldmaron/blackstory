@@ -24,7 +24,7 @@ const mapView = readFileSync(
   'utf8',
 );
 const homePage = readFileSync(
-  fileURLToPath(new URL('../../app/page.tsx', import.meta.url)),
+  fileURLToPath(new URL('../../app/(night)/page.tsx', import.meta.url)),
   'utf8',
 );
 const catalogSource = readFileSync(
