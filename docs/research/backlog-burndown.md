@@ -4,6 +4,8 @@ Status: proposed 2026-11-25; one-row proof published the same day. Revised after
 rejected the first draft. Counts are from `research.landscape_candidates`, `research.entity_evidence`,
 `research.entity_enrichment` and `reference.stories` read on that date.
 
+Command order for one wave, with what each stage reads, writes and stops on: [burndown-wave-runbook.md](burndown-wave-runbook.md).
+
 ## Recommendation
 
 Run the backlog as an evidence-first funnel on the tooling that already exists, cheapest step first,
@@ -713,3 +715,55 @@ merged before drafting. The main session's tokens aren't counted, and it rewrote
 4. **Add the city when a church shares its name with live ones.** The publisher refuses an exact match.
 
 669 rows are pending.
+
+## Review of the burn-down, and what it changed (2026-12-08)
+
+A review that evening picked 12 of the day's live records at random and checked each one against
+sources the record doesn't cite. Nine drew findings. The reviews had worked as built, because every
+quote was on the page it cited. The page was wrong, or the summary said more than the page did. A
+living congresswoman had the wrong birthplace, a bishop's election was a year late, and a "first in the
+nation" had no outside support. The first two were copied from BlackPast, the only source for those
+facts.
+
+### What changed
+
+1. **A web fact check runs before publish.** `research-batch.ts` asks Sol to check each approved text
+   against pages that aren't the record's own sources. A high or medium finding with a quote and a URL
+   holds that record. `--web-check-only` runs the same check on live records and writes nothing.
+2. **The wave steps are in the repo.** `burndown-wave.ts` replaces the scripts that were copied into a
+   temp folder for each wave, and [burndown-wave-runbook.md](burndown-wave-runbook.md) gives the order.
+3. **Drafters run the real validator.** `session-enrich-apply.ts --check-only` replaces the Python copy.
+4. **The drafting prompt carries the rules review taught**, so they no longer live in a per-wave brief.
+5. **A dropped connection is retried by the run**, and the publish step falls back to groups of three.
+6. **The finder reads an Exa key** from `EXA_API_KEY` when one is set. The key still has to be created.
+
+### Correcting the nine records
+
+Each fix dropped the detail, attributed it, or narrowed the sentence to what its quote says. None
+picked between two sources that disagree.
+
+The web check was then run on the corrected records. It passed four and held five with new findings,
+each with a quote from an outside page. A sixth hold was for an omission that left the text true, and
+the brief now rates those low. One record called a pastor the youngest chosen for his church,
+and the King Institute's dates show an earlier pastor was younger. Another dated a return to office to
+2000 where the Washington Post has 1999. The rest were years that sources give differently.
+
+Clearing all nine took up to six passes for one record. Three things made it slow.
+
+1. **Each pass found something new.** A record with ten dated facts has ten chances to disagree with
+   some page. Most of the later fixes cut a year from a sentence that stayed true without it.
+2. **The two reviews can pull against each other.** Text review asked for an attributed operating
+   period, and the web check then held the attributed years as disputed. Cutting the years settled it.
+3. **A fresh work dir pays for every review again.** Sol rejected a claim on the rerun that it had
+   passed in the wave. Keep the wave's work dir.
+
+The live check compared only the start of a summary, so it passed pages the edge cache was still
+serving from before a correction. It compares the whole summary now. A corrected page can keep its old
+text for up to an hour unless the Cloudflare zone is purged.
+
+### Not done
+
+- The other research-pool records published before this gate, about 170, haven't been through it. Five
+  of nine held on a sample that had already been corrected once, so expect most to draw a finding.
+- The Green Book records haven't been through it either.
+- 472 rows still wait on a web search, which waits on the Exa key.
