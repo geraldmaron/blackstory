@@ -65,7 +65,10 @@ test('record dates print in one long format, never as ISO days', () => {
 
 test('the rights rows are outside links, marked as such, the whole row the target', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('fair-housing-act-1968')} />);
-  assert.match(html, /ds-recpage__link-name ds-recpage__link-name--external/);
+  assert.match(
+    html,
+    /<a class="ds-recpage__link" href="https:[^"]+" rel="noopener noreferrer"><b>[^<]+<span aria-hidden="true"> ↗<\/span><\/b>/,
+  );
 });
 
 test('the hand-off refuses a reason string implying causation', async () => {
@@ -77,12 +80,12 @@ test('the hand-off refuses a reason string implying causation', async () => {
   );
 });
 
-test('a law takes the record anatomy: masthead, citation line, numbered sources, record file', () => {
+test('a law takes the record anatomy: caption, facts, numbered sources, record file', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('civil-rights-act-1964')} />);
   assert.match(html, /<h1 id="record-title" class="ds-recpage__title">/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">Where<\/dt>/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">When<\/dt>/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">Evidence<\/dt>/);
+  assert.match(html, /<dt>Where<\/dt>/);
+  assert.match(html, /<dt>When<\/dt>/);
+  assert.match(html, /<dt>Evidence<\/dt>/);
   assert.match(html, /<ol class="ds-evidence">/);
   assert.match(html, /Record file/);
   // The disclaimer is a plain line in the rights beat, not a warning box.

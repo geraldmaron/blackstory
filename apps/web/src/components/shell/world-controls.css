@@ -96,19 +96,6 @@ body:has(.ds-world-controls--inline) .ds-world-controls:not(.ds-world-controls--
   }
 }
 
-/* Phone record pages carry their own action bar on the bottom edge; the switches are on the
-   opening there. With documents mode on, the one switch sits above that bar. The bar runs to
-   tablet width. */
-@media (max-width: 63.9375rem) {
-  body:has(.ds-recpage) .ds-world-controls:not([data-documents]) {
-    display: none;
-  }
-
-  body:has(.ds-recpage) .ds-world-controls[data-documents] {
-    bottom: calc(var(--ds-tabbar-h, 4rem) + 4.5rem);
-  }
-}
-
 /* A very short window (a desktop at 400% zoom) has no spare edge: fixed switches would sit on the
    headline and its action. They stay first in the tab order and show when focused, as a skip
    link does. */

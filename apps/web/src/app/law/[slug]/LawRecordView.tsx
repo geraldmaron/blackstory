@@ -1,5 +1,5 @@
 /**
- * A law entry on the shared record anatomy: masthead, citation line, rail, record file. Its own
+ * A law entry on the shared record anatomy: caption, summary, side column, record file. Its own
  * body (what the law means, why it matters, the rights it gives today) arrives as body beats.
  *
  * A law has a jurisdiction, not a location, so the page carries no map exhibit. The design law
@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { faCircleHalfStroke, faLandmark, faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
+import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   formatRecordDate,
@@ -20,7 +20,6 @@ import {
   RecordPage,
   RecordProse,
   type RecordFileRow,
-  type RecordMetaItem,
 } from '../../../components/patterns/RecordPage';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
@@ -77,10 +76,10 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
   const handoff = buildLawRecordsHandoff(snapshot);
   const jurisdiction = jurisdictionLabel(snapshot.jurisdictionId);
 
-  const meta: RecordMetaItem[] = [
-    { label: humanizeLegalKind(snapshot.kind), icon: faScaleBalanced },
-    { label: jurisdiction, icon: faLandmark },
-    { label: legalStatusDisplay(snapshot.lawStatus), icon: faCircleHalfStroke },
+  const meta = [
+    humanizeLegalKind(snapshot.kind),
+    jurisdiction,
+    legalStatusDisplay(snapshot.lawStatus),
   ];
 
   const sources: EvidenceItem[] = (
@@ -180,7 +179,6 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
           ...(explainer?.reviewedAt ? { published: explainer.reviewedAt } : {}),
         },
       }}
-      sourcesAnchor="sources"
       file={file}
       pager={{
         label: 'Laws in order',

@@ -20,9 +20,12 @@
  */
 
 import { useEffect, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { syncThemeColorMeta } from '@repo/ui';
 import { MapMomentStage } from './map-stage/MapMoment';
 import { MapStageProvider } from './map-stage/MapStage';
+import { NightStage } from './night/NightStage';
+import { isNightPath } from '../lib/nav/surface-classes';
 import { OfflineNotice } from './OfflineNotice';
 import { SiteShellFooter } from './SiteShellFooter';
 import { SiteShellHeader } from './SiteShellHeader';
@@ -35,6 +38,9 @@ export type SiteShellProvidersProps = {
 export function SiteShellProviders({ children }: SiteShellProvidersProps) {
   // The browser chrome follows the site's theme, not the OS one the viewport tags are keyed on.
   useEffect(() => syncThemeColorMeta(), []);
+  // The night stage lives here, above the page template, so one map stays alive across every
+  // night surface. A surface that has not moved yet renders on paper with no stage at all.
+  const night = isNightPath(usePathname() || '/');
   return (
     <MapMomentStage>
       <MapStageProvider>
@@ -43,7 +49,9 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
           {/* Straight after the bar: the switches that stop motion come before the content that moves. */}
           <WorldControls />
           <OfflineNotice />
-          <div className="ds-shell-body">{children}</div>
+          <div className="ds-shell-body">
+            {night ? <NightStage>{children}</NightStage> : children}
+          </div>
           <SiteShellFooter />
         </div>
       </MapStageProvider>

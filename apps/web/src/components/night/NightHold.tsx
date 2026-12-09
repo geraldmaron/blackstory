@@ -1,0 +1,154 @@
+'use client';
+
+/**
+ * A document on the night stage (docs/ui/redesign-2026-12.md section 8, "Record"): the stage is
+ * held in the top of the page, on one record's light when the page is about a record, and the
+ * page below it is solid ink. This is the stage's half. It reads the page's top block
+ * (`.ds-night-doc__top`) and the caption inside it, puts the camera on the record at no sharper
+ * a zoom than its stored precision, ties the caption to the light, and lets the stage sleep once
+ * the reader has scrolled past it.
+ *
+ * With no light (a record with no public place, or a page that is not about one) the stage rests
+ * on the country. The reader does not steer the map here: the document scrolls, and "Explore
+ * nearby" opens the same place where the map is theirs.
+ */
+import React, { useEffect, useMemo, useRef } from 'react';
+import type { Light } from '../../lib/night/lights';
+import { clamp } from './night-math';
+import { isPhone, openingCamera } from './night-engine';
+import { useNightStage } from './NightStage';
+
+void React;
+
+/** Street-level zoom never sharper than the record's stored precision. */
+export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
+
+export function NightHold({ light: given = null }: { readonly light?: Light | null }) {
+  const { engine } = useNightStage();
+  // A re-render hands over an equal record as a new object: the camera moves for a new record only.
+  const light = useMemo(() => given, [given?.id]);
+  const markRef = useRef<HTMLSpanElement | null>(null);
+
+  // The top block's height is the stage's band: the timeline sits at its foot (night.css).
+  useEffect(() => {
+    const top = markRef.current?.closest('.ds-night-doc')?.querySelector('.ds-night-doc__top');
+    const root = markRef.current?.closest<HTMLElement>('.ds-night');
+    if (!(top instanceof HTMLElement) || !root) return undefined;
+    const set = () => root.style.setProperty('--night-band', `${top.offsetHeight}px`);
+    set();
+    const observer = new ResizeObserver(set);
+    observer.observe(top);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--night-band');
+    };
+  }, []);
+
+  useEffect(() => {
+    const doc = markRef.current?.closest('.ds-night-doc');
+    const top = doc?.querySelector<HTMLElement>('.ds-night-doc__top');
+    if (!engine || !top) return undefined;
+    const card = top.querySelector<HTMLElement>('.ds-night-card');
+    const quiet = light?.quiet ?? false;
+
+    // The room the map has: beside the caption on a wide window, above it on a phone, and never
+    // under the solid page below the band.
+    const padding = () => {
+      const band = top.offsetHeight;
+      const box = card?.getBoundingClientRect();
+      const bar = Math.min(118, Math.round(window.innerHeight * 0.18));
+      const under = Math.max(0, window.innerHeight - band);
+      const phone = isPhone();
+      const cardTop = box ? box.top + window.scrollY : band;
+      const pad = {
+        top: bar,
+        right: 0,
+        left: !phone && box ? Math.round(Math.min(box.right, window.innerWidth * 0.5)) : 0,
+        bottom: Math.round(phone ? Math.max(under, window.innerHeight - cardTop) : under),
+      };
+      // MapLibre needs some window left between its paddings.
+      pad.bottom = Math.min(pad.bottom, window.innerHeight - pad.top - 96);
+      return pad;
+    };
+
+    engine.asleep = false;
+    engine.interactive(false);
+    engine.setYear(2100);
+    engine.ribbonAt(1, 2100);
+    engine.select(light);
+    engine.whereName = () => 'United States';
+
+    const cold = performance.now() - engine.born < 1500;
+    const cut = engine.still || quiet || cold;
+    let settled = cut;
+    const began = performance.now();
+    // Named so the cleanup can take it back: a flight this effect started and a later run of it
+    // cut short must not report itself finished and start the turn under the new flight.
+    const onArrive = () => {
+      settled = true;
+      // A quiet record is a still frame; a reader's own hand on the map ends the turn too.
+      engine.orbiting = !!light && !quiet && engine.selected === light && engine.touchedAt < began;
+    };
+    if (light) {
+      const zoom = ZOOM_BY_RANK[light.rank] ?? 11.8;
+      const view = { center: [light.c[0], light.c[1]] as [number, number], pitch: 62 };
+      if (cut) {
+        // Arriving with the page, the map is already there, a little back, and eases in.
+        engine.map.jumpTo({
+          ...view,
+          zoom: engine.still || quiet ? zoom : zoom - 0.5,
+          bearing: -18,
+          padding: padding(),
+        });
+        if (!engine.still && !quiet) engine.map.easeTo({ zoom, bearing: 6, duration: 2600 });
+      } else {
+        engine.map.flyTo({
+          ...view,
+          zoom,
+          bearing: engine.map.getBearing() + 40,
+          padding: padding(),
+          duration: 2800,
+          curve: 1.3,
+        });
+      }
+    } else {
+      const [lng, lat, zoom, pitch, bearing] = openingCamera();
+      const rest = { center: [lng, lat] as [number, number], zoom, pitch, bearing };
+      if (cut) engine.map.jumpTo({ ...rest, padding: padding() });
+      else engine.map.flyTo({ ...rest, padding: padding(), duration: 2400 });
+    }
+    if (engine.map.isMoving()) engine.map.once('moveend', onArrive);
+    else onArrive();
+
+    // The caption's line to its light fades as the page scrolls, and past the band the stage rests.
+    let asleep = false;
+    const onScroll = () => {
+      const band = top.offsetHeight;
+      const gone = window.scrollY > band;
+      if (gone !== asleep) {
+        asleep = gone;
+        engine.asleep = gone;
+      }
+      engine.tie(card, light, light ? clamp(1 - window.scrollY / (band * 0.45)) : 0);
+    };
+    onScroll();
+    const onResize = () => {
+      if (settled) engine.map.setPadding(padding());
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      engine.map.off('moveend', onArrive);
+      engine.asleep = false;
+      engine.orbiting = false;
+      engine.setNear([]);
+      engine.select(null);
+      engine.tie(null, null, 0);
+    };
+  }, [engine, light]);
+
+  return <span ref={markRef} hidden />;
+}

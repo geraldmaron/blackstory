@@ -9,7 +9,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { faBook, faCalendar, faPenNib } from '@fortawesome/free-solid-svg-icons';
+import { faBook } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   formatRecordDate,
@@ -18,7 +18,6 @@ import {
   RecordPage,
   type RecordFact,
   type RecordFileRow,
-  type RecordMetaItem,
 } from '../../../components/patterns/RecordPage';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
@@ -45,8 +44,6 @@ const STATUS_WORDS: Readonly<Record<string, string>> = {
 export type BookArchiveRecord = {
   readonly href: string;
   readonly name: string;
-  /** `/explore?selected=…` when the record has a public point. */
-  readonly mapHref?: string;
 };
 
 function plural(count: number, noun: string): string {
@@ -85,39 +82,6 @@ export function challengeWhen(challenges: readonly DatedChallenge[]): RecordFact
   };
 }
 
-/** "2022-2023" as "2022–23": a school year set as one numeral, so it cannot read as a date. */
-function shortSchoolYear(schoolYear: string): string {
-  const match = /^(\d{4})\D+(\d{2,4})$/.exec(schoolYear.trim());
-  return match ? `${match[1]}–${match[2]!.slice(-2)}` : schoolYear.trim();
-}
-
-/**
- * The display numeral beside the title, captioned: next to the publication year in the meta
- * line, a bare challenge year would read as a date about the book.
- */
-export function challengeNumeral(
-  challenges: readonly DatedChallenge[],
-): { value: string; caption: string } | undefined {
-  const schoolYears = [
-    ...new Set(challenges.map((c) => c.schoolYear?.trim()).filter((y): y is string => !!y)),
-  ].sort();
-  if (schoolYears.length > 0) {
-    return {
-      value: shortSchoolYear(schoolYears[0]!),
-      caption: schoolYears.length === 1 ? 'Challenge school year' : 'First challenge on file',
-    };
-  }
-  const years = challenges
-    .map((c) => c.challengeYear)
-    .filter((y): y is number => y !== undefined)
-    .sort((a, b) => a - b);
-  if (years.length === 0) return undefined;
-  return {
-    value: String(years[0]),
-    caption: new Set(years).size === 1 ? 'Challenge year' : 'First challenge on file',
-  };
-}
-
 export function BookRecordView({
   view,
   related,
@@ -135,17 +99,14 @@ export function BookRecordView({
   const authors = book.authors.map((author) => author.name);
   const published = /^\d{4}/.exec(book.publishedDate)?.[0];
   const coverIsbn = coverIsbnForBook(book);
-  const numeral = challengeNumeral(challenges);
   const bookshop = book.purchaseLinks.find((link) => link.retailer === 'bookshop');
   const lookups = book.purchaseLinks.filter((link) => link.retailer !== 'bookshop');
   const isbn = book.identifiers.find((id) => id.system === 'isbn-13' || id.system === 'isbn-10');
   const stateName = (code: string) => states.find((entry) => entry.code === code)?.name ?? code;
 
-  const meta: RecordMetaItem[] = [
-    { label: 'Book', icon: faBook },
-    ...(authors.length > 0 ? [{ label: authors.join(', '), icon: faPenNib }] : []),
-    ...(published ? [{ label: published, icon: faCalendar }] : []),
-  ];
+  const meta = ['Book', ...(authors.length > 0 ? [authors.join(', ')] : []), published].filter(
+    (part): part is string => !!part,
+  );
 
   const sources: EvidenceItem[] = book.citations.map((citation, index) => {
     const date = formatRecordDate(citation.publishedAt);
@@ -245,7 +206,6 @@ export function BookRecordView({
           detail: `${plural(challenges.length, 'challenge report')}`,
         },
       ]}
-      {...(numeral ? { numeral } : {})}
       {...(coverIsbn
         ? {
             lead: (
@@ -262,7 +222,6 @@ export function BookRecordView({
           }
         : {})}
       actions={{
-        ...(archiveRecord?.mapHref ? { map: { href: archiveRecord.mapHref } } : {}),
         ...(bookshop
           ? {
               extra: {
@@ -276,7 +235,6 @@ export function BookRecordView({
         correctionHref: `/corrections?target=${encodeURIComponent(book.id)}`,
         cite: { title: book.title, url: absolutePublicUrl(`/books/${book.slug}`) },
       }}
-      sourcesAnchor="sources"
       file={file}
     >
       {challenges.length > 0 ? (

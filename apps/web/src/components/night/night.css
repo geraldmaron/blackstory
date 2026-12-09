@@ -46,6 +46,15 @@ body:has(.ds-night) {
   padding-top: 0;
 }
 
+/* The stage is mounted above the page's wrapper (SiteShellProviders), so the wrapper must not
+   make a layer of its own: the page takes its place among the stage's layers by itself. */
+.ds-night > .ds-shell-page-transition,
+.ds-night > .ds-shell-page-transition > .ds-shell-page-transition__content {
+  position: static;
+  z-index: auto;
+  isolation: auto;
+}
+
 /* The old paper plate is not part of this world (MapStage builds no map unless spoken to). */
 body:has(.ds-night) .ds-map-stage {
   display: none;
@@ -1291,6 +1300,12 @@ html:has(.ds-night-near) {
   margin-inline: 0;
 }
 
+/* The search field is a target like the buttons beside it. */
+.ds-bar[data-world='night'] .ds-bar__search {
+  height: 2.75rem;
+  border-radius: var(--ds-radius-full);
+}
+
 .ds-bar[data-world='night'] .ds-bar__theme {
   display: none;
 }
@@ -1691,5 +1706,203 @@ html:has(.ds-night-near) {
 
   .ds-night .ds-night-pulse::after {
     display: none;
+  }
+}
+
+/* ---- a document on the stage -------------------------------------------- */
+
+/*
+ * A page that is read, not traveled (a record, a story's text, a trust page): the stage is held
+ * in the top of the page, the band, and below it the page is solid ink. `--night-band` is the
+ * top block's own height, written by NightHold; the value here stands in before script.
+ */
+.ds-night:has(.ds-night-doc) {
+  --night-band: 68svh;
+}
+
+.ds-night-doc {
+  /* The page's side margin, and the same margin once the 72rem grid is centered in the window. */
+  --night-gutter: clamp(1rem, 4.5vw, 4.5rem);
+  --night-edge: max(var(--night-gutter), calc((100% - 72rem) / 2));
+}
+
+.ds-night-doc__top {
+  position: relative;
+  z-index: 4; /* local: the caption and what opens from it, over the page that follows */
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(26rem, 68svh, 46rem);
+  padding: calc(var(--night-bar) + var(--ds-space-8)) var(--night-edge) var(--ds-space-10);
+}
+
+/* With no light to hold, the stage rests behind a shorter top. */
+.ds-night-doc[data-band='short'] .ds-night-doc__top {
+  min-height: clamp(17rem, 42svh, 26rem);
+}
+
+/* The caption is part of the page here: it grows with its text and never scrolls inside. */
+.ds-night-doc__top .ds-night-card {
+  width: min(31rem, 100%);
+  transform: none;
+  filter: none;
+}
+
+.ds-night-doc__top .ds-night-card.ds-night-glass {
+  max-height: none;
+}
+
+.ds-night-doc__top .ds-night-card__in {
+  overflow: visible;
+}
+
+.ds-night-doc__sheet {
+  --night-scrim: calc(var(--night-bar) + var(--ds-space-4));
+  position: relative;
+  padding: var(--night-scrim) var(--night-gutter) var(--ds-space-16);
+  /* The page's top edge catches the ember along the horizon it rises over. */
+  background:
+    linear-gradient(
+        90deg,
+        var(--night-line),
+        color-mix(in srgb, var(--ds-night-ember) 75%, transparent) 28%,
+        color-mix(in srgb, var(--ds-night-light) 85%, transparent) 46%,
+        color-mix(in srgb, var(--ds-night-ember) 60%, transparent) 64%,
+        var(--night-line)
+      )
+      top / 100% 1px no-repeat,
+    var(--ds-night-ink);
+  box-shadow: 0 -28px 60px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+/* The header floats over a page that scrolls, so whatever passes under it falls to ink first. */
+.ds-night:has(.ds-night-doc)::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 14; /* local: night stage layer: over everything that scrolls under the header */
+  height: calc(var(--night-bar) + var(--ds-space-2));
+  background: linear-gradient(var(--ds-night-ink) calc(100% - var(--ds-space-5)), transparent);
+  pointer-events: none;
+}
+
+.ds-night-doc__sheet a:not([class]) {
+  color: var(--night-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ds-night-sand) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.ds-night-doc__sheet a:not([class]):hover {
+  color: var(--ds-night-sand);
+}
+
+/* The timeline belongs to the stage, so on a document it sits at the foot of the band and
+   leaves with it. */
+.ds-night:has(.ds-night-doc) .ds-night-ribbon {
+  position: absolute;
+  top: var(--night-band);
+  bottom: auto;
+  right: max(4.6rem, calc((100% - 72rem) / 2));
+  transform: translateY(calc(-100% - var(--ds-space-6)));
+}
+
+/* The map's credits stay in the band too, at its foot, where the page never covers them. */
+.ds-night:has(.ds-night-doc) .maplibregl-ctrl-bottom-right {
+  top: calc(var(--night-band) - 3.5rem);
+  bottom: auto;
+}
+
+/* A row that is a link to its own page, not a choice in a panel. */
+a.ds-night-row {
+  text-decoration: none;
+}
+
+.ds-night-proof dd small {
+  display: block;
+  color: var(--night-faint);
+  font-size: var(--ds-text-caption);
+}
+
+@media (max-width: 71.9375rem), (max-height: 38.75rem) {
+  /* The timeline is under the header here, so the top block starts below it. */
+  .ds-night:has(.ds-night-doc) .ds-night-ribbon {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+    right: var(--ds-space-3);
+    transform: none;
+  }
+
+  .ds-night-doc__top {
+    padding-top: calc(var(--night-bar) + var(--ds-space-18));
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  /* A phone: the map above, the caption across the foot of the band. */
+  .ds-night-doc {
+    --night-gutter: var(--ds-space-4);
+  }
+
+  .ds-night-doc__top {
+    min-height: 0;
+    padding: calc(var(--night-bar) + 34svh) var(--ds-space-3) var(--ds-space-6);
+  }
+
+  .ds-night:has(.ds-night-doc) .maplibregl-ctrl-bottom-right {
+    top: calc(var(--night-bar) + var(--ds-space-16));
+  }
+
+  /* Below the timeline and the map's credit, however short the window. */
+  .ds-night-doc[data-band='short'] .ds-night-doc__top {
+    min-height: 0;
+    padding-top: calc(var(--night-bar) + max(16svh, 7.75rem));
+  }
+
+  .ds-night-doc__top .ds-night-card {
+    width: 100%;
+  }
+
+  .ds-night-doc__sheet {
+    padding-bottom: calc(var(--night-tab) + var(--ds-space-12));
+  }
+}
+
+/* A phone on its side: the caption beside the map, as on a wide window. */
+@media (max-height: 26rem) {
+  .ds-night-doc__top,
+  .ds-night-doc[data-band='short'] .ds-night-doc__top {
+    min-height: 0;
+    padding-top: calc(var(--night-bar) + var(--ds-space-4));
+  }
+
+  .ds-night-doc__top .ds-night-card {
+    width: min(24rem, 60%);
+  }
+}
+
+/* Where the map cannot start the band is only the caption, on the night sky, and the line that
+   says so stands above it in the page instead of floating over the reading. */
+.ds-night[data-night='unavailable'] .ds-night-doc__top,
+.ds-night[data-night='unavailable'] .ds-night-doc[data-band='short'] .ds-night-doc__top {
+  min-height: 0;
+  padding-top: calc(var(--night-bar) + var(--ds-space-18));
+}
+
+.ds-night:has(.ds-night-doc) > .ds-night__note {
+  position: absolute;
+  top: calc(var(--night-bar) + var(--ds-space-4));
+  bottom: auto;
+  left: max(clamp(1rem, 4.5vw, 4.5rem), calc((100% - 72rem) / 2));
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night[data-night='unavailable'] .ds-night-doc__top,
+  .ds-night[data-night='unavailable'] .ds-night-doc[data-band='short'] .ds-night-doc__top {
+    padding-top: calc(var(--night-bar) + var(--ds-space-24));
+  }
+
+  .ds-night:has(.ds-night-doc) > .ds-night__note {
+    left: var(--ds-space-3);
   }
 }

@@ -8,18 +8,18 @@
  * What the page states is bounded by what the record carries:
  *  - connections are the record's own typed relationships, each with its relation in words;
  *    proximity and collection membership never become a link here (P-02);
- *  - the map exhibit frames the stored precision, a law is drawn at its jurisdiction and never as
- *    a site, and "Open in maps" appears only for a visitable site at site precision (P-03); no
- *    line claims an object still stands;
- *  - a quiet record's exhibits are the quiet variant and its map is a still frame (P-04);
+ *  - the stage holds the record at its stored precision, a law is held at its jurisdiction and
+ *    never as a site, and "Open in maps" appears only for a visitable site at site precision
+ *    (P-03); no line claims an object still stands;
+ *  - a quiet record's exhibits are the quiet variant and the stage under it is a still frame
+ *    (P-04);
  *  - grade, kind, era and status each appear once; release ids and pipeline tokens never print.
  */
 import React from 'react';
 import Link from 'next/link';
-import { ExhibitFrame, Receipt, Timeline } from '@repo/ui';
+import { Timeline } from '@repo/ui';
 import { containsInternalId, stripInternalIds } from '@repo/public-contracts/narrative-text';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleHalfStroke, faLandmark, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import type { PublicEntityView, RelatedNeighborView } from '../../../data/public-seed';
 import {
   formatRecordDate,
@@ -29,7 +29,6 @@ import {
   RecordProse,
   type RecordConnection,
   type RecordFileRow,
-  type RecordMetaItem,
 } from '../../../components/patterns/RecordPage';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
@@ -47,12 +46,8 @@ import {
 } from '../../../components/entity/copy';
 import { humanizeToken } from '../../../components/entity/format';
 import { RecordFigures } from '../../../components/data/figures/RecordFigures';
-import { RecordMap } from '../../../components/map-embed/RecordMap';
-import {
-  readWarmRecordMapContext,
-  mapHrefInPlace,
-  type RecordPlace,
-} from '../../../lib/map-experience/record-place';
+import { readWarmRecordMapContext } from '../../../lib/map-experience/record-place';
+import { fromLightRows, precisionRank, toLightRow, type Light } from '../../../lib/night/lights';
 import { buildEvidenceCards } from '../../../lib/evidence';
 import { confidenceTierPhrase } from '../../../lib/evidence/confidence-language';
 import {
@@ -69,7 +64,6 @@ import { mapPrecisionFor, precisionInWords } from '../../../lib/map-experience/g
 
 export { mapPrecisionFor };
 import { mapToneFromTopics } from '../../../lib/map-experience/kind-encoding';
-import { kindIconFor } from '../../../lib/map-experience/kind-icons';
 import { buildExternalMapsSearchUrl } from '../../../lib/geography/external-maps-url';
 import { shouldShowVisitBlock } from '../../../lib/geography/visit-handoff';
 import { isDisplayableJurisdictionLabel } from '../../../lib/public-data/map-projection';
@@ -107,12 +101,6 @@ void React;
 
 type StoryCitation = ReturnType<typeof storiesCiting>[number];
 
-/**
- * The map exhibit is a side-column frame: at the site zoom (14) a swamp or a field is an empty
- * tile, so it stops at 12, where the nearest town and water show. The mark stays a site dot, so
- * precision is not overstated; "Open on the map" still frames the record at its full precision.
- */
-const RAIL_MAP_MAX_ZOOM = 12;
 type Point = { readonly lat: number; readonly lng: number };
 
 /* Small pure helpers. */
@@ -213,8 +201,8 @@ export type EntityRecordViewProps = {
   readonly arrival?: DiscoveryState;
   /** The public point the map draws, when the record has one. */
   readonly point?: Point;
-  /** The place the record is counted in on the place map (`loadRecordPlace`). */
-  readonly place?: RecordPlace;
+  /** The record as the night stage draws it, at the precision the page states. */
+  readonly light?: Light;
   readonly returns?: PlaceDiscoveryReturn;
   readonly citing?: readonly StoryCitation[];
   readonly crossReferences?: readonly EntityCrossReferenceSurface[];
@@ -228,7 +216,7 @@ export function EntityRecordView({
   entity,
   arrival = EMPTY_DISCOVERY_STATE,
   point,
-  place: recordPlace,
+  light,
   returns,
   citing = [],
   crossReferences = [],
@@ -246,14 +234,10 @@ export function EntityRecordView({
   const quiet = isQuietRecord(entity);
   const mapPrecision = mapPrecisionFor(entity);
 
-  /* The place glyph belongs to the place; a place-kind record's kind word takes a landmark. */
-  const kindIcon = kindIconFor(entity.kind, tone);
-  const meta: RecordMetaItem[] = [
-    { label: anatomy.kindLabel, icon: kindIcon === faLocationDot ? faLandmark : kindIcon },
-    ...(place && place.toLowerCase() !== entity.displayName.toLowerCase()
-      ? [{ label: place, icon: faLocationDot }]
-      : []),
-    ...(status ? [{ label: status, icon: faCircleHalfStroke }] : []),
+  const meta = [
+    anatomy.kindLabel,
+    ...(place && place.toLowerCase() !== entity.displayName.toLowerCase() ? [place] : []),
+    ...(status ? [status] : []),
   ];
 
   /* Topic pills: registry topics only (never a free-text tag), at most four, none on a quiet record. */
@@ -310,28 +294,7 @@ export function EntityRecordView({
     },
     {
       label: 'When' as const,
-      /* Each decade in the label becomes a pill; the words between them ("to") stay plain. */
-      value: eraKnown ? (
-        <span className="ds-recpage__pills">
-          {anatomy.eraLabel.split(/(\d{4}s)/u).flatMap((part, index) =>
-            part.trim() === ''
-              ? []
-              : /^\d{4}s$/u.test(part)
-                ? [
-                    <span key={index} className="ds-recpage__pill">
-                      {part}
-                    </span>,
-                  ]
-                : [
-                    <span key={index} className="ds-recpage__pill-join">
-                      {part.trim()}
-                    </span>,
-                  ],
-          )}
-        </span>
-      ) : (
-        'Not dated yet'
-      ),
+      value: eraKnown ? anatomy.eraLabel : 'Not dated yet',
     },
     {
       label: 'Evidence' as const,
@@ -355,8 +318,7 @@ export function EntityRecordView({
     },
   ];
 
-  /* The exhibits: the photograph leads; without one the map does (no record carries a source
-     document image yet, which would stand between them). */
+  /* The exhibit: the record's photograph. The map is the stage the page stands on. */
   const visitInput = {
     displayName: entity.displayName,
     locationLabel: entity.locationLabel,
@@ -370,7 +332,6 @@ export function EntityRecordView({
     point && shouldShowVisitBlock(visitInput)
       ? buildExternalMapsSearchUrl({ ...point, query: anatomy.whereLabel })
       : undefined;
-  const statePostalCode = findUsStateFromJurisdictionLabel(entity.jurisdictionLabel)?.postalCode;
   const photograph = entity.primaryImage ? (
     <RecordImage
       entityId={entity.id}
@@ -380,33 +341,6 @@ export function EntityRecordView({
       width={400}
     />
   ) : undefined;
-  const mapExhibit = point ? (
-    <ExhibitFrame
-      id={`${entity.id}-map`}
-      kind="map"
-      ground="ink"
-      basis={precisionInWords(mapPrecision)}
-      variant={quiet ? 'quiet' : 'full'}
-      receipt={<Receipt source={whereValue} detail="Place as the record states it" />}
-    >
-      <RecordMap
-        lat={point.lat}
-        lng={point.lng}
-        label={String(entity.kind) === 'person' ? (place ?? whereValue) : entity.displayName}
-        precision={mapPrecision}
-        {...(statePostalCode ? { statePostalCode } : {})}
-        maxZoom={RAIL_MAP_MAX_ZOOM}
-        /* A law drawn at its jurisdiction is not counted in the town it was passed in. */
-        {...(recordPlace && mapPrecision === entity.locationPrecision
-          ? { place: recordPlace }
-          : {})}
-        caption={false}
-        still={quiet}
-      />
-    </ExhibitFrame>
-  ) : undefined;
-  const lead = photograph ?? mapExhibit;
-
   /* The way back: the list or map the reader came from, or the register. */
   const fromList = arrival.view === 'list' && returns !== undefined;
   const fromNarrowedMap =
@@ -560,18 +494,9 @@ export function EntityRecordView({
         ) : undefined
       }
       facts={facts}
-      {...(lead ? { lead } : {})}
-      {...(photograph && mapExhibit ? { map: mapExhibit } : {})}
+      {...(photograph ? { lead: photograph } : {})}
+      {...(light ? { light } : {})}
       actions={{
-        ...(point && returns
-          ? {
-              map: {
-                href: recordPlace
-                  ? mapHrefInPlace(returns.mapHref, recordPlace.key)
-                  : returns.mapHref,
-              },
-            }
-          : {}),
         ...(externalMapsHref ? { externalMapsHref } : {}),
         correctionHref: `/corrections?target=${encodeURIComponent(entity.id)}`,
         cite: {
@@ -582,7 +507,6 @@ export function EntityRecordView({
             : {}),
         },
       }}
-      {...(evidence.length > 0 ? { sourcesAnchor: 'sources' } : {})}
       file={file}
       {...(fromList && (returns.previousHref || returns.nextHref)
         ? {
@@ -667,7 +591,10 @@ export async function EntityRecordPage({
   const state = isLaw && jurisdiction?.postalCode === 'DC' ? undefined : jurisdiction?.name;
   const warm = peekRecordCatalogs(entity.revision.releaseId);
   const returns = recordDiscoveryReturn(entity.id, arrival, feature !== undefined, warm);
-  const [crossReferences, cites, { place, county }] = await Promise.all([
+  // A law is held at its jurisdiction, so the rank follows the precision the page states.
+  const row = feature ? fromLightRows([toLightRow(feature)])[0] : undefined;
+  const light = row ? { ...row, rank: precisionRank(mapPrecisionFor(entity)) } : undefined;
+  const [crossReferences, cites, { county }] = await Promise.all([
     resolveEntityCrossReferences(entity.id),
     resolveCitesEdgeIndex(),
     readWarmRecordMapContext(entity.id, feature ? warm?.entities : undefined),
@@ -687,7 +614,7 @@ export async function EntityRecordPage({
       entity={entity}
       arrival={arrival}
       {...(point ? { point } : {})}
-      {...(place ? { place } : {})}
+      {...(light ? { light } : {})}
       returns={returns}
       citing={storiesCiting(cites, entity.id)}
       crossReferences={crossReferences}

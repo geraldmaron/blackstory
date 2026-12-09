@@ -25,7 +25,15 @@ export const nightReadout = {
 /** What a press asked Nearby to open on: the reader's own position, or a named place. */
 export type NearRequest =
   | { readonly kind: 'locate' }
-  | { readonly kind: 'place'; readonly name: string; readonly c: readonly [number, number] };
+  | {
+      readonly kind: 'place';
+      readonly name: string;
+      readonly c: readonly [number, number];
+      /** What the list is ordered from, when it is not the middle of a town. */
+      readonly note?: string;
+      /** The id of the record the request came from, left out of its own list. */
+      readonly from?: string;
+    };
 
 let pending: { readonly request: NearRequest; readonly at: number } | null = null;
 /** A held request outlives only the navigation its press started, never a later visit. */
@@ -37,6 +45,9 @@ export function askNear(request: NearRequest): void {
   if (handler) handler(request);
   else pending = { request, at: Date.now() };
 }
+
+/** True while a press is waiting for Nearby to mount. */
+export const nearRequestHeld = (): boolean => !!pending && Date.now() - pending.at < HOLD_MS;
 
 /**
  * Nearby's subscription. A request made just before it mounted is delivered once; a reload or a

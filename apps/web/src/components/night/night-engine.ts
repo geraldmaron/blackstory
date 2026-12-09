@@ -121,6 +121,10 @@ export class NightEngine {
   private readonly onResize = () => this.drawStars();
   /** When the reader last put a hand on the map (performance.now), so a flight can yield to it. */
   touchedAt = 0;
+  /** When the stage started: a page that arrives with it cuts to its place instead of flying. */
+  readonly born = performance.now();
+  /** Nothing of the stage is in view (a document scrolled past it): each frame does no work. */
+  asleep = false;
   private readonly stopOrbit = () => {
     this.orbiting = false;
     this.touchedAt = performance.now();
@@ -453,6 +457,10 @@ export class NightEngine {
     if (this.dead) return;
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
+    if (this.asleep) {
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
     const { map, els } = this;
     this.driver?.(now, dt);
     if (this.orbiting && !this.still) map.setBearing(map.getBearing() + dt * 2);

@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * The night stage (docs/ui/redesign-2026-12.md section 8): one living map behind the front page
- * and Nearby, mounted by their shared layout so it stays alive between them.
+ * The night stage (docs/ui/redesign-2026-12.md section 8): one living map behind every night
+ * surface, mounted by the shell (`SiteShellProviders`) so it stays alive between them.
  *
  * Why this is not `MapStage`: that stage is a flat paper plate whose own law keeps it out from
  * behind text and off every projection but Mercator, and its style application owns a fixed set
@@ -17,6 +17,7 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './night.css';
 import { isWebGlAvailable } from '../../lib/map-experience/map-libre-lifecycle';
 import { holdStill } from '../../lib/map-experience/world-prefs';
 import { fromLightRows, type Light, type LightRow } from '../../lib/night/lights';

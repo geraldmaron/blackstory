@@ -15,6 +15,7 @@
       "apps/web/src/app/reading-page.css": 1,
       "apps/web/src/app/records/records-index.css": 3,
       "apps/web/src/app/shell.css": 2,
+      "apps/web/src/components/night/night.css": 2,
       "apps/web/src/components/page/page-kit.css": 7,
       "apps/web/src/components/patterns/command-palette/command-palette.css": 2,
       "apps/web/src/components/patterns/destination-icon.css": 2,

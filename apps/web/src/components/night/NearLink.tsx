@@ -34,7 +34,12 @@ export function NearLink({
   children,
 }: {
   /** A named place to open on. Without one the press asks for the reader's position. */
-  readonly place?: { readonly name: string; readonly c: readonly [number, number] };
+  readonly place?: {
+    readonly name: string;
+    readonly c: readonly [number, number];
+    readonly note?: string;
+    readonly from?: string;
+  };
   readonly className?: string;
   readonly children: React.ReactNode;
 }) {

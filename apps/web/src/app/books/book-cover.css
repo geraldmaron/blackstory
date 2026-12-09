@@ -78,8 +78,8 @@
   white-space: nowrap;
 }
 
-/* On a book's record page the cover is the record's image: shown at the rail's full width (the
-   shared rule holds media covers to 180px) and pinned to the sheet with a flat copper offset. */
+/* On a book's record page the cover is the record's image, pinned to the page with a flat copper
+   offset. */
 .ds-recpage .ds-recpage__cover.ds-book-cover {
   justify-self: stretch;
   width: min(100%, 20rem);
@@ -88,12 +88,4 @@
     inset 0 0 0 var(--ds-border-width) var(--ds-rule),
     var(--ds-space-2) var(--ds-space-2) 0 var(--ds-material-copper);
   overflow: visible;
-}
-
-/* The rail's affiliate disclosure is one meta line under its link, not a paragraph. */
-.ds-recpage .ds-recpage__extra-note {
-  max-width: none;
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-caption);
-  letter-spacing: 0.02em;
 }

@@ -13,7 +13,8 @@ import Link from 'next/link';
 import { PlaceControl, type PlaceResolved } from '../../components/map-experience/PlaceControl';
 import { nightPadding, placedWords } from '../../components/night/night-engine';
 import { milesLabel } from '../../components/night/night-math';
-import { onNearRequest } from '../../components/night/night-readout';
+import { nearRequestHeld, onNearRequest } from '../../components/night/night-readout';
+import { ZOOM_BY_RANK } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
 import {
   buildCoarseLocationAnalyticsEvent,
@@ -42,18 +43,25 @@ type Area = {
   readonly mine: boolean;
   /** A record picked on the map, kept at the head of its own list. */
   readonly pin?: Light;
+  /** The record whose page asked for its surroundings: it is the middle, not a neighbor. */
+  readonly from?: string;
 };
 
-/** Street-level zoom never sharper than the record's stored precision. */
-const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
+/**
+ * Where the reader last was here, so Back from a full record returns to the same list and place.
+ * Memory only, like the request that opens this page: gone on reload, never in the address.
+ */
+let kept: { readonly area: Area; readonly index: number | null } | null = null;
 
 export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   const { engine, lights, feedFailed } = useNightStage();
   /** Counts the reader's choices, so a slow answer to an earlier one is dropped. */
   const asked = useRef(0);
   const atHome = useRef(true);
-  const [area, setArea] = useState<Area | null>(null);
-  const [index, setIndex] = useState<number | null>(null);
+  // A press that asked for somewhere new is on its way: it opens on that, not on the last place.
+  const [back] = useState(() => (nearRequestHeld() ? null : kept));
+  const [area, setArea] = useState<Area | null>(back?.area ?? null);
+  const [index, setIndex] = useState<number | null>(back?.index ?? null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [said, say] = useState('');
@@ -64,7 +72,14 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
 
   const near = useMemo(
-    () => (area && lights ? nearTo(lights, area.c, area.pin) : null),
+    () =>
+      area && lights
+        ? nearTo(
+            area.from ? lights.filter((light) => light.id !== area.from) : lights,
+            area.c,
+            area.pin,
+          )
+        : null,
     [area, lights],
   );
   const rows = useMemo(
@@ -74,7 +89,8 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   const shown = index === null ? null : (rows[index]?.light ?? null);
   useEffect(() => {
     atHome.current = area === null;
-  }, [area]);
+    kept = area ? { area, index } : null;
+  }, [area, index]);
 
   const open = useCallback((next: Area, at: number | null = null) => {
     asked.current += 1;
@@ -129,7 +145,8 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
         else
           open({
             title: request.name,
-            note: 'Nearest to the middle of town first.',
+            note: request.note ?? 'Nearest to the middle of town first.',
+            ...(request.from ? { from: request.from } : {}),
             c: request.c,
             mine: false,
           });

@@ -1,432 +1,286 @@
-/**
- * The record page (components/patterns/RecordPage.tsx): one anatomy for entity, place, invention,
- * law and book (docs/ui/DESIGN.md section 9.1). The only stylesheet a record route loads besides
- * the shared kit.
+/*
+ * The record page on the night stage (components/patterns/RecordPage.tsx,
+ * docs/ui/redesign-2026-12.md section 8, "Record").
  *
- * One square paper sheet: the name in display type with its year, the lede, then the reading
- * beside a side column (the record at a glance, the actions, the lead exhibit, the map exhibit on
- * ink), and the record file ruled off at the foot. Sections open with a 2px ink rule.
- *
- * Desktop: two columns inside `.ds-recpage__main`. Phone and tablet: one column, ordered exhibit,
- * name, summary, facts, the first beat, map, the other beats; the actions pin as a bottom row
- * above the tab bar.
+ * The caption over the map and the band it stands in are the stage's own pieces
+ * (`.ds-night-doc`, components/night/night.css). This sheet is the record's page below the map:
+ * the summary, the body beats, what stands beside them, and the record file.
  */
-
 @import '../components/page/page-kit.css';
 
 .ds-recpage {
-  /* One pill box for every capsule on the page: masthead tags, decades, grade, topics. */
-  --recpage-pill-h: 1.75rem;
-  --recpage-pill-pad: 0.65rem;
-  padding-block: var(--ds-space-8) var(--ds-space-18);
-  color: var(--ds-ink);
+  --recpage-measure: 41rem;
 }
 
-.ds-recpage__grid {
-  --ds-sheet-pad: var(--ds-space-12);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-
-.ds-recpage__icon {
-  width: 0.875em;
-  height: 0.875em;
-  flex: none;
-}
-
-/* —— 1. crumb, the name leading, then the era numeral beside the meta line —————————— */
-.ds-recpage__head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'crumb crumb'
-    'title title'
-    'numeral meta';
-  align-items: end;
-  gap: var(--ds-space-4) var(--ds-space-6);
-  min-width: 0;
-  margin-bottom: var(--ds-space-8);
-}
-
-.ds-recpage__head > .ds-recpage__crumb {
-  grid-area: crumb;
-}
-
-.ds-recpage__head > .ds-recpage__title {
-  grid-area: title;
-}
-
-/* An undated record has no numeral: the meta line takes the whole row. */
-.ds-recpage__head:not(:has(.ds-recpage__numeral)) > .ds-recpage__meta {
-  grid-column: 1 / -1;
-}
-
-/* The meta line and the numeral share one baseline (see .ds-recpage__numeral). */
-.ds-recpage__head > .ds-recpage__meta {
-  grid-area: meta;
-  align-self: last baseline;
-}
-
-/* The era is secondary: a numeral at headline size, soft, on the meta line's baseline. */
-.ds-recpage__numeral {
-  grid-area: numeral;
-  align-self: last baseline;
-  font-size: var(--ds-text-headline);
-}
-
-/* A numeral that needs naming: the caption under it, in mono, on the meta line's floor. */
-.ds-recpage__numeral--captioned {
-  display: grid;
-  justify-items: start;
-  gap: var(--ds-space-1);
-  margin-bottom: 0;
-  font-size: var(--ds-text-headline);
-  line-height: 1;
-}
-
-.ds-recpage__numeral--captioned > .ds-numeral {
-  font-size: inherit;
-  line-height: 0.9;
-}
-
-.ds-recpage__numeral-caption {
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-meta);
-  font-weight: 600;
-  letter-spacing: var(--ds-tracking-meta);
-  text-transform: uppercase;
-}
+/* —— the caption ——————————————————————————————————————————————————————— */
 
 .ds-recpage__crumb {
-  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
-  min-height: 44px;
-  margin-block: calc(-1 * var(--ds-space-3)) calc(-1 * var(--ds-space-2));
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
+  min-height: 2.75rem;
+  margin-top: calc(var(--ds-space-3) * -1);
+  color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   font-weight: 500;
   text-decoration: none;
 }
 
 .ds-recpage__crumb:hover {
-  color: var(--ds-ink);
+  color: var(--ds-night-sand);
 }
 
-.ds-recpage__crumb .ds-recpage__icon {
-  transition: transform var(--ds-duration-fast) var(--ds-ease-entrance);
-}
-
-.ds-recpage__crumb:hover .ds-recpage__icon {
-  transform: translateX(-3px);
-}
-
-/* The name leads: display weight, held under the display ceiling so a long name stays legible. */
-.ds-recpage__title {
-  max-width: 20ch;
-  margin: 0;
-  font-family: var(--ds-font-display);
-  font-size: clamp(2.25rem, 1rem + 5.5vw, 5.5rem);
-  font-weight: var(--ds-weight-display);
-  line-height: 0.96;
-  letter-spacing: var(--ds-tracking-display);
-  text-wrap: balance;
+/* The name is the page's one headline. It is held to the caption, so a long name steps down a
+   role instead of running to five lines over the map. */
+.ds-night .ds-recpage__title {
+  margin: var(--ds-space-3) 0 var(--ds-space-1);
+  font-size: min(var(--ds-text-headline), 9.5vw);
+  line-height: 1;
   overflow-wrap: break-word;
 }
 
-.ds-recpage__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-1) var(--ds-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-body-sm);
-  line-height: 1.4;
+.ds-night .ds-recpage__title[data-long] {
+  font-size: calc(var(--ds-text-title) * 1.4);
+  line-height: 1.08;
 }
 
-/* Each item wraps whole with its glyph, so a wrap never strands punctuation at a line start. */
-.ds-recpage__meta-item {
+/* The grade is a link to the claims it grades: a glyph and a word, never color alone. */
+.ds-recpage__grade {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  /* A pill: kind, place and status read as tags on the masthead's ground. Same box as every
-     other pill on the page (see the shared pill spec below). */
-  min-height: var(--recpage-pill-h);
-  padding: 0 var(--recpage-pill-pad);
-  gap: var(--ds-space-1);
-  font-size: var(--ds-text-caption);
-  font-weight: 600;
-  border: var(--ds-border-width) solid color-mix(in srgb, var(--ds-ink) 22%, transparent);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--ds-ink) 9%, transparent);
-  color: var(--ds-ink);
-}
-
-.ds-recpage__meta-item .ds-recpage__icon {
-  color: var(--ds-accent-graphic);
-}
-
-/* The shared record pill: a copper-tinted capsule in the meta voice (decades, tags). */
-.ds-recpage__pills {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2);
+  color: var(--night-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ds-night-sand) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
-.ds-recpage__pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--recpage-pill-h);
-  padding: 0 var(--recpage-pill-pad);
-  border: var(--ds-border-width) solid color-mix(in srgb, var(--ds-accent-graphic) 55%, transparent);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--ds-accent-graphic) 18%, transparent);
-  color: var(--ds-ink);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ds-recpage__tags {
-  margin: var(--ds-space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ds-recpage__pill--link {
-  position: relative;
-  text-decoration: none;
-  transition: background-color var(--ds-duration-fast) var(--ds-ease-entrance);
-}
-
-/* The pill stays compact; its hit area still reaches 44px. */
-.ds-recpage__pill--link::after,
+/* A full-height target without a taller row. */
 .ds-recpage__grade::after {
   content: '';
   position: absolute;
-  inset: -0.5625rem 0; /* measured from inside the 1px border: 9px each way makes 44 */
+  inset: -0.75rem 0;
 }
 
-/* Above the detail line that follows, which otherwise takes the lower half of the hit area. */
-.ds-recpage__grade {
-  z-index: 1; /* local: inside its own fact row */
+.ds-recpage__icon {
+  flex: none;
+  width: 0.875em;
+  height: 0.875em;
+  color: var(--grade-hue, var(--ds-night-sand));
 }
 
-.ds-recpage__pill--link:hover {
-  background: color-mix(in srgb, var(--ds-accent-graphic) 32%, transparent);
+/* A long label (a law's "records from the 1860s on the map") wraps inside its button. */
+.ds-recpage__caption .ds-night-btn {
+  max-width: 100%;
+  padding-block: var(--ds-space-2);
+  line-height: 1.25;
+  white-space: normal;
 }
 
-.ds-recpage__pill--link:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
-  outline-offset: var(--ds-focus-offset);
+.ds-recpage__caption .ds-night-actions {
+  position: relative;
+  align-items: center;
+  margin-top: var(--ds-space-5);
 }
 
-.ds-recpage__pill-join {
-  color: var(--ds-ink-muted);
+/* Cite is one of the caption's own buttons, and its citations open across the caption's width. */
+.ds-recpage__cite {
+  position: static;
+}
+
+.ds-recpage__cite > .ds-cite__toggle {
+  padding: 0 var(--ds-space-5);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-full);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  color: var(--night-text);
   font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* —— 2. lede ——————————————————————————————————————————————————————————————— */
-.ds-recpage__lede {
+.ds-recpage__cite > .ds-cite__toggle::before {
+  content: none;
+}
+
+.ds-recpage__cite > .ds-cite__panel {
+  inset-inline: 0;
+  top: 100%;
+  width: auto;
+  border-color: var(--night-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-night-glass-deep);
+}
+
+/* —— the page below the map ——————————————————————————————————————————— */
+
+.ds-recpage__grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--recpage-measure)) minmax(15rem, 21rem);
+  grid-template-areas:
+    'intro side'
+    'body side';
+  align-items: start;
+  justify-content: space-between;
+  gap: 0 clamp(2rem, 6vw, 6rem);
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.ds-recpage__intro {
+  grid-area: intro;
+}
+
+.ds-recpage__body {
+  grid-area: body;
   min-width: 0;
 }
 
-.ds-recpage__lede-text {
-  margin: 0;
-  max-width: 62ch;
+.ds-recpage__side {
+  grid-area: side;
+  display: grid;
+  gap: var(--ds-space-10);
+  min-width: 0;
+}
+
+/* The summary opens the reading, in the editorial face. */
+.ds-recpage__lede {
+  color: var(--night-text);
   font-family: var(--ds-font-editorial);
-  /* Smaller than the original lede; it leads by ink and leading, not by size. */
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  color: var(--ds-ink);
+  font-size: var(--ds-text-editorial-lede);
+  line-height: 1.42;
   text-wrap: pretty;
 }
 
-.ds-recpage__lede[data-clamp] .ds-recpage__lede-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  overflow: hidden;
+.ds-recpage__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-5);
+  padding: 0;
+  list-style: none;
 }
 
-.ds-recpage__lede-toggle:checked ~ .ds-recpage__lede-text {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: none;
-}
-
-.ds-recpage__lede-close,
-.ds-recpage__lede-toggle:checked ~ .ds-recpage__lede-more .ds-recpage__lede-open {
-  display: none;
-}
-
-.ds-recpage__lede-toggle:checked ~ .ds-recpage__lede-more .ds-recpage__lede-close {
-  display: inline;
-}
-
-.ds-recpage__lede-more {
+.ds-recpage__tag {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: var(--ds-ink);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-body-sm);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--ds-border-control);
-  text-underline-offset: 0.25em;
-  cursor: pointer;
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-4);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-full);
+  color: var(--night-soft);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color var(--ds-duration-fast),
+    color var(--ds-duration-fast);
 }
 
-.ds-recpage__lede-more:hover {
-  text-decoration-color: currentColor;
-}
-
-.ds-recpage__lede-toggle:focus-visible ~ .ds-recpage__lede-more {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
-  outline-offset: var(--ds-focus-offset);
-  border-radius: var(--ds-radius-sm);
+.ds-recpage__tag:hover {
+  border-color: var(--ds-night-sand);
+  color: var(--ds-night-sand);
 }
 
 /* A content note: one quiet line, never a warning slab. */
 .ds-recpage__note {
-  max-width: 62ch;
-  margin-top: var(--ds-space-3);
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
+  margin-top: var(--ds-space-4);
+  color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   line-height: 1.5;
 }
 
 .ds-recpage__note strong {
-  color: var(--ds-ink);
+  color: var(--night-text);
   font-weight: 600;
 }
 
 .ds-recpage__note-more summary {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 2.75rem;
   cursor: pointer;
 }
 
 .ds-recpage__note-toggle {
   text-decoration: underline;
-  text-decoration-color: var(--ds-border-control);
+  text-decoration-color: color-mix(in srgb, var(--ds-night-sand) 70%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-}
-
-.ds-recpage__note-more summary:hover .ds-recpage__note-toggle {
-  color: var(--ds-ink);
-  text-decoration-color: currentColor;
-}
-
-.ds-recpage__note-more summary:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
-  outline-offset: var(--ds-focus-offset);
-  border-radius: var(--ds-radius-sm);
 }
 
 .ds-recpage__note-more p {
   margin: 0 0 var(--ds-space-2);
 }
 
-/* —— 3. the record at a glance: a ruled list on the page's own paper, opened by a 2px rule
-   (docs/ui/DESIGN.md section 7.4). On a desktop it stands beside the lede, at the top of the
-   rail's column. —— */
-.ds-recpage__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: var(--ds-space-8) 0 0;
-  padding-block: var(--ds-space-4);
-  border-top: 2px solid var(--ds-ink);
-  border-bottom: var(--ds-border-width) solid var(--ds-rule);
-  color: var(--ds-ink);
+.ds-recpage__beat {
+  margin-top: var(--ds-space-12);
 }
 
-.ds-recpage__fact {
-  display: grid;
-  align-content: start;
-  gap: var(--ds-space-1);
-  min-width: 0;
-  padding-right: var(--ds-space-4);
+.ds-night .ds-recpage__beat .ds-section-heading {
+  margin: 0 0 var(--ds-space-5);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--night-line);
+  font-size: calc(var(--ds-text-title) * 1.15);
+  line-height: 1.15;
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-4));
 }
 
-.ds-recpage__fact + .ds-recpage__fact {
-  padding-left: var(--ds-space-4);
-  border-left: var(--ds-border-width) solid var(--ds-rule);
+.ds-recpage__prose {
+  color: var(--night-soft);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-editorial);
+  line-height: 1.62;
 }
 
-/* The label is the meta role (mono, small caps-tracked); the value carries the weight. */
-.ds-recpage__fact-label {
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-meta);
-  font-weight: 600;
-  letter-spacing: var(--ds-tracking-meta);
-  text-transform: uppercase;
+.ds-recpage__prose p {
+  margin: 0 0 var(--ds-space-4);
 }
 
-.ds-recpage__fact-value,
-.ds-recpage__fact-detail {
+.ds-recpage__prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* Connected records and the stories that cite this one: the whole row is the link. */
+.ds-recpage__links {
   margin: 0;
-  overflow-wrap: anywhere;
+  padding: 0;
+  list-style: none;
 }
 
-.ds-recpage__fact-value {
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-body);
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.ds-recpage__fact-detail {
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-  line-height: 1.4;
-}
-
-/* The grade link is itself a 44px target; the row absorbs the extra height. */
-.ds-recpage__grade {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
+.ds-recpage__link {
+  display: grid;
   gap: var(--ds-space-1);
-  min-height: var(--recpage-pill-h);
-  padding-inline: var(--recpage-pill-pad);
-  font-family: var(--ds-font-sans);
+  min-height: 3.5rem;
+  padding: var(--ds-space-3) var(--ds-space-2);
+  border-bottom: 1px solid var(--night-line);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--ds-duration-fast);
+}
+
+.ds-recpage__link:hover {
+  background: color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
+}
+
+.ds-recpage__link b {
+  font-weight: 500;
+}
+
+.ds-recpage__link small {
+  color: var(--night-soft);
   font-size: var(--ds-text-caption);
-  font-weight: 600;
-  border: var(--ds-border-width) solid
-    color-mix(in srgb, var(--grade-hue, var(--ds-ink-muted)) 55%, transparent);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--grade-hue, var(--ds-ink-muted)) 14%, transparent);
 }
 
-/* The glyph carries the tier's hue (evidence-list.css); the word carries the meaning. */
-.ds-recpage__grade .ds-recpage__icon {
-  color: var(--grade-hue, var(--ds-ink-muted));
-}
-
-/* —— 4. the side column: actions, the lead exhibit, the map exhibit ———————————— */
-.ds-recpage__lead,
-.ds-recpage__map {
-  min-width: 0;
-}
+/* —— beside the reading ——————————————————————————————————————————————— */
 
 .ds-recpage__photo {
   display: grid;
@@ -439,182 +293,39 @@
   width: 100%;
   height: auto;
   max-height: 30rem;
+  border-radius: var(--ds-radius-md);
   object-fit: contain;
-  background: var(--ds-surface-sunken);
+  background: var(--ds-night-glass-deep);
 }
 
 .ds-recpage__photo .ds-entity-photo__credit {
   margin: 0;
+  color: var(--night-faint);
   font-size: var(--ds-text-caption);
   line-height: 1.45;
 }
 
-.ds-recpage__actions {
+.ds-recpage__near .ds-night-rows {
+  margin: var(--ds-space-2) calc(var(--ds-space-3) * -1) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: night-row;
+}
+
+.ds-recpage__near .ds-night-actions {
+  margin-top: var(--ds-space-3);
+}
+
+.ds-recpage__more {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  flex-wrap: wrap;
   gap: var(--ds-space-2);
 }
 
-.ds-recpage__action {
-  justify-content: flex-start;
-}
-
-/* The Cite control keeps its own small face; it lines up with the quiet actions' text. */
-.ds-recpage__cite {
-  align-self: flex-start;
-  margin-inline: var(--ds-space-2);
-}
-
-.ds-recpage__action.ds-button--secondary {
-  justify-content: center;
-}
-
-/* The book's affiliate link, with its disclosure directly beneath it. */
 .ds-recpage__extra {
   display: grid;
   justify-items: start;
   gap: var(--ds-space-1);
-}
-
-.ds-recpage__extra .ds-recpage__action {
-  gap: var(--ds-space-2);
-}
-
-.ds-recpage__extra-note {
-  margin: 0;
-  max-width: 40ch;
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-  line-height: 1.45;
-}
-
-.ds-recpage__phone-only {
-  display: none;
-}
-
-/* —— 5. body beats ———————————————————————————————————————————————————————— */
-.ds-recpage__body {
-  min-width: 0;
-}
-
-.ds-recpage__beat {
-  margin-top: var(--ds-space-12);
-}
-
-/* Each beat opens with a 2px ink rule and its heading (DESIGN.md section 7.4). */
-.ds-recpage__beat .ds-section-heading {
-  margin: 0 0 var(--ds-space-4);
-  padding-top: var(--ds-space-3);
-  border-top: 2px solid var(--ds-ink);
-  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
-  line-height: 1.15;
-  letter-spacing: var(--ds-tracking-title);
-  scroll-margin-top: calc(56px + var(--ds-space-6));
-}
-
-.ds-recpage__prose {
-  max-width: 65ch;
-  color: var(--doc-ink-2);
-  font-family: var(--ds-font-editorial);
-  font-size: var(--ds-text-subtitle);
-  line-height: 1.62;
-}
-
-.ds-recpage__prose p {
-  margin: 0 0 var(--ds-space-4);
-}
-
-.ds-recpage__prose p:last-child {
-  margin-bottom: 0;
-}
-
-/* Typed connections, citing stories, a law's agencies: ruled two-line rows, the whole row the link. */
-.ds-recpage__links {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: var(--ds-border-width) solid var(--ds-rule);
-}
-
-.ds-recpage__link-row {
-  position: relative;
-  display: grid;
-  gap: var(--ds-space-1);
-  min-height: 44px;
-  padding-block: var(--ds-space-3);
-  border-bottom: var(--ds-border-width) solid var(--ds-rule);
-}
-
-.ds-recpage__link-name {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: 44px;
-  gap: var(--ds-space-2);
-  color: var(--ds-ink);
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-subtitle);
-  font-weight: 600;
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-/* The row is the hit target; the focus ring still draws on the link itself. */
-.ds-recpage__link-name::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.ds-recpage__link-row:hover .ds-recpage__link-name {
-  color: var(--ds-accent);
-}
-
-.ds-recpage__link-name--external {
-  text-decoration: underline;
-  text-decoration-color: var(--ds-border-control);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.ds-recpage__link-name--external .ds-recpage__icon {
-  width: 0.75em;
-  height: 0.75em;
-  color: var(--ds-ink-muted);
-}
-
-.ds-recpage__link-relation {
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-body-sm);
-}
-
-/*
- * One link style for every link that is not running prose: evidence titles, the citation line's
- * grade, table cells, record-file values, quiet asides. Ink with a 1px control underline; copper
- * only on hover. Copper at rest is for links inside prose paragraphs (the lede and body beats).
- */
-.ds-recpage__grade,
-.ds-recpage__table a,
-.ds-recpage__file a,
-.ds-recpage__aside a,
-.ds-recpage__terms a {
-  color: var(--ds-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--ds-border-control);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.ds-recpage__grade:hover,
-.ds-recpage__table a:hover,
-.ds-recpage__file a:hover,
-.ds-recpage__aside a:hover,
-.ds-recpage__terms a:hover {
-  color: var(--ds-accent);
-  text-decoration-color: currentColor;
 }
 
 /* A quiet line under a beat: the legal disclaimer, a report's limits. */
@@ -622,23 +333,9 @@
 .ds-recpage__terms {
   max-width: 62ch;
   margin: var(--ds-space-4) 0 0;
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
+  color: var(--night-faint);
   font-size: var(--ds-text-body-sm);
   line-height: 1.5;
-}
-
-/* A book cover: the real art, at its own proportion, never stretched to the rail. */
-.ds-recpage .ds-recpage__lead .ds-book-cover.ds-recpage__cover {
-  width: min(100%, 180px);
-  margin: 0;
-}
-
-/* Without script nothing marks the cover loaded, so it is simply shown. */
-@media (scripting: none) {
-  .ds-recpage .ds-book-cover[data-art='pending'] .ds-book-cover__img {
-    opacity: 1;
-  }
 }
 
 /* A cover that fails to load leaves no typeset stand-in behind on the record page. */
@@ -653,6 +350,13 @@
   border-radius: var(--ds-radius-sm);
 }
 
+/* Without script nothing marks the cover loaded, so it is simply shown. */
+@media (scripting: none) {
+  .ds-recpage .ds-book-cover[data-art='pending'] .ds-book-cover__img {
+    opacity: 1;
+  }
+}
+
 /* A ruled data table (book challenges). */
 .ds-recpage__table-wrap {
   overflow-x: auto;
@@ -661,31 +365,39 @@
 .ds-recpage__table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .ds-recpage__table th {
   padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-2) 0;
-  color: var(--ds-ink-muted);
-  font-weight: 500;
+  border-bottom: 1px solid var(--night-line);
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
   font-size: var(--ds-text-caption);
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-align: left;
-  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  text-transform: uppercase;
 }
 
 .ds-recpage__table td {
   padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3) 0;
+  border-bottom: 1px solid var(--night-line);
   vertical-align: top;
-  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+}
+
+.ds-recpage__cell--year {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  white-space: nowrap;
 }
 
 /*
  * Below 768px a five-column table cannot hold a district name, so each challenge becomes a ruled
  * two-line row from the same markup: state and district, then school year, status and source.
  */
-@media (max-width: 47.99rem) {
+@media (max-width: 47.9375rem) {
   .ds-recpage__table,
   .ds-recpage__table tbody {
     display: block;
@@ -701,7 +413,7 @@
   }
 
   .ds-recpage__table tbody {
-    border-top: var(--ds-border-width) solid var(--ds-rule);
+    border-top: 1px solid var(--night-line);
   }
 
   .ds-recpage__table tr {
@@ -713,7 +425,7 @@
     align-items: baseline;
     gap: var(--ds-space-1) var(--ds-space-3);
     padding-block: var(--ds-space-3);
-    border-bottom: var(--ds-border-width) solid var(--ds-rule);
+    border-bottom: 1px solid var(--night-line);
   }
 
   .ds-recpage__table td {
@@ -743,7 +455,7 @@
 
   .ds-recpage__cell--status {
     grid-area: status;
-    color: var(--ds-ink-muted);
+    color: var(--night-faint);
   }
 
   .ds-recpage__cell--source {
@@ -752,451 +464,163 @@
   }
 }
 
-.ds-recpage__cell--year {
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-caption);
-  white-space: nowrap;
-}
+/* —— the record file ————————————————————————————————————————————————— */
 
-.ds-recpage__plain-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--ds-space-1);
-}
-
-/* —— 6. the record file: ruled off at the sheet's foot ——————————————————————————— */
 .ds-recpage__file {
-  margin-top: var(--ds-space-12);
+  max-width: 72rem;
+  margin: var(--ds-space-16) auto 0;
   padding-top: var(--ds-space-6);
-  border-top: 2px solid var(--ds-ink);
-}
-
-.ds-recpage__file-title {
-  margin: 0 0 var(--ds-space-3);
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-display-3);
-  font-weight: var(--ds-weight-headline);
-  letter-spacing: var(--ds-tracking-title);
+  border-top: 1px solid var(--night-line);
 }
 
 .ds-recpage__file-rows {
   display: grid;
-  margin: 0;
-  font-family: var(--ds-font-sans);
+  gap: var(--ds-space-4);
+  margin-top: var(--ds-space-5);
+  color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   line-height: 1.5;
 }
 
-.ds-recpage__file-row {
+.ds-recpage__file-rows > div {
   display: grid;
-  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
-  gap: var(--ds-space-1) var(--ds-space-4);
-  padding-block: var(--ds-space-3);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--ds-space-4);
 }
 
-/* The same meta role as the fact labels, so the file reads as the record's index card. */
-.ds-recpage__file-row dt {
-  color: var(--ds-ink-muted);
+.ds-recpage__file-rows dt {
+  color: var(--night-faint);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-meta);
-  font-weight: 600;
-  letter-spacing: var(--ds-tracking-meta);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.9;
   text-transform: uppercase;
 }
 
-.ds-recpage__file-row dd {
+.ds-recpage__file-rows dd {
+  max-width: var(--recpage-measure);
   margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
-/* —— 7. the pager: two blocks on the table's ground under the sheet (ink in the dark theme,
-   outlined paper in the light one), the neighbors' names large ———————— */
+.ds-recpage__plain-list {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* —— previous and next, when the reader came from a list ————————————————— */
+
 .ds-recpage__pager {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
+  align-items: center;
   gap: var(--ds-space-4);
-  margin-top: var(--ds-space-4);
+  max-width: 72rem;
+  margin: var(--ds-space-12) auto 0;
 }
 
 .ds-recpage__step {
   display: grid;
-  align-content: start;
-  gap: var(--ds-space-2);
-  min-height: 44px;
-  padding: var(--ds-space-6) var(--ds-space-8);
-  border-radius: 0;
-  box-shadow: inset 0 0 0 var(--ds-border-width) var(--ds-ground-edge);
-  color: var(--ds-ink);
+  gap: var(--ds-space-1);
+  min-height: 3.5rem;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-md);
+  color: inherit;
   text-decoration: none;
-  transition: background-color var(--ds-duration-fast) var(--ds-ease-entrance);
+  transition: border-color var(--ds-duration-fast);
 }
 
 .ds-recpage__step:hover {
-  background: var(--ds-surface-raised);
+  border-color: var(--ds-night-sand);
 }
 
 .ds-recpage__step--next {
-  justify-items: end;
   text-align: right;
 }
 
-.ds-recpage__step-dir {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-}
-
-.ds-recpage__step-name {
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-title);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--ds-tracking-title);
-  text-wrap: balance;
-}
-
-.ds-recpage__step:hover .ds-recpage__step-name {
-  color: var(--ds-accent);
-}
-
+.ds-recpage__step small,
 .ds-recpage__position {
-  align-self: center;
-  color: var(--ds-ink-muted);
+  color: var(--night-faint);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-caption);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
-/* —— phone and tablet: one column, actions pinned at the bottom ————————
-   Reading order (DESIGN.md section 9.1): exhibit, name, summary, facts, the first beat (an
-   entity's claims), map, the other beats, the record file. The main block, the side column and
-   the body dissolve, so each part is the sheet's own item and takes its place by `order`. */
-@media (max-width: 63.99rem) {
+.ds-recpage__step b {
+  font-weight: 500;
+}
+
+/* —— one column —————————————————————————————————————————————————————— */
+
+@media (max-width: 63.9375rem) {
+  /* The photograph follows the summary and what is nearby follows the reading. */
   .ds-recpage__grid {
-    --ds-sheet-pad: var(--ds-space-6);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: var(--recpage-measure);
   }
 
-  .ds-recpage__main,
-  .ds-recpage__side,
-  .ds-recpage__body {
+  .ds-recpage__side {
     display: contents;
   }
 
-  .ds-recpage__lead {
+  .ds-recpage__intro {
     order: 1;
-    max-width: 40rem;
-    margin-bottom: var(--ds-space-6);
   }
 
-  /* The name stays on the first screen under a tall photograph, a map or a cover, on a short
-     window too (a desktop at 200 percent zoom). */
-  .ds-recpage__lead .ds-recpage__photo-img,
-  .ds-recpage__lead .ds-record-map__frame[data-ground] {
-    max-height: 46svh;
-  }
-
-  /* A cover is 2:3, so its width caps its height. */
-  .ds-recpage .ds-recpage__lead .ds-book-cover.ds-recpage__cover {
-    width: min(100%, 180px, 24svh);
-  }
-
-  .ds-recpage__head {
+  .ds-recpage__lead {
     order: 2;
-  }
-
-  .ds-recpage__lede {
-    order: 3;
-  }
-
-  .ds-recpage__note {
-    order: 4;
-  }
-
-  .ds-recpage__facts {
-    order: 5;
-  }
-
-  .ds-recpage__beat:first-child {
-    order: 6;
-  }
-
-  .ds-recpage__map,
-  .ds-recpage__extra {
-    order: 7;
-    max-width: 40rem;
     margin-top: var(--ds-space-8);
   }
 
-  .ds-recpage__beat {
-    order: 8;
+  .ds-recpage__body {
+    order: 3;
   }
 
-  .ds-recpage__file {
-    order: 9;
+  .ds-recpage__near,
+  .ds-recpage__more,
+  .ds-recpage__extra {
+    order: 4;
+    margin-top: var(--ds-space-10);
   }
 
-  .ds-recpage__actions {
-    order: 10;
-    position: sticky;
-    bottom: var(--ds-tabbar-h, 0px);
-    z-index: 5; /* local: above the record body it pins over, inside this page only */
-    flex-direction: row;
-    /* At 320px five controls do not fit one row: the map button takes a row of its own there
-       instead of being squeezed to a column of single words. */
-    flex-wrap: wrap;
-    align-items: center;
-    margin: var(--ds-space-8) calc(-1 * var(--ds-sheet-pad)) 0;
-    padding: var(--ds-space-2) var(--ds-sheet-pad);
-    border-top: var(--ds-border-width) solid var(--ds-rule);
-    background: var(--ds-canvas);
+  .ds-recpage__more,
+  .ds-recpage__extra {
+    margin-top: var(--ds-space-6);
   }
 
-  /* A long map label ("Georgia records from the 2020s on the map") wraps to two lines rather
-     than pushing Sources off the row; it is never truncated, since the label is the claim. */
-  .ds-recpage__action.ds-button--secondary {
-    flex: 1 1 5rem;
-    min-width: 0;
-    padding-inline: var(--ds-space-3);
-    white-space: normal;
-    text-align: center;
-    line-height: 1.2;
+  .ds-recpage__lead .ds-recpage__photo-img {
+    max-height: 46svh;
   }
 
-  .ds-recpage__phone-only {
-    display: inline-flex;
-  }
-
-  /* The actions share 358px: the labeled buttons drop their glyphs so the words fit on one line. */
-  .ds-recpage__actions .ds-button--secondary .ds-recpage__icon {
-    display: none;
-  }
-
-  .ds-recpage__action.ds-recpage__phone-only {
-    flex: 0 0 auto;
-  }
-
-  .ds-recpage__action--icon {
-    flex: none; /* a long map label beside it must not squeeze the 44px target */
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-
-  .ds-recpage__action--icon .ds-recpage__action-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .ds-recpage__action--icon .ds-recpage__icon {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  /* In the pinned row the citations open upward, across the row's own width. */
-  .ds-recpage__cite {
-    flex: none;
-    position: static;
-  }
-
-  /* A full 44px target; its outline sits inside it here, not 8px outside as in a receipt. */
-  .ds-recpage__cite > .ds-cite__toggle {
-    position: relative;
-    justify-content: center;
-    min-width: 2.75rem;
-    padding-inline: var(--ds-space-2);
-  }
-
-  .ds-recpage__cite > .ds-cite__toggle::before {
-    inset-inline: 0;
-  }
-
-  .ds-recpage__cite > .ds-cite__panel {
-    inset: auto var(--ds-sheet-pad) 100%;
-    width: auto;
-    max-height: 70svh;
-    margin: 0 0 var(--ds-space-1);
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 47.9375rem) {
-  /* The sheet runs full-bleed on a phone. */
-  .ds-recpage {
-    padding-top: 0;
-  }
-
-  .ds-recpage__record {
-    width: 100%;
-  }
-
-  .ds-recpage__grid {
-    --ds-sheet-pad: var(--ds-space-4);
-  }
-
-  .ds-recpage__head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'crumb'
-      'title'
-      'numeral'
-      'meta';
-    gap: var(--ds-space-3);
-    margin-bottom: var(--ds-space-6);
-  }
-
-  .ds-recpage__numeral {
-    margin: 0;
+  .ds-recpage__file,
+  .ds-recpage__pager {
+    max-width: var(--recpage-measure);
   }
 }
 
 @media (max-width: 39.9375rem) {
-  .ds-recpage__facts {
+  .ds-recpage__file-rows > div {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ds-recpage__fact {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    column-gap: var(--ds-space-3);
-    padding: var(--ds-space-3) 0;
-  }
-
-  .ds-recpage__fact + .ds-recpage__fact {
-    padding-left: 0;
-    border-left: 0;
-    border-top: var(--ds-border-width) solid var(--ds-rule);
-  }
-
-  .ds-recpage__fact-label {
-    grid-row: span 2;
-  }
-
-  .ds-recpage__fact-detail {
-    grid-column: 2;
-  }
-
-  .ds-recpage__file-row {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .ds-recpage__pager {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  /* Two steps share one phone row: the 32px desktop padding left no room for a long name. */
-  .ds-recpage__step {
-    grid-template-columns: minmax(0, 1fr); /* or one long word sets the width and leaves the box */
-    padding: var(--ds-space-4);
-  }
-
-  .ds-recpage__step-name {
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ds-recpage__position {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    text-align: center;
-  }
-}
-
-/* —— desktop: the reading beside the side column ————————————————————————— */
-@media (min-width: 64rem) {
-  .ds-recpage__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(18.75rem, 30vw, 24rem);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      'head side'
-      'lede side'
-      'note side'
-      'body side';
-    align-items: start;
-    column-gap: var(--ds-space-12);
+    order: -1;
   }
 
-  /* Beside the side column the name has about 40rem: it steps down so a long one still leaves
-     the actions on the first screen. */
-  .ds-recpage__head {
-    grid-area: head;
-  }
-
-  .ds-recpage__title {
-    font-size: clamp(2.25rem, 1rem + 3.2vw, 4rem);
-  }
-
-  .ds-recpage__lede {
-    grid-area: lede;
-  }
-
-  .ds-recpage__note {
-    grid-area: note;
-  }
-
-  .ds-recpage__body {
-    grid-area: body;
-  }
-
-  /* The record at a glance and the actions stand beside the name and lede; the exhibits follow,
-     beside the claims. */
-  .ds-recpage__side {
-    grid-area: side;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-8);
-  }
-
-  /* In the side column the list stacks its facts, each ruled from the next. */
-  .ds-recpage__facts {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0;
-  }
-
-  .ds-recpage__fact,
-  .ds-recpage__fact + .ds-recpage__fact {
-    padding: var(--ds-space-2) 0;
-    border-left: 0;
-  }
-
-  .ds-recpage__fact + .ds-recpage__fact {
-    border-top: var(--ds-border-width) solid var(--ds-rule);
-  }
-
-  .ds-recpage__fact:last-child {
-    padding-bottom: 0;
-  }
-
-  .ds-recpage__beat:first-child {
-    margin-top: var(--ds-space-8);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-recpage__crumb .ds-recpage__icon {
-    transition: none;
-  }
-}
-
-/* Print: the page is the record. The way back, the actions and the pager do nothing on paper, and
-   the map does not print, so its frame goes too (the Where fact states the place and precision). */
-@media print {
-  .ds-recpage__crumb,
-  .ds-recpage__actions,
-  .ds-recpage__pager,
-  .ds-recpage .ds-exhibit[data-kind='map'] {
-    display: none;
+  .ds-recpage__step--next {
+    text-align: left;
   }
 }

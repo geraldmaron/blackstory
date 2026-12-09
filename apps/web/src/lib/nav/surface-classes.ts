@@ -180,10 +180,20 @@ export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.key
 );
 
 /**
- * The night surfaces (app/(night), docs/ui/redesign-2026-12.md section 8): the living map is
- * behind the page, so the header, tab bar and footer stay on ink in both themes.
+ * The night surfaces (docs/ui/redesign-2026-12.md section 8): the living map is behind the page,
+ * so the header, tab bar and footer stay on ink in both themes and the shell mounts the stage
+ * (`SiteShellProviders`). A surface joins by being named here; when the last one has moved this
+ * is every rendered surface and the list goes.
  */
-export const isNightPath = (pathname: string): boolean => pathname === '/' || pathname === '/near';
+const NIGHT_RECORD_PREFIXES = ['/place/', '/invention/', '/entity/', '/books/', '/law/'] as const;
+export const isNightPath = (pathname: string): boolean => {
+  const path = normalizePath(pathname);
+  return (
+    path === '/' ||
+    path === '/near' ||
+    NIGHT_RECORD_PREFIXES.some((prefix) => path.startsWith(prefix))
+  );
+};
 
 /** Nearby fills the window and its map takes the gestures, so the document has no foot to scroll to. */
 export const isFullWindowPath = (pathname: string): boolean => pathname === '/near';
