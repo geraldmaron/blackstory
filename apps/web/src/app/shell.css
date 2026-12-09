@@ -1236,8 +1236,9 @@ main[tabindex='-1']:focus-visible {
 
 /* Touch: the header search field is a 44px target on any coarse pointer. */
 @media (pointer: coarse) {
-  .ds-bar__search {
-    min-height: 2.75rem;
+  .ds-bar__search,
+  .ds-bar__search-input {
+    min-height: 2.75rem; /* the field itself: the frame's border otherwise leaves it 42px */
   }
 }
 

@@ -555,6 +555,21 @@ button.ds-mark {
   margin-top: var(--ds-space-6);
 }
 
+/* A plot on a phone: a break's label takes two lines at the plot's edge, or it writes over the
+   label beside it (the 1790 share at 320px, the 1870 undercount up to about 400px). */
+@container (max-width: 22rem) {
+  .ds-fig-band[data-kind='break'] .ds-fig-band__label {
+    width: max-content; /* the band is narrower than the label, so shrink-to-fit would stack it */
+    max-width: 5.5rem;
+    text-align: end;
+    white-space: normal;
+  }
+
+  .ds-plot:has(.ds-fig-band[data-kind='break'] .ds-fig-band__label) .ds-plot__frame {
+    margin-top: var(--ds-space-10);
+  }
+}
+
 /* Tooltip: on hover and on keyboard focus, no script. */
 .ds-tip {
   position: absolute;

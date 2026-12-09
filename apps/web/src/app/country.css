@@ -10,6 +10,9 @@
 @media (min-width: 64rem) and (scripting: enabled) {
   html:not([data-world-off]) body:has(.ds-country) {
     --ds-country-sheet-w: min(46rem, 56vw);
+    /* The map's credit sits on the map, just past the sheet; at the window's corner it is under
+       the sheet, unseen and still a tab stop. */
+    --ds-map-attrib-left: calc(var(--ds-country-sheet-w) + var(--ds-space-3));
   }
 
   html:not([data-world-off]) .ds-country {

@@ -320,9 +320,27 @@
   }
 
   .ds-retelling__rail a:not([aria-current]) {
-    /* Still a full-size target around a small light. */
+    position: relative;
     min-width: 1.5rem;
     justify-content: center;
+  }
+
+  /* A full-size target around a small light: the hit area reaches over the lines either side,
+     which take no taps. The stops only: the way out beside them is already full size. */
+  .ds-retelling__rail ol a:not([aria-current])::before {
+    position: absolute;
+    inset: 0 -0.625rem;
+    content: '';
+  }
+
+  /* On a 320px screen the word gives up half its gap so the lights stay 44px apart. */
+  .ds-retelling__rail a[aria-current] {
+    gap: min(var(--ds-space-2), 1.25vw);
+  }
+
+  /* The stop with its word keeps the word's width, or the word runs over the next light. */
+  .ds-retelling__rail li:has(a[aria-current]):not(:last-child) {
+    flex: none;
   }
 
   .ds-retelling__rail li:not(:last-child)::after {
@@ -1147,6 +1165,12 @@ body:has(.ds-retelling) .ds-map-callout--flag {
       animation: front-uncover linear both;
       animation-timeline: --scene;
       animation-range: entry 30% entry 100%;
+    }
+
+    /* Focus inside it (the credit's source link is its last line) shows it whole at once: a
+       tab stop must never be under the part still covered. */
+    .ds-retelling:not([data-still]) .ds-scene__exhibit:focus-within {
+      animation: none;
     }
 
     /* A prefix comes in as its own scene crosses the window and goes as the next one does:

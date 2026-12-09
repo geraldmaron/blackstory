@@ -42,7 +42,8 @@ body:has(.ds-records) .ds-reading-progress {
 
 .ds-record__link {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  /* 7.5rem: the kind chip on a photograph holds its longest word ("Black epicenter") whole. */
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   grid-template-areas:
     'mark name decade'
     'mark place place'
