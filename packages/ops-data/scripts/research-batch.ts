@@ -1,9 +1,10 @@
 /**
- * New records, one command: capture -> claim review -> ledger -> public-text review -> publish ->
- * catalog republish, for landscape ids that already carry their evidence. It runs the existing
- * steps in the order docs/research/claim-review-handoff.md fixes and stops the whole batch when a
- * step is incomplete. Exit codes of those steps are not trusted: the reviewer exits 0 with
- * verdicts missing and the ledger apply exits 0 with refusals, so each result is read and counted.
+ * New records, one command: capture -> claim review -> ledger -> public-text review -> web fact
+ * check -> publish -> catalog republish, for landscape ids that already carry their evidence. It
+ * runs the existing steps in the order docs/research/claim-review-handoff.md fixes and stops the
+ * whole batch when a step is incomplete. Exit codes of those steps are not trusted: the reviewer
+ * exits 0 with verdicts missing and the ledger apply exits 0 with refusals, so each result is read
+ * and counted.
  *
  * Dry run by default: packets, Sol's claim review and the ledger dry run, nothing written. Capture
  * writes, so a dry run never captures: a new record whose sources are not yet captured has no
@@ -11,11 +12,22 @@
  * verdict-cache.jsonl there lets claims whose packetHash did not change skip Sol.
  * DATA LEAVES THIS MACHINE in both modes (claim and source text go to OpenAI through Codex).
  *
+ * The reviews prove the text matches its sources, not that the sources are right, so after text
+ * review each record's public text is checked against the open web (lib/web-fact-check.ts). A
+ * high or medium finding with a quote holds the record. web-check.jsonl in the work dir keeps the
+ * verdicts, and text that already passed is not checked again.
+ *
+ * --web-check-only audits records that are already reviewed or live: it builds their text packets
+ * (read only), runs the web check alone and writes nothing to the database.
+ *
+ * A step that dies on a dropped connection is retried three times, and a publish that still
+ * fails that way is published in groups of three. The two Sol review steps are never retried.
+ *
  *   cd apps/web && set -a && . ./.env.local && set +a && cd - && export DATABASE_SSL=1
  *   DATABASE_URL="$ADMIN_DATABASE_URL" node --conditions development --import tsx \
  *     packages/ops-data/scripts/research-batch.ts --ids=id1,id2 --work-dir=<dir outside the repo> \
  *     --drafter-actor=<who wrote the text> --drafter-family=anthropic \
- *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct]
+ *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct] [--web-check-only]
  *
  * Before anything else, records whose text fails `preReviewTextCheck` (lowercase display name, a
  * month with no year, an em dash) are held with the reason, so they never cost a Sol cycle.
@@ -34,8 +46,10 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import { preReviewTextCheck } from './lib/pre-review-text-check.ts';
+import type { PublicTextPacket } from './lib/public-text-review.ts';
 import { lookupSourceRegisterByUrl } from './lib/source-register.ts';
 import { isReputableSecondaryHost, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
+import { runWebChecks, webCheckProblems, webCheckTextHash } from './lib/web-fact-check.ts';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPTS, '../../..');
@@ -160,27 +174,88 @@ function flag(name: string, fallback?: string): string {
   return fallback;
 }
 
+const RETRIES = 3;
+const RETRY_PAUSE_MS = 4000;
+
+/** True when a failed step's output shows the uplink dropped, which a second try can get past. */
+// shortcut: matches anywhere in the output, so a step that fails for another reason while its
+// output holds one of these words is retried too; narrow it if that ever costs more than time.
+export function isConnectionFailure(output: string): boolean {
+  return /ECONNRESET|EPIPE|ETIMEDOUT|SSL|bad record mac|Connection terminated|socket hang up/u.test(
+    output,
+  );
+}
+
+/** A step that still failed on the connection after its retries. */
+export class ConnectionError extends Error {}
+
+/**
+ * Publish in one transaction. When that still dies on the connection after its retries, publish
+ * three records at a time: a short transaction gets through an uplink that drops a long one. It
+ * returns what went live and what did not, so a partial result still reaches the catalog step.
+ */
+export function publishWithFallback(
+  ids: readonly string[],
+  publish: (ids: readonly string[]) => void,
+): { published: string[]; unpublished: string[] } {
+  try {
+    publish(ids);
+    return { published: [...ids], unpublished: [] };
+  } catch (error) {
+    if (!(error instanceof ConnectionError)) throw error;
+    const published: string[] = [];
+    const unpublished: string[] = [];
+    for (let at = 0; at < ids.length; at += 3) {
+      const group = ids.slice(at, at + 3);
+      try {
+        publish(group);
+        published.push(...group);
+      } catch (groupError) {
+        console.error(`Not published: ${group.join(', ')} (${String(groupError)})`);
+        unpublished.push(...group);
+      }
+    }
+    if (published.length === 0) throw error;
+    return { published, unpublished };
+  }
+}
+
+/**
+ * Run one step. A dropped connection is retried; any other failure stops at once. Pass
+ * `retry = false` for a step that is not safe or not worth running twice.
+ */
 function step(
   label: string,
   script: string,
   args: string[],
   env: Record<string, string> = {},
+  retry = true,
 ): string {
-  console.log(`\n== ${label} ==`);
-  const result = spawnSync(
-    process.execPath,
-    ['--conditions', 'development', '--import', 'tsx', join(REPO_ROOT, script), ...args],
-    {
-      cwd: REPO_ROOT,
-      env: { ...process.env, ...env },
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-    },
-  );
-  process.stdout.write(result.stdout ?? '');
-  process.stderr.write(result.stderr ?? '');
-  if (result.status !== 0) throw new Error(`${label} exited ${result.status}`);
-  return result.stdout ?? '';
+  for (let attempt = 0; ; attempt += 1) {
+    console.log(`\n== ${label} ==`);
+    const result = spawnSync(
+      process.execPath,
+      ['--conditions', 'development', '--import', 'tsx', join(REPO_ROOT, script), ...args],
+      {
+        cwd: REPO_ROOT,
+        env: { ...process.env, ...env },
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+      },
+    );
+    process.stdout.write(result.stdout ?? '');
+    process.stderr.write(result.stderr ?? '');
+    if (result.status === 0) return result.stdout ?? '';
+    const failure = `${label} exited ${result.status}`;
+    if (!retry || !isConnectionFailure(`${result.stdout ?? ''}${result.stderr ?? ''}`))
+      throw new Error(failure);
+    if (attempt === RETRIES) throw new ConnectionError(failure);
+    console.log(
+      `\n${label}: the connection dropped; retry ${attempt + 1} of ${RETRIES} in ${RETRY_PAUSE_MS / 1000} seconds`,
+    );
+    // spawnSync keeps step() synchronous, so the pause blocks too.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, RETRY_PAUSE_MS);
+  }
 }
 
 const jsonl = (path: string): Record<string, unknown>[] =>
@@ -198,6 +273,53 @@ const jsonlIfPresent = (path: string): Record<string, unknown>[] => {
     throw error;
   }
 };
+
+/**
+ * Check each text-approved record against the open web and return the held ones with why. Every
+ * record starts held and a passing verdict clears it, so one that was never checked cannot slip
+ * through. Verdicts land in web-check.jsonl one by one, and text that passed there is not re-sent.
+ */
+export async function webCheckHolds(
+  approved: readonly string[],
+  kindOf: ReadonlyMap<string, string>,
+  workDir: string,
+): Promise<Record<string, readonly string[]>> {
+  const held: Record<string, readonly string[]> = Object.fromEntries(
+    approved.map((id) => [id, ['the web check did not run for this record']]),
+  );
+  const file = join(workDir, 'web-check.jsonl');
+  const key = (id: unknown, textHash: unknown): string => `${String(id)} ${String(textHash)}`;
+  const passedBefore = new Set(
+    jsonlIfPresent(file)
+      .filter((line) => webCheckProblems(line.verdict).length === 0)
+      .map((line) => key(line.id, line.textHash)),
+  );
+  // The text packets hold the exact text and citations the text review just approved.
+  const todo = (jsonl(join(workDir, 'text-packets.jsonl')) as unknown as PublicTextPacket[])
+    .filter((packet) => approved.includes(packet.entityId))
+    .map((packet) => ({
+      id: packet.entityId,
+      displayName: packet.displayName,
+      kind: kindOf.get(packet.entityId) ?? 'unknown',
+      ...packet.text,
+      citedUrls: [...new Set(packet.claims.map((claim) => claim.citationHref))],
+    }))
+    .filter((record) => {
+      if (!passedBefore.has(key(record.id, webCheckTextHash(record)))) return true;
+      delete held[record.id];
+      console.log(`${record.id}: passed before, text unchanged`);
+      return false;
+    });
+  await runWebChecks(todo, join(workDir, 'codex'), (record, verdict) => {
+    const line = { id: record.id, textHash: webCheckTextHash(record), verdict: verdict ?? null };
+    appendFileSync(file, `${JSON.stringify(line)}\n`);
+    const problems = webCheckProblems(verdict);
+    if (problems.length > 0) held[record.id] = problems;
+    else delete held[record.id];
+    console.log(`${record.id}: ${problems.length > 0 ? 'held' : 'passed'}`);
+  });
+  return held;
+}
 
 async function query<T extends pg.QueryResultRow>(sql: string, params: unknown[]): Promise<T[]> {
   const client = new pg.Client(normalizePgConnectionString(process.env.DATABASE_URL ?? ''));
@@ -269,11 +391,12 @@ async function main(): Promise<void> {
   // Hold records whose text would bounce at Sol's text review anyway, before any capture or call.
   const textRows = await query<{
     id: string;
+    kind: string;
     display_name: string;
     summary: string;
     historical_context: string | null;
   }>(
-    `SELECT id, display_name, coalesce(summary, '') AS summary,
+    `SELECT id, kind, display_name, coalesce(summary, '') AS summary,
             payload->>'historicalContext' AS historical_context
        FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
     [requested],
@@ -297,6 +420,30 @@ async function main(): Promise<void> {
     throw new Error('every record failed the pre-review text check; nothing run');
   mkdirSync(join(workDir, 'codex'), { recursive: true });
   const S = 'packages/ops-data/scripts';
+  const kindOf = new Map(textRows.map((row) => [row.id, row.kind]));
+  const reportWebHolds = (heldAtWebCheck: Record<string, readonly string[]>): void => {
+    log.heldAtWebCheck = heldAtWebCheck;
+    for (const [id, problems] of Object.entries(heldAtWebCheck)) {
+      console.log(`Held ${id} at the web check:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    }
+  };
+  if (process.argv.includes('--web-check-only')) {
+    const idsFile = join(workDir, 'text-ids.txt');
+    writeFileSync(idsFile, `${requested.join('\n')}\n`);
+    step('text packets', `${S}/session-public-text-review.ts`, [
+      '--step=prepare',
+      `--ids-file=${idsFile}`,
+      `--work-dir=${workDir}`,
+    ]);
+    console.log('\n== web fact check (Sol) ==');
+    const heldAtWebCheck = await webCheckHolds(requested, kindOf, workDir);
+    reportWebHolds(heldAtWebCheck);
+    const heldCount = Object.keys(heldAtWebCheck).length;
+    console.log(
+      `\nWeb check only: ${requested.length - heldCount} passed, ${heldCount} held. Nothing written.`,
+    );
+    return;
+  }
   const packets = join(workDir, 'packets.jsonl');
   const verdicts = join(workDir, 'verdicts.jsonl');
 
@@ -366,11 +513,14 @@ async function main(): Promise<void> {
     const todoPackets = join(workDir, 'packets.todo.jsonl');
     writeFileSync(todoPackets, todo.map((packet) => `${JSON.stringify(packet)}\n`).join(''));
     try {
-      step('claim review (Sol)', `${S}/session-claim-review-codex.ts`, [
-        `--packets-file=${todoPackets}`,
-        `--out=${fresh}`,
-        `--work-dir=${join(workDir, 'codex')}`,
-      ]);
+      // Not retried: a second run empties `fresh` before the cache below reads it, and pays again.
+      step(
+        'claim review (Sol)',
+        `${S}/session-claim-review-codex.ts`,
+        [`--packets-file=${todoPackets}`, `--out=${fresh}`, `--work-dir=${join(workDir, 'codex')}`],
+        {},
+        false,
+      );
     } finally {
       // Cache whatever Sol returned even if the step failed, so a retry does not pay for it again.
       const landed = jsonlIfPresent(fresh);
@@ -418,7 +568,7 @@ async function main(): Promise<void> {
       `\nDry run: ${passing.length} records clear claim review, ${held.length} held (${held.join(', ') || 'none'}).`,
     );
     console.log(
-      'Nothing written. Text review and publishing need the ledger, so they run only with --apply.',
+      'Nothing written. Text review, the web check and publishing need the ledger, so they run only with --apply.',
     );
     return;
   }
@@ -435,7 +585,8 @@ async function main(): Promise<void> {
   writeFileSync(idsFile, `${passing.join('\n')}\n`);
   const text = `${S}/session-public-text-review.ts`;
   step('text packets', text, ['--step=prepare', `--ids-file=${idsFile}`, `--work-dir=${workDir}`]);
-  step('text review (Sol)', text, ['--step=review', `--work-dir=${workDir}`]);
+  // Not retried: a second run would pay for every record's review again.
+  step('text review (Sol)', text, ['--step=review', `--work-dir=${workDir}`], {}, false);
   const applyText = ['--step=apply', `--work-dir=${workDir}`, ...drafter];
   const textDry = firstJson(step('text ledger dry run', text, applyText, { DRY_RUN: '1' })) as {
     approved?: string[];
@@ -449,6 +600,14 @@ async function main(): Promise<void> {
   log.clearedTextReview = approved;
   if (approved.length === 0) throw new Error('no record passed text review; nothing to publish');
 
+  // Both reviews prove the text matches its sources, not that the sources are right, so the open
+  // web is checked before anything publishes.
+  console.log('\n== web fact check (Sol) ==');
+  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir);
+  reportWebHolds(heldAtWebCheck);
+  const checked = approved.filter((id) => heldAtWebCheck[id] === undefined);
+  if (checked.length === 0) throw new Error('no record passed the web check; nothing to publish');
+
   const publisher = `${S}/publish-release-entities-incremental.ts`;
   const correction = correct ? ['--republish', '--correct'] : [];
   // The publisher has gates of its own (carried live claims, depth, privacy). What it skips is
@@ -456,17 +615,21 @@ async function main(): Promise<void> {
   const dryPublish = step(
     'publisher dry run',
     publisher,
-    [`--ids=${approved.join(',')}`, ...correction],
+    [`--ids=${checked.join(',')}`, ...correction],
     { DRY_RUN: '1' },
   );
-  const eligible = eligibleIds(dryPublish, approved);
-  const skipped = approved.filter((id) => !eligible.includes(id));
+  const eligible = eligibleIds(dryPublish, checked);
+  const skipped = checked.filter((id) => !eligible.includes(id));
   if (skipped.length > 0) console.log(`Held by the publisher: ${skipped.join(', ')}`);
   log.heldAtPublisher = skipped;
   if (eligible.length === 0) throw new Error('the publisher finds no record eligible');
-  const publishArgs = [`--ids=${eligible.join(',')}`, ...correction];
-  step('publish', publisher, publishArgs, { DRY_RUN: '0', INCREMENTAL_PUBLISH_APPLY: '1' });
-  log.published = eligible;
+  const { published, unpublished } = publishWithFallback(eligible, (ids) => {
+    step('publish', publisher, [`--ids=${ids.join(',')}`, ...correction], {
+      DRY_RUN: '0',
+      INCREMENTAL_PUBLISH_APPLY: '1',
+    });
+  });
+  log.published = published;
 
   // Local uploads over about 5 MB are cut off on this machine, so the workflow republishes.
   console.log('\n== catalog republish ==');
@@ -484,7 +647,7 @@ async function main(): Promise<void> {
     { cwd: REPO_ROOT, stdio: 'inherit' },
   );
   console.log(
-    `\nPublished ${eligible.length}: ${eligible.join(', ')}. Held: ${[...held, ...passing.filter((id) => !eligible.includes(id))].join(', ') || 'none'}.`,
+    `\nPublished ${published.length}: ${published.join(', ')}. Held: ${[...held, ...passing.filter((id) => !eligible.includes(id))].join(', ') || 'none'}.`,
   );
   if (correct) {
     console.log(
@@ -493,6 +656,8 @@ async function main(): Promise<void> {
   }
   if (dispatch.status !== 0)
     throw new Error('records are published but the catalog workflow was not dispatched; run it');
+  if (unpublished.length > 0)
+    throw new Error(`the publish step failed for ${unpublished.join(', ')}; run them again`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
