@@ -482,6 +482,13 @@ What a document's map does now, on every page but the memorial (`NightHold`, `Ho
   gives (search field at rest, "Near me" as its glyph under 72rem). The place readout shows from
   80rem, and its coordinates give way before its name does. Before, the tabs crushed the
   lockup's box from 64rem to about 70rem and the logo sat over "Archive".
+- `/law`'s time rail follows the reader from 64rem (owner, 2026-12-10: the still rail was weak,
+  and the stuck filter bar's ground lay across it). It is a panel in the decade ribbon's dress
+  with a readout of the first law under the filters (year, then name), a cursor at that year,
+  marks lit while their rows are in the window and the current era's name in full ink. The
+  pointer reads the nearest law and a click goes to its row (`TimeRailLive`). Beside the rail the
+  filter bar's ground stops at its own column. Below 64rem and without script the rail is the
+  still picture signed off on 11-21.
 - The light under the pointer shows its name. A pressed light shows a card (kind, years, name,
   how precisely it is placed) with "Open the record"; it no longer leaves the page.
 - A narrowed list's lights are drawn larger.

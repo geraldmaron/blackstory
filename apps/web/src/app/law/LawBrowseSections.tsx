@@ -172,6 +172,9 @@ function eraSpan(era: LawEra, items: readonly LegalBrowseItem[]): readonly [numb
   return [era.from, Math.max(...years)];
 }
 
+/** A row's id: what the rail's readout and a click on the rail point at. */
+const rowId = (item: LegalBrowseItem) => `law-${item.id}`;
+
 /** Scroll timeline name for an era's section; its bar on the rail reads the same name. */
 const eraTimeline = (era: LawEra) => `--law-era-${era.id}`;
 
@@ -197,7 +200,8 @@ export function catalogGaps(years: readonly number[]): readonly (readonly [numbe
  * each era that holds entries, and the long stretches the catalog has nothing in yet, named. A
  * picture of where the laws cluster, hidden from assistive tech: the era headings and rows in the
  * sheet carry the same information and are the links. The span and the gaps are the whole
- * catalog's, so a law keeps its place and a filter never invents a silence.
+ * catalog's, so a law keeps its place and a filter never invents a silence. With script it
+ * follows the reader down the list and reads the law under the pointer (TimeRailLive).
  *
  * Each mark carries its position as `--at`; law.css runs the rail down the page from 64rem and
  * across it below.
@@ -223,7 +227,16 @@ function TimeAxis({ view }: { readonly view: LawBrowseViewModel }) {
 
   return (
     // Across the page the names cannot sit beside their bars; they read as a key instead.
-    <TimeRail scale={scale} legend={eras.map(({ era }) => ({ key: era.id, label: era.name }))}>
+    <TimeRail
+      scale={scale}
+      legend={eras.map(({ era }) => ({ key: era.id, label: era.name }))}
+      live={dated.map((item) => ({
+        id: rowId(item),
+        year: item.effectiveYear,
+        at: scale.pct(item.effectiveYear - from),
+        label: item.title,
+      }))}
+    >
       {eras.map(({ era, start, end }) => (
         <span
           key={era.id}
@@ -232,7 +245,11 @@ function TimeAxis({ view }: { readonly view: LawBrowseViewModel }) {
         />
       ))}
       {eras.map(({ era, start, count }) => (
-        <span key={era.id} className="ds-law-axis__era" style={place(start)}>
+        <span
+          key={era.id}
+          className="ds-law-axis__era"
+          style={{ ...place(start), animationTimeline: eraTimeline(era) }}
+        >
           {era.name}
           <span className="ds-law-axis__count">{count}</span>
         </span>
@@ -324,7 +341,7 @@ function LawRow({
   readonly jurisdiction: string | undefined;
 }) {
   return (
-    <li className="ds-law-row">
+    <li className="ds-law-row" id={rowId(item)}>
       <Link className="ds-law-row__link" href={item.href}>
         <span className="ds-law-row__year" data-unknown={item.effectiveYear ? undefined : 'true'}>
           {item.effectiveYear ? String(item.effectiveYear) : 'Year unknown'}

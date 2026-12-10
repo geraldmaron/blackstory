@@ -5,6 +5,7 @@
  * entries fall in time, hidden from assistive tech: the rows beside it carry the same facts.
  */
 import React, { type CSSProperties, type ReactNode } from 'react';
+import { TimeRailLive, type RailPoint } from './TimeRailLive';
 import './time-rail.css';
 
 void React;
@@ -37,16 +38,23 @@ export function railPlace(scale: TimeRailScale, year: number, span?: number): CS
 export function TimeRail({
   scale,
   legend,
+  live,
   children,
 }: {
   readonly scale: TimeRailScale;
   /** Names shown as a key when the rail runs across the page; omit for none. */
   readonly legend?: readonly { readonly key: string; readonly label: string }[];
+  /**
+   * The rail's marks as entries, in the order the marks are drawn: the rail then follows the
+   * reader down the list (TimeRailLive). Omit for a still rail.
+   */
+  readonly live?: readonly RailPoint[];
   readonly children?: ReactNode;
 }) {
   return (
-    <div className="ds-law-axis" aria-hidden="true">
+    <div className={live ? 'ds-law-axis ds-law-axis--live' : 'ds-law-axis'} aria-hidden="true">
       <div className="ds-law-axis__track">
+        {live ? <TimeRailLive points={live} /> : null}
         {children}
         {scale.ticks.map((year) => (
           <span

@@ -10,6 +10,24 @@
   margin-bottom: var(--ds-space-6);
 }
 
+/* Beside the rail the filters' ground is their own column's, on the sheet's ink. The register's
+   ground runs the window's width, and stuck under the header it lay across the rail as a bar. */
+@media (min-width: 64rem) {
+  /* The rail is a panel here, wider than the lens's bare column by its own padding. */
+  .ds-lens--railed.ds-law-stage {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+  }
+
+  .ds-lens--railed.ds-law-stage .ds-records-toolbar {
+    background: var(--ds-night-ink);
+    box-shadow:
+      calc(var(--ds-space-2) * -1) 0 0 var(--ds-night-ink),
+      var(--ds-space-2) 0 0 var(--ds-night-ink),
+      0 var(--ds-border-width) 0 var(--ds-rule);
+    clip-path: none;
+  }
+}
+
 /* —— lines through the law: the head's opening gives way to these ————————————————————————— */
 .ds-law-lines {
   margin-bottom: var(--ds-space-8);
@@ -100,6 +118,9 @@
 
 .ds-law-row {
   border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  /* A row the rail sends the reader to lands under the filters (the page's own scroll padding
+     clears the header). */
+  scroll-margin-top: calc(4.25rem + var(--ds-space-4));
 }
 
 .ds-law-row:last-child {

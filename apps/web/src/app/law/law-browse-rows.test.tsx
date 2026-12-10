@@ -9,6 +9,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogGaps, LawBrowseSections, jurisdictionLabel } from './LawBrowseSections';
 import { LAW_UNDATED, lawEraFor, type LawBrowseViewModel } from './law-view-model';
+import { nearestPoint } from '../../components/page/TimeRailLive';
 import type { LegalSnapshotDocument } from '../../lib/legal/public-source';
 
 void React;
@@ -156,10 +157,32 @@ test("the toolbar is the register's: Kind, Topic, Status and Sort as popover men
 
 test('the time axis is a picture: one unlinked mark per dated entry, no jump row', () => {
   const html = renderToStaticMarkup(<LawBrowseSections view={view} catalog={catalog} />);
-  assert.match(html, /<div class="ds-law-axis" aria-hidden="true">/);
+  assert.match(html, /<div class="ds-law-axis ds-law-axis--live" aria-hidden="true">/);
   assert.doesNotMatch(html, /ds-law-axis__eras|href="#era-/);
   // One mark per dated entry; the undated one has no place on a time axis.
   assert.equal(html.match(/<span class="ds-law-axis__mark"/g)?.length, 1);
+});
+
+test('the live rail opens on the first dated entry and can find every row by id', () => {
+  const html = renderToStaticMarkup(<LawBrowseSections view={view} catalog={catalog} />);
+  assert.match(html, /<p class="ds-law-axis__now">/);
+  assert.equal(
+    html.match(/<li class="ds-law-row" id="law-[^"]+"/g)?.length,
+    html.match(/<li class="ds-law-row"/g)?.length,
+  );
+});
+
+test('nearestPoint reads the entry whose year is nearest a place on the rail', () => {
+  const points = ['10%', '40%', '90%'].map((at, i) => ({
+    id: `r${i}`,
+    year: 1900 + i,
+    at,
+    label: '',
+  }));
+  assert.equal(nearestPoint(points, 0), 0);
+  assert.equal(nearestPoint(points, 0.3), 1);
+  assert.equal(nearestPoint(points, 1.2), 2);
+  assert.equal(nearestPoint([], 0.5), -1);
 });
 
 test('lawEraFor places a year in its era by inclusive bounds', () => {
