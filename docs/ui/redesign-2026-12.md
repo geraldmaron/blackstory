@@ -437,24 +437,30 @@ Each is a document on the stage: the map band with a glass caption, then the pag
   in the timeline view is a chart, and its bars are no longer links ("Jump to decade" is the
   control). Gone: the working map view, its mount, the plate driver beside the list, the paper
   sheet under the rows.
+  The Archive's map is the reader's to steer (owner, 2026-12-09: the map and place search were
+  not in reach from the Archive): it drags and zooms in the band, a pressed light goes to its
+  row, or to its record when the row is on another page, and a wheel or one finger still scrolls
+  the page (zoom takes Ctrl or two fingers). The caption holds a place field and a locate button
+  that open Nearby on that place.
 - **Stories.** The index leads with the count of stories and when the last one was added, from
   the stories' own publish dates. The chapters, the list, the toolbar and the pager are on ink
   and every control is still a link. A story's own page has not moved: `StoryDetail` is shared
   with `/presidents/[slug]`, which is still on paper.
-- **Memorial.** The quiet state for a whole surface: the stage loses its color while the page
-  is open, so the lights are paper-white, and nothing on the page moves. The caption carries
-  the count of names. The held lines, the content note, the name finder and every name follow
-  on ink. The line that described the list's own ordering is gone. The drifting wall of
-  handwritten names and its six typefaces are deleted with the old page. That is a default
-  taken in the rollout and the owner has not been asked.
+- **Memorial (owner, 2026-12-09: bring the wall back, more immersive, with a transition from the
+  broader design).** Arriving is the transition: the stage the reader came from loses its color
+  and dims over about two and a half seconds, then the wall of handwritten names surfaces over
+  it, paper-white, with the drained map and its lights showing through. The wall fills the first
+  screen with the title and the count of names at its foot; one name at a time is brought
+  forward, and scrolling steps closer while the list rises over it. Leaving, the color returns.
+  Reduced motion and "Hold still" get the composed still with no fade. The held lines, the
+  content note, the name finder and every name follow on ink.
 - **Data.** The map rests behind a short top. The caption carries the latest census count as a
   numeral with what it counts, and the two as-of dates as data. Charts draw in the timeline's
   vocabulary on ink: ember for the Black series, sand for a part of a whole, light for a
   comparison, mono labels, hairline grids. The rules section no longer opens by describing the
   page. Each figure page takes the same frame.
 
-Not built: a reader picking a light on the Archive's map to find its row (the map in a
-document's band is not steered), and the story page's camera travel, which waits on the
+Not built: zoom buttons on the Archive's map, and the story page's camera travel, which waits on the
 `subjects` field in section 6.
 
 ## 11. Order of work and who does it

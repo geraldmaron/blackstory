@@ -358,3 +358,42 @@ a.ds-memorial-index__jump-link:hover {
 .ds-memorial .ds-night-doc__sheet {
   padding-inline: var(--night-edge);
 }
+
+/* ---- the wall as the top of the page ---- */
+
+.ds-night-doc .ds-memorial__top {
+  display: block;
+  z-index: 0; /* local: the list rises over the wall */
+  min-height: 0;
+  padding: 0;
+}
+
+/* The title at the foot of the first screen, like the words on a plinth. */
+.ds-memorial__title {
+  position: absolute;
+  top: calc(100svh - var(--ds-space-12));
+  left: var(--night-edge);
+  right: var(--night-edge);
+  transform: translateY(-100%);
+  pointer-events: none;
+  text-shadow: 0 0 1.5rem var(--ds-night-ink);
+}
+
+.ds-memorial__title h1 {
+  margin: 0;
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display);
+  line-height: 1;
+}
+
+/* The list arrives over the stretch the wall holds still for (memorial-wall.css, 140svh). */
+.ds-memorial .ds-night-doc__sheet {
+  margin-top: -40svh;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-memorial__title {
+    top: calc(100svh - var(--ds-tabbar-h, 0px) - var(--ds-space-12));
+  }
+}

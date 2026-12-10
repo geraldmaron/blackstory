@@ -2,7 +2,7 @@
  * Contract tests for the /memorial edition page wiring.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -19,19 +19,18 @@ import { MemorialSections } from './MemorialSections';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test('the memorial renders its own night document in the quiet state, with no wall', () => {
+test('the memorial renders its own night document in the quiet state, with the wall as its top', () => {
   const pageSource = readFileSync(join(here, 'page.tsx'), 'utf8');
   assert.match(pageSource, /className="ds-night-main ds-night-doc ds-memorial"/);
   assert.match(pageSource, /data-quiet=""/);
-  assert.match(pageSource, /data-band="short"/);
   assert.match(pageSource, /<NightHold \/>/);
   assert.match(pageSource, /<h1>Memorial<\/h1>/);
   assert.match(pageSource, /import '\.\/memorial\.css'/);
-  assert.doesNotMatch(pageSource, /reading-page\.css|PageFrame|MemorialWall|WalkOffRamp/);
+  assert.doesNotMatch(pageSource, /reading-page\.css|PageFrame|WalkOffRamp/);
+  assert.match(pageSource, /<MemorialWallSection /);
   const css = readFileSync(join(here, 'memorial.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  // Quiet: no animation and no ember.
+  // Quiet: the page's own styles carry no motion and no ember (the wall's arrival is its own).
   assert.doesNotMatch(css, /animation|@keyframes|transition|ember/);
-  assert.equal(existsSync(join(here, 'layout.tsx')), false);
 });
 
 test('the memorial list is not drawn as a panel', () => {

@@ -21,7 +21,7 @@ import { buildEntityPhotoIndex } from '../../lib/map-experience/entity-photo-ind
 import { listNewestPublicAdditions } from '../../lib/public-data/source';
 import { freshness } from '../../lib/night/lights';
 import { BUCKET_STARTS } from '../../components/night/night-math';
-import { ArchiveStage } from './ArchiveStage';
+import { ArchivePlace, ArchiveStage } from './ArchiveStage';
 import '../records/records-index.css';
 
 export type ArchiveParams = Record<string, string | string[] | undefined>;
@@ -149,6 +149,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         model={model}
         photos={photos}
         fresh={fresh}
+        place={<ArchivePlace />}
         stage={
           <ArchiveStage
             ids={whole ? null : model.matchedIds}

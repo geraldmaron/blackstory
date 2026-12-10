@@ -264,6 +264,8 @@ export type RecordsIndexProps = {
   readonly photos?: Readonly<Record<string, string>>;
   /** The driver that hands this list to the night stage (`ArchiveStage`). */
   readonly stage: ReactNode;
+  /** The place search that opens Nearby (`ArchivePlace`), under the caption's own lines. */
+  readonly place?: ReactNode;
   /** How fresh the whole archive is; null on a narrowed list, where it would be a different count. */
   readonly fresh?: Freshness | null;
 };
@@ -275,7 +277,13 @@ const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
 });
 const ADDED_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 
-export function RecordsIndexPage({ model, photos = {}, stage, fresh = null }: RecordsIndexProps) {
+export function RecordsIndexPage({
+  model,
+  photos = {},
+  stage,
+  place = null,
+  fresh = null,
+}: RecordsIndexProps) {
   const {
     query,
     rows,
@@ -452,6 +460,7 @@ export function RecordsIndexPage({ model, photos = {}, stage, fresh = null }: Re
                 </p>
               ) : null}
             </ArchiveHead>
+            {place}
           </div>
         </div>
       </header>

@@ -2066,9 +2066,25 @@ a.ds-night-row {
 
 /* ---- Memorial: the quiet state for a whole surface ---------------------- */
 
-/* Paper-white lights on a land without color, and a timeline that is not dyed. */
-.ds-night:has(.ds-memorial) :is(.ds-night__map, .ds-night__horizon, .ds-night-ribbon__bars) {
-  filter: grayscale(1);
+/* Paper-white lights on a land without color, dimmed under the wall of names. Color drains on
+   the way in and returns on the way out, so arriving at the memorial is seen to happen. */
+.ds-night :is(.ds-night__map, .ds-night__horizon) {
+  transition: filter 2.6s ease;
+}
+
+.ds-night:has(.ds-memorial) :is(.ds-night__map, .ds-night__horizon) {
+  filter: grayscale(1) brightness(0.62);
+}
+
+/* The memorial keeps no timeline. */
+.ds-night:has(.ds-memorial) .ds-night-ribbon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-night :is(.ds-night__map, .ds-night__horizon) {
+    transition: none;
+  }
 }
 
 /* A step of the timeline that is a filter (the Archive) takes the pointer. */

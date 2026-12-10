@@ -6,11 +6,17 @@
  * out, the camera frames the ground the list covers, the row under the pointer or the keyboard
  * is the light the stage picks out, and a step of the timeline is that decade as a filter.
  *
+ * The map is the reader's to steer here: drag it, zoom it, and press a light to reach its row (or
+ * its record, when the row is on another page of the list). A wheel or one finger still scrolls
+ * the page; zooming takes Ctrl or two fingers (MapLibre's cooperative gestures).
+ *
  * The timeline is a pointer's shortcut. The same choice is the Era menu in the toolbar, which is
  * the keyboard's and a screen reader's way to it.
  */
 import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { PlaceControl } from '../../components/map-experience/PlaceControl';
+import { askNear } from '../../components/night/night-readout';
 import { NightHold } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
 
@@ -59,6 +65,16 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       if (href) router.push(href);
     });
 
+    engine.interactive(true);
+    engine.map.cooperativeGestures.enable();
+    engine.onPick = (light) => {
+      if (held && !held.set.has(light.id)) return;
+      const row = document.querySelector<HTMLElement>(`[data-record-id="${CSS.escape(light.id)}"]`);
+      if (!row) return router.push(light.href);
+      row.scrollIntoView({ block: 'center', behavior: engine.still ? 'auto' : 'smooth' });
+      row.focus({ preventScroll: true });
+    };
+
     const byId = new Map(lights.map((light) => [light.id, light]));
     const rowLight = (target: EventTarget | null) => {
       const id =
@@ -94,6 +110,9 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       document.removeEventListener('focusin', onEnter);
       document.removeEventListener('pointerout', onLeave);
       document.removeEventListener('focusout', onLeave);
+      engine.onPick = null;
+      engine.map.cooperativeGestures.disable();
+      engine.interactive(false);
       engine.decadeInput(null);
       engine.only(null);
       engine.showEra(null);
@@ -101,4 +120,35 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
   }, [engine, lights, held, span?.[0], span?.[1], decadeHrefs, router]);
 
   return <NightHold bounds={bounds} />;
+}
+
+/** A typed place, or the reader's own position, opens Nearby on it without leaving by the menu. */
+export function ArchivePlace() {
+  const router = useRouter();
+  return (
+    <div className="ds-night-place ds-records__place">
+      <PlaceControl
+        catalogFeatures={[]}
+        offersRecords={false}
+        placed={false}
+        radiusId="all"
+        onRadiusChange={() => undefined}
+        onLocate={() => {
+          askNear({ kind: 'locate' });
+          router.push('/near');
+        }}
+        onResolved={(resolved) => {
+          if (resolved.kind !== 'place') return;
+          const { lat, lng } = resolved.target.viewport;
+          askNear({
+            kind: 'place',
+            name: resolved.target.label,
+            c: [lng, lat],
+            note: 'Nearest to the place you typed first.',
+          });
+          router.push('/near');
+        }}
+      />
+    </div>
+  );
 }
