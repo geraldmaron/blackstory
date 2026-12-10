@@ -9,7 +9,8 @@ export type DataPageSourceRef = {
   readonly url: string;
 };
 
-export type DataPageValueUnit = 'usd' | 'percent' | 'per_100k' | 'months' | 'ratio';
+export type DataPageValueUnit =
+  'usd' | 'percent' | 'per_100k' | 'per_1k' | 'months' | 'years' | 'ratio';
 
 export type DataPageRacePairPoint = {
   readonly label: string;
@@ -37,6 +38,8 @@ export type DataPageGroupedBarSeriesDef = {
   readonly id: string;
   readonly label: string;
   readonly fill: string;
+  /** Overrides the default tone (the Black series is highlighted) when no series is named Black. */
+  readonly tone?: 'hi' | 'lo' | 'mid';
 };
 
 export type DataPageGroupedBarPoint = {
@@ -71,6 +74,20 @@ export type DataPageIndicatorBundle = {
   readonly hmdaDenialRates: DataPageGroupedBarSeries;
   readonly federalDrugSentences: DataPageGroupedBarSeries;
   readonly costBurdenComparison: DataPageRacePairSeries;
+  /**
+   * The series below exist only when built from warehouse rows; the fixture carries none, and a
+   * figure with no series is not drawn.
+   */
+  readonly imprisonmentRatesTrend?: DataPageGroupedBarSeries;
+  readonly jailRatesTrend?: DataPageGroupedBarSeries;
+  readonly prisonAdmissionsShare?: DataPageGroupedBarSeries;
+  readonly lifeExpectancy?: DataPageGroupedBarSeries;
+  readonly infantMortality?: DataPageGroupedBarSeries;
+  readonly unemploymentRates?: DataPageGroupedBarSeries;
+  readonly povertyRates?: DataPageGroupedBarSeries;
+  readonly medianHouseholdIncome?: DataPageGroupedBarSeries;
+  readonly presidentialTurnout?: DataPageGroupedBarSeries;
+  readonly southernRegistration?: DataPageGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'postgres' | 'fixture';
 };
@@ -93,6 +110,23 @@ const FEDERAL_RESERVE_SCF = {
 const BJS_NPS = {
   label: 'Bureau of Justice Statistics, National Prisoner Statistics',
   url: 'https://bjs.ojp.gov/data-collection/nps',
+} as const;
+
+const BJS_PRISONERS_TABLE_6 = {
+  label:
+    'Bureau of Justice Statistics, Prisoners in 2023 – Statistical Tables (NCJ 310197), Table 6',
+  url: 'https://bjs.ojp.gov/document/p23st.zip',
+} as const;
+
+const BJS_JAIL_TABLE_10 = {
+  label: 'Bureau of Justice Statistics, Jail Inmates, 2024 (NCJ 311504), Table 10',
+  url: 'https://bjs.ojp.gov/document/ji24st.zip',
+} as const;
+
+const BJS_ADMISSIONS_1926_86 = {
+  label:
+    'Bureau of Justice Statistics, Race of Prisoners Admitted to State and Federal Institutions, 1926-86 (NCJ 125618)',
+  url: 'https://www.ojp.gov/pdffiles1/nij/125618.pdf',
 } as const;
 
 const NHGIS = {
@@ -232,17 +266,17 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     themeQuestionId: 'Q3',
   },
   imprisonmentComparison: {
-    id: 'justice-bjs-imprisonment-md',
-    title: 'State imprisonment rate, Black vs White residents',
+    id: 'justice-bjs-imprisonment-nation',
+    title: 'Imprisonment rate, Black vs White adults',
     caption:
-      'Maryland prisoners under state jurisdiction per 100,000 non-Hispanic Black and White residents, derived from BJS National Prisoner Statistics counts and Census population estimates. Rates are context for policy eras, not proof that any single law caused the gap.',
-    geographyLabel: 'Maryland',
+      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. People held in local jails are not counted.',
+    geographyLabel: 'United States',
     referencePeriod: '2023',
-    primary: { label: 'Black residents', value: 648, unit: 'per_100k' },
-    comparison: { label: 'White residents', value: 119, unit: 'per_100k' },
+    primary: { label: 'Black adults', value: 1_218, unit: 'per_100k' },
+    comparison: { label: 'White adults', value: 231, unit: 'per_100k' },
     ratioLabel: 'Black-to-White rate ratio',
-    ratioValue: 5.4,
-    sources: [BJS_NPS],
+    ratioValue: 5.3,
+    sources: [BJS_PRISONERS_TABLE_6, BJS_NPS],
     themeId: 'drug_policy_state',
     themeQuestionId: 'Q6',
   },
@@ -348,7 +382,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence length in months for federal crack and powder cocaine trafficking offenses (USSC Quick Facts). The 100-to-1 powder-to-crack weight ratio era is history; gaps narrowed but did not vanish overnight.',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack. The Fair Sentencing Act of 2010 cut it to 18-to-1.',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     yAxisLabel: 'Average sentence (months)',
@@ -441,6 +475,93 @@ function observationsByMetric(
     .sort((a, b) => a.referencePeriod.localeCompare(b.referencePeriod));
 }
 
+const NATION = 'nation:US';
+const VIZ = ['var(--ds-viz-1)', 'var(--ds-viz-2)', 'var(--ds-viz-2)'] as const;
+
+type LineDef = { readonly id: string; readonly label: string; readonly metricId: string };
+
+/**
+ * One chart-ready series from national warehouse rows, one line per metric. A line with no rows is
+ * left out, and with fewer than two lines (one, for a single-line spec) there is no figure. A
+ * period one line lacks stays absent from that line's values, never zero. `fillYears` adds an empty
+ * point for every year between the first and last published, so the chart can say where the
+ * source printed nothing.
+ */
+function buildNationalSeries(
+  rows: readonly DataPageObservationRow[],
+  spec: {
+    readonly id: string;
+    readonly title: string;
+    readonly caption: string;
+    readonly geographyLabel: string;
+    readonly unit: DataPageValueUnit;
+    readonly yAxisLabel: string;
+    readonly defs: readonly LineDef[];
+    readonly sources?: readonly DataPageSourceRef[];
+    readonly fillYears?: boolean;
+    readonly themeId?: ThemeImpactThemeId;
+    readonly themeQuestionId?: string;
+  },
+): DataPageGroupedBarSeries | undefined {
+  const lines = spec.defs.map((def, index) => ({
+    def,
+    index,
+    rows: observationsByMetric(rows, def.metricId, NATION),
+  }));
+  const present = lines.filter((line) => line.rows.length > 0);
+  if (present.length < Math.min(2, spec.defs.length)) return undefined;
+  let periods = [
+    ...new Set(present.flatMap((line) => line.rows.map((row) => row.referencePeriod))),
+  ].sort();
+  if (spec.fillYears && periods.every((period) => /^\d{4}$/.test(period))) {
+    const first = Number(periods[0]);
+    const last = Number(periods.at(-1));
+    periods = Array.from({ length: last - first + 1 }, (_, at) => String(first + at));
+  }
+  return {
+    id: spec.id,
+    title: spec.title,
+    caption: spec.caption,
+    geographyLabel: spec.geographyLabel,
+    unit: spec.unit,
+    yAxisLabel: spec.yAxisLabel,
+    series: present.map((line) => ({
+      id: line.def.id,
+      label: line.def.label,
+      fill: VIZ[line.index] ?? VIZ[1],
+    })),
+    points: periods.map((period) => ({
+      period,
+      values: Object.fromEntries(
+        present.flatMap((line) => {
+          const row = line.rows.find((entry) => entry.referencePeriod === period);
+          return row ? [[line.def.id, row.estimate]] : [];
+        }),
+      ),
+    })),
+    sources: mergeSources(
+      spec.sources ?? [],
+      present.flatMap((line) => line.rows).map(sourceFromObservation),
+    ),
+    ...(spec.themeId ? { themeId: spec.themeId } : {}),
+    ...(spec.themeQuestionId ? { themeQuestionId: spec.themeQuestionId } : {}),
+  };
+}
+
+/** The ten Southern states of the Commission's 1968 registration table, by FIPS code. */
+const USCCR_STATES: readonly (readonly [string, string])[] = [
+  ['01', 'Alabama'],
+  ['05', 'Arkansas'],
+  ['12', 'Florida'],
+  ['13', 'Georgia'],
+  ['22', 'Louisiana'],
+  ['28', 'Mississippi'],
+  ['37', 'North Carolina'],
+  ['45', 'South Carolina'],
+  ['47', 'Tennessee'],
+  ['51', 'Virginia'],
+];
+
 /** Overlay live warehouse observations onto the fixture bundle when present. */
 export function mergeDataPageIndicatorBundle(
   base: DataPageIndicatorBundle,
@@ -522,12 +643,19 @@ export function mergeDataPageIndicatorBundle(
     }
   }
 
+  // BJS 2010 to 2012 rows come from a different table on an all-ages population base; drawn
+  // beside 2013 to 2023 (per 100,000 adults) they would show a false jump, so only 2013 on is used.
+  const bjsRows = rows.filter(
+    (row) =>
+      !row.metricId.startsWith('bjs-imprisonment-rate-') || Number(row.referencePeriod) >= 2013,
+  );
+
   let imprisonment = base.imprisonmentComparison;
   const bjsPair = latestPairedObservations(
-    rows,
-    'imprisonment-rate-black-state',
-    'imprisonment-rate-white-state',
-    'state:24',
+    bjsRows,
+    'bjs-imprisonment-rate-black-nation',
+    'bjs-imprisonment-rate-white-nation',
+    NATION,
   );
   if (bjsPair) {
     const ratioValue =
@@ -685,6 +813,39 @@ export function mergeDataPageIndicatorBundle(
     };
   }
 
+  // The national CFPB series replaces the Cook County figure when the warehouse holds both groups.
+  const hmdaNation = buildNationalSeries(rows, {
+    id: 'credit-hmda-denial-nation',
+    title: 'Mortgage denial rate by applicant race, United States',
+    caption:
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data. Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Denial rate',
+    defs: [
+      { id: 'black', label: 'Black applicants', metricId: 'cfpb-hmda-denial-rate-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic applicants',
+        metricId: 'cfpb-hmda-denial-rate-white-nh-nation',
+      },
+    ],
+  });
+  if (hmdaNation) {
+    hmdaDenialRates = {
+      ...hmdaDenialRates,
+      ...hmdaNation,
+      // The label is the series' own; the link is the row's, never invented here.
+      sources: [
+        {
+          label:
+            'Consumer Financial Protection Bureau, Mortgage Market Activity and Trends (HMDA data points), Table 4A',
+          url: hmdaNation.sources[0]?.url ?? '',
+        },
+      ].filter((source) => source.url !== ''),
+    };
+  }
+
   let federalDrugSentences = base.federalDrugSentences;
   const crackSentences = observationsByMetric(
     rows,
@@ -744,8 +905,199 @@ export function mergeDataPageIndicatorBundle(
     };
   }
 
+  const imprisonmentRatesTrend = buildNationalSeries(bjsRows, {
+    id: 'justice-bjs-imprisonment-trend-nation',
+    title: 'Imprisonment rates, 2013 to 2023',
+    caption:
+      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Hispanic may be of any race. People held in local jails are not counted.',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Prisoners per 100,000 adults',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'bjs-imprisonment-rate-black-nation' },
+      { id: 'white', label: 'White', metricId: 'bjs-imprisonment-rate-white-nation' },
+      { id: 'hispanic', label: 'Hispanic', metricId: 'bjs-imprisonment-rate-hispanic-nation' },
+    ],
+    sources: [BJS_PRISONERS_TABLE_6, BJS_NPS],
+  });
+  const jailRatesTrend = buildNationalSeries(rows, {
+    id: 'justice-bjs-jail-trend-nation',
+    title: 'Jail incarceration rates, 2015 to 2024',
+    caption:
+      'People held in local jails at midyear per 100,000 U.S. residents of all ages in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Most years are survey estimates. Jails are counted apart from prisons, on a different population base, so these rates do not add to the prison rates. 2014 is left out because two editions of the table print it differently.',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Held in jail per 100,000 residents',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'bjs-jail-rate-black-nation' },
+      { id: 'white', label: 'White', metricId: 'bjs-jail-rate-white-nation' },
+      { id: 'hispanic', label: 'Hispanic', metricId: 'bjs-jail-rate-hispanic-nation' },
+    ],
+    sources: [BJS_JAIL_TABLE_10],
+  });
+  const prisonAdmissionsShare = buildNationalSeries(rows, {
+    id: 'justice-bjs-admissions-share-nation',
+    title: 'Black share of prison admissions, 1926 to 1986',
+    caption:
+      'Share of people admitted to state and federal prisons during the year who were Black, from Table 2 of the Bureau of Justice Statistics historical report. Admissions in a year, not the population held. The report counts new court commitments where it has them; 1980 to 1982 use a broader count of admissions. The 1970 figure groups Black with other races. Years with no figures by race are left empty.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Share of admissions',
+    defs: [
+      {
+        id: 'black',
+        label: 'Black share of admissions',
+        metricId: 'bjs-admissions-share-black-nation',
+      },
+    ],
+    sources: [BJS_ADMISSIONS_1926_86],
+    fillYears: true,
+  });
+  const lifeExpectancy = buildNationalSeries(rows, {
+    id: 'health-nchs-life-expectancy-nation',
+    title: 'Life expectancy at birth, 1900 to 2021',
+    caption:
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. The warehouse holds decennial benchmarks to 2010 and single years after; the space between two benchmarks is not itself measured.',
+    geographyLabel: 'United States',
+    unit: 'years',
+    yAxisLabel: 'Years',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'nchs-life-expectancy-birth-black-nation' },
+      { id: 'white', label: 'White', metricId: 'nchs-life-expectancy-birth-white-nation' },
+    ],
+  });
+  const infantMortality = buildNationalSeries(rows, {
+    id: 'health-nchs-infant-mortality-nation',
+    title: 'Infant mortality, 1915 to 2013',
+    caption:
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area.',
+    geographyLabel: 'United States',
+    unit: 'per_1k',
+    yAxisLabel: 'Deaths per 1,000 live births',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'nchs-infant-mortality-black-nation' },
+      { id: 'white', label: 'White', metricId: 'nchs-infant-mortality-white-nation' },
+    ],
+  });
+  // BLS prints the White rate from 1954 and the Black rate from 1972; the figure starts where both do.
+  const unemploymentRates = buildNationalSeries(
+    rows.filter((row) => Number(row.referencePeriod) >= 1972),
+    {
+      id: 'work-bls-unemployment-nation',
+      title: 'Unemployment rate, 1972 to 2024',
+      caption:
+        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey.',
+      geographyLabel: 'United States',
+      unit: 'percent',
+      yAxisLabel: 'Unemployment rate',
+      defs: [
+        { id: 'black', label: 'Black', metricId: 'bls-unemployment-rate-black-nation' },
+        { id: 'white', label: 'White', metricId: 'bls-unemployment-rate-white-nation' },
+      ],
+    },
+  );
+  const povertyRates = buildNationalSeries(rows, {
+    id: 'work-census-poverty-nation',
+    title: 'Poverty rate, 1959 to 2024',
+    caption:
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Poverty rate',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'census-p2-poverty-rate-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic',
+        metricId: 'census-p2-poverty-rate-white-nh-nation',
+      },
+    ],
+  });
+  const medianHouseholdIncome = buildNationalSeries(rows, {
+    id: 'work-census-median-income-nation',
+    title: 'Median household income, 1967 to 2024',
+    caption:
+      "Median household income in 2024 dollars, from Census Bureau historical income table H-5. White non-Hispanic is published from 1972. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    geographyLabel: 'United States',
+    unit: 'usd',
+    yAxisLabel: 'Median household income (2024 dollars)',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'census-h5-median-hh-income-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic',
+        metricId: 'census-h5-median-hh-income-white-nh-nation',
+      },
+    ],
+  });
+  const presidentialTurnout = buildNationalSeries(rows, {
+    id: 'vote-cps-turnout-nation',
+    title: 'Turnout in presidential elections, 1964 to 2020',
+    caption:
+      'Share who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1. Self-reported. The White column includes Hispanic respondents before 1980 and is drawn as its own line.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Reported voting',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'cps-a1-turnout-black-nation' },
+      { id: 'white_nh', label: 'White non-Hispanic', metricId: 'cps-a1-turnout-white-nation' },
+      {
+        id: 'white_incl_hispanic',
+        label: 'White, including Hispanic, 1964 to 1976',
+        metricId: 'cps-a1-turnout-white-incl-hispanic-nation',
+      },
+    ],
+  });
+
+  // Two rows a state: the earlier period is before the Voting Rights Act, the later after. A state
+  // without exactly two rows is left out rather than paired by guess.
+  const registrationPairs = USCCR_STATES.flatMap(([fips, name]) => {
+    const pair = observationsByMetric(rows, 'usccr-black-registration-rate-state', `state:${fips}`);
+    return pair.length === 2 ? [{ name, before: pair[0]!, after: pair[1]! }] : [];
+  }).sort((a, b) => a.before.estimate - b.before.estimate);
+  const southernRegistration: DataPageGroupedBarSeries | undefined =
+    registrationPairs.length === 0
+      ? undefined
+      : {
+          id: 'vote-usccr-registration-south',
+          title: 'Registration before and after the Voting Rights Act, ten Southern states',
+          caption:
+            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates.",
+          geographyLabel: 'Ten Southern states',
+          unit: 'percent',
+          yAxisLabel: 'Registered, percent of voting-age nonwhite population',
+          series: [
+            { id: 'before', label: 'Before the Act', fill: VIZ[1], tone: 'lo' },
+            { id: 'after', label: 'After the Act', fill: VIZ[0], tone: 'hi' },
+          ],
+          points: registrationPairs.map((pair) => ({
+            period: pair.name,
+            values: { before: pair.before.estimate, after: pair.after.estimate },
+          })),
+          sources: [
+            {
+              label: 'U.S. Commission on Civil Rights, Political Participation (1968), pp. 12-13',
+              url: registrationPairs[0]!.before.sourceUrl,
+            },
+          ],
+        };
+
+  const optional = {
+    imprisonmentRatesTrend,
+    jailRatesTrend,
+    prisonAdmissionsShare,
+    lifeExpectancy,
+    infantMortality,
+    unemploymentRates,
+    povertyRates,
+    medianHouseholdIncome,
+    presidentialTurnout,
+    southernRegistration,
+  };
+
   return {
     ...base,
+    ...Object.fromEntries(Object.entries(optional).filter(([, series]) => series !== undefined)),
     wealthComparison: wealth,
     ...(wealthTrend !== undefined ? { wealthTrend } : {}),
     ...(wealthRatioLongArc !== undefined ? { wealthRatioLongArc } : {}),

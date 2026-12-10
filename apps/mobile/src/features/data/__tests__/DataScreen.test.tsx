@@ -72,7 +72,7 @@ describe('DataScreen', () => {
     const { getByText } = await render(<DataScreen />);
     expect(getByText('Median family net worth, Black vs White')).toBeTruthy();
     expect(getByText('Homeownership by householder race, Cook County')).toBeTruthy();
-    expect(getByText('State imprisonment rate, Black vs White adults')).toBeTruthy();
+    expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
   });
 
   it('navigates Explore from the Census empty action', async () => {

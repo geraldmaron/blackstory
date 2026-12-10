@@ -17,7 +17,10 @@ import { D03 } from './figures/census';
 import { pairData, seriesData } from './figures/indicators';
 import { FIGURES } from './figures/registry';
 import { TrendLineChart } from './TrendLineChart';
-import { DATA_PAGE_INDICATOR_FIXTURE_BUNDLE } from '@repo/domain/statistics/data-page-series';
+import {
+  DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+  mergeDataPageIndicatorBundle,
+} from '@repo/domain/statistics/data-page-series';
 
 function timelineRow(
   partial: Partial<NationalPopulationTimelineRow> &
@@ -217,4 +220,57 @@ test('TrendLineChart renders the national homeownership long arc with two named 
   assert.match(html, /1900/);
   assert.match(html, /2024/);
   assert.doesNotMatch(html, />2020</); // no standard ACS 1-year release that year
+});
+
+test('a series that ends or starts late is not hatched there; a hole inside a line is, once', () => {
+  const base = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.cookHomeownership;
+  const series = {
+    ...base,
+    series: [
+      { id: 'a', label: 'Early', fill: 'var(--ds-viz-1)' },
+      { id: 'b', label: 'Late', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '1990', values: { a: 10 } },
+      { period: '1991', values: { a: 11 } },
+      { period: '1992', values: {} },
+      { period: '1993', values: {} },
+      { period: '1994', values: { a: 14, b: 20 } },
+      { period: '1995', values: { b: 21 } },
+    ],
+  };
+  const html = renderToStaticMarkup(createElement(TrendLineChart, { series }));
+  // Early's hole (1992 and 1993) is one span; Late's absence before 1994 is not marked.
+  assert.equal((html.match(/ds-fig-band"/g) ?? []).length, 1);
+  assert.equal((html.match(/Not published<\/span>/g) ?? []).length >= 1, true);
+});
+
+test('the new national figures draw from merged rows: D-18 names unpublished years, D-25 reads per state', () => {
+  const row = (
+    metricId: string,
+    referencePeriod: string,
+    estimate: number,
+    jurisdictionId = 'nation:US',
+  ) => ({
+    metricId,
+    jurisdictionId,
+    referencePeriod,
+    estimate,
+    source: 'test',
+    sourceUrl: 'https://example.test/s',
+  });
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    row('bjs-admissions-share-black-nation', '1950', 30),
+    row('bjs-admissions-share-black-nation', '1953', 31),
+    row('usccr-black-registration-rate-state', '1964', 6.7, 'state:28'),
+    row('usccr-black-registration-rate-state', '1967', 59.8, 'state:28'),
+  ]);
+  const admissions = FIGURES['D-18'].fromRows(seriesData(merged.prisonAdmissionsShare)!);
+  const table = numbers(admissions.table);
+  assert.match(table, /1951 \| no data/);
+  assert.match(table, /1953 \| 31\.0%/);
+  const south = FIGURES['D-25'].fromRows(seriesData(merged.southernRegistration)!);
+  assert.match(numbers(south.table), /Mississippi \| 6\.7% \| 59\.8%/);
+  // Without rows the fixture has no series, so nothing is drawn.
+  assert.equal(seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.lifeExpectancy), undefined);
 });

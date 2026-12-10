@@ -28,6 +28,10 @@ test('fixture bundle carries chart compositions with chapter theme links', () =>
   assert.equal(bundle.wealthComparison.referencePeriod, '2022');
   assert.equal(bundle.imprisonmentComparison.themeId, 'drug_policy_state');
   assert.equal(bundle.imprisonmentComparison.referencePeriod, '2023');
+  assert.equal(bundle.imprisonmentComparison.id, 'justice-bjs-imprisonment-nation');
+  assert.equal(bundle.imprisonmentComparison.primary.value, 1_218);
+  assert.equal(bundle.imprisonmentComparison.comparison.value, 231);
+  assert.equal(bundle.imprisonmentComparison.ratioValue, 5.3);
   assert.equal(bundle.federalDrugSentences.points.length, 3);
   assert.equal(bundle.hmdaDenialRates.points.at(-1)?.values.black, 39);
   assert.equal(bundle.cookHomeownership.points[2]?.values.white, 67.2);
@@ -280,4 +284,128 @@ test('cost burden merge stays pinned to the suburban Cook 2016-2020 vintage', ()
   assert.equal(merged.costBurdenComparison.primary.value, 44.6);
   assert.equal(merged.costBurdenComparison.comparison.value, 31.3);
   assert.equal(merged.costBurdenComparison.referencePeriod, '2016 to 2020 ACS');
+});
+
+const nationRow = (
+  metricId: string,
+  referencePeriod: string,
+  estimate: number,
+): DataPageObservationRow => ({
+  metricId,
+  jurisdictionId: 'nation:US',
+  referencePeriod,
+  estimate,
+  source: 'test-source',
+  sourceUrl: 'https://example.test/source',
+});
+
+test('the fixture carries none of the warehouse-only series', () => {
+  const bundle = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
+  for (const key of [
+    'imprisonmentRatesTrend',
+    'jailRatesTrend',
+    'prisonAdmissionsShare',
+    'lifeExpectancy',
+    'infantMortality',
+    'unemploymentRates',
+    'povertyRates',
+    'medianHouseholdIncome',
+    'presidentialTurnout',
+    'southernRegistration',
+  ] as const) {
+    assert.equal(bundle[key], undefined, key);
+  }
+});
+
+test('imprisonment merge ignores 2010 to 2012 rows, which sit on a different population base', () => {
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('bjs-imprisonment-rate-black-nation', '2012', 2_000),
+    nationRow('bjs-imprisonment-rate-white-nation', '2012', 400),
+    nationRow('bjs-imprisonment-rate-hispanic-nation', '2012', 700),
+    nationRow('bjs-imprisonment-rate-black-nation', '2013', 1_818),
+    nationRow('bjs-imprisonment-rate-white-nation', '2013', 295),
+    nationRow('bjs-imprisonment-rate-hispanic-nation', '2013', 600),
+    nationRow('bjs-imprisonment-rate-black-nation', '2023', 1_218),
+    nationRow('bjs-imprisonment-rate-white-nation', '2023', 231),
+  ]);
+  assert.equal(merged.imprisonmentComparison.referencePeriod, '2023');
+  assert.equal(merged.imprisonmentComparison.ratioValue, 5.3);
+  const trend = merged.imprisonmentRatesTrend;
+  if (trend === undefined) throw new Error('imprisonmentRatesTrend missing');
+  assert.deepEqual(
+    trend.points.map((point) => point.period),
+    ['2013', '2023'],
+  );
+  assert.deepEqual(
+    trend.series.map((def) => def.id),
+    ['black', 'white', 'hispanic'],
+  );
+  // 2023 has no Hispanic row: the value is absent, not zero.
+  assert.equal(trend.points[1]?.values.hispanic, undefined);
+});
+
+test('a series with fewer than two lines of rows is not built', () => {
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('nchs-life-expectancy-birth-black-nation', '2021', 70.8),
+  ]);
+  assert.equal(merged.lifeExpectancy, undefined);
+});
+
+test('admissions share leaves an empty point for every year the report does not print', () => {
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('bjs-admissions-share-black-nation', '1950', 30),
+    nationRow('bjs-admissions-share-black-nation', '1953', 31),
+    nationRow('bjs-admissions-share-black-nation', '1960', 33),
+  ]);
+  const share = merged.prisonAdmissionsShare;
+  if (share === undefined) throw new Error('prisonAdmissionsShare missing');
+  assert.equal(share.points.length, 11);
+  assert.deepEqual(share.points[1]?.values, {});
+  assert.equal(share.points[3]?.values.black, 31);
+  assert.equal(share.points.at(-1)?.period, '1960');
+});
+
+test('Southern registration pairs each state’s two rows and orders states by the before value', () => {
+  const stateRow = (fips: string, referencePeriod: string, estimate: number) => ({
+    ...nationRow('usccr-black-registration-rate-state', referencePeriod, estimate),
+    jurisdictionId: `state:${fips}`,
+  });
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    stateRow('28', '1967', 59.8),
+    stateRow('28', '1964', 6.7),
+    stateRow('13', '1962', 26.7),
+    stateRow('13', '1967', 52.6),
+    // Three rows: left out rather than guessed at.
+    stateRow('01', '1962', 13.7),
+    stateRow('01', '1964', 23),
+    stateRow('01', '1967', 51.2),
+  ]);
+  const south = merged.southernRegistration;
+  if (south === undefined) throw new Error('southernRegistration missing');
+  assert.deepEqual(
+    south.points.map((point) => point.period),
+    ['Mississippi', 'Georgia'],
+  );
+  assert.deepEqual(south.points[0]?.values, { before: 6.7, after: 59.8 });
+  assert.equal(south.geographyLabel, 'Ten Southern states');
+});
+
+test('mortgage denial is national when both CFPB series have rows, Cook County otherwise', () => {
+  const national = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('cfpb-hmda-denial-rate-black-nation', '2023', 17.1),
+    nationRow('cfpb-hmda-denial-rate-white-nh-nation', '2023', 6.8),
+  ]);
+  assert.equal(national.hmdaDenialRates.geographyLabel, 'United States');
+  assert.equal(
+    national.hmdaDenialRates.title,
+    'Mortgage denial rate by applicant race, United States',
+  );
+  assert.deepEqual(national.hmdaDenialRates.points, [
+    { period: '2023', values: { black: 17.1, white: 6.8 } },
+  ]);
+  // Only one group nationally: the county figure stays.
+  const half = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('cfpb-hmda-denial-rate-black-nation', '2023', 17.1),
+  ]);
+  assert.equal(half.hmdaDenialRates.geographyLabel, 'Cook County, Illinois');
 });

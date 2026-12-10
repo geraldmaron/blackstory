@@ -21,7 +21,7 @@ export const PHASE1_USSC_DATASET_VINTAGE =
 
 /** Fiscal years with curated Quick Facts PDF cells in the fixture. */
 export const PHASE1_USSC_FISCAL_YEARS = [
-  2013, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023,
+  2013, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025,
 ] as const;
 
 export const USSC_QUICK_FACTS_DRUG_FIXTURE_FILENAME =

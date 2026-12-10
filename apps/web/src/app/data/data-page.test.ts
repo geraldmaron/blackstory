@@ -147,6 +147,16 @@ test('the indicator fixture captions the figures print verbatim keep the same vo
     bundle.hmdaDenialRates,
     bundle.federalDrugSentences,
     bundle.costBurdenComparison,
+    bundle.imprisonmentRatesTrend,
+    bundle.jailRatesTrend,
+    bundle.prisonAdmissionsShare,
+    bundle.lifeExpectancy,
+    bundle.infantMortality,
+    bundle.unemploymentRates,
+    bundle.povertyRates,
+    bundle.medianHouseholdIncome,
+    bundle.presidentialTurnout,
+    bundle.southernRegistration,
   ].filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
   for (const entry of series) {
     const strings = [

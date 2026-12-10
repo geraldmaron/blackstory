@@ -1,6 +1,6 @@
 /**
- * The measured-gap figures, `D-06` to `D-16`: wealth, housing and justice as each agency published
- * them. All read the one indicator bundle. A series' own caption is its limits, printed verbatim.
+ * The measured-gap figures, `D-06` to `D-25`: wealth, housing, justice, health, work and the vote as
+ * each agency published them. All read the one indicator bundle. A series' own caption is its limits, printed verbatim.
  */
 import React, { cache } from 'react';
 import type {
@@ -219,6 +219,8 @@ function seriesFigure(spec: {
   readonly form: 'bars' | 'lines';
   readonly size?: 'md' | 'lg';
   readonly headline?: (data: SeriesData) => string | undefined;
+  /** What the rows span, when it is not "first period to last". */
+  readonly basis?: (data: SeriesData) => string;
   readonly portrait?: (data: SeriesData) => React.ReactNode;
 }) {
   const Chart = spec.form === 'bars' ? GroupedBarIndicatorChart : TrendLineChart;
@@ -226,7 +228,7 @@ function seriesFigure(spec: {
     id: spec.id,
     name: spec.name,
     title: ({ extra }) => seriesSubtitle(extra),
-    basis: ({ rows }) => `${rows[0]!.period} to ${rows.at(-1)!.period}`,
+    basis: (data) => spec.basis?.(data) ?? `${data.rows[0]!.period} to ${data.rows.at(-1)!.period}`,
     limits: ({ extra }) => extra.caption,
     ...placed,
     loadRows: () => seriesRows(spec.pick),
@@ -356,4 +358,81 @@ export const D16 = seriesFigure({
   name: 'Federal drug sentences',
   pick: (bundle) => bundle.federalDrugSentences,
   form: 'bars',
+});
+
+/** Imprisonment since 2013, three groups: the same table, so the same description base. */
+export const D17 = seriesFigure({
+  id: 'D-17',
+  name: 'Imprisonment rates since 2013',
+  pick: (bundle) => bundle.imprisonmentRatesTrend,
+  form: 'lines',
+  size: 'md',
+});
+
+export const D26 = seriesFigure({
+  id: 'D-26',
+  name: 'Jail incarceration rates since 2015',
+  pick: (bundle) => bundle.jailRatesTrend,
+  form: 'lines',
+  size: 'md',
+});
+
+export const D18 = seriesFigure({
+  id: 'D-18',
+  name: 'Black share of prison admissions',
+  pick: (bundle) => bundle.prisonAdmissionsShare,
+  form: 'lines',
+  size: 'md',
+});
+
+export const D19 = seriesFigure({
+  id: 'D-19',
+  name: 'Life expectancy since 1900',
+  pick: (bundle) => bundle.lifeExpectancy,
+  form: 'lines',
+});
+
+export const D20 = seriesFigure({
+  id: 'D-20',
+  name: 'Infant mortality since 1915',
+  pick: (bundle) => bundle.infantMortality,
+  form: 'lines',
+});
+
+export const D21 = seriesFigure({
+  id: 'D-21',
+  name: 'Unemployment since 1972',
+  pick: (bundle) => bundle.unemploymentRates,
+  form: 'lines',
+});
+
+export const D22 = seriesFigure({
+  id: 'D-22',
+  name: 'Poverty since 1959',
+  pick: (bundle) => bundle.povertyRates,
+  form: 'lines',
+});
+
+export const D23 = seriesFigure({
+  id: 'D-23',
+  name: 'Median household income',
+  pick: (bundle) => bundle.medianHouseholdIncome,
+  form: 'lines',
+});
+
+export const D24 = seriesFigure({
+  id: 'D-24',
+  name: 'Presidential election turnout',
+  pick: (bundle) => bundle.presidentialTurnout,
+  form: 'lines',
+});
+
+/** One point a state, not a period: the headline reads the whole table, not "the latest" state. */
+export const D25 = seriesFigure({
+  id: 'D-25',
+  name: 'Registration before and after 1965',
+  pick: (bundle) => bundle.southernRegistration,
+  form: 'bars',
+  headline: ({ rows }) => `${rows.length} Southern states, before and after the Voting Rights Act`,
+  basis: ({ extra }) => extra.geographyLabel,
 });

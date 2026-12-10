@@ -53,7 +53,7 @@ export const DATA_SECTION_COPY = {
     index: '05',
     kicker: 'BJS · USSC',
     title: 'Imprisonment and federal drug sentences',
-    lede: 'State imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras and don’t prove a cause.',
+    lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras and don’t prove a cause.',
   },
   themes: {
     index: '06',

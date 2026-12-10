@@ -1,6 +1,6 @@
 /**
  * `/data` body: a sticky contents list on desktop beside the figures, grouped under plain section
- * headings: Population, Lives (a link to its own page), Measured gaps (wealth, housing, justice)
+ * headings: Population, Lives (a link to its own page), Measured gaps (wealth, housing, justice, health, work, the vote)
  * and How to read.
  *
  * Every figure is a registry figure (`components/data/figures`): three views behind one switch,
@@ -92,6 +92,8 @@ export function DataSections({
     </div>
   );
 
+  // A group with nothing to draw in this release is left out, heading and contents entry both.
+  const gapGroups = DATA_GAP_GROUPS.filter((group) => inGroup(group.id).length > 0);
   const population = inGroup('counted');
   const contents: ContentsGroup[] = DATA_PAGE_SECTIONS.map((section) => ({
     id: section.id,
@@ -100,7 +102,7 @@ export function DataSections({
       section.id === 'counted'
         ? population.map((id) => ({ id, label: FIGURES[id].name }))
         : section.id === 'gaps'
-          ? DATA_GAP_GROUPS.map((group) => ({ id: group.id, label: group.label }))
+          ? gapGroups.map((group) => ({ id: group.id, label: group.label }))
           : [],
   }));
 
@@ -137,7 +139,7 @@ export function DataSections({
         </Section>
 
         <Section id="gaps" meta={`Indicators as of ${indicatorsAsOf}`}>
-          {DATA_GAP_GROUPS.map((group) => (
+          {gapGroups.map((group) => (
             <section
               key={group.id}
               id={group.id}

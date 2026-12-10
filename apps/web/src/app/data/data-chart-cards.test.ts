@@ -21,10 +21,10 @@ const chartsCss = readFileSync(join(dataDir, 'data-charts.css'), 'utf8');
 const figureCss = readFileSync(join(dataDir, 'figures', 'figure.css'), 'utf8');
 const pageCss = readFileSync(join(here, 'data-page.css'), 'utf8');
 
-test('all sixteen figures stay on the page, each placed once under a heading', () => {
-  // Figures are an owner decision; the count is sixteen (phase 6a, owner brief 2026-11-23).
+test('all twenty-six figures stay on the page, each placed once under a heading', () => {
+  // Figures are an owner decision; D-01 to D-16 were fixed in phase 6a (owner brief 2026-11-23), D-17 to D-26 added with the national justice, health, work and vote series.
   const placed = Object.values(DATA_FIGURE_GROUPS).flat();
-  assert.equal(FIGURE_IDS.length, 16);
+  assert.equal(FIGURE_IDS.length, 26);
   assert.deepEqual([...placed].sort(), [...FIGURE_IDS].sort());
   assert.equal(new Set(placed).size, placed.length);
   // The page draws nothing of its own: one `Figure` call renders every id.

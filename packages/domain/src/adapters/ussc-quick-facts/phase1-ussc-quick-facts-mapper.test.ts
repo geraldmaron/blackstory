@@ -27,13 +27,13 @@ const FIXTURE_CSV = readFileSync(
 );
 const RETRIEVED_AT = '2026-07-22T00:00:00.000Z';
 
-test('parseUsscQuickFactsDrugFixtureCsv loads FY2013–FY2023 rows', () => {
+test('parseUsscQuickFactsDrugFixtureCsv loads FY2013–FY2025 rows', () => {
   const { rows, rejected } = parseUsscQuickFactsDrugFixtureCsv(FIXTURE_CSV);
   assert.equal(rejected.length, 0);
-  assert.equal(rows.length, 10);
+  assert.equal(rows.length, 12);
   assert.deepEqual(
     rows.map((row) => row.fiscalYear),
-    [2013, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+    [2013, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
   );
 });
 
@@ -86,6 +86,6 @@ test('mapUsscQuickFactsRowsToObservations emits nation observations with provena
 test('mapUsscQuickFactsRowsToObservations counts all metric slots in fixture', () => {
   const { rows } = parseUsscQuickFactsDrugFixtureCsv(FIXTURE_CSV);
   const observations = mapUsscQuickFactsRowsToObservations(rows, RETRIEVED_AT);
-  // 10 crack + 9 powder + 7 black share = 26
-  assert.equal(observations.length, 26);
+  // 12 crack + 11 powder + 9 black share = 32
+  assert.equal(observations.length, 32);
 });
