@@ -20,11 +20,11 @@ export const CANONICAL_ENTITY_BY_SLUG: Record<string, string | null> = {
   'fifteenth-amendment': 'ent_law_15th_amendment_1870',
 
   /*
-   * Section 1983 maps to the Ku Klux Klan Act of 1871 because it codifies that Act's section 1.
-   * Retain the OLRC citation establishing the relationship rather than creating a duplicate
-   * statute entity.
+   * Section 1983 codifies section 1 of the Ku Klux Klan Act of 1871. The Act has its own legal
+   * page, which holds the entity; the two pages link to each other. Mapping both to one entity
+   * would put two legal pages on one record.
    */
-  '42-usc-1983': 'ent_law_ku_klux_klan_act_1871',
+  '42-usc-1983': null,
 
   /*
    * The EEOC guideline retains its legal catalog page without an entity mapping under the
@@ -51,7 +51,7 @@ export const DEAD_SEED_ENTITY_PREFIX = 'ent_seed_';
  *
  * Throws on a slug with no entry at all. A new seed row must be ruled on before it can load:
  * falling back to `null` would let an unconsidered snapshot ship as "no entity" and look
- * identical to the two deliberate blanks above.
+ * identical to the deliberate blanks above.
  */
 export function resolveCanonicalEntityId(slug: string): string | null {
   if (!(slug in CANONICAL_ENTITY_BY_SLUG)) {
