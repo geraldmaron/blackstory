@@ -2577,3 +2577,20 @@ html:has(.ds-night[data-map='full']) {
     padding-top: 46svh;
   }
 }
+
+/* ---- Lives: the map shows what a region is and, on the reader, the records begun by the era on
+   show. The tables page has no era, so it has no decade ribbon. ---- */
+
+.ds-night:has(.ds-lives--tables) .ds-night-ribbon {
+  display: none;
+}
+
+.ds-lives[data-band] .ds-night-doc__top {
+  min-height: clamp(22rem, 56svh, 36rem);
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-lives[data-band] .ds-night-doc__top {
+    padding-top: 40svh;
+  }
+}

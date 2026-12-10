@@ -11,6 +11,7 @@ import { livesDecadeNumeral } from '../../components/lives/lives-mast';
 import { emptyLivesAreaBundle, loadLivesAreaView } from '../../lib/lives/lives-source';
 import { LIVES_EXPLORER_PATH, type RawLivesSearchParams } from '../../lib/lives/lives-url-state';
 import { parseLivesMilestone } from '../../lib/lives/lives-milestones';
+import { LivesStage } from '../../components/lives/LivesStage';
 import { LivesSourceNotice } from '../../components/lives/LivesSourceNotice';
 import { LivesMilestoneExperience } from '../../components/lives/LivesMilestoneExperience';
 import { resolveStoryCollection } from '../../lib/stories/source';
@@ -52,7 +53,8 @@ export default async function LivesIndexPage({
   return (
     <PageFrame
       width="wide"
-      className="ds-trust-doc"
+      className="ds-trust-doc ds-lives"
+      stage={<LivesStage within=".ds-lives" />}
       masthead={
         <TrustMast
           numeral={livesDecadeNumeral(bundle)}

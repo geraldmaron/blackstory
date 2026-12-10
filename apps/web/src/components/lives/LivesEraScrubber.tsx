@@ -75,6 +75,12 @@ export function LivesEraScrubber({
     return () => window.removeEventListener('hashchange', open);
   }, [eras]);
 
+  // The map lights the records begun by the era on show (LivesStage listens).
+  const shown = eras[selected]?.id;
+  useEffect(() => {
+    if (shown) window.dispatchEvent(new CustomEvent('lives:era', { detail: shown }));
+  }, [shown]);
+
   function choose(index: number, focus: boolean) {
     const clamped = Math.min(eras.length - 1, Math.max(0, index));
     setSelected(clamped);
