@@ -32,7 +32,7 @@ export const metadata: Metadata = buildStaticPageMetadata({
 export default function MemorialPage() {
   return (
     <main className="ds-night-main ds-night-doc ds-memorial" id="main" data-quiet="">
-      <NightHold />
+      <NightHold steer={false} />
       <header className="ds-night-doc__top ds-memorial__top">
         <MemorialWallSection seedKey="memorial" entityLinksByName={{}} />
         <div className="ds-memorial__title">

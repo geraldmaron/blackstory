@@ -6,16 +6,16 @@ export const MEMORIAL_PAGE_DESCRIPTION =
   'Names of people killed or harmed by police violence and racial terror, listed alphabetically. The list is incomplete, and always will be.';
 
 /**
- * The held message, set above the names. Owner-approved copy, rewritten at the owner's request on 2026-11-22. Check with the owner
- * before changing it again.
+ * The held message, set above the names. Rewritten on 2026-12-09 after the owner called the
+ * 2026-11-22 lines AI slop; not yet read back by the owner. Check before changing it again.
  *
  * No "we": the lines speak about the names, to the reader, and nobody speaks for a group.
  */
 export const MEMORIAL_HELD_MESSAGE_LINES = [
-  'These names are here so nobody gets to forget them.',
-  "Some of them you know. Most of them, until now, you didn't.",
-  "The fight for equality isn't over, and every name here says so.",
-  "This list isn't finished, and it never will be.",
+  'Say their names.',
+  'Some made the news. Most never did.',
+  "Every one of them was somebody's family.",
+  'This list is not finished.',
 ] as const;
 
 export const MEMORIAL_LIST_NOTE =

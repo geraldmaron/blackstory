@@ -9,13 +9,18 @@
  * the reader has scrolled past it.
  *
  * With no light (a record with no public place, or a page that is not about one) the stage rests
- * on the country. The reader does not steer the map here: the document scrolls, and "Explore
- * nearby" opens the same place where the map is theirs.
+ * on the country.
+ *
+ * The map is the reader's to steer (`steer`, on by default): it drags and zooms in the band, the
+ * two buttons zoom it, and a pressed light opens its record unless the page set its own
+ * `engine.onPick` (the Archive goes to the row). A wheel or one finger still scrolls the page;
+ * zooming by gesture takes Ctrl or two fingers (MapLibre's cooperative gestures).
  */
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import type { Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
-import { isPhone, openingCamera } from './night-engine';
+import { isPhone, openingCamera, type NightEngine } from './night-engine';
 import { useNightStage } from './NightStage';
 
 void React;
@@ -26,10 +31,13 @@ export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
 export function NightHold({
   light: given = null,
   bounds = null,
+  steer = true,
 }: {
   readonly light?: Light | null;
   /** With no light: the ground a list's records cover, west, south, east, north. */
   readonly bounds?: readonly [number, number, number, number] | null;
+  /** False where the map is not the reader's to move (the memorial, under its wall). */
+  readonly steer?: boolean;
 }) {
   const { engine } = useNightStage();
   // A re-render hands over an equal record as a new object: the camera moves for a new record only.
@@ -81,11 +89,8 @@ export function NightHold({
     };
 
     engine.asleep = false;
-    engine.interactive(false);
-    engine.setYear(2100);
-    engine.ribbonAt(1, 2100);
-    engine.select(light);
-    engine.whereName = () => 'United States';
+    engine.interactive(steer);
+    if (steer) engine.map.cooperativeGestures.enable();
 
     const cold = performance.now() - engine.born < 1500;
     const cut = engine.still || quiet || cold;
@@ -171,13 +176,54 @@ export function NightHold({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       engine.map.off('moveend', onArrive);
+      if (steer) {
+        engine.map.cooperativeGestures.disable();
+        engine.interactive(false);
+      }
       engine.asleep = false;
       engine.orbiting = false;
       engine.setNear([]);
       engine.select(null);
       engine.tie(null, null, 0);
     };
-  }, [engine, light, frame]);
+  }, [engine, light, frame, steer]);
 
-  return <span ref={markRef} hidden />;
+  return (
+    <>
+      <span ref={markRef} hidden />
+      {steer && engine ? <HoldSteer engine={engine} own={light?.id} /> : null}
+    </>
+  );
+}
+
+/**
+ * The reader's hand on a document's map: two zoom buttons, and a pressed light opens its record.
+ * Mounted only once the stage exists, so a page rendered without one never asks for a router.
+ */
+function HoldSteer({
+  engine,
+  own,
+}: {
+  readonly engine: NightEngine;
+  readonly own: string | undefined;
+}) {
+  const router = useRouter();
+  useEffect(() => {
+    engine.onPick = (picked) => {
+      if (picked.id !== own) router.push(picked.href);
+    };
+    return () => {
+      engine.onPick = null;
+    };
+  }, [engine, own, router]);
+  return (
+    <p className="ds-night-zoom">
+      <button type="button" aria-label="Zoom the map in" onClick={() => engine.map.zoomIn()}>
+        +
+      </button>
+      <button type="button" aria-label="Zoom the map out" onClick={() => engine.map.zoomOut()}>
+        −
+      </button>
+    </p>
+  );
 }

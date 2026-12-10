@@ -15,8 +15,6 @@
  */
 import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { PlaceControl } from '../../components/map-experience/PlaceControl';
-import { askNear } from '../../components/night/night-readout';
 import { NightHold } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
 
@@ -65,8 +63,7 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       if (href) router.push(href);
     });
 
-    engine.interactive(true);
-    engine.map.cooperativeGestures.enable();
+    // Over the hold's own answer to a pressed light (NightHold, which runs first).
     engine.onPick = (light) => {
       if (held && !held.set.has(light.id)) return;
       const row = document.querySelector<HTMLElement>(`[data-record-id="${CSS.escape(light.id)}"]`);
@@ -111,8 +108,6 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       document.removeEventListener('pointerout', onLeave);
       document.removeEventListener('focusout', onLeave);
       engine.onPick = null;
-      engine.map.cooperativeGestures.disable();
-      engine.interactive(false);
       engine.decadeInput(null);
       engine.only(null);
       engine.showEra(null);
@@ -120,35 +115,4 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
   }, [engine, lights, held, span?.[0], span?.[1], decadeHrefs, router]);
 
   return <NightHold bounds={bounds} />;
-}
-
-/** A typed place, or the reader's own position, opens Nearby on it without leaving by the menu. */
-export function ArchivePlace() {
-  const router = useRouter();
-  return (
-    <div className="ds-night-place ds-records__place">
-      <PlaceControl
-        catalogFeatures={[]}
-        offersRecords={false}
-        placed={false}
-        radiusId="all"
-        onRadiusChange={() => undefined}
-        onLocate={() => {
-          askNear({ kind: 'locate' });
-          router.push('/near');
-        }}
-        onResolved={(resolved) => {
-          if (resolved.kind !== 'place') return;
-          const { lat, lng } = resolved.target.viewport;
-          askNear({
-            kind: 'place',
-            name: resolved.target.label,
-            c: [lng, lat],
-            note: 'Nearest to the place you typed first.',
-          });
-          router.push('/near');
-        }}
-      />
-    </div>
-  );
 }

@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { permanentRedirect } from 'next/navigation';
 import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
+import { NightPlace } from '../../components/night/NightPlace';
 import { NightHold } from '../../components/night/NightHold';
 import {
   buildLivesHref,
@@ -77,6 +78,7 @@ export default async function DataPage({
                 <dd>as of {model.indicatorsAsOf}</dd>
               </div>
             </dl>
+            <NightPlace />
           </div>
         </div>
       </header>

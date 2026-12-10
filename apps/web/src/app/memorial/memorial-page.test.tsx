@@ -23,7 +23,7 @@ test('the memorial renders its own night document in the quiet state, with the w
   const pageSource = readFileSync(join(here, 'page.tsx'), 'utf8');
   assert.match(pageSource, /className="ds-night-main ds-night-doc ds-memorial"/);
   assert.match(pageSource, /data-quiet=""/);
-  assert.match(pageSource, /<NightHold \/>/);
+  assert.match(pageSource, /<NightHold steer={false} \/>/);
   assert.match(pageSource, /<h1>Memorial<\/h1>/);
   assert.match(pageSource, /import '\.\/memorial\.css'/);
   assert.doesNotMatch(pageSource, /reading-page\.css|PageFrame|WalkOffRamp/);

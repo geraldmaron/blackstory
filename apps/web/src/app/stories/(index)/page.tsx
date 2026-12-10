@@ -31,6 +31,7 @@ import {
   STORY_SORT_KEYS,
   STORY_SORT_LABELS,
 } from '../stories-index';
+import { NightPlace } from '../../../components/night/NightPlace';
 import { NightHold } from '../../../components/night/NightHold';
 import { ChapterCover, StoriesToolbar, StoryRow } from '../StoriesIndexParts';
 import '../stories.css';
@@ -115,6 +116,7 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
                 <time dateTime={fresh.last}>{ADDED_DAY.format(lastAdded)}</time>
               </p>
             ) : null}
+            <NightPlace />
           </div>
         </div>
       </header>

@@ -2096,3 +2096,58 @@ a.ds-night-row {
   background: var(--ds-night-light);
   opacity: 1;
 }
+
+/* ---- A document's map is the reader's to steer: two zoom buttons in the band ---- */
+
+.ds-night-zoom {
+  position: absolute;
+  top: calc(var(--night-bar) + var(--ds-space-6));
+  right: var(--night-gutter);
+  z-index: 5; /* local: over the band, under the header */
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  pointer-events: auto;
+}
+
+.ds-night-zoom button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-night-ink) 72%, transparent);
+  color: var(--night-text);
+  font: 500 var(--ds-text-subtitle) / 1 var(--ds-font-display);
+  cursor: pointer;
+}
+
+.ds-night-zoom button:hover {
+  border-color: var(--night-soft);
+}
+
+.ds-night-zoom button:focus-visible {
+  outline: 2px solid var(--ds-fixed-paper);
+  outline-offset: 2px;
+}
+
+.ds-night[data-night='unavailable'] .ds-night-zoom {
+  display: none;
+}
+
+/* Phone: the timeline and the map's credits hold the top right, so the buttons take the left. */
+@media (max-width: 47.9375rem) {
+  .ds-night-zoom {
+    top: calc(var(--night-bar) + 4.5rem);
+    right: auto;
+    left: var(--night-gutter);
+    grid-auto-flow: column;
+  }
+}
+
+/* A phone on its side: the caption holds the left, so the buttons sit beside the credits. */
+@media (max-width: 47.9375rem) and (orientation: landscape) {
+  .ds-night-zoom {
+    right: calc(var(--night-gutter) + 3.75rem);
+    left: auto;
+  }
+}
