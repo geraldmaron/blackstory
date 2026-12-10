@@ -6,7 +6,7 @@
  * one opens that region's tables) and, on the reader, lights only the archive's records that had
  * begun by the end of the era being read.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { LIVES_REGIONS } from '@repo/domain/statistics/lives';
 import { StateShapes } from '../night/StateShapes';
 import { useNightStage } from '../night/NightStage';
@@ -80,14 +80,17 @@ export function LivesStage({
   readonly within: string;
 }) {
   const { engine } = useNightStage();
+  const [now, setNow] = useState<{ year: number; lit: number } | null>(null);
 
   useEffect(() => {
     if (!engine) return undefined;
     const show = (era: string | undefined) => {
       const end = Number.parseInt((era ?? '').slice(5), 10);
       // An era runs through its last decade: 1900-1930 ends with 1939. No era on the page: today.
-      const year = Number.isFinite(end) ? end + 9 : TODAY;
-      engine.setYear(year);
+      // An era still running is today, not a year that has not happened.
+      const year = Number.isFinite(end) && end + 9 < new Date().getFullYear() ? end + 9 : TODAY;
+      const lit = engine.setYear(year);
+      setNow(year >= TODAY ? null : { year, lit });
       engine.ribbonAt(year >= TODAY ? 1 : Math.min(0.999, Math.max(0, (year - 1600) / 430)), year);
     };
     const onEra = (event: Event) => show(String((event as CustomEvent).detail));
@@ -102,18 +105,30 @@ export function LivesStage({
   }, [engine]);
 
   return (
-    <StateShapes
-      within={within}
-      states={LIVES_REGIONS.flatMap((region) =>
-        region.memberStateFips.map((fips) => ({
-          code: POSTAL_BY_FIPS[fips] ?? fips,
-          tip: region.name,
-          step: region.slug === area ? 2 : 0,
-          href: `${LIVES_EXPLORER_PATH}?area=${region.slug}`,
-          chosen: region.slug === area,
-          group: region.slug,
-        })),
-      )}
-    />
+    <>
+      {/* The era is named on the page; this is the same thing for the eye. */}
+      {now ? (
+        <p className="ds-story-now" aria-hidden="true">
+          <strong>{now.year}</strong>
+          <span>
+            {now.lit.toLocaleString('en-US')} {now.lit === 1 ? 'record' : 'records'} had begun by
+            then
+          </span>
+        </p>
+      ) : null}
+      <StateShapes
+        within={within}
+        states={LIVES_REGIONS.flatMap((region) =>
+          region.memberStateFips.map((fips) => ({
+            code: POSTAL_BY_FIPS[fips] ?? fips,
+            tip: region.name,
+            step: region.slug === area ? 2 : 0,
+            href: `${LIVES_EXPLORER_PATH}?area=${region.slug}`,
+            chosen: region.slug === area,
+            group: region.slug,
+          })),
+        )}
+      />
+    </>
   );
 }

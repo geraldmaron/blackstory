@@ -2359,7 +2359,8 @@ html:has(.ds-night[data-map='full']) {
   line-height: 1.02;
 }
 
-/* ---- A chapter (StoryTravel): the map beside the page, moved by reading ---- */
+/* ---- A chapter (StoryTravel) and the Lives reader: the map beside the page, moved by reading
+   or by the era on show ---- */
 
 .ds-story-now {
   position: fixed;
@@ -2395,33 +2396,41 @@ html:has(.ds-night[data-map='full']) {
 /* Beside the page wherever the window is wider than it is tall, or simply wide. */
 @media (min-width: 64rem), (min-width: 48rem) and (orientation: landscape) {
   /* The page keeps the left; the map has the rest of the window for as long as the chapter runs. */
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__top {
+  .ds-night:not([data-night='unavailable'])
+    :is(.ds-story, .ds-lives-read)[data-band]
+    .ds-night-doc__top {
     display: none;
   }
 
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__sheet {
+  .ds-night:not([data-night='unavailable'])
+    :is(.ds-story, .ds-lives-read)[data-band]
+    .ds-night-doc__sheet {
     width: min(58rem, 62vw);
     min-height: 100svh;
     padding-top: calc(var(--night-bar) + var(--ds-space-10));
     box-shadow: 28px 0 60px rgba(0, 0, 0, 0.5);
   }
 
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-story__frame {
+  .ds-night:not([data-night='unavailable'])
+    :is(.ds-story, .ds-lives-read)[data-band]
+    .ds-story__frame {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-story-spine {
+  .ds-night:not([data-night='unavailable'])
+    :is(.ds-story, .ds-lives-read)[data-band]
+    .ds-story-spine {
     display: none;
   }
 
   .ds-night:not([data-night='unavailable'])
-    .ds-story[data-band]
+    :is(.ds-story, .ds-lives-read)[data-band]
     :is(.ds-story-mast, .ds-story__main) {
     grid-column: 1;
     grid-row: auto;
   }
 
-  .ds-night:has(.ds-story[data-band]) .ds-night-ribbon {
+  .ds-night:has(:is(.ds-story, .ds-lives-read)[data-band]) .ds-night-ribbon {
     position: fixed;
     top: auto;
     right: var(--ds-space-4);
@@ -2435,7 +2444,7 @@ html:has(.ds-night[data-map='full']) {
     width: calc(38vw - 2 * var(--ds-space-4));
   }
 
-  .ds-night:has(.ds-story[data-band]) .maplibregl-ctrl-bottom-right {
+  .ds-night:has(:is(.ds-story, .ds-lives-read)[data-band]) .maplibregl-ctrl-bottom-right {
     top: auto;
     bottom: 0;
   }
@@ -2444,19 +2453,24 @@ html:has(.ds-night[data-map='full']) {
 /* Narrower: the map keeps the top of the window for the whole read and the chapter runs under
    it, with the year along the map's foot. */
 @media (max-width: 47.9375rem), (max-width: 63.9375rem) and (orientation: portrait) {
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] {
+  .ds-night:not([data-night='unavailable']) :is(.ds-story, .ds-lives-read)[data-band] {
     --story-map: 30svh;
   }
 
-  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__top {
+  .ds-night:not([data-night='unavailable'])
+    :is(.ds-story, .ds-lives-read)[data-band]
+    .ds-night-doc__top {
     min-height: var(--story-map);
     padding: 0;
   }
 
-  .ds-night:not([data-night='unavailable']):has(.ds-story[data-band]) .ds-night__map {
+  .ds-night:not([data-night='unavailable']):has(:is(.ds-story, .ds-lives-read)[data-band])
+    .ds-night__map {
     z-index: 12; /* local: night stage layer: over the chapter, under its year and the header */
     /* Its last strip is the year's, which the chapter draws under it. */
     clip-path: inset(0 0 calc(70svh + 2.75rem) 0);
+    /* The sky is clear glass; without ink behind it the page shows through beside the globe. */
+    background: var(--ds-night-ink);
     pointer-events: none;
   }
 
@@ -2489,12 +2503,13 @@ html:has(.ds-night[data-map='full']) {
     display: none;
   }
 
-  .ds-night:has(.ds-story[data-band]) :is(.ds-night-ribbon, .maplibregl-ctrl-bottom-right) {
+  .ds-night:has(:is(.ds-story, .ds-lives-read)[data-band])
+    :is(.ds-night-ribbon, .maplibregl-ctrl-bottom-right) {
     display: none;
   }
 
   /* A section's heading stops under the map, not behind it. */
-  .ds-story[data-band] :is(h2, h3, [id]) {
+  :is(.ds-story, .ds-lives-read)[data-band] :is(h2, h3, [id]) {
     scroll-margin-top: calc(30svh + var(--ds-space-4));
   }
 }
@@ -2592,5 +2607,18 @@ html:has(.ds-night[data-map='full']) {
 @media (max-width: 47.9375rem) {
   .ds-lives[data-band] .ds-night-doc__top {
     padding-top: 40svh;
+  }
+}
+
+/* The Lives reader beside its map is a narrower page than the window: its two-column parts stack. */
+@media (min-width: 64rem), (min-width: 48rem) and (orientation: landscape) {
+  .ds-night:not([data-night='unavailable'])
+    .ds-lives-read[data-band]
+    :is(.lives-era, .lives-archive) {
+    display: block;
+  }
+
+  .ds-night:not([data-night='unavailable']) .ds-lives-read[data-band] .lives-era__side {
+    margin-top: var(--ds-space-8);
   }
 }

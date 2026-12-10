@@ -53,9 +53,11 @@ export default async function LivesIndexPage({
   return (
     <PageFrame
       width="wide"
-      className="ds-trust-doc ds-lives"
+      className="ds-trust-doc ds-lives ds-lives-read"
       stage={<LivesStage within=".ds-lives" />}
-      masthead={
+    >
+      {/* The map stands beside this page, so its opening is on the page, not on the map. */}
+      <div className="ds-doc__mast">
         <TrustMast
           numeral={livesDecadeNumeral(bundle)}
           tools={
@@ -84,8 +86,7 @@ export default async function LivesIndexPage({
             dek="One ordinary question, followed through the census, the rules in force and the words of the people who lived it."
           />
         </TrustMast>
-      }
-    >
+      </div>
       <TrustSheet>
         <LivesSourceNotice
           source={loaded?.source ?? 'unreadable'}

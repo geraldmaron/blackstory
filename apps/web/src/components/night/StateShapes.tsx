@@ -177,57 +177,67 @@ export function StateShapes({
       );
     }
 
-    const top = document.querySelector<HTMLElement>(`${within} .ds-night-doc__top`);
-    const card = top?.querySelector<HTMLElement>('.ds-night-card');
-    const band = top?.offsetHeight ?? window.innerHeight;
-    const box = card?.getBoundingClientRect();
-    const padding = {
-      top: 96,
-      right: 24,
-      left: !isPhone() && box ? Math.round(box.right) + 24 : 24,
-      // A phone's caption lies across the foot of the band, so the states stay above it.
-      bottom: Math.min(
-        Math.max(24, window.innerHeight - (isPhone() && box ? box.top : band) + 24),
-        window.innerHeight - 96 - 120,
-      ),
-    };
-    // Framed by hand: MapLibre's own fit is not dependable on the globe.
-    const chosen = shapes.features.filter((f) => byCode.get(f.properties.postalCode)?.chosen);
-    let [[west, south], [east, north]] = LOWER_48;
-    if (chosen.length > 0) {
-      [west, south, east, north] = [180, 90, -180, -90];
-      for (const feature of chosen) {
-        // Alaska and Hawaii belong to the West and would pull its frame off the mainland.
-        if (chosen.length > 1 && ['AK', 'HI'].includes(feature.properties.postalCode)) continue;
-        const [[w, s2], [e, n]] = boundsOf(feature.geometry);
-        [west, south, east, north] = [
-          Math.min(west, w),
-          Math.min(south, s2),
-          Math.max(east, e),
-          Math.max(north, n),
-        ];
+    const frame = (ease: boolean) => {
+      const top = document.querySelector<HTMLElement>(`${within} .ds-night-doc__top`);
+      const card = top?.querySelector<HTMLElement>('.ds-night-card');
+      const band = top?.offsetHeight ?? window.innerHeight;
+      const box = card?.getBoundingClientRect();
+      // No band at all: the page stands beside the map (a reader), which has the rest of the window.
+      const sheet = document.querySelector<HTMLElement>(`${within} .ds-night-doc__sheet`);
+      const beside = band === 0 && sheet ? Math.round(sheet.getBoundingClientRect().right) : 0;
+      const padding = beside
+        ? { top: 96, right: 24, left: beside + 24, bottom: 200 }
+        : {
+            top: 96,
+            right: 24,
+            left: !isPhone() && box ? Math.round(box.right) + 24 : 24,
+            // A phone's caption lies across the foot of the band, so the states stay above it.
+            bottom: Math.min(
+              Math.max(24, window.innerHeight - (isPhone() && box ? box.top : band) + 24),
+              window.innerHeight - 96 - 120,
+            ),
+          };
+      // Framed by hand: MapLibre's own fit is not dependable on the globe.
+      const chosen = shapes.features.filter((f) => byCode.get(f.properties.postalCode)?.chosen);
+      let [[west, south], [east, north]] = LOWER_48;
+      if (chosen.length > 0) {
+        [west, south, east, north] = [180, 90, -180, -90];
+        for (const feature of chosen) {
+          // Alaska and Hawaii belong to the West and would pull its frame off the mainland.
+          if (chosen.length > 1 && ['AK', 'HI'].includes(feature.properties.postalCode)) continue;
+          const [[w, s2], [e, n]] = boundsOf(feature.geometry);
+          [west, south, east, north] = [
+            Math.min(west, w),
+            Math.min(south, s2),
+            Math.max(east, e),
+            Math.max(north, n),
+          ];
+        }
       }
-    }
-    const room = {
-      w: Math.max(160, window.innerWidth - padding.left - padding.right),
-      h: Math.max(120, window.innerHeight - padding.top - padding.bottom),
+      const room = {
+        w: Math.max(160, window.innerWidth - padding.left - padding.right),
+        h: Math.max(120, window.innerHeight - padding.top - padding.bottom),
+      };
+      const mid = (south + north) / 2;
+      const zoom = Math.min(
+        6.5,
+        Math.log2((360 * room.w) / (512 * (east - west))),
+        Math.log2((170 * room.h) / (512 * (north - south))) +
+          Math.log2(Math.cos((mid * Math.PI) / 180)),
+      );
+      const view = {
+        center: [(west + east) / 2, mid] as [number, number],
+        zoom: zoom + 0.45,
+        pitch: 0,
+        bearing: 0,
+        padding,
+      };
+      if (engine.still || !ease) map.jumpTo(view);
+      else map.easeTo({ ...view, duration: 1800 });
     };
-    const mid = (south + north) / 2;
-    const zoom = Math.min(
-      6.5,
-      Math.log2((360 * room.w) / (512 * (east - west))),
-      Math.log2((170 * room.h) / (512 * (north - south))) +
-        Math.log2(Math.cos((mid * Math.PI) / 180)),
-    );
-    const view = {
-      center: [(west + east) / 2, mid] as [number, number],
-      zoom: zoom + 0.45,
-      pitch: 0,
-      bearing: 0,
-      padding,
-    };
-    if (engine.still) map.jumpTo(view);
-    else map.easeTo({ ...view, duration: 1800 });
+    frame(true);
+    const onResize = () => frame(false);
+    window.addEventListener('resize', onResize);
 
     const at = (event: MapMouseEvent): MapGeoJSONFeature | undefined =>
       map.queryRenderedFeatures(event.point, { layers: [FILL] })[0];
@@ -263,6 +273,7 @@ export function StateShapes({
     map.on('mousemove', onMove);
     map.on('mouseout', onOut);
     return () => {
+      window.removeEventListener('resize', onResize);
       map.off('click', onClick);
       map.off('mousemove', onMove);
       map.off('mouseout', onOut);
