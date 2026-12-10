@@ -18,7 +18,7 @@ import type { Light } from '../../lib/night/lights';
 
 const TODAY = 2100;
 /** How far down the window the line being read sits. */
-const READ_AT = 0.42;
+const READ_AT = 0.5;
 
 type Stop = { readonly el: HTMLElement; readonly year: number; readonly light: Light | null };
 
@@ -60,10 +60,11 @@ export function StoryTravel() {
       const band = document.querySelector<HTMLElement>('.ds-story .ds-night-doc__top');
       const under = Math.max(0, window.innerHeight - (band?.offsetHeight ?? 0));
       return {
-        top: 96,
+        top: beside ? 96 : 64,
         right: 0,
         left: beside ? Math.round(sheet.getBoundingClientRect().right) : 0,
-        bottom: beside ? 120 : Math.min(under, window.innerHeight - 192),
+        // 44 more below the band: the year's strip covers the map's foot there.
+        bottom: beside ? 120 : Math.min(under + 44, window.innerHeight - 192),
       };
     };
     const [lng, lat, zoom, pitch, bearing] = openingCamera();
