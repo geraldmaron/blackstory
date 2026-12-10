@@ -432,3 +432,18 @@ test('a warehouse row that names its source by a slug is cited under the tableâ€
     },
   ]);
 });
+
+test('turnout starts in 1980, where the citizen columns by race start', () => {
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    // Stored from the all-adults column, a different base from the citizen rows after it.
+    nationRow('cps-a1-turnout-black-nation', '1964', 58.5),
+    nationRow('cps-a1-turnout-black-nation', '1980', 53.9),
+    nationRow('cps-a1-turnout-white-nation', '1980', 66.2),
+    nationRow('cps-a1-turnout-black-nation', '2020', 62.6),
+    nationRow('cps-a1-turnout-white-nation', '2020', 70.9),
+  ]);
+  assert.deepEqual(
+    merged.presidentialTurnout?.points.map((point) => point.period),
+    ['1980', '2020'],
+  );
+});

@@ -986,7 +986,7 @@ export function mergeDataPageIndicatorBundle(
     id: 'health-nchs-life-expectancy-nation',
     title: 'Life expectancy at birth, 1900 to 2021',
     caption:
-      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. The warehouse holds decennial benchmarks to 2010 and single years after; the space between two benchmarks is not itself measured.',
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black line through 1960 is its figure for everyone who was not White. Through 1928 the figures cover only the states that registered deaths. The figure draws one year a decade to 2010 and single years from 2015. The space between two of those years is not itself drawn from data.',
     geographyLabel: 'United States',
     unit: 'years',
     yAxisLabel: 'Years',
@@ -999,7 +999,7 @@ export function mergeDataPageIndicatorBundle(
     id: 'health-nchs-infant-mortality-nation',
     title: 'Infant mortality, 1915 to 2013',
     caption:
-      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area.',
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s.',
     geographyLabel: 'United States',
     unit: 'per_1k',
     yAxisLabel: 'Deaths per 1,000 live births',
@@ -1061,25 +1061,25 @@ export function mergeDataPageIndicatorBundle(
     ],
     sources: [CENSUS_INCOME_TABLE_H5],
   });
-  const presidentialTurnout = buildNationalSeries(rows, {
-    id: 'vote-cps-turnout-nation',
-    title: 'Turnout in presidential elections, 1964 to 2020',
-    caption:
-      'Share who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1. Self-reported. The White column includes Hispanic respondents before 1980 and is drawn as its own line.',
-    geographyLabel: 'United States',
-    unit: 'percent',
-    yAxisLabel: 'Reported voting',
-    defs: [
-      { id: 'black', label: 'Black', metricId: 'cps-a1-turnout-black-nation' },
-      { id: 'white_nh', label: 'White non-Hispanic', metricId: 'cps-a1-turnout-white-nation' },
-      {
-        id: 'white_incl_hispanic',
-        label: 'White, including Hispanic, 1964 to 1976',
-        metricId: 'cps-a1-turnout-white-incl-hispanic-nation',
-      },
-    ],
-    sources: [CENSUS_VOTING_TABLE_A1],
-  });
+  // Table A-1 counts voters against all adults and against citizens. Its citizen columns by race
+  // start in 1980; the stored Black rows before that are the all-adults column, a different base.
+  const presidentialTurnout = buildNationalSeries(
+    rows.filter((row) => Number(row.referencePeriod) >= 1980),
+    {
+      id: 'vote-cps-turnout-nation',
+      title: 'Turnout in presidential elections, 1980 to 2020',
+      caption:
+        'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003.',
+      geographyLabel: 'United States',
+      unit: 'percent',
+      yAxisLabel: 'Reported voting',
+      defs: [
+        { id: 'black', label: 'Black', metricId: 'cps-a1-turnout-black-nation' },
+        { id: 'white_nh', label: 'White non-Hispanic', metricId: 'cps-a1-turnout-white-nation' },
+      ],
+      sources: [CENSUS_VOTING_TABLE_A1],
+    },
+  );
 
   // Two rows a state: the earlier period is before the Voting Rights Act, the later after. A state
   // without exactly two rows is left out rather than paired by guess.
