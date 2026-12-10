@@ -1,16 +1,16 @@
 /**
- * The header, on every route: lockup, the four tabs as plain text links, the one search, the
- * theme control.
+ * The header, on every route: lockup, the main menu, the one search, the theme control.
  *
  * From 48rem up it is a flush 52px ink bar fixed to the top, its content aligned to the wide
  * container. The search rests as a compact "Search" control at the right and opens in place to the
  * full field on focus, `/` or Cmd-K (command-bar.css). Below 48rem it is an in-flow 48px bar with
- * the lockup, a search button and the theme control; the search button opens the same combobox full screen, and the tabs move to the bottom
- * tab bar (`PhoneTabBar`). There is one search field in the DOM at every width, so there is never
- * a second box to type into.
+ * the lockup, a search button, a menu button and the theme control; the search button opens the
+ * same combobox full screen, the menu button opens the menu sheet, and the main destinations move
+ * to the bottom tab bar (`PhoneTabBar`). There is one search field in the DOM at every width, so
+ * there is never a second box to type into.
  *
- * Home is the lockup, not a tab. Map, Records, Stories and More come from `shell-tabs.ts`, which
- * the phone tab bar reads too.
+ * Home is the lockup, not a tab. The menu's sections come from the destination registry
+ * (`NAV_SECTIONS`); the phone tab bar reads the same registry through `shell-tabs.ts`.
  */
 'use client';
 
@@ -18,26 +18,16 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND_ASSETS } from '@repo/config';
-import { cx, ShellWordmark, Tabs, toggleDocumentTheme, type TabItem } from '@repo/ui';
+import { cx, ShellWordmark, toggleDocumentTheme } from '@repo/ui';
 import { BAR_SEARCH_INPUT_ID, CommandBarSearch } from './CommandBarSearch';
+import { PhoneMenuSheet } from './PhoneMenuSheet';
 import { PhoneTabBar } from './PhoneTabBar';
+import { PrimaryMenu } from './PrimaryMenu';
 import { isNightPath } from '../../lib/nav/surface-classes';
 import { LocateGlyph, NearLink } from '../night/NearLink';
 import { NightWhere } from '../night/NightWhere';
-import { DestinationIcon } from '../patterns/DestinationIcon';
 import { WorldControls } from './WorldControls';
-import { SHELL_TABS, currentTabFor } from './shell-tabs';
 import './command-bar.css';
-
-/** Tab label with its destination glyph beside the word, matching the phone tab bar. */
-function tabLabel(tab: (typeof SHELL_TABS)[number]) {
-  return (
-    <span className="ds-destination-label">
-      <DestinationIcon id={tab.icon} />
-      {tab.label}
-    </span>
-  );
-}
 
 void React;
 
@@ -134,15 +124,22 @@ export function CommandBar({
   // Hydrates as the server's label, then re-renders to the real theme without a mismatch.
   const switchTo = useSyncExternalStore(subscribeToTheme, nextTheme, nextThemeOnServer);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
+  const menuOpenerRef = useRef<HTMLButtonElement>(null);
 
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
   }, []);
 
-  // A route change (a picked suggestion, a submitted search) ends the phone search sheet.
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  // A route change (a picked suggestion, a submitted search, a menu link) ends either phone sheet.
   useEffect(() => {
     setSearchOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   // The phone sheet is modal: the page behind it goes inert and stops scrolling, Escape closes it.
@@ -172,12 +169,6 @@ export function CommandBar({
   // On the night surfaces the bar floats over the living map as two glass groups, on ink in both
   // themes, and carries the map's own controls (night.css).
   const night = isNightPath(pathname);
-  const current = currentTabFor(pathname);
-  const tabs: TabItem[] = SHELL_TABS.map((tab) => ({
-    label: tabLabel(tab),
-    href: tab.href,
-    current: current === tab.id,
-  }));
 
   return (
     <>
@@ -203,7 +194,7 @@ export function CommandBar({
           </div>
 
           <div className="ds-bar__group ds-bar__group--end">
-            <Tabs className="ds-bar__tabs" label="Main" items={tabs} linkAs={Link} />
+            <PrimaryMenu pathname={pathname} />
 
             <div
               className="ds-bar__search-region"
@@ -288,6 +279,25 @@ export function CommandBar({
                 <SearchGlyph />
               </button>
 
+              <button
+                ref={menuOpenerRef}
+                type="button"
+                className="ds-bar__tool ds-bar__menu-open"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Menu"
+                aria-haspopup="dialog"
+                aria-expanded={menuOpen}
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 5.5h14M3 10h14M3 14.5h14"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+
               {/* The night surfaces are dark in both themes, so the switch would change nothing a
                 reader could see there; the motion switch takes its place. */}
               {night ? <WorldControls inline /> : null}
@@ -303,7 +313,13 @@ export function CommandBar({
           </div>
         </div>
       </header>
-      {/* A sibling of the header, not a child, so the header's own stacking never traps it. */}
+      {/* Siblings of the header, not children, so the header's own stacking never traps them. */}
+      <PhoneMenuSheet
+        open={menuOpen}
+        onClose={closeMenu}
+        night={night}
+        returnFocusTo={menuOpenerRef}
+      />
       <PhoneTabBar pathname={pathname} />
     </>
   );

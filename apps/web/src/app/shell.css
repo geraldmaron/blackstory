@@ -159,27 +159,20 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   line-height: var(--ds-leading-body);
 }
 
-.ds-shell-footer__note a {
-  /* An inline link mid-sentence: vertical padding on an inline box widens its 44px hit area
-     without moving the line. */
-  padding-block: var(--ds-space-3);
-  color: var(--ds-accent);
-  text-underline-offset: 0.2em;
-}
-
 .ds-shell-footer__columns {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-8) var(--ds-space-6);
 }
 
 .ds-shell-footer__column-title {
   margin: 0 0 var(--ds-space-2);
   padding-bottom: var(--ds-space-2);
-  border-bottom: var(--ds-border-width-strong) solid var(--ds-ink);
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-subtitle);
-  font-weight: 650;
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
 }
 
 .ds-shell-footer__links {
@@ -274,17 +267,16 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   text-transform: none;
 }
 
-@media (min-width: 48rem) {
+/* One column below 40rem, two from 40rem, four from 64rem. */
+@media (min-width: 40rem) {
   .ds-shell-footer__columns {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
-  .ds-shell-footer__top {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--ds-space-12);
-    align-items: start;
+  .ds-shell-footer__columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

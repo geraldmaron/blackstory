@@ -267,7 +267,8 @@
 
 /* Phone-only controls. */
 .ds-bar__search-cancel,
-.ds-bar__tool.ds-bar__search-open {
+.ds-bar__tool.ds-bar__search-open,
+.ds-bar__tool.ds-bar__menu-open {
   display: none;
 }
 
@@ -276,7 +277,134 @@
 /* The tabs are plain text links grouped beside the lockup: no fills, no boxes. The kit marks the
    current one with weight and the copper pin (components.css `.ds-tabs__tab`). */
 .ds-bar__tabs {
+  display: flex;
+  align-items: stretch;
+}
+
+.ds-menu__list {
+  display: flex;
+  align-items: stretch;
   gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-menu__item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+/* The disclosure button sits in the link's trailing padding, so a section with a panel costs
+   about one glyph of width, not a second tab. */
+.ds-bar__tabs .ds-menu__link[data-has-panel] {
+  padding-inline-end: var(--ds-space-6);
+}
+
+.ds-menu__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: var(--ds-space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-ink-muted);
+  cursor: pointer;
+}
+
+.ds-menu__toggle:hover,
+.ds-menu__item[data-open] .ds-menu__toggle {
+  color: var(--ds-ink);
+}
+
+.ds-menu__toggle:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-bar-accent);
+  outline-offset: calc(var(--ds-focus-width) * -1);
+  border-radius: var(--ds-radius-sm);
+}
+
+/* The panel: a short card under its item. Closed it is hidden, so it is out of the tab order and
+   the reading order; the only motion is a short opacity fade. */
+.ds-menu__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--ds-z-command-overlay);
+  min-width: 13rem;
+  margin: 0;
+  padding: var(--ds-space-2);
+  list-style: none;
+  visibility: hidden;
+  opacity: 0;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-canvas);
+  box-shadow:
+    inset 0 0 0 var(--ds-border-width) var(--ds-float-edge),
+    var(--ds-shadow-float);
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease-entrance),
+    visibility 0s linear var(--ds-duration-fast);
+}
+
+.ds-menu__item[data-open] .ds-menu__panel {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.ds-menu__panel a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink-muted);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ds-menu__panel a:hover,
+.ds-menu__panel a[aria-current='page'] {
+  color: var(--ds-ink);
+}
+
+.ds-menu__panel a:hover {
+  background: var(--ds-surface-sunken);
+}
+
+.ds-menu__panel a[aria-current='page'] {
+  font-weight: 650;
+}
+
+.ds-menu__panel a:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-bar-accent);
+  outline-offset: calc(var(--ds-focus-width) * -1);
+}
+
+/* Between the phone bar and a wide one the five sections must still share the row. */
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .ds-menu__list {
+    gap: 0;
+  }
+
+  .ds-bar__tabs .ds-tabs__tab {
+    padding-inline-start: var(--ds-space-2);
+  }
+
+  .ds-bar__tabs .ds-menu__link[data-has-panel] {
+    padding-inline-end: var(--ds-space-5);
+  }
+
+  .ds-menu__toggle {
+    width: var(--ds-space-5);
+  }
 }
 
 .ds-bar__tabs .ds-tabs__tab {
@@ -365,7 +493,8 @@
     display: none;
   }
 
-  .ds-bar__tool.ds-bar__search-open {
+  .ds-bar__tool.ds-bar__search-open,
+  .ds-bar__tool.ds-bar__menu-open {
     display: inline-grid;
   }
 
@@ -417,8 +546,93 @@
     font-size: 16px;
   }
 
-  html[data-search-sheet='open'] {
+  html[data-search-sheet='open'],
+  html[data-menu-sheet='open'] {
     overflow: hidden;
+  }
+
+  /* The menu sheet (PhoneMenuSheet.tsx): the full window, the same groups as the desktop menu. */
+  .ds-menu-sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--ds-space-2)) var(--ds-gutter)
+      calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    background: var(--ds-canvas);
+    color: var(--ds-ink);
+  }
+
+  .ds-menu-sheet::backdrop {
+    background: var(--ds-canvas);
+  }
+
+  .ds-menu-sheet__close {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 var(--ds-space-4) auto;
+    padding: 0 var(--ds-space-1);
+    border: 0;
+    background: none;
+    color: var(--ds-ink);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-body-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ds-menu-sheet nav {
+    display: grid;
+    gap: var(--ds-space-4);
+  }
+
+  .ds-menu-sheet section {
+    display: grid;
+  }
+
+  .ds-menu-sheet__heading {
+    margin: 0;
+    padding-bottom: var(--ds-space-2);
+    border-bottom: var(--ds-border-width) solid var(--ds-rule);
+    color: var(--ds-ink-muted);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-caption);
+    font-weight: 600;
+    letter-spacing: var(--ds-tracking-meta);
+    text-transform: uppercase;
+  }
+
+  .ds-menu-sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-menu-sheet a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ds-ink);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-text-subtitle);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ds-menu-sheet__solo {
+    border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  }
+
+  .ds-menu-sheet a:focus-visible,
+  .ds-menu-sheet__close:focus-visible {
+    outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+    outline-offset: var(--ds-focus-offset);
   }
 
   html[data-search-sheet='open'] .ds-tabbar {
@@ -426,7 +640,17 @@
   }
 }
 
+@media (min-width: 48rem) {
+  .ds-menu-sheet {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ds-menu__panel {
+    transition: none;
+  }
+
   .ds-bar__search-region,
   .ds-bar__search,
   .ds-bar__tool {

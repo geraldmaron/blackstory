@@ -293,7 +293,7 @@ function HoldSteer({
     if (!root) return undefined;
     if (full) {
       root.dataset.map = 'full';
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       engine.map.cooperativeGestures.disable();
     } else {
       delete root.dataset.map;

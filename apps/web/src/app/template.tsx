@@ -2,10 +2,11 @@
  * App Router remount boundary for the shell page wrapper.
  *
  * Next.js re-instantiates this template on client navigations, so a per-page wrapper can
- * remount without touching persistent chrome (header/footer in layout.tsx). There is no enter
- * animation left to run: opacity fades blanked loading UI before slow RSC/compile finished
- * (story to entity navigations looked broken), and the transform-based one made this wrapper
- * the containing block for the fixed map plate (`ShellPageTransition.tsx` states that in full).
+ * remount without touching persistent chrome (header/footer in layout.tsx). No CSS enter
+ * animation runs on the wrapper: opacity fades blanked loading UI before slow RSC/compile
+ * finished (story to entity navigations looked broken), and the transform-based one made this
+ * wrapper the containing block for the fixed map plate. The page cross-fade is a View
+ * Transition on the content element instead (`ShellPageTransition.tsx` states that in full).
  *
  * Nothing here crossfades the shared MapLibre canvas, and not because a rule suppresses it:
  * `MapStageProvider` wraps `.ds-shell`, so `.ds-map-stage` is a sibling of the shell and sits

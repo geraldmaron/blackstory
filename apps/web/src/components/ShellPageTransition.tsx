@@ -8,9 +8,15 @@
  * The wrapper is server-rendered, so the attribute is in the first painted HTML and shell CSS
  * can read it before hydration.
  *
- * There is no enter animation: animations on this element interfere with the fixed map plate's
- * containing block behavior, making the plate scroll with the document instead of holding the
- * viewport.
+ * There is no CSS enter animation on this element: an opacity fade blanked the streamed loading UI,
+ * and a transform made the wrapper the containing block for the fixed map plate, so the plate
+ * scrolled with the document instead of holding the viewport. The page-to-page cross-fade is the
+ * browser's View Transitions API instead, through React's `<ViewTransition>` around the content
+ * (Next 16 needs no config flag). React names that element only while a navigation transition
+ * runs, and the fade lives in `::view-transition-*` pseudo-elements on the document, so no class
+ * here animates and no ancestor of the map gets a transform. The pseudo-element CSS, and the
+ * switches that turn it off (reduced motion, "Hold still"), are in
+ * `components/night/transitions.css`. Browsers without the API swap instantly.
  *
  * THERE IS NO SUSPENSE BOUNDARY HERE, and there must not be one that wraps `children`.
  * A page-root Suspense fallback would render `<FrameFromPath>{children}</FrameFromPath>`
@@ -29,7 +35,7 @@
  */
 'use client';
 
-import { type ReactNode } from 'react';
+import { type ReactNode, ViewTransition } from 'react';
 import type { SurfaceClass } from '../lib/nav/surface-classes';
 import { useSurfaceClass } from '../lib/nav/use-surface-class';
 import { ReadingProgress } from './page/ReadingProgress';
@@ -50,9 +56,13 @@ function ShellPageChrome({
   readonly surface: SurfaceClass | null;
 }) {
   return (
-    <div className="ds-shell-page-transition" {...(surface ? { 'data-surface': surface } : {})}>
-      <ReadingProgress surface={surface} />
-      <div className="ds-shell-page-transition__content">{children}</div>
-    </div>
+    // Outermost on purpose: React only runs enter and exit for a ViewTransition with no DOM
+    // node above it in what mounts.
+    <ViewTransition enter="ds-page-in" exit="ds-page-out" default="none">
+      <div className="ds-shell-page-transition" {...(surface ? { 'data-surface': surface } : {})}>
+        <ReadingProgress surface={surface} />
+        <div className="ds-shell-page-transition__content">{children}</div>
+      </div>
+    </ViewTransition>
   );
 }

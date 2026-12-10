@@ -1314,6 +1314,16 @@ html:has(.ds-night-near) {
   margin-right: 0;
 }
 
+/* The menu panels are short cards of the same glass as the groups they hang from. */
+.ds-bar[data-world='night'] .ds-menu__panel {
+  border: 1px solid var(--night-line);
+  border-radius: var(--night-radius);
+  background: var(--night-glass);
+  box-shadow: var(--night-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
 /* Where the map is looking: compass, place, and the middle of the view. */
 .ds-night-where {
   display: flex;
@@ -1514,6 +1524,10 @@ html:has(.ds-night-near) {
 
   .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
     padding-inline: var(--ds-space-2);
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-menu__link[data-has-panel] {
+    padding-inline-end: var(--ds-space-5);
   }
 }
 

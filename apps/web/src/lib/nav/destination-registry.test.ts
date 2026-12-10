@@ -19,6 +19,8 @@ import {
   destinationFor,
   destinationsInGroup,
   footerColumns,
+  NAV_SECTIONS,
+  navSectionFor,
   parentPathFor,
 } from './destination-registry';
 
@@ -166,34 +168,28 @@ describe('destination registry · the footer is derived, not authored', () => {
     );
   });
 
-  it('puts Find in the footer; the palette stays editorial without Explore or records', () => {
+  it('has four headed groups, and every browsable page is reachable from the footer', () => {
     const columns = footerColumns();
-    const find = columns.find((column) => column.title === 'Find');
-    assert.ok(find);
-    // The door is not a Find item: the footer wordmark already links home, on every surface.
     assert.deepEqual(
-      find.items.map((item) => item.href),
-      ['/archive', '/archive?view=map', '/stories'],
+      columns.map((column) => column.title),
+      ['Archive', 'Stories and Data', 'About', 'Take part'],
+    );
+    assert.deepEqual(
+      columns.map((column) => column.items.map((item) => item.href)),
+      [
+        ['/archive', '/archive?view=map', '/law', '/books', '/presidents'],
+        ['/stories', '/data', '/lives', '/memorial'],
+        ['/about', '/faq', '/methodology', '/sources', '/errata'],
+        ['/submit', '/corrections', '/support'],
+      ],
     );
     const hrefs = columns.flatMap((column) => column.items.map((item) => item.href));
-    const palette = browsableDestinations().map((destination) => destination.path);
-    assert.ok(hrefs.includes('/stories'));
-    assert.ok(hrefs.includes('/about'));
-    assert.ok(hrefs.includes('/data'));
-    assert.ok(hrefs.includes('/lives'));
-    assert.ok(hrefs.includes('/sources'));
-    assert.ok(hrefs.includes('/submit'));
-    assert.ok(hrefs.includes('/archive?view=map'));
-    assert.ok(hrefs.includes('/archive'));
-    assert.ok(!hrefs.includes('/explore'));
-    assert.ok(!hrefs.includes('/records'));
-    assert.ok(!hrefs.includes('/collections'));
-    assert.ok(!hrefs.includes('/history'));
-    assert.ok(!hrefs.includes('/banned-books'));
-    assert.ok(!hrefs.includes('/how-it-works'));
-    assert.ok(!palette.includes('/archive?view=map'));
-    assert.ok(!palette.includes('/archive'));
-    for (const path of palette) {
+    for (const gone of ['/explore', '/records', '/collections', '/history', '/banned-books']) {
+      assert.ok(!hrefs.includes(gone), `${gone} must not be linked`);
+    }
+    // The reachability rule: every browsable destination is in the footer (the menu repeats the
+    // first and third groups, the palette is this same set).
+    for (const { path } of browsableDestinations()) {
       assert.ok(hrefs.includes(path), `${path} missing from footer`);
     }
   });
@@ -230,12 +226,12 @@ describe('destination registry · the footer is derived, not authored', () => {
     }
   });
 
-  it('links only catalog destinations, labeled as the catalog labels them', () => {
+  it('links only catalog destinations', () => {
     for (const column of footerColumns()) {
       for (const item of column.items) {
         const destination = destinationFor(item.href);
         assert.ok(destination, `${item.href} must be a catalog destination`);
-        assert.equal(item.label, destination.label);
+        assert.ok(item.label.length > 0);
       }
     }
   });
@@ -253,5 +249,59 @@ describe('destination registry · id lookup', () => {
     assert.equal(destinationById('sources')?.path, '/sources');
     assert.equal(destinationById('sources')?.family, 'trust');
     assert.equal(destinationById('nope'), undefined);
+  });
+});
+
+describe('destination registry · the main menu', () => {
+  it('has five sections; panels hold the approved links, in order', () => {
+    assert.deepEqual(
+      NAV_SECTIONS.map((section) => [section.label, section.href, section.items.length]),
+      [
+        ['Archive', '/archive', 5],
+        ['Stories', '/stories', 0],
+        ['Data', '/data', 2],
+        ['Memorial', '/memorial', 0],
+        ['About', '/about', 5],
+      ],
+    );
+    const panel = (id: string) =>
+      NAV_SECTIONS.find((section) => section.id === id)!.items.map((item) => item.label);
+    assert.deepEqual(panel('archive'), ['All records', 'Map', 'Law', 'Banned books', 'Presidents']);
+    assert.deepEqual(panel('data'), ['Data', 'Lives']);
+    assert.deepEqual(panel('about'), [
+      'About',
+      'Questions',
+      'Methodology',
+      'Source library',
+      'Errata',
+    ]);
+  });
+
+  it('every panel link is a destination', () => {
+    for (const section of NAV_SECTIONS) {
+      for (const item of section.items) {
+        assert.ok(destinationFor(item.href), `${item.href} is not a destination`);
+      }
+    }
+  });
+
+  it('the current section is the page, a panel page or a child of either', () => {
+    const at = (path: string) => navSectionFor(path)?.id ?? null;
+    assert.equal(at('/'), null);
+    assert.equal(at('/archive'), 'archive');
+    assert.equal(at('/presidents'), 'archive');
+    assert.equal(at('/presidents/abraham-lincoln'), 'archive');
+    assert.equal(at('/law/plessy'), 'archive');
+    assert.equal(at('/books/beloved'), 'archive');
+    assert.equal(at('/entity/abc'), 'archive');
+    assert.equal(at('/place/abc'), 'archive');
+    assert.equal(at('/stories/x'), 'stories');
+    assert.equal(at('/data'), 'data');
+    assert.equal(at('/lives'), 'data');
+    assert.equal(at('/lives/explorer'), 'data');
+    assert.equal(at('/memorial'), 'memorial');
+    assert.equal(at('/faq'), 'about');
+    assert.equal(at('/errata'), 'about');
+    assert.equal(at('/privacy'), null);
   });
 });

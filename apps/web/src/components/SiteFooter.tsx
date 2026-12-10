@@ -2,8 +2,8 @@
  * Public site footer: plain, useful navigation on the table's ground (paper in the light theme,
  * ink in the dark one), closing on a hairline rule over the legal row.
  *
- * The lockup and one sentence (the site's AI disclosure) on the left, the destination links in
- * columns under sentence-case headings beside them. No slogan and no card: the page's own display
+ * The lockup and one sentence (the site's AI disclosure) on top, then four groups of destination
+ * links under small text headings (Archive, Stories and Data, About, Take part). No slogan and no card: the page's own display
  * line is the last big thing a reader sees. The legal row carries copyright, the policy pages, the
  * maker credit and staff sign-in.
  */
@@ -46,10 +46,7 @@ export function SiteFooter({ night = false }: { readonly night?: boolean } = {})
                 pages carry no per-record note about it; this line, the FAQ and the methodology
                 say it for every page. */}
             <p className="ds-shell-footer__note">
-              AI helps with the research, drafting and checking here.{' '}
-              <Link href="/methodology#how-a-record-gets-in" prefetch={false}>
-                How a record gets in
-              </Link>
+              AI helps with the research, drafting and checking here.
             </p>
           </div>
 

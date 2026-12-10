@@ -110,9 +110,9 @@ describe('CommandBar destinations', () => {
     const source = code('components/shell/CommandBar.tsx');
     assert.doesNotMatch(source, /href=["'`]\/(?:explore)?#journey["'`]/);
     assert.doesNotMatch(source, /href=["'`]\/journey["'`]/);
-    assert.match(source, /SHELL_TABS/);
+    assert.match(source, /<PrimaryMenu\b/);
+    assert.match(code('components/shell/PrimaryMenu.tsx'), /aria-label="Main"/);
     assert.match(source, /ds-bar__brand[\s\S]*href="\/"/);
-    assert.match(source, /<Tabs\b[^>]*label="Main"/);
     assert.doesNotMatch(source, />\s*Journey\s*</);
     assert.doesNotMatch(source, /\n\s*Door\n/);
   });
