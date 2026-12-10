@@ -220,10 +220,10 @@ test('each claim is a numbered statement with its own receipt at a persistent ad
   assert.ok(shown.length > 0, 'claims are addressed by their stored ids');
   assert.doesNotMatch(html, /id="source-\d+"/);
   assert.equal(html.match(/class="ds-receipt ds-evidence__receipt"/g)?.length, shown.length);
-  // The grade is a glyph and words, never a letter.
+  // The grade is a lit count and words, never a letter.
   assert.match(
     html,
-    /ds-receipt__grade"><a href="\/methodology#evidence-grades"[^>]*><span class="ds-grade-tag/,
+    /ds-receipt__grade"><a href="\/methodology#evidence-grades"[^>]*><span class="ds-grade-meter/,
   );
   // The stage behind the page is the record's map: the page draws none of its own.
   assert.doesNotMatch(html, /data-kind="map"|maplibregl|ds-record-map/);

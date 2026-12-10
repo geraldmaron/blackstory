@@ -9,6 +9,9 @@
 import React from 'react';
 import type { ReactNode } from 'react';
 import { cx } from '@repo/ui';
+import { NightHold } from '../night/NightHold';
+import { NightRest } from '../night/NightRest';
+import type { Light } from '../../lib/night/lights';
 
 void React;
 
@@ -35,6 +38,10 @@ export type PageFrameProps = {
   readonly masthead?: ReactNode;
   /** Full-bleed block below the column: the apparatus band (bibliography, provenance, gaps). */
   readonly foot?: ReactNode;
+  /** The record this page is about, when it has a place: the map holds on it. */
+  readonly light?: Light | null;
+  /** The ground this page covers (west, south, east, north), when it has one. */
+  readonly bounds?: readonly [number, number, number, number] | null;
 };
 
 export function PageFrame({
@@ -45,22 +52,46 @@ export function PageFrame({
   rail,
   masthead,
   foot,
+  light,
+  bounds,
 }: PageFrameProps) {
+  // Every page is on the night ground. The map is behind it only when the page is about a place
+  // or a stretch of ground (`light`, `bounds`); a method page or a form is a document on ink.
+  const mapped = light != null || bounds != null;
   return (
-    <main className={cx('ds-doc', className)} id={id}>
-      {masthead === undefined ? null : <div className="ds-doc__mast">{masthead}</div>}
-      <div
-        className={cx(
-          'ds-doc__body',
-          'ds-wrap',
-          width !== 'wide' && `ds-wrap--${width}`,
-          rail !== undefined && 'ds-doc__body--railed',
+    <main
+      className={cx('ds-night-main ds-night-doc ds-doc', className)}
+      id={id}
+      data-band={mapped ? 'short' : undefined}
+      data-plain={mapped ? undefined : ''}
+    >
+      {mapped ? <NightHold light={light ?? null} bounds={bounds ?? null} /> : <NightRest />}
+      {mapped ? (
+        <div className="ds-night-doc__top">
+          {masthead === undefined ? null : (
+            <div className="ds-night-card ds-night-glass ds-night-lit">
+              <div className="ds-night-card__in ds-doc__mast">{masthead}</div>
+            </div>
+          )}
+        </div>
+      ) : null}
+      <div className="ds-night-doc__sheet">
+        {mapped || masthead === undefined ? null : (
+          <div className="ds-doc__mast ds-wrap">{masthead}</div>
         )}
-      >
-        <div className="ds-doc__column">{children}</div>
-        {rail === undefined ? null : <aside className="ds-doc__rail">{rail}</aside>}
+        <div
+          className={cx(
+            'ds-doc__body',
+            'ds-wrap',
+            width !== 'wide' && `ds-wrap--${width}`,
+            rail !== undefined && 'ds-doc__body--railed',
+          )}
+        >
+          <div className="ds-doc__column">{children}</div>
+          {rail === undefined ? null : <aside className="ds-doc__rail">{rail}</aside>}
+        </div>
+        {foot === undefined ? null : <div className="ds-doc__foot">{foot}</div>}
       </div>
-      {foot === undefined ? null : <div className="ds-doc__foot">{foot}</div>}
     </main>
   );
 }

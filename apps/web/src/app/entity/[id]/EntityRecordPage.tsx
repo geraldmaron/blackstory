@@ -19,7 +19,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Timeline } from '@repo/ui';
 import { containsInternalId, stripInternalIds } from '@repo/public-contracts/narrative-text';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { GradeMeter } from '../../../components/evidence/EvidenceList';
 import type { PublicEntityView, RelatedNeighborView } from '../../../data/public-seed';
 import {
   formatRecordDate,
@@ -49,13 +49,11 @@ import { RecordFigures } from '../../../components/data/figures/RecordFigures';
 import { readWarmRecordMapContext } from '../../../lib/map-experience/record-place';
 import { fromLightRows, precisionRank, toLightRow, type Light } from '../../../lib/night/lights';
 import { buildEvidenceCards } from '../../../lib/evidence';
-import { confidenceTierPhrase } from '../../../lib/evidence/confidence-language';
 import {
   claimSourceKey as sourceKey,
   countClaimSources,
   evidenceCountWords,
 } from '../../../lib/map-experience/evidence-grade';
-import { confidenceIconFor } from '../../../lib/map-experience/confidence-icons';
 import { buildExploreMapSource } from '../../../lib/map-experience/build-explore-map-source';
 import { ERA_NOT_DOCUMENTED_LABEL } from '../../../lib/map-experience/entity-era-facts';
 import { findUsStateFromJurisdictionLabel } from '@repo/domain/map/geography';
@@ -300,13 +298,8 @@ export function EntityRecordView({
       label: 'Evidence' as const,
       value:
         evidence.length > 0 ? (
-          <a className={`ds-recpage__grade ds-grade-tag--${tier}`} href="#sources">
-            <FontAwesomeIcon
-              icon={confidenceIconFor(tier)}
-              className="ds-recpage__icon"
-              aria-hidden="true"
-            />
-            {confidenceTierPhrase(tier)}
+          <a className="ds-recpage__grade" href="#sources">
+            <GradeMeter level={tier} />
           </a>
         ) : (
           'Not graded'

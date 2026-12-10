@@ -13,10 +13,8 @@
  * themselves, so all five record families cite the same way.
  */
 import React, { type ReactNode } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Receipt, type ConfidenceLevel } from '@repo/ui';
 import { confidenceTierPhrase } from '../../lib/evidence/confidence-language';
-import { confidenceIconFor } from '../../lib/map-experience/confidence-icons';
 import type { EvidenceDisputeView, EvidenceRetractionNotice } from '../../lib/evidence';
 import { sourceDisplayName } from '../../lib/evidence/source-label';
 import { formatRecordDate } from '../patterns/format-record-date';
@@ -47,21 +45,9 @@ export type EvidenceItem = {
   readonly retraction?: EvidenceRetractionNotice;
 };
 
-/**
- * The quiet grade tag: glyph plus word, colored by tier but never only by color. The one evidence
- * vocabulary: the claims block, the register's rows and the Explore list all print it.
- */
+/** The grade beside a source: the same lights as the meter, a step smaller. */
 export function GradeTag({ level }: { readonly level: ConfidenceLevel | 'unrated' }) {
-  return (
-    <span className={`ds-grade-tag ds-grade-tag--${level}`}>
-      <FontAwesomeIcon
-        icon={confidenceIconFor(level)}
-        className="ds-grade-tag__glyph"
-        aria-hidden="true"
-      />
-      {confidenceTierPhrase(level)}
-    </span>
-  );
+  return <GradeMeter level={level} small />;
 }
 
 const METER_FILLED: Readonly<Record<ConfidenceLevel | 'unrated', number>> = {
@@ -72,23 +58,26 @@ const METER_FILLED: Readonly<Record<ConfidenceLevel | 'unrated', number>> = {
 };
 
 /**
- * The grade as a meter: three rising bars, as many filled as the grade earns, then the word. The
- * filled count carries the grade without color, and the word carries it without sight.
+ * The grade as lights, the archive's own mark: a record is a light on the map, and a claim shows
+ * how many of three its sources light. The lit count carries the grade without color, and the
+ * word carries it without sight.
  */
-export function GradeMeter({ level }: { readonly level: ConfidenceLevel | 'unrated' }) {
-  const filled = METER_FILLED[level];
+export function GradeMeter({
+  level,
+  small = false,
+}: {
+  readonly level: ConfidenceLevel | 'unrated';
+  readonly small?: boolean;
+}) {
+  const lit = METER_FILLED[level];
   return (
-    <span className={`ds-grade-meter ds-grade-tag--${level}`}>
-      <span className="ds-grade-meter__bars" aria-hidden="true">
-        {[0, 1, 2].map((bar) => (
-          <span
-            key={bar}
-            className="ds-grade-meter__bar"
-            data-on={bar < filled ? 'true' : undefined}
-          />
+    <span className={`ds-grade-meter ds-grade-tag--${level}`} data-small={small || undefined}>
+      <span className="ds-grade-meter__lights" aria-hidden="true">
+        {[0, 1, 2].map((light) => (
+          <span key={light} className="ds-grade-meter__light" data-on={light < lit || undefined} />
         ))}
       </span>
-      <span className="ds-grade-meter__word">{confidenceTierPhrase(level)}</span>
+      {confidenceTierPhrase(level)}
     </span>
   );
 }

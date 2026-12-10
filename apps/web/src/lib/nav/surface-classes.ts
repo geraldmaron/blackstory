@@ -184,19 +184,7 @@ export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.key
  * (`SiteShellProviders`). A surface joins by being named here; when the last one has moved this
  * is every rendered surface and the list goes.
  */
-const NIGHT_RECORD_PREFIXES = ['/place/', '/invention/', '/entity/', '/books/', '/law/'] as const;
-const NIGHT_INDEX_PATHS = new Set(['/archive', '/stories', '/memorial', '/data']);
-export const isNightPath = (pathname: string): boolean => {
-  const path = normalizePath(pathname);
-  return (
-    path === '/' ||
-    path === '/near' ||
-    NIGHT_INDEX_PATHS.has(path) ||
-    // A data figure. A story's own page is still on paper (`components/story/StoryDetail.tsx`).
-    path.startsWith('/data/') ||
-    NIGHT_RECORD_PREFIXES.some((prefix) => path.startsWith(prefix))
-  );
-};
+export const isNightPath = (pathname: string): boolean => surfaceClassFor(pathname) !== null;
 
 /** Nearby fills the window and its map takes the gestures, so the document has no foot to scroll to. */
 export const isFullWindowPath = (pathname: string): boolean => pathname === '/near';

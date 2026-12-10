@@ -302,7 +302,13 @@ function HoldSteer({
     // The hold measures the room the map has from the page; it has just changed.
     const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && full) toggle();
+      // An open filter menu takes Escape first.
+      if (
+        event.key === 'Escape' &&
+        full &&
+        !document.querySelector('.ds-records-toolbar [aria-expanded="true"]')
+      )
+        toggle();
     };
     window.addEventListener('keydown', onKey);
     return () => {

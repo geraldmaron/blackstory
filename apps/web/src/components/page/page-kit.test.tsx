@@ -239,7 +239,7 @@ describe('page kit · the column', () => {
     );
     assert.match(
       read,
-      /<main class="ds-doc" id="main"><div class="ds-doc__body ds-wrap ds-wrap--read"><div class="ds-doc__column">/,
+      /<main class="ds-night-main ds-night-doc ds-doc" id="main" data-plain=""><div class="ds-night-doc__sheet"><div class="ds-doc__body ds-wrap ds-wrap--read"><div class="ds-doc__column">/,
     );
     assert.doesNotMatch(read, /max-width|style=/);
     assert.match(

@@ -126,10 +126,6 @@
 }
 
 /* The glyph carries the tier's hue; the word carries the meaning. */
-.ds-grade-tag__glyph {
-  color: var(--grade-hue, var(--ds-ink-muted));
-}
-
 .ds-grade-tag--high {
   --grade-hue: var(--ds-confidence-high-fg);
 }
@@ -154,33 +150,30 @@
   line-height: 1.25rem;
 }
 
-.ds-grade-meter__bars {
+.ds-grade-meter[data-small] {
+  font-size: var(--ds-text-caption);
+  font-weight: 500;
+}
+
+.ds-grade-meter__lights {
   display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 1rem;
+  align-items: center;
+  gap: var(--ds-space-1);
 }
 
-.ds-grade-meter__bar {
-  width: 0.375rem;
-  border-radius: 1.5px;
-  background: var(--ds-rule);
+/* An unlit light is a ring, so the count reads without color. */
+.ds-grade-meter__light {
+  box-sizing: border-box;
+  width: var(--ds-space-2);
+  height: var(--ds-space-2);
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 50%;
 }
 
-.ds-grade-meter__bar:nth-child(1) {
-  height: 45%;
-}
-
-.ds-grade-meter__bar:nth-child(2) {
-  height: 72%;
-}
-
-.ds-grade-meter__bar:nth-child(3) {
-  height: 100%;
-}
-
-.ds-grade-meter__bar[data-on] {
+.ds-grade-meter__light[data-on] {
+  border-color: currentColor;
   background: currentColor;
+  box-shadow: 0 0 0.375rem 0.0625rem color-mix(in srgb, currentColor 60%, transparent);
 }
 
 .ds-grade-tag--unrated.ds-grade-meter {

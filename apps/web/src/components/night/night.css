@@ -2283,3 +2283,78 @@ html:has(.ds-night[data-map='full']) {
 .ds-night-fullbar .ds-place__privacy {
   display: none;
 }
+
+/* ---- A moved page's masthead in the caption (PageFrame) ---- */
+
+.ds-night-doc__top .ds-night-card:has(.ds-doc__mast) {
+  width: min(40rem, 100%);
+}
+
+.ds-doc__mast :is(.ds-trust-mast, .ds-trust-mast__inner) {
+  padding: 0;
+}
+
+.ds-doc__mast .ds-page-header__title {
+  max-width: none;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-headline);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+}
+
+.ds-doc__mast .ds-page-header__dek {
+  font-size: var(--ds-text-body-lg, var(--ds-text-body));
+}
+
+/* ---- Map buttons where the timeline or a short window would cover them ---- */
+
+/* Tablet widths: the timeline holds the top right, so the buttons sit under it, two across. */
+@media (min-width: 48rem) and (max-width: 79.9375rem) {
+  .ds-night-zoom {
+    top: calc(var(--night-bar) + 5.25rem);
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .ds-night-pick {
+    top: calc(var(--night-bar) + 5.25rem);
+    right: calc(var(--night-gutter) + 6.75rem);
+  }
+}
+
+/* A short window: one row, so no button falls below the fold. */
+@media (min-width: 48rem) and (max-height: 30rem) {
+  .ds-night-zoom {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+  }
+}
+
+/* Phone full screen: the card opens under the buttons, never on them. */
+@media (max-width: 47.9375rem) {
+  .ds-night[data-map='full'] .ds-records .ds-night-pick {
+    top: calc(var(--night-bar) + 17.5rem);
+  }
+}
+
+/* ---- A page with no map: place is not its subject, so it is a document on ink ---- */
+
+.ds-night:has(.ds-night-doc[data-plain])
+  :is(.ds-night__map, .ds-night__horizon, .ds-night-ribbon, .maplibregl-ctrl-bottom-right) {
+  visibility: hidden;
+}
+
+.ds-night-doc[data-plain] .ds-night-doc__sheet {
+  min-height: 100svh;
+  padding-top: calc(var(--night-bar) + var(--ds-space-12));
+  box-shadow: none;
+}
+
+.ds-night-doc[data-plain] .ds-doc__mast {
+  padding-bottom: var(--ds-space-10);
+}
+
+.ds-night-doc[data-plain] .ds-doc__mast .ds-page-header__title {
+  max-width: 18ch;
+  font-size: var(--ds-text-display, var(--ds-text-headline));
+  line-height: 1.02;
+}
