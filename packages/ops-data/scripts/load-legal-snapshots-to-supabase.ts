@@ -26,6 +26,7 @@
  * LEGAL_SNAPSHOTS_FILE=<path> loads a reviewed array of snapshot payloads in place of the seed,
  * so the documents previewed are the documents published; the run prints their combined hash.
  * LEGAL_SNAPSHOTS_STAGE=1 writes them as `review` rows and skips the release projection.
+ * Staging never touches a row that is already published.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -63,7 +64,11 @@ type ReviewedPayload = LegalSnapshot & {
 function reviewedRows(path: string) {
   const payloads = JSON.parse(readFileSync(path, 'utf8')) as readonly ReviewedPayload[];
   return payloads.map((payload) => {
-    assertLegalSnapshotValid(payload);
+    // A published payload carries no externalIds (the seed keeps them); fill it so the rest is checked.
+    assertLegalSnapshotValid({
+      externalIds: [{ source: 'reviewed-file', externalId: payload.id }],
+      ...payload,
+    });
     if (!payload.explainer) throw new Error(`${payload.slug} has no explainer`);
     assertLegalPlainLanguageExplainerValid(payload.explainer);
     return {
@@ -163,7 +168,8 @@ try {
          topics = EXCLUDED.topics, citation = EXCLUDED.citation,
          explainer = EXCLUDED.explainer, fact_id = EXCLUDED.fact_id,
          canonical_entity_id = EXCLUDED.canonical_entity_id,
-         status = EXCLUDED.status, row_updated_at = now()`,
+         status = EXCLUDED.status, row_updated_at = now()
+       ${stageOnly ? "WHERE reference.legal_snapshots.status <> 'published'" : ''}`,
       [
         snapshot.id,
         snapshot.slug,
