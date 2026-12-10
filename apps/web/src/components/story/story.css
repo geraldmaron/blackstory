@@ -1037,7 +1037,7 @@
   .ds-story-mast__byline a {
     min-height: 0;
     margin-block: 0;
-    padding-block: 0.5625rem; /* 9px each way on a 26px line makes the 44px target */
+    padding-block: calc((2.75rem - 1lh) / 2); /* pads one line out to the 44px target */
   }
 
   .ds-story-mast__band > div {
