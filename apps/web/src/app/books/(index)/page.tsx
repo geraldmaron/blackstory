@@ -13,10 +13,12 @@ import { ArchiveHead } from '../../archive/ArchiveHead';
 import { Outcome } from '../../records/RecordsIndex';
 import {
   bookStateName,
+  buildBooksBrowseHref,
   buildBooksBrowseViewModel,
   type RawBooksBrowseParams,
 } from '../books-view-model';
 import { BooksBrowseSections } from '../BooksBrowseSections';
+import { BooksStage } from '../BooksStage';
 import { isbnsKnownWithoutCovers } from '../books-cover-availability';
 import { BOOKS_PAGE_DESCRIPTION } from '../books-copy';
 import '../../reading-page.css';
@@ -87,12 +89,65 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
   };
 
   return (
-    <PageFrame width="wide" className="ds-books">
-      {/* The dek states the count in words; no numeral repeats it. */}
+    <PageFrame
+      width="wide"
+      className="ds-books"
+      // A challenge names a state, so the page's map is the states, shaded by how many titles.
+      stage={
+        <BooksStage
+          current={view.state}
+          states={view.stateCounts.map((entry) => ({
+            ...entry,
+            href: buildBooksBrowseHref({
+              q: view.q,
+              state: entry.code,
+              author: view.author,
+              sort: view.sort,
+              dir: view.dir,
+              view: 'covers',
+            }),
+          }))}
+        />
+      }
+      masthead={<BooksCaption view={view} />}
+    >
       <BooksBrowseSections
         view={view}
         head={<ArchiveHead title="Banned books" dek={dek(view)} view={null} lens="books" />}
       />
     </PageFrame>
+  );
+}
+
+/** The map's caption: the state the list is narrowed to, or the one with the most titles. */
+function BooksCaption({ view }: { readonly view: ReturnType<typeof buildBooksBrowseViewModel> }) {
+  const chosen = view.stateCounts.find((entry) => entry.code === view.state);
+  const shown = chosen ?? view.stateCounts[0];
+  if (!shown) return null;
+  return (
+    <>
+      <p className="ds-night-eyebrow">Challenges by state</p>
+      <p className="ds-night-tally">
+        <strong>{shown.count.toLocaleString('en-US')}</strong>{' '}
+        {shown.count === 1 ? 'title' : 'titles'} challenged in {shown.name}
+        {chosen ? '' : ', the most of any state'}
+      </p>
+      {chosen ? (
+        <p className="ds-night-body">
+          <a
+            href={buildBooksBrowseHref({
+              q: view.q,
+              state: 'all',
+              author: view.author,
+              sort: view.sort,
+              dir: view.dir,
+              view: view.view,
+            })}
+          >
+            All states
+          </a>
+        </p>
+      ) : null}
+    </>
   );
 }

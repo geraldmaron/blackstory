@@ -2498,3 +2498,31 @@ html:has(.ds-night[data-map='full']) {
     scroll-margin-top: calc(30svh + var(--ds-space-4));
   }
 }
+
+/* ---- Banned books (BooksStage): the states are the map, so the archive's timeline steps out and
+   the tile grid, which draws the same thing, stays only where there is no map ---- */
+
+.ds-night:has(.ds-books[data-band]) .ds-night-ribbon {
+  display: none;
+}
+
+.ds-night:not([data-night='unavailable']) .ds-books[data-band] .ds-books-rail {
+  display: none;
+}
+
+.ds-night:not([data-night='unavailable']) .ds-books[data-band] .ds-lens--railed,
+.ds-night:not([data-night='unavailable']) .ds-books[data-band] .ds-lens--railed > .ds-lens__main {
+  display: block;
+}
+
+.ds-books[data-band] {
+  --books-band: clamp(24rem, 62svh, 40rem);
+}
+
+.ds-books[data-band] .ds-night-doc__top {
+  min-height: var(--books-band);
+}
+
+.ds-books[data-band] .ds-night-doc__top .ds-night-card {
+  width: min(24rem, 100%);
+}
