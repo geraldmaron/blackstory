@@ -239,8 +239,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
+  height: 2.75rem; /* a full 44px target */
+  padding: 0 var(--ds-space-3);
   background: var(--ds-surface-raised);
   border: var(--ds-border-width) solid var(--ds-rule);
   border-radius: var(--ds-radius-sm);

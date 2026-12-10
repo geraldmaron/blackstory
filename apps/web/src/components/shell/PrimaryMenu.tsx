@@ -1,13 +1,13 @@
 /**
  * The desktop main menu: each section is a link to its main page; sections with a panel add a
- * disclosure button beside the label. A panel opens on hover, on keyboard focus within it, and
- * on the button (the touch path). Escape closes it and returns focus to the button, focus
+ * disclosure button beside the label. A panel opens on hover and on the
+ * button (the keyboard and touch path), so Tab passes the closed panels. Escape closes it and returns focus to the button, focus
  * leaving closes it, only one is open at a time, and a route change closes it. The disclosure
  * pattern, not an ARIA menu: the panel is a plain list of links.
  */
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { NAV_SECTIONS, navSectionFor, type NavSection } from '../../lib/nav/destination-registry';
 import { DestinationIcon } from '../patterns/DestinationIcon';
@@ -16,8 +16,6 @@ void React;
 
 export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  // Escape puts focus back on the button, which would read as keyboard focus and reopen it.
-  const quiet = useRef(false);
   const current = navSectionFor(pathname)?.id;
 
   useEffect(() => {
@@ -39,11 +37,6 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse') setOpenId((id) => (id === section.id ? null : id));
         }}
-        onFocus={(event) => {
-          if (hasPanel && !quiet.current && event.target.matches(':focus-visible')) {
-            setOpenId(section.id);
-          }
-        }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setOpenId((id) => (id === section.id ? null : id));
@@ -53,9 +46,7 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
           if (event.key !== 'Escape' || !open) return;
           event.stopPropagation();
           setOpenId(null);
-          quiet.current = true;
           event.currentTarget.querySelector<HTMLButtonElement>('.ds-menu__toggle')?.focus();
-          quiet.current = false;
         }}
       >
         <Link

@@ -39,6 +39,8 @@ export type ArchiveHeadProps = {
   readonly dek?: string | undefined;
   /** In place of the sentence on the night stage: the count as a numeral and how fresh it is. */
   readonly tally?: ReactNode;
+  /** The opening paragraphs, directly under the title and count. */
+  readonly opening?: ReactNode;
   /** The view this page is; null on a lens page, which has no List/Timeline switch. */
   readonly view: 'list' | 'timeline' | null;
   /** The same filter set in each view. */
@@ -57,6 +59,7 @@ export function ArchiveHead({
   title,
   dek,
   tally,
+  opening,
   view,
   hrefs = WHOLE_ARCHIVE,
   lens,
@@ -68,6 +71,7 @@ export function ArchiveHead({
         <PageTitle className="ds-archive-head__title">{title}</PageTitle>
       )}
       {tally ?? (dek ? <p className="ds-archive-head__dek">{dek}</p> : null)}
+      {opening}
       {view === null ? null : (
         <div className="ds-archive-head__views" data-archive-views>
           <Segmented

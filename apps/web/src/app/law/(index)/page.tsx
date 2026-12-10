@@ -11,6 +11,8 @@ import { PageFrame } from '../../../components/page';
 import { ArchiveHead } from '../../archive/ArchiveHead';
 import { buildLawBrowseViewModel, lawBrowseHref, type RawLawBrowseParams } from '../law-view-model';
 import { LawBrowseSections } from '../LawBrowseSections';
+import { LawOpening } from '../LawOpening';
+import { lawOpeningFacts } from '../law-opening';
 import '../../reading-page.css';
 import '../../archive/lens.css';
 import '../law.css';
@@ -37,16 +39,15 @@ export async function generateMetadata({ searchParams }: LawPageProps): Promise<
 }
 
 /** "12 laws, 1865 to 2023": the one count on the page, and the span the chronology covers. */
-function dek(view: ReturnType<typeof buildLawBrowseViewModel>): string | undefined {
+function tally(view: ReturnType<typeof buildLawBrowseViewModel>) {
   if (view.totalAvailable === 0) return undefined;
-  const count = view.isFiltered
-    ? `${view.totalMatched.toLocaleString('en-US')} of ${view.totalAvailable.toLocaleString('en-US')} laws`
-    : `${view.totalAvailable.toLocaleString('en-US')} ${view.totalAvailable === 1 ? 'law' : 'laws'}`;
-  const years = view.items.flatMap((item) => (item.effectiveYear ? [item.effectiveYear] : []));
-  if (years.length < 2) return count;
-  const first = Math.min(...years);
-  const last = Math.max(...years);
-  return first === last ? `${count}, ${first}` : `${count}, ${first} to ${last}`;
+  const total = view.totalAvailable;
+  const of = view.isFiltered ? `${view.totalMatched.toLocaleString('en-US')} of ` : '';
+  return (
+    <p className="ds-night-tally">
+      <strong>{`${of}${total.toLocaleString('en-US')}`}</strong> {total === 1 ? 'law' : 'laws'}
+    </p>
+  );
 }
 
 export default async function LawPage({ searchParams }: LawPageProps) {
@@ -55,11 +56,20 @@ export default async function LawPage({ searchParams }: LawPageProps) {
 
   return (
     <PageFrame width="wide" className="ds-law">
-      {/* The dek states the count in words; no numeral repeats it. */}
       <LawBrowseSections
         view={view}
         catalog={source.snapshots}
-        head={<ArchiveHead title="Law" dek={dek(view)} view={null} lens="law" />}
+        head={
+          <ArchiveHead
+            title="Law"
+            tally={tally(view)}
+            opening={
+              view.isFiltered ? undefined : <LawOpening facts={lawOpeningFacts(source.snapshots)} />
+            }
+            view={null}
+            lens="law"
+          />
+        }
       />
     </PageFrame>
   );

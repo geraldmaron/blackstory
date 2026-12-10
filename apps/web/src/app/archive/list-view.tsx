@@ -23,6 +23,8 @@ import { freshness } from '../../lib/night/lights';
 import { BUCKET_STARTS } from '../../components/night/night-math';
 import { NightPlace } from '../../components/night/NightPlace';
 import { ArchiveStage } from './ArchiveStage';
+import { ArchiveOpening } from './ArchiveOpening';
+import { archiveRestKinds } from './archive-opening';
 import '../records/records-index.css';
 
 export type ArchiveParams = Record<string, string | string[] | undefined>;
@@ -150,6 +152,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         model={model}
         photos={photos}
         fresh={fresh}
+        opening={whole ? <ArchiveOpening rest={archiveRestKinds(model.facets.kind)} /> : undefined}
         place={<NightPlace />}
         stage={
           <ArchiveStage

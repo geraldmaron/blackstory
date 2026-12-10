@@ -2615,7 +2615,17 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
 
 /* The Books caption is the page's opening: its title, then a few sentences set as the page's own
    reading text, so the top and the list under it are one document. */
-.ds-books[data-band] .ds-night-doc__top .ds-night-card:has(.ds-books-caption) {
+.ds-books[data-band] .ds-night-doc__top .ds-night-card:has(.ds-opening) {
+  width: min(36rem, 100%);
+}
+
+/* The opening paragraphs under a night page's title (Books, Archive, Law). A caption card holding
+   one is wide enough for the measure. */
+.ds-opening {
+  max-inline-size: 34rem;
+}
+
+.ds-night-doc__top .ds-night-card:has(.ds-opening) {
   width: min(36rem, 100%);
 }
 
@@ -2627,7 +2637,7 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   line-height: 1.05;
 }
 
-.ds-books-caption p:not(.ds-night-eyebrow) {
+.ds-opening p:not(.ds-night-eyebrow) {
   margin: var(--ds-space-3) 0 0;
   color: var(--night-soft);
   font-family: var(--ds-font-editorial);
@@ -2635,7 +2645,7 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   line-height: 1.5;
 }
 
-.ds-books-caption p.ds-books-caption__lede {
+.ds-opening p.ds-opening__lede {
   margin-top: var(--ds-space-4);
   color: var(--night-text);
   font-size: var(--ds-text-editorial-lede);
@@ -2643,12 +2653,13 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   line-height: 1.4;
 }
 
-.ds-books-caption strong {
+.ds-opening strong,
+.ds-opening__lede em {
   color: var(--night-text);
   font-style: normal;
 }
 
-.ds-books-caption a {
+.ds-opening a {
   color: var(--night-text);
 }
 

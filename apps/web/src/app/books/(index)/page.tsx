@@ -145,10 +145,10 @@ function BooksCaption({
   const chosen = view.stateCounts.find((entry) => entry.code === view.state);
   const { oldest, widest, topState } = facts;
   return (
-    <div className="ds-books-caption">
+    <div className="ds-books-caption ds-opening">
       <p className="ds-night-eyebrow">Challenged in schools and libraries</p>
       <h1 className="ds-books-caption__title">Banned books</h1>
-      <p className="ds-books-caption__lede">
+      <p className="ds-opening__lede">
         <strong>{facts.total.toLocaleString('en-US')}</strong> books so far, and the list is still
         growing as the research goes on. Every one is about Black life, and every one was the
         subject of a complaint to a school or a public library that ended up in a public report.

@@ -25,7 +25,6 @@ import {
   parseStoriesQuery,
   showsFront,
   sortItems,
-  storiesFreshness,
   storiesHref,
   storiesNotice,
   STORY_SORT_KEYS,
@@ -39,11 +38,6 @@ import '../stories.css';
 void React;
 
 // A story's date is a calendar day with no zone; read it as UTC so every reader sees the same day.
-const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
 
 export const metadata: Metadata = buildStaticPageMetadata({
   path: '/stories',
@@ -92,10 +86,6 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
 
   const toolbar = source === 'live' && items.length > 0 ? <StoriesToolbar sort={sort} /> : null;
 
-  const total = filtered.length;
-  const fresh = source === 'live' ? storiesFreshness(filtered, new Date()) : null;
-  const lastAdded = fresh ? new Date(`${fresh.last}T00:00:00Z`) : null;
-
   return (
     <main className="ds-night-main ds-night-doc ds-stories" id="main" data-band="short">
       <NightHold />
@@ -103,19 +93,16 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
         <div className="ds-night-card ds-night-glass ds-night-lit">
           <div className="ds-night-card__in">
             <h1>Stories</h1>
-            {source === 'live' ? (
-              <p className="ds-night-tally">
-                <strong>{total.toLocaleString('en-US')}</strong> {total === 1 ? 'story' : 'stories'}
+            <div className="ds-opening">
+              <p className="ds-opening__lede">
+                A record can tell you a school stood on a corner from 1921 to 1967. It can’t tell
+                you why it closed, or who decided.
               </p>
-            ) : null}
-            {fresh && lastAdded ? (
-              <p className="ds-night-delta">
-                {fresh.week > 0
-                  ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
-                  : 'Last added '}
-                <time dateTime={fresh.last}>{ADDED_DAY.format(lastAdded)}</time>
+              <p>
+                That takes a story. Some start a century back and some start with this year’s news.
+                All of them are written from the records here, with the source beside each claim.
               </p>
-            ) : null}
+            </div>
             <NightPlace />
           </div>
         </div>

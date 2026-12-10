@@ -268,6 +268,8 @@ export type RecordsIndexProps = {
   readonly place?: ReactNode;
   /** How fresh the whole archive is; null on a narrowed list, where it would be a different count. */
   readonly fresh?: Freshness | null;
+  /** The opening paragraphs for the unfiltered Archive, under the count. */
+  readonly opening?: ReactNode;
 };
 
 const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
@@ -283,6 +285,7 @@ export function RecordsIndexPage({
   stage,
   place = null,
   fresh = null,
+  opening,
 }: RecordsIndexProps) {
   const {
     query,
@@ -443,6 +446,7 @@ export function RecordsIndexPage({
                   ) : null}
                 </>
               }
+              opening={opening}
               view={timeline ? 'timeline' : 'list'}
               hrefs={{ list: indexHref, timeline: chronologyHref }}
               lens={query.kind === INVENTIONS_KIND ? 'inventions' : null}
