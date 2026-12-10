@@ -12,15 +12,26 @@
 
 .ds-grade-key__row {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  column-gap: var(--ds-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-2);
   align-items: baseline;
   padding-block: var(--ds-space-4);
   border-bottom: var(--ds-border-width) solid var(--ds-rule);
 }
 
-/* The grade letter is the mark a record carries, set large in copper; its meaning sits beside. */
+@media (min-width: 40rem) {
+  .ds-grade-key__row {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: var(--ds-space-4);
+  }
+}
+
+/* The letter and its lights sit together; the letter is the mark a record carries, set large in copper; its meaning sits beside. */
 .ds-grade-key__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
   font-family: var(--ds-font-display);
   font-size: var(--ds-text-display-2);
   font-weight: 600;
@@ -29,7 +40,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ds-grade-key__grade[data-ungraded] {
+.ds-grade-key__letter {
+  line-height: 1;
+}
+
+.ds-grade-key__grade[data-ungraded] .ds-grade-key__letter {
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-caption);
   font-weight: 600;
@@ -38,6 +53,55 @@
 }
 
 .ds-grade-key__meaning {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body);
+  line-height: 1.5;
+  color: var(--ds-ink);
+}
+
+/* —— work the rule: two choices and the grade they give ——————————————————————————— */
+.ds-grade-try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-5) var(--ds-space-6);
+  margin: var(--ds-space-8) 0 0;
+  padding-block: var(--ds-space-5);
+  border-block: var(--ds-border-width) solid var(--ds-rule);
+}
+
+.ds-grade-try__choice {
+  display: grid;
+  gap: var(--ds-space-2);
+  max-width: 100%;
+}
+
+.ds-grade-try__label {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  color: var(--ds-ink-muted);
+}
+
+.ds-grade-try__result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+
+.ds-grade-try__grade {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display-2);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ds-numeral-accent);
+}
+
+.ds-grade-try__meaning {
+  grid-column: 1 / -1;
+  max-width: 62ch;
   margin: 0;
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body);
@@ -120,8 +184,14 @@
 
 /* The A cell is the sand material itself, the same in both themes, so its type is the ink
    material too: the theme's ink turns to paper in dark and fails on sand. */
-.ds-grade-matrix__table td[data-grade='A'] :is(.ds-grade-matrix__letter, .ds-grade-matrix__moved) {
+.ds-grade-matrix__table
+  td[data-grade='A']
+  :is(.ds-grade-matrix__letter, .ds-grade-matrix__moved, .ds-grade-meter) {
   color: var(--ds-material-ink);
+}
+
+.ds-grade-matrix__table td .ds-grade-meter {
+  margin-bottom: var(--ds-space-1);
 }
 
 .ds-grade-matrix__letter {

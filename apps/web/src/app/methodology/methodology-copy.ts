@@ -124,7 +124,7 @@ export const RECORD_GRADE_DEFINITIONS = [
 export const GRADE_RULE_NOTES = [
   'Each claim has its own level (high, medium or low), and the record shows it as that claim’s own letter.',
   'Independent means a different publisher. Wikipedia and the record’s own registry listing get cited, but neither counts toward the two.',
-  'A grade is always printed as a letter, so you never have to read it from a color.',
+  'A grade is printed as a word beside its lights, and the number of lights lit carries it too, so you never have to read it from a color.',
   'A grade measures how independent the sources are and how close they sit to the event. Crime statistics never go into it, and neither does any framing built around violence.',
 ] as const;
 

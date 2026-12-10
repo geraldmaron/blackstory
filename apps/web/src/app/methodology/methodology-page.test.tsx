@@ -23,7 +23,8 @@ import {
   SOURCE_LINEAGE_STAGES,
   SOURCE_PUBLISHER_KINDS,
 } from './methodology-copy';
-import { GradeMatrix, PrecisionLadder, gradeFor } from './MethodologyFigures';
+import { GradeKey, GradeMatrix, PrecisionLadder, gradeFor } from './MethodologyFigures';
+import { GradeTry } from './GradeTry';
 
 void React;
 
@@ -56,6 +57,18 @@ test('the grade key states each letter once, plus Not graded, and never a fourth
   assert.ok(GRADE_RULE_NOTES.some((note) => /Wikipedia/.test(note)));
   assert.match(sectionsSource, /<GradeKey/);
   assert.match(sectionsSource, /<GradeMatrix/);
+  assert.match(sectionsSource, /<GradeKey \/>\s*<GradeTry \/>\s*<GradeMatrix/);
+  assert.equal(renderToStaticMarkup(<GradeKey />).match(/ds-grade-meter__light"/g)?.length, 12);
+});
+
+test('the grade rule gives Not graded for zero sources, and the try control opens on A', () => {
+  for (const tier of ['high', 'medium', 'low'] as const) {
+    assert.equal(gradeFor(tier, 0), 'Not graded');
+  }
+  assert.equal(gradeFor('low', 1), 'C');
+  const html = renderToStaticMarkup(<GradeTry />);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /ds-grade-try__grade">A</);
 });
 
 test('the grade matrix is computed from the published rule, so it cannot drift from it', () => {
