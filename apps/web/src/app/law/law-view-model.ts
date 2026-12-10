@@ -2,16 +2,22 @@
  * Pure view-model for the `/law` browse and detail pages. No Next.js runtime dependency.
  */
 import type { LawStatus } from '@repo/domain/entity-status';
+import { offeredLines } from './law-lines';
 import type { LegalCatalogSource, LegalSnapshotDocument } from '../../lib/legal/public-source';
 
 /** A `/law` chronology row, as `LawBrowseSections` renders it. */
 export type LegalBrowseItem = {
   readonly id: string;
-  readonly slug: string;
+  /** The snapshot's slug; absent on a record-backed row. */
+  readonly slug?: string;
+  /** Where the row links: `/law/<slug>` for a snapshot, the record's own page otherwise. */
+  readonly href: string;
   readonly title: string;
   readonly kind: string;
-  readonly citation: string;
-  readonly lawStatus: LawStatus;
+  /** Absent on a record-backed row: the record carries no canonical citation. */
+  readonly citation?: string;
+  /** Absent on a record-backed row: a record's projection status is not reliable enough to show. */
+  readonly lawStatus?: LawStatus;
   readonly topics: readonly string[];
   readonly hasExplainer: boolean;
   /** Plain-language opening line, so the row says what the law does. */
@@ -24,13 +30,14 @@ export type RawLawBrowseParams = {
   readonly kind?: string;
   readonly topic?: string;
   readonly status?: string;
+  readonly line?: string;
   readonly sort?: string;
 };
 
 /** Canonical public browse address. */
 export function lawBrowseHref(params: RawLawBrowseParams): string {
   const search = new URLSearchParams();
-  for (const key of ['q', 'kind', 'topic', 'status'] as const) {
+  for (const key of ['q', 'kind', 'topic', 'status', 'line'] as const) {
     const value = params[key]?.trim();
     if (value && value !== 'all') search.set(key, value);
   }
@@ -94,6 +101,8 @@ export type LawBrowseViewModel = {
   readonly kind: string;
   readonly topic: string;
   readonly status: string;
+  /** The active line's id, or 'all'. */
+  readonly line: string;
   readonly sort: LawSort;
   readonly items: readonly LegalBrowseItem[];
   /**
@@ -103,6 +112,8 @@ export type LawBrowseViewModel = {
   readonly groups: readonly LawGroup[];
   readonly totalMatched: number;
   readonly totalAvailable: number;
+  /** Every dated entry's year, unfiltered: the time rail's span and gaps belong to the whole list. */
+  readonly catalogYears: readonly number[];
   /** True when any facet or query narrows the catalog. */
   readonly isFiltered: boolean;
   /** Facet values across the whole catalog, with how many entries carry each. */
@@ -110,6 +121,13 @@ export type LawBrowseViewModel = {
   readonly topicOptions: readonly LawFacetOption[];
   readonly statusOptions: readonly LawFacetOption[];
   readonly sortOptions: readonly { readonly value: LawSort; readonly label: string }[];
+  /** The lines offered on this list, with how many rows each holds. */
+  readonly lines: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly lede: string;
+    readonly count: number;
+  }[];
 };
 
 export type LawFacetOption = { readonly value: string; readonly count: number };
@@ -143,7 +161,7 @@ function knownOrAll(raw: string | undefined, options: readonly LawFacetOption[])
  * make a naive split on "." wrong, so only break on a period that ends a word and is
  * followed by a capitalized next word.
  */
-function firstSentence(text: string): string {
+export function firstSentence(text: string): string {
   const match = /^(.*?[a-z0-9)"'”])\.\s+(?=[A-Z"'“])/.exec(text);
   const candidate = match?.[1];
   if (candidate && candidate.length >= 60) return `${candidate}.`;
@@ -155,7 +173,7 @@ function firstSentence(text: string): string {
  * 1865, provides..."), which the row already prints above them. Start after it, so the line
  * opens on a fact instead.
  */
-function withoutRestatedTitle(summary: string, title: string): string {
+export function withoutRestatedTitle(summary: string, title: string): string {
   const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const rest = summary.replace(new RegExp(`^(?:The\\s+)?${escaped},\\s+`, 'i'), '');
   if (rest === summary || rest.length === 0) return summary;
@@ -173,6 +191,7 @@ function snapshotToBrowseItem(
   return {
     id: snapshot.id,
     slug: snapshot.slug,
+    href: `/law/${snapshot.slug}`,
     title: snapshot.title,
     kind: snapshot.kind,
     citation: snapshot.citation.canonicalCitation,
@@ -228,54 +247,72 @@ function groupByEra(items: readonly LegalBrowseItem[]): LawGroup[] {
 export function buildLawBrowseViewModel(
   raw: RawLawBrowseParams,
   source: LegalCatalogSource,
+  /** Record-backed rows, already merged and deduped against the snapshots (`law-records.ts`). */
+  records: readonly LegalBrowseItem[] = [],
 ): LawBrowseViewModel {
-  const allSnapshots = source.snapshots;
-  const kindOptions = facetOptions(allSnapshots.map((s) => s.kind));
-  const topicOptions = facetOptions(allSnapshots.flatMap((s) => [...s.topics]));
-  const statusOptions = facetOptions(allSnapshots.map((s) => s.lawStatus));
+  const all = [...source.snapshots.map((s) => snapshotToBrowseItem(s, source)), ...records];
+  const kindOptions = facetOptions(all.map((item) => item.kind));
+  const topicOptions = facetOptions(all.flatMap((item) => [...item.topics]));
+  // Record-backed rows carry no status, so this facet counts only the rows that have one.
+  const statusOptions = facetOptions(
+    all.flatMap((item) => (item.lawStatus ? [item.lawStatus] : [])),
+  );
 
+  const offered = offeredLines(all);
+  const lines = offered.map((l) => ({
+    id: l.id,
+    title: l.title,
+    lede: l.lede,
+    count: l.rowIds.length,
+  }));
   const q = (raw.q ?? '').trim().toLowerCase();
   // A value no entry carries (a typo, a retired enum) is dropped, never echoed back as a filter.
   const kind = knownOrAll(raw.kind, kindOptions);
   const topic = knownOrAll(raw.topic, topicOptions);
   const status = knownOrAll(raw.status, statusOptions);
+  const line = knownOrAll(
+    raw.line,
+    offered.map((l) => ({ value: l.id, count: l.rowIds.length })),
+  );
+  const lineRows = new Set(offered.find((l) => l.id === line)?.rowIds);
   const rawSort = (raw.sort ?? '').trim();
   const sort: LawSort = isLawSort(rawSort) ? rawSort : 'chronological';
 
-  const filtered = allSnapshots.filter((snapshot) => {
-    if (kind !== 'all' && snapshot.kind !== kind) return false;
-    if (topic !== 'all' && !snapshot.topics.includes(topic as never)) return false;
-    if (status !== 'all' && snapshot.lawStatus !== status) return false;
+  const filtered = all.filter((item) => {
+    if (kind !== 'all' && item.kind !== kind) return false;
+    if (topic !== 'all' && !item.topics.includes(topic)) return false;
+    if (status !== 'all' && item.lawStatus !== status) return false;
+    if (line !== 'all' && !lineRows.has(item.id)) return false;
     if (q) {
       const haystack =
-        `${snapshot.title} ${snapshot.citation.canonicalCitation} ${snapshot.topics.join(' ')}`.toLowerCase();
+        `${item.title} ${item.citation ?? ''} ${item.topics.join(' ')}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
   });
 
-  // shortcut: the whole catalog renders on one page (a few dozen entries); page it by era if it
-  // ever grows past a few hundred.
-  const items = sortItems(
-    filtered.map((snapshot) => snapshotToBrowseItem(snapshot, source)),
-    sort,
-  );
+  // shortcut: the whole list renders on one page (a few hundred entries); page it by era if it
+  // grows past a thousand.
+  const items = sortItems([...filtered], sort);
 
   return {
     q: raw.q ?? '',
     kind,
     topic,
     status,
+    line,
     sort,
     items,
     groups: sort === 'title' ? [] : groupByEra(items),
     totalMatched: filtered.length,
-    totalAvailable: allSnapshots.length,
-    isFiltered: q !== '' || kind !== 'all' || topic !== 'all' || status !== 'all',
+    totalAvailable: all.length,
+    catalogYears: all.flatMap((item) => (item.effectiveYear ? [item.effectiveYear] : [])),
+    isFiltered: q !== '' || kind !== 'all' || topic !== 'all' || status !== 'all' || line !== 'all',
     kindOptions,
     topicOptions,
     statusOptions,
     sortOptions: LAW_SORT_OPTIONS,
+    lines,
   };
 }
 
@@ -298,13 +335,15 @@ export function buildLawDetailViewModel(
   const index = order.findIndex((item) => item.id === snapshot.id);
   const previous = index > 0 ? order[index - 1] : undefined;
   const next = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
+  const slugOf = (item: LegalBrowseItem | undefined) =>
+    source.snapshots.find((row) => row.id === item?.id)?.slug ?? '';
 
   return {
     kind: 'ok',
     snapshot,
     ...(explainer ? { explainer } : {}),
-    ...(previous ? { previous: { slug: previous.slug, title: previous.title } } : {}),
-    ...(next ? { next: { slug: next.slug, title: next.title } } : {}),
+    ...(previous ? { previous: { slug: slugOf(previous), title: previous.title } } : {}),
+    ...(next ? { next: { slug: slugOf(next), title: next.title } } : {}),
   };
 }
 

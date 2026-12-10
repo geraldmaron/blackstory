@@ -5,17 +5,27 @@ import { gapPhrase, lawOpeningFacts } from './law-opening';
 test('lawOpeningFacts reads oldest, latest, verbs and gaps from the entries', () => {
   const facts = lawOpeningFacts([
     {
-      slug: 'a',
+      href: '/law/a',
       title: 'Thirteenth Amendment',
       kind: 'constitutional-amendment',
       effectiveYear: 1865,
     },
-    { slug: 'b', title: 'Civil Rights Act of 1964', kind: 'federal-statute', effectiveYear: 1964 },
-    { slug: 'c', title: 'Shelby County v. Holder', kind: 'landmark-case', effectiveYear: 2013 },
-    { slug: 'd', title: 'Undated', kind: 'federal-statute' },
+    {
+      href: '/law/b',
+      title: 'Civil Rights Act of 1964',
+      kind: 'federal-statute',
+      effectiveYear: 1964,
+    },
+    {
+      href: '/law/c',
+      title: 'Shelby County v. Holder',
+      kind: 'landmark-case',
+      effectiveYear: 2013,
+    },
+    { href: '/law/d', title: 'Undated', kind: 'federal-statute' },
   ]);
   assert.deepEqual(facts.oldest, {
-    slug: 'a',
+    href: '/law/a',
     label: 'the Thirteenth Amendment',
     year: 1865,
     verb: 'ratified',
@@ -32,7 +42,7 @@ test('lawOpeningFacts reads oldest, latest, verbs and gaps from the entries', ()
 
 test('lawOpeningFacts drops a repeated or missing lookup', () => {
   const one = lawOpeningFacts([
-    { slug: 'a', title: 'A', kind: 'federal-statute', effectiveYear: 1900 },
+    { href: '/law/a', title: 'A', kind: 'federal-statute', effectiveYear: 1900 },
   ]);
   assert.equal(one.latest, null);
   assert.equal(lawOpeningFacts([]).oldest, null);

@@ -10,6 +10,50 @@
   margin-bottom: var(--ds-space-6);
 }
 
+/* —— lines through the law: the head's opening gives way to these ————————————————————————— */
+.ds-law-lines {
+  margin-bottom: var(--ds-space-8);
+}
+
+.ds-law-lines__title {
+  margin: 0 0 var(--ds-space-3);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-headline);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--ds-tracking-title);
+  text-wrap: balance;
+}
+
+.ds-law-lines__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--ds-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-law-lines__link {
+  font-family: var(--ds-font-display);
+  font-weight: 700;
+}
+
+.ds-law-lines__lede {
+  max-width: var(--ds-width-read);
+  margin: var(--ds-space-1) 0 var(--ds-space-3);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-editorial);
+  line-height: 1.45;
+}
+
+.ds-law-lines__count {
+  margin: 0;
+  color: var(--ds-ink-muted);
+  font-size: var(--ds-text-body-sm);
+}
+
 /* —— the sheet: an era at a time ————————————————————————————————————————————————— */
 .ds-law-era + .ds-law-era {
   margin-top: var(--ds-space-12);

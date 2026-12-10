@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
-import { gapPhrase, type LawMention, type LawOpeningFacts } from './law-opening';
+import { gapPhrase, whenPhrase, type LawMention, type LawOpeningFacts } from './law-opening';
 
 void React;
 
 function Name({ item }: { readonly item: LawMention }) {
-  const link = <Link href={`/law/${item.slug}`}>{item.label}</Link>;
+  const link = <Link href={item.href}>{item.label}</Link>;
   return item.italic ? <em>{link}</em> : link;
 }
 
@@ -19,13 +19,13 @@ export function LawOpening({ facts }: { readonly facts: LawOpeningFacts }) {
         {oldest ? (
           <>
             {' '}
-            The oldest is <Name item={oldest} />, {oldest.verb} in {oldest.year}.
+            The oldest is <Name item={oldest} />, {whenPhrase(oldest)}.
           </>
         ) : null}
         {latest ? (
           <>
             {' '}
-            The most recent is <Name item={latest} />, {latest.verb} in {latest.year}.
+            The most recent is <Name item={latest} />, {whenPhrase(latest)}.
           </>
         ) : null}
       </p>
@@ -33,7 +33,8 @@ export function LawOpening({ facts }: { readonly facts: LawOpeningFacts }) {
         {gaps.length > 0
           ? `The list is short and has holes in it. Nothing is entered yet ${gapPhrase(gaps)}. `
           : ''}
-        Each entry quotes the text itself, says what it changed, and links to the official source.
+        Entries with a legal page quote the text itself, say what it changed, and link to the
+        official source.
       </p>
     </div>
   );

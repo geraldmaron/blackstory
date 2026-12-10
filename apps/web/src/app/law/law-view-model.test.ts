@@ -34,7 +34,7 @@ test('browse defaults to oldest-first, not alphabetical by title', () => {
     [...years].sort((a, b) => a - b),
   );
   // The old ordering put "42 U.S.C. § 1983" first purely because of the leading digit.
-  assert.equal(view.items[0]?.slug, 'thirteenth-amendment');
+  assert.equal(view.items[0]?.href, '/law/thirteenth-amendment');
 });
 
 test('browse supports newest-first and A-to-Z ordering', () => {
@@ -61,13 +61,13 @@ test('an unknown sort value falls back to the default instead of throwing', () =
 
 test('browse items carry a plain-language summary trimmed to one sentence', () => {
   const view = buildLawBrowseViewModel({}, source);
-  const brown = view.items.find((item) => item.slug === 'brown-v-board-of-education');
+  const brown = view.items.find((item) => item.href === '/law/brown-v-board-of-education');
   assert.ok(brown?.summary);
   // "347 U.S. 483 (1954)" must not be mistaken for a sentence break, and the row already prints
   // the name, so the line starts after it.
   assert.match(brown.summary, /^347 U\.S\. 483 \(1954\),/);
   assert.ok(brown.summary.endsWith('.'));
-  const thirteenth = view.items.find((item) => item.slug === 'thirteenth-amendment');
+  const thirteenth = view.items.find((item) => item.href === '/law/thirteenth-amendment');
   assert.match(thirteenth?.summary ?? '', /^Ratified December 6, 1865,/);
 });
 

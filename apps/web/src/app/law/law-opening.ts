@@ -6,18 +6,18 @@
 import { catalogGaps } from './LawBrowseSections';
 
 type Entry = {
-  readonly slug: string;
+  readonly href: string;
   readonly title: string;
   readonly kind: string;
   readonly effectiveYear?: number | undefined;
 };
 
 export type LawMention = {
-  readonly slug: string;
+  readonly href: string;
   /** Link text, with its article when the name reads as a thing ("the Thirteenth Amendment"). */
   readonly label: string;
   readonly year: number;
-  readonly verb: 'ratified' | 'decided' | 'passed';
+  readonly verb: 'ratified' | 'decided' | 'passed' | 'dated';
   readonly italic: boolean;
 };
 
@@ -29,12 +29,20 @@ export type LawOpeningFacts = {
 };
 
 function mention(entry: Entry & { readonly effectiveYear: number }): LawMention {
-  const isCase = entry.kind === 'landmark-case';
+  const isCase = entry.kind === 'landmark-case' || entry.kind === 'case-record';
   return {
-    slug: entry.slug,
+    href: entry.href,
     label: !isCase && /^[A-Za-z]/.test(entry.title) ? `the ${entry.title}` : entry.title,
     year: entry.effectiveYear,
-    verb: entry.kind === 'constitutional-amendment' ? 'ratified' : isCase ? 'decided' : 'passed',
+    // A published law record does not say what sort of law it is, so it is only dated.
+    verb:
+      entry.kind === 'constitutional-amendment'
+        ? 'ratified'
+        : isCase
+          ? 'decided'
+          : entry.kind === 'law-record'
+            ? 'dated'
+            : 'passed',
     italic: isCase,
   };
 }
@@ -54,6 +62,11 @@ export function lawOpeningFacts(entries: readonly Entry[]): LawOpeningFacts {
     latest: latest && latest !== oldest ? mention(latest) : null,
     gaps: catalogGaps(dated.map((entry) => entry.effectiveYear)),
   };
+}
+
+/** "ratified in 1865", "dated 1844". */
+export function whenPhrase(mention: LawMention): string {
+  return mention.verb === 'dated' ? `dated ${mention.year}` : `${mention.verb} in ${mention.year}`;
 }
 
 /** "for A to B", "for A to B or for C to D", "for A to B, C to D, or for E to F". */

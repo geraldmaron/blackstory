@@ -80,7 +80,14 @@ const FACETS: readonly {
 ];
 
 function currentParams(view: LawBrowseViewModel): RawLawBrowseParams {
-  return { q: view.q, kind: view.kind, topic: view.topic, status: view.status, sort: view.sort };
+  return {
+    q: view.q,
+    kind: view.kind,
+    topic: view.topic,
+    status: view.status,
+    line: view.line,
+    sort: view.sort,
+  };
 }
 
 function facetMenus(view: LawBrowseViewModel): ToolbarMenu[] {
@@ -129,6 +136,14 @@ function activeFilters(view: LawBrowseViewModel): ActiveFilter[] {
   const q = view.q.trim();
   // The header search lands on /records; a `q` here comes from an older link, and still narrows.
   if (q) active.push({ key: 'q', label: `“${q}”`, href: lawBrowseHref({ ...params, q: '' }) });
+  const line = view.lines.find((entry) => entry.id === view.line);
+  if (line) {
+    active.push({
+      key: 'line',
+      label: line.title,
+      href: lawBrowseHref({ ...params, line: 'all' }),
+    });
+  }
   for (const facet of FACETS) {
     const value = view[facet.key];
     if (value !== 'all') {
@@ -187,19 +202,11 @@ export function catalogGaps(years: readonly number[]): readonly (readonly [numbe
  * Each mark carries its position as `--at`; law.css runs the rail down the page from 64rem and
  * across it below.
  */
-function TimeAxis({
-  view,
-  catalog,
-}: {
-  readonly view: LawBrowseViewModel;
-  readonly catalog: readonly LegalSnapshotDocument[];
-}) {
+function TimeAxis({ view }: { readonly view: LawBrowseViewModel }) {
   const dated = view.items.filter(
     (item): item is LegalBrowseItem & { effectiveYear: number } => item.effectiveYear !== undefined,
   );
-  const years = catalog.flatMap((snapshot) =>
-    snapshot.effectiveYear ? [snapshot.effectiveYear] : [],
-  );
+  const years = view.catalogYears;
   if (dated.length === 0 || view.groups.length === 0 || years.length === 0) return null;
   const scale = timeRailScale(Math.min(...years), Math.max(...years));
   const { from, to } = scale;
@@ -256,6 +263,49 @@ function TimeAxis({
   );
 }
 
+/**
+ * Seven curated lines through the chronology. On the whole list they are offered as links; once
+ * one is chosen its title and lede stand in for the general opening, with the way back.
+ */
+function LawLines({ view }: { readonly view: LawBrowseViewModel }) {
+  const params = currentParams(view);
+  const active = view.lines.find((line) => line.id === view.line);
+  if (active) {
+    return (
+      <section className="ds-law-lines" aria-labelledby="law-lines-heading">
+        <h2 className="ds-law-lines__title" id="law-lines-heading">
+          {active.title}
+        </h2>
+        <p className="ds-law-lines__lede">{active.lede}</p>
+        <a className={buttonClassName('quiet')} href={lawBrowseHref({ ...params, line: 'all' })}>
+          All laws
+        </a>
+      </section>
+    );
+  }
+  if (view.isFiltered || view.lines.length === 0) return null;
+  return (
+    <section className="ds-law-lines" aria-labelledby="law-lines-heading">
+      <h2 className="ds-law-lines__title" id="law-lines-heading">
+        Lines through the law
+      </h2>
+      <ul className="ds-law-lines__list">
+        {view.lines.map((line) => (
+          <li key={line.id} className="ds-law-lines__item">
+            <Link className="ds-law-lines__link" href={lawBrowseHref({ ...params, line: line.id })}>
+              {line.title}
+            </Link>
+            <p className="ds-law-lines__lede">{line.lede}</p>
+            <p className="ds-law-lines__count">
+              {line.count.toLocaleString('en-US')} {line.count === 1 ? 'entry' : 'entries'}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function LawNote({ className }: { readonly className: string }) {
   return (
     <p className={className}>
@@ -270,16 +320,17 @@ function LawRow({
   jurisdiction,
 }: {
   readonly item: LegalBrowseItem;
-  readonly jurisdiction: string;
+  /** Absent for a record-backed row: a record does not state the reach of its authority. */
+  readonly jurisdiction: string | undefined;
 }) {
   return (
     <li className="ds-law-row">
-      <Link className="ds-law-row__link" href={`/law/${item.slug}`}>
+      <Link className="ds-law-row__link" href={item.href}>
         <span className="ds-law-row__year" data-unknown={item.effectiveYear ? undefined : 'true'}>
           {item.effectiveYear ? String(item.effectiveYear) : 'Year unknown'}
         </span>
         <span className="ds-law-row__name">{item.title}</span>
-        <span className="ds-law-row__where">{jurisdiction}</span>
+        {jurisdiction ? <span className="ds-law-row__where">{jurisdiction}</span> : null}
         <span className="ds-law-row__gloss">
           {item.summary ?? 'No plain-language summary yet.'}
         </span>
@@ -292,8 +343,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
   const jurisdictionById = new Map(
     catalog.map((snapshot) => [snapshot.id, jurisdictionLabel(snapshot.jurisdictionId)] as const),
   );
-  const jurisdictionOf = (item: LegalBrowseItem) =>
-    jurisdictionById.get(item.id) ?? 'Unknown jurisdiction';
+  const jurisdictionOf = (item: LegalBrowseItem) => jurisdictionById.get(item.id);
   const active = activeFilters(view);
   const facets = active.filter((filter) => filter.key !== 'q').length;
 
@@ -360,7 +410,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
   const railed =
     view.groups.length > 0 &&
     view.items.some((item) => item.effectiveYear !== undefined) &&
-    catalog.some((snapshot) => snapshot.effectiveYear !== undefined);
+    view.catalogYears.length > 0;
 
   // The rail's bars light as their era's section crosses the window (law.css); the scope lets a
   // bar in one column read a timeline declared in the other.
@@ -374,6 +424,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
     >
       <div className="ds-lens__main">
         {head}
+        <LawLines view={view} />
         <RecordsToolbar
           filters={facetMenus(view)}
           sort={sortMenu(view)}
@@ -402,7 +453,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
           </div>
         ) : null}
 
-        <TimeAxis view={view} catalog={catalog} />
+        <TimeAxis view={view} />
 
         {body}
 

@@ -37,14 +37,21 @@ test('law index is the chronology: page header, the register toolbar, no edition
 });
 
 /** The params /law writes into its links: every lawBrowseHref key. */
-const LAW_LINK_PARAMS = ['q', 'kind', 'topic', 'status', 'sort'] as const;
+const LAW_LINK_PARAMS = ['q', 'kind', 'topic', 'status', 'line', 'sort'] as const;
 
 test('every param the law index links with is in the edge param allowlist', async () => {
   // A control whose param is missing from the allowlist is stripped by middleware before the
   // page runs, so the filter silently does nothing. `sort` shipped broken exactly that way.
   const { LAW_PAGE_PARAM_ALLOWLIST } = await import('../../lib/runtime-hardening/constants');
   const { lawBrowseHref } = await import('./law-view-model');
-  const href = lawBrowseHref({ q: 'x', kind: 'k', topic: 't', status: 's', sort: 'recent' });
+  const href = lawBrowseHref({
+    q: 'x',
+    kind: 'k',
+    topic: 't',
+    status: 's',
+    line: 'l',
+    sort: 'recent',
+  });
   assert.deepEqual([...new URL(href, 'http://x').searchParams.keys()], [...LAW_LINK_PARAMS]);
   for (const param of LAW_LINK_PARAMS) {
     assert.ok(

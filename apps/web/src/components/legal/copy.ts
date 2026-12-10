@@ -19,6 +19,9 @@ export const LEGAL_KIND_LABELS: Readonly<Record<string, string>> = {
   'constitutional-amendment': 'Constitutional amendment',
   'landmark-case': 'Landmark case',
   'state-statute': 'State law',
+  // Published records say only that they are a law or a case, not which sort.
+  'law-record': 'Law',
+  'case-record': 'Court case',
 };
 
 export const LEGAL_TOPIC_LABELS: Readonly<Record<string, string>> = {

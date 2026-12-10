@@ -7,10 +7,12 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { loadLegalCatalog } from '../../../lib/legal/public-source';
+import { loadLawRecords } from '../../../lib/legal/public-law-records';
 import { PageFrame } from '../../../components/page';
 import { ArchiveHead } from '../../archive/ArchiveHead';
 import { buildLawBrowseViewModel, lawBrowseHref, type RawLawBrowseParams } from '../law-view-model';
 import { LawBrowseSections } from '../LawBrowseSections';
+import { lawRecordItems } from '../law-records';
 import { LawOpening } from '../LawOpening';
 import { lawOpeningFacts } from '../law-opening';
 import '../../reading-page.css';
@@ -23,8 +25,15 @@ type LawPageProps = {
   readonly searchParams: Promise<RawLawBrowseParams>;
 };
 
+/** The snapshots plus every published law and case record they do not already cover. */
+async function loadLawBrowse(searchParams: Promise<RawLawBrowseParams>) {
+  const source = await loadLegalCatalog();
+  const records = lawRecordItems(await loadLawRecords(), source.snapshots);
+  return { source, view: buildLawBrowseViewModel(await searchParams, source, records) };
+}
+
 export async function generateMetadata({ searchParams }: LawPageProps): Promise<Metadata> {
-  const view = buildLawBrowseViewModel(await searchParams, await loadLegalCatalog());
+  const { view } = await loadLawBrowse(searchParams);
   return {
     ...buildStaticPageMetadata({
       path: lawBrowseHref(view),
@@ -38,7 +47,7 @@ export async function generateMetadata({ searchParams }: LawPageProps): Promise<
   };
 }
 
-/** "12 laws, 1865 to 2023": the one count on the page, and the span the chronology covers. */
+/** "N laws": the one count on the page, and the span the chronology covers. */
 function tally(view: ReturnType<typeof buildLawBrowseViewModel>) {
   if (view.totalAvailable === 0) return undefined;
   const total = view.totalAvailable;
@@ -51,8 +60,7 @@ function tally(view: ReturnType<typeof buildLawBrowseViewModel>) {
 }
 
 export default async function LawPage({ searchParams }: LawPageProps) {
-  const source = await loadLegalCatalog();
-  const view = buildLawBrowseViewModel(await searchParams, source);
+  const { source, view } = await loadLawBrowse(searchParams);
 
   return (
     <PageFrame width="wide" className="ds-law">
@@ -64,7 +72,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
             title="Law"
             tally={tally(view)}
             opening={
-              view.isFiltered ? undefined : <LawOpening facts={lawOpeningFacts(source.snapshots)} />
+              view.isFiltered ? undefined : <LawOpening facts={lawOpeningFacts(view.items)} />
             }
             view={null}
             lens="law"

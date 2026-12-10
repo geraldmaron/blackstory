@@ -38,7 +38,7 @@ const SEARCH_PAGE_PARAM_ALLOWLIST = [
   'topic',
   'offset',
 ];
-const LAW_PAGE_PARAM_ALLOWLIST = ['q', 'kind', 'topic', 'status', 'sort', 'page'];
+const LAW_PAGE_PARAM_ALLOWLIST = ['q', 'kind', 'topic', 'status', 'line', 'sort', 'page'];
 const STORIES_PAGE_PARAM_ALLOWLIST = [
   'q',
   'format',
