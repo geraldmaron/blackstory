@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { KindMark } from '../../components/night/NightCloth';
 import { PLACE_EVENT } from '../../components/night/NightPlace';
+import { spelled } from '../../lib/night/place-suggest';
 import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
 import { useRouter } from 'next/navigation';
 import { NightHold } from '../../components/night/NightHold';
@@ -143,17 +144,28 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
 
   // What the map shows, once the reader has moved it: the list follows the view until they ask
   // for the whole list back. A new filter starts from the whole list again.
-  const [view, setView] = useState<{ readonly shown: readonly Light[]; readonly n: number } | null>(
-    null,
-  );
+  const [view, setView] = useState<{
+    readonly shown: readonly Light[];
+    readonly n: number;
+    /** A town picked in the place field: the list is its records, not the view. */
+    readonly town?: string;
+  } | null>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setSlot(document.querySelector<HTMLElement>('.ds-records__inview')), []);
   useEffect(() => setView(null), [held]);
   useEffect(() => {
     if (!engine || !lights) return undefined;
     let armed = false;
-    const arm = () => {
-      armed = true;
+    const arm = (event: Event) => {
+      const town = (event as CustomEvent<string>).detail;
+      if (!town) {
+        armed = true;
+        return;
+      }
+      const shown = (held?.lights ?? lights)
+        .filter((light) => spelled(light.place) === town)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      setView({ shown, n: shown.length, town });
     };
     const onMoved = (event: { originalEvent?: unknown }) => {
       if (!event.originalEvent && !armed) return;
@@ -199,7 +211,7 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
               <div className="ds-records-view__bar">
                 <h2 id="records-view-title" className="ds-records-view__count" aria-live="polite">
                   <strong>{view.n.toLocaleString('en-US')}</strong>{' '}
-                  {view.n === 1 ? 'record' : 'records'} in view
+                  {view.n === 1 ? 'record' : 'records'} {view.town ? `in ${view.town}` : 'in view'}
                 </h2>
                 <button type="button" className="ds-night-btn" onClick={() => setView(null)}>
                   Whole list

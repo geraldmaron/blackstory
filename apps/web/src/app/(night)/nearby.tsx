@@ -16,6 +16,7 @@ import { milesLabel } from '../../components/night/night-math';
 import { nearRequestHeld, onNearRequest } from '../../components/night/night-readout';
 import { ZOOM_BY_RANK } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
+import { placeIndex, suggestPlaces } from '../../lib/night/place-suggest';
 import {
   buildCoarseLocationAnalyticsEvent,
   recordCoarseLocationAnalyticsEvent,
@@ -270,10 +271,25 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
     }
   }, [area, feedFailed, near, shown]);
 
+  const places = useMemo(() => (lights ? placeIndex(lights) : []), [lights]);
+  const suggestPlace = useCallback((typed: string) => suggestPlaces(typed, places), [places]);
   const onResolved = useCallback(
     (resolved: PlaceResolved) => {
       // A lookup that answers after its form has gone is dropped.
-      if (resolved.kind !== 'place' || !atHome.current) return;
+      if (resolved.kind === 'record' || !atHome.current) return;
+      if (resolved.kind === 'area') {
+        const { place } = resolved;
+        const c: readonly [number, number] =
+          place.kind === 'town'
+            ? place.c
+            : [(place.bbox[0] + place.bbox[2]) / 2, (place.bbox[1] + place.bbox[3]) / 2];
+        return open({
+          title: place.name,
+          note: 'Nearest to the place you typed first.',
+          c,
+          mine: false,
+        });
+      }
       const { lat, lng } = resolved.target.viewport;
       open({
         title: resolved.target.label,
@@ -403,6 +419,7 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
               <PlaceControl
                 catalogFeatures={[]}
                 onResolved={onResolved}
+                suggestPlace={suggestPlace}
                 offersRecords={false}
                 placed={false}
                 radiusId="all"

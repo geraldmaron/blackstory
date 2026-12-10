@@ -21,7 +21,7 @@ import { useRouter } from 'next/navigation';
 import { eraLabel, kindLabel, tipLines, townHref, type Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
 import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
-import { NightPlace } from './NightPlace';
+import { NightPlace, PLACE_EVENT } from './NightPlace';
 import { useNightStage } from './NightStage';
 
 void React;
@@ -394,10 +394,26 @@ function HoldSteer({
             }
           />
         </button>
-        <button type="button" aria-label="Zoom the map in" onClick={() => engine.map.zoomIn()}>
+        <button
+          type="button"
+          aria-label="Zoom the map in"
+          onClick={() => {
+            // A reader's own move: a list that follows the map follows this too.
+            window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail: '' }));
+            engine.map.zoomIn();
+          }}
+        >
           <Glyph d="M12 5v14M5 12h14" />
         </button>
-        <button type="button" aria-label="Zoom the map out" onClick={() => engine.map.zoomOut()}>
+        <button
+          type="button"
+          aria-label="Zoom the map out"
+          onClick={() => {
+            // A reader's own move: a list that follows the map follows this too.
+            window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail: '' }));
+            engine.map.zoomOut();
+          }}
+        >
           <Glyph d="M5 12h14" />
         </button>
         <button type="button" aria-label="Rotate the map left" onClick={() => turn(30)}>

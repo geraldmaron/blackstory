@@ -32,12 +32,14 @@ const fold = (text: string): string =>
 const STATE_BY_CODE = new Map(US_STATES.map((state) => [state.postalCode, state.name]));
 
 /** One spelling per town: "Durham, NC" and "Durham, North Carolina" are the same place. */
-function spelled(place: string): string {
+export function spelled(place: string): string {
   const parts = place.split(',').map((part) => part.trim());
   const last = parts.at(-1)!;
   const state = STATE_BY_CODE.get(last.toUpperCase());
   if (state && parts.length > 1) parts[parts.length - 1] = state;
-  return parts.filter(Boolean).join(', ');
+  const name = parts.filter(Boolean).join(', ');
+  // The records say both; a reader typing either means the city.
+  return name === 'New York, New York' ? 'New York City, New York' : name;
 }
 
 /** Every place a reader can be offered, with its record count, built once per set of lights. */
@@ -111,10 +113,11 @@ export function exactPlace(
   suggestions: readonly PlaceSuggestion[],
 ): PlaceSuggestion | undefined {
   const want = fold(typed);
+  // Best first, so "New York" is the state and "Durham" the town with the most records.
   return suggestions.find(
     (place) =>
       fold(place.name) === want ||
-      (place.kind === 'state' && fold(place.code) === want) ||
-      (place.kind === 'state' && fold(place.name) === want),
+      fold(place.name.split(',')[0]!) === want ||
+      (place.kind === 'state' && fold(place.code) === want),
   );
 }

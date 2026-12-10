@@ -30,10 +30,11 @@ export function NightPlace({
   const { engine, lights } = useNightStage();
   const index = useMemo(() => (lights ? placeIndex(lights) : []), [lights]);
   const suggestPlace = useCallback((typed: string) => suggestPlaces(typed, index), [index]);
-  const go = (name: string, c: readonly [number, number], zoom: number) => {
+  const go = (name: string, c: readonly [number, number], zoom: number, town = false) => {
     if (onPlace) return onPlace(name, c);
     if (stay && engine) {
-      window.dispatchEvent(new Event(PLACE_EVENT));
+      // A town's list is the records placed to it, the same ones its suggestion counted.
+      window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail: town ? name : '' }));
       engine.map.flyTo({ center: [c[0], c[1]], zoom, duration: engine.still ? 0 : 2200 });
       return;
     }
@@ -58,7 +59,7 @@ export function NightPlace({
             const { place } = resolved;
             // A state is the Archive's own filter: its list, its lights and its frame.
             if (place.kind === 'state') return router.push(`/archive?state=${place.code}`);
-            return go(place.name, place.c, 11.5);
+            return go(place.name, place.c, 11.5, true);
           }
           if (resolved.kind !== 'place') return;
           const { lat, lng } = resolved.target.viewport;

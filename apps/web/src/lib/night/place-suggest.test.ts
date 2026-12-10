@@ -18,12 +18,13 @@ test('"New York" offers the state first, then the city, and Enter takes the stat
   const found = suggestPlaces('New York', index);
   assert.deepEqual(
     found.slice(0, 2).map((place) => `${place.kind}:${place.name}`),
-    ['state:New York', 'town:New York, New York'],
+    ['state:New York', 'town:New York City, New York'],
   );
   // The two spellings of the city are one town.
   const city = found[1]!;
   assert.equal(city.kind === 'town' && city.n, 2);
-  assert.equal(found.filter((place) => place.name === 'New York, New York').length, 1);
+  assert.equal(found.filter((place) => place.name.startsWith('New York,')).length, 0);
+  assert.equal(suggestPlaces('new york city', index)[0]!.name, 'New York City, New York');
   assert.equal(exactPlace('new york', found)?.kind, 'state');
 });
 
@@ -34,4 +35,9 @@ test('a postal code names its state, and a partial word finds towns with records
     ['Durham, North Carolina'],
   );
   assert.deepEqual(suggestPlaces('x', index), []);
+  // A town's name alone is enough for Enter.
+  assert.equal(
+    exactPlace('durham', suggestPlaces('durham', index))?.name,
+    'Durham, North Carolina',
+  );
 });
