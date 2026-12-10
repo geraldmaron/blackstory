@@ -699,3 +699,11 @@ body:has(.ds-records) .ds-reading-progress {
 .ds-records[data-inview] .ds-records__all {
   display: none;
 }
+
+/* The map's own timeline already draws the decades (and filters by them); the Timeline view's
+   figure is for a page without the map, or a window too short for the map's timeline. */
+@media (min-height: 26.0625rem) {
+  .ds-night[data-night='ready'] .ds-records .ds-decade-figure {
+    display: none;
+  }
+}
