@@ -5,13 +5,11 @@
  *
  * Every figure is a registry figure (`components/data/figures`): three views behind one switch,
  * Plain by default, each figure keeping its own view. This file decides order and grouping; it
- * draws nothing of its own. The whole page is one paper sheet: no color bands, no count set in
- * display type (docs/ui/DESIGN.md rules 4 and 5).
+ * draws nothing of its own. It sits on the night document's ink sheet (`.ds-night-doc__sheet`).
  */
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import { SectionHeading, buttonClassName } from '@repo/ui';
-import { TrustSheet } from '../../components/trust';
+import { SectionHeading } from '@repo/ui';
 import { DataContents, type ContentsGroup } from '../../components/data/DataContents';
 import { Figure } from '../../components/data/figures/Figure';
 import {
@@ -57,7 +55,7 @@ function Section({
     <section className="ds-data-section" id={id} aria-labelledby={`${id}-heading`}>
       <header className="ds-data-section__head">
         <SectionHeading id={`${id}-heading`}>{copy.title}</SectionHeading>
-        <p className="ds-data-section__lede">{copy.lede}</p>
+        {copy.lede ? <p className="ds-data-section__lede">{copy.lede}</p> : null}
         {meta ? <p className="ds-data-section__meta">{meta}</p> : null}
       </header>
       {children}
@@ -104,79 +102,74 @@ export function DataSections({
   }));
 
   return (
-    <TrustSheet>
-      <div className="ds-data-layout">
-        <div className="ds-data-layout__rail">
-          <DataContents
-            groups={contents}
-            notes={[`Census as of ${populationAsOf}`, `Indicators as of ${indicatorsAsOf}`]}
-          />
-        </div>
-
-        <div className="ds-data-layout__main">
-          <Section id="counted" meta={`Census figures as of ${populationAsOf}`}>
-            {population.length > 0 ? (
-              drawn(population)
-            ) : (
-              <p className="ds-data-empty">
-                Census population figures are not available in this release. The figures below are
-                unaffected.
-              </p>
-            )}
-          </Section>
-
-          <Section id="lives">
-            <p className="ds-data-door">
-              <Link className="ds-data-door__link" href="/lives">
-                Open Lives
-              </Link>
-              <span className="ds-data-door__line">
-                Every decade and region, with the cited tables.
-              </span>
-            </p>
-          </Section>
-
-          <Section id="gaps" meta={`Indicators as of ${indicatorsAsOf}`}>
-            {DATA_GAP_GROUPS.map((group) => (
-              <section
-                key={group.id}
-                id={group.id}
-                className="ds-data-group"
-                aria-labelledby={`${group.id}-heading`}
-              >
-                <h3 className="ds-data-group__title" id={`${group.id}-heading`}>
-                  {group.label}
-                </h3>
-                {drawn(inGroup(group.id))}
-              </section>
-            ))}
-          </Section>
-
-          <Section id="reading">
-            <ul className="ds-data-rules">
-              {DATA_READING_RULES.map((rule) => (
-                <li key={rule.title} className="ds-data-rule">
-                  <h3 className="ds-data-rule__title">{rule.title}</h3>
-                  <p className="ds-data-rule__body">{rule.body}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="ds-data-reading__links">
-              <Link
-                className={buttonClassName('secondary')}
-                href={DATA_SOURCE_LIBRARY_HANDOFF.href}
-              >
-                {DATA_SOURCE_LIBRARY_HANDOFF.label}
-              </Link>
-              {DATA_READING_LINKS.map((link) => (
-                <Link key={link.href} className={buttonClassName('quiet')} href={link.href}>
-                  {link.label}
-                </Link>
-              ))}
-            </p>
-          </Section>
-        </div>
+    <div className="ds-data-layout">
+      <div className="ds-data-layout__rail">
+        <DataContents
+          groups={contents}
+          notes={[`Census as of ${populationAsOf}`, `Indicators as of ${indicatorsAsOf}`]}
+        />
       </div>
-    </TrustSheet>
+
+      <div className="ds-data-layout__main">
+        <Section id="counted" meta={`Census figures as of ${populationAsOf}`}>
+          {population.length > 0 ? (
+            drawn(population)
+          ) : (
+            <p className="ds-data-empty">
+              Census population figures are not available in this release. The figures below are
+              unaffected.
+            </p>
+          )}
+        </Section>
+
+        <Section id="lives">
+          <p className="ds-data-door">
+            <Link className="ds-data-door__link" href="/lives">
+              Open Lives
+            </Link>
+            <span className="ds-data-door__line">
+              Every decade and region, with the cited tables.
+            </span>
+          </p>
+        </Section>
+
+        <Section id="gaps" meta={`Indicators as of ${indicatorsAsOf}`}>
+          {DATA_GAP_GROUPS.map((group) => (
+            <section
+              key={group.id}
+              id={group.id}
+              className="ds-data-group"
+              aria-labelledby={`${group.id}-heading`}
+            >
+              <h3 className="ds-data-group__title" id={`${group.id}-heading`}>
+                {group.label}
+              </h3>
+              {drawn(inGroup(group.id))}
+            </section>
+          ))}
+        </Section>
+
+        <Section id="reading">
+          <ul className="ds-data-rules">
+            {DATA_READING_RULES.map((rule) => (
+              <li key={rule.title} className="ds-data-rule">
+                <h3 className="ds-data-rule__title">{rule.title}</h3>
+                <p className="ds-data-rule__body">{rule.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="ds-data-reading__links">
+            <Link className="ds-night-btn" href={DATA_SOURCE_LIBRARY_HANDOFF.href}>
+              {DATA_SOURCE_LIBRARY_HANDOFF.label}
+            </Link>
+            {DATA_READING_LINKS.map((link) => (
+              <Link key={link.href} className="ds-night-btn" href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </p>
+        </Section>
+      </div>
+    </div>
   );
 }

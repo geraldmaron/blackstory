@@ -10,10 +10,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { permanentRedirect } from 'next/navigation';
 import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
-import Link from 'next/link';
-import { PageHeader } from '@repo/ui';
-import { parentCrumb, PageFrame } from '../../components/page';
-import { TrustMast } from '../../components/trust';
+import { NightHold } from '../../components/night/NightHold';
 import {
   buildLivesHref,
   parseLivesAreaSlug,
@@ -24,7 +21,6 @@ import { DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-copy';
 import { DataSections } from './DataSections';
 import { loadDataPageModel } from './load-data-page-model';
 import { parseFigureViews } from '../../components/data/figures/registry';
-import '../reading-page.css';
 import './data-page.css';
 
 void React;
@@ -55,38 +51,43 @@ export default async function DataPage({
   const latest = model.latestCensus;
 
   return (
-    <PageFrame
-      width="wide"
-      className="ds-trust-doc"
-      masthead={
-        <TrustMast
-          numeral={
-            latest === undefined
-              ? undefined
-              : {
-                  // The count figure D-03's finding states ("41.3 million in 2020"), with the
-                  // census category its table scopes it to. `TrustMast` sets it as a sentence.
-                  value: `${(latest.blackPopulation / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`,
-                  label: `${latest.raceCategoryLabel}, counted in ${latest.decade}`,
-                }
-          }
-        >
-          <PageHeader
-            display
-            crumb={parentCrumb('/data')}
-            linkAs={Link}
-            title="What the numbers show, and what they leave out"
-            dek={DATA_INTRO.lede}
-          />
-        </TrustMast>
-      }
-    >
-      <DataSections
-        figures={model.figures}
-        populationAsOf={model.populationAsOf}
-        indicatorsAsOf={model.indicatorsAsOf}
-        views={parseFigureViews(raw.view)}
-      />
-    </PageFrame>
+    <main className="ds-night-main ds-night-doc ds-data" id="main" data-band="short">
+      <NightHold />
+      <header className="ds-night-doc__top">
+        <div className="ds-night-card ds-night-glass ds-night-lit">
+          <div className="ds-night-card__in">
+            <p className="ds-night-eyebrow">Census and published indicators</p>
+            <h1 className="ds-data__title">What the numbers show, and what they leave out</h1>
+            <p className="ds-night-body">{DATA_INTRO.lede}</p>
+            {latest === undefined ? null : (
+              <p className="ds-night-tally">
+                <strong>
+                  {`${(latest.blackPopulation / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`}
+                </strong>{' '}
+                {latest.raceCategoryLabel}, counted in {latest.decade}
+              </p>
+            )}
+            <dl className="ds-night-proof" aria-label="As of">
+              <div>
+                <dt>Census</dt>
+                <dd>as of {model.populationAsOf}</dd>
+              </div>
+              <div>
+                <dt>Series</dt>
+                <dd>as of {model.indicatorsAsOf}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div className="ds-night-doc__sheet">
+        <DataSections
+          figures={model.figures}
+          populationAsOf={model.populationAsOf}
+          indicatorsAsOf={model.indicatorsAsOf}
+          views={parseFigureViews(raw.view)}
+        />
+      </div>
+    </main>
   );
 }

@@ -1,22 +1,28 @@
 /*
- * /stories and /presidents, on paper (docs/ui/DESIGN.md section 9.3): the chapters as ruled
- * entries, each with its cover as a compact exhibit when the cover is safe on a front page, then
- * one ruled list. A cover is whole and in its own color. No toned plate, panel, shadow or band.
- * Type sizes come from the --ds-text-* scale (page-kit.test guards this file).
+ * /stories on the night stage (docs/ui/redesign-2026-12.md section 8): the caption card and its
+ * band are the stage's own pieces (`.ds-night-doc`, components/night/night.css). This sheet is the
+ * page below the map: the chapters set large with their covers, then one ruled list under one
+ * toolbar, all on ink. A cover is whole and in its own color.
+ *
+ * The list rows, the ruled list, the notice and the loading rows are shared with the presidents'
+ * list, which is still on paper (app/presidents/(index)); their paper rules come first and the
+ * ink for them is scoped to `.ds-night-doc` below. Type sizes come from the --ds-text-* scale
+ * (page-kit.test guards this file).
  */
 
 .ds-stories .ds-doc__column {
   padding-block: var(--ds-space-12) var(--ds-space-18);
 }
 
-.ds-stories-title.ds-stories-title {
-  margin: 0 0 var(--ds-space-8);
+.ds-stories__wrap {
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 /* —— Chapters: ruled entries, the cover beside the title block ————————————————————————— */
 .ds-stories-covers {
   display: grid;
-  border-bottom: var(--ds-border-width-strong) solid var(--ds-ink);
+  border-bottom: 1px solid var(--night-line);
 }
 
 .ds-stories-cover {
@@ -26,7 +32,7 @@
   align-items: start;
   gap: var(--ds-space-4) var(--ds-space-8);
   padding-block: var(--ds-space-8);
-  border-top: var(--ds-border-width-strong) solid var(--ds-ink);
+  border-top: 1px solid var(--night-line);
 }
 
 /* Beside the title only from tablet up: a phone stacks the cover over its title block. */
@@ -55,40 +61,40 @@
 
 .ds-stories-cover__years {
   margin: 0;
-  color: var(--ds-accent);
+  color: var(--ds-night-sand);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-body-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.ds-stories-cover__title {
+.ds-night h2.ds-stories-cover__title {
   margin: 0;
-  font-family: var(--ds-font-display);
   font-size: var(--ds-text-display-2);
-  font-weight: 600;
   line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
-.ds-stories-cover[data-lead] .ds-stories-cover__title {
+.ds-night .ds-stories-cover[data-lead] h2.ds-stories-cover__title {
   font-size: var(--ds-text-headline);
 }
 
+.ds-night h2.ds-stories-cover__title {
+  overflow-wrap: break-word;
+}
+
 .ds-stories-cover__link {
-  color: inherit;
+  color: var(--night-text);
   text-decoration: none;
 }
 
-/* The whole entry is the link; the receipt and the button sit above it. */
+/* The whole entry is the link; the receipt sits above it. */
 .ds-stories-cover__link::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.ds-stories-cover__cta,
 .ds-stories-cover .ds-exhibit__receipt {
   position: relative;
   z-index: 1; /* local: above the stretched link, inside this entry only */
@@ -96,6 +102,7 @@
 
 .ds-stories-cover:hover .ds-stories-cover__link {
   text-decoration: underline;
+  text-decoration-color: var(--ds-night-sand);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.1em;
 }
@@ -112,13 +119,14 @@
 .ds-stories-cover__dek {
   max-width: var(--ds-content-max);
   margin: 0;
+  color: var(--night-soft);
   font-family: var(--ds-font-editorial);
   font-size: var(--ds-text-editorial);
   line-height: 1.5;
   text-wrap: pretty;
 }
 
-/* —— The list head: a title and the count as a sentence ————————————————————————————— */
+/* —— The list head ————————————————————————————————————————————————————————— */
 .ds-stories-browse {
   margin-top: var(--ds-space-18);
 }
@@ -131,20 +139,11 @@
   padding-bottom: var(--ds-space-6);
 }
 
-.ds-stories-head__title {
+.ds-night h2.ds-stories-head__title {
   margin: 0;
-  font-family: var(--ds-font-display);
   font-size: var(--ds-text-display-2);
-  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.015em;
-}
-
-.ds-stories-head__dek {
-  margin: var(--ds-space-2) 0 0;
-  color: var(--ds-ink-muted);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-body-sm);
+  letter-spacing: -0.02em;
 }
 
 /* —— Toolbar ——————————————————————————————————————————————————————————————— */
@@ -175,15 +174,16 @@
   height: 1rem;
 }
 
-/* The sort menu floats over the list: the one shadow on the page. */
+/* The sort menu floats over the list on the stage's own glass. */
 .ds-stories-sort {
-  border: var(--ds-border-width) solid var(--ds-border-strong);
-  background: var(--ds-surface-raised);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-night-glass-deep);
   box-shadow: var(--ds-shadow-lift);
   width: min(100% - var(--ds-space-8), 18rem);
   margin: auto;
   padding: var(--ds-space-2);
-  color: var(--ds-ink);
+  color: var(--night-text);
 }
 
 .ds-stories-sort::backdrop {
@@ -203,7 +203,7 @@
 .ds-stories-sort__title {
   margin: 0;
   padding: var(--ds-space-2) var(--ds-space-3);
-  color: var(--ds-ink-muted);
+  color: var(--night-soft);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-caption);
   font-weight: 500;
@@ -221,14 +221,14 @@
   gap: var(--ds-space-2);
   min-height: 2.75rem;
   padding: 0 var(--ds-space-3);
-  color: var(--ds-ink);
+  color: var(--night-text);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
   text-decoration: none;
 }
 
 .ds-stories-sort__option:hover {
-  background: var(--ds-surface-sunken);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
 }
 
 /* The current sort: a check and weight, never color alone. */
@@ -240,7 +240,7 @@
   flex: none;
   width: 1rem;
   height: 1rem;
-  color: var(--ds-accent);
+  color: var(--ds-night-sand);
 }
 
 /* —— Narrowing echoes, notice, pager ——————————————————————————————————————— */
@@ -257,7 +257,7 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0 var(--ds-space-2);
-  color: var(--ds-ink-muted);
+  color: var(--night-soft);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-caption);
   text-underline-offset: 0.2em;
@@ -279,13 +279,13 @@
 }
 
 .ds-stories-pager__at {
-  color: var(--ds-ink-muted);
+  color: var(--night-soft);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-caption);
   font-variant-numeric: tabular-nums;
 }
 
-/* —— The list: ruled rows ———————————————————————————————————————————————————— */
+/* —— The list: ruled rows (shared with the presidents' list, on paper) ————————————— */
 .ds-stories-paper {
   border-top: var(--ds-border-width-strong) solid var(--ds-ink);
 }
@@ -393,6 +393,32 @@
   -webkit-line-clamp: 2;
 }
 
+/* The same rows on ink. */
+.ds-night-doc .ds-stories-paper {
+  border-top: 1px solid var(--night-line);
+}
+
+.ds-night-doc .ds-stories-row {
+  border-bottom: 1px solid var(--night-line);
+}
+
+.ds-night-doc .ds-stories-row__link {
+  color: var(--night-text);
+}
+
+.ds-night-doc .ds-stories-row__link:hover {
+  background: color-mix(in srgb, var(--ds-fixed-paper) 6%, transparent);
+}
+
+.ds-night-doc .ds-stories-row__years {
+  color: var(--ds-night-sand);
+}
+
+.ds-night-doc .ds-stories-row__kind,
+.ds-night-doc .ds-stories-row__summary {
+  color: var(--night-soft);
+}
+
 /* —— Phone ————————————————————————————————————————————————————————————————— */
 @media (max-width: 47.9375rem) {
   .ds-stories .ds-doc__column {
@@ -464,4 +490,8 @@
   display: block;
   height: 5.5rem;
   background: var(--ds-surface-sunken);
+}
+
+.ds-night-doc .ds-stories-wait__rows > span {
+  background: color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
 }

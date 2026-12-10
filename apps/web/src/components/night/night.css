@@ -2063,3 +2063,20 @@ a.ds-night-row {
     left: var(--ds-space-3);
   }
 }
+
+/* ---- Memorial: the quiet state for a whole surface ---------------------- */
+
+/* Paper-white lights on a land without color, and a timeline that is not dyed. */
+.ds-night:has(.ds-memorial) :is(.ds-night__map, .ds-night__horizon, .ds-night-ribbon__bars) {
+  filter: grayscale(1);
+}
+
+/* A step of the timeline that is a filter (the Archive) takes the pointer. */
+.ds-night-ribbon.is-input .ds-night-ribbon__bars i {
+  cursor: pointer;
+}
+
+.ds-night-ribbon.is-input .ds-night-ribbon__bars i:hover {
+  background: var(--ds-night-light);
+  opacity: 1;
+}

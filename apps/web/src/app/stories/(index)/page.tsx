@@ -3,7 +3,8 @@
  * single-subject features. Collections of uniform entries (the presidents) are not listed here;
  * they live at their own path.
  *
- * Bare `/stories` is a front on paper: the chapters, newest first and set large, each with its
+ * A night document (redesign-2026-12.md section 8): a caption card over the map band with the
+ * count and its freshness, then the sheet on ink. Bare `/stories` is a front: the chapters, newest first and set large, each with its
  * cover as an exhibit when that cover is safe on a front page (`lib/stories/cover-safety.ts`) and
  * as text when it is not, then everything else as one ruled list under one toolbar. Any choice
  * in the toolbar (format, sort) or a narrowing that arrives by link (collection, era, tag, place,
@@ -14,7 +15,8 @@ import type { Metadata } from 'next';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { listPublicStoryListItems } from '../../../lib/stories/source';
 import { listedOnStories } from '../../../lib/stories/story-routes';
-import { Chip, Notice, PageTitle, buttonClassName } from '@repo/ui';
+import React from 'react';
+import { Chip, Notice } from '@repo/ui';
 import {
   buildStoriesFront,
   filterItems,
@@ -23,14 +25,24 @@ import {
   parseStoriesQuery,
   showsFront,
   sortItems,
+  storiesFreshness,
   storiesHref,
   storiesNotice,
   STORY_SORT_KEYS,
   STORY_SORT_LABELS,
 } from '../stories-index';
-import { PageFrame } from '../../../components/page';
+import { NightHold } from '../../../components/night/NightHold';
 import { ChapterCover, StoriesToolbar, StoryRow } from '../StoriesIndexParts';
 import '../stories.css';
+
+void React;
+
+// A story's date is a calendar day with no zone; read it as UTC so every reader sees the same day.
+const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
 
 export const metadata: Metadata = buildStaticPageMetadata({
   path: '/stories',
@@ -79,94 +91,123 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
 
   const toolbar = source === 'live' && items.length > 0 ? <StoriesToolbar sort={sort} /> : null;
 
-  // The list's own head: what the list below holds, with its count as a sentence.
-  const listed = front ? front.rest.length : filtered.length;
-  const listTitle = front ? 'More stories' : 'Stories';
-  const countLine = `${listed.toLocaleString('en-US')} ${listed === 1 ? 'story' : 'stories'}`;
+  const total = filtered.length;
+  const fresh = source === 'live' ? storiesFreshness(filtered, new Date()) : null;
+  const lastAdded = fresh ? new Date(`${fresh.last}T00:00:00Z`) : null;
 
   return (
-    <PageFrame width="wide" className="ds-stories">
-      <PageTitle className="ds-stories-title">Stories</PageTitle>
-
-      {front?.lead ? (
-        <section className="ds-stories-covers" aria-label="Chapters">
-          <ChapterCover item={front.lead} lead />
-          {front.covers.map((item) => (
-            <ChapterCover key={item.slug} item={item} />
-          ))}
-        </section>
-      ) : null}
-
-      {front && pager.rows.length === 0 ? null : (
-        <section
-          className="ds-stories-browse"
-          data-first={front ? undefined : 'true'}
-          aria-labelledby="stories-list-title"
-        >
-          <header className="ds-stories-head">
-            <h2 className="ds-stories-head__title" id="stories-list-title">
-              {listTitle}
-            </h2>
-            {source === 'unavailable' ? null : <p className="ds-stories-head__dek">{countLine}</p>}
-          </header>
-          {toolbar}
-          {echoes.length > 0 ? (
-            <div className="ds-stories-echoes">
-              {echoes.map((echo) => (
-                <Chip key={echo.key} href={echo.href} removable label={echo.label}>
-                  {echo.label}
-                </Chip>
-              ))}
-              {hasActiveNarrowing(query) ? (
-                <a className="ds-stories-echoes__clear" href="/stories">
-                  Clear all
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="ds-stories-paper">
-            {notice.body.length > 0 ? (
-              <div className="ds-stories-notice">
-                <Notice tone={source === 'unavailable' ? 'warning' : 'note'} title={notice.title}>
-                  {notice.body}
-                </Notice>
-                {source === 'live' && items.length > 0 ? (
-                  <a className={buttonClassName('primary')} href="/stories">
-                    Show all stories
-                  </a>
-                ) : null}
-              </div>
-            ) : (
-              <ul className="ds-stories-list">
-                {pager.rows.map((item) => (
-                  <StoryRow key={item.slug} item={item} />
-                ))}
-              </ul>
-            )}
+    <main className="ds-night-main ds-night-doc ds-stories" id="main" data-band="short">
+      <NightHold />
+      <header className="ds-night-doc__top">
+        <div className="ds-night-card ds-night-glass ds-night-lit">
+          <div className="ds-night-card__in">
+            <h1>Stories</h1>
+            {source === 'live' ? (
+              <p className="ds-night-tally">
+                <strong>{total.toLocaleString('en-US')}</strong> {total === 1 ? 'story' : 'stories'}
+              </p>
+            ) : null}
+            {fresh && lastAdded ? (
+              <p className="ds-night-delta">
+                {fresh.week > 0
+                  ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
+                  : 'Last added '}
+                <time dateTime={fresh.last}>{ADDED_DAY.format(lastAdded)}</time>
+              </p>
+            ) : null}
           </div>
+        </div>
+      </header>
 
-          {pager.pageCount > 1 ? (
-            <nav className="ds-stories-pager" aria-label="Stories pages">
-              {pager.previousHref === undefined ? (
-                <span />
-              ) : (
-                <a className={buttonClassName('secondary')} href={pager.previousHref} rel="prev">
-                  Previous
-                </a>
-              )}
-              <span className="ds-stories-pager__at">{`Page ${pager.page} of ${pager.pageCount}`}</span>
-              {pager.nextHref === undefined ? (
-                <span />
-              ) : (
-                <a className={buttonClassName('secondary')} href={pager.nextHref} rel="next">
-                  Next
-                </a>
-              )}
-            </nav>
+      <div className="ds-night-doc__sheet">
+        <div className="ds-stories__wrap">
+          {front?.lead ? (
+            <section className="ds-stories-covers" aria-label="Chapters">
+              <ChapterCover item={front.lead} lead />
+              {front.covers.map((item) => (
+                <ChapterCover key={item.slug} item={item} />
+              ))}
+            </section>
           ) : null}
-        </section>
-      )}
-    </PageFrame>
+
+          {front && pager.rows.length === 0 ? null : (
+            <section
+              className="ds-stories-browse"
+              data-first={front ? undefined : 'true'}
+              {...(front
+                ? { 'aria-labelledby': 'stories-list-title' }
+                : { 'aria-label': 'All stories' })}
+            >
+              {front ? (
+                <header className="ds-stories-head">
+                  <h2 className="ds-stories-head__title" id="stories-list-title">
+                    More stories
+                  </h2>
+                </header>
+              ) : null}
+              {toolbar}
+              {echoes.length > 0 ? (
+                <div className="ds-stories-echoes">
+                  {echoes.map((echo) => (
+                    <Chip key={echo.key} href={echo.href} removable label={echo.label}>
+                      {echo.label}
+                    </Chip>
+                  ))}
+                  {hasActiveNarrowing(query) ? (
+                    <a className="ds-stories-echoes__clear" href="/stories">
+                      Clear all
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className="ds-stories-paper">
+                {notice.body.length > 0 ? (
+                  <div className="ds-stories-notice">
+                    <Notice
+                      tone={source === 'unavailable' ? 'warning' : 'note'}
+                      title={notice.title}
+                    >
+                      {notice.body}
+                    </Notice>
+                    {source === 'live' && items.length > 0 ? (
+                      <a className="ds-night-btn is-primary" href="/stories">
+                        Show all stories
+                      </a>
+                    ) : null}
+                  </div>
+                ) : (
+                  <ul className="ds-stories-list">
+                    {pager.rows.map((item) => (
+                      <StoryRow key={item.slug} item={item} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {pager.pageCount > 1 ? (
+                <nav className="ds-stories-pager" aria-label="Stories pages">
+                  {pager.previousHref === undefined ? (
+                    <span />
+                  ) : (
+                    <a className="ds-night-btn" href={pager.previousHref} rel="prev">
+                      Previous
+                    </a>
+                  )}
+                  <span className="ds-stories-pager__at">{`Page ${pager.page} of ${pager.pageCount}`}</span>
+                  {pager.nextHref === undefined ? (
+                    <span />
+                  ) : (
+                    <a className="ds-night-btn" href={pager.nextHref} rel="next">
+                      Next
+                    </a>
+                  )}
+                </nav>
+              ) : null}
+            </section>
+          )}
+        </div>
+      </div>
+    </main>
   );
 }

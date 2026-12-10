@@ -23,10 +23,19 @@ void React;
 /** Street-level zoom never sharper than the record's stored precision. */
 export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
 
-export function NightHold({ light: given = null }: { readonly light?: Light | null }) {
+export function NightHold({
+  light: given = null,
+  bounds = null,
+}: {
+  readonly light?: Light | null;
+  /** With no light: the ground a list's records cover, west, south, east, north. */
+  readonly bounds?: readonly [number, number, number, number] | null;
+}) {
   const { engine } = useNightStage();
   // A re-render hands over an equal record as a new object: the camera moves for a new record only.
   const light = useMemo(() => given, [given?.id]);
+  // As text, so equal bounds on a re-render do not move the camera.
+  const frame = bounds ? bounds.join(',') : '';
   const markRef = useRef<HTMLSpanElement | null>(null);
 
   // The top block's height is the stage's band: the timeline sits at its foot (night.css).
@@ -111,6 +120,26 @@ export function NightHold({ light: given = null }: { readonly light?: Light | nu
           curve: 1.3,
         });
       }
+    } else if (frame) {
+      const [west, south, east, north] = frame.split(',').map(Number) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      engine.map.setPadding(padding());
+      try {
+        engine.map.fitBounds(
+          [
+            [west, south],
+            [east, north],
+          ],
+          { padding: 48, maxZoom: 11.5, pitch: 38, bearing: 0, duration: cut ? 0 : 2400 },
+        );
+      } catch {
+        // MapLibre's globe fit throws where the window leaves no room for the bounds.
+        engine.map.jumpTo({ center: [(west + east) / 2, (south + north) / 2], zoom: 4 });
+      }
     } else {
       const [lng, lat, zoom, pitch, bearing] = openingCamera();
       const rest = { center: [lng, lat] as [number, number], zoom, pitch, bearing };
@@ -148,7 +177,7 @@ export function NightHold({ light: given = null }: { readonly light?: Light | nu
       engine.select(null);
       engine.tie(null, null, 0);
     };
-  }, [engine, light]);
+  }, [engine, light, frame]);
 
   return <span ref={markRef} hidden />;
 }

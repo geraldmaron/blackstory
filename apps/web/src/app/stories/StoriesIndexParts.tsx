@@ -3,11 +3,12 @@
  * cover is safe on a front page, a text entry when it is not), a list row and the one toolbar.
  * Server components; the only client code is StoryImage's load and error state.
  *
- * Everything is on paper. A cover is shown whole and in its own color, with its credit under it.
+ * A cover is shown whole and in its own color, with its credit under it. The chapters, toolbar and
+ * sort menu are styled for the night sheet; `StoryRow` is shared with the presidents' list on paper.
  */
 import React from 'react';
 import type { PublicStoryListItemDoc } from '@repo/schemas';
-import { ExhibitFrame, FilterButton, Receipt, buttonClassName } from '@repo/ui';
+import { ExhibitFrame, FilterButton, Receipt } from '@repo/ui';
 import { StoryImage } from '../../components/story/StoryImage';
 import { storyImageSrc } from '../../components/story/story-image';
 import { coverDek } from '../../components/story/story-text';
@@ -16,10 +17,6 @@ import { frontSafeCover } from '../../lib/stories/cover-safety';
 void React;
 
 import { storyHref as href } from '../../lib/stories/story-routes';
-
-function readLabel(item: PublicStoryListItemDoc): string {
-  return item.format === 'entry' ? 'Read the entry' : 'Read the chapter';
-}
 
 export function CoverImage({
   item,
@@ -86,11 +83,6 @@ export function ChapterCover({
           </a>
         </h2>
         <p className="ds-stories-cover__dek">{coverDek(item.summary)}</p>
-        {lead ? (
-          <a className={buttonClassName('primary', 'ds-stories-cover__cta')} href={href(item)}>
-            {readLabel(item)}
-          </a>
-        ) : null}
       </div>
     </article>
   );

@@ -171,8 +171,7 @@ test('the map is a view of /archive; /explore mounts the same view for the rollb
   assert.match(home, /loadDoorPinPlate/);
   assert.doesNotMatch(home, /AtlasHome|HomeFirstPaint|wantsAtlasInstrument|atlas=1/);
   const archive = readFileSync(join(APP_ROOT, 'archive/page.tsx'), 'utf8');
-  assert.match(explore, /MapView/);
-  assert.match(archive, /MapView/);
+  assert.doesNotMatch(`${explore}${archive}`, /MapView/);
   assert.match(archive, /ListView/);
   assert.doesNotMatch(`${explore}${archive}`, /DoorHome|initialBrowse/);
   assert.doesNotMatch(explore, /AtlasHome/);

@@ -45,15 +45,6 @@
   background: var(--ds-accent-graphic);
 }
 
-.ds-decade-figure__bar:hover {
-  background: var(--ds-ink);
-}
-
-.ds-decade-figure__bar:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
-  outline-offset: var(--ds-focus-offset);
-}
-
 .ds-decade-figure__tick {
   position: absolute;
   top: calc(100% + var(--ds-space-1));

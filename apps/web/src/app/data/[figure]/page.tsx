@@ -7,11 +7,10 @@
  */
 import type { Metadata } from 'next';
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PageHeader } from '@repo/ui';
-import { PageFrame } from '../../../components/page';
-import { TrustMast, TrustSheet } from '../../../components/trust';
+import { NightHold } from '../../../components/night/NightHold';
+import { dedupeSources, humanSourceLabel } from '../../../components/data/SourceFootnote';
+import { formatAsOf } from '../load-data-page-model';
 import { Figure } from '../../../components/data/figures/Figure';
 import {
   FIGURES,
@@ -20,7 +19,6 @@ import {
   parseFigureViews,
 } from '../../../components/data/figures/registry';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
-import '../../reading-page.css';
 import '../data-page.css';
 
 void React;
@@ -54,32 +52,51 @@ export default async function FigurePage({ params, searchParams }: FigurePagePro
   const { id, data } = found;
   const path = figurePagePath(id);
 
+  const asOf = data.built ?? data.revised;
+
   return (
-    <PageFrame
-      width="wide"
-      className="ds-trust-doc"
-      masthead={
-        <TrustMast>
-          <PageHeader
-            display
-            crumb={{ href: `/data#${id}`, label: 'Data' }}
-            linkAs={Link}
-            title={`Figure ${id}`}
-            dek={data.title}
+    <main className="ds-night-main ds-night-doc ds-data" id="main" data-band="short">
+      <NightHold />
+      <header className="ds-night-doc__top">
+        <div className="ds-night-card ds-night-glass ds-night-lit">
+          <div className="ds-night-card__in">
+            <p className="ds-night-eyebrow">Figure {id}</p>
+            <h1 className="ds-data__title">{data.title}</h1>
+            <dl className="ds-night-proof" aria-label="Series">
+              <div>
+                <dt>Series</dt>
+                <dd>{data.basis}</dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd>
+                  {dedupeSources(data.sources)
+                    .map((source) => humanSourceLabel(source.label))
+                    .join('; ')}
+                </dd>
+              </div>
+              {asOf === undefined ? null : (
+                <div>
+                  <dt>As of</dt>
+                  <dd>{formatAsOf(asOf)}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div className="ds-night-doc__sheet">
+        <div className="ds-data-solo">
+          <Figure
+            id={id}
+            views={parseFigureViews((await searchParams).view)}
+            path={path}
+            solo
+            headingLevel={2}
+            elsewhere={{ href: `/data#${id}`, label: 'See this figure in its place on Data' }}
           />
-        </TrustMast>
-      }
-    >
-      <TrustSheet>
-        <Figure
-          id={id}
-          views={parseFigureViews((await searchParams).view)}
-          path={path}
-          solo
-          headingLevel={2}
-          elsewhere={{ href: `/data#${id}`, label: 'See this figure in its place on Data' }}
-        />
-      </TrustSheet>
-    </PageFrame>
+        </div>
+      </div>
+    </main>
   );
 }

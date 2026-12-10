@@ -1,15 +1,13 @@
 /**
  * The head every Archive page shares: the list, the timeline and the lens pages (`/law`,
- * `/books`). A title, the count as a sentence, the Map, List and Timeline switch, then the lens
+ * `/books`). A title, the count, the List and Timeline switch, then the lens
  * chips, which replaced the collections index. Plain links throughout, so it works without
- * script. The map view carries the same switch in its own column.
+ * script. The map is the stage behind the page, so it is not a view to switch to.
  */
 import React, { type ReactNode } from 'react';
 import { Chip, PageTitle, Segmented } from '@repo/ui';
 import { destinationById } from '../../lib/nav/destination-registry';
 import { recordsHref } from '../../lib/records/records-query';
-import { buildExploreHref, defaultExploreOverlayState } from '../../lib/map-experience/url-state';
-import { DEFAULT_EXPLORE_FILTERS } from '../../lib/map-experience/filters';
 import './archive-head.css';
 
 void React;
@@ -38,17 +36,18 @@ export type ArchiveHeadProps = {
   readonly title: string;
   /** The count, as a sentence. */
   readonly dek?: string | undefined;
+  /** In place of the sentence on the night stage: the count as a numeral and how fresh it is. */
+  readonly tally?: ReactNode;
   /** The view this page is; null on a lens page, whose switch leads back to the whole archive. */
   readonly view: 'list' | 'timeline' | null;
   /** The same filter set in each view. A lens page links the unfiltered archive. */
-  readonly hrefs?: { readonly map: string; readonly list: string; readonly timeline: string };
+  readonly hrefs?: { readonly list: string; readonly timeline: string };
   readonly lens: ArchiveLens | null;
   /** The membership sentence, when the page has one. */
   readonly children?: ReactNode;
 };
 
 const WHOLE_ARCHIVE = {
-  map: buildExploreHref({ filters: DEFAULT_EXPLORE_FILTERS, ...defaultExploreOverlayState() }),
   list: recordsHref({}),
   timeline: recordsHref({ layout: 'chronology' }),
 };
@@ -56,6 +55,7 @@ const WHOLE_ARCHIVE = {
 export function ArchiveHead({
   title,
   dek,
+  tally,
   view,
   hrefs = WHOLE_ARCHIVE,
   lens,
@@ -64,13 +64,12 @@ export function ArchiveHead({
   return (
     <header className="ds-archive-head">
       <PageTitle className="ds-archive-head__title">{title}</PageTitle>
-      {dek ? <p className="ds-archive-head__dek">{dek}</p> : null}
+      {tally ?? (dek ? <p className="ds-archive-head__dek">{dek}</p> : null)}
       <div className="ds-archive-head__views" data-archive-views>
         <Segmented
           label="Show records as"
           value={view ?? ''}
           options={[
-            { value: 'map', label: 'Map', href: hrefs.map },
             { value: 'list', label: 'List', href: hrefs.list },
             { value: 'timeline', label: 'Timeline', href: hrefs.timeline },
           ]}

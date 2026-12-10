@@ -36,8 +36,7 @@ const SURFACE_CLASS_BY_PATH: ReadonlyMap<string, SurfaceClass> = new Map([
   // The front page: the country at night, then one place (app/(night), redesign-2026-12.md).
   ['/', 'door'],
 
-  // Reading: one scrolling column on paper. The Archive is one too in every view; its map view
-  // hands the plate to the reader itself (`app/archive/ArchiveMap.tsx`).
+  // Reading: one scrolling column. The Archive is one too in both views.
   ['/archive', 'reading'],
   // The Archive's 4a addresses. Their pages stay so that switching the phase 4b redirects off
   // brings them back (`lib/redirects/archive-redirects.mjs`); see `UNLISTED_PATHS`.
@@ -186,11 +185,15 @@ export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.key
  * is every rendered surface and the list goes.
  */
 const NIGHT_RECORD_PREFIXES = ['/place/', '/invention/', '/entity/', '/books/', '/law/'] as const;
+const NIGHT_INDEX_PATHS = new Set(['/archive', '/stories', '/memorial', '/data']);
 export const isNightPath = (pathname: string): boolean => {
   const path = normalizePath(pathname);
   return (
     path === '/' ||
     path === '/near' ||
+    NIGHT_INDEX_PATHS.has(path) ||
+    // A data figure. A story's own page is still on paper (`components/story/StoryDetail.tsx`).
+    path.startsWith('/data/') ||
     NIGHT_RECORD_PREFIXES.some((prefix) => path.startsWith(prefix))
   );
 };

@@ -4,8 +4,8 @@
  * is the list. It must never 404 and must render something honest for any param combination a
  * stale bookmark carries.
  *
- * From 64rem the list is a left sheet and the persistent plate lights every matching record
- * beside it (`IndexCountry`). Narrower, or with no plate, it is a document.
+ * It is a document on the night stage: the map in the band above it lights the records the list
+ * holds and no others (`ArchiveStage`).
  */
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -18,11 +18,10 @@ import { SeedInAddress } from '../records/SeedInAddress';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
 import { getSharedPublicEntities } from '../../lib/map-experience/shared-map-data';
 import { buildEntityPhotoIndex } from '../../lib/map-experience/entity-photo-index';
-import { exploreMapSourceFor } from '../../lib/map-experience/build-explore-map-source';
-import { toListLight } from '../../lib/map-experience/list-lights';
-import { IndexCountry } from '../../components/map-stage/IndexCountry';
-import '../country.css';
-import '../reading-page.css';
+import { listNewestPublicAdditions } from '../../lib/public-data/source';
+import { freshness } from '../../lib/night/lights';
+import { BUCKET_STARTS } from '../../components/night/night-math';
+import { ArchiveStage } from './ArchiveStage';
 import '../records/records-index.css';
 
 export type ArchiveParams = Record<string, string | string[] | undefined>;
@@ -107,12 +106,30 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
     if (photo) photos[row.id] = photo.url;
   }
 
-  // The map beside the list lights the whole list, not one page of it: every record the
-  // narrowing matches that has a public point. A page is a way to read the list, not a set.
-  const listed = new Set(model.matchedIds);
-  const lights = exploreMapSourceFor(entities)
-    .featureCollection.features.filter((feature) => listed.has(feature.properties.entityId))
-    .map(toListLight);
+  // The stage lights the whole list, not one page of it. A page is a way to read the list, not
+  // a set. With no narrowing the list is the archive and every light stays on.
+  const whole = model.constraints.length === 0;
+  // A step of the timeline is its span as a filter: fifty years before 1800, a decade after.
+  const decadeHrefs = BUCKET_STARTS.map((start, i) =>
+    recordsHref({
+      ...query,
+      era: '',
+      periodStart: `${start}`,
+      periodEnd: `${(BUCKET_STARTS[i + 1] ?? start + 10) - 10}`,
+      page: 1,
+    }),
+  );
+  const eraStart = Number.parseInt(query.era, 10);
+  const span: readonly [number, number] | null =
+    Number(query.periodStart) > 0 || Number(query.periodEnd) > 0
+      ? [
+          Number(query.periodStart) || Number(query.periodEnd),
+          Number(query.periodEnd) || Number(query.periodStart),
+        ]
+      : Number.isFinite(eraStart)
+        ? [eraStart, eraStart]
+        : null;
+  const fresh = whole ? freshness(await listNewestPublicAdditions(), { has: () => true }) : null;
 
   return (
     <>
@@ -131,11 +148,14 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
       <RecordsIndexPage
         model={model}
         photos={photos}
-        // The timeline lays its decades out across the full window, so it stays a document. So
-        // does a page with nothing to light: an empty map beside a list says nothing.
-        {...(model.chronology === undefined && lights.length > 0
-          ? { world: <IndexCountry lights={lights} /> }
-          : {})}
+        fresh={fresh}
+        stage={
+          <ArchiveStage
+            ids={whole ? null : model.matchedIds}
+            decadeHrefs={decadeHrefs}
+            span={span}
+          />
+        }
       />
     </>
   );

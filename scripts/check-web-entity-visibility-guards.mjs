@@ -139,8 +139,9 @@ function main() {
     try {
       const exploreSource = readFileSync(explorePages[0], 'utf8');
       assertDynamicAfterImports(exploreSource, relativeAppPath(explorePages[0]));
-      if (!/MapView/.test(exploreSource)) {
-        errors.push(`${relativeAppPath(explorePages[0])}: must mount the archive's MapView`);
+      // The map is the night stage behind the Archive; the old map address opens the list.
+      if (!/redirect\(recordsHref\(/.test(exploreSource)) {
+        errors.push(`${relativeAppPath(explorePages[0])}: must open the archive's list`);
       }
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));

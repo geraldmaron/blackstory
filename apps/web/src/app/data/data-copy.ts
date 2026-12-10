@@ -28,7 +28,7 @@ export type DataPageSectionId = (typeof DATA_PAGE_SECTIONS)[number]['id'];
 export const DATA_SECTION_COPY = {
   counted: {
     title: 'Population, 1790 to 2020',
-    lede: 'How many Black Americans each census counted, what share of the country that was, and where the count moved between 2010 and 2020.',
+    lede: 'Each census count of the Black population, its share of the country, and the change from 2010 to 2020.',
   },
   lives: {
     title: 'Lives across the decades',
@@ -40,7 +40,7 @@ export const DATA_SECTION_COPY = {
   },
   reading: {
     title: 'How to read these figures',
-    lede: 'Three rules hold for every figure on this page. The full argument for what a number can support is on Methodology.',
+    lede: '',
   },
 } as const;
 

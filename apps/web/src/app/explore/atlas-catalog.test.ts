@@ -73,12 +73,10 @@ test('the catalog is CDN-cacheable and served from a fixed path', () => {
   assert.doesNotMatch(ATLAS_CATALOG_CACHE_CONTROL, /no-store|private/);
 });
 
-test('the map view never puts the catalog back in the initial prop', async () => {
+test('no page puts the catalog back in the initial prop', async () => {
   const { readFileSync } = await import('node:fs');
   const pageSource = readFileSync(new URL('../(night)/page.tsx', import.meta.url), 'utf8');
   const explorePage = readFileSync(new URL('./page.tsx', import.meta.url), 'utf8');
-  const mapView = readFileSync(new URL('../archive/map-view.tsx', import.meta.url), 'utf8');
-  const mount = readFileSync(new URL('../archive/ArchiveMap.tsx', import.meta.url), 'utf8');
   const pageImports = pageSource
     .split('\n')
     .filter((line) => line.startsWith('import '))
@@ -89,19 +87,9 @@ test('the map view never puts the catalog back in the initial prop', async () =>
   assert.match(pageImports, /components\/night\/NearLink/);
   assert.match(pageSource, /loadDoorPinPlate/);
   assert.doesNotMatch(pageSource, /AtlasHome/);
-  assert.match(explorePage, /MapView/);
-  assert.doesNotMatch(explorePage, /AtlasHome|DoorHome/);
-  // A query view is a crawl trap: noindex AND nofollow, not the SP-19 noindex-but-follow.
-  assert.match(
-    mapView,
-    /isQueryView \? \{ \.\.\.metadata, robots: \{ index: false, follow: false \} \} : metadata/,
-  );
-  assert.match(mapView, /buildAtlasShell/);
-  assert.match(mount, /AtlasLoader/);
-  assert.match(mount, /embedded/);
-  // The view takes the plate for the reader and gives it back when it leaves.
-  assert.match(mount, /setBrowseLive\(true\)/);
-  assert.match(mount, /setBrowseLive\(false\)/);
+  // The old map address opens the list: the map is the stage behind it.
+  assert.match(explorePage, /redirect\(recordsHref\(/);
+  assert.doesNotMatch(explorePage, /AtlasHome|DoorHome|MapView/);
 });
 
 test('first-paint catalog is the pin collection, not the history edge catalog', () => {

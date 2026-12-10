@@ -91,6 +91,8 @@ export class NightEngine {
   /** The name the header shows when no record is chosen. */
   whereName: () => string = () => 'United States';
   onPick: ((light: Light) => void) | null = null;
+  private onDecade: ((bucket: number) => void) | null = null;
+  private narrowed = false;
 
   private readonly gl: typeof maplibregl;
   private readonly els: NightEls;
@@ -157,6 +159,10 @@ export class NightEngine {
     this.bars.forEach((bar, i) =>
       bar.style.setProperty('--h', ((this.hist[i] ?? 0) / top).toFixed(3)),
     );
+    els.ribbon.addEventListener('click', (event) => {
+      const bar = (event.target as Element).closest<HTMLElement>('[data-bar]');
+      if (bar && this.onDecade) this.onDecade(this.bars.indexOf(bar));
+    });
     this.ribbonLabel = els.ribbon.querySelector('[data-ribbon-label]');
     this.ribbonYear = els.ribbon.querySelector('[data-ribbon-year]');
     this.tetherPath = els.tether.querySelector('path');
@@ -265,8 +271,36 @@ export class NightEngine {
       : `+${(this.hist[k - 1] ?? 0).toLocaleString('en-US')} ${bucketWords(k - 1)}`;
   }
 
+  /**
+   * Narrow the map to the records a list holds: every other light goes out. `null` gives the
+   * whole archive back.
+   */
+  only(ids: ReadonlySet<string> | null): void {
+    if (this.dead || (!ids && !this.narrowed)) return;
+    this.narrowed = !!ids;
+    for (const light of this.lights) {
+      this.map.setFeatureState(
+        { source: 'rec', id: light.i + 1 },
+        { out: ids ? !ids.has(light.id) : false },
+      );
+    }
+  }
+
+  /** A page takes the timeline as its decade filter: a step, by its place on the axis. */
+  decadeInput(pick: ((bucket: number) => void) | null): void {
+    this.onDecade = pick;
+    this.els.ribbon.classList.toggle('is-input', !!pick);
+  }
+
+  /** The timeline lit for a span of years, as it is for a chosen record. `null` lights it all. */
+  showEra(span: Pick<Light, 'first' | 'last'> | null): void {
+    this.focusEra(span);
+    // A span is a filter here, not one record's life.
+    if (this.ribbonLabel) setText(this.ribbonLabel, 'Records by decade');
+  }
+
   /** With a record chosen the timeline lights only its decades, so a place is also placed in time. */
-  private focusEra(light: Light | null): void {
+  private focusEra(light: Pick<Light, 'first' | 'last'> | null): void {
     const from = light?.first ? bucketOf(light.first) : -1;
     const to = light?.first ? bucketOf(light.last) : -2;
     this.els.ribbon.classList.toggle('is-focus', from >= 0);

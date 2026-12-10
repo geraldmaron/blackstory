@@ -31,7 +31,12 @@ export const NIGHT = {
 const SRC = 'ofm';
 const FONT = ['Noto Sans Regular'];
 const NAME: ExpressionSpecification = ['coalesce', ['get', 'name_en'], ['get', 'name']];
-const on: ExpressionSpecification = ['boolean', ['feature-state', 'on'], false];
+// Lit by its year, and not left out of the set a list has narrowed the map to (`NightEngine.only`).
+const on: ExpressionSpecification = [
+  'all',
+  ['boolean', ['feature-state', 'on'], false],
+  ['!', ['boolean', ['feature-state', 'out'], false]],
+];
 const sited: ExpressionSpecification = ['>=', ['get', 'p'], SITED_RANK];
 /** A light's radius once its decade has come: `a` when lit, nothing before. */
 const r = (a: number): ExpressionSpecification => ['case', on, a, 0];

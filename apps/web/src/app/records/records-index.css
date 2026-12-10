@@ -19,8 +19,8 @@ body:has(.ds-records) .ds-reading-progress {
   --records-bar-h: 68px;
 }
 
-/* —— the list: one paper sheet, square, no bands, no shadow (DESIGN.md 7.4) ———————— */
-.ds-records-paper.ds-sheet {
+/* —— the list: rows on the night page's ink, ruled, no card —————————————————————————— */
+.ds-records-paper {
   margin-top: var(--ds-space-6);
   padding-block: var(--ds-space-2);
 }
@@ -328,16 +328,6 @@ body:has(.ds-records) .ds-reading-progress {
   font-variant-numeric: tabular-nums;
 }
 
-/* A decade bar in the timeline's figure can be 3px tall, so its link takes the whole height of
-   its own column (the slot is the positioned box): at least 24px tall, and as wide as the gap to
-   its neighbors allows without overlapping them. The bar is drawn as before. It sits here, not
-   in records-chronology.css with the bar's other rules, beside the jump that is its equivalent. */
-.ds-decade-figure__bar::before {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
 .ds-records-jump {
   display: flex;
   gap: var(--ds-space-2);
@@ -385,10 +375,6 @@ body:has(.ds-records) .ds-reading-progress {
 
 /* —— phone ————————————————————————————————————————————————————————————————— */
 @media (max-width: 47.9375rem) {
-  .ds-records-paper {
-    margin-inline: calc(var(--ds-gutter) * -1);
-  }
-
   /* The mark and the name share the first lines; the summary and the evidence foot take the
      card's full width under them. */
   .ds-record__link {
@@ -430,7 +416,7 @@ body:has(.ds-records) .ds-reading-progress {
   }
 
   .ds-thumb > .ds-record__kind {
-    padding: 0.1875rem;
+    padding: var(--ds-space-1);
   }
 
   .ds-record__decade {
@@ -456,4 +442,9 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-records-jump__select {
     width: 100%;
   }
+}
+
+/* The list keeps the caption's left edge. */
+.ds-records .ds-night-doc__sheet {
+  padding-inline: var(--night-edge);
 }

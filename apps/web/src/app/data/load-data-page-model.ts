@@ -17,7 +17,7 @@ async function safe<T>(promise: Promise<T | undefined | null>): Promise<T | unde
   }
 }
 
-function formatAsOf(value: string | undefined): string {
+export function formatAsOf(value: string | undefined): string {
   if (!value) return 'release date not recorded';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;

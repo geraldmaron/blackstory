@@ -1,12 +1,11 @@
 /**
- * The memorial's names index, below the wall (see page.tsx): every name, server-rendered, on one
- * paper sheet laid on the table. A heading on the table rises over the dimming wall; the sheet
- * carries the finder (a "Find a name" field and the letter jump) and the names grouped by initial,
- * each group marked by its letter at display size and read down in columns.
+ * The memorial's sheet (see page.tsx): the held message, then every name, server-rendered, with
+ * the finder (a "Find a name" field and the letter jump) and the names grouped by initial, each
+ * group marked by its letter at display size and read down in columns.
  */
 import React from 'react';
 import Link from 'next/link';
-import { Notice, Sheet } from '@repo/ui';
+import { Notice } from '@repo/ui';
 import {
   memorialNamePlace,
   memorialNameYear,
@@ -14,7 +13,7 @@ import {
 } from '../../components/patterns/memorial-wall/memorial-names';
 import {
   MEMORIAL_CONTENT_NOTE,
-  MEMORIAL_LIST_LEDE,
+  MEMORIAL_HELD_MESSAGE_LINES,
   MEMORIAL_LIST_NOTE,
   MEMORIAL_PROVENANCE,
 } from './memorial-copy';
@@ -59,10 +58,14 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
         tabIndex={-1}
       >
         <header className="ds-memorial-index__head">
-          <h1 className="ds-memorial-index__title" id="memorial-names-heading">
-            Every name on this memorial
-          </h1>
-          <p className="ds-memorial-index__lede">{MEMORIAL_LIST_LEDE}</p>
+          <h2 className="ds-night-eyebrow" id="memorial-names-heading">
+            Names
+          </h2>
+          <div className="ds-memorial__held">
+            {MEMORIAL_HELD_MESSAGE_LINES.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
           {anyLinked ? (
             <p className="ds-memorial-index__lede">
               Where this archive also holds a record of someone, their name is a link to it. Where
@@ -74,7 +77,7 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
           </Notice>
         </header>
 
-        <Sheet className="ds-memorial-index__sheet">
+        <div className="ds-memorial-index__sheet">
           <MemorialNameFinder letters={groups.map((group) => group.letter)} />
 
           <div className="ds-memorial-index__groups">
@@ -87,13 +90,13 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
                   key={group.letter}
                   aria-labelledby={`${id}-heading`}
                 >
-                  <h2
+                  <h3
                     className="ds-memorial-index__letter"
                     id={`${id}-heading`}
                     aria-label={`${group.letter}: ${group.names.length} ${group.names.length === 1 ? 'name' : 'names'}`}
                   >
                     {group.letter}
-                  </h2>
+                  </h3>
                   <ul className="ds-memorial-index__names">
                     {group.names.map((name) => {
                       const year = memorialNameYear(name);
@@ -124,9 +127,13 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
             </p>
 
             <p className="ds-memorial__note">{MEMORIAL_LIST_NOTE}</p>
+            <p className="ds-memorial__note">
+              This memorial is national. It isn’t drawn from any one place’s record, and each name
+              stands on its own, not as a link to a page.
+            </p>
             <p className="ds-memorial__provenance">{MEMORIAL_PROVENANCE}</p>
           </div>
-        </Sheet>
+        </div>
 
         <div className="ds-memorial__related ds-doc-handoffs">
           <RelatedLink

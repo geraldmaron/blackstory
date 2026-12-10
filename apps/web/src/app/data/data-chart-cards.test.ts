@@ -96,14 +96,24 @@ test('copper is not a series color in any figure', () => {
   for (const rule of seriesRules) assert.doesNotMatch(rule, /accent/);
 });
 
-test('no count is set in display type and no section is a color band', () => {
+test('no section is a color band and the page styles read night tokens, not paper ones', () => {
   assert.doesNotMatch(sectionsSource, /DisplayNumeral|BandArt|data-ground/);
   assert.doesNotMatch(pageCss, /ds-data-band|text-display/);
+  assert.doesNotMatch(pageCss, /var\(--ds-(ink|ink-muted|canvas|surface[a-z-]*)\)/);
+  assert.doesNotMatch(pageCss, /#[0-9a-f]{3,8}\b/i);
   for (const rule of chartsCss
     .split('}')
     .filter((rule) => /ds-ratio__value|ds-delta__value/.test(rule))) {
     assert.doesNotMatch(rule, /font-display|text-display|text-headline|text-title/);
   }
+});
+
+test("figure charts read the timeline's bar colors, hairlines and mono labels on ink", () => {
+  assert.match(pageCss, /--fig-hi:\s*var\(--ds-night-ember\)/);
+  assert.match(pageCss, /--fig-mid:\s*var\(--ds-night-sand\)/);
+  assert.match(pageCss, /--fig-lo:\s*var\(--ds-night-light\)/);
+  assert.match(pageCss, /--fig-grid:\s*var\(--night-line\)/);
+  assert.match(pageCss, /\.ds-end-label[\s\S]*?font-family:\s*var\(--ds-font-mono\)/);
 });
 
 test('each section states its as-of date once, in its head', () => {

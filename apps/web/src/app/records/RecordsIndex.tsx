@@ -12,8 +12,9 @@
  */
 
 import React, { type ReactNode } from 'react';
-import { Chip, Sheet, buttonClassName } from '@repo/ui';
-import { PageFrame } from '../../components/page';
+import type { Freshness } from '../../lib/night/lights';
+import { Chip, buttonClassName } from '@repo/ui';
+import '../../components/page/page-kit.css';
 import { DecadeFigure } from '../../components/discovery/DecadeFigure';
 import { RecordsTimeline } from '../../components/discovery/records-chronology';
 import {
@@ -236,7 +237,7 @@ function NoMatch({ model }: { readonly model: RecordsIndexModel }) {
     <Outcome
       title="No records match"
       action={action}
-      also={{ href: '/archive?view=map', label: 'Browse the map' }}
+      also={{ href: '/near', label: 'Explore nearby' }}
     >
       Nothing in the archive matches {searchedPhrase(model)}.
     </Outcome>
@@ -261,22 +262,29 @@ export type RecordsIndexProps = {
   readonly model: RecordsIndexModel;
   /** Record id to its thumbnail URL, for the rows on this page that have an image. */
   readonly photos?: Readonly<Record<string, string>>;
-  /** v11 Country: the driver that hands this page's rows to the persistent plate. */
-  readonly world?: ReactNode;
+  /** The driver that hands this list to the night stage (`ArchiveStage`). */
+  readonly stage: ReactNode;
+  /** How fresh the whole archive is; null on a narrowed list, where it would be a different count. */
+  readonly fresh?: Freshness | null;
 };
 
-export function RecordsIndexPage({ model, photos = {}, world }: RecordsIndexProps) {
+const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'America/New_York',
+});
+const ADDED_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+
+export function RecordsIndexPage({ model, photos = {}, stage, fresh = null }: RecordsIndexProps) {
   const {
     query,
     rows,
     page,
     pageCount,
-    countLabel,
     previousHref,
     nextHref,
     constraints,
     clearAllHref,
-    atlasHref,
     notice,
     indexHref,
     chronologyHref,
@@ -326,14 +334,12 @@ export function RecordsIndexPage({ model, photos = {}, world }: RecordsIndexProp
     body = <NoMatch model={model} />;
   } else if (timeline && chronology !== undefined) {
     const startPage = new Map(chronology.coverage.map((item) => [item.decade, item.page]));
-    const hrefByDecade = new Map(decadeJumps.map((jump) => [jump.decade, jump.href]));
     body = (
       <>
         <DecadeFigure
           decades={chronology.coverage.map((item) => ({
             decade: item.decade,
             count: item.count,
-            href: hrefByDecade.get(item.decade) ?? chronologyHref,
           }))}
           undated={chronology.undatedCount}
           onPage={
@@ -364,7 +370,7 @@ export function RecordsIndexPage({ model, photos = {}, world }: RecordsIndexProp
   } else {
     const anchors = decadeJumps.length > 0 ? decadeAnchors(rows) : new Map<string, string>();
     body = (
-      <Sheet className="ds-records-paper">
+      <div className="ds-records-paper">
         <ol className="ds-records-list">
           {rows.map((row) => (
             <RecordRow
@@ -376,7 +382,7 @@ export function RecordsIndexPage({ model, photos = {}, world }: RecordsIndexProp
             />
           ))}
         </ol>
-      </Sheet>
+      </div>
     );
   }
 
@@ -397,88 +403,116 @@ export function RecordsIndexPage({ model, photos = {}, world }: RecordsIndexProp
       />
     ) : null;
 
+  const lastAdded = fresh ? new Date(fresh.last) : null;
+  const narrowed = constraints.length > 0;
+
   return (
-    <PageFrame width="wide" className={world ? 'ds-records ds-country' : 'ds-records'}>
-      {/* The count is a sentence, never a numeral on its own (DESIGN.md rule 4): how many match,
-          the span they cover, and how many of them the map can show, so a record missing from
-          the map reads as unmapped, not deleted. */}
-      <ArchiveHead
-        title="Archive"
-        dek={`${countLabel}.${constraints.length === 0 && span ? ` ${span}` : ''}`}
-        view={timeline ? 'timeline' : 'list'}
-        hrefs={{ map: atlasHref, list: indexHref, timeline: chronologyHref }}
-        lens={query.kind === INVENTIONS_KIND ? 'inventions' : null}
-      >
-        {notice === undefined ? (
-          <p className="ds-archive-head__membership" data-membership>
-            {membershipSentence({
-              view: timeline ? 'timeline' : 'list',
-              matched: model.totalMatched,
-              mapped: model.mappableMatched,
-              undated: model.undatedMatched,
-              undatedExcluded: model.undatedExcluded,
-              placeCarried: query.place.length > 0,
-            })}
-          </p>
-        ) : null}
-      </ArchiveHead>
-      {toolbar}
-
-      {constraints.length > 0 ? (
-        <div className="ds-records-active">
-          <ul className="ds-records-active__chips" aria-label="Active filters">
-            {constraints.map((constraint) => (
-              <li key={constraint.key}>
-                <Chip removable href={constraint.clearHref} label={constraint.label}>
-                  {constraint.label}
-                </Chip>
-              </li>
-            ))}
-          </ul>
-          {constraints.length > 1 ? (
-            <a className={buttonClassName('quiet')} href={clearAllHref}>
-              Clear all
-            </a>
-          ) : null}
+    <main className="ds-night-main ds-night-doc ds-records" id="main">
+      {stage}
+      <header className="ds-night-doc__top">
+        <div className="ds-night-card ds-night-glass ds-night-lit ds-records__caption">
+          <div className="ds-night-card__in">
+            <ArchiveHead
+              title="Archive"
+              tally={
+                <>
+                  <p className="ds-night-tally">
+                    <strong>{model.totalMatched.toLocaleString('en-US')}</strong>{' '}
+                    {model.totalMatched === 1 ? 'record' : 'records'}
+                    {narrowed ? (model.totalMatched === 1 ? ' matches' : ' match') : ''}
+                  </p>
+                  {fresh && lastAdded ? (
+                    <p className="ds-night-delta">
+                      {fresh.week > 0
+                        ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
+                        : 'Last added '}
+                      <time dateTime={ADDED_DATE.format(lastAdded)}>
+                        {ADDED_DAY.format(lastAdded)}
+                      </time>
+                    </p>
+                  ) : !narrowed && span ? (
+                    <p className="ds-night-delta">{span}</p>
+                  ) : null}
+                </>
+              }
+              view={timeline ? 'timeline' : 'list'}
+              hrefs={{ list: indexHref, timeline: chronologyHref }}
+              lens={query.kind === INVENTIONS_KIND ? 'inventions' : null}
+            >
+              {notice === undefined ? (
+                <p className="ds-archive-head__membership" data-membership>
+                  {membershipSentence({
+                    view: timeline ? 'timeline' : 'list',
+                    matched: model.totalMatched,
+                    mapped: model.mappableMatched,
+                    undated: model.undatedMatched,
+                    undatedExcluded: model.undatedExcluded,
+                    placeCarried: query.place.length > 0,
+                  })}
+                </p>
+              ) : null}
+            </ArchiveHead>
+          </div>
         </div>
-      ) : null}
+      </header>
+      <div className="ds-night-doc__sheet">
+        {toolbar}
 
-      {body}
+        {constraints.length > 0 ? (
+          <div className="ds-records-active">
+            <ul className="ds-records-active__chips" aria-label="Active filters">
+              {constraints.map((constraint) => (
+                <li key={constraint.key}>
+                  <Chip removable href={constraint.clearHref} label={constraint.label}>
+                    {constraint.label}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+            {constraints.length > 1 ? (
+              <a className={buttonClassName('quiet')} href={clearAllHref}>
+                Clear all
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
-      {pageCount > 1 ? (
-        <nav className="ds-records-pager" aria-label="Pages">
-          {previousHref === undefined ? (
-            <span className={buttonClassName('secondary')} aria-disabled="true">
-              <ArrowGlyph direction="prev" />
-              Previous
-            </span>
-          ) : (
-            <a className={buttonClassName('secondary')} href={previousHref} rel="prev">
-              <ArrowGlyph direction="prev" />
-              Previous
-            </a>
-          )}
-          <p className="ds-records-pager__at">
-            Page <span className="ds-records-pager__num">{page}</span> of{' '}
-            <span className="ds-records-pager__num">{pageCount}</span>
-          </p>
-          {nextHref === undefined ? (
-            <span className={buttonClassName('secondary')} aria-disabled="true">
-              Next
-              <ArrowGlyph direction="next" />
-            </span>
-          ) : (
-            <a className={buttonClassName('secondary')} href={nextHref} rel="next">
-              Next
-              <ArrowGlyph direction="next" />
-            </a>
-          )}
-          {decadeJump}
-        </nav>
-      ) : decadeJump ? (
-        <div className="ds-records-pager">{decadeJump}</div>
-      ) : null}
-      {world}
-    </PageFrame>
+        {body}
+
+        {pageCount > 1 ? (
+          <nav className="ds-records-pager" aria-label="Pages">
+            {previousHref === undefined ? (
+              <span className={buttonClassName('secondary')} aria-disabled="true">
+                <ArrowGlyph direction="prev" />
+                Previous
+              </span>
+            ) : (
+              <a className={buttonClassName('secondary')} href={previousHref} rel="prev">
+                <ArrowGlyph direction="prev" />
+                Previous
+              </a>
+            )}
+            <p className="ds-records-pager__at">
+              Page <span className="ds-records-pager__num">{page}</span> of{' '}
+              <span className="ds-records-pager__num">{pageCount}</span>
+            </p>
+            {nextHref === undefined ? (
+              <span className={buttonClassName('secondary')} aria-disabled="true">
+                Next
+                <ArrowGlyph direction="next" />
+              </span>
+            ) : (
+              <a className={buttonClassName('secondary')} href={nextHref} rel="next">
+                Next
+                <ArrowGlyph direction="next" />
+              </a>
+            )}
+            {decadeJump}
+          </nav>
+        ) : decadeJump ? (
+          <div className="ds-records-pager">{decadeJump}</div>
+        ) : null}
+      </div>
+    </main>
   );
 }

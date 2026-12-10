@@ -37,3 +37,8 @@
     padding-block: var(--ds-space-8) var(--ds-space-6);
   }
 }
+
+/* Inside a night caption the card gives the room. */
+.ds-night-card .ds-archive-head {
+  padding-block: 0;
+}

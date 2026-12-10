@@ -16,23 +16,22 @@ import {
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemorialSections } from './MemorialSections';
-import { surfaceClassFor } from '../../lib/nav/surface-classes';
-import { defaultPostureFor } from '../../components/map-stage/plate-posture';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test('the memorial root is the wall atmosphere on the room class, not a photo mosaic', () => {
+test('the memorial renders its own night document in the quiet state, with no wall', () => {
   const pageSource = readFileSync(join(here, 'page.tsx'), 'utf8');
-  assert.match(pageSource, /MemorialWallAtmosphere/);
-  assert.doesNotMatch(pageSource, /EditionAtmosphereMosaic/);
-  // The literal class is the positioned root against which the wall is measured.
-  assert.match(pageSource, /className="ds-memorial"/);
-  // The route carries the class stylesheet and no per-route stylesheet of its own.
-  assert.match(pageSource, /import '\.\.\/reading-page\.css'/);
-  assert.doesNotMatch(pageSource, /memorial-edition\.css/);
-  assert.doesNotMatch(pageSource, /<ReadingEntry/);
-  assert.doesNotMatch(pageSource, /Every name the archive has been given/);
-  assert.doesNotMatch(pageSource, /Written by hand, one at a time/);
+  assert.match(pageSource, /className="ds-night-main ds-night-doc ds-memorial"/);
+  assert.match(pageSource, /data-quiet=""/);
+  assert.match(pageSource, /data-band="short"/);
+  assert.match(pageSource, /<NightHold \/>/);
+  assert.match(pageSource, /<h1>Memorial<\/h1>/);
+  assert.match(pageSource, /import '\.\/memorial\.css'/);
+  assert.doesNotMatch(pageSource, /reading-page\.css|PageFrame|MemorialWall|WalkOffRamp/);
+  const css = readFileSync(join(here, 'memorial.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Quiet: no animation and no ember.
+  assert.doesNotMatch(css, /animation|@keyframes|transition|ember/);
+  assert.equal(existsSync(join(here, 'layout.tsx')), false);
 });
 
 test('the memorial list is not drawn as a panel', () => {
@@ -102,41 +101,6 @@ test('memorial sections render full list anchor and no em dashes in copy', () =>
   assert.doesNotMatch(copy, /Written by hand, one at a time/);
 });
 
-test('the memorial opening has no scroll cue and no control of its own', () => {
-  const page = readFileSync(join(here, 'page.tsx'), 'utf8');
-  const wall = readFileSync(
-    join(here, '../../components/patterns/memorial-wall/MemorialWallAtmosphere.tsx'),
-    'utf8',
-  );
-  assert.doesNotMatch(page, /ScrollCue|Read every name/);
-  assert.doesNotMatch(wall, /<button|Hold the wall still|hold-wall/);
-  assert.equal(existsSync(join(here, 'MemorialScrollCue.tsx')), false);
-});
-
-test("the shell's Hold still switch shows on the memorial and pauses the wall where it is", () => {
-  const shell = join(here, '../../components/shell');
-  const css = readFileSync(join(shell, 'world-controls.css'), 'utf8');
-  const controls = readFileSync(join(shell, 'WorldControls.tsx'), 'utf8');
-  const providers = readFileSync(join(here, '../../components/SiteShellProviders.tsx'), 'utf8');
-  const wall = readFileSync(
-    join(here, '../../components/patterns/memorial-wall/MemorialWallAtmosphere.tsx'),
-    'utf8',
-  );
-  // The one switch, shown where the wall is, named for the wall, before the content that moves.
-  assert.match(css, /body:has\(\.ds-memorial-wall\) \.ds-world-controls,[\s\S]*?display: flex/);
-  assert.match(controls, /onMemorial \? 'Memorial wall motion' : 'Map display'/);
-  assert.match(controls, /<button[\s\S]*?aria-pressed=\{still\}/);
-  assert.ok(providers.indexOf('<WorldControls />') < providers.indexOf('ds-shell-body'));
-  // The wall follows the stored choice and the switch itself.
-  assert.match(wall, /holdStill\(\)/);
-  assert.match(wall, /closest\('\.ds-world-controls__button'\)/);
-  // Paused stops the loop; only the composed still (reduced motion) returns names to their places.
-  assert.match(wall, /const running = \(\) =>\s*!held &&\s*!pausedRef\.current &&/);
-  assert.match(wall, /const y = held \? item\.y0 : wrapDrift\(/);
-  assert.match(wall, /held=\{reducedMotion \|\| hold === 'still'\}/);
-  assert.doesNotMatch(wall, /There is no on-page control/);
-});
-
 /*
  * Name-link rule and plate posture. The command bar is the same Find + Rooms chrome as every
  * other room: a quiet bar on this route is what made the rest of the menu unreachable.
@@ -166,17 +130,9 @@ test('a name with a record is a link, a name without one is not, and the differe
   assert.doesNotMatch(withoutLinks, /their name is a link to it/);
 });
 
-test('no plate posture other than Parked is reachable on /memorial', () => {
-  // Structural, not a per-route override: /memorial is classed Reading, and Reading parks the
-  // plate. A reclassification would have to change surface-classes.ts, which this asserts too.
-  assert.equal(surfaceClassFor('/memorial'), 'reading');
-  assert.equal(defaultPostureFor('reading'), 'parked');
-  assert.equal(defaultPostureFor(surfaceClassFor('/memorial')), 'parked');
-});
-
 test('letter headings announce a letter and a name count as words, with no visible counter', () => {
   const html = renderToStaticMarkup(<MemorialSections />);
-  assert.match(html, /<h2[^>]*aria-label="A: \d+ names"[^>]*>A<\/h2>/);
+  assert.match(html, /<h3[^>]*aria-label="A: \d+ names"[^>]*>A<\/h3>/);
   // No totals as spectacle: the count is spoken with the heading, never printed beside it.
   assert.doesNotMatch(html, /\d,\d{3} names/);
 });
@@ -187,15 +143,13 @@ test('every name is server-rendered as a list entry under its letter, with a fin
     (html.match(/class="ds-memorial-index__entry"/g) ?? []).length,
     MEMORIAL_NAMES.length,
   );
-  assert.equal((html.match(/<h2 /g) ?? []).length, memorialNamesByInitial().length);
+  assert.equal((html.match(/<h3 /g) ?? []).length, memorialNamesByInitial().length);
   assert.match(html, /<label[^>]*for="memorial-find"[^>]*>Find a name<\/label>/);
   assert.match(html, /role="status" aria-live="polite"/);
   assert.match(html, /<nav[^>]*aria-label="Jump to a letter"/);
   assert.match(html, /id="memorial-names-empty" hidden=""/);
   // Year and place sit beside a name in words; nothing about how anyone died.
   assert.match(html, /Emmett Till<\/span><span class="ds-memorial-index__meta">1955/);
-  // The handwriting faces belong to the wall, not the list.
-  assert.doesNotMatch(html, /font-hand/);
 });
 
 test('find matching folds case, accents and punctuation', async () => {
@@ -210,20 +164,16 @@ test('find matching folds case, accents and punctuation', async () => {
   assert.ok(!memorialNameMatches('Emmett Till', 'tillman'));
 });
 
-test('the wall is decorative, its inscription is real text, and nothing on it announces or counts', async () => {
-  const { MemorialWallAtmosphere } =
-    await import('../../components/patterns/memorial-wall/MemorialWallAtmosphere');
+test('the held message sits on the sheet above the names, and the caption counts them', async () => {
   const { MEMORIAL_HELD_MESSAGE_LINES } = await import('./memorial-copy');
-  const html = renderToStaticMarkup(
-    <MemorialWallAtmosphere messageLines={MEMORIAL_HELD_MESSAGE_LINES} />,
-  );
-  // The canvas and the name brought forward are hidden from assistive tech; the list is the path.
-  assert.match(html, /<canvas[^>]*aria-hidden="true"/);
-  assert.match(html, /class="ds-memorial-wall__presence"[^>]*aria-hidden="true"/);
-  // The inscription is outside every aria-hidden subtree, so a screen reader hears it.
-  const inscription = html.slice(html.indexOf('ds-memorial-wall__inscription"'));
-  assert.ok(inscription.includes(MEMORIAL_HELD_MESSAGE_LINES[0]!));
-  assert.doesNotMatch(inscription, /aria-hidden/);
-  // No live region rotating names into a screen reader, and no controls on the opening.
-  assert.doesNotMatch(html, /aria-live|role="status"|<button/);
+  const html = renderToStaticMarkup(<MemorialSections />);
+  const firstName = html.indexOf('ds-memorial-index__entry');
+  for (const line of MEMORIAL_HELD_MESSAGE_LINES) {
+    const at = html.indexOf(line.replace("'", '&#x27;'));
+    assert.ok(at > -1 && at < firstName, `held line is above the names: ${line}`);
+  }
+  assert.doesNotMatch(html, /Alphabetical, each with the year/);
+  const page = readFileSync(join(here, 'page.tsx'), 'utf8');
+  assert.match(page, /MEMORIAL_NAMES\.length\.toLocaleString/);
+  assert.match(page, /names held in remembrance/);
 });

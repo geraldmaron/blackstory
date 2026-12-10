@@ -20,15 +20,6 @@ import {
 export { MEMORIAL_NAMES_REQUIRED, isMemorialNamePlateEligible };
 export type { MemorialNameEntry };
 
-export const MEMORIAL_HANDWRITING_FONT_VARS = [
-  'var(--ds-font-hand-caveat)',
-  'var(--ds-font-hand-patrick)',
-  'var(--ds-font-hand-shadows)',
-  'var(--ds-font-hand-indie)',
-  'var(--ds-font-hand-architects)',
-  'var(--ds-font-hand-homemade)',
-] as const;
-
 /**
  * Names curated for this wall before the shared archive existed. Verified
  * previously; kept verbatim since they are not yet present in the archive

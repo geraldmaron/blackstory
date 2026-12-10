@@ -1,21 +1,21 @@
 /**
- * `/explore` is the map view's 4a address. While the phase 4b redirects are on, the proxy answers
- * it with a 307 to `/archive?view=map` before this file runs. It stays so that switching the
- * redirects off (`lib/redirects/archive-redirects.mjs`) brings the address back with no other
- * change. `/explore/api` is unchanged.
+ * `/explore` is the old map view's 4a address. While the phase 4b redirects are on, the proxy
+ * answers it with a 307 to `/archive?view=map` before this file runs. The map is the night stage
+ * behind the Archive now, so either way the address opens the same narrowing as the list.
+ * `/explore/api` is unchanged.
  */
-import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { recordsQueryFromExplore } from '../../lib/discovery/explore-collection';
+import { parseExploreSearchParams } from '../../lib/map-experience/url-state';
+import { recordsHref } from '../../lib/records/records-query';
 import type { ArchiveParams } from '../archive/list-view';
-import { MapView, mapMetadata } from '../archive/map-view';
 
 export const dynamic = 'force-dynamic';
 
-type ExplorePageProps = { readonly searchParams: Promise<ArchiveParams> };
-
-export async function generateMetadata({ searchParams }: ExplorePageProps): Promise<Metadata> {
-  return mapMetadata(await searchParams);
-}
-
-export default async function ExplorePage({ searchParams }: ExplorePageProps) {
-  return <MapView params={await searchParams} />;
+export default async function ExplorePage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<ArchiveParams>;
+}) {
+  redirect(recordsHref(recordsQueryFromExplore(parseExploreSearchParams(await searchParams))));
 }

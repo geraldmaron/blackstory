@@ -366,7 +366,7 @@ added there.
   from a full record returns to them. Nothing is stored or put in the address.
 - **Cloth (owner, 2026-12-09: "more soul / patterns in the text panel", then asked whether
   the first, seeded version was random, and chose one that means something, "possibly with a
-  set"; shown, not yet approved).** `NightCloth` draws a record's strip from the record. The
+  set"; approved 2026-12-09).** `NightCloth` draws a record's strip from the record. The
   motif is the kind of record, from a fixed set of seven: diamond for a place, chevron for a
   person, check for an organization, institution or school, sawtooth for an event or movement,
   bars for a law or case, stripes for a book or invention, plain for anything else. The strip
@@ -420,6 +420,42 @@ Known limits:
 - A record that is withdrawn and published again counts as newly added.
 - Nearby is not in the destination registry, and not in the desktop header off the night pages.
 - The app's opening still tells the name in the older order (Your story before Their story).
+
+### Archive, Stories, Memorial and Data (2026-12-09)
+
+Each is a document on the stage: the map band with a glass caption, then the page on ink.
+`isNightPath` names `/archive`, `/stories`, `/memorial`, `/data` and each data figure.
+
+- **Archive.** The caption leads with the count as a numeral ("4,984 records", or "1,403 records
+  match" once narrowed) and how fresh the archive is. The list drives the map: every light the
+  list does not hold goes out, the camera frames the ground the list covers, and the row under
+  the pointer or the keyboard is the light the stage moves to and picks out, with its decades
+  lit on the timeline. The timeline drives the list: a step of it is that span as a filter
+  (fifty years before 1800, a decade after). That is a pointer's shortcut; the Era menu is the
+  keyboard's and a screen reader's way to the same filter. The map is no longer a view to
+  switch to: `view=map` and `/explore` open the same narrowing as the list. The decade figure
+  in the timeline view is a chart, and its bars are no longer links ("Jump to decade" is the
+  control). Gone: the working map view, its mount, the plate driver beside the list, the paper
+  sheet under the rows.
+- **Stories.** The index leads with the count of stories and when the last one was added, from
+  the stories' own publish dates. The chapters, the list, the toolbar and the pager are on ink
+  and every control is still a link. A story's own page has not moved: `StoryDetail` is shared
+  with `/presidents/[slug]`, which is still on paper.
+- **Memorial.** The quiet state for a whole surface: the stage loses its color while the page
+  is open, so the lights are paper-white, and nothing on the page moves. The caption carries
+  the count of names. The held lines, the content note, the name finder and every name follow
+  on ink. The line that described the list's own ordering is gone. The drifting wall of
+  handwritten names and its six typefaces are deleted with the old page. That is a default
+  taken in the rollout and the owner has not been asked.
+- **Data.** The map rests behind a short top. The caption carries the latest census count as a
+  numeral with what it counts, and the two as-of dates as data. Charts draw in the timeline's
+  vocabulary on ink: ember for the Black series, sand for a part of a whole, light for a
+  comparison, mono labels, hairline grids. The rules section no longer opens by describing the
+  page. Each figure page takes the same frame.
+
+Not built: a reader picking a light on the Archive's map to find its row (the map in a
+document's band is not steered), and the story page's camera travel, which waits on the
+`subjects` field in section 6.
 
 ## 11. Order of work and who does it
 

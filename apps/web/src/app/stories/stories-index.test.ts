@@ -23,6 +23,7 @@ import {
   pickLeadStory,
   showsFront,
   sortItems,
+  storiesFreshness,
   storiesHref,
   storiesNotice,
 } from './stories-index';
@@ -416,5 +417,24 @@ describe('/stories · pagination', () => {
     );
     const page2 = paginateStories(many, { ...EMPTY, format: 'entry', page: 2 });
     assert.match(String(page2.nextHref), /format=entry/);
+  });
+});
+
+describe('/stories · freshness beside the count', () => {
+  const now = new Date('2026-12-09T15:00:00Z');
+  it('counts the last seven days and names the newest date', () => {
+    const items = [
+      item({ slug: 'a', publishedAt: '2026-12-08' }),
+      item({ slug: 'b', publishedAt: '2026-12-02' }),
+      item({ slug: 'c', publishedAt: '2026-12-01' }),
+    ];
+    assert.deepEqual(storiesFreshness(items, now), { week: 2, last: '2026-12-08' });
+  });
+  it('is zero for the week when nothing is new, and null with no stories', () => {
+    assert.deepEqual(storiesFreshness([item({ publishedAt: '2026-01-05' })], now), {
+      week: 0,
+      last: '2026-01-05',
+    });
+    assert.equal(storiesFreshness([], now), null);
   });
 });
