@@ -2111,8 +2111,11 @@ a.ds-night-row {
 }
 
 .ds-night-zoom button {
+  display: grid;
+  place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
   border: 1px solid var(--night-line);
   border-radius: var(--ds-radius-sm);
   background: color-mix(in srgb, var(--ds-night-ink) 72%, transparent);
@@ -2250,4 +2253,33 @@ html:has(.ds-night[data-map='full']) {
   .ds-night[data-map='full']:has(.ds-records) .ds-night-ribbon {
     display: none;
   }
+}
+
+/* Full screen: a place field, so the map can be sent somewhere by name. */
+.ds-night-fullbar {
+  position: absolute;
+  top: calc(var(--night-bar) + 5.5rem);
+  right: calc(var(--night-gutter) + 3.75rem);
+  z-index: 6; /* local: over the band, under the header */
+  width: min(20rem, calc(100% - 2 * var(--night-gutter)));
+  margin: 0;
+  pointer-events: auto;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night-fullbar {
+    top: calc(var(--night-bar) + 9.5rem);
+    right: var(--night-gutter);
+    left: var(--night-gutter);
+    width: auto;
+  }
+
+  .ds-night[data-map='full'] .ds-records :is(.ds-night-zoom, .ds-night-pick) {
+    top: calc(var(--night-bar) + 14rem);
+  }
+}
+
+/* The caption's own field carries the note on how location works; this one is the same control. */
+.ds-night-fullbar .ds-place__privacy {
+  display: none;
 }

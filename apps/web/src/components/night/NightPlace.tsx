@@ -12,7 +12,12 @@ import { askNear } from './night-readout';
 
 void React;
 
-export function NightPlace() {
+export function NightPlace({
+  onPlace,
+}: {
+  /** Given, a typed place is handed here (the full-screen map goes to it) and not to Nearby. */
+  readonly onPlace?: (name: string, c: readonly [number, number]) => void;
+} = {}) {
   const router = useRouter();
   return (
     <div className="ds-night-place">
@@ -29,6 +34,7 @@ export function NightPlace() {
         onResolved={(resolved) => {
           if (resolved.kind !== 'place') return;
           const { lat, lng } = resolved.target.viewport;
+          if (onPlace) return onPlace(resolved.target.label, [lng, lat]);
           askNear({
             kind: 'place',
             name: resolved.target.label,

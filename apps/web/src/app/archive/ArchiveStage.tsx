@@ -120,5 +120,5 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
     };
   }, [engine, lights, held, span?.[0], span?.[1], decadeHrefs, router]);
 
-  return <NightHold bounds={bounds} />;
+  return <NightHold bounds={bounds} filters />;
 }

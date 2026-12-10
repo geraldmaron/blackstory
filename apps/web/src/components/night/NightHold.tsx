@@ -17,9 +17,11 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
 import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
+import { NightPlace } from './NightPlace';
 import { useNightStage } from './NightStage';
 
 void React;
@@ -27,16 +29,27 @@ void React;
 /** Street-level zoom never sharper than the record's stored precision. */
 export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
 
+/**
+ * Full screen is one place, the Archive's map, because that is where the filters are. Asked for
+ * on another page it opens there with the camera left where the reader had it; `wideBack` says
+ * leaving it should return to the page that asked. Memory only.
+ */
+let wide = false;
+let wideBack = false;
+
 export function NightHold({
   light: given = null,
   bounds = null,
   steer = true,
+  filters = false,
 }: {
   readonly light?: Light | null;
   /** With no light: the ground a list's records cover, west, south, east, north. */
   readonly bounds?: readonly [number, number, number, number] | null;
   /** False where the map is not the reader's to move (the memorial, under its wall). */
   readonly steer?: boolean;
+  /** True on the page that holds the list's filters (the Archive): full screen stays here. */
+  readonly filters?: boolean;
 }) {
   const { engine } = useNightStage();
   // A re-render hands over an equal record as a new object: the camera moves for a new record only.
@@ -152,7 +165,9 @@ export function NightHold({
     } else {
       const [lng, lat, zoom, pitch, bearing] = openingCamera();
       const rest = { center: [lng, lat] as [number, number], zoom, pitch, bearing };
-      if (cut) engine.map.jumpTo({ ...rest, padding: padding() });
+      // Full screen asked for from another page: the camera stays where the reader had it.
+      if (wide) engine.map.setPadding(padding());
+      else if (cut) engine.map.jumpTo({ ...rest, padding: padding() });
       else engine.map.flyTo({ ...rest, padding: padding(), duration: 2400 });
     }
     if (engine.map.isMoving()) engine.map.once('moveend', onArrive);
@@ -199,7 +214,7 @@ export function NightHold({
   return (
     <>
       <span ref={markRef} hidden />
-      {steer && engine ? <HoldSteer engine={engine} own={light} /> : null}
+      {steer && engine ? <HoldSteer engine={engine} own={light} filters={filters} /> : null}
     </>
   );
 }
@@ -213,8 +228,43 @@ export function NightHold({
  * its filters, over the map), gestures no longer need Ctrl or two fingers, and Escape or the same
  * button returns the page.
  */
-function HoldSteer({ engine, own }: { readonly engine: NightEngine; readonly own: Light | null }) {
-  const [full, setFull] = useState(false);
+function HoldSteer({
+  engine,
+  own,
+  filters,
+}: {
+  readonly engine: NightEngine;
+  readonly own: Light | null;
+  readonly filters: boolean;
+}) {
+  const router = useRouter();
+  const [full, setFull] = useState(() => filters && wide);
+  const toggle = () => {
+    if (!filters) {
+      wide = true;
+      wideBack = true;
+      router.push('/archive');
+    } else if (full) {
+      wide = false;
+      setFull(false);
+      if (wideBack) router.back();
+      wideBack = false;
+    } else {
+      wide = true;
+      setFull(true);
+    }
+  };
+  // Leaving the Archive ends full screen: the next page opens as itself.
+  useEffect(
+    () => () => {
+      if (filters) wide = false;
+    },
+    [filters],
+  );
+  const turn = (by: number) => {
+    engine.orbiting = false;
+    engine.map.rotateTo(by === 0 ? 0 : engine.map.getBearing() + by, { duration: 500 });
+  };
   const [picked, setPicked] = useState<Light | null>(null);
   const tipRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -252,7 +302,7 @@ function HoldSteer({ engine, own }: { readonly engine: NightEngine; readonly own
     // The hold measures the room the map has from the page; it has just changed.
     const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && full) setFull(false);
+      if (event.key === 'Escape' && full) toggle();
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -270,32 +320,46 @@ function HoldSteer({ engine, own }: { readonly engine: NightEngine; readonly own
   return (
     <>
       <p className="ds-night-zoom">
-        <button
-          type="button"
-          aria-pressed={full}
-          aria-label="Full screen map"
-          onClick={() => setFull(!full)}
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d={
-                full
-                  ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
-                  : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
-              }
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-            />
-          </svg>
+        <button type="button" aria-pressed={full} aria-label="Full screen map" onClick={toggle}>
+          <Glyph
+            d={
+              full
+                ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
+                : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+            }
+          />
         </button>
         <button type="button" aria-label="Zoom the map in" onClick={() => engine.map.zoomIn()}>
-          +
+          <Glyph d="M12 5v14M5 12h14" />
         </button>
         <button type="button" aria-label="Zoom the map out" onClick={() => engine.map.zoomOut()}>
-          −
+          <Glyph d="M5 12h14" />
+        </button>
+        <button type="button" aria-label="Rotate the map left" onClick={() => turn(30)}>
+          <Glyph d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-.9 5" />
+        </button>
+        <button type="button" aria-label="Rotate the map right" onClick={() => turn(-30)}>
+          <Glyph d="M19 5v5h-5M18.5 10a7.5 7.5 0 1 0 .9 5" />
+        </button>
+        <button type="button" aria-label="North up" onClick={() => turn(0)}>
+          <Glyph d="M8 18V6l8 12V6" />
         </button>
       </p>
+      {full ? (
+        <div className="ds-night-fullbar ds-night-place">
+          <NightPlace
+            onPlace={(_name, c) => {
+              setPicked(null);
+              engine.select(own);
+              engine.map.flyTo({
+                center: [c[0], c[1]],
+                zoom: 10.5,
+                duration: engine.still ? 0 : 2200,
+              });
+            }}
+          />
+        </div>
+      ) : null}
       <p className="ds-night-tip" ref={tipRef} hidden aria-hidden="true" />
       <div aria-live="polite">
         {picked ? (
@@ -317,5 +381,14 @@ function HoldSteer({ engine, own }: { readonly engine: NightEngine; readonly own
         ) : null}
       </div>
     </>
+  );
+}
+
+/** One stroke weight and one box for every map button, so each glyph sits in its button's middle. */
+function Glyph({ d }: { readonly d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
   );
 }

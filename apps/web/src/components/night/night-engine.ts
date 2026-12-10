@@ -203,7 +203,15 @@ export class NightEngine {
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;
-      const hit = map.queryRenderedFeatures(event.point, { layers: [NIGHT_LIGHT_LAYER] })[0];
+      // A little room around the pointer: a light is a few pixels wide.
+      const { x, y } = event.point;
+      const hit = map.queryRenderedFeatures(
+        [
+          [x - 8, y - 8],
+          [x + 8, y + 8],
+        ],
+        { layers: [NIGHT_LIGHT_LAYER] },
+      )[0];
       const light = hit ? (lights[Number(hit.properties.i)] ?? null) : null;
       map.getCanvas().style.cursor = light ? 'pointer' : '';
       if (light === this.hovered) return;
