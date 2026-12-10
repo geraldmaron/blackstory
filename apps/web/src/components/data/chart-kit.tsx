@@ -412,11 +412,13 @@ export function EndLabels({
   readonly items: readonly EndLabelItem[];
   readonly minGap?: number;
 }) {
+  // A name of several words wraps in a phone's narrow end column, so its label is a line taller.
+  const gap = items.some((item) => item.name.includes(' ')) ? Math.max(minGap, 18) : minGap;
   const sorted = [...items].sort((a, b) => b.y - a.y);
   const placed: { item: EndLabelItem; at: number }[] = [];
   for (const item of sorted) {
     const previous = placed.at(-1);
-    const at = previous && previous.at - item.y < minGap ? previous.at - minGap : item.y;
+    const at = previous && previous.at - item.y < gap ? previous.at - gap : item.y;
     placed.push({ item, at });
   }
   // If the stack ran below the baseline, lift the whole stack back up.
@@ -558,18 +560,24 @@ export function bandLayout(count: number): {
 
 /**
  * Category ticks for `labels` placed at band centers. On a long run only every `step`-th label is
- * shown, the rest marked minor, and the last label is always kept.
+ * shown, the rest marked minor, and the last label is always kept. Minor labels are hidden on a
+ * narrow plot, so the label nearest the last one is minor, and so is every interior label when the
+ * labels are words (state names) too wide to sit side by side there.
  */
 export function categoryTicks(
   labels: readonly string[],
   center: (index: number) => number,
   step: number,
 ): readonly AxisTick[] {
+  const wordy = labels.some((label) => label.length > 8);
   return labels.flatMap((label, index) => {
     const last = index === labels.length - 1;
-    const onStep = index % step === 0 && labels.length - 1 - index >= Math.ceil(step / 2);
+    // A stepped label one band from the last would sit on top of it.
+    const onStep = index % step === 0 && labels.length - 1 - index >= step;
     if (!last && !onStep) return [];
-    const minor = labels.length > 6 && !last && index % (step * 2) !== 0;
+    const crowdsEnd = labels.length - 1 - index < step * 2;
+    const minor =
+      !last && (wordy ? index !== 0 : labels.length > 6 && (index % (step * 2) !== 0 || crowdsEnd));
     return [{ at: center(index), label, minor }];
   });
 }

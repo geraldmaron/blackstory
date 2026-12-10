@@ -96,10 +96,16 @@ export function TrendLineChart({ series, size = 'lg' }: TrendLineChartProps) {
     const isLast = index === periods.length - 1;
     if (isLast || (years ? at - lastAt >= labelGap : index % Math.ceil(labelGap) === 0)) {
       const end = years ? years.at(-1)! : periods.length - 1;
-      if (!isLast && end - at < labelGap / 2) return;
+      if (!isLast && end - at < labelGap) return;
       xTicks.push({ at: x[index]!, label: period, minor: xTicks.length % 2 === 1 && !isLast });
     }
   });
+
+  // Minor labels are hidden on a narrow plot; the one beside the last label must be among them.
+  const beforeLast = xTicks.at(-2);
+  if (xTicks.length > 2 && beforeLast && !beforeLast.minor) {
+    xTicks[xTicks.length - 2] = { ...beforeLast, minor: true };
+  }
 
   const gaps: { from: number; to: number }[] = [];
   for (const def of series.series) {
@@ -133,6 +139,7 @@ export function TrendLineChart({ series, size = 'lg' }: TrendLineChartProps) {
   }
 
   const last = series.points.at(-1)!;
+  const isRate = series.unit === 'per_100k' || series.unit === 'per_1k';
 
   return (
     <Plot
@@ -234,7 +241,11 @@ export function TrendLineChart({ series, size = 'lg' }: TrendLineChartProps) {
                   id: def.id,
                   y: y(value),
                   name: series.series.length > 1 ? def.label : '',
-                  value: formatDataPageValue(value, series.unit),
+                  // A rate's unit is in the axis title; repeating it here wraps the label on a
+                  // phone and stacks neighbors onto each other.
+                  value: isRate
+                    ? value.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                    : formatDataPageValue(value, series.unit),
                   tone: seriesTone(series, def.id),
                 },
               ];

@@ -20,6 +20,7 @@ import { TrendLineChart } from './TrendLineChart';
 import {
   DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
   mergeDataPageIndicatorBundle,
+  type DataPageGroupedBarSeries,
 } from '@repo/domain/statistics/data-page-series';
 
 function timelineRow(
@@ -273,4 +274,29 @@ test('the new national figures draw from merged rows: D-18 names unpublished yea
   assert.match(numbers(south.table), /Mississippi \| 6\.7% \| 59\.8%/);
   // Without rows the fixture has no series, so nothing is drawn.
   assert.equal(seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.lifeExpectancy), undefined);
+});
+
+test('a short annual rate chart keeps its last two year labels apart and its end labels to the number', () => {
+  const series: DataPageGroupedBarSeries = {
+    id: 'rates',
+    title: 'Jail rates',
+    caption: '',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Held in jail per 100,000 residents',
+    sources: [],
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: Array.from({ length: 10 }, (_, index) => ({
+      period: String(2015 + index),
+      values: { black: 566, white: 149 },
+    })),
+  };
+  const html = renderToStaticMarkup(createElement(TrendLineChart, { series }));
+  const ticks = [...html.matchAll(/ds-plot__xtick[^>]*>(\d{4})</g)].map((m) => m[1]);
+  assert.equal(ticks.at(-1), '2024');
+  assert.equal(ticks.includes('2023'), false);
+  assert.match(html, /ds-end-label__value">566</);
 });
