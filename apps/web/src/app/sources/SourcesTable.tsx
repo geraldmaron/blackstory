@@ -21,6 +21,16 @@ type Sort = { readonly key: SortKey; readonly direction: 'ascending' | 'descendi
 
 const PAGE = 50;
 
+/** A break opportunity after each dot or slash, so a domain wraps at its punctuation first. */
+function breakable(label: string) {
+  return label.split(/(?<=[./])/).map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 ? <wbr /> : null}
+      {part}
+    </React.Fragment>
+  ));
+}
+
 const COLUMNS: readonly {
   readonly key: SortKey;
   readonly label: string;
@@ -160,10 +170,10 @@ export function SourcesTable({ rows }: { readonly rows: readonly SourceRow[] }) 
               <th scope="row" className="ds-sources-table__name">
                 {row.href ? (
                   <a href={row.href} rel="noopener noreferrer">
-                    {row.label}
+                    {breakable(row.label)}
                   </a>
                 ) : (
-                  row.label
+                  breakable(row.label)
                 )}
                 <span className="ds-sources-table__kind-inline">
                   {SOURCE_KIND_LABELS[row.kind]}

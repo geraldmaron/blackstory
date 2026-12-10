@@ -1497,6 +1497,26 @@ html:has(.ds-night-near) {
   }
 }
 
+/* The tabs, search and tools outgrow the row beside the lockup at tablet widths: the tab glyphs
+   go (the words stay), the lockup keeps its size and the tabs sit closer. */
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .ds-bar[data-world='night'] .ds-bar__group:first-child {
+    flex: none;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs {
+    gap: 0;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-destination-label svg {
+    display: none;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
+    padding-inline: var(--ds-space-2);
+  }
+}
+
 @media (max-width: 47.9375rem) {
   .ds-night,
   [data-world='night'] {
@@ -2357,6 +2377,43 @@ html:has(.ds-night[data-map='full']) {
   max-width: 18ch;
   font-size: var(--ds-text-display, var(--ds-text-headline));
   line-height: 1.02;
+}
+
+/* The masthead sits on the same container as the body under it. The kit's masthead is a wide
+   container and TrustMast nests a second one inside it, which inset the title by a gutter; the
+   body can also be a narrower read or record container. */
+.ds-night-doc[data-plain] .ds-doc__mast .ds-wrap {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.ds-night-doc[data-plain]:has(> .ds-night-doc__sheet > .ds-doc__body.ds-wrap--read) .ds-doc__mast {
+  width: min(100% - var(--ds-gutter) * 2, var(--ds-width-read));
+}
+
+.ds-night-doc[data-plain]:has(> .ds-night-doc__sheet > .ds-doc__body.ds-wrap--record)
+  .ds-doc__mast {
+  width: min(100% - var(--ds-gutter) * 2, var(--ds-width-record));
+}
+
+/* A form page (/submit, /corrections): the headline size and a tight masthead, so the first
+   field is on the first screen. */
+.ds-night-doc[data-plain].ds-doc--form-first .ds-night-doc__sheet {
+  padding-top: calc(var(--night-bar) + var(--ds-space-6));
+}
+
+.ds-night-doc[data-plain].ds-doc--form-first .ds-doc__mast {
+  padding-bottom: var(--ds-space-4);
+}
+
+.ds-night-doc[data-plain].ds-doc--form-first .ds-doc__mast .ds-page-header__title {
+  font-size: var(--ds-text-headline);
+  line-height: 1.08;
+}
+
+/* No map on a plain page: the place readout and the motion switch have nothing to act on. */
+body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-world-controls) {
+  display: none;
 }
 
 /* ---- A chapter (StoryTravel) and the Lives reader: the map beside the page, moved by reading

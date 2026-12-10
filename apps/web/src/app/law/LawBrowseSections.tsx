@@ -18,6 +18,7 @@ import {
   isLawStatus,
   legalStatusDisplay,
 } from '../../components/legal/format';
+import { TimeRail, railPlace, timeRailScale } from '../../components/page';
 import { RecordsToolbar, type ToolbarMenu } from '../records/RecordsToolbar';
 import { Outcome } from '../records/RecordsIndex';
 import type { LegalSnapshotDocument } from '../../lib/legal/public-source';
@@ -200,12 +201,8 @@ function TimeAxis({
     snapshot.effectiveYear ? [snapshot.effectiveYear] : [],
   );
   if (dated.length === 0 || view.groups.length === 0 || years.length === 0) return null;
-  const from = Math.floor((Math.min(...years) - 1) / 10) * 10;
-  const to = Math.ceil((Math.max(...years) + 1) / 10) * 10;
-  const pct = (span: number) => `${((span / (to - from)) * 100).toFixed(3)}%`;
-  const at = (year: number) => pct(year - from);
-  const ticks: number[] = [];
-  for (let year = Math.ceil(from / 20) * 20; year <= to; year += 20) ticks.push(year);
+  const scale = timeRailScale(Math.min(...years), Math.max(...years));
+  const { from, to } = scale;
   const stack = new Map<number, number>();
   const eras = view.groups.flatMap(({ era, items }) => {
     if (era.id === LAW_UNDATED.id) return [];
@@ -215,66 +212,47 @@ function TimeAxis({
     const end = Math.min((era.to ?? last) + 1, to);
     return [{ era, start, end, count: items.length }];
   });
-  const place = (year: number, span?: number) =>
-    ({ '--at': at(year), ...(span === undefined ? {} : { '--span': pct(span) }) }) as CSSProperties;
+  const place = (year: number, span?: number) => railPlace(scale, year, span);
 
   return (
-    <div className="ds-law-axis" aria-hidden="true">
-      <div className="ds-law-axis__track">
-        {eras.map(({ era, start, end }) => (
+    // Across the page the names cannot sit beside their bars; they read as a key instead.
+    <TimeRail scale={scale} legend={eras.map(({ era }) => ({ key: era.id, label: era.name }))}>
+      {eras.map(({ era, start, end }) => (
+        <span
+          key={era.id}
+          className="ds-law-axis__band"
+          style={{ ...place(start, end - start), animationTimeline: eraTimeline(era) }}
+        />
+      ))}
+      {eras.map(({ era, start, count }) => (
+        <span key={era.id} className="ds-law-axis__era" style={place(start)}>
+          {era.name}
+          <span className="ds-law-axis__count">{count}</span>
+        </span>
+      ))}
+      {catalogGaps(years).map(([first, last]) => (
+        <span key={first} className="ds-law-axis__gap" style={place(first, last - first + 1)}>
+          No entries yet, {first} to {last}
+        </span>
+      ))}
+      {dated.map((item, index) => {
+        const level = stack.get(item.effectiveYear) ?? 0;
+        stack.set(item.effectiveYear, level + 1);
+        return (
           <span
-            key={era.id}
-            className="ds-law-axis__band"
-            style={{ ...place(start, end - start), animationTimeline: eraTimeline(era) }}
-          />
-        ))}
-        {eras.map(({ era, start, count }) => (
-          <span key={era.id} className="ds-law-axis__era" style={place(start)}>
-            {era.name}
-            <span className="ds-law-axis__count">{count}</span>
-          </span>
-        ))}
-        {catalogGaps(years).map(([first, last]) => (
-          <span key={first} className="ds-law-axis__gap" style={place(first, last - first + 1)}>
-            No entries yet, {first} to {last}
-          </span>
-        ))}
-        {dated.map((item, index) => {
-          const level = stack.get(item.effectiveYear) ?? 0;
-          stack.set(item.effectiveYear, level + 1);
-          return (
-            <span
-              key={item.id}
-              className="ds-law-axis__mark"
-              style={
-                {
-                  ...place(item.effectiveYear),
-                  '--law-stack': level,
-                  '--law-i': index,
-                } as CSSProperties
-              }
-            />
-          );
-        })}
-        {ticks.map((year) => (
-          <span
-            key={year}
-            className={
-              year % 40 === 0 ? 'ds-law-axis__tick' : 'ds-law-axis__tick ds-law-axis__tick--minor'
+            key={item.id}
+            className="ds-law-axis__mark"
+            style={
+              {
+                ...place(item.effectiveYear),
+                '--law-stack': level,
+                '--law-i': index,
+              } as CSSProperties
             }
-            style={place(year)}
-          >
-            {year}
-          </span>
-        ))}
-      </div>
-      {/* Across the page the names cannot sit beside their bars; they read as a key instead. */}
-      <ul className="ds-law-axis__legend">
-        {eras.map(({ era }) => (
-          <li key={era.id}>{era.name}</li>
-        ))}
-      </ul>
-    </div>
+          />
+        );
+      })}
+    </TimeRail>
   );
 }
 

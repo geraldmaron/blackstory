@@ -33,17 +33,7 @@ export default async function SourcesPage() {
       width="wide"
       className="ds-trust-doc"
       masthead={
-        <TrustMast
-          numeral={
-            library === undefined
-              ? undefined
-              : {
-                  value: library.rows.length.toLocaleString('en-US'),
-                  label: 'publishers the archive cites',
-                  decorative: true,
-                }
-          }
-        >
+        <TrustMast>
           <PageHeader
             display
             crumb={parentCrumb('/sources')}

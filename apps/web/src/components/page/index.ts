@@ -17,3 +17,5 @@ export {
 export { ContentsList, type ContentsListProps, type ContentsEntry } from './ContentsList';
 export { Prose, type ProseProps } from './Prose';
 export { ArchiveFigure } from './ArchiveFigure';
+export { TimeRail, timeRailScale, railPlace, type TimeRailScale } from './TimeRail';
+export { SectionBoundary } from './SectionBoundary';

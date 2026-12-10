@@ -1,6 +1,8 @@
 /** A documentary image with its caption, credit and source link. Styles: lives.css and page-kit.css. */
 
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DestinationIcon } from '../patterns/DestinationIcon';
 
@@ -20,16 +22,21 @@ export function ArchiveFigure({
   readonly rights?: string;
   readonly children?: ReactNode;
 }) {
+  // An image that fails to load is dropped; the caption, credit and source link stay.
+  const [broken, setBroken] = useState(false);
   return (
     <figure className="ds-archive-figure">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={image.url}
-        alt={image.alt}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-      />
+      {broken ? null : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={image.url}
+          alt={image.alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
+        />
+      )}
       <figcaption>
         {caption ? <p>{caption}</p> : null}
         <p className="ds-archive-figure__credit">{image.credit}</p>

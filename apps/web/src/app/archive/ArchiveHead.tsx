@@ -39,9 +39,9 @@ export type ArchiveHeadProps = {
   readonly dek?: string | undefined;
   /** In place of the sentence on the night stage: the count as a numeral and how fresh it is. */
   readonly tally?: ReactNode;
-  /** The view this page is; null on a lens page, whose switch leads back to the whole archive. */
+  /** The view this page is; null on a lens page, which has no List/Timeline switch. */
   readonly view: 'list' | 'timeline' | null;
-  /** The same filter set in each view. A lens page links the unfiltered archive. */
+  /** The same filter set in each view. */
   readonly hrefs?: { readonly list: string; readonly timeline: string };
   readonly lens: ArchiveLens | null;
   /** The membership sentence, when the page has one. */
@@ -68,16 +68,18 @@ export function ArchiveHead({
         <PageTitle className="ds-archive-head__title">{title}</PageTitle>
       )}
       {tally ?? (dek ? <p className="ds-archive-head__dek">{dek}</p> : null)}
-      <div className="ds-archive-head__views" data-archive-views>
-        <Segmented
-          label="Show records as"
-          value={view ?? ''}
-          options={[
-            { value: 'list', label: 'List', href: hrefs.list },
-            { value: 'timeline', label: 'Timeline', href: hrefs.timeline },
-          ]}
-        />
-      </div>
+      {view === null ? null : (
+        <div className="ds-archive-head__views" data-archive-views>
+          <Segmented
+            label="Show records as"
+            value={view}
+            options={[
+              { value: 'list', label: 'List', href: hrefs.list },
+              { value: 'timeline', label: 'Timeline', href: hrefs.timeline },
+            ]}
+          />
+        </div>
+      )}
       <nav className="ds-archive-head__lenses" aria-label="Collections in the archive">
         <Chip href={WHOLE_ARCHIVE.list} selected={lens === null}>
           All records

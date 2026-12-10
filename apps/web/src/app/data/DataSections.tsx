@@ -11,6 +11,7 @@ import React, { type ReactNode } from 'react';
 import Link from 'next/link';
 import { SectionHeading } from '@repo/ui';
 import { DataContents, type ContentsGroup } from '../../components/data/DataContents';
+import { SectionBoundary } from '../../components/page';
 import { Figure } from '../../components/data/figures/Figure';
 import {
   FIGURES,
@@ -79,11 +80,13 @@ export function DataSections({
           {DATA_LEGACY_ANCHORS[id] ? (
             <span id={DATA_LEGACY_ANCHORS[id]} className="ds-data-figures__was" />
           ) : null}
-          <Figure
-            id={id}
-            views={views}
-            elsewhere={{ href: figurePagePath(id), label: `Figure ${id} on its own page` }}
-          />
+          <SectionBoundary label="This chart">
+            <Figure
+              id={id}
+              views={views}
+              elsewhere={{ href: figurePagePath(id), label: `Figure ${id} on its own page` }}
+            />
+          </SectionBoundary>
         </React.Fragment>
       ))}
     </div>

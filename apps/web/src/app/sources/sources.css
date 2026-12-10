@@ -13,7 +13,8 @@
 }
 
 .ds-sources-table__kinds .ds-sources-table__kind {
-  height: 2.75rem;
+  height: auto;
+  min-height: 2.75rem;
   padding: 0 var(--ds-space-1);
   border: 0;
   border-bottom: 3px solid transparent;
@@ -45,7 +46,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 12px between rows: each 32px chip keeps its own 44px hit area when the group wraps. */
+/* Each chip is a full 44px target (height set above). */
 .ds-sources-table__kinds {
   display: flex;
   flex-wrap: wrap;
@@ -56,6 +57,7 @@
 .ds-sources-table__table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed; /* column widths come from the header, so a long name wraps in its cell */
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
 }
@@ -109,9 +111,10 @@
 }
 
 .ds-sources-table__name {
+  min-width: 0;
   font-weight: 500;
   color: var(--ds-ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* word and dot breaks first; mid-word only when a word cannot fit */
 }
 
 /* One line of type as a 44px target: padding paid back in margin, so the row does not move. */
