@@ -6,7 +6,12 @@ import type { LegalSnapshotDocument } from '../../lib/legal/public-source';
 import type { LawRecordInput } from '../../lib/legal/public-law-records';
 import { instrumentRecordHref } from '../../lib/place/place-slug';
 import { lawRecordYear } from './law-record-years';
-import { firstSentence, withoutRestatedTitle, type LegalBrowseItem } from './law-view-model';
+import {
+  canonicalEntityIdOf,
+  firstSentence,
+  withoutRestatedTitle,
+  type LegalBrowseItem,
+} from './law-view-model';
 
 /** Neutral kinds: a record does not say whether it is a statute, an amendment or an order. */
 const KIND_BY_RECORD: Readonly<Record<LawRecordInput['kind'], string>> = {
@@ -31,12 +36,6 @@ function topicsFor(record: LawRecordInput): string[] {
     return topic ? [topic] : [];
   });
   return [...new Set(mapped)];
-}
-
-/** The entity a snapshot points to, as the loader froze it into the snapshot's payload. */
-function canonicalEntityIdOf(snapshot: LegalSnapshotDocument): string | undefined {
-  const id = (snapshot as { readonly canonicalEntityId?: unknown }).canonicalEntityId;
-  return typeof id === 'string' ? id : undefined;
 }
 
 export function lawRecordItems(

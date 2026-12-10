@@ -131,6 +131,20 @@ test('every key in every line resolves to a row', () => {
   assert.equal(offeredLines(catalogRows).length, LAW_LINES.length);
 });
 
+test('an entity-id entry resolves to the snapshot row that covers that entity', () => {
+  const rows = [
+    'ent_case_bailey_v_alabama_1911',
+    'ent_case_powell_v_alabama_1932',
+    'ent_case_norris_v_alabama_1935',
+  ].map((entityId, index) => ({
+    id: `snap_${index}`,
+    slug: `slug-${index}`,
+    canonicalEntityId: entityId,
+  }));
+  const punishment = offeredLines(rows).find((line) => line.id === 'punishment');
+  assert.deepEqual(punishment?.rowIds, ['snap_0', 'snap_1', 'snap_2']);
+});
+
 test('a line with fewer than three resolved rows is not offered; an unresolved key is skipped', () => {
   const some = catalogRows.filter((row) => row.id !== 'ent_case_dred_scott_v_sandford_1857');
   const first = offeredLines(some).find((line) => line.id === 'equal-protection');

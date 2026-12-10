@@ -46,6 +46,8 @@ import {
 } from '../../../components/entity/copy';
 import { humanizeToken } from '../../../components/entity/format';
 import { RecordFigures } from '../../../components/data/figures/RecordFigures';
+import { loadLegalCatalog } from '../../../lib/legal/public-source';
+import { canonicalEntityIdOf } from '../../law/law-view-model';
 import { readWarmRecordMapContext } from '../../../lib/map-experience/record-place';
 import { fromLightRows, precisionRank, toLightRow, type Light } from '../../../lib/night/lights';
 import { buildEvidenceCards } from '../../../lib/evidence';
@@ -206,6 +208,8 @@ export type EntityRecordViewProps = {
   readonly crossReferences?: readonly EntityCrossReferenceSurface[];
   /** The page's own address without arrival query, for the citation. Defaults to `/entity/{id}`. */
   readonly canonicalPath?: string;
+  /** The law page for this law or case, when the legal catalog has one. */
+  readonly lawPageHref?: string;
   /** Figures whose data covers the record's county or state (`RecordFigures`), the last beat. */
   readonly figures?: React.ReactNode;
 };
@@ -219,6 +223,7 @@ export function EntityRecordView({
   citing = [],
   crossReferences = [],
   canonicalPath,
+  lawPageHref,
   figures,
 }: EntityRecordViewProps) {
   const tone = mapToneFromTopics(entity.topicIds ?? entity.topicTags);
@@ -526,6 +531,20 @@ export function EntityRecordView({
           }
         : {})}
     >
+      {lawPageHref ? (
+        <RecordBeat id="law-page" title="In plain language">
+          <RecordConnections
+            connections={[
+              {
+                href: lawPageHref,
+                name: 'Read the law page',
+                relation: 'What it says, what it meant, and where it stands today',
+              },
+            ]}
+          />
+        </RecordBeat>
+      ) : null}
+
       {/* The claims lead the reading, beside the exhibits (DESIGN.md section 9.1). */}
       {evidence.length > 0 ? (
         <RecordBeat id="sources" title="What the sources say">
@@ -592,6 +611,12 @@ export async function EntityRecordPage({
   // A law is held at its jurisdiction, so the rank follows the precision the page states.
   const row = feature ? fromLightRows([toLightRow(feature)])[0] : undefined;
   const light = row ? { ...row, rank: precisionRank(mapPrecisionFor(entity)) } : undefined;
+  const lawSnapshot =
+    String(entity.kind) === 'law' || String(entity.kind) === 'case'
+      ? (await loadLegalCatalog()).snapshots.find(
+          (snapshot) => canonicalEntityIdOf(snapshot) === entity.id,
+        )
+      : undefined;
   const [crossReferences, cites, { county }] = await Promise.all([
     resolveEntityCrossReferences(entity.id),
     resolveCitesEdgeIndex(),
@@ -617,6 +642,7 @@ export async function EntityRecordPage({
       citing={storiesCiting(cites, entity.id)}
       crossReferences={crossReferences}
       {...(canonicalPath ? { canonicalPath } : {})}
+      {...(lawSnapshot ? { lawPageHref: `/law/${lawSnapshot.slug}` } : {})}
       figures={figures}
     />
   );

@@ -1,6 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
-import { gapPhrase, whenPhrase, type LawMention, type LawOpeningFacts } from './law-opening';
+import {
+  gapPhrase,
+  legalPageSentence,
+  whenPhrase,
+  type LawMention,
+  type LawOpeningFacts,
+} from './law-opening';
 
 void React;
 
@@ -33,8 +39,7 @@ export function LawOpening({ facts }: { readonly facts: LawOpeningFacts }) {
         {gaps.length > 0
           ? `The list is short and has holes in it. Nothing is entered yet ${gapPhrase(gaps)}. `
           : ''}
-        Entries with a legal page quote the text itself, say what it changed, and link to the
-        official source.
+        {legalPageSentence(facts)}
       </p>
     </div>
   );

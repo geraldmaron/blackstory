@@ -197,12 +197,18 @@ export type OfferedLine = {
 
 /** The lines that resolve to at least {@link MIN_LINE_ROWS} of `rows`; a key with no row is skipped. */
 export function offeredLines(
-  rows: readonly { readonly id: string; readonly slug?: string | undefined }[],
+  rows: readonly {
+    readonly id: string;
+    readonly slug?: string | undefined;
+    /** The entity a snapshot row stands in for, so an entity-id entry still finds it. */
+    readonly canonicalEntityId?: string | undefined;
+  }[],
 ): readonly OfferedLine[] {
   const byKey = new Map<string, string>();
   for (const row of rows) {
     byKey.set(row.id, row.id);
     if (row.slug) byKey.set(row.slug, row.id);
+    if (row.canonicalEntityId) byKey.set(row.canonicalEntityId, row.id);
   }
   return LAW_LINES.flatMap((line) => {
     const rowIds = [...new Set(line.entries.flatMap((key) => byKey.get(key) ?? []))];

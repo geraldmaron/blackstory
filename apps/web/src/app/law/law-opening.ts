@@ -10,6 +10,7 @@ type Entry = {
   readonly title: string;
   readonly kind: string;
   readonly effectiveYear?: number | undefined;
+  readonly hasExplainer?: boolean | undefined;
 };
 
 export type LawMention = {
@@ -17,7 +18,7 @@ export type LawMention = {
   /** Link text, with its article when the name reads as a thing ("the Thirteenth Amendment"). */
   readonly label: string;
   readonly year: number;
-  readonly verb: 'ratified' | 'decided' | 'passed' | 'dated';
+  readonly verb: 'ratified' | 'decided' | 'passed' | 'dated' | 'issued' | 'adopted' | 'heard';
   readonly italic: boolean;
 };
 
@@ -26,6 +27,8 @@ export type LawOpeningFacts = {
   /** Null when it would repeat the oldest. */
   readonly latest: LawMention | null;
   readonly gaps: readonly (readonly [number, number])[];
+  /** True when every entry has its own legal page, so the opening can say "each" and not "entries with". */
+  readonly everyEntryHasPage: boolean;
 };
 
 function mention(entry: Entry & { readonly effectiveYear: number }): LawMention {
@@ -42,7 +45,13 @@ function mention(entry: Entry & { readonly effectiveYear: number }): LawMention 
           ? 'decided'
           : entry.kind === 'law-record'
             ? 'dated'
-            : 'passed',
+            : entry.kind === 'executive-order'
+              ? 'issued'
+              : entry.kind === 'state-constitution'
+                ? 'adopted'
+                : entry.kind === 'historical-proceeding'
+                  ? 'heard'
+                  : 'passed',
     italic: isCase,
   };
 }
@@ -61,6 +70,7 @@ export function lawOpeningFacts(entries: readonly Entry[]): LawOpeningFacts {
     oldest: oldest ? mention(oldest) : null,
     latest: latest && latest !== oldest ? mention(latest) : null,
     gaps: catalogGaps(dated.map((entry) => entry.effectiveYear)),
+    everyEntryHasPage: entries.length > 0 && entries.every((entry) => entry.hasExplainer === true),
   };
 }
 
@@ -75,4 +85,11 @@ export function gapPhrase(gaps: readonly (readonly [number, number])[]): string 
   if (spans.length <= 1) return `for ${spans.join('')}`;
   if (spans.length === 2) return `for ${spans[0]} or for ${spans[1]}`;
   return `for ${spans.slice(0, -1).join(', ')}, or for ${spans.at(-1)}`;
+}
+
+/** What the page's closing sentence says an entry holds: all of them, or only the ones with a page. */
+export function legalPageSentence(facts: Pick<LawOpeningFacts, 'everyEntryHasPage'>): string {
+  return facts.everyEntryHasPage
+    ? 'Each entry quotes the text itself, says what it changed, says where it stands today, and links to the official source.'
+    : 'Entries with a legal page quote the text itself, say what it changed, and link to the official source.';
 }

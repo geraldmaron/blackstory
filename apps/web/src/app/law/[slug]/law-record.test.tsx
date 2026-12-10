@@ -118,3 +118,73 @@ test('no map plate and no camera move: a law has a jurisdiction, not a location'
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('civil-rights-act-1964')} />);
   assert.doesNotMatch(html, /ds-record-map|mapmoment|data-moment-open/i);
 });
+
+test('the standing beat shows with a standing sentence or today paragraphs, the disclaimer once', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  const base = view.explainer!;
+  const count = (html: string) => html.split('not legal advice').length - 1;
+  const render = (explainer: typeof base, snapshot = view.snapshot) =>
+    renderToStaticMarkup(<LawRecordView {...view} snapshot={snapshot} explainer={explainer} />);
+
+  const plain = render(base);
+  assert.doesNotMatch(plain, /id="today"/);
+  assert.equal(count(plain), 1);
+
+  const standingOnly = render({ ...base, standing: 'Section 3 was amended in 1988.' });
+  assert.match(standingOnly, /id="today"/);
+  assert.match(standingOnly, /Where it stands today/);
+  assert.match(standingOnly, /Section 3 was amended in 1988\./);
+  assert.ok(standingOnly.indexOf('id="today"') > standingOnly.indexOf('id="why"'));
+  assert.ok(standingOnly.indexOf('id="today"') < standingOnly.indexOf('id="rights"'));
+  assert.equal(count(standingOnly), 1);
+
+  const both = render({ ...base, standing: 'Amended in 1988.', today: ['Still enforced today.'] });
+  assert.ok(both.indexOf('Amended in 1988.') < both.indexOf('Still enforced today.'));
+  assert.equal(count(both), 1);
+
+  const noRights = render({ ...base, today: ['Still enforced today.'], rightsToday: [] });
+  assert.doesNotMatch(noRights, /id="rights"/);
+  assert.equal(count(noRights), 1);
+
+  const rightsOnly = render(base);
+  assert.match(rightsOnly, /id="rights"/);
+  assert.equal(count(rightsOnly), 1);
+
+  const neither = render({ ...base, rightsToday: [] });
+  assert.doesNotMatch(neither, /id="rights"/);
+  assert.doesNotMatch(neither, /id="today"/);
+  assert.equal(count(neither), 1);
+  assert.ok(neither.indexOf('not legal advice') > neither.indexOf('id="why"'));
+});
+
+test('a historical proceeding says how it ended, with no status and no effect date', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  const snapshot = {
+    ...view.snapshot,
+    kind: 'historical-proceeding' as const,
+    lawStatus: 'historical' as const,
+  };
+  const html = renderToStaticMarkup(
+    <LawRecordView
+      {...view}
+      snapshot={snapshot}
+      explainer={{ ...view.explainer!, standing: 'He was returned in 1851.', rightsToday: [] }}
+    />,
+  );
+  assert.match(html, /Historical proceeding/);
+  assert.match(html, /How it ended/);
+  assert.doesNotMatch(html, /Where it stands today/);
+  assert.doesNotMatch(html, /Historical<\/|>Historical</);
+  assert.doesNotMatch(html, /Took effect|Decided|Applies (nationwide|statewide)/);
+  assert.equal(html.split('not legal advice').length - 1, 1);
+});
+
+test('a case reads as decided in a federal or state court', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  const html = renderToStaticMarkup(
+    <LawRecordView {...view} snapshot={{ ...view.snapshot, kind: 'landmark-case' }} />,
+  );
+  assert.match(html, /Federal court/);
+  assert.match(html, /Decided/);
+  assert.doesNotMatch(html, /Took effect/);
+});

@@ -316,3 +316,13 @@ test('a record titled a massacre is quiet even when its topics do not say so', (
   } as PublicEntityView;
   assert.match(render(titled, { point: POINT }), /<main[^>]*data-quiet=""/);
 });
+
+test('a law with a legal page links to it near the top, and one without says nothing', () => {
+  const law = seed('ent_dunbar_school_001');
+  const withPage = render(law, { lawPageHref: '/law/example-act' });
+  assert.match(withPage, /href="\/law\/example-act"/);
+  assert.match(withPage, /Read the law page/);
+  assert.match(withPage, /What it says, what it meant, and where it stands today/);
+  assert.ok(withPage.indexOf('id="law-page"') < withPage.indexOf('id="sources"'));
+  assert.doesNotMatch(render(law), /Read the law page/);
+});

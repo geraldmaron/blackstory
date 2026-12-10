@@ -10,6 +10,9 @@ const LAW_STATUS_LABELS: Readonly<Record<LawStatus, string>> = {
   repealed: 'Repealed',
   struck_down: 'Struck down',
   enjoined: 'Enjoined',
+  expired: 'Expired',
+  superseded: 'Superseded',
+  historical: 'Historical',
 };
 
 export function humanizeLegalKind(kind: string): string {
@@ -20,8 +23,20 @@ export function humanizeLegalTopic(topic: string): string {
   return LEGAL_TOPIC_LABELS[topic] ?? topic;
 }
 
-export function legalStatusDisplay(status: LawStatus): string {
-  return LAW_STATUS_LABELS[status];
+/** A case is "overruled" or "narrowed", not "struck down" or "amended". */
+const CASE_STATUS_LABELS: Readonly<Record<LawStatus, string>> = {
+  in_force: 'Still good law',
+  amended: 'Narrowed since',
+  repealed: 'Superseded',
+  struck_down: 'Overruled',
+  enjoined: 'Enjoined',
+  expired: 'Expired',
+  superseded: 'Superseded',
+  historical: 'Historical',
+};
+
+export function legalStatusDisplay(status: LawStatus, kind?: string): string {
+  return (kind === 'landmark-case' ? CASE_STATUS_LABELS : LAW_STATUS_LABELS)[status];
 }
 
 export function isLawStatus(value: string): value is LawStatus {

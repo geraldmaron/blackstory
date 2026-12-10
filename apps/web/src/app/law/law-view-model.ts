@@ -20,6 +20,8 @@ export type LegalBrowseItem = {
   readonly lawStatus?: LawStatus;
   readonly topics: readonly string[];
   readonly hasExplainer: boolean;
+  /** The catalog entity a snapshot row covers; lines name entries by entity id. */
+  readonly canonicalEntityId?: string;
   /** Plain-language opening line, so the row says what the law does. */
   readonly summary?: string;
   readonly effectiveYear?: number;
@@ -180,11 +182,18 @@ export function withoutRestatedTitle(summary: string, title: string): string {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+/** The entity a snapshot points to, as the loader froze it into the snapshot's payload. */
+export function canonicalEntityIdOf(snapshot: LegalSnapshotDocument): string | undefined {
+  const id = (snapshot as { readonly canonicalEntityId?: unknown }).canonicalEntityId;
+  return typeof id === 'string' ? id : undefined;
+}
+
 function snapshotToBrowseItem(
   snapshot: LegalSnapshotDocument,
   source: LegalCatalogSource,
 ): LegalBrowseItem {
   const explainer = source.explainerFor(snapshot.id);
+  const canonicalEntityId = canonicalEntityIdOf(snapshot);
   const summary = explainer?.whatItSays
     ? withoutRestatedTitle(firstSentence(explainer.whatItSays), snapshot.title)
     : undefined;
@@ -198,6 +207,7 @@ function snapshotToBrowseItem(
     lawStatus: snapshot.lawStatus,
     topics: snapshot.topics,
     hasExplainer: explainer !== undefined,
+    ...(canonicalEntityId ? { canonicalEntityId } : {}),
     ...(summary ? { summary } : {}),
     ...(snapshot.effectiveYear ? { effectiveYear: snapshot.effectiveYear } : {}),
   };

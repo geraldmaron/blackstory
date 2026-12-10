@@ -34,6 +34,7 @@ function explainer(
   rightsToday: LegalPlainLanguageExplainer['rightsToday'],
   primarySources: LegalPlainLanguageExplainer['primarySources'],
   termOfArtLinks?: LegalPlainLanguageExplainer['termOfArtLinks'],
+  now?: { standing?: string; today?: readonly string[] },
 ): LegalPlainLanguageExplainer {
   return {
     whatItSays,
@@ -43,6 +44,8 @@ function explainer(
     primarySources,
     reviewedAt: REVIEWED_AT,
     ...(termOfArtLinks !== undefined ? { termOfArtLinks } : {}),
+    ...(now?.standing !== undefined ? { standing: now.standing } : {}),
+    ...(now?.today !== undefined ? { today: now.today } : {}),
   };
 }
 

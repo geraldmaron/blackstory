@@ -75,11 +75,35 @@ function licenseWords(tag: string): string {
 export function LawRecordView({ snapshot, explainer, previous, next }: LawView) {
   const handoff = buildLawRecordsHandoff(snapshot);
   const jurisdiction = jurisdictionLabel(snapshot.jurisdictionId);
+  const hasStanding = Boolean(explainer?.standing) || (explainer?.today?.length ?? 0) > 0;
+  const hasRights = (explainer?.rightsToday.length ?? 0) > 0;
+  const isCase = snapshot.kind === 'landmark-case';
+  const isProceeding = snapshot.kind === 'historical-proceeding';
+  const placeDetail = isProceeding
+    ? undefined
+    : isCase
+      ? snapshot.jurisdictionId === 'us'
+        ? 'Federal court'
+        : 'State court'
+      : snapshot.kind === 'territorial-law'
+        ? 'Applied in the territory'
+        : snapshot.jurisdictionId === 'us'
+          ? 'Applies nationwide'
+          : 'Applies statewide';
+  const yearDetail = isProceeding
+    ? undefined
+    : isCase
+      ? 'Decided'
+      : snapshot.kind === 'executive-order'
+        ? 'Issued'
+        : 'Took effect';
 
   const meta = [
     humanizeLegalKind(snapshot.kind),
     jurisdiction,
-    legalStatusDisplay(snapshot.lawStatus),
+    ...(snapshot.lawStatus === 'historical'
+      ? []
+      : [legalStatusDisplay(snapshot.lawStatus, snapshot.kind)]),
   ];
 
   const sources: EvidenceItem[] = (
@@ -153,12 +177,12 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
         {
           label: 'Where',
           value: jurisdiction,
-          detail: snapshot.jurisdictionId === 'us' ? 'Applies nationwide' : 'Applies statewide',
+          ...(placeDetail ? { detail: placeDetail } : {}),
         },
         {
           label: 'When',
           value: snapshot.effectiveYear ? String(snapshot.effectiveYear) : 'Not dated yet',
-          ...(snapshot.effectiveYear ? { detail: 'Took effect' } : {}),
+          ...(snapshot.effectiveYear && yearDetail ? { detail: yearDetail } : {}),
         },
         {
           label: 'Evidence',
@@ -224,8 +248,23 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
             </RecordProse>
           </RecordBeat>
 
-          <RecordBeat id="rights" title={LEGAL_SECTION_LABELS.rightsToday}>
-            {explainer.rightsToday.length > 0 ? (
+          {hasStanding ? (
+            <RecordBeat
+              id="today"
+              title={isProceeding ? LEGAL_SECTION_LABELS.outcome : LEGAL_SECTION_LABELS.today}
+            >
+              <RecordProse>
+                {explainer.standing ? <p>{explainer.standing}</p> : null}
+                {explainer.today?.map((paragraph) => (
+                  <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                ))}
+              </RecordProse>
+              {hasRights ? null : <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>}
+            </RecordBeat>
+          ) : null}
+
+          {hasRights ? (
+            <RecordBeat id="rights" title={LEGAL_SECTION_LABELS.rightsToday}>
               <RecordConnections
                 connections={explainer.rightsToday.map((bullet) => ({
                   href: bullet.agencyUrl,
@@ -234,9 +273,11 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
                   external: true,
                 }))}
               />
-            ) : null}
+              <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>
+            </RecordBeat>
+          ) : hasStanding ? null : (
             <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>
-          </RecordBeat>
+          )}
         </>
       ) : null}
 
