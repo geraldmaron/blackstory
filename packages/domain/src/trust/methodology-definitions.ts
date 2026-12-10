@@ -58,8 +58,8 @@ export const ENTITY_STATUS_VOCABULARY: Readonly<
                 : status === 'expired'
                   ? 'The measure lapsed by its own terms or its purpose was carried out.'
                   : status === 'superseded'
-                    ? 'Later law or rulings displaced the measure, though it was never formally repealed or overruled.'
-                    : 'A proceeding with an outcome and no continuing legal status.',
+                    ? 'Later law or rulings took the place of the measure or took away its force.'
+                    : 'A proceeding, or a group of measures with different fates, with no single legal status today.',
   })),
   movement: MOVEMENT_STATUSES.map((status) => ({
     value: status,

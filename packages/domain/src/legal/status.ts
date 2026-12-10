@@ -24,9 +24,9 @@ export const LAW_STATUS_DESCRIPTIONS: Readonly<Record<LawStatus, string>> = {
   struck_down: 'A court ruled this provision unconstitutional; it is not enforceable.',
   enjoined: 'A court order currently blocks enforcement while litigation continues.',
   expired: 'This measure lapsed by its own terms or its purpose was carried out.',
-  superseded:
-    'Later law or rulings displaced this, though it was never formally repealed or overruled.',
-  historical: 'A proceeding with an outcome and no continuing legal status.',
+  superseded: 'Later law or rulings took the place of this or took away its force.',
+  historical:
+    'A proceeding, or a group of measures with different fates, with no single legal status today.',
 };
 
 export function isLawStatus(value: string): value is LawStatus {

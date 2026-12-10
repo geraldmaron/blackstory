@@ -121,9 +121,10 @@ test('no map plate and no camera move: a law has a jurisdiction, not a location'
 
 test('the standing beat shows with a standing sentence or today paragraphs, the disclaimer once', () => {
   const view = okViewFor('fair-housing-act-1968');
-  const base = view.explainer!;
+  // The seed page now carries its own standing and today text; start from a page without them.
+  const { standing: _standing, today: _today, ...base } = view.explainer!;
   const count = (html: string) => html.split('not legal advice').length - 1;
-  const render = (explainer: typeof base, snapshot = view.snapshot) =>
+  const render = (explainer: NonNullable<typeof view.explainer>, snapshot = view.snapshot) =>
     renderToStaticMarkup(<LawRecordView {...view} snapshot={snapshot} explainer={explainer} />);
 
   const plain = render(base);
