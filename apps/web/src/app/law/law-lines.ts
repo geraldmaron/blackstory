@@ -14,6 +14,27 @@ export type LawLine = {
 
 export const LAW_LINES: readonly LawLine[] = [
   {
+    id: 'slavery',
+    title: 'Slavery and freedom',
+    lede: 'Laws and cases on slavery and on where Black people could live free, from the Missouri Compromise in 1820 to the Thirteenth Amendment in 1865.',
+    entries: [
+      'ent_law_missouri_compromise_1820',
+      'ent_amistad_case_001',
+      'ent_creole_case_001',
+      'west_oregon_black_exclusion_laws_q39086930',
+      'gap_compromise_of_1850',
+      'ent_law_fugitive_slave_act_1850',
+      'ent_law_indiana_constitution_1851_article_xiii',
+      'ent_law_illinois_black_law_1853',
+      'ent_law_kansas_nebraska_act_1854',
+      'ent_anthony_burns_case_001',
+      'ent_case_dred_scott_v_sandford_1857',
+      'ent_law_emancipation_proclamation_1863',
+      'ent_law_freedmens_bureau_act_1865',
+      'thirteenth-amendment',
+    ],
+  },
+  {
     id: 'equal-protection',
     title: 'Citizenship and equal protection',
     lede: 'From Dred Scott, which held that Black Americans could not be citizens, to the Fourteenth Amendment and the rulings that have read it since.',
@@ -27,6 +48,7 @@ export const LAW_LINES: readonly LawLine[] = [
       'ent_case_us_v_cruikshank_1876',
       'ent_case_civil_rights_cases_1883',
       'ent_case_plessy_v_ferguson_1896',
+      'ent_law_virginia_racial_integrity_act_1924',
       'ent_case_hernandez_v_texas_1954',
       'brown-v-board-of-education',
       'ent_case_bolling_v_sharpe_1954',
@@ -44,6 +66,7 @@ export const LAW_LINES: readonly LawLine[] = [
     entries: [
       'ent_law_new_york_constitution_1821_article_ii',
       'ent_law_pennsylvania_constitution_1838_article_iii',
+      'ent_law_reconstruction_act_1867',
       'fifteenth-amendment',
       'ent_law_enforcement_act_1870',
       'ent_case_us_v_reese_1876',
@@ -81,6 +104,7 @@ export const LAW_LINES: readonly LawLine[] = [
       'ent_case_bolling_v_sharpe_1954',
       'gap_brown_ii',
       'ent_case_cooper_v_aaron_1958',
+      'gap_executive_order_11111',
       'gap_hobson_v_gardner',
       'ent_case_green_v_new_kent_county_1968',
       'ent_case_swann_v_charlotte_mecklenburg_1971',

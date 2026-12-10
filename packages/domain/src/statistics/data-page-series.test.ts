@@ -409,3 +409,26 @@ test('mortgage denial is national when both CFPB series have rows, Cook County o
   ]);
   assert.equal(half.hmdaDenialRates.geographyLabel, 'Cook County, Illinois');
 });
+
+test('a warehouse row that names its source by a slug is cited under the table’s own name', () => {
+  const a1 =
+    'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx';
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    {
+      ...nationRow('cps-a1-turnout-black-nation', '2020', 62.6),
+      source: 'us-census-cps',
+      sourceUrl: a1,
+    },
+    {
+      ...nationRow('cps-a1-turnout-white-nation', '2020', 70.9),
+      source: 'us-census-cps',
+      sourceUrl: a1,
+    },
+  ]);
+  assert.deepEqual(merged.presidentialTurnout?.sources, [
+    {
+      label: 'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
+      url: a1,
+    },
+  ]);
+});

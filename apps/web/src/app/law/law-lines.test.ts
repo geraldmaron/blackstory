@@ -1,5 +1,5 @@
 /**
- * The seven lines through the law: every key resolves against a fixture built from the published
+ * The eight lines through the law: every key resolves against a fixture built from the published
  * ids, so a typo in `law-lines.ts` fails here; the `line` param filters, composes and is dropped
  * when unknown; a line with too few rows is not offered.
  */
@@ -15,6 +15,21 @@ const source = seedLegalCatalog();
 
 /** The record ids the lines name, as published. The twelve snapshot slugs come from the seed. */
 const RECORD_IDS = [
+  'ent_law_missouri_compromise_1820',
+  'ent_amistad_case_001',
+  'ent_creole_case_001',
+  'west_oregon_black_exclusion_laws_q39086930',
+  'gap_compromise_of_1850',
+  'ent_law_fugitive_slave_act_1850',
+  'ent_law_indiana_constitution_1851_article_xiii',
+  'ent_law_illinois_black_law_1853',
+  'ent_law_kansas_nebraska_act_1854',
+  'ent_anthony_burns_case_001',
+  'ent_law_emancipation_proclamation_1863',
+  'ent_law_freedmens_bureau_act_1865',
+  'ent_law_virginia_racial_integrity_act_1924',
+  'ent_law_reconstruction_act_1867',
+  'gap_executive_order_11111',
   'ent_case_bailey_v_alabama_1911',
   'ent_case_batson_v_kentucky_1986',
   'ent_case_berea_college_v_kentucky_1908',
@@ -119,7 +134,8 @@ test('every key in every line resolves to a row', () => {
 test('a line with fewer than three resolved rows is not offered; an unresolved key is skipped', () => {
   const some = catalogRows.filter((row) => row.id !== 'ent_case_dred_scott_v_sandford_1857');
   const first = offeredLines(some).find((line) => line.id === 'equal-protection');
-  assert.equal(first?.rowIds.length, LAW_LINES[0]!.entries.length - 1);
+  const whole = LAW_LINES.find((line) => line.id === 'equal-protection')!;
+  assert.equal(first?.rowIds.length, whole.entries.length - 1);
   const two = catalogRows.filter((row) =>
     ['ent_case_bailey_v_alabama_1911', 'thirteenth-amendment'].includes(
       'slug' in row ? (row.slug ?? row.id) : row.id,

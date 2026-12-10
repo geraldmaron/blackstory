@@ -123,6 +123,29 @@ const BJS_JAIL_TABLE_10 = {
   url: 'https://bjs.ojp.gov/document/ji24st.zip',
 } as const;
 
+// The edition before, whose 2015 to 2020 cells match Table 10 exactly.
+const BJS_JAIL_2023_TABLE_8 = {
+  label:
+    'Bureau of Justice Statistics, Jail Inmates in 2023 – Statistical Tables (NCJ 309965), Table 8',
+  url: 'https://bjs.ojp.gov/document/ji23st.zip',
+} as const;
+
+// Labeled here because the warehouse rows carry a slug or the agency name alone.
+const CENSUS_POVERTY_TABLE_2 = {
+  label: 'U.S. Census Bureau, Historical Poverty Tables: People, Table 2',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-poverty-people/hstpov2.xlsx',
+} as const;
+
+const CENSUS_INCOME_TABLE_H5 = {
+  label: 'U.S. Census Bureau, Historical Income Tables: Households, Table H-5',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx',
+} as const;
+
+const CENSUS_VOTING_TABLE_A1 = {
+  label: 'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx',
+} as const;
+
 const BJS_ADMISSIONS_1926_86 = {
   label:
     'Bureau of Justice Statistics, Race of Prisoners Admitted to State and Federal Institutions, 1926-86 (NCJ 125618)',
@@ -842,6 +865,12 @@ export function mergeDataPageIndicatorBundle(
             'Consumer Financial Protection Bureau, Mortgage Market Activity and Trends (HMDA data points), Table 4A',
           url: hmdaNation.sources[0]?.url ?? '',
         },
+        // The edition before states the 2022 rates in its text (16.8 and 6.7 percent).
+        {
+          label:
+            'Consumer Financial Protection Bureau, Data Point: 2022 Mortgage Market Activity and Trends',
+          url: 'https://files.consumerfinance.gov/f/documents/cfpb_data-point-mortgage-market-activity-trends_report_2023-09.pdf',
+        },
       ].filter((source) => source.url !== ''),
     };
   }
@@ -933,7 +962,7 @@ export function mergeDataPageIndicatorBundle(
       { id: 'white', label: 'White', metricId: 'bjs-jail-rate-white-nation' },
       { id: 'hispanic', label: 'Hispanic', metricId: 'bjs-jail-rate-hispanic-nation' },
     ],
-    sources: [BJS_JAIL_TABLE_10],
+    sources: [BJS_JAIL_TABLE_10, BJS_JAIL_2023_TABLE_8],
   });
   const prisonAdmissionsShare = buildNationalSeries(rows, {
     id: 'justice-bjs-admissions-share-nation',
@@ -1012,6 +1041,7 @@ export function mergeDataPageIndicatorBundle(
         metricId: 'census-p2-poverty-rate-white-nh-nation',
       },
     ],
+    sources: [CENSUS_POVERTY_TABLE_2],
   });
   const medianHouseholdIncome = buildNationalSeries(rows, {
     id: 'work-census-median-income-nation',
@@ -1029,6 +1059,7 @@ export function mergeDataPageIndicatorBundle(
         metricId: 'census-h5-median-hh-income-white-nh-nation',
       },
     ],
+    sources: [CENSUS_INCOME_TABLE_H5],
   });
   const presidentialTurnout = buildNationalSeries(rows, {
     id: 'vote-cps-turnout-nation',
@@ -1047,6 +1078,7 @@ export function mergeDataPageIndicatorBundle(
         metricId: 'cps-a1-turnout-white-incl-hispanic-nation',
       },
     ],
+    sources: [CENSUS_VOTING_TABLE_A1],
   });
 
   // Two rows a state: the earlier period is before the Voting Rights Act, the later after. A state
