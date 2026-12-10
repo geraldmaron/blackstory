@@ -56,10 +56,13 @@ Do not manufacture disagreement or give a weak objection equal weight to strong 
 ## Output and independence
 
 Return **ready to publish / revise / hold**, findings and dispositions,
-draft revision, evidence inspected and limits. Record whether this was self-review or
-an independent review. Repeating a prompt or changing a model does not establish
-independence of sources or reviewers. Request a separate reviewer for unresolved or
-consequential disputed claims; do not claim one ran when none did.
+draft revision, evidence inspected and limits. Record whether this was self-review or an independent review, and which model and
+session ran it. An independent review may be a person, another agent, a different model
+or a fresh-context session, under the conditions in the fact protocol (section 3): no
+drafter conversation, the draft and evidence map only, and sources opened by the
+reviewer. Changing the model or repeating the prompt without those conditions is not
+independence. For consequential disputed claims, prefer a different model family for
+this review. Do not claim a review ran when none did.
 
 Who may publish is set in [publication authority](../../../docs/research/README.md#publication-authority).
 Truthful claims need not be weakened to avoid controversy; unsupported claims
