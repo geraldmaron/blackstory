@@ -1094,7 +1094,7 @@ export function mergeDataPageIndicatorBundle(
           id: 'vote-usccr-registration-south',
           title: 'Registration before and after the Voting Rights Act, ten Southern states',
           caption:
-            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates.",
+            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which is left out here.",
           geographyLabel: 'Ten Southern states',
           unit: 'percent',
           yAxisLabel: 'Registered, percent of voting-age nonwhite population',
@@ -1110,6 +1110,11 @@ export function mergeDataPageIndicatorBundle(
             {
               label: 'U.S. Commission on Civil Rights, Political Participation (1968), pp. 12-13',
               url: registrationPairs[0]!.before.sourceUrl,
+            },
+            // A second scan of the same report, read cell by cell against the first.
+            {
+              label: 'The same report at the Thurgood Marshall Law Library, University of Maryland',
+              url: 'https://www2.law.umaryland.edu/marshall/usccr/documents/cr12p753.pdf',
             },
           ],
         };
