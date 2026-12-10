@@ -11,16 +11,15 @@
  * With no light (a record with no public place, or a page that is not about one) the stage rests
  * on the country.
  *
- * The map is the reader's to steer (`steer`, on by default): it drags and zooms in the band, the
- * two buttons zoom it, and a pressed light opens its record unless the page set its own
- * `engine.onPick` (the Archive goes to the row). A wheel or one finger still scrolls the page;
+ * The map is the reader's to steer (`steer`, on by default; see HoldSteer): it drags and zooms
+ * in the band, opens to the full window, and a pressed light shows its card. A wheel or one finger still scrolls the page;
  * zooming by gesture takes Ctrl or two fingers (MapLibre's cooperative gestures).
  */
-import React, { useEffect, useMemo, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import type { Light } from '../../lib/night/lights';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
-import { isPhone, openingCamera, type NightEngine } from './night-engine';
+import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
 import { useNightStage } from './NightStage';
 
 void React;
@@ -72,7 +71,8 @@ export function NightHold({
     // under the solid page below the band.
     const padding = () => {
       const band = top.offsetHeight;
-      const box = card?.getBoundingClientRect();
+      // Hidden in full screen, where the map has the whole window.
+      const box = card && card.offsetHeight > 0 ? card.getBoundingClientRect() : undefined;
       const bar = Math.min(118, Math.round(window.innerHeight * 0.18));
       const under = Math.max(0, window.innerHeight - band);
       const phone = isPhone();
@@ -91,6 +91,10 @@ export function NightHold({
     engine.asleep = false;
     engine.interactive(steer);
     if (steer) engine.map.cooperativeGestures.enable();
+    engine.setYear(2100);
+    engine.ribbonAt(1, 2100);
+    engine.select(light);
+    engine.whereName = () => 'United States';
 
     const cold = performance.now() - engine.born < 1500;
     const cut = engine.still || quiet || cold;
@@ -163,11 +167,15 @@ export function NightHold({
         asleep = gone;
         engine.asleep = gone;
       }
-      engine.tie(card, light, light ? clamp(1 - window.scrollY / (band * 0.45)) : 0);
+      // No line to a caption that full screen has put away.
+      const shown = !!card && card.offsetHeight > 0;
+      engine.tie(card, light, light && shown ? clamp(1 - window.scrollY / (band * 0.45)) : 0);
     };
     onScroll();
     const onResize = () => {
-      if (settled) engine.map.setPadding(padding());
+      onScroll();
+      // Eased, so what was framed stays framed in the room the map now has.
+      if (settled) engine.map.easeTo({ padding: padding(), duration: engine.still ? 0 : 500 });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
@@ -191,39 +199,123 @@ export function NightHold({
   return (
     <>
       <span ref={markRef} hidden />
-      {steer && engine ? <HoldSteer engine={engine} own={light?.id} /> : null}
+      {steer && engine ? <HoldSteer engine={engine} own={light} /> : null}
     </>
   );
 }
 
 /**
- * The reader's hand on a document's map: two zoom buttons, and a pressed light opens its record.
- * Mounted only once the stage exists, so a page rendered without one never asks for a router.
+ * The reader's hand on a document's map: zoom, full screen, the name of the light under the
+ * pointer, and a card for the light they press. Mounted only once the stage exists, so a page
+ * rendered without one never asks for the router's links.
+ *
+ * Full screen gives the map the window: the caption and the page step aside (the Archive keeps
+ * its filters, over the map), gestures no longer need Ctrl or two fingers, and Escape or the same
+ * button returns the page.
  */
-function HoldSteer({
-  engine,
-  own,
-}: {
-  readonly engine: NightEngine;
-  readonly own: string | undefined;
-}) {
-  const router = useRouter();
+function HoldSteer({ engine, own }: { readonly engine: NightEngine; readonly own: Light | null }) {
+  const [full, setFull] = useState(false);
+  const [picked, setPicked] = useState<Light | null>(null);
+  const tipRef = useRef<HTMLParagraphElement | null>(null);
+
   useEffect(() => {
-    engine.onPick = (picked) => {
-      if (picked.id !== own) router.push(picked.href);
+    engine.onPick = (light) => {
+      if (light.id === own?.id) return;
+      setPicked(light);
+      engine.select(light);
+    };
+    engine.onHover = (light, at) => {
+      const tip = tipRef.current;
+      if (!tip) return;
+      tip.hidden = !light;
+      if (!light) return;
+      tip.textContent = light.name;
+      tip.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     };
     return () => {
       engine.onPick = null;
+      engine.onHover = null;
     };
-  }, [engine, own, router]);
+  }, [engine, own]);
+
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.ds-night');
+    if (!root) return undefined;
+    if (full) {
+      root.dataset.map = 'full';
+      window.scrollTo(0, 0);
+      engine.map.cooperativeGestures.disable();
+    } else {
+      delete root.dataset.map;
+      engine.map.cooperativeGestures.enable();
+    }
+    // The hold measures the room the map has from the page; it has just changed.
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && full) setFull(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKey);
+      delete root.dataset.map;
+    };
+  }, [engine, full]);
+
+  const close = () => {
+    setPicked(null);
+    engine.select(own);
+  };
+
   return (
-    <p className="ds-night-zoom">
-      <button type="button" aria-label="Zoom the map in" onClick={() => engine.map.zoomIn()}>
-        +
-      </button>
-      <button type="button" aria-label="Zoom the map out" onClick={() => engine.map.zoomOut()}>
-        −
-      </button>
-    </p>
+    <>
+      <p className="ds-night-zoom">
+        <button
+          type="button"
+          aria-pressed={full}
+          aria-label="Full screen map"
+          onClick={() => setFull(!full)}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d={
+                full
+                  ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
+                  : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+              }
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+            />
+          </svg>
+        </button>
+        <button type="button" aria-label="Zoom the map in" onClick={() => engine.map.zoomIn()}>
+          +
+        </button>
+        <button type="button" aria-label="Zoom the map out" onClick={() => engine.map.zoomOut()}>
+          −
+        </button>
+      </p>
+      <p className="ds-night-tip" ref={tipRef} hidden aria-hidden="true" />
+      <div aria-live="polite">
+        {picked ? (
+          <aside className="ds-night-pick ds-night-glass" aria-label="Chosen record">
+            <p className="ds-night-eyebrow">
+              {kindLabel(picked.kind)} · {eraLabel(picked)}
+            </p>
+            <h2>{picked.name}</h2>
+            <p className="ds-night-note">{placedWords(picked)}</p>
+            <p className="ds-night-actions">
+              <Link className="ds-night-btn is-primary" href={picked.href}>
+                Open the record
+              </Link>
+              <button className="ds-night-btn" type="button" onClick={close}>
+                Close
+              </button>
+            </p>
+          </aside>
+        ) : null}
+      </div>
+    </>
   );
 }

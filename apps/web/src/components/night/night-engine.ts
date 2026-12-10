@@ -91,6 +91,10 @@ export class NightEngine {
   /** The name the header shows when no record is chosen. */
   whereName: () => string = () => 'United States';
   onPick: ((light: Light) => void) | null = null;
+  /** The light under the pointer, or null once it has left one; `at` is in the map's own pixels. */
+  onHover: ((light: Light | null, at: { readonly x: number; readonly y: number }) => void) | null =
+    null;
+  private hovered: Light | null = null;
   private onDecade: ((bucket: number) => void) | null = null;
   private narrowed = false;
 
@@ -199,8 +203,17 @@ export class NightEngine {
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;
-      const over = map.queryRenderedFeatures(event.point, { layers: [NIGHT_LIGHT_LAYER] }).length;
-      map.getCanvas().style.cursor = over ? 'pointer' : '';
+      const hit = map.queryRenderedFeatures(event.point, { layers: [NIGHT_LIGHT_LAYER] })[0];
+      const light = hit ? (lights[Number(hit.properties.i)] ?? null) : null;
+      map.getCanvas().style.cursor = light ? 'pointer' : '';
+      if (light === this.hovered) return;
+      this.hovered = light;
+      this.onHover?.(light, event.point);
+    });
+    map.on('mouseout', () => {
+      if (!this.hovered) return;
+      this.hovered = null;
+      this.onHover?.(null, { x: 0, y: 0 });
     });
     for (const type of ['mousedown', 'touchstart', 'wheel', 'keydown'] as const) {
       map.getCanvas().addEventListener(type, this.stopOrbit, { passive: true });
@@ -281,7 +294,7 @@ export class NightEngine {
     for (const light of this.lights) {
       this.map.setFeatureState(
         { source: 'rec', id: light.i + 1 },
-        { out: ids ? !ids.has(light.id) : false },
+        { out: ids ? !ids.has(light.id) : false, held: ids ? ids.has(light.id) : false },
       );
     }
   }

@@ -460,7 +460,27 @@ Each is a document on the stage: the map band with a glass caption, then the pag
   comparison, mono labels, hairline grids. The rules section no longer opens by describing the
   page. Each figure page takes the same frame.
 
-Not built: zoom buttons on the Archive's map, and the story page's camera travel, which waits on the
+### The map in a document's band (owner, 2026-12-09: "challenge the full map experience")
+
+What was wrong, found by using it: every filter choice was a plain link that reloaded the page and
+the map with it; a narrowed list left a handful of pin-point lights on a wide map; a light did
+not say what it was until pressed, and pressing it left the page; the filters sat below the band,
+so a reader chose one without the map in view; and the map could not be given the window.
+
+What a document's map does now, on every page but the memorial (`NightHold`, `HoldSteer`):
+
+- It drags and zooms in the band, with zoom buttons. A wheel or one finger still scrolls the page.
+- **Full screen** gives it the window; Escape or the same button returns the page. The Archive
+  keeps its filters and chosen chips over the map there.
+- The light under the pointer shows its name. A pressed light shows a card (kind, years, name,
+  how precisely it is placed) with "Open the record"; it no longer leaves the page.
+- A narrowed list's lights are drawn larger.
+- The Archive follows its own filter, chip, view and page links without a reload, so the map
+  stays lit and the reader sees which lights a choice kept.
+- A place field and a locate button in the Archive, Stories and Data captions open Nearby there.
+
+Not built: a list of the records in view beside the full-screen map, lights that tell kinds
+apart, grouping where many lights share a city, and the story page's camera travel, which waits on the
 `subjects` field in section 6.
 
 ## 11. Order of work and who does it

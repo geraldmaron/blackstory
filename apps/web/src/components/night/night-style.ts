@@ -39,9 +39,12 @@ const on: ExpressionSpecification = [
 ];
 const sited: ExpressionSpecification = ['>=', ['get', 'p'], SITED_RANK];
 /** A light's radius once its decade has come: `a` when lit, nothing before. */
-const r = (a: number): ExpressionSpecification => ['case', on, a, 0];
+// A light a narrowed list holds is drawn larger, so a short list is not lost on a wide map.
+const held: ExpressionSpecification = ['boolean', ['feature-state', 'held'], false];
+const lit = (a: number): ExpressionSpecification => ['case', held, a * 1.9, a];
+const r = (a: number): ExpressionSpecification => ['case', on, lit(a), 0];
 /** At street level only a record with a real site or area is a light. */
-const rSited = (a: number): ExpressionSpecification => ['case', ['all', on, sited], a, 0];
+const rSited = (a: number): ExpressionSpecification => ['case', ['all', on, sited], lit(a), 0];
 const zoomed = (...stops: (number | ExpressionSpecification)[]): ExpressionSpecification =>
   ['interpolate', ['linear'], ['zoom'], ...stops] as ExpressionSpecification;
 const COOL: ExpressionSpecification = [

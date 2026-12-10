@@ -2151,3 +2151,103 @@ a.ds-night-row {
     left: auto;
   }
 }
+
+/* The name of the light under the pointer. */
+.ds-night-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 12; /* local: over the map and the captions, under the header */
+  margin: var(--ds-space-3) 0 0 var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-night-ink);
+  color: var(--night-text);
+  font-size: var(--ds-text-body-sm);
+  pointer-events: none;
+  max-width: 18rem;
+}
+
+/* The card of a pressed light, beside the zoom buttons. */
+.ds-night-pick {
+  position: absolute;
+  top: calc(var(--night-bar) + var(--ds-space-6));
+  right: calc(var(--night-gutter) + 3.75rem);
+  z-index: 5; /* local: over the band, under the header */
+  width: min(22rem, calc(100% - 2 * var(--night-gutter) - 3.75rem));
+  padding: var(--ds-space-5);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-lg);
+  pointer-events: auto;
+}
+
+.ds-night-pick h2 {
+  margin: var(--ds-space-2) 0;
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-subtitle);
+  line-height: 1.15;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night-pick {
+    top: calc(var(--night-bar) + 8rem);
+    right: var(--night-gutter);
+    left: var(--night-gutter);
+    width: auto;
+  }
+}
+
+/* ---- Full screen: the map takes the window and the page steps aside ---- */
+
+.ds-night[data-map='full'] .ds-night-doc__top {
+  min-height: 100svh;
+}
+
+.ds-night[data-map='full'] .ds-night-doc__top .ds-night-card,
+.ds-night[data-map='full'] .ds-night-doc__sheet {
+  display: none;
+}
+
+/* Nothing under the map to scroll to while it has the window. */
+html:has(.ds-night[data-map='full']) {
+  overflow: hidden;
+}
+
+/* The Archive keeps its filters and the chips of what is chosen, over the map. */
+.ds-night[data-map='full'] .ds-records .ds-night-doc__sheet {
+  position: fixed;
+  top: calc(var(--night-bar) + var(--ds-space-4));
+  right: calc(var(--night-gutter) + 3.75rem);
+  left: var(--night-gutter);
+  z-index: 6; /* local: over the band, under the header */
+  display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.ds-night[data-map='full'] .ds-records .ds-night-doc__sheet::before,
+.ds-night[data-map='full']
+  .ds-records
+  .ds-night-doc__sheet
+  > :not(.ds-records-toolbar, .ds-records-active) {
+  display: none;
+}
+
+.ds-night[data-map='full'] .ds-records .ds-night-doc__sheet > * {
+  pointer-events: auto;
+}
+
+/* Under the Archive's filters and its chips, not behind them. */
+.ds-night[data-map='full'] .ds-records :is(.ds-night-zoom, .ds-night-pick) {
+  top: calc(var(--night-bar) + 9.5rem);
+}
+
+/* Phone: the filters take the timeline's place; Era is one of them. */
+@media (max-width: 47.9375rem) {
+  .ds-night[data-map='full']:has(.ds-records) .ds-night-ribbon {
+    display: none;
+  }
+}

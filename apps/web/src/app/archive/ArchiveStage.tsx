@@ -6,9 +6,8 @@
  * out, the camera frames the ground the list covers, the row under the pointer or the keyboard
  * is the light the stage picks out, and a step of the timeline is that decade as a filter.
  *
- * The map is the reader's to steer here: drag it, zoom it, and press a light to reach its row (or
- * its record, when the row is on another page of the list). A wheel or one finger still scrolls
- * the page; zooming takes Ctrl or two fingers (MapLibre's cooperative gestures).
+ * A filter is a link to the same page; it is followed without a reload, so the map stays up and
+ * the reader sees which lights the choice kept.
  *
  * The timeline is a pointer's shortcut. The same choice is the Era menu in the toolbar, which is
  * the keyboard's and a screen reader's way to it.
@@ -63,14 +62,21 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       if (href) router.push(href);
     });
 
-    // Over the hold's own answer to a pressed light (NightHold, which runs first).
-    engine.onPick = (light) => {
-      if (held && !held.set.has(light.id)) return;
-      const row = document.querySelector<HTMLElement>(`[data-record-id="${CSS.escape(light.id)}"]`);
-      if (!row) return router.push(light.href);
-      row.scrollIntoView({ block: 'center', behavior: engine.still ? 'auto' : 'smooth' });
-      row.focus({ preventScroll: true });
+    // A filter, a chip, a page or a view is the same page again: go there without reloading, so
+    // the map stays lit and only the lights that leave the list go out.
+    const onLink = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(link instanceof HTMLAnchorElement) || link.target || link.origin !== location.origin)
+        return;
+      if (link.pathname !== '/archive') return;
+      event.preventDefault();
+      // An open filter menu closes with the choice, as it did when the page reloaded.
+      link.closest<HTMLElement>('[popover]')?.hidePopover();
+      router.push(link.pathname + link.search, { scroll: false });
     };
+    document.addEventListener('click', onLink);
 
     const byId = new Map(lights.map((light) => [light.id, light]));
     const rowLight = (target: EventTarget | null) => {
@@ -107,7 +113,7 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       document.removeEventListener('focusin', onEnter);
       document.removeEventListener('pointerout', onLeave);
       document.removeEventListener('focusout', onLeave);
-      engine.onPick = null;
+      document.removeEventListener('click', onLink);
       engine.decadeInput(null);
       engine.only(null);
       engine.showEra(null);
