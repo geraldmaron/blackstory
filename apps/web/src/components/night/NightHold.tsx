@@ -18,7 +18,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { eraLabel, kindLabel, tipLines, type Light } from '../../lib/night/lights';
+import { eraLabel, kindLabel, tipLines, townHref, type Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
 import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
 import { NightPlace } from './NightPlace';
@@ -284,11 +284,13 @@ function HoldSteer({
       });
       tip.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     };
+    engine.onTown = (place) => router.push(townHref(place));
     return () => {
       engine.onPick = null;
       engine.onHover = null;
+      engine.onTown = null;
     };
-  }, [engine, own]);
+  }, [engine, own, router]);
 
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.ds-night');

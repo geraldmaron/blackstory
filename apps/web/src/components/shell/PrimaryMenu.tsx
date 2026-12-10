@@ -87,6 +87,7 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
                     href={link.href}
                     aria-current={pathname === link.href.split('?')[0] ? 'page' : undefined}
                   >
+                    <DestinationIcon id={link.icon} />
                     {link.label}
                   </Link>
                 </li>

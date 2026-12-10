@@ -123,11 +123,34 @@ export function eraLabel(light: Pick<Light, 'first' | 'last'>): string {
   return light.first === light.last ? `${light.first}s` : `${light.first}s to ${light.last}s`;
 }
 
+/**
+ * Records placed only to a town or county, counted by place, at the mean of where they sit. The
+ * map draws each as one count at street level, where those records are not lights.
+ * shortcut: the count ignores the year the timeline stands at, recount by year if a page needs it.
+ */
+export function townCounts(
+  lights: readonly Light[],
+): { readonly place: string; readonly n: number; readonly c: Point }[] {
+  const towns = new Map<string, { n: number; lng: number; lat: number }>();
+  for (const light of lights) {
+    if (light.rank >= SITED_RANK || !light.place) continue;
+    const town = towns.get(light.place) ?? { n: 0, lng: 0, lat: 0 };
+    town.n += 1;
+    town.lng += light.c[0];
+    town.lat += light.c[1];
+    towns.set(light.place, town);
+  }
+  return [...towns].map(([place, t]) => ({ place, n: t.n, c: [t.lng / t.n, t.lat / t.n] }));
+}
+
 /** The hover card of a light: its name, where and when, and its source count. */
 export function tipLines(light: Light): readonly [string, string, string] {
   const sources = `${light.sources.toLocaleString('en-US')} ${light.sources === 1 ? 'source' : 'sources'}`;
   return [light.name, `${light.place} · ${eraLabel(light)}`, sources];
 }
+
+/** The Archive list searched for a town: where a town count leads. */
+export const townHref = (place: string): string => `/archive?q=${encodeURIComponent(place)}`;
 
 export function kindLabel(kind: string): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1);

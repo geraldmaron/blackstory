@@ -11,7 +11,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { tipLines, type Light } from '../../lib/night/lights';
+import { tipLines, townHref, type Light } from '../../lib/night/lights';
 import { nightPadding, openingCamera } from '../../components/night/night-engine';
 import {
   along,
@@ -372,26 +372,39 @@ export function Journey({
   // press on the page keeps its own click.
   useEffect(() => {
     if (!engine) return undefined;
-    const lightUnder = (event: MouseEvent): Light | null => {
+    const at = (event: MouseEvent): readonly [number, number] | null => {
       if (!(event.target instanceof Element) || event.target.closest(PRESSABLE)) return null;
       const box = engine.map.getCanvas().getBoundingClientRect();
-      return engine.lightAt(event.clientX - box.left, event.clientY - box.top, 12);
+      return [event.clientX - box.left, event.clientY - box.top];
     };
     const onMove = (event: MouseEvent) => {
-      const light = lightUnder(event);
+      const xy = at(event);
+      const light = xy && engine.lightAt(xy[0], xy[1], 12);
+      const town = xy && !light ? engine.townAt(xy[0], xy[1]) : null;
       const tip = tipRef.current;
-      document.documentElement.style.cursor = light ? 'pointer' : '';
+      document.documentElement.style.cursor = light || town ? 'pointer' : '';
       if (!tip) return;
-      tip.hidden = !light;
-      if (!light) return;
-      tipLines(light).forEach((line, n) => {
+      tip.hidden = !light && !town;
+      const lines = light
+        ? tipLines(light)
+        : town && [
+            `${town.n.toLocaleString('en-US')} ${town.n === 1 ? 'record' : 'records'}`,
+            town.place,
+            'Placed to the town, not to a site',
+          ];
+      if (!lines) return;
+      lines.forEach((line, n) => {
         tip.children[n]!.textContent = line;
       });
       tip.style.transform = `translate(${Math.round(event.clientX)}px, ${Math.round(event.clientY)}px)`;
     };
     const onPress = (event: MouseEvent) => {
-      const light = lightUnder(event);
+      const xy = at(event);
+      if (!xy) return;
+      const light = engine.lightAt(xy[0], xy[1], 12);
+      const town = light ? null : engine.townAt(xy[0], xy[1]);
       if (light) router.push(light.href);
+      else if (town) router.push(townHref(town.place));
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('click', onPress);

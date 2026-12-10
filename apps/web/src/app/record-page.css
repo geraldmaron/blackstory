@@ -53,7 +53,7 @@
   color: var(--night-text);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--ds-night-sand) 70%, transparent);
+  text-decoration-color: var(--ds-fixed-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -190,16 +190,37 @@
   color: var(--ds-night-sand);
 }
 
-/* A content note: one quiet line, never a warning slab. */
+/* A content note is a slip of the archive's own paper laid on the night page: the one place a
+   record page shows paper, so the reader meets the note before the reading. */
 .ds-recpage__note {
-  margin-top: var(--ds-space-4);
-  color: var(--night-soft);
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--ds-space-5);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border-radius: 2px;
+  background: var(--ds-fixed-paper);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.8);
+  color: color-mix(in srgb, var(--ds-fixed-ink) 82%, var(--ds-fixed-paper));
   font-size: var(--ds-text-body-sm);
   line-height: 1.5;
+  rotate: -0.4deg;
+}
+
+/* Paper grain, the same noise the night air carries. */
+.ds-recpage__note::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .ds-recpage__note strong {
-  color: var(--night-text);
+  color: var(--ds-fixed-ink);
   font-weight: 600;
 }
 
@@ -212,7 +233,7 @@
 
 .ds-recpage__note-toggle {
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--ds-night-sand) 70%, transparent);
+  text-decoration-color: var(--ds-fixed-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }

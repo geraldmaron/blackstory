@@ -109,3 +109,20 @@ export function NightCloth({
     </svg>
   );
 }
+
+/** One block of a kind's motif, as the mark beside that record's name in a list. */
+export function KindMark({ kind }: { readonly kind: string }) {
+  return (
+    <svg
+      className="ds-night-cloth ds-night-mark"
+      aria-hidden="true"
+      focusable="false"
+      width={32}
+      height={16}
+      viewBox={`0 0 ${WIDE} ${TALL}`}
+      data-motif={clothMotif(kind)}
+    >
+      {block(clothMotif(kind), 0, 'b', true)}
+    </svg>
+  );
+}

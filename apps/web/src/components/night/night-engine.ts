@@ -8,7 +8,13 @@
 import type maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap, Marker, PaddingOptions } from 'maplibre-gl';
 import { precisionInWords } from '../../lib/map-experience/geo-precision';
-import { eraLabel, RANK_PRECISION, type Light } from '../../lib/night/lights';
+import {
+  eraLabel,
+  RANK_PRECISION,
+  SITED_RANK,
+  townCounts,
+  type Light,
+} from '../../lib/night/lights';
 import {
   BUCKET_STARTS,
   bucketOf,
@@ -23,7 +29,7 @@ import {
   type LngLat,
 } from './night-math';
 import { nightReadout } from './night-readout';
-import { hasBeam, NIGHT, NIGHT_LIGHT_LAYER } from './night-style';
+import { hasBeam, NIGHT, NIGHT_LIGHT_LAYER, NIGHT_TOWN_LAYER } from './night-style';
 
 const RAD = Math.PI / 180;
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
@@ -91,6 +97,8 @@ export class NightEngine {
   /** The name the header shows when no record is chosen. */
   whereName: () => string = () => 'United States';
   onPick: ((light: Light) => void) | null = null;
+  /** A town count was pressed: the place its records share. */
+  onTown: ((place: string) => void) | null = null;
   /** The light under the pointer, or null once it has left one; `at` is in the map's own pixels. */
   onHover: ((light: Light | null, at: { readonly x: number; readonly y: number }) => void) | null =
     null;
@@ -182,6 +190,15 @@ export class NightEngine {
       })),
     });
 
+    this.source('town').setData({
+      type: 'FeatureCollection',
+      features: townCounts(lights).map((town) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [town.c[0], town.c[1]] },
+        properties: { n: town.n, place: town.place, label: `more in ${town.place.split(',')[0]}` },
+      })),
+    });
+
     this.pulseEl = Object.assign(document.createElement('div'), { className: 'ds-night-pulse' });
     this.pulse = new gl.Marker({ element: this.pulseEl });
     this.me = new gl.Marker({
@@ -191,12 +208,15 @@ export class NightEngine {
     map.on('click', (event) => {
       if (!this.onPick) return;
       const light = this.lightAt(event.point.x, event.point.y, 14);
-      if (light) this.onPick(light);
+      if (light) return this.onPick(light);
+      const town = this.townAt(event.point.x, event.point.y);
+      if (town) this.onTown?.(town.place);
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;
       const light = this.lightAt(event.point.x, event.point.y);
-      map.getCanvas().style.cursor = light ? 'pointer' : '';
+      const town = light ? null : this.townAt(event.point.x, event.point.y);
+      map.getCanvas().style.cursor = light || town ? 'pointer' : '';
       if (light === this.hovered) return;
       this.hovered = light;
       this.onHover?.(light, event.point);
@@ -231,14 +251,29 @@ export class NightEngine {
   /** The lit record under a point of the map, with a little room: a light is a few pixels wide. */
   lightAt(x: number, y: number, reach = 8): Light | null {
     if (this.dead) return null;
-    const hit = this.map.queryRenderedFeatures(
-      [
-        [x - reach, y - reach],
-        [x + reach, y + reach],
-      ],
-      { layers: [NIGHT_LIGHT_LAYER] },
-    )[0];
+    // A light drawn at no size is still found by the query: one whose year has not come, one a
+    // list has put out, and at street level one placed only to a town.
+    const street = this.map.getZoom() >= 12.5;
+    const hit = this.map
+      .queryRenderedFeatures(
+        [
+          [x - reach, y - reach],
+          [x + reach, y + reach],
+        ],
+        { layers: [NIGHT_LIGHT_LAYER] },
+      )
+      .find(
+        (feature) =>
+          feature.state.on && !feature.state.out && (!street || feature.properties.p >= SITED_RANK),
+      );
     return hit ? (this.lights[Number(hit.properties.i)] ?? null) : null;
+  }
+
+  /** The town count under a point of the map: the town's name and how many records it stands for. */
+  townAt(x: number, y: number): { place: string; n: number } | null {
+    if (this.dead) return null;
+    const hit = this.map.queryRenderedFeatures([x, y], { layers: [NIGHT_TOWN_LAYER] })[0];
+    return hit ? { place: String(hit.properties.place), n: Number(hit.properties.n) } : null;
   }
 
   /** The page's own per-frame work (the journey's camera). One driver at a time. */
@@ -295,6 +330,9 @@ export class NightEngine {
   only(ids: ReadonlySet<string> | null): void {
     if (this.dead || (!ids && !this.narrowed)) return;
     this.narrowed = !!ids;
+    // A town count is of the whole archive, so a narrowed list does not show it.
+    for (const id of [NIGHT_TOWN_LAYER, 'town-count', 'town-label'])
+      this.map.setLayoutProperty(id, 'visibility', ids ? 'none' : 'visible');
     for (const light of this.lights) {
       this.map.setFeatureState(
         { source: 'rec', id: light.i + 1 },

@@ -63,6 +63,7 @@ const COOL: ExpressionSpecification = [
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 
 export const NIGHT_LIGHT_LAYER = 'rec-core';
+export const NIGHT_TOWN_LAYER = 'town-ring';
 
 export function buildNightStyle(): StyleSpecification {
   return {
@@ -91,6 +92,7 @@ export function buildNightStyle(): StyleSpecification {
       beam: { type: 'geojson', data: EMPTY },
       rec: { type: 'geojson', data: EMPTY },
       sel: { type: 'geojson', data: EMPTY },
+      town: { type: 'geojson', data: EMPTY },
       route: { type: 'geojson', lineMetrics: true, data: EMPTY },
     },
     // Indigo overhead and an ember band where city light meets the sky.
@@ -462,6 +464,52 @@ export function buildNightStyle(): StyleSpecification {
             16.5,
             rSited(7.5),
           ),
+        },
+      },
+      {
+        // A record placed only to a town or county is not a spot on a street. At street level
+        // those are one ring at the town's center with their count, never separate dots.
+        id: NIGHT_TOWN_LAYER,
+        type: 'circle',
+        source: 'town',
+        minzoom: 12,
+        paint: {
+          'circle-radius': 15,
+          'circle-color': 'rgba(8,9,12,.72)',
+          'circle-stroke-color': NIGHT.sand,
+          'circle-stroke-width': 1.5,
+        },
+      },
+      {
+        id: 'town-count',
+        type: 'symbol',
+        source: 'town',
+        minzoom: 12,
+        layout: {
+          'text-field': ['to-string', ['get', 'n']],
+          'text-font': FONT,
+          'text-size': 13,
+          'text-allow-overlap': true,
+        },
+        paint: { 'text-color': NIGHT.paper },
+      },
+      {
+        id: 'town-label',
+        type: 'symbol',
+        source: 'town',
+        minzoom: 12,
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': FONT,
+          'text-size': 11.5,
+          'text-anchor': 'top',
+          'text-offset': [0, 1.7],
+          'text-allow-overlap': true,
+        },
+        paint: {
+          'text-color': NIGHT.paper,
+          'text-halo-color': 'rgba(8,9,12,.9)',
+          'text-halo-width': 1.2,
         },
       },
       {

@@ -371,7 +371,11 @@ export function parentPathFor(pathname: string): string | null {
  * Active state and the phone tab bar read `navSectionFor`, so /presidents lights Archive here
  * and nowhere else needs to know why.
  */
-export type NavLink = { readonly href: string; readonly label: string };
+export type NavLink = {
+  readonly href: string;
+  readonly label: string;
+  readonly icon: DestinationIconId;
+};
 
 export type NavSection = {
   readonly id: string;
@@ -410,7 +414,7 @@ const requireDestination = (id: string): Destination => {
 
 const navLink = ([id, label]: NavSpec): NavLink => {
   const destination = requireDestination(id);
-  return { href: destination.path, label: label ?? destination.label };
+  return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
 };
 
 const pathOnly = (path: string) => path.split(/[?#]/, 1)[0] ?? path;

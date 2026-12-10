@@ -1156,6 +1156,19 @@ html:has(.ds-night-near) {
   counter-increment: night-row;
 }
 
+/* Where a row carries its kind's motif, the motif stands in for the row number. */
+.ds-night-row:has(> .ds-night-mark)::before {
+  content: none;
+}
+
+.ds-night-row > .ds-night-mark {
+  grid-row: 1 / 3;
+  align-self: center;
+  -webkit-mask: none;
+  mask: none;
+  animation: none;
+}
+
 .ds-night-row:hover {
   background: color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
 }

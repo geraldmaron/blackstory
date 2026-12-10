@@ -17,6 +17,7 @@ import {
   type Light,
 } from '../../lib/night/lights';
 import { milesLabel } from '../night/night-math';
+import { KindMark } from '../night/NightCloth';
 import { useNightStage } from '../night/NightStage';
 
 void React;
@@ -49,6 +50,7 @@ export function RecordNearby({ light }: { readonly light: Light }) {
         {near.map(({ light: other, miles }) => (
           <li key={other.id}>
             <Link className="ds-night-row" href={other.href} prefetch={false}>
+              <KindMark kind={other.kind} />
               <b>{other.name}</b>
               <small>
                 {kindLabel(other.kind)} · {eraLabel(other)}

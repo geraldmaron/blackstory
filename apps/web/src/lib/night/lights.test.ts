@@ -8,6 +8,8 @@ import {
   precisionRank,
   proofLabel,
   toLightRow,
+  townCounts,
+  type Light,
 } from './lights';
 
 const feature = (over: Record<string, unknown>): ExploreMapFeature =>
@@ -128,4 +130,15 @@ test('the freshness of a count covers only the records drawn', () => {
   });
   assert.equal(freshness(additions, new Set()), null);
   assert.equal(freshness([], new Set(['a'])), null);
+});
+
+test('a town count holds only records placed to the town, at their mean position', () => {
+  const at = (rank: number, place: string, lng: number): Light =>
+    ({ rank, place, c: [lng, 36] }) as unknown as Light;
+  const towns = townCounts([
+    at(2, 'Durham, North Carolina', -78),
+    at(1, 'Durham, North Carolina', -79),
+    at(5, 'Durham, North Carolina', -70),
+  ]);
+  assert.deepEqual(towns, [{ place: 'Durham, North Carolina', n: 2, c: [-78.5, 36] }]);
 });
