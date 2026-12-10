@@ -96,7 +96,8 @@ export function NightHold({
     const beside = () => split && window.matchMedia(SPLIT_FROM).matches;
     const above = () => split && window.matchMedia(ABOVE).matches;
     const padding = () => {
-      if (beside() && !wide) {
+      // In full screen the same sheet is the list's panel over the map's left (night.css).
+      if (beside()) {
         const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
         const left = Math.round(list?.getBoundingClientRect().right ?? 0);
         return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
@@ -255,7 +256,7 @@ export function NightHold({
  * rendered without one never asks for the router's links.
  *
  * Full screen gives the map the window: the caption and the page step aside (the Archive keeps
- * its filters, over the map), gestures no longer need Ctrl or two fingers, and Escape or the same
+ * its filters over the map, and its list beside them where a list fits), gestures no longer need Ctrl or two fingers, and Escape or the same
  * button returns the page.
  */
 function HoldSteer({

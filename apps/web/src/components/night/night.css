@@ -2318,6 +2318,49 @@ html:has(.ds-night[data-map='full']) {
   top: calc(var(--night-bar) + 9.5rem);
 }
 
+/* Where a list fits beside the map (the split's width, records-index.css), full screen keeps
+   the list too: one panel down the map's left, the filters at its head. Filters with no list
+   under them read as a search that found nothing. */
+@media (min-width: 64rem) {
+  .ds-night[data-map='full'] .ds-records .ds-night-doc__sheet {
+    /* The same inset as the map's buttons and timeline on the other side. */
+    left: var(--ds-space-5);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - var(--night-bar) - var(--ds-space-4) - var(--ds-space-5));
+    overflow: hidden;
+    border: var(--ds-border-width) solid var(--night-line);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-night-ink);
+    pointer-events: auto;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-night-doc__sheet > * {
+    flex: none;
+    padding-inline: var(--ds-space-4);
+  }
+
+  /* The paged list, or what the map shows once the reader has moved it (ArchiveStage). */
+  .ds-night[data-map='full'] .ds-records:not([data-inview]) .ds-night-doc__sheet > .ds-records__all,
+  .ds-night[data-map='full'] .ds-records[data-inview] .ds-night-doc__sheet > .ds-records__inview {
+    display: block;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--ds-space-4);
+  }
+
+  /* The panel scrolls its list, not the page: the bar is the panel's head, with nothing to stick to. */
+  .ds-night[data-map='full'] .ds-records .ds-records-toolbar {
+    position: static;
+  }
+
+  /* The map's credits, clear of the panel. */
+  .ds-night[data-map='full']:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    left: calc(var(--ds-space-5) + clamp(27rem, 38vw, 34rem) + var(--ds-space-2));
+  }
+}
+
 /* Phone: the filters take the timeline's place; Era is one of them. */
 @media (max-width: 47.9375rem) {
   .ds-night[data-map='full']:has(.ds-records) .ds-night-ribbon {

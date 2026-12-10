@@ -471,7 +471,9 @@ What a document's map does now, on every page but the memorial (`NightHold`, `Ho
 
 - It drags and zooms in the band, with zoom buttons. A wheel or one finger still scrolls the page.
 - **Full screen** gives it the window; Escape or the same button returns the page. The Archive
-  keeps its filters and chosen chips over the map there.
+  keeps its filters and chosen chips over the map there, and from 64rem its list too, in one
+  panel down the map's left (owner, 2026-12-10: filters with no list under them read as a search
+  that found nothing). Below 64rem the full-screen map still carries the filters alone.
 - The light under the pointer shows its name. A pressed light shows a card (kind, years, name,
   how precisely it is placed) with "Open the record"; it no longer leaves the page.
 - A narrowed list's lights are drawn larger.
@@ -479,7 +481,7 @@ What a document's map does now, on every page but the memorial (`NightHold`, `Ho
   stays lit and the reader sees which lights a choice kept.
 - A place field and a locate button in the Archive, Stories and Data captions open Nearby there.
 
-Not built: a list of the records in view beside the full-screen map, lights that tell kinds
+Not built: a list beside the full-screen map below 64rem, lights that tell kinds
 apart, grouping where many lights share a city, and the story page's camera travel, which waits on the
 `subjects` field in section 6.
 
