@@ -2392,7 +2392,8 @@ html:has(.ds-night[data-map='full']) {
   display: none;
 }
 
-@media (min-width: 60rem) {
+/* Beside the page wherever the window is wider than it is tall, or simply wide. */
+@media (min-width: 64rem), (min-width: 48rem) and (orientation: landscape) {
   /* The page keeps the left; the map has the rest of the window for as long as the chapter runs. */
   .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__top {
     display: none;
@@ -2442,7 +2443,7 @@ html:has(.ds-night[data-map='full']) {
 
 /* Narrower: the map keeps the top of the window for the whole read and the chapter runs under
    it, with the year along the map's foot. */
-@media (max-width: 59.9375rem) {
+@media (max-width: 47.9375rem), (max-width: 63.9375rem) and (orientation: portrait) {
   .ds-night:not([data-night='unavailable']) .ds-story[data-band] {
     --story-map: 30svh;
   }
