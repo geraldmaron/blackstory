@@ -292,6 +292,58 @@ export function buildBooksBrowseViewModel(
   };
 }
 
+export type BooksCatalogFacts = {
+  readonly total: number;
+  /** The title with the earliest publication year on file. */
+  readonly oldest: { readonly title: string; readonly year: number; readonly slug: string } | null;
+  /** The title reported in the most states; a tie goes to the one with more cited reports. */
+  readonly widest: {
+    readonly title: string;
+    readonly authorNames: string;
+    readonly states: number;
+    readonly slug: string;
+  } | null;
+  /** The state with the most challenged titles. */
+  readonly topState: BooksStateCount | null;
+};
+
+/**
+ * What the map's caption says about the whole catalog, read from the catalog each time so the
+ * caption is right the day research adds a title. No filter narrows these.
+ */
+export function booksCatalogFacts(snapshot: BannedBooksListingSnapshot): BooksCatalogFacts {
+  const whole = buildBooksBrowseViewModel(snapshot, {});
+  let oldest: BooksCatalogFacts['oldest'] = null;
+  let widest: BooksBrowseItem | null = null;
+  for (const item of whole.items) {
+    const year = Number.parseInt(/^\d{4}/.exec(item.publishedDate)?.[0] ?? '', 10);
+    if (Number.isFinite(year) && (!oldest || year < oldest.year)) {
+      oldest = { title: item.title, year, slug: item.slug };
+    }
+    if (
+      item.states.length > 0 &&
+      (!widest ||
+        item.states.length > widest.states.length ||
+        (item.states.length === widest.states.length && item.citationCount > widest.citationCount))
+    ) {
+      widest = item;
+    }
+  }
+  return {
+    total: whole.totalAvailable,
+    oldest,
+    widest: widest
+      ? {
+          title: widest.title,
+          authorNames: widest.authorNames,
+          states: widest.states.length,
+          slug: widest.slug,
+        }
+      : null,
+    topState: whole.stateCounts[0] ?? null,
+  };
+}
+
 export function buildBooksDetailViewModel(
   snapshot: BannedBooksListingSnapshot,
   slug: string,

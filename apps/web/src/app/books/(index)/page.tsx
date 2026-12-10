@@ -6,6 +6,7 @@
  */
 import type { Metadata } from 'next';
 import React from 'react';
+import Link from 'next/link';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { loadBannedBooksListing } from '../../../lib/banned-books/public-source.js';
 import { PageFrame } from '../../../components/page';
@@ -13,7 +14,9 @@ import { ArchiveHead } from '../../archive/ArchiveHead';
 import { Outcome } from '../../records/RecordsIndex';
 import {
   bookStateName,
+  booksCatalogFacts,
   buildBooksBrowseHref,
+  type BooksCatalogFacts,
   buildBooksBrowseViewModel,
   type RawBooksBrowseParams,
 } from '../books-view-model';
@@ -36,6 +39,9 @@ export const metadata: Metadata = buildStaticPageMetadata({
 type BooksPageProps = {
   readonly searchParams: Promise<RawBooksBrowseParams>;
 };
+
+const narrowed = (view: ReturnType<typeof buildBooksBrowseViewModel>): boolean =>
+  view.totalMatched !== view.totalAvailable;
 
 function dek(view: ReturnType<typeof buildBooksBrowseViewModel>): string {
   const states = view.stateCounts.length;
@@ -109,31 +115,68 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           }))}
         />
       }
-      masthead={<BooksCaption view={view} />}
+      masthead={<BooksCaption view={view} facts={booksCatalogFacts(snapshot)} />}
     >
       <BooksBrowseSections
         view={view}
-        head={<ArchiveHead title="Banned books" dek={dek(view)} view={null} lens="books" />}
+        // The title and the count are in the map's caption; a narrowed list still says what it holds.
+        head={
+          <ArchiveHead {...(narrowed(view) ? { dek: dek(view) } : {})} view={null} lens="books" />
+        }
       />
     </PageFrame>
   );
 }
 
-/** The map's caption: the state the list is narrowed to, or the one with the most titles. */
-function BooksCaption({ view }: { readonly view: ReturnType<typeof buildBooksBrowseViewModel> }) {
+/** Douglass escaped in 1838; said only while his Narrative is the oldest title on the list. */
+const DOUGLASS_NARRATIVE = 'narrative-of-the-life-of-frederick-douglass';
+
+/**
+ * The map's caption: what these books are and why they are here. Every figure and both named
+ * titles come from the catalog (`booksCatalogFacts`), so research that adds a title changes it.
+ */
+function BooksCaption({
+  view,
+  facts,
+}: {
+  readonly view: ReturnType<typeof buildBooksBrowseViewModel>;
+  readonly facts: BooksCatalogFacts;
+}) {
   const chosen = view.stateCounts.find((entry) => entry.code === view.state);
-  const shown = chosen ?? view.stateCounts[0];
-  if (!shown) return null;
+  const { oldest, widest, topState } = facts;
   return (
-    <>
-      <p className="ds-night-eyebrow">Challenges by state</p>
-      <p className="ds-night-tally">
-        <strong>{shown.count.toLocaleString('en-US')}</strong>{' '}
-        {shown.count === 1 ? 'title' : 'titles'} challenged in {shown.name}
-        {chosen ? '' : ', the most of any state'}
+    <div className="ds-books-caption">
+      <p className="ds-night-eyebrow">Challenged in schools and libraries</p>
+      <h1 className="ds-books-caption__title">Banned books</h1>
+      <p className="ds-books-caption__lede">
+        <strong>{facts.total.toLocaleString('en-US')}</strong> books so far, and the list is still
+        growing as the research goes on. Every one is about Black life, and every one was the
+        subject of a complaint to a school or a public library that ended up in a public report.
       </p>
+      {oldest || widest ? (
+        <p>
+          {oldest ? (
+            <>
+              The oldest is <Link href={`/books/${oldest.slug}`}>{oldest.title}</Link>,{' '}
+              {oldest.slug.startsWith(DOUGLASS_NARRATIVE)
+                ? `which Douglass published in ${oldest.year}, seven years after he escaped.`
+                : `published in ${oldest.year}.`}{' '}
+            </>
+          ) : null}
+          {widest ? (
+            <>
+              The one challenged in the most places is{' '}
+              <Link href={`/books/${widest.slug}`}>{widest.title}</Link> by {widest.authorNames},
+              reported in {widest.states} {widest.states === 1 ? 'state' : 'states'}.
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {chosen ? (
-        <p className="ds-night-body">
+        <p>
+          <strong>{chosen.count.toLocaleString('en-US')}</strong> of the titles were challenged in{' '}
+          {chosen.name}. A state showing up here doesn’t mean the book is gone from every school in
+          it.{' '}
           <a
             href={buildBooksBrowseHref({
               q: view.q,
@@ -147,7 +190,17 @@ function BooksCaption({ view }: { readonly view: ReturnType<typeof buildBooksBro
             All states
           </a>
         </p>
+      ) : topState ? (
+        <p>
+          {topState.name} accounts for <strong>{topState.count.toLocaleString('en-US')}</strong> of
+          the titles, more than any other state. A state showing up here doesn’t mean the book is
+          gone from every school in it.
+        </p>
       ) : null}
-    </>
+      <p>
+        Each book has its own page with the district, the school year and the source for every
+        challenge, and a link to buy a copy.
+      </p>
+    </div>
   );
 }

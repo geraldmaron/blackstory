@@ -33,7 +33,8 @@ const LENSES: readonly {
 ];
 
 export type ArchiveHeadProps = {
-  readonly title: string;
+  /** Left out where the page's title is in its map caption (Banned books): one h1 a page. */
+  readonly title?: string;
   /** The count, as a sentence. */
   readonly dek?: string | undefined;
   /** In place of the sentence on the night stage: the count as a numeral and how fresh it is. */
@@ -63,7 +64,9 @@ export function ArchiveHead({
 }: ArchiveHeadProps) {
   return (
     <header className="ds-archive-head">
-      <PageTitle className="ds-archive-head__title">{title}</PageTitle>
+      {title === undefined ? null : (
+        <PageTitle className="ds-archive-head__title">{title}</PageTitle>
+      )}
       {tally ?? (dek ? <p className="ds-archive-head__dek">{dek}</p> : null)}
       <div className="ds-archive-head__views" data-archive-views>
         <Segmented

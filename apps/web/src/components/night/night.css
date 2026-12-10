@@ -2526,3 +2526,54 @@ html:has(.ds-night[data-map='full']) {
 .ds-books[data-band] .ds-night-doc__top .ds-night-card {
   width: min(24rem, 100%);
 }
+
+/* The Books caption is the page's opening: its title, then a few sentences set as the page's own
+   reading text, so the top and the list under it are one document. */
+.ds-books[data-band] .ds-night-doc__top .ds-night-card:has(.ds-books-caption) {
+  width: min(36rem, 100%);
+}
+
+.ds-books-caption__title {
+  margin: var(--ds-space-3) 0 0;
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-headline);
+  line-height: 1.05;
+}
+
+.ds-books-caption p:not(.ds-night-eyebrow) {
+  margin: var(--ds-space-3) 0 0;
+  color: var(--night-soft);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-body);
+  line-height: 1.5;
+}
+
+.ds-books-caption p.ds-books-caption__lede {
+  margin-top: var(--ds-space-4);
+  color: var(--night-text);
+  font-size: var(--ds-text-editorial-lede);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.ds-books-caption strong {
+  color: var(--night-text);
+  font-style: normal;
+}
+
+.ds-books-caption a {
+  color: var(--night-text);
+}
+
+/* The list starts straight under the caption: its views and filters, no second opening. */
+.ds-books[data-band] .ds-night-doc__sheet {
+  padding-top: var(--ds-space-8);
+}
+
+/* A phone: the caption is long, so the states keep their own room above it. */
+@media (max-width: 47.9375rem) {
+  .ds-books[data-band] .ds-night-doc__top {
+    padding-top: 46svh;
+  }
+}
