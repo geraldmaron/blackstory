@@ -36,6 +36,10 @@ export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
  */
 /** From this width a list and the map stand side by side (records-index.css). */
 const SPLIT_FROM = '(min-width: 64rem)';
+/** Narrower than that, on a window tall enough, the map is pinned above the list instead. */
+const ABOVE = '(max-width: 63.9375rem) and (min-height: 34rem)';
+/** The share of the window the map keeps there (`--map-win` in records-index.css). */
+const MAP_WIN = 0.44;
 
 let wide = false;
 let wideBack = false;
@@ -90,12 +94,20 @@ export function NightHold({
     // The room the map has: beside the caption on a wide window, above it on a phone, and never
     // under the solid page below the band.
     const beside = () => split && window.matchMedia(SPLIT_FROM).matches;
+    const above = () => split && window.matchMedia(ABOVE).matches;
     const padding = () => {
       if (beside() && !wide) {
         const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
         const left = Math.round(list?.getBoundingClientRect().right ?? 0);
         return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
       }
+      if (above() && !wide)
+        return {
+          top: 72,
+          right: 0,
+          left: 0,
+          bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
+        };
       const band = top.offsetHeight;
       // Hidden in full screen, where the map has the whole window.
       const box = card && card.offsetHeight > 0 ? card.getBoundingClientRect() : undefined;
@@ -116,7 +128,7 @@ export function NightHold({
 
     engine.asleep = false;
     engine.interactive(steer);
-    if (steer && !beside()) engine.map.cooperativeGestures.enable();
+    if (steer && !beside() && !above()) engine.map.cooperativeGestures.enable();
     engine.setYear(2100);
     engine.ribbonAt(1, 2100);
     engine.select(light);
@@ -190,7 +202,10 @@ export function NightHold({
     let asleep = false;
     const onScroll = () => {
       const band = top.offsetHeight;
-      const gone = !beside() && window.scrollY > band;
+      // Pinned above the list, the map rests only once the page has moved on to the footer.
+      const gone = above()
+        ? window.scrollY > window.innerHeight * 0.6
+        : !beside() && window.scrollY > band;
       if (gone !== asleep) {
         asleep = gone;
         engine.asleep = gone;
@@ -340,7 +355,7 @@ function HoldSteer({
       engine.map.cooperativeGestures.disable();
     } else {
       delete root.dataset.map;
-      if (!(split && window.matchMedia(SPLIT_FROM).matches))
+      if (!(split && window.matchMedia(`${SPLIT_FROM}, ${ABOVE}`).matches))
         engine.map.cooperativeGestures.enable();
     }
     // The hold measures the room the map has from the page; it has just changed.

@@ -12,7 +12,12 @@
  * The timeline is a pointer's shortcut. The same choice is the Era menu in the toolbar, which is
  * the keyboard's and a screen reader's way to it.
  */
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Link from 'next/link';
+import { KindMark } from '../../components/night/NightCloth';
+import { PLACE_EVENT } from '../../components/night/NightPlace';
+import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
 import { useRouter } from 'next/navigation';
 import { NightHold } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
@@ -27,6 +32,9 @@ export type ArchiveStageProps = {
   /** The span the list is already narrowed to, as start years. */
   readonly span: readonly [first: number, last: number] | null;
 };
+
+/** The most rows the in-view list draws; past it the reader zooms in. */
+const IN_VIEW = 60;
 
 export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
   const { engine, lights } = useNightStage();
@@ -133,5 +141,101 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
     };
   }, [engine, lights, held, span?.[0], span?.[1], decadeHrefs, router]);
 
-  return <NightHold bounds={bounds} filters split />;
+  // What the map shows, once the reader has moved it: the list follows the view until they ask
+  // for the whole list back. A new filter starts from the whole list again.
+  const [view, setView] = useState<{ readonly shown: readonly Light[]; readonly n: number } | null>(
+    null,
+  );
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.querySelector<HTMLElement>('.ds-records__inview')), []);
+  useEffect(() => setView(null), [held]);
+  useEffect(() => {
+    if (!engine || !lights) return undefined;
+    let armed = false;
+    const arm = () => {
+      armed = true;
+    };
+    const onMoved = (event: { originalEvent?: unknown }) => {
+      if (!event.originalEvent && !armed) return;
+      armed = false;
+      const map = engine.map;
+      // The whole country in view is the whole list: nothing to narrow.
+      if (map.getZoom() < 4.2) return setView(null);
+      const pad = map.getPadding();
+      const box = map.getCanvas().getBoundingClientRect();
+      const left = Number(pad.left) || 0;
+      const top = Number(pad.top) || 0;
+      const right = box.width - (Number(pad.right) || 0);
+      const bottom = box.height - (Number(pad.bottom) || 0);
+      const mid = { x: (left + right) / 2, y: (top + bottom) / 2 };
+      const inside: { light: Light; d: number }[] = [];
+      for (const light of held?.lights ?? lights) {
+        const at = map.project([light.c[0], light.c[1]]);
+        if (at.x < left || at.x > right || at.y < top || at.y > bottom) continue;
+        inside.push({ light, d: (at.x - mid.x) ** 2 + (at.y - mid.y) ** 2 });
+      }
+      inside.sort((a, b) => a.d - b.d);
+      setView({ shown: inside.slice(0, IN_VIEW).map((entry) => entry.light), n: inside.length });
+    };
+    engine.map.on('moveend', onMoved);
+    window.addEventListener(PLACE_EVENT, arm);
+    return () => {
+      engine.map.off('moveend', onMoved);
+      window.removeEventListener(PLACE_EVENT, arm);
+    };
+  }, [engine, lights, held]);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('.ds-records');
+    main?.toggleAttribute('data-inview', !!view);
+    return () => main?.removeAttribute('data-inview');
+  }, [view]);
+
+  return (
+    <>
+      <NightHold bounds={bounds} filters split />
+      {slot && view
+        ? createPortal(
+            <section className="ds-records-view" aria-labelledby="records-view-title">
+              <div className="ds-records-view__bar">
+                <h2 id="records-view-title" className="ds-records-view__count" aria-live="polite">
+                  <strong>{view.n.toLocaleString('en-US')}</strong>{' '}
+                  {view.n === 1 ? 'record' : 'records'} in view
+                </h2>
+                <button type="button" className="ds-night-btn" onClick={() => setView(null)}>
+                  Whole list
+                </button>
+              </div>
+              {view.n > view.shown.length ? (
+                <p className="ds-records-view__more">
+                  The {view.shown.length} nearest the middle of the map. Zoom in for the rest.
+                </p>
+              ) : null}
+              {view.n === 0 ? (
+                <p className="ds-records-view__more">No records here. Zoom out or move the map.</p>
+              ) : (
+                <ol className="ds-night-rows">
+                  {view.shown.map((light) => (
+                    <li key={light.id}>
+                      <Link
+                        className="ds-night-row"
+                        href={light.href}
+                        prefetch={false}
+                        data-record-id={light.id}
+                      >
+                        <KindMark kind={light.kind} />
+                        <b>{light.name}</b>
+                        <small>
+                          {kindLabel(light.kind)} · {light.place} · {eraLabel(light)}
+                        </small>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>,
+            slot,
+          )
+        : null}
+    </>
+  );
 }

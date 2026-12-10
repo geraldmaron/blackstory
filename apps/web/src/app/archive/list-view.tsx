@@ -153,7 +153,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         photos={photos}
         fresh={fresh}
         opening={whole ? <ArchiveOpening rest={archiveRestKinds(model.facets.kind)} /> : undefined}
-        place={<NightPlace />}
+        place={<NightPlace stay />}
         stage={
           <ArchiveStage
             ids={whole ? null : model.matchedIds}

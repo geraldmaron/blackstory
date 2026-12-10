@@ -5,20 +5,41 @@
  * position, opens Nearby on it. The request rides in memory (night-readout.ts), never in the
  * address.
  */
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { placeIndex, suggestPlaces } from '../../lib/night/place-suggest';
 import { PlaceControl } from '../map-experience/PlaceControl';
+import { useNightStage } from './NightStage';
 import { askNear } from './night-readout';
+
+/** Said by the place field when it moves this page's map, so a list can follow (ArchiveStage). */
+export const PLACE_EVENT = 'ds-night-place';
 
 void React;
 
 export function NightPlace({
   onPlace,
+  stay = false,
 }: {
   /** Given, a typed place is handed here (the full-screen map goes to it) and not to Nearby. */
   readonly onPlace?: (name: string, c: readonly [number, number]) => void;
+  /** True on the Archive: a town or an address moves this page's map instead of opening Nearby. */
+  readonly stay?: boolean;
 } = {}) {
   const router = useRouter();
+  const { engine, lights } = useNightStage();
+  const index = useMemo(() => (lights ? placeIndex(lights) : []), [lights]);
+  const suggestPlace = useCallback((typed: string) => suggestPlaces(typed, index), [index]);
+  const go = (name: string, c: readonly [number, number], zoom: number) => {
+    if (onPlace) return onPlace(name, c);
+    if (stay && engine) {
+      window.dispatchEvent(new Event(PLACE_EVENT));
+      engine.map.flyTo({ center: [c[0], c[1]], zoom, duration: engine.still ? 0 : 2200 });
+      return;
+    }
+    askNear({ kind: 'place', name, c, note: 'Nearest to the place you typed first.' });
+    router.push('/near');
+  };
   return (
     <div className="ds-night-place">
       <PlaceControl
@@ -31,17 +52,17 @@ export function NightPlace({
           askNear({ kind: 'locate' });
           router.push('/near');
         }}
+        suggestPlace={suggestPlace}
         onResolved={(resolved) => {
+          if (resolved.kind === 'area') {
+            const { place } = resolved;
+            // A state is the Archive's own filter: its list, its lights and its frame.
+            if (place.kind === 'state') return router.push(`/archive?state=${place.code}`);
+            return go(place.name, place.c, 11.5);
+          }
           if (resolved.kind !== 'place') return;
           const { lat, lng } = resolved.target.viewport;
-          if (onPlace) return onPlace(resolved.target.label, [lng, lat]);
-          askNear({
-            kind: 'place',
-            name: resolved.target.label,
-            c: [lng, lat],
-            note: 'Nearest to the place you typed first.',
-          });
-          router.push('/near');
+          go(resolved.target.label, [lng, lat], 10.5);
         }}
       />
     </div>

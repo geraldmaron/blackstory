@@ -449,6 +449,11 @@ body:has(.ds-records) .ds-reading-progress {
   padding-inline: var(--night-edge);
 }
 
+/* The head and the list are one pane; it only becomes a box where the map is pinned above it. */
+.ds-records__pane {
+  display: contents;
+}
+
 /*
  * —— list beside the map ————————————————————————————————————————————————————————————————
  * From 64rem the Archive is two panes: the list in a column on the left, the map pinned in the
@@ -477,22 +482,22 @@ body:has(.ds-records) .ds-reading-progress {
     content: none;
   }
 
-  .ds-records > .ds-night-doc__top,
-  .ds-records > .ds-night-doc__sheet {
+  .ds-records .ds-night-doc__top,
+  .ds-records .ds-night-doc__sheet {
     width: var(--split);
     padding-inline: var(--ds-space-5);
     background: none;
   }
 
-  .ds-records > .ds-night-doc__top {
+  .ds-records .ds-night-doc__top {
     display: block;
     min-height: 0;
     padding-block: calc(var(--night-bar) + var(--ds-space-5)) 0;
   }
 
   /* The caption is the column's own head here, not a glass card over the map. */
-  .ds-records > .ds-night-doc__top .ds-night-card,
-  .ds-records > .ds-night-doc__top .ds-night-card:has(.ds-archive-head > .ds-opening) {
+  .ds-records .ds-night-doc__top .ds-night-card,
+  .ds-records .ds-night-doc__top .ds-night-card:has(.ds-archive-head > .ds-opening) {
     width: 100%;
     padding: 0;
     border: 0;
@@ -501,9 +506,9 @@ body:has(.ds-records) .ds-reading-progress {
     backdrop-filter: none;
   }
 
-  .ds-records > .ds-night-doc__top .ds-night-card::before,
-  .ds-records > .ds-night-doc__top .ds-night-card::after,
-  .ds-records > .ds-night-doc__sheet::before {
+  .ds-records .ds-night-doc__top .ds-night-card::before,
+  .ds-records .ds-night-doc__top .ds-night-card::after,
+  .ds-records .ds-night-doc__sheet::before {
     content: none;
   }
 
@@ -541,7 +546,7 @@ body:has(.ds-records) .ds-reading-progress {
     display: none;
   }
 
-  .ds-records > .ds-night-doc__sheet {
+  .ds-records .ds-night-doc__sheet {
     padding-block: var(--ds-space-4) var(--ds-space-12);
   }
 
@@ -581,4 +586,116 @@ body:has(.ds-records) .ds-reading-progress {
     bottom: 0;
     left: calc(clamp(27rem, 38vw, 34rem) + var(--ds-space-2));
   }
+}
+
+/*
+ * —— list under the map ————————————————————————————————————————————————————————————————
+ * Below 64rem, on a window tall enough for both, the map keeps the top of the window and the
+ * pane scrolls under it: a row and its light are on screen together here too. The page itself
+ * is one window tall, and past it the site's footer follows as on any page.
+ */
+@media (max-width: 63.9375rem) and (min-height: 34rem) {
+  .ds-night:has(.ds-records) {
+    --map-win: 44svh;
+  }
+
+  .ds-night-doc.ds-records {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    padding-top: var(--map-win);
+  }
+
+  .ds-records__pane {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--night-tab, 0px);
+    border-top: var(--ds-border-width) solid var(--night-line);
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+    background: var(--ds-night-ink);
+    pointer-events: auto;
+  }
+
+  .ds-night[data-map='full'] .ds-records__pane {
+    display: contents;
+  }
+
+  .ds-records .ds-night-doc__top {
+    display: block;
+    min-height: 0;
+    padding: var(--ds-space-5) var(--ds-space-4) 0;
+  }
+
+  .ds-records .ds-night-doc__top .ds-night-card {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .ds-records .ds-night-doc__top .ds-night-card::before,
+  .ds-records .ds-night-doc__top .ds-night-card::after,
+  .ds-records .ds-night-doc__sheet::before {
+    content: none;
+  }
+
+  .ds-records .ds-archive-head .ds-archive-head__title,
+  .ds-records .ds-night-tally strong {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-night-tally {
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-opening > p:not(.ds-opening__lede) {
+    display: none;
+  }
+
+  .ds-records .ds-opening p.ds-opening__lede {
+    margin-top: var(--ds-space-3);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-night-doc__sheet {
+    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-10);
+    background: none;
+  }
+
+  .ds-records .ds-records-toolbar {
+    position: static;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+  }
+
+  /* The map's furniture, inside its window: buttons under the header, the timeline at the foot. */
+  .ds-records .ds-night-zoom {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+  }
+
+  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-ribbon {
+    top: var(--map-win);
+    right: var(--ds-space-3);
+    left: var(--ds-space-3);
+    width: auto;
+    transform: translateY(calc(-100% - var(--ds-space-2)));
+  }
+
+  .ds-night:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+    bottom: auto;
+  }
+}
+
+/* —— what the map shows ——————————————————————————————————————————————————————————————————
+   Once the reader moves the map, the list is what is in view (ArchiveStage), and the paged
+   list waits behind "Whole list". */
+.ds-records[data-inview] .ds-records__all {
+  display: none;
 }

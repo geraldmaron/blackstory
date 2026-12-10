@@ -34,6 +34,7 @@ import {
   suggestCatalogRecords,
   type CatalogRecordSuggestion,
 } from '../../lib/map-experience/suggest-catalog-records';
+import { exactPlace, type PlaceSuggestion } from '../../lib/night/place-suggest';
 import { kindLabelForMark } from '../entity/record-mark';
 import './place-control.css';
 
@@ -41,7 +42,9 @@ void React;
 
 export type PlaceResolved =
   | { readonly kind: 'record'; readonly entityId: string }
-  | { readonly kind: 'place'; readonly target: ExploreAddressCameraTarget };
+  | { readonly kind: 'place'; readonly target: ExploreAddressCameraTarget }
+  /** A state or a town the archive holds, chosen from the suggestions or typed outright. */
+  | { readonly kind: 'area'; readonly place: PlaceSuggestion };
 
 export type PlaceControlProps = {
   readonly catalogFeatures: readonly ExploreMapFeature[];
@@ -58,6 +61,8 @@ export type PlaceControlProps = {
   /** False where no records are passed: the field then does not offer to find one. */
   readonly offersRecords?: boolean;
   readonly className?: string;
+  /** States and towns to offer while typing (`place-suggest.ts`); without it, none are. */
+  readonly suggestPlace?: (typed: string) => readonly PlaceSuggestion[];
 };
 
 type Status =
@@ -85,6 +90,7 @@ export function PlaceControl({
   autoFocus = false,
   offersRecords = true,
   className,
+  suggestPlace,
 }: PlaceControlProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -105,16 +111,30 @@ export function PlaceControl({
     () => (deferred.trim().length < 2 ? [] : suggestCatalogRecords(deferred, catalogFeatures, 5)),
     [deferred, catalogFeatures],
   );
+  const areas = useMemo(
+    () => (suggestPlace ? suggestPlace(deferred) : []),
+    [deferred, suggestPlace],
+  );
   // Two groups, so both kinds of search are visible: a place moves the map, a record opens it.
   const typed = deferred.trim();
   const showList = listOpen && typed.length >= 2;
-  const optionCount = showList ? 1 + suggestions.length : 0;
+  // Options in order: the places the archive holds, the address lookup, then records.
+  const lookUpAt = areas.length;
+  const optionCount = showList ? areas.length + 1 + suggestions.length : 0;
   const optionId = (index: number) => `${listId}-option-${index}`;
   useEffect(() => setActive(-1), [typed, showList]);
 
   function chooseActive() {
-    if (active === 0) void lookUp(typed);
-    else if (suggestions[active - 1]) pickRecord(suggestions[active - 1]!);
+    if (active < lookUpAt) pickArea(areas[active]!);
+    else if (active === lookUpAt) void lookUp(typed);
+    else if (suggestions[active - lookUpAt - 1]) pickRecord(suggestions[active - lookUpAt - 1]!);
+  }
+
+  function pickArea(place: PlaceSuggestion) {
+    setListOpen(false);
+    setQuery(place.name);
+    setStatus({ kind: 'idle' });
+    onResolved({ kind: 'area', place });
   }
 
   function pickRecord(record: CatalogRecordSuggestion) {
@@ -128,6 +148,12 @@ export function PlaceControl({
     const text = raw.trim();
     if (!text) return;
     setListOpen(false);
+    // A state or town the archive holds, named outright: no geocoder round trip either.
+    const named = suggestPlace ? exactPlace(text, suggestPlace(text)) : undefined;
+    if (named) {
+      pickArea(named);
+      return;
+    }
     // A record named exactly is grounded in published coordinates: no geocoder round trip.
     const exact = suggestCatalogRecords(text, catalogFeatures, 1)[0];
     if (exact && exact.displayName.toLowerCase() === text.toLowerCase()) {
@@ -285,16 +311,43 @@ export function PlaceControl({
             <li className="ds-place__group-label" id={`${listId}-places`} role="presentation">
               Places
             </li>
-            <li role="option" id={optionId(0)} aria-selected={active === 0}>
+            {areas.map((place, index) => (
+              <li
+                key={`${place.kind}:${place.name}`}
+                role="option"
+                id={optionId(index)}
+                aria-selected={active === index}
+              >
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  className="ds-place__option"
+                  data-active={active === index || undefined}
+                  onClick={() => pickArea(place)}
+                >
+                  <span className="ds-place__option-name">{place.name}</span>
+                  <span className="ds-place__option-kind">
+                    {place.kind === 'state'
+                      ? 'State'
+                      : `${place.n.toLocaleString('en-US')} ${place.n === 1 ? 'record' : 'records'}`}
+                  </span>
+                </button>
+              </li>
+            ))}
+            <li role="option" id={optionId(lookUpAt)} aria-selected={active === lookUpAt}>
               <button
                 type="button"
                 tabIndex={-1}
                 className="ds-place__option"
-                data-active={active === 0 || undefined}
+                data-active={active === lookUpAt || undefined}
                 onClick={() => void lookUp(typed)}
               >
-                <span className="ds-place__option-name">Find “{typed}” on the map</span>
-                <span className="ds-place__option-kind">Place</span>
+                <span className="ds-place__option-name">
+                  {areas.length > 0
+                    ? `Look up “${typed}” as an address`
+                    : `Find “${typed}” on the map`}
+                </span>
+                <span className="ds-place__option-kind">Address</span>
               </button>
             </li>
           </ul>
@@ -307,14 +360,14 @@ export function PlaceControl({
                 <li
                   key={record.entityId}
                   role="option"
-                  id={optionId(index + 1)}
-                  aria-selected={active === index + 1}
+                  id={optionId(lookUpAt + index + 1)}
+                  aria-selected={active === lookUpAt + index + 1}
                 >
                   <button
                     type="button"
                     tabIndex={-1}
                     className="ds-place__option"
-                    data-active={active === index + 1 || undefined}
+                    data-active={active === lookUpAt + index + 1 || undefined}
                     onClick={() => pickRecord(record)}
                   >
                     <span className="ds-place__option-name">{record.displayName}</span>
