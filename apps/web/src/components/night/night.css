@@ -2358,3 +2358,111 @@ html:has(.ds-night[data-map='full']) {
   font-size: var(--ds-text-display, var(--ds-text-headline));
   line-height: 1.02;
 }
+
+/* ---- A chapter (StoryTravel): the map beside the page, moved by reading ---- */
+
+.ds-story-now {
+  position: fixed;
+  right: 4.6rem;
+  bottom: calc(var(--ds-space-4) + 7.5rem);
+  z-index: 11; /* local: night stage layer: under the timeline */
+  display: grid;
+  gap: var(--ds-space-1);
+  width: min(31rem, 38vw);
+  margin: 0;
+  color: var(--night-soft);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  text-align: right;
+  pointer-events: none;
+}
+
+.ds-story-now strong {
+  color: var(--night-text);
+  font: 700 clamp(3.5rem, 7vw, 6rem) / 0.9 var(--ds-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-story-now em {
+  color: var(--ds-night-light);
+  font-style: normal;
+}
+
+.ds-night[data-night='unavailable'] .ds-story-now {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  /* The page keeps the left; the map has the rest of the window for as long as the chapter runs. */
+  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__top {
+    display: none;
+  }
+
+  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-night-doc__sheet {
+    width: min(58rem, 62vw);
+    min-height: 100svh;
+    padding-top: calc(var(--night-bar) + var(--ds-space-10));
+    box-shadow: 28px 0 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-story__frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-night:not([data-night='unavailable']) .ds-story[data-band] .ds-story-spine {
+    display: none;
+  }
+
+  .ds-night:not([data-night='unavailable'])
+    .ds-story[data-band]
+    :is(.ds-story-mast, .ds-story__main) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .ds-night:has(.ds-story[data-band]) .ds-night-ribbon {
+    position: fixed;
+    top: auto;
+    right: 4.6rem;
+    bottom: var(--ds-space-4);
+    transform: none;
+  }
+
+  .ds-night:has(.ds-story[data-band]) .maplibregl-ctrl-bottom-right {
+    top: auto;
+    bottom: 0;
+  }
+}
+
+/* Narrower: the map is the band above the chapter, and the year rides under the header. */
+@media (max-width: 79.9375rem) {
+  .ds-story-now {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+    right: var(--ds-space-3);
+    bottom: auto;
+    left: var(--ds-space-3);
+    z-index: 13; /* local: night stage layer: over the timeline, under the header */
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: var(--ds-space-3);
+    width: auto;
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border: 1px solid var(--night-line);
+    border-radius: var(--night-radius);
+    background: var(--ds-night-ink);
+    text-align: left;
+  }
+
+  .ds-story-now strong {
+    font-size: var(--ds-text-title);
+    line-height: 1.2;
+  }
+
+  .ds-story-now em {
+    grid-column: 1 / -1;
+  }
+
+  .ds-night:has(.ds-story-now) .ds-night-ribbon {
+    display: none;
+  }
+}

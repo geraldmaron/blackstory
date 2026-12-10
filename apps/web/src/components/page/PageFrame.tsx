@@ -42,6 +42,8 @@ export type PageFrameProps = {
   readonly light?: Light | null;
   /** The ground this page covers (west, south, east, north), when it has one. */
   readonly bounds?: readonly [number, number, number, number] | null;
+  /** The page's own hand on the map, in place of the still hold (a chapter's `StoryTravel`). */
+  readonly stage?: ReactNode;
 };
 
 export function PageFrame({
@@ -54,10 +56,11 @@ export function PageFrame({
   foot,
   light,
   bounds,
+  stage,
 }: PageFrameProps) {
   // Every page is on the night ground. The map is behind it only when the page is about a place
   // or a stretch of ground (`light`, `bounds`); a method page or a form is a document on ink.
-  const mapped = light != null || bounds != null;
+  const mapped = light != null || bounds != null || stage !== undefined;
   return (
     <main
       className={cx('ds-night-main ds-night-doc ds-doc', className)}
@@ -65,7 +68,8 @@ export function PageFrame({
       data-band={mapped ? 'short' : undefined}
       data-plain={mapped ? undefined : ''}
     >
-      {mapped ? <NightHold light={light ?? null} bounds={bounds ?? null} /> : <NightRest />}
+      {stage ??
+        (mapped ? <NightHold light={light ?? null} bounds={bounds ?? null} /> : <NightRest />)}
       {mapped ? (
         <div className="ds-night-doc__top">
           {masthead === undefined ? null : (

@@ -19,6 +19,7 @@ import { DisplayNumeral, Notice, PageTitle } from '@repo/ui';
 import { FigureEmbed } from '../data/figures/FigureEmbed';
 import { isFigureId } from '../data/figures/figure-ids';
 import { RecordCite } from '../patterns/RecordCite';
+import { StoryTravel } from '../night/StoryTravel';
 import { PageFrame } from '../page';
 import { StoryBody } from './StoryBody';
 import { StoryEnd } from './StoryEnd';
@@ -201,7 +202,13 @@ export async function StoryDetail({
   ].filter(Boolean);
 
   return (
-    <PageFrame width="wide" className={`ds-story ds-story--${noun}`}>
+    <PageFrame
+      width="wide"
+      className={`ds-story ds-story--${noun}`}
+      // A chapter is told in dated sections, so reading it moves the map through time. An entry
+      // (a president) has no such sections and is a document.
+      {...(isEntry ? {} : { stage: <StoryTravel /> })}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
