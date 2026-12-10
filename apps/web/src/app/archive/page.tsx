@@ -20,13 +20,15 @@ export const dynamic = 'force-dynamic';
 type ArchivePageProps = { readonly searchParams: Promise<ArchiveParams> };
 
 /**
- * `view=map` was the working map with its list column. The map is the stage behind every view
- * now, so an old map address opens the same narrowing as the list.
+ * `view=map` is the Archive with its map open to the whole window: the same narrowing as the
+ * list, with `#map`, which the map's controls read (`NightHold`). A fragment, because the proxy
+ * strips any query parameter the list does not own.
  */
 function mapAsList(params: ArchiveParams): string | null {
   const view = Array.isArray(params.view) ? params.view[0] : params.view;
   if (view?.trim().toLowerCase() !== 'map') return null;
-  return recordsHref(recordsQueryFromExplore(parseExploreSearchParams(params)));
+  const list = recordsHref(recordsQueryFromExplore(parseExploreSearchParams(params)));
+  return `${list}#map`;
 }
 
 export async function generateMetadata({ searchParams }: ArchivePageProps): Promise<Metadata> {

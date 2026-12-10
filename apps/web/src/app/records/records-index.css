@@ -448,3 +448,137 @@ body:has(.ds-records) .ds-reading-progress {
 .ds-records .ds-night-doc__sheet {
   padding-inline: var(--night-edge);
 }
+
+/*
+ * —— list beside the map ————————————————————————————————————————————————————————————————
+ * From 64rem the Archive is two panes: the list in a column on the left, the map pinned in the
+ * rest of the window for the whole page. A row and its light are on screen together, which is
+ * what the row-to-light link (ArchiveStage) is for. Below 64rem the map stays a band on top.
+ */
+@media (min-width: 64rem) {
+  .ds-night-doc.ds-records {
+    --split: clamp(27rem, 38vw, 34rem);
+    min-height: 100svh;
+  }
+
+  /* The column's ground, one piece from the header to the footer. */
+  .ds-night-doc.ds-records::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--split);
+    border-right: var(--ds-border-width) solid var(--night-line);
+    background: var(--ds-night-ink);
+    pointer-events: auto;
+  }
+
+  /* Full screen gives the column's room back to the map; the filters stay, over it. */
+  .ds-night[data-map='full'] .ds-night-doc.ds-records::before {
+    content: none;
+  }
+
+  .ds-records > .ds-night-doc__top,
+  .ds-records > .ds-night-doc__sheet {
+    width: var(--split);
+    padding-inline: var(--ds-space-5);
+    background: none;
+  }
+
+  .ds-records > .ds-night-doc__top {
+    display: block;
+    min-height: 0;
+    padding-block: calc(var(--night-bar) + var(--ds-space-5)) 0;
+  }
+
+  /* The caption is the column's own head here, not a glass card over the map. */
+  .ds-records > .ds-night-doc__top .ds-night-card,
+  .ds-records > .ds-night-doc__top .ds-night-card:has(.ds-archive-head > .ds-opening) {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .ds-records > .ds-night-doc__top .ds-night-card::before,
+  .ds-records > .ds-night-doc__top .ds-night-card::after,
+  .ds-records > .ds-night-doc__sheet::before {
+    content: none;
+  }
+
+  /* A compact head: the list is what the column is for. */
+  .ds-records .ds-archive-head .ds-archive-head__title {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-night-tally {
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-night-tally strong {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-opening p.ds-opening__lede {
+    margin-top: var(--ds-space-3);
+    font-size: var(--ds-text-body);
+  }
+
+  /* The filter bar stays with the list: its ground stops at the column's edge. */
+  .ds-records .ds-records-toolbar {
+    background: var(--ds-night-ink);
+    box-shadow: 0 var(--ds-border-width) 0 var(--night-line);
+    clip-path: none;
+    /* Clear of the floating header, which the column runs under. */
+    top: var(--night-bar);
+    padding-top: var(--ds-space-2);
+  }
+
+  /* One paragraph of the opening; the second waits for a window with room for it. */
+  .ds-records .ds-opening > p:not(.ds-opening__lede) {
+    display: none;
+  }
+
+  .ds-records > .ds-night-doc__sheet {
+    padding-block: var(--ds-space-4) var(--ds-space-12);
+  }
+
+  /* Six filters do not fit one row of a narrow column, so there the bar scrolls with the list. */
+  @media (max-width: 79.9375rem) {
+    .ds-records .ds-records-toolbar {
+      position: static;
+    }
+  }
+
+  /* The map's own furniture stays with the map pane while the list scrolls. */
+  .ds-records .ds-night-zoom,
+  .ds-records .ds-night-pick {
+    position: fixed;
+  }
+
+  .ds-records .ds-night-zoom {
+    right: var(--ds-space-5);
+  }
+
+  .ds-records .ds-night-pick {
+    right: calc(var(--ds-space-5) + 3.75rem);
+  }
+
+  .ds-night:has(.ds-records) .ds-night-ribbon {
+    position: fixed;
+    top: auto;
+    right: var(--ds-space-5);
+    bottom: var(--ds-space-5);
+    transform: none;
+  }
+
+  /* The map's credits sit at the foot of the map pane, clear of the timeline. */
+  .ds-night:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: calc(clamp(27rem, 38vw, 34rem) + var(--ds-space-2));
+  }
+}

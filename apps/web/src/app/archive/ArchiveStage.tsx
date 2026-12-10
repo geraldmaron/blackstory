@@ -93,6 +93,19 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
       // The row's light, where the reader can see which one it is. Not while the band is off
       // the window, and never as a flight under "Hold still".
       if (engine.asleep) return;
+      // Beside the list the map is the reader's own view: a light already in it is picked out
+      // where it is, and the map moves only for one that is out of sight.
+      const at = engine.map.project([light.c[0], light.c[1]]);
+      const box = engine.map.getCanvas().getBoundingClientRect();
+      const left = Number(engine.map.getPadding().left) || 0;
+      if (
+        left > 0 &&
+        at.x > left + 24 &&
+        at.x < box.width - 24 &&
+        at.y > 96 &&
+        at.y < box.height - 24
+      )
+        return;
       engine.map.easeTo({
         center: [light.c[0], light.c[1]],
         zoom: Math.max(engine.map.getZoom(), 6.2),
@@ -120,5 +133,5 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
     };
   }, [engine, lights, held, span?.[0], span?.[1], decadeHrefs, router]);
 
-  return <NightHold bounds={bounds} filters />;
+  return <NightHold bounds={bounds} filters split />;
 }

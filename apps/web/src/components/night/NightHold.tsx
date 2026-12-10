@@ -34,6 +34,9 @@ export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
  * on another page it opens there with the camera left where the reader had it; `wideBack` says
  * leaving it should return to the page that asked. Memory only.
  */
+/** From this width a list and the map stand side by side (records-index.css). */
+const SPLIT_FROM = '(min-width: 64rem)';
+
 let wide = false;
 let wideBack = false;
 
@@ -42,6 +45,7 @@ export function NightHold({
   bounds = null,
   steer = true,
   filters = false,
+  split = false,
 }: {
   readonly light?: Light | null;
   /** With no light: the ground a list's records cover, west, south, east, north. */
@@ -50,6 +54,9 @@ export function NightHold({
   readonly steer?: boolean;
   /** True on the page that holds the list's filters (the Archive): full screen stays here. */
   readonly filters?: boolean;
+  /** True where a list stands beside the map on a wide window (the Archive): the map keeps the
+   * room to the list's right for the whole page, awake, and the wheel over it zooms. */
+  readonly split?: boolean;
 }) {
   const { engine } = useNightStage();
   // A re-render hands over an equal record as a new object: the camera moves for a new record only.
@@ -82,7 +89,13 @@ export function NightHold({
 
     // The room the map has: beside the caption on a wide window, above it on a phone, and never
     // under the solid page below the band.
+    const beside = () => split && window.matchMedia(SPLIT_FROM).matches;
     const padding = () => {
+      if (beside() && !wide) {
+        const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
+        const left = Math.round(list?.getBoundingClientRect().right ?? 0);
+        return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
+      }
       const band = top.offsetHeight;
       // Hidden in full screen, where the map has the whole window.
       const box = card && card.offsetHeight > 0 ? card.getBoundingClientRect() : undefined;
@@ -103,7 +116,7 @@ export function NightHold({
 
     engine.asleep = false;
     engine.interactive(steer);
-    if (steer) engine.map.cooperativeGestures.enable();
+    if (steer && !beside()) engine.map.cooperativeGestures.enable();
     engine.setYear(2100);
     engine.ribbonAt(1, 2100);
     engine.select(light);
@@ -177,7 +190,7 @@ export function NightHold({
     let asleep = false;
     const onScroll = () => {
       const band = top.offsetHeight;
-      const gone = window.scrollY > band;
+      const gone = !beside() && window.scrollY > band;
       if (gone !== asleep) {
         asleep = gone;
         engine.asleep = gone;
@@ -209,12 +222,14 @@ export function NightHold({
       engine.select(null);
       engine.tie(null, null, 0);
     };
-  }, [engine, light, frame, steer]);
+  }, [engine, light, frame, steer, split]);
 
   return (
     <>
       <span ref={markRef} hidden />
-      {steer && engine ? <HoldSteer engine={engine} own={light} filters={filters} /> : null}
+      {steer && engine ? (
+        <HoldSteer engine={engine} own={light} filters={filters} split={split} />
+      ) : null}
     </>
   );
 }
@@ -232,10 +247,12 @@ function HoldSteer({
   engine,
   own,
   filters,
+  split,
 }: {
   readonly engine: NightEngine;
   readonly own: Light | null;
   readonly filters: boolean;
+  readonly split: boolean;
 }) {
   const router = useRouter();
   const [full, setFull] = useState(() => filters && wide);
@@ -247,6 +264,13 @@ function HoldSteer({
     } else if (full) {
       wide = false;
       setFull(false);
+      // The address stops asking for the full map once the reader has closed it.
+      if (window.location.hash === '#map')
+        window.history.replaceState(
+          window.history.state,
+          '',
+          window.location.pathname + window.location.search,
+        );
       if (wideBack) router.back();
       wideBack = false;
     } else {
@@ -254,6 +278,17 @@ function HoldSteer({
       setFull(true);
     }
   };
+  // The menu's "Map" is the Archive with its map open to the whole window (`/archive#map`). The
+  // router sets a fragment without a hashchange event, so it is read after each render.
+  const asked = useRef(false);
+  useEffect(() => {
+    const want = filters && window.location.hash === '#map';
+    if (want && !asked.current) {
+      wide = true;
+      setFull(true);
+    }
+    asked.current = want;
+  });
   // Leaving the Archive ends full screen: the next page opens as itself.
   useEffect(
     () => () => {
@@ -273,6 +308,10 @@ function HoldSteer({
       if (light.id === own?.id) return;
       setPicked(light);
       engine.select(light);
+      // Where the page lists this record, the list comes to its row.
+      document
+        .querySelector(`[data-record-id="${CSS.escape(light.id)}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: engine.still ? 'auto' : 'smooth' });
     };
     engine.onHover = (light, at) => {
       const tip = tipRef.current;
@@ -301,7 +340,8 @@ function HoldSteer({
       engine.map.cooperativeGestures.disable();
     } else {
       delete root.dataset.map;
-      engine.map.cooperativeGestures.enable();
+      if (!(split && window.matchMedia(SPLIT_FROM).matches))
+        engine.map.cooperativeGestures.enable();
     }
     // The hold measures the room the map has from the page; it has just changed.
     const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
@@ -320,7 +360,7 @@ function HoldSteer({
       window.removeEventListener('keydown', onKey);
       delete root.dataset.map;
     };
-  }, [engine, full]);
+  }, [engine, full, split]);
 
   const close = () => {
     setPicked(null);
