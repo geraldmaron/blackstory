@@ -473,8 +473,15 @@ What a document's map does now, on every page but the memorial (`NightHold`, `Ho
 - **Full screen** gives it the window; Escape or the same button returns the page. The Archive
   keeps its filters and chosen chips over the map there, and from 64rem its list too, in one
   panel down the map's left (owner, 2026-12-10: filters with no list under them read as a search
-  that found nothing). Below 64rem, where a list has no room beside the map, it carries the
-  filters, the count of records they hold and a "Show list" button that returns the page.
+  that found nothing). The panel is a list to scan beside the map, not the page's list: the count
+  at its head, the filters and sort in two rows, each row a small tile, the name with its decade
+  and the place. Summaries and the evidence line stay on the page's own list. Below 64rem, where
+  a list has no room beside the map, it carries the filters, the count of records they hold and a
+  "Show list" button that returns the page.
+- The header between 48rem and 80rem: the lockup keeps its size and the other side of the row
+  gives (search field at rest, "Near me" as its glyph under 72rem). The place readout shows from
+  80rem, and its coordinates give way before its name does. Before, the tabs crushed the
+  lockup's box from 64rem to about 70rem and the logo sat over "Archive".
 - The light under the pointer shows its name. A pressed light shows a card (kind, years, name,
   how precisely it is placed) with "Open the record"; it no longer leaves the page.
 - A narrowed list's lights are drawn larger.

@@ -496,6 +496,14 @@ export function RecordsIndexPage({
           {/* Filled by the map (ArchiveStage) once the reader moves it: what is in view. */}
           <div className="ds-records__inview" />
           <div className="ds-records__all">
+            {/* Shown where the page's head, which states this, is put away: at the head of the
+                list in the full-screen map's panel (night.css). */}
+            {model.totalMatched > 0 ? (
+              <p className="ds-records__count">
+                <strong>{model.totalMatched.toLocaleString('en-US')}</strong>{' '}
+                {model.totalMatched === 1 ? 'record' : 'records'}
+              </p>
+            ) : null}
             {body}
 
             {pageCount > 1 ? (

@@ -1372,9 +1372,25 @@ html:has(.ds-night-near) {
   text-overflow: ellipsis;
 }
 
+/* When the box is short the coordinates give first, down to nothing, before the name loses a
+   letter. They used to run off the box cut mid-letter while the name shrank to nothing. */
 .ds-night-where span {
+  /* Large enough that the name's share of the shrink rounds to nothing. */
+  flex-shrink: 99999;
+  min-width: 0;
+  /* The gap before it rides inside it (below), so it is gone too when the coordinates are. */
+  margin-inline-start: calc(var(--ds-space-2) * -1);
+  overflow: hidden;
   color: var(--night-faint);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-night-where span::before {
+  display: inline-block;
+  width: var(--ds-space-2);
+  content: '';
 }
 
 /* The motion switch as the bar's own icon: two bars to hold still, a triangle once held. The
@@ -1419,8 +1435,10 @@ html:has(.ds-night-near) {
 
 /* ---- narrower windows --------------------------------------------------- */
 
-/* The coordinates go first: the place name says where, and the tabs need the room. */
+/* Under 80rem the tabs need the room: the box had space for "U…" and no more, so the readout
+   goes whole. The phone bar brings the name back (below), without its coordinates. */
 @media (max-width: 79.9375rem) {
+  .ds-night-where,
   .ds-night-where span {
     display: none;
   }
@@ -1497,13 +1515,10 @@ html:has(.ds-night-near) {
   }
 }
 
-/* Between the phone bar and a wide one the four tabs take the row: the place readout goes, and
-   "Near me" is its glyph alone. */
-@media (max-width: 63.9375rem) {
-  .ds-night-where {
-    display: none;
-  }
-
+/* Between the phone bar and a wide one the four tabs take the row: "Near me" is its glyph
+   alone. Up to 72rem, because the tabs with their glyphs, the search field and the tools are
+   61rem by themselves: any narrower and they crushed the lockup's own box. */
+@media (max-width: 71.9375rem) {
   .ds-bar[data-world='night'] .ds-bar__near {
     justify-content: center;
     width: 2.75rem;
@@ -1520,11 +1535,35 @@ html:has(.ds-night-near) {
   }
 }
 
+/* The lockup keeps its size; what gives is on the other side of the row. Not on the phone bar,
+   where the lockup's box also holds the place and has to give. */
+@media (min-width: 48rem) and (max-width: 71.9375rem) {
+  .ds-bar[data-world='night'] .ds-bar__group:first-child {
+    flex: none;
+  }
+}
+
+/* From 64rem the tabs carry their glyphs again, and at 64rem the row is still 1rem short: the
+   search field at rest gives it. Focused or holding a query it widens as anywhere. */
+@media (min-width: 64rem) and (max-width: 71.9375rem) {
+  .ds-bar[data-world='night']
+    .ds-bar__search-region:not(:focus-within, :has(.ds-bar__search-input:not(:placeholder-shown))) {
+    width: 12rem;
+  }
+}
+
 /* The tabs, search and tools outgrow the row beside the lockup at tablet widths: the tab glyphs
    go (the words stay), the lockup keeps its size and the tabs sit closer. */
 @media (min-width: 48rem) and (max-width: 63.9375rem) {
-  .ds-bar[data-world='night'] .ds-bar__group:first-child {
-    flex: none;
+  /* At 48rem the row was still 21px over and the motion switch ran off the bar: the gaps and the
+     search field at rest give it. */
+  .ds-bar[data-world='night'] .ds-bar__group--end {
+    gap: var(--ds-space-2);
+  }
+
+  .ds-bar[data-world='night']
+    .ds-bar__search-region:not(:focus-within, :has(.ds-bar__search-input:not(:placeholder-shown))) {
+    width: 7.25rem;
   }
 
   .ds-bar[data-world='night'] .ds-bar__tabs {
@@ -2350,9 +2389,129 @@ html:has(.ds-night[data-map='full']) {
     padding-bottom: var(--ds-space-4);
   }
 
+  /* How many records the list holds, kept at its head while it scrolls. */
+  .ds-night[data-map='full'] .ds-records .ds-records__count {
+    position: sticky;
+    top: 0;
+    z-index: 1; /* local: over the rows that scroll under it */
+    display: block;
+    margin: 0 calc(var(--ds-space-4) * -1);
+    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-2);
+    background: var(--ds-night-ink);
+    color: var(--night-faint);
+    font-size: var(--ds-text-body-sm);
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records__count strong {
+    color: var(--night-text);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-text-subtitle);
+  }
+
+  /* Beside the map the list is for scanning, not reading: a small tile, the name with its decade,
+     the place. The summary and the evidence line stay on the page's own list and on the record. */
+  .ds-night[data-map='full'] .ds-records .ds-records-paper {
+    margin-top: 0;
+    padding-block: 0;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-record__link {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'mark name decade'
+      'mark place place';
+    align-items: center;
+    gap: 0.125rem var(--ds-space-3);
+    padding-block: var(--ds-space-2);
+  }
+
+  .ds-night[data-map='full'] .ds-records :is(.ds-record__summary, .ds-record__foot) {
+    display: none;
+  }
+
+  /* The tile shows the kind's glyph alone; its word stays for screen readers. */
+  .ds-night[data-map='full'] .ds-records .ds-record__kind-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-record__kind-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-thumb > .ds-record__kind {
+    display: none;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-record__name {
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-record__decade:not([data-undated]) {
+    font-size: var(--ds-text-body-sm);
+  }
+
+  /* The timeline in the panel: each decade is one line (its year, then its count) over its rows,
+     in place of a column of its own a third of the panel wide. */
+  .ds-night[data-map='full'] .ds-records .ds-records-timeline {
+    margin-top: 0;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-timeline__band {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ds-space-2);
+    padding-block: var(--ds-space-3);
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-timeline__mark {
+    position: static;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--ds-space-3);
+  }
+
+  /* The band is in the selector to outrank the sparse-decade size (records-chronology.css). */
+  .ds-night[data-map='full']
+    .ds-records
+    .ds-records-timeline__band
+    .ds-records-timeline__year
+    .ds-numeral {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-timeline__continued {
+    grid-column: 1 / -1;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-timeline__gap {
+    padding-block: var(--ds-space-2);
+    font-size: var(--ds-text-body-sm);
+  }
+
   /* The panel scrolls its list, not the page: the bar is the panel's head, with nothing to stick to. */
   .ds-night[data-map='full'] .ds-records .ds-records-toolbar {
     position: static;
+  }
+
+  /* The sort wraps in one flow with the six filters, so the bar is two rows, not three. */
+  .ds-night[data-map='full'] .ds-records .ds-records-toolbar__inner {
+    flex-wrap: wrap;
+    padding-block: var(--ds-space-3);
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-toolbar__facets {
+    display: contents;
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-records-active {
+    min-height: 0;
+    margin: 0;
+    padding-block: var(--ds-space-2);
   }
 
   /* The map's credits, clear of the panel. */

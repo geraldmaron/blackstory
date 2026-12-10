@@ -19,6 +19,12 @@ body:has(.ds-records) .ds-reading-progress {
   --records-bar-h: 68px;
 }
 
+/* The list's size, for the full-screen map's panel alone (night.css): the page's head says it
+   everywhere else. */
+.ds-records__count {
+  display: none;
+}
+
 /* —— the list: rows on the night page's ink, ruled, no card —————————————————————————— */
 .ds-records-paper {
   margin-top: var(--ds-space-6);
