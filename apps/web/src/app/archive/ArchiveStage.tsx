@@ -28,6 +28,8 @@ void React;
 export type ArchiveStageProps = {
   /** Every record the list holds, or null when it holds the whole archive. */
   readonly ids: readonly string[] | null;
+  /** How many records the list holds, placed on the map or not. */
+  readonly matched: number;
   /** One address for each step of the timeline, in its order: the same list in that span. */
   readonly decadeHrefs: readonly string[];
   /** The span the list is already narrowed to, as start years. */
@@ -37,7 +39,7 @@ export type ArchiveStageProps = {
 /** The most rows the in-view list draws; past it the reader zooms in. */
 const IN_VIEW = 60;
 
-export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
+export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStageProps) {
   const { engine, lights } = useNightStage();
   const router = useRouter();
 
@@ -204,7 +206,7 @@ export function ArchiveStage({ ids, decadeHrefs, span }: ArchiveStageProps) {
 
   return (
     <>
-      <NightHold bounds={bounds} filters split />
+      <NightHold bounds={bounds} filters split count={matched} />
       {slot && view
         ? createPortal(
             <section className="ds-records-view" aria-labelledby="records-view-title">

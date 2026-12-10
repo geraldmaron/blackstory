@@ -2392,6 +2392,31 @@ html:has(.ds-night[data-map='full']) {
   }
 }
 
+/* Full screen on a window too narrow for the list beside the map: how many records the filters
+   hold, and the way back to the list. From 64rem the list itself is there (above). */
+.ds-night-fulllist {
+  position: fixed;
+  bottom: calc(var(--night-tab) + var(--ds-space-4));
+  left: var(--night-gutter);
+  z-index: 6; /* local: over the band, under the header */
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--night-line);
+  border-radius: var(--night-radius);
+  color: var(--night-text);
+  font-size: var(--ds-text-body);
+  pointer-events: auto;
+}
+
+@media (min-width: 64rem) {
+  .ds-night-fulllist {
+    display: none;
+  }
+}
+
 /* The caption's own field carries the note on how location works; this one is the same control. */
 .ds-night-fullbar .ds-place__privacy {
   display: none;

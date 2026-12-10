@@ -473,7 +473,8 @@ What a document's map does now, on every page but the memorial (`NightHold`, `Ho
 - **Full screen** gives it the window; Escape or the same button returns the page. The Archive
   keeps its filters and chosen chips over the map there, and from 64rem its list too, in one
   panel down the map's left (owner, 2026-12-10: filters with no list under them read as a search
-  that found nothing). Below 64rem the full-screen map still carries the filters alone.
+  that found nothing). Below 64rem, where a list has no room beside the map, it carries the
+  filters, the count of records they hold and a "Show list" button that returns the page.
 - The light under the pointer shows its name. A pressed light shows a card (kind, years, name,
   how precisely it is placed) with "Open the record"; it no longer leaves the page.
 - A narrowed list's lights are drawn larger.

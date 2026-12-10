@@ -157,6 +157,7 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         stage={
           <ArchiveStage
             ids={whole ? null : model.matchedIds}
+            matched={model.totalMatched}
             decadeHrefs={decadeHrefs}
             span={span}
           />

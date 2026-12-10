@@ -50,6 +50,7 @@ export function NightHold({
   steer = true,
   filters = false,
   split = false,
+  count,
 }: {
   readonly light?: Light | null;
   /** With no light: the ground a list's records cover, west, south, east, north. */
@@ -61,6 +62,8 @@ export function NightHold({
   /** True where a list stands beside the map on a wide window (the Archive): the map keeps the
    * room to the list's right for the whole page, awake, and the wheel over it zooms. */
   readonly split?: boolean;
+  /** How many records the page's list holds: full screen says so where the list has no room. */
+  readonly count?: number;
 }) {
   const { engine } = useNightStage();
   // A re-render hands over an equal record as a new object: the camera moves for a new record only.
@@ -244,7 +247,7 @@ export function NightHold({
     <>
       <span ref={markRef} hidden />
       {steer && engine ? (
-        <HoldSteer engine={engine} own={light} filters={filters} split={split} />
+        <HoldSteer engine={engine} own={light} filters={filters} split={split} count={count} />
       ) : null}
     </>
   );
@@ -264,11 +267,13 @@ function HoldSteer({
   own,
   filters,
   split,
+  count,
 }: {
   readonly engine: NightEngine;
   readonly own: Light | null;
   readonly filters: boolean;
   readonly split: boolean;
+  readonly count: number | undefined;
 }) {
   const router = useRouter();
   const [full, setFull] = useState(() => filters && wide);
@@ -441,6 +446,17 @@ function HoldSteer({
             }}
           />
         </div>
+      ) : null}
+      {/* Too narrow for the list beside the map (night.css): its size, and the way back to it. */}
+      {full && count !== undefined ? (
+        <p className="ds-night-fulllist ds-night-glass">
+          <span>
+            <strong>{count.toLocaleString('en-US')}</strong> {count === 1 ? 'record' : 'records'}
+          </span>
+          <button className="ds-night-btn is-primary" type="button" onClick={toggle}>
+            Show list
+          </button>
+        </p>
       ) : null}
       <p className="ds-night-tip ds-night-tip--card" ref={tipRef} hidden aria-hidden="true">
         <strong />
