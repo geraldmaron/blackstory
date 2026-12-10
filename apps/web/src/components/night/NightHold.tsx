@@ -18,7 +18,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
+import { eraLabel, kindLabel, tipLines, type Light } from '../../lib/night/lights';
 import { clamp } from './night-math';
 import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
 import { NightPlace } from './NightPlace';
@@ -279,7 +279,9 @@ function HoldSteer({
       if (!tip) return;
       tip.hidden = !light;
       if (!light) return;
-      tip.textContent = light.name;
+      tipLines(light).forEach((line, n) => {
+        tip.children[n]!.textContent = line;
+      });
       tip.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     };
     return () => {
@@ -366,7 +368,11 @@ function HoldSteer({
           />
         </div>
       ) : null}
-      <p className="ds-night-tip" ref={tipRef} hidden aria-hidden="true" />
+      <p className="ds-night-tip ds-night-tip--card" ref={tipRef} hidden aria-hidden="true">
+        <strong />
+        <span />
+        <span />
+      </p>
       <div aria-live="polite">
         {picked ? (
           <aside className="ds-night-pick ds-night-glass" aria-label="Chosen record">

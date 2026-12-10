@@ -123,6 +123,12 @@ export function eraLabel(light: Pick<Light, 'first' | 'last'>): string {
   return light.first === light.last ? `${light.first}s` : `${light.first}s to ${light.last}s`;
 }
 
+/** The hover card of a light: its name, where and when, and its source count. */
+export function tipLines(light: Light): readonly [string, string, string] {
+  const sources = `${light.sources.toLocaleString('en-US')} ${light.sources === 1 ? 'source' : 'sources'}`;
+  return [light.name, `${light.place} · ${eraLabel(light)}`, sources];
+}
+
 export function kindLabel(kind: string): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1);
 }

@@ -180,8 +180,8 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--ds-text-body);
-  font-weight: 500;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 400;
 }
 
 .ds-shell-footer__links a {

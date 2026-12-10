@@ -10,7 +10,8 @@
  * motion or "Hold still" the camera cuts from one scene to the next and nothing drifts.
  */
 import React, { useEffect, useRef } from 'react';
-import type { Light } from '../../lib/night/lights';
+import { useRouter } from 'next/navigation';
+import { tipLines, type Light } from '../../lib/night/lights';
 import { nightPadding, openingCamera } from '../../components/night/night-engine';
 import {
   along,
@@ -25,6 +26,10 @@ import {
 import { useNightStage } from '../../components/night/NightStage';
 
 void React;
+
+/** What the reader presses on the page itself; a click there is never a click on the map. */
+const PRESSABLE =
+  'a, button, input, summary, label, header, footer, nav, dialog, .ds-night-card, .ds-night-ribbon';
 
 export type JourneyStop = { readonly sceneId: string; readonly light: Light };
 
@@ -56,6 +61,8 @@ export function Journey({
 }) {
   const { engine } = useNightStage();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const tipRef = useRef<HTMLParagraphElement | null>(null);
+  const router = useRouter();
   /** Where an in-page link should land: set by the effect, read by the click handler. */
   const landRef = useRef<(id: string) => number | null>(() => null);
 
@@ -200,10 +207,13 @@ export function Journey({
       active?.light?.place ??
       (engine.map.getZoom() > 9 && placeScene?.light ? placeScene.light.place : 'United States');
 
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const driver = (now: number, dt: number) => {
       const y = window.scrollY;
       const still = engine.still;
-      const target = cameraAt(camStops, y, still);
+      // Reduced motion cuts from stop to stop. "Hold still" freezes where the reader is: the camera
+      // keeps to the scroll position and only the drift and the swing stop.
+      const target = cameraAt(camStops, y, reduce);
       // Above the towns the country drifts a little; over a place the camera swings around it. A
       // swing, not a turn that keeps adding up: leaving the place never has a spin to unwind.
       const near = smooth(8, 12, target[2]);
@@ -357,9 +367,49 @@ export function Journey({
     scene.focus({ preventScroll: true });
   };
 
+  // The map takes no gestures here (the page scrolls over it) and the tour's own boxes pass the
+  // pointer through, so the window is asked which light is under it. Anything the reader can
+  // press on the page keeps its own click.
+  useEffect(() => {
+    if (!engine) return undefined;
+    const lightUnder = (event: MouseEvent): Light | null => {
+      if (!(event.target instanceof Element) || event.target.closest(PRESSABLE)) return null;
+      const box = engine.map.getCanvas().getBoundingClientRect();
+      return engine.lightAt(event.clientX - box.left, event.clientY - box.top, 12);
+    };
+    const onMove = (event: MouseEvent) => {
+      const light = lightUnder(event);
+      const tip = tipRef.current;
+      document.documentElement.style.cursor = light ? 'pointer' : '';
+      if (!tip) return;
+      tip.hidden = !light;
+      if (!light) return;
+      tipLines(light).forEach((line, n) => {
+        tip.children[n]!.textContent = line;
+      });
+      tip.style.transform = `translate(${Math.round(event.clientX)}px, ${Math.round(event.clientY)}px)`;
+    };
+    const onPress = (event: MouseEvent) => {
+      const light = lightUnder(event);
+      if (light) router.push(light.href);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('click', onPress);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('click', onPress);
+      document.documentElement.style.cursor = '';
+    };
+  }, [engine, router]);
+
   return (
     <div className="ds-night-tour" ref={rootRef} onClick={onClick}>
       {children}
+      <p className="ds-night-tip ds-night-tip--card" ref={tipRef} hidden aria-hidden="true">
+        <strong />
+        <span />
+        <span />
+      </p>
     </div>
   );
 }

@@ -190,29 +190,12 @@ export class NightEngine {
 
     map.on('click', (event) => {
       if (!this.onPick) return;
-      const { x, y } = event.point;
-      const hit = map.queryRenderedFeatures(
-        [
-          [x - 14, y - 14],
-          [x + 14, y + 14],
-        ],
-        { layers: [NIGHT_LIGHT_LAYER] },
-      )[0];
-      const light = hit ? lights[Number(hit.properties.i)] : undefined;
+      const light = this.lightAt(event.point.x, event.point.y, 14);
       if (light) this.onPick(light);
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;
-      // A little room around the pointer: a light is a few pixels wide.
-      const { x, y } = event.point;
-      const hit = map.queryRenderedFeatures(
-        [
-          [x - 8, y - 8],
-          [x + 8, y + 8],
-        ],
-        { layers: [NIGHT_LIGHT_LAYER] },
-      )[0];
-      const light = hit ? (lights[Number(hit.properties.i)] ?? null) : null;
+      const light = this.lightAt(event.point.x, event.point.y);
       map.getCanvas().style.cursor = light ? 'pointer' : '';
       if (light === this.hovered) return;
       this.hovered = light;
@@ -243,6 +226,19 @@ export class NightEngine {
    */
   get gone(): boolean {
     return this.dead;
+  }
+
+  /** The lit record under a point of the map, with a little room: a light is a few pixels wide. */
+  lightAt(x: number, y: number, reach = 8): Light | null {
+    if (this.dead) return null;
+    const hit = this.map.queryRenderedFeatures(
+      [
+        [x - reach, y - reach],
+        [x + reach, y + reach],
+      ],
+      { layers: [NIGHT_LIGHT_LAYER] },
+    )[0];
+    return hit ? (this.lights[Number(hit.properties.i)] ?? null) : null;
   }
 
   /** The page's own per-frame work (the journey's camera). One driver at a time. */

@@ -2205,6 +2205,29 @@ a.ds-night-row {
   max-width: 18rem;
 }
 
+/* A light under the pointer on the front page: its name, where and when, and its source count. */
+.ds-night-tip--card {
+  display: grid;
+  gap: 2px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--night-line);
+  border-radius: var(--ds-radius-md);
+}
+
+.ds-night-tip--card[hidden] {
+  display: none;
+}
+
+.ds-night-tip--card strong {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-body);
+}
+
+.ds-night-tip--card span {
+  color: var(--night-soft);
+  font-size: var(--ds-text-caption);
+}
+
 /* The card of a pressed light, beside the zoom buttons. */
 .ds-night-pick {
   position: absolute;
