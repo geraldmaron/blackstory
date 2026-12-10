@@ -2663,6 +2663,24 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   color: var(--night-text);
 }
 
+/* The front page says what the site is, under its headline. It lies on the open sky with no card
+   behind it, so it takes the brighter text color. A phone keeps the first paragraph. */
+.ds-night-intent {
+  margin-top: var(--ds-space-4);
+  margin-bottom: var(--ds-space-5);
+}
+
+.ds-opening.ds-night-intent p {
+  color: var(--night-text);
+  text-wrap: pretty;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night-intent__more {
+    display: none;
+  }
+}
+
 /* The list starts straight under the caption: its views and filters, no second opening. */
 .ds-books[data-band] .ds-night-doc__sheet {
   padding-top: var(--ds-space-8);

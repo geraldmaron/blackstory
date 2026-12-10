@@ -254,6 +254,18 @@ export default async function HomePage() {
                 The first word of the headline changes in turn.{' '}
                 {HERO_HEADLINE_PHASES.map((phase) => phase.subjectLabel).join(', ')}.
               </p>
+              <div className="ds-opening ds-night-intent">
+                <p>
+                  Black history runs through every part of this country, and most of it is hard to
+                  find. It’s scattered across courthouse files and old newspapers, and very little
+                  of it is gathered in one place.
+                </p>
+                <p className="ds-night-intent__more">
+                  BlackStory brings it together so it’s easy to get to. Every record is placed where
+                  it happened and shown with its sources, so you can look up a place or a name and
+                  see what Black people built there and how it shaped the country.
+                </p>
+              </div>
               <p className="ds-night-tally">
                 <strong data-total="">{total}</strong> sourced records
               </p>
