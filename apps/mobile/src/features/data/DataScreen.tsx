@@ -2,10 +2,12 @@
  * Mobile Data screen: the census share figure, then the wealth, housing, justice, health, work and voting figures,
  * each with its sources, and the ways on to Themes, the map and Methodology.
  */
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
 import {
   Button,
+  Chip,
   LedgerRow,
   LedgerSectionLabel,
   NavIcon,
@@ -14,6 +16,7 @@ import {
   Text,
   screenScrollInsets,
   space,
+  useReduceMotion,
   useScreenScrollInsets,
 } from '@/ui';
 import { CensusShareFigure } from './CensusShareFigure';
@@ -23,22 +26,51 @@ import { GroupedSeriesMetric } from './GroupedSeriesMetric';
 import { RacePairMetric } from './RacePairMetric';
 import { RegistrationPairsFigure } from './RegistrationPairsFigure';
 
+const LINK_KEYS = ['population', 'wealth', 'housing', 'justice', 'health', 'work', 'vote'] as const;
+type LinkKey = (typeof LINK_KEYS)[number];
+
 export function DataScreen() {
   const insets = useScreenScrollInsets();
   const model = getDataPageModel();
   const { indicators } = model;
+  const reduceMotion = useReduceMotion();
+  const scrollRef = useRef<ScrollView>(null);
+  const offsets = useRef<Partial<Record<LinkKey, number>>>({});
+  const track = (key: LinkKey, e: LayoutChangeEvent) => {
+    offsets.current[key] = e.nativeEvent.layout.y;
+  };
 
   return (
     // `/data` is a stack screen with a visible native header, so the canvas insets
     // only the sides and bottom — the header already owns the top inset.
     <ScreenCanvas>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.paddingBottom }]}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.paddingBottom }]}
+      >
         <ScreenHeader
           kicker={DATA_INTRO.kicker}
           title="Data behind the archive"
           dek={DATA_INTRO.lede}
           dense={false}
         />
+
+        <View style={styles.links}>
+          {LINK_KEYS.map((key) => (
+            <Chip
+              key={key}
+              label={DATA_SECTION_COPY[key].link}
+              accessibilityLabel={`${DATA_SECTION_COPY[key].link} section`}
+              selected={false}
+              onPress={() =>
+                scrollRef.current?.scrollTo({
+                  y: offsets.current[key] ?? 0,
+                  animated: !reduceMotion,
+                })
+              }
+            />
+          ))}
+        </View>
 
         <View style={styles.section}>
           <LedgerSectionLabel>{DATA_SECTION_COPY.orientation.title}</LedgerSectionLabel>
@@ -59,7 +91,7 @@ export function DataScreen() {
           </View>
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('population', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.population.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.population.lede}
@@ -76,7 +108,7 @@ export function DataScreen() {
           </View>
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('wealth', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.wealth.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.wealth.lede}
@@ -84,7 +116,7 @@ export function DataScreen() {
           <RacePairMetric series={indicators.wealthComparison} />
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('housing', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.housing.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.housing.lede}
@@ -92,7 +124,7 @@ export function DataScreen() {
           <GroupedSeriesMetric series={indicators.nationalHomeownership} />
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('justice', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.justice.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.justice.lede}
@@ -101,7 +133,7 @@ export function DataScreen() {
           <GroupedSeriesMetric series={indicators.federalDrugSentences} />
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('health', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.health.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.health.lede}
@@ -110,7 +142,7 @@ export function DataScreen() {
           <GroupedSeriesMetric series={indicators.infantMortality} />
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('work', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.work.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.work.lede}
@@ -120,7 +152,7 @@ export function DataScreen() {
           <GroupedSeriesMetric series={indicators.medianHouseholdIncome} />
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.section} onLayout={(e) => track('vote', e)}>
           <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.vote.title}</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.vote.lede}
@@ -191,6 +223,11 @@ const styles = StyleSheet.create({
     paddingTop: screenScrollInsets.paddingTop,
     paddingBottom: screenScrollInsets.paddingBottom,
     gap: space['3'],
+  },
+  links: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
   },
   section: {
     gap: space['2'],

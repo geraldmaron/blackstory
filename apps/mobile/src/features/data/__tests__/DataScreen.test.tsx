@@ -120,15 +120,24 @@ describe('DataScreen', () => {
 
   it('navigates to the Archive map from the census section', async () => {
     const { getByText } = await render(<DataScreen />);
-    fireEvent.press(getByText('Open the Archive map'));
+    await fireEvent.press(getByText('Open the Archive map'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
   });
 
   it('navigates Explore and Methodology from next-step actions', async () => {
     const { getByText } = await render(<DataScreen />);
-    fireEvent.press(getByText('Explore the map'));
+    await fireEvent.press(getByText('Explore the map'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
-    fireEvent.press(getByText('Read methodology'));
+    await fireEvent.press(getByText('Read methodology'));
     expect(mockPush).toHaveBeenCalledWith('/methodology');
+  });
+
+  it('shows a link to each figure section and presses one without error', async () => {
+    const { getByLabelText } = await render(<DataScreen />);
+    for (const name of ['Population', 'Wealth', 'Housing', 'Justice', 'Health', 'Work', 'Voting']) {
+      expect(getByLabelText(`${name} section`)).toBeTruthy();
+    }
+    // The scroll itself is checked on the simulator; jest has no layout to scroll to.
+    await fireEvent.press(getByLabelText('Voting section'));
   });
 });
