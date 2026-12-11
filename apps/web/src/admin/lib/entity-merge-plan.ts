@@ -71,6 +71,8 @@ export const MERGE_TABLES = [
   'entity_aliases',
   'entity_embeddings',
   'entity_reconciliation_status',
+  'research_relationship_hypotheses',
+  'research_entity_stubs',
 ] as const;
 
 export type MergeTable = (typeof MERGE_TABLES)[number];
