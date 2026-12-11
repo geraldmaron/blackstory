@@ -69,6 +69,10 @@ describe('SparklineStrip', () => {
     expect(
       getByLabelText('2000: Black householder not available, White Non-Hispanic householder 66.7%'),
     ).toBeTruthy();
+    // Both values are printed under each pair of bars.
+    expect(getByText('37.1%')).toBeTruthy();
+    expect(getByText('63.8%')).toBeTruthy();
+    expect(getByText('66.7%')).toBeTruthy();
     // Not "0%": the period was not measured.
     expect(getByText('n/a')).toBeTruthy();
   });
