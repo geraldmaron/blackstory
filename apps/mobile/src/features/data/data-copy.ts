@@ -16,7 +16,7 @@ export const DATA_ORIENTATION_BEATS = [
   },
   {
     kicker: 'Sources visible',
-    body: 'Every figure links to its source. A chart built on sample data says so.',
+    body: 'Every figure links to its source.',
   },
   {
     kicker: 'Gaps are not silence',

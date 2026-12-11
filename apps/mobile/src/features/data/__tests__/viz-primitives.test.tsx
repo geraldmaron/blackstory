@@ -1,8 +1,7 @@
 /**
- * Unit tests for Data visualization helpers (proportion math + coverage labels).
+ * Unit tests for Data visualization helpers (proportion math and labels).
  */
 import { render } from '@testing-library/react-native';
-import { CoveragePulse } from '../CoveragePulse';
 import { MethodCallout } from '../MethodCallout';
 import { ProportionBar } from '../ProportionBar';
 import { SparklineStrip } from '../SparklineStrip';
@@ -73,22 +72,6 @@ describe('SparklineStrip', () => {
     ).toBeTruthy();
     // Not "0%": the period was not measured.
     expect(getByText('n/a')).toBeTruthy();
-  });
-});
-
-describe('CoveragePulse', () => {
-  it('labels deferred and fixture statuses', async () => {
-    const { getByText } = await render(
-      <CoveragePulse
-        items={[
-          { id: 'population', label: 'Population', status: 'deferred' },
-          { id: 'wealth', label: 'Wealth', status: 'fixture' },
-        ]}
-      />,
-    );
-    expect(getByText('Population')).toBeTruthy();
-    expect(getByText('Deferred')).toBeTruthy();
-    expect(getByText('Fixture')).toBeTruthy();
   });
 });
 

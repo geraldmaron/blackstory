@@ -1,6 +1,5 @@
 /**
- * Mobile Data screen — Ledger Line national modeling room: coverage pulse,
- * Census model frame, proportion bars, sparklines, and Phase 1 indicator stacks.
+ * Mobile Data screen — Ledger Line national modeling room: Census model frame, proportion bars, sparklines, and Phase 1 indicator stacks.
  */
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -9,7 +8,6 @@ import {
   LedgerRow,
   LedgerSectionLabel,
   NavIcon,
-  Notice,
   RecordFactStrip,
   ScreenCanvas,
   ScreenHeader,
@@ -19,7 +17,6 @@ import {
   useScreenScrollInsets,
 } from '@/ui';
 import { CensusModelFrame } from './CensusModelFrame';
-import { CoveragePulse } from './CoveragePulse';
 import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-copy';
 import { formatCount } from './format';
 import { getDataPageModel } from './indicator-snapshot';
@@ -27,22 +24,10 @@ import { GroupedSeriesMetric } from './GroupedSeriesMetric';
 import { MethodCallout } from './MethodCallout';
 import { RacePairMetric } from './RacePairMetric';
 
-const COVERAGE_ITEMS = [
-  { id: 'population', label: 'Population', status: 'deferred' as const },
-  { id: 'wealth', label: 'Wealth', status: 'fixture' as const },
-  { id: 'housing', label: 'Housing', status: 'fixture' as const },
-  { id: 'justice', label: 'Justice', status: 'fixture' as const },
-  { id: 'themes', label: 'Themes', status: 'catalog' as const },
-];
-
 export function DataScreen() {
   const insets = useScreenScrollInsets();
   const model = getDataPageModel();
   const { indicators, phase1 } = model;
-  const servedFromNote =
-    indicators.servedFrom === 'fixture'
-      ? 'Charts below use verified Phase 1 fixtures until live warehouse rows replace them.'
-      : 'Charts below read from the reference indicator warehouse when available.';
 
   return (
     // `/data` is a stack screen with a visible native header, so the canvas insets
@@ -61,12 +46,6 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.orientation.lede}
           </Text>
-          <Notice
-            tone="info"
-            title="Figures use verified Phase 1 fixtures"
-            description={servedFromNote}
-          />
-          <CoveragePulse items={COVERAGE_ITEMS} />
           <View style={styles.beats}>
             {DATA_ORIENTATION_BEATS.map((beat) => (
               <View key={beat.kicker} style={styles.beat}>
@@ -152,19 +131,6 @@ export function DataScreen() {
                 key: 'themes',
                 label: 'Domains',
                 value: phase1.themes.join(', '),
-              },
-              {
-                key: 'observations',
-                label: 'Observations loaded',
-                value: formatCount(phase1.sampleObservationCount),
-              },
-              {
-                key: 'feed',
-                label: 'Feed status',
-                value:
-                  phase1.sampleObservationCount === 0
-                    ? 'Catalog and fixtures until ingest completes'
-                    : 'Reference statistical observations',
               },
             ]}
           />

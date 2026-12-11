@@ -11,7 +11,6 @@ export { formatDataValue, formatCount } from './format';
 export { ProportionBar } from './ProportionBar';
 export { SparklineStrip } from './SparklineStrip';
 export { MethodCallout } from './MethodCallout';
-export { CoveragePulse } from './CoveragePulse';
 export { CensusModelFrame } from './CensusModelFrame';
 export type {
   DataPageModel,

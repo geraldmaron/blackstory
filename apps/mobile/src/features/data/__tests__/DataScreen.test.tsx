@@ -55,11 +55,12 @@ describe('DataScreen', () => {
     expect(getAllByLabelText(/Black families: \$36,420/).length).toBeGreaterThan(0);
   });
 
-  it('renders coverage pulse and juxtaposition callout', async () => {
-    const { getByText } = await render(<DataScreen />);
-    expect(getByText('Population')).toBeTruthy();
-    expect(getByText('Deferred')).toBeTruthy();
+  it('renders the juxtaposition callout and no status of its own data feed', async () => {
+    const { getByText, queryByText } = await render(<DataScreen />);
     expect(getByText('Juxtaposition')).toBeTruthy();
+    expect(queryByText(/fixture/i)).toBeNull();
+    expect(queryByText('Deferred')).toBeNull();
+    expect(queryByText('Feed status')).toBeNull();
   });
 
   it('renders fixture wealth values in proportion bars', async () => {
