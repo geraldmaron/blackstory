@@ -56,7 +56,8 @@ export default async function FigurePage({ params, searchParams }: FigurePagePro
 
   return (
     <main className="ds-night-main ds-night-doc ds-data" id="main" data-band="short">
-      <NightHold />
+      {/* The band is the stage behind the page; the map to explore is the Archive's. */}
+      <NightHold steer={false} />
       <header className="ds-night-doc__top">
         <div className="ds-night-card ds-night-glass ds-night-lit">
           <div className="ds-night-card__in">

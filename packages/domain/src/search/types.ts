@@ -125,6 +125,8 @@ export type SearchResultView = {
   readonly eraBuckets: readonly string[];
   readonly notabilityLabels: readonly string[];
   readonly sensitivityClass?: string;
+  /** The state the record stands in, so a suggestion can say where it is. */
+  readonly jurisdictionState?: string;
 };
 
 /** The 6 allowlisted filter fields. */

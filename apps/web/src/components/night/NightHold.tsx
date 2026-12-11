@@ -52,6 +52,24 @@ let wide = false;
 let wideBack = false;
 
 /**
+ * Keeps `--night-band` at the height of the page's top block, which the timeline and the map's
+ * credits sit at the foot of. Any page with the stage showing needs it, steered or at rest.
+ */
+export function watchBand(mark: Element | null): (() => void) | undefined {
+  const top = mark?.closest('.ds-night-doc')?.querySelector('.ds-night-doc__top');
+  const root = mark?.closest<HTMLElement>('.ds-night');
+  if (!(top instanceof HTMLElement) || !root) return undefined;
+  const set = () => root.style.setProperty('--night-band', `${top.offsetHeight}px`);
+  set();
+  const observer = new ResizeObserver(set);
+  observer.observe(top);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty('--night-band');
+  };
+}
+
+/**
  * Full screen without a list beside it: the map's room is what its own controls leave, measured,
  * so a light is never framed under the place field, the filters or the count at the foot.
  */
@@ -111,19 +129,7 @@ export function NightHold({
   const markRef = useRef<HTMLSpanElement | null>(null);
 
   // The top block's height is the stage's band: the timeline sits at its foot (night.css).
-  useEffect(() => {
-    const top = markRef.current?.closest('.ds-night-doc')?.querySelector('.ds-night-doc__top');
-    const root = markRef.current?.closest<HTMLElement>('.ds-night');
-    if (!(top instanceof HTMLElement) || !root) return undefined;
-    const set = () => root.style.setProperty('--night-band', `${top.offsetHeight}px`);
-    set();
-    const observer = new ResizeObserver(set);
-    observer.observe(top);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty('--night-band');
-    };
-  }, []);
+  useEffect(() => watchBand(markRef.current), []);
 
   useEffect(() => {
     const doc = markRef.current?.closest('.ds-night-doc');

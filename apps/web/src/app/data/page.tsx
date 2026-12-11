@@ -53,7 +53,8 @@ export default async function DataPage({
 
   return (
     <main className="ds-night-main ds-night-doc ds-data" id="main" data-band="short">
-      <NightHold />
+      {/* The band is the stage behind the page; the map to explore is the Archive's. */}
+      <NightHold steer={false} />
       <header className="ds-night-doc__top">
         <div className="ds-night-card ds-night-glass ds-night-lit">
           <div className="ds-night-card__in">
@@ -71,7 +72,7 @@ export default async function DataPage({
             <dl className="ds-night-proof" aria-label="As of">
               <div>
                 <dt>Census</dt>
-                <dd>as of {model.populationAsOf}</dd>
+                <dd>through {model.populationThrough}</dd>
               </div>
               {model.indicatorsAsOf ? (
                 <div>
@@ -87,7 +88,7 @@ export default async function DataPage({
       <div className="ds-night-doc__sheet">
         <DataSections
           figures={model.figures}
-          populationAsOf={model.populationAsOf}
+          populationThrough={model.populationThrough}
           {...(model.indicatorsAsOf ? { indicatorsAsOf: model.indicatorsAsOf } : {})}
           views={parseFigureViews(raw.view)}
         />

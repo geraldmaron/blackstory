@@ -36,7 +36,7 @@ void React;
 export type DataSectionsProps = {
   /** The figures with something to draw in this release. */
   readonly figures: readonly FigureId[];
-  readonly populationAsOf: string;
+  readonly populationThrough: string;
   /** Absent when the series carry no stored build date: none is invented. */
   readonly indicatorsAsOf?: string;
   /** The page's `view` URL parameter: each figure's own view. */
@@ -67,7 +67,7 @@ function Section({
 
 export function DataSections({
   figures,
-  populationAsOf,
+  populationThrough,
   indicatorsAsOf,
   views,
 }: DataSectionsProps) {
@@ -114,7 +114,7 @@ export function DataSections({
       </div>
 
       <div className="ds-data-layout__main">
-        <Section id="counted" meta={`Census figures as of ${populationAsOf}`}>
+        <Section id="counted" meta={`Census counts through ${populationThrough}`}>
           {population.length > 0 ? (
             drawn(population)
           ) : (

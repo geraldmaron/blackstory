@@ -28,7 +28,8 @@ export type DataPageModel = {
   /** The figures with something to draw, in registry order. */
   readonly figures: readonly FigureId[];
   readonly latestCensus: NationalPopulationTimelineRow | undefined;
-  readonly populationAsOf: string;
+  /** The last census year the counts reach ("2020"), not the day the snapshot was written. */
+  readonly populationThrough: string;
   /** When the indicator series were built, where that is on record. Never the time of this read. */
   readonly indicatorsAsOf?: string;
 };
@@ -47,7 +48,7 @@ export async function loadDataPageModel(): Promise<DataPageModel> {
   return {
     figures: FIGURE_IDS.filter((_, index) => loaded[index] !== undefined),
     latestCensus: timeline?.rows.at(-1),
-    populationAsOf: formatAsOf(timeline?.generatedAt),
+    populationThrough: timeline?.rows.at(-1)?.year.toString() ?? 'no census on record',
     ...(indicators.builtAt ? { indicatorsAsOf: formatAsOf(indicators.builtAt) } : {}),
   };
 }

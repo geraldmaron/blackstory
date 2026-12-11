@@ -47,7 +47,7 @@ test('data and each figure page are night documents with their own main and no l
   for (const source of [pageSource, figureSource]) {
     assert.match(source, /className="ds-night-main ds-night-doc ds-data"/);
     assert.match(source, /data-band="short"/);
-    assert.match(source, /<NightHold \/>/);
+    assert.match(source, /<NightHold steer=\{false\} \/>/);
     assert.match(source, /ds-night-doc__sheet/);
     assert.doesNotMatch(source, /PageFrame|TrustMast|TrustSheet|PageHeader|reading-page\.css/);
   }
@@ -55,10 +55,10 @@ test('data and each figure page are night documents with their own main and no l
   assert.match(figureSource, /<h1 className="ds-data__title">\{data\.title\}<\/h1>/);
 });
 
-test('the lead count is a numeral that names what it counts and the year, with both as-of dates', () => {
+test('the lead count is a numeral that names what it counts and the year, with the census year and the series date', () => {
   assert.match(pageSource, /<p className="ds-night-tally">/);
   assert.match(pageSource, /latest\.raceCategoryLabel\}, counted in \{latest\.decade\}/);
-  assert.match(pageSource, /as of \{model\.populationAsOf\}/);
+  assert.match(pageSource, /through \{model\.populationThrough\}/);
   assert.match(pageSource, /as of \{model\.indicatorsAsOf\}/);
   assert.doesNotMatch(pageSource, /crumb/);
 });

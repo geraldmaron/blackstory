@@ -141,7 +141,7 @@ test("figure charts read the timeline's bar colors, hairlines and mono labels on
 test('each section states its as-of date once, in its head, and only a stored build date', () => {
   assert.match(
     sectionsSource,
-    /<Section id="counted" meta=\{`Census figures as of \$\{populationAsOf\}`\}>/,
+    /<Section id="counted" meta=\{`Census counts through \$\{populationThrough\}`\}>/,
   );
   assert.match(
     sectionsSource,

@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { LIVES_REGIONS } from '@repo/domain/statistics/lives';
+import { watchBand } from '../night/NightHold';
 import { StateShapes } from '../night/StateShapes';
 import { useNightStage } from '../night/NightStage';
 import { LIVES_EXPLORER_PATH } from '../../lib/lives/lives-url-state';
@@ -81,6 +82,10 @@ export function LivesStage({
 }) {
   const { engine } = useNightStage();
   const [now, setNow] = useState<{ year: number; lit: number } | null>(null);
+
+  // The map's credits sit at the foot of the band (night.css), which only a measured band keeps
+  // clear of the page under it.
+  useEffect(() => watchBand(document.querySelector('.ds-night-doc__top')), []);
 
   useEffect(() => {
     if (!engine) return undefined;

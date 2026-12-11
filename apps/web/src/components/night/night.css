@@ -1385,6 +1385,19 @@ html:has(.ds-night-near) {
   text-overflow: ellipsis;
 }
 
+/* Whole or not at all: the box is one line tall and wraps, so a name or coordinates with no room
+   drop to the hidden second line instead of showing "NE…" or "35.11°N …". The compass stays. A
+   phone bar, or the header search opened wide, keeps the compass alone. */
+.ds-night-where {
+  flex-wrap: wrap;
+  height: 1rem;
+  overflow: hidden;
+}
+
+.ds-night-where > :is(b, span) {
+  flex-shrink: 0;
+}
+
 /* When the box is short the coordinates give first, down to nothing, before the name loses a
    letter. They used to run off the box cut mid-letter while the name shrank to nothing. */
 .ds-night-where span {
@@ -2840,7 +2853,8 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   .ds-night:has(:is(.ds-story, .ds-lives-read)[data-band]) .ds-night-ribbon {
     position: fixed;
     top: auto;
-    right: var(--ds-space-4);
+    /* The 3.5rem its width gives up is the map's credits' room, at its right. */
+    right: calc(var(--ds-space-4) + 3.5rem);
     bottom: var(--ds-space-4);
     width: calc(38vw - 2 * var(--ds-space-4) - 3.5rem);
     transform: none;

@@ -45,6 +45,8 @@
   background: var(--ds-surface);
   font-family: var(--ds-font-sans);
   font-size: 0.875rem;
+  /* A source URL has no spaces: it breaks anywhere rather than run out of the box on a phone. */
+  overflow-wrap: anywhere;
 }
 
 /* Group footer under a strip/figure — one shared paper trail. */

@@ -56,6 +56,7 @@ type SearchApiResult = {
   readonly id?: unknown;
   readonly displayName?: unknown;
   readonly kind?: unknown;
+  readonly jurisdictionState?: unknown;
   readonly matchedText?: unknown;
   /**
    * Set server-side only for a law/case result the legal catalog could resolve by exact title
@@ -70,6 +71,14 @@ type SearchApiResult = {
  * The search index keys records as `releaseId:entityId`, and the entity route is keyed by the
  * entity id alone. Standable kinds open Place; people and statutes go to those rooms.
  */
+/** What a suggestion is and where: "place · Virginia". Two Bethel AME churches differ by state. */
+export function secondaryFor(result: SearchApiResult): string | undefined {
+  const parts = [result.kind, result.jurisdictionState].filter(
+    (part): part is string => typeof part === 'string' && part.length > 0,
+  );
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+}
+
 function recordHrefFrom(id: string, kind: string | undefined, displayName: string): string {
   const entityId = id.includes(':') ? id.slice(id.lastIndexOf(':') + 1) : id;
   return instrumentRecordHref({
@@ -136,11 +145,12 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
         if (typeof result.id !== 'string' || typeof result.displayName !== 'string') {
           return [];
         }
+        const secondary = secondaryFor(result);
         return [
           {
             id: result.id,
             primary: result.displayName,
-            ...(typeof result.kind === 'string' ? { secondary: result.kind } : {}),
+            ...(secondary ? { secondary } : {}),
             href:
               typeof result.href === 'string'
                 ? result.href
