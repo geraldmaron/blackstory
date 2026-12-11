@@ -133,3 +133,63 @@ test('a TIER is admitted while an evidence COUNT is still stripped (assessment v
     assert.ok(!(forbiddenKey in parsed), `${forbiddenKey} must not survive parsing`);
   }
 });
+
+test('accepts prose-length notabilityLabels entries up to 2000 chars across search, entity, and map schemas', async () => {
+  const { entityV1Schema } = await import('./entity.js');
+  const { mapFeaturePropertiesV1Schema } = await import('./map.js');
+  const longLabel = 'N'.repeat(600);
+
+  const searchResult = searchResultV1Schema.parse({
+    id: 'disc_tulsa_race_massacre_q1824714',
+    kind: 'event',
+    displayName: 'Tulsa Race Massacre',
+    matchedOn: 'displayName',
+    matchedText: 'Tulsa Race Massacre',
+    explanation: 'Matched on name.',
+    eraBuckets: ['1920s'],
+    notabilityLabels: [longLabel],
+  });
+  assert.equal(searchResult.notabilityLabels[0], longLabel);
+
+  const entity = entityV1Schema.parse({
+    id: 'disc_tulsa_race_massacre_q1824714',
+    kind: 'event',
+    displayName: 'Tulsa Race Massacre',
+    summary: 'Summary.',
+    topicTags: [],
+    jurisdictionLabel: 'Oklahoma',
+    locationPrecision: 'city',
+    locationLabel: 'Tulsa',
+    relevanceExplanation: 'Documented event.',
+    historicalContext: '',
+    recordMaturity: 'partial_enrichment',
+    researchCoverage: 'partial',
+    claims: [],
+    timeline: [],
+    revision: {
+      releaseId: 'rel_1',
+      generatedAt: '2026-09-19T00:00:00.000Z',
+      recordUpdatedAt: '2026-09-19T00:00:00.000Z',
+    },
+    notabilityLabels: [longLabel],
+  });
+  assert.equal(entity.notabilityLabels?.[0], longLabel);
+
+  const mapProps = mapFeaturePropertiesV1Schema.parse({
+    entityId: 'disc_tulsa_race_massacre_q1824714',
+    href: '/entity/disc_tulsa_race_massacre_q1824714',
+    kind: 'event',
+    displayName: 'Tulsa Race Massacre',
+    oneLineStory: 'Summary.',
+    precision: 'city',
+    geoPrecisionTier: 'city',
+    eraBuckets: ['1920s'],
+    notabilityLabels: [longLabel],
+    evidenceCount: 1,
+    confidenceTier: 'medium',
+    topicTags: [],
+    shade: 'copper',
+    glyph: 'event',
+  });
+  assert.equal(mapProps.notabilityLabels[0], longLabel);
+});

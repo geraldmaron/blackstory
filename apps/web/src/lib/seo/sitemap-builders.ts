@@ -33,6 +33,8 @@ export type BuildSitemapOptions = {
   readonly stories?: readonly SitemapStoryEntry[];
   /** Paths of the figure pages that have something to draw in this release (`/data/D-01`). */
   readonly figures?: readonly string[];
+  /** Additional canonical paths (such as `/books/{slug}` and `/law/{slug}`). */
+  readonly extraPaths?: readonly string[];
 };
 
 const ARCHIVE_PATHS_BEFORE: Readonly<Record<string, string>> = {
@@ -153,7 +155,27 @@ export function buildPublicSitemapEntries(
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...figureEntries, ...storyEntries, ...entityEntries];
+  const seenExtra = new Set<string>([
+    ...staticEntries.map((entry) => entry.url),
+    ...figureEntries.map((entry) => entry.url),
+    ...storyEntries.map((entry) => entry.url),
+  ]);
+  const extraEntries: MetadataRoute.Sitemap = [];
+  for (const path of options.extraPaths ?? []) {
+    const trimmed = path.trim();
+    if (trimmed.length === 0) continue;
+    const url = toAbsolute(siteUrl, trimmed);
+    if (seenExtra.has(url)) continue;
+    seenExtra.add(url);
+    extraEntries.push({
+      url,
+      lastModified: releaseStamp,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    });
+  }
+
+  return [...staticEntries, ...figureEntries, ...extraEntries, ...storyEntries, ...entityEntries];
 }
 
 /**

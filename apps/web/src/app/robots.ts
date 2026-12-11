@@ -43,6 +43,14 @@ export const CRAWL_DISALLOWED_QUERY_SHAPES: readonly string[] = [
   '/explore?',
 ];
 
+/** Non-public staff/API prefixes crawlers should not spend budget probing. */
+export const CRAWL_DISALLOWED_PRIVATE_PREFIXES: readonly string[] = [
+  '/admin',
+  '/_studio',
+  '/oauth',
+  '/api/',
+];
+
 function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3048';
 }
@@ -50,7 +58,11 @@ function siteUrl(): string {
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: [...CRAWL_DISALLOWED_QUERY_SHAPES] },
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: [...CRAWL_DISALLOWED_QUERY_SHAPES, ...CRAWL_DISALLOWED_PRIVATE_PREFIXES],
+      },
       ...[...AI_TRAINING_USER_AGENTS, ...SEO_TOOL_USER_AGENTS].map((userAgent) => ({
         userAgent,
         disallow: '/',

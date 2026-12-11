@@ -22,6 +22,13 @@ import {
   type PublicApiErrorEnvelope,
 } from '@repo/public-contracts/errors';
 
+export const API_SECURITY_HEADERS: Readonly<Record<string, string>> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Resource-Policy': 'same-site',
+};
+
 export type ApiResponse = {
   readonly status: number;
   readonly headers: Record<string, string>;
@@ -88,6 +95,7 @@ export function jsonRead(
   const serialized = JSON.stringify(body);
   const etag = computeEtag(serialized);
   const baseHeaders: Record<string, string> = {
+    ...API_SECURITY_HEADERS,
     'Cache-Control': options.cacheControl,
     ETag: etag,
     'X-Request-Id': options.requestId,
@@ -123,6 +131,7 @@ export function permanentRedirectResponse(
   return {
     status: 308,
     headers: {
+      ...API_SECURITY_HEADERS,
       Location: location,
       'Cache-Control': CACHE_CONTROL.releasedRead,
       'X-Request-Id': options.requestId,
@@ -169,6 +178,7 @@ export function errorResponse(
   return {
     status: ERROR_CODE_STATUS[code],
     headers: {
+      ...API_SECURITY_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': CACHE_CONTROL.operational,
       'X-Request-Id': options.requestId,

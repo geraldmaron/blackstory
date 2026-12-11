@@ -47,6 +47,7 @@ import { type PublicSearchHttpQuery } from '../search-guardrails.js';
 import { buildMapSourceV1 } from './build-map-source-v1.js';
 import type { PublicDataAccess } from './data-access.js';
 import {
+  API_SECURITY_HEADERS,
   CACHE_CONTROL,
   errorResponse,
   jsonRead,
@@ -125,6 +126,7 @@ export function handleHealth(request: ApiRequest): ApiResponse {
   return {
     status: 200,
     headers: {
+      ...API_SECURITY_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': CACHE_CONTROL.operational,
       'X-Request-Id': request.requestId,
@@ -162,6 +164,7 @@ export function handleCompatibility(request: ApiRequest): ApiResponse {
   return {
     status: 200,
     headers: {
+      ...API_SECURITY_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': CACHE_CONTROL.operational,
       'X-Request-Id': request.requestId,
@@ -591,6 +594,7 @@ export async function handleVectorSearch(
   return {
     status: result.status,
     headers: {
+      ...API_SECURITY_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': CACHE_CONTROL.operational,
       'X-Request-Id': request.requestId,

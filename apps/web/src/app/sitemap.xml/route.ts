@@ -11,6 +11,10 @@ import { getPublicActiveReleaseMeta, getPublicSearchIndex } from '../../lib/publ
 import { shouldUseLivePublicProjections } from '../../lib/public-data/live-policy';
 import { listPublicStoryListItems } from '../../lib/stories/source';
 import { storyHref } from '../../lib/stories/story-routes';
+import { loadBannedBooksListing } from '../../lib/banned-books/public-source';
+import { listBooksStaticParams } from '../books/books-view-model';
+import { loadLegalCatalog } from '../../lib/legal/public-source';
+import { listLawStaticParams } from '../law/law-view-model';
 import { FIGURES, FIGURE_IDS, figurePagePath } from '../../components/data/figures/registry';
 import {
   SITEMAP_CACHE_CONTROL,
@@ -38,12 +42,23 @@ export async function GET(): Promise<Response> {
   // A failed story read degrades to no story URLs (the reader returns an empty list), never to a
   // failed sitemap: record URLs are the larger set and must not depend on the story table.
   // A figure with nothing to draw answers 404 on its own page, so it is not listed.
-  const [{ data: index }, release, { items: stories }, figures] = await Promise.all([
-    getPublicSearchIndex(),
-    getPublicActiveReleaseMeta(),
-    listPublicStoryListItems(),
-    Promise.all(FIGURE_IDS.map((id) => FIGURES[id].load().catch(() => undefined))),
-  ]);
+  const [{ data: index }, release, { items: stories }, figures, bookPaths, lawPaths] =
+    await Promise.all([
+      getPublicSearchIndex(),
+      getPublicActiveReleaseMeta(),
+      listPublicStoryListItems(),
+      Promise.all(FIGURE_IDS.map((id) => FIGURES[id].load().catch(() => undefined))),
+      loadBannedBooksListing()
+        .then((snap) =>
+          listBooksStaticParams(snap).map(({ slug }) => `/books/${encodeURIComponent(slug)}`),
+        )
+        .catch(() => [] as string[]),
+      loadLegalCatalog()
+        .then((cat) =>
+          listLawStaticParams(cat).map(({ slug }) => `/law/${encodeURIComponent(slug)}`),
+        )
+        .catch(() => [] as string[]),
+    ]);
 
   const xml = serializeSitemapXml(
     buildPublicSitemapEntries({
@@ -60,6 +75,7 @@ export async function GET(): Promise<Response> {
         ...(story.updatedAt !== undefined ? { updatedAt: story.updatedAt } : {}),
       })),
       figures: FIGURE_IDS.filter((_, at) => figures[at] !== undefined).map(figurePagePath),
+      extraPaths: [...bookPaths, ...lawPaths],
       ...(release ? { releaseGeneratedAt: release.activatedAt } : {}),
     }),
   );

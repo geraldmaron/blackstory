@@ -56,7 +56,23 @@ test('server serves /v1/health (container startup/health check)', async () => {
     assert.equal(body.service, 'api-public');
     assert.equal(res.headers.get('cache-control'), 'no-store');
     assert.ok(res.headers.get('x-request-id'));
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('x-frame-options'), 'DENY');
+    assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-site');
   });
+});
+
+test('publicPoolSettings omits startup statement_timeout on Supavisor port 6543', async () => {
+  const { publicPoolSettings } = await import('./postgres-client.js');
+  const sessionSettings = publicPoolSettings('postgresql://user:pass@db.example.com:5432/postgres');
+  assert.equal(sessionSettings.statement_timeout, 10_000);
+  assert.equal(sessionSettings.query_timeout, 12_000);
+
+  const txSettings = publicPoolSettings('postgresql://user:pass@pooler.supabase.com:6543/postgres');
+  assert.equal('statement_timeout' in txSettings, false);
+  assert.equal(txSettings.query_timeout, 12_000);
+  assert.equal(txSettings.connectionTimeoutMillis, 5_000);
 });
 
 test('server ETag + If-None-Match yields 304 over the wire', async () => {

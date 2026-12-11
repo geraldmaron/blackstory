@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import robots, { CRAWL_DISALLOWED_QUERY_SHAPES } from '../../app/robots';
+import robots, {
+  CRAWL_DISALLOWED_PRIVATE_PREFIXES,
+  CRAWL_DISALLOWED_QUERY_SHAPES,
+} from '../../app/robots';
 import { isNoIndexPath } from '../nav/destination-registry';
 import {
   buildEntityPageMetadata,
@@ -144,19 +147,24 @@ test('robots.txt adds no Disallow for the routes that carry a noindex', () => {
   const wildcard = rules.find((rule) => rule?.userAgent === '*');
   assert.equal(wildcard?.allow, '/');
   const wildcardDisallows = [wildcard?.disallow ?? []].flat();
-  assert.deepEqual(wildcardDisallows, [...CRAWL_DISALLOWED_QUERY_SHAPES]);
-  for (const pattern of wildcardDisallows) {
+  assert.deepEqual(wildcardDisallows, [
+    ...CRAWL_DISALLOWED_QUERY_SHAPES,
+    ...CRAWL_DISALLOWED_PRIVATE_PREFIXES,
+  ]);
+  for (const pattern of CRAWL_DISALLOWED_QUERY_SHAPES) {
     assert.match(
       pattern,
       // Record families are here for their seeded addresses only (`/place/*?*seed=`).
       /^\/(archive|records|explore)\?|^\/(place|entity|invention)\/\*\?\*seed=$/,
       `${pattern} must be a query shape, not a route`,
     );
+    const bare = pattern.slice(0, pattern.indexOf('?'));
+    assert.equal(isNoIndexPath(bare), false, `${bare} is a noindex route; do not Disallow it`);
+  }
+  for (const pattern of wildcardDisallows) {
     for (const noindexed of ['/design-system', '/corrections/status/abc123']) {
       assert.ok(!noindexed.startsWith(pattern.split('*')[0]!), `${pattern} reaches ${noindexed}`);
     }
-    const bare = pattern.slice(0, pattern.indexOf('?'));
-    assert.equal(isNoIndexPath(bare), false, `${bare} is a noindex route; do not Disallow it`);
   }
   // Bare pages stay crawlable: a prefix Disallow on `/archive` would not match `/archive`.
   for (const bare of ['/archive', '/archive?view=map', '/archive?kind=school', '/archive?page=3']) {

@@ -20,7 +20,10 @@ import { listPublicEntities, type PublicEntityView } from '../../data/public-see
 import { resolveCitesEdgeIndex } from '../../lib/stories/source';
 import type { PublicReadSource } from '../../lib/public-data/source';
 import type { CitesEdgeIndex } from '../../lib/release/build-cites-edge';
-import { exploreMapSourceFor } from '../../lib/map-experience/build-explore-map-source';
+import {
+  buildExploreMapSource,
+  exploreMapSourceFor,
+} from '../../lib/map-experience/build-explore-map-source';
 import { buildUnmappedPaletteRecords } from '../../lib/map-experience/build-palette-records';
 import { buildEdgeLineCatalog } from './explore-view-model';
 import type { AtlasCatalogPayload } from './explore-view-model-wire';
@@ -37,14 +40,22 @@ export { ATLAS_CATALOG_PATH } from './explore-view-model-wire';
 export const ATLAS_CATALOG_CACHE_CONTROL =
   'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
 
+export type AtlasCatalogReleaseMeta = {
+  readonly releaseId: string;
+  readonly generatedAt: string;
+};
+
 export function buildAtlasCatalogPayload(
   entities: readonly PublicEntityView[],
   artifact: Parameters<typeof buildEdgeLineCatalog>[0],
   citesEdge: CitesEdgeIndex,
   dataSource: PublicReadSource,
   collectionCatalog: RecordsCatalogInput = entities,
+  releaseMeta?: AtlasCatalogReleaseMeta,
 ): AtlasCatalogPayload {
-  const source = exploreMapSourceFor(entities);
+  const source = releaseMeta
+    ? buildExploreMapSource(entities, releaseMeta)
+    : exploreMapSourceFor(entities);
   const { edgeLineCatalog, availableDecades } = buildEdgeLineCatalog(artifact, entities);
   const mappedEntityIds = new Set(
     source.featureCollection.features.map((feature) => feature.properties.entityId),
@@ -73,7 +84,7 @@ export type AtlasCatalogTransport = 'raw' | 'story-references';
 
 const payloadByCatalog = new WeakMap<
   readonly PublicEntityView[],
-  WeakMap<RecordsCatalogInput, Map<AtlasCatalogTransport, Promise<string>>>
+  WeakMap<RecordsCatalogInput, Map<string, Promise<string>>>
 >();
 
 export async function buildAtlasCatalogJson(
@@ -81,15 +92,16 @@ export async function buildAtlasCatalogJson(
   dataSource: PublicReadSource = 'none',
   collectionCatalog: RecordsCatalogInput = entities,
   transport: AtlasCatalogTransport = 'raw',
+  releaseMeta?: AtlasCatalogReleaseMeta,
 ): Promise<string> {
   const existing = payloadByCatalog.get(entities);
   const byBibliography =
-    existing ?? new WeakMap<RecordsCatalogInput, Map<AtlasCatalogTransport, Promise<string>>>();
+    existing ?? new WeakMap<RecordsCatalogInput, Map<string, Promise<string>>>();
   if (!existing) payloadByCatalog.set(entities, byBibliography);
-  const variants =
-    byBibliography.get(collectionCatalog) ?? new Map<AtlasCatalogTransport, Promise<string>>();
+  const variants = byBibliography.get(collectionCatalog) ?? new Map<string, Promise<string>>();
   byBibliography.set(collectionCatalog, variants);
-  const cached = variants.get(transport);
+  const variantKey = `${transport}:${releaseMeta?.releaseId ?? ''}:${releaseMeta?.generatedAt ?? ''}`;
+  const cached = variants.get(variantKey);
   if (cached) return cached;
   const pending = (async () => {
     const [artifact, citesEdge] = await Promise.all([
@@ -102,12 +114,13 @@ export async function buildAtlasCatalogJson(
       citesEdge,
       dataSource,
       collectionCatalog,
+      releaseMeta,
     );
     return JSON.stringify(
       transport === 'story-references' ? encodeCollectionCatalog(payload) : payload,
     );
   })();
-  variants.set(transport, pending);
-  pending.catch(() => variants.delete(transport));
+  variants.set(variantKey, pending);
+  pending.catch(() => variants.delete(variantKey));
   return pending;
 }

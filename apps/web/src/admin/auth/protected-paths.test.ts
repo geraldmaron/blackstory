@@ -80,6 +80,7 @@ test('file-like staff slugs cannot bypass authentication', () => {
     '/admin/catalog/private.png',
     '/admin/stories/private.txt',
     '/design-system/fixture.svg',
+    '/_studio/fixture.svg',
   ]) {
     assert.equal(isAuthGatedPath(path), true);
   }

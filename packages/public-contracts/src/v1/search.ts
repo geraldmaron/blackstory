@@ -82,7 +82,7 @@ export const searchResultV1Schema = z.object({
   explanation: z.string().max(1000),
   status: z.string().max(100).optional(),
   eraBuckets: boundedArray(z.string().max(20), 200),
-  notabilityLabels: boundedArray(z.string().max(300), 100),
+  notabilityLabels: boundedArray(z.string().max(2000), 100),
   sensitivityClass: z.string().max(100).optional(),
   /**
    * How well the record is supported — the shared `ConfidenceTier` vocabulary, never a count.
