@@ -42,6 +42,8 @@ describe('DataScreen', () => {
       ),
     ).toBeTruthy();
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
+    expect(getByText(/United States · 1900 to 2024/)).toBeTruthy();
+    expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
     expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
@@ -66,6 +68,7 @@ describe('DataScreen', () => {
   it('says the caution on comparisons once, with no status of its own data feed', async () => {
     const { getAllByText, queryByText } = await render(<DataScreen />);
     expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
+    expect(queryByText(/single cause|prove a cause/)).toBeNull();
     expect(queryByText(/Juxtaposition/)).toBeNull();
     expect(queryByText(/Phase 1/)).toBeNull();
     expect(queryByText('Metrics defined')).toBeNull();

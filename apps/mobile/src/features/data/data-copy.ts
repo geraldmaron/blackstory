@@ -41,7 +41,7 @@ export const DATA_SECTION_COPY = {
     index: '03',
     kicker: 'Survey of Consumer Finances',
     title: 'Wealth gap at a glance',
-    lede: 'Median family net worth from the Federal Reserve triennial survey. The figures sit side by side and don’t point to a single cause.',
+    lede: 'Median family net worth from the Federal Reserve triennial survey.',
   },
   housing: {
     index: '04',
@@ -53,7 +53,7 @@ export const DATA_SECTION_COPY = {
     index: '05',
     kicker: 'BJS · USSC',
     title: 'Imprisonment and federal drug sentences',
-    lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras and don’t prove a cause.',
+    lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras.',
   },
   themes: {
     index: '06',

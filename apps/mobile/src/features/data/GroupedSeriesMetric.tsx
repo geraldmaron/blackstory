@@ -31,7 +31,10 @@ export function GroupedSeriesMetric({ series }: GroupedSeriesMetricProps) {
   return (
     <DataFigure
       title={series.title}
-      scope={[series.geographyLabel, periods[0], periods.length > 1 ? periods.at(-1) : undefined]
+      scope={[
+        series.geographyLabel,
+        periods.length > 1 ? `${periods[0]} to ${periods.at(-1)}` : periods[0],
+      ]
         .filter(Boolean)
         .join(' · ')}
       limits={series.caption}
