@@ -105,7 +105,11 @@ test('the citation line states where, when and evidence once, with precision in 
   const school = seed('ent_dunbar_school_001');
   const html = render(school, { point: POINT });
   for (const label of ['Where', 'When', 'Evidence']) {
-    assert.equal(html.split(`<dt>${label}</dt>`).length, 2);
+    const matches = html.match(
+      new RegExp(`class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>${label}</span>`),
+    );
+    assert.ok(matches, `${label} fact label present once`);
+    assert.equal(html.split(`<span>${label}</span>`).length, 2);
   }
   // The one wording set every surface prints (geo-precision.ts).
   assert.ok(html.includes(precisionInWords(school.locationPrecision)));
@@ -150,7 +154,10 @@ test('the pager appears only when the reader arrived from a list', () => {
     returns: placeDiscoveryReturn(school.id, {}),
   });
   assert.doesNotMatch(direct, /rel="prev"|rel="next"|Back to the list/);
-  assert.match(direct, /<a class="ds-recpage__crumb" href="\/records">.*? Records<\/a>/);
+  assert.match(
+    direct,
+    /<nav class="bs-dossier-crumb" aria-label="Breadcrumb"><a href="\/records">.*?Records<\/a>/s,
+  );
 });
 
 test('a record whose accepted prose documents harm carries the content note in its raw HTML', () => {
@@ -165,7 +172,7 @@ test('a record whose accepted prose documents harm carries the content note in i
       'Maroon communities sheltered people who escaped enslavement for generations.',
   };
   const html = render(harm, { point: POINT });
-  assert.match(html, /class="ds-recpage__note"/);
+  assert.match(html, /class="bs-dossier-note"/);
   assert.match(html, /<strong>Sensitive content\.<\/strong>/);
   // The full disclaimer is in the HTML, behind a disclosure, not a warning box.
   assert.match(html, /presented for its historical and educational value/);
@@ -177,7 +184,7 @@ test('a record whose accepted prose documents harm carries the content note in i
     historicalContext: 'The congregation founded a school and a choir.',
     claims: [],
   };
-  assert.doesNotMatch(render(calm, { point: POINT }), /ds-recpage__note|Sensitive content/);
+  assert.doesNotMatch(render(calm, { point: POINT }), /bs-dossier-note|Sensitive content/);
 });
 
 test('registry topics become pills linking to the records list; a quiet record shows none', () => {
@@ -243,7 +250,7 @@ test('a quiet record is marked quiet, which holds the stage still and its light 
     { ...church, sensitivity: { level: 'sensitive' } as never, primaryImage: undefined } as never,
     { point: POINT },
   );
-  assert.match(html, /<main class="[^"]*ds-recpage"[^>]* data-quiet=""/);
+  assert.match(html, /<main id="main" class="[^"]*bs-surface[^"]*"[^>]* data-quiet=""/);
   assert.doesNotMatch(render(church, { point: POINT }), /data-quiet/);
 });
 
@@ -257,11 +264,11 @@ test('only a record with a light on the stage offers its surroundings', () => {
     rank: 5,
   };
   const lit = render(church, { point: POINT, light: light as never });
-  assert.match(lit, /href="\/near"[^>]*>.*?Explore nearby<\/a>/s);
-  assert.doesNotMatch(lit, /data-band="short"/);
+  assert.match(lit, /href="\/near"[^>]*>.*?Explore nearby.*?<\/a>/s);
+  assert.doesNotMatch(lit, /bs-bento__cell--full-hero/);
   const unlit = render(church);
   assert.doesNotMatch(unlit, /Explore nearby/);
-  assert.match(unlit, /data-band="short"/);
+  assert.match(unlit, /bs-bento__cell--full-hero/);
 });
 
 test('a disputed value prints both values, each with the source it came from', () => {

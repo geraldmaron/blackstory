@@ -232,7 +232,9 @@ export function RecordPage({
     <>
       <div>
         {meta.length > 0 ? <p className="bs-kicker">{meta.join(' · ')}</p> : null}
-        <h1 className="bs-bento__title">{title}</h1>
+        <h1 id="record-title" className="bs-bento__title">
+          {title}
+        </h1>
         {light?.place ? (
           <p className="bs-bento__place">
             <FontAwesomeIcon
@@ -269,6 +271,7 @@ export function RecordPage({
 
       {facts.length > 0 ? (
         <div
+          className="bs-dossier-facts"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
@@ -279,7 +282,7 @@ export function RecordPage({
         >
           {facts.map((fact) => (
             <div key={fact.label}>
-              <div className="bs-kicker" style={{ marginBottom: 6 }}>
+              <div className="bs-kicker bs-dossier-fact__label" style={{ marginBottom: 6 }}>
                 <FontAwesomeIcon
                   icon={factIconFor(fact.label)}
                   className="bs-ico bs-ico--copper"
@@ -300,7 +303,7 @@ export function RecordPage({
         </div>
       ) : null}
 
-      {note ? <div style={{ fontSize: 14, color: 'var(--bs-muted-on-dark)' }}>{note}</div> : null}
+      {note ? <div className="bs-dossier-note">{note}</div> : null}
 
       <div className="bs-atlas-actions" style={{ marginBottom: 0 }}>
         <a href="#reading-folio" className="bs-btn bs-btn--primary">

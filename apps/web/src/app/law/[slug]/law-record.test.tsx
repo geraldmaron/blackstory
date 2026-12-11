@@ -23,7 +23,7 @@ function okViewFor(slug: string): Extract<LawDetailViewModel, { kind: 'ok' }> {
 /** The map action's href and label: the label must name exactly the filter the href applies. */
 function mapAction(html: string): { readonly href: string; readonly label: string } | undefined {
   const match =
-    /<a class="[^"]*" href="(\/archive\?view=map[^"]*)"[^>]*>(?:<svg[^]*?<\/svg>)?([^<]*on the map)<\/a>/.exec(
+    /<a class="[^"]*" href="(\/archive[^"]*)"[^>]*>(?:<svg[^]*?<\/svg>)?<span>([^<]*on the map)<\/span><\/a>/.exec(
       html,
     );
   return match ? { href: match[1]!.replaceAll('&amp;', '&'), label: match[2]! } : undefined;
@@ -67,7 +67,7 @@ test('the rights rows are outside links, marked as such, the whole row the targe
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('fair-housing-act-1968')} />);
   assert.match(
     html,
-    /<a class="ds-recpage__link" href="https:[^"]+" rel="noopener noreferrer"><b>[^<]+<span aria-hidden="true"> ↗<\/span><\/b>/,
+    /<a class="bs-ledger-link" href="https:[^"]+" rel="noopener noreferrer"><span class="bs-ledger-title">[^<]+<svg[^>]*aria-hidden="true"/,
   );
 });
 
@@ -82,12 +82,12 @@ test('the hand-off refuses a reason string implying causation', async () => {
 
 test('a law takes the record anatomy: caption, facts, numbered sources, record file', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('civil-rights-act-1964')} />);
-  assert.match(html, /<h1 id="record-title" class="ds-recpage__title">/);
-  assert.match(html, /<dt>Where<\/dt>/);
-  assert.match(html, /<dt>When<\/dt>/);
-  assert.match(html, /<dt>Evidence<\/dt>/);
+  assert.match(html, /<h1 id="record-title" class="bs-bento__title">/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>Where<\/span>/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>When<\/span>/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>Evidence<\/span>/);
   assert.match(html, /<ol class="ds-evidence">/);
-  assert.match(html, /Record file/);
+  assert.match(html, /Archival file/);
   // The disclaimer is a plain line in the rights beat, not a warning box.
   assert.doesNotMatch(html, /ds-notice--warning/);
   // A license tag reads as words, never as the raw token.

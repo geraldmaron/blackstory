@@ -52,19 +52,13 @@ export function PageFrame({
 
       <div className="bs-folio">
         <div className="bs-folio__bar">
-          <span className="bs-kicker bs-kicker--light" style={{ margin: 0 }}>
-            BlackStory · On the record
-          </span>
+          <span className="bs-kicker bs-kicker--light">BlackStory · On the record</span>
         </div>
         <div className={layoutClass}>
           <div className="bs-monograph-col">{children}</div>
           {rail !== undefined ? <aside className="bs-folio__rail">{rail}</aside> : null}
         </div>
-        {foot !== undefined ? (
-          <div className="bs-container" style={{ marginTop: 48 }}>
-            {foot}
-          </div>
-        ) : null}
+        {foot !== undefined ? <div className="bs-container bs-folio__foot">{foot}</div> : null}
       </div>
     </main>
   );

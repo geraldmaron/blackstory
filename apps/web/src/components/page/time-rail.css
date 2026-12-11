@@ -195,9 +195,9 @@
     box-sizing: border-box;
     padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
     border: var(--ds-border-width) solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
-    border-top: 2px solid var(--ds-night-ember, #d68149);
+    border-top: 2px solid var(--ds-night-ember, var(--ds-reg-copper));
     border-radius: 0;
-    background: #0e0c0b;
+    background: var(--ds-reg-ink-night);
   }
 
   .ds-law-axis--live .ds-law-axis__track {

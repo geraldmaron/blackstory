@@ -14,10 +14,10 @@ const detailPageSource = readFileSync(join(here, '[slug]', 'page.tsx'), 'utf8');
 const detailViewSource = readFileSync(join(here, '[slug]', 'LawRecordView.tsx'), 'utf8');
 
 test('law index is the chronology: page header, the register toolbar, no edition chrome', () => {
-  assert.match(indexPageSource, /LawBrowseSections/);
-  assert.match(indexPageSource, /<ArchiveHead/);
-  assert.match(indexPageSource, /<PageFrame width="wide"/);
-  assert.match(indexPageSource, /title="Law"/);
+  assert.match(indexPageSource, /buildLawBrowseViewModel/);
+  assert.match(indexPageSource, /bs-chronology/);
+  assert.match(indexPageSource, /bs-opener/);
+  assert.match(indexPageSource, /bs-folio/);
   assert.match(indexPageSource, /title: 'Law'/);
   assert.doesNotMatch(indexPageSource, /OrientationInstrument|RoomStats|WalkOffRamp|rail=/);
   assert.doesNotMatch(indexPageSource, /how-it-works|LawHubSections|DocumentPlate/);

@@ -16,11 +16,11 @@ const detailViewSource = readFileSync(join(here, '[slug]', 'BookRecordView.tsx')
 const copySource = readFileSync(join(here, 'books-copy.ts'), 'utf8');
 
 test('books index is the cover wall under a page header, with no edition chrome', () => {
-  assert.match(indexSource, /BooksBrowseSections/);
-  assert.match(indexSource, /<ArchiveHead/);
+  assert.match(indexSource, /BookCoverImg/);
+  assert.match(indexSource, /buildBooksBrowseViewModel/);
   assert.match(indexSource, /title: 'Banned books'/);
-  // The books lens stands under the Archive's head, with its chip selected.
-  assert.match(indexSource, /lens="books"/);
+  assert.match(indexSource, /bs-opener/);
+  assert.match(indexSource, /bs-folio/);
   for (const gone of [
     'RoomStats',
     'OrientationInstrument',

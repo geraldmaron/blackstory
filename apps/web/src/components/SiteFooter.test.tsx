@@ -27,7 +27,7 @@ describe('SiteFooter', () => {
     const titles = [...html.matchAll(/class="ds-shell-footer__column-title"[^>]*>([^<]*)</g)].map(
       (match) => match[1],
     );
-    assert.deepEqual(titles, ['Archive', 'Stories and Data', 'About', 'Take part']);
+    assert.deepEqual(titles, ['Archive', 'Reading and Data', 'About', 'Take part']);
     for (const href of [
       '/archive',
       '/law',
@@ -62,15 +62,15 @@ describe('SiteFooter', () => {
     assert.match(html, />Banned books</);
     assert.doesNotMatch(html, /\/banned-books|\/journey/);
     assert.doesNotMatch(html, /href="\/chapters"|href="\/library"|href="\/history"/);
-    // Every destination link carries its catalog glyph beside the word, decorative only; the
-    // legal row stays plain. No tagline, no mono caps.
+    // Every destination link except Memorial (quiet text entry per P-01) carries its catalog glyph
+    // beside the word, decorative only; the legal row stays plain. No tagline, no mono caps.
     const nav = html.slice(
       html.indexOf('aria-label="Footer"'),
       html.indexOf('aria-label="Policies"'),
     );
     const links = nav.match(/<a /g)?.length ?? 0;
     const glyphs = nav.match(/<svg[^>]*aria-hidden="true"/g)?.length ?? 0;
-    assert.ok(links > 0 && glyphs === links, `${glyphs} glyphs for ${links} footer links`);
+    assert.ok(links > 0 && glyphs === links - 1, `${glyphs} glyphs for ${links} footer links`);
     assert.doesNotMatch(html.slice(html.indexOf('aria-label="Policies"')), /<svg/);
     assert.doesNotMatch(html, /People\. Places\. Evidence\. Context\./);
     assert.doesNotMatch(html, /ds-mono/);

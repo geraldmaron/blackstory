@@ -309,7 +309,7 @@ html:has(.ds-night-near) {
   border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
   border-top: 2px solid var(--ds-night-ember);
   border-radius: 0;
-  background-color: #0e0c0b;
+  background-color: var(--ds-reg-ink-night);
   background-image:
     linear-gradient(180deg, rgba(12, 10, 9, 0.9) 0%, rgba(12, 10, 9, 0.96) 100%),
     url('/brand/textures/obsidian-patina.jpg');
@@ -335,7 +335,7 @@ html:has(.ds-night-near) {
 
 .ds-night-glass {
   border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
-  background: #0e0c0b;
+  background: var(--ds-reg-ink-night);
   box-shadow: none;
 }
 
@@ -595,7 +595,7 @@ html:has(.ds-night-near) {
 .ds-night-ledger__item strong {
   color: var(--ds-fixed-paper);
   font-family: var(--ds-font-display);
-  font-size: 1.05rem;
+  font-size: var(--ds-text-subtitle);
   font-variant-numeric: tabular-nums lining-nums;
   font-weight: 650;
 }
@@ -625,7 +625,7 @@ html:has(.ds-night-near) {
 .ds-night-door {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: calc(var(--ds-space-2) - 1px);
   min-height: 2.25rem;
   color: var(--night-soft);
   font-family: var(--ds-font-sans);
@@ -680,7 +680,7 @@ html:has(.ds-night-near) {
 .ds-night-body {
   color: var(--night-soft);
   font-family: var(--ds-font-editorial);
-  font-size: 1.03rem;
+  font-size: var(--ds-text-body);
   line-height: 1.6;
 }
 
@@ -807,7 +807,7 @@ html:has(.ds-night-near) {
   padding: var(--ds-space-6);
   overflow: auto;
   border-radius: 0;
-  background: #0e0c0b;
+  background: var(--ds-reg-ink-night);
 }
 
 /* The lit edge is drawn outside the card, so the card itself must not clip: its inside scrolls. */
@@ -1124,7 +1124,7 @@ html:has(.ds-night-near) {
   padding: var(--ds-space-2) var(--ds-space-3);
   border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
   border-radius: 0;
-  background: #0e0c0b;
+  background: var(--ds-reg-ink-night);
   opacity: 0;
   white-space: nowrap;
   transform: translateX(6px);
@@ -1612,7 +1612,7 @@ html:has(.ds-night-near) {
   border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
   border-top: 2px solid var(--ds-night-ember);
   border-radius: 0;
-  background: #0e0c0b;
+  background: var(--ds-reg-ink-night);
   box-shadow: none;
 }
 
@@ -1696,7 +1696,7 @@ html:has(.ds-night-near) {
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 16%, transparent);
   border-radius: var(--night-control-radius);
-  background: #14110f;
+  background: var(--ds-reg-ink-warm);
   box-shadow: none;
   color: var(--night-soft);
 }
@@ -1909,7 +1909,7 @@ html:has(.ds-night-near) {
     border: 0;
     border-top: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
     border-radius: 0;
-    background: #0c0c0c;
+    background: var(--ds-reg-ink);
     box-shadow: none;
   }
 
@@ -2429,7 +2429,7 @@ a.ds-night-row {
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
   border-radius: var(--night-control-radius);
-  background: #100e0c;
+  background: var(--ds-reg-ink-charcoal);
   color: var(--night-text);
   font: 500 var(--ds-text-subtitle) / 1 var(--ds-font-display);
   cursor: pointer;
@@ -2865,7 +2865,7 @@ html:has(.ds-night[data-map='full']) {
   padding: 0 var(--ds-space-2) 0 var(--ds-space-4);
   border-top: var(--ds-border-width) solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
   border-radius: 0;
-  background: #0c0c0c;
+  background: var(--ds-reg-ink);
   color: var(--night-text);
   font-size: var(--ds-text-body);
   pointer-events: auto;
@@ -3313,7 +3313,7 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
 @media print {
   html,
   body {
-    background: #fff !important;
+    background: var(--ds-reg-white) !important;
   }
 
   /* Paper has no time: an entrance still waiting on its delay would print as a blank. */
@@ -3325,17 +3325,17 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
   }
 
   .ds-night-eyebrow {
-    color: #7a4a14;
+    color: var(--ds-reg-copper-ochre);
   }
 
   .ds-night,
   [data-world='night'] {
-    --night-text: #111;
-    --night-soft: #333;
-    --night-faint: #555;
-    --night-line: #bbb;
-    background: #fff;
-    color: #111;
+    --night-text: var(--ds-reg-print-ink);
+    --night-soft: var(--ds-reg-print-soft);
+    --night-faint: var(--ds-reg-print-faint);
+    --night-line: var(--ds-reg-print-line);
+    background: var(--ds-reg-white);
+    color: var(--ds-reg-print-ink);
   }
 
   :is(
@@ -3367,11 +3367,11 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
     transform: none !important;
     filter: none !important;
     opacity: 1 !important;
-    border-color: #bbb;
+    border-color: var(--ds-reg-print-line);
     background: none !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    color: #111;
+    color: var(--ds-reg-print-ink);
   }
 }
