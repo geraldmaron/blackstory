@@ -5,9 +5,12 @@
  *
  * Sources:
  *   - Table H-5: https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx
- *     "Race and Hispanic Origin of Householder--Households by Median and Mean Income: 1967 to 2024"
+ *     "Race and Hispanic Origin of Householder--Households by Median and Mean Income: 1967 to 2025"
  *   - Table 2: https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-poverty-people/hstpov2.xlsx
- *     "Poverty Status of People by Family Relationship, Race, and Hispanic Origin: 1959 to 2024"
+ *     "Poverty Status of People by Family Relationship, Race, and Hispanic Origin: 1959 to 2025"
+ *
+ * Census restates income in the newest year's dollars at each release, so the fixtures are
+ * regenerated whole from the tables and the upsert overwrites every year's value and vintage.
  *
  * Usage (repo root):
  *   # Dry-run (default)
@@ -45,11 +48,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const DEFAULT_INCOME_FIXTURE = join(
   __dirname,
-  '../fixtures/reference-indicators/census-h5-median-hh-income-by-race-1967-2024.csv',
+  '../fixtures/reference-indicators/census-h5-median-hh-income-by-race-1967-2025.csv',
 );
 const DEFAULT_POVERTY_FIXTURE = join(
   __dirname,
-  '../fixtures/reference-indicators/census-p2-poverty-rate-by-race-1959-2024.csv',
+  '../fixtures/reference-indicators/census-p2-poverty-rate-by-race-1959-2025.csv',
 );
 
 const CENSUS_BUREAU_INCOME_TABLE_URL =
@@ -84,7 +87,9 @@ function observationContentHash(
     .update(JSON.stringify({ metricId, referencePeriod, estimate }))
     .digest('hex');
 }
-const DATASET_VINTAGE = 'Census CPS 1967-2024 (2025 release)';
+/** The dollar year the income fixture is stated in. */
+const INCOME_DOLLAR_YEAR = 2025;
+const DATASET_VINTAGE = 'Census CPS 1967-2025 (2026 release)';
 const CENSUS_HISTORICAL_INCOME_BOUNDARY_VERSION = 'nation-2024';
 
 function arg(name: string): string | undefined {
@@ -107,7 +112,7 @@ type CensusObservationDraft = {
 /**
  * Parse a simplified Census income CSV fixture.
  * Expected format:
- *   Year,Race,MetricId,MedianIncome2024Dollars
+ *   Year,Race,MetricId,MedianIncome2025Dollars
  *   2024,Black Alone,census-h5-median-hh-income-black-nation,56000
  *   2024,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,89000
  */
@@ -351,8 +356,7 @@ async function applyObservations(
           series.externalDataSourceId,
           JSON.stringify({
             raceEthnicitySlice: series.raceEthnicitySlice,
-            methodologyNote:
-              'Census Current Population Survey historical tables: income in 2024 constant dollars, poverty rates as percent of population.',
+            methodologyNote: `Census Current Population Survey historical tables: income in ${INCOME_DOLLAR_YEAR} constant dollars, poverty rates as percent of population.`,
             sourceIncome: CENSUS_BUREAU_INCOME_TABLE_URL,
             sourcePoverty: CENSUS_BUREAU_POVERTY_TABLE_URL,
           }),
@@ -370,6 +374,7 @@ async function applyObservations(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'observed',$10,$11,$12::timestamptz,$13,$14::jsonb)
          ON CONFLICT (id) DO UPDATE SET
            estimate = EXCLUDED.estimate,
+           dataset_vintage = EXCLUDED.dataset_vintage,
            content_hash = EXCLUDED.content_hash,
            retrieved_at = EXCLUDED.retrieved_at,
            metadata = EXCLUDED.metadata`,
@@ -389,7 +394,7 @@ async function applyObservations(
           obs.contentHash,
           JSON.stringify({
             censusBureauSource: true,
-            inflationAdjustedToYear: 2024,
+            inflationAdjustedToYear: INCOME_DOLLAR_YEAR,
           }),
         ],
       );
@@ -424,7 +429,7 @@ async function main(): Promise<void> {
           dryRun: !apply,
           error: 'missing_income_fixture',
           message: `Income fixture not found: ${incomeFixturePath}`,
-          expected_format: 'CSV with columns: Year,Race,MetricId,MedianIncome2024Dollars',
+          expected_format: 'CSV with columns: Year,Race,MetricId,MedianIncome2025Dollars',
           note: 'Extract from Census Table H-5 Excel file',
         },
         null,

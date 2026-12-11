@@ -1040,7 +1040,7 @@ export function mergeDataPageIndicatorBundle(
   );
   const povertyRates = buildNationalSeries(rows, {
     id: 'work-census-poverty-nation',
-    title: 'Poverty rate, 1959 to 2024',
+    title: 'Poverty rate, 1959 to 2025',
     caption:
       "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
     geographyLabel: 'United States',
@@ -1058,12 +1058,12 @@ export function mergeDataPageIndicatorBundle(
   });
   const medianHouseholdIncome = buildNationalSeries(rows, {
     id: 'work-census-median-income-nation',
-    title: 'Median household income, 1967 to 2024',
+    title: 'Median household income, 1967 to 2025',
     caption:
-      "Median household income in 2024 dollars, from Census Bureau historical income table H-5. White non-Hispanic is published from 1972. The Black column changes from 'Black' to 'Black alone' in 2002.",
+      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. White non-Hispanic is published from 1972. The Black column changes from 'Black' to 'Black alone' in 2002.",
     geographyLabel: 'United States',
     unit: 'usd',
-    yAxisLabel: 'Median household income (2024 dollars)',
+    yAxisLabel: 'Median household income (2025 dollars)',
     defs: [
       { id: 'black', label: 'Black', metricId: 'census-h5-median-hh-income-black-nation' },
       {

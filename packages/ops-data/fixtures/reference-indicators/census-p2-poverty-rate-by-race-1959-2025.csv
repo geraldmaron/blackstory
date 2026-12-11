@@ -1,11 +1,19 @@
-# Source: U.S. Census Bureau, CPS ASEC, Table 2 "Poverty Status of People by
-# Family Relationship, Race, and Hispanic Origin: 1959 to 2024".
+# Source: U.S. Census Bureau - CPS ASEC - Table 2 "Poverty Status of People by Family Relationship
+# - Race - and Hispanic Origin: 1959 to 2025".
 # https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-poverty-people/hstpov2.xlsx
-# Black series has a real gap 1960-1965 (no data published). White NH series
-# only goes back to 1973 in the source table (real gap before that).
+# SHA-256 of xlsx: 291be705f17706b9d9ce34467afd7a65e65a4745d8d7ca969c0206f24b8d438b
+# Black series has a real gap 1960-1965 (no data published). White NH series only goes back to
+# 1973 in the source table (real gap before that).
+# GENERATED from the table on 2026-12-10 and not typed. Where the table prints a year twice
+# (2013 and 2017 - two processing systems) the row with no footnote is used if there is one
+# and otherwise the first listed - the same rows this fixture has always carried.
+# The Black series is the "Black" rows through 2001 and "Black Alone" from 2002. The White
+# non-Hispanic series is "White - Not Hispanic" through 2001 and "White Alone - Not Hispanic" after.
 Year,Race,MetricId,PovertyRate
+2025,Black Alone,census-p2-poverty-rate-black-nation,17.3
+2025,White Alone Not Hispanic,census-p2-poverty-rate-white-nh-nation,7.5
 2024,Black Alone,census-p2-poverty-rate-black-nation,18.4
-2024,White Alone Not Hispanic,census-p2-poverty-rate-white-nh-nation,7.6
+2024,White Alone Not Hispanic,census-p2-poverty-rate-white-nh-nation,7.5
 2023,Black Alone,census-p2-poverty-rate-black-nation,17.9
 2023,White Alone Not Hispanic,census-p2-poverty-rate-white-nh-nation,7.7
 2022,Black Alone,census-p2-poverty-rate-black-nation,17.1
