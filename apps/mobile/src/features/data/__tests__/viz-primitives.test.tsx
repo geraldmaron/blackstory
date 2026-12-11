@@ -2,7 +2,6 @@
  * Unit tests for Data visualization helpers (proportion math and labels).
  */
 import { render } from '@testing-library/react-native';
-import { MethodCallout } from '../MethodCallout';
 import { ProportionBar } from '../ProportionBar';
 import { SparklineStrip } from '../SparklineStrip';
 import { DATA_INDICATOR_FIXTURE_BUNDLE } from '../indicator-snapshot';
@@ -72,15 +71,5 @@ describe('SparklineStrip', () => {
     ).toBeTruthy();
     // Not "0%": the period was not measured.
     expect(getByText('n/a')).toBeTruthy();
-  });
-});
-
-describe('MethodCallout', () => {
-  it('renders modeling label and body', async () => {
-    const { getByText } = await render(
-      <MethodCallout label="Juxtaposition" body="Comparison is not causation." />,
-    );
-    expect(getByText('Juxtaposition')).toBeTruthy();
-    expect(getByText('Comparison is not causation.')).toBeTruthy();
   });
 });

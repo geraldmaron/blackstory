@@ -57,9 +57,9 @@ export const DATA_SECTION_COPY = {
   },
   themes: {
     index: '06',
-    kicker: 'Phase 1',
-    title: 'Curated indicator coverage',
-    lede: 'These indicators sit next to the documents and policy eras they relate to, with no claim that one caused the other.',
+    kicker: 'Themes',
+    title: 'The same numbers in context',
+    lede: 'Themes set these figures next to the documents and policy eras they relate to, such as redlining and drug policy.',
   },
   next: {
     index: '07',

@@ -63,12 +63,6 @@ export type DataIndicatorBundle = {
   readonly servedFrom: 'fixture';
 };
 
-export type Phase1CoverageSummary = {
-  readonly metricCount: number;
-  readonly sampleObservationCount: number;
-  readonly themes: readonly string[];
-};
-
 /** One decennial census: the Black population counted and the total, states and DC. */
 export type DataCensusRow = {
   readonly year: number;
@@ -90,6 +84,5 @@ export type DataCensusTimeline = {
 /** What the Data screen shows: bundled figures, no live API on mobile yet. */
 export type DataPageModel = {
   readonly indicators: DataIndicatorBundle;
-  readonly phase1: Phase1CoverageSummary;
   readonly census: DataCensusTimeline;
 };

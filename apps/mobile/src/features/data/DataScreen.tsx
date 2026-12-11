@@ -1,5 +1,6 @@
 /**
- * Mobile Data screen — Ledger Line national modeling room: the census share figure, proportion bars, sparklines, and Phase 1 indicator stacks.
+ * Mobile Data screen: the census share figure, then the wealth, housing and justice figures,
+ * each with its sources, and the ways on to Themes, the map and Methodology.
  */
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -8,7 +9,6 @@ import {
   LedgerRow,
   LedgerSectionLabel,
   NavIcon,
-  RecordFactStrip,
   ScreenCanvas,
   ScreenHeader,
   Text,
@@ -18,16 +18,14 @@ import {
 } from '@/ui';
 import { CensusShareFigure } from './CensusShareFigure';
 import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-copy';
-import { formatCount } from './format';
 import { getDataPageModel } from './indicator-snapshot';
 import { GroupedSeriesMetric } from './GroupedSeriesMetric';
-import { MethodCallout } from './MethodCallout';
 import { RacePairMetric } from './RacePairMetric';
 
 export function DataScreen() {
   const insets = useScreenScrollInsets();
   const model = getDataPageModel();
-  const { indicators, phase1 } = model;
+  const { indicators } = model;
 
   return (
     // `/data` is a stack screen with a visible native header, so the canvas insets
@@ -57,19 +55,6 @@ export function DataScreen() {
                 </Text>
               </View>
             ))}
-          </View>
-          <MethodCallout
-            label="Juxtaposition"
-            body="Indicators sit beside archive evidence. Gaps mean the feed is incomplete, not that nothing happened. Comparison is not causation."
-          />
-          <View style={{ alignItems: 'flex-start' }}>
-            <Button
-              label="Juxtaposition rules"
-              variant="ghost"
-              density="compact"
-              onPress={() => router.push('/methodology')}
-              accessibilityHint="Opens methodology"
-            />
           </View>
         </View>
 
@@ -120,24 +105,6 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.themes.lede}
           </Text>
-          <RecordFactStrip
-            facts={[
-              {
-                key: 'metrics',
-                label: 'Metrics defined',
-                value: formatCount(phase1.metricCount),
-              },
-              {
-                key: 'themes',
-                label: 'Domains',
-                value: phase1.themes.join(', '),
-              },
-            ]}
-          />
-          <MethodCallout
-            label="Themes hand-off"
-            body="Phase 1 indicators also appear inside research packets. Open Themes for redlining, drug policy, and related packets without causal overclaim."
-          />
           <View style={{ alignItems: 'flex-start' }}>
             <Button
               label="Open Themes"

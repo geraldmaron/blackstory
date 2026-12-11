@@ -63,9 +63,12 @@ describe('DataScreen', () => {
     expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
 
-  it('renders the juxtaposition callout and no status of its own data feed', async () => {
-    const { getByText, queryByText } = await render(<DataScreen />);
-    expect(getByText('Juxtaposition')).toBeTruthy();
+  it('says the caution on comparisons once, with no status of its own data feed', async () => {
+    const { getAllByText, queryByText } = await render(<DataScreen />);
+    expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
+    expect(queryByText(/Juxtaposition/)).toBeNull();
+    expect(queryByText(/Phase 1/)).toBeNull();
+    expect(queryByText('Metrics defined')).toBeNull();
     expect(queryByText(/fixture/i)).toBeNull();
     expect(queryByText('Deferred')).toBeNull();
     expect(queryByText('Feed status')).toBeNull();

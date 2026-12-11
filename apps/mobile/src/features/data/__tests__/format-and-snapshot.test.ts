@@ -2,11 +2,7 @@
  * Unit tests for Data formatters and fixture snapshot integrity.
  */
 import { formatCount, formatDataValue } from '../format';
-import {
-  DATA_INDICATOR_FIXTURE_BUNDLE,
-  getDataPageModel,
-  PHASE1_COVERAGE_SUMMARY,
-} from '../indicator-snapshot';
+import { DATA_INDICATOR_FIXTURE_BUNDLE, getDataPageModel } from '../indicator-snapshot';
 
 describe('formatDataValue', () => {
   it('formats USD without cents', () => {
@@ -44,7 +40,6 @@ describe('getDataPageModel', () => {
     expect(model.indicators.servedFrom).toBe('fixture');
     expect(model.indicators.wealthComparison.primary.value).toBe(36_420);
     expect(model.indicators.wealthComparison.comparison.value).toBe(332_120);
-    expect(model.phase1.metricCount).toBe(PHASE1_COVERAGE_SUMMARY.metricCount);
   });
 
   it('keeps grouped series periods and dual series ids', () => {
@@ -52,12 +47,5 @@ describe('getDataPageModel', () => {
     expect(home.points).toHaveLength(6);
     expect(home.series.map((s) => s.id)).toEqual(['black', 'white_nh']);
     expect(home.points[0]?.values.black).toBe(21.3);
-  });
-
-  it('lists every Phase 1 theme used on web DataSections Themes strip', () => {
-    expect(PHASE1_COVERAGE_SUMMARY.themes).toEqual(
-      expect.arrayContaining(['demography', 'wealth', 'housing', 'justice']),
-    );
-    expect(PHASE1_COVERAGE_SUMMARY.sampleObservationCount).toBe(0);
   });
 });

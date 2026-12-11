@@ -4,12 +4,7 @@
  * 2026-07-22).
  * Bundled because mobile cannot import domain and api-public has no `/v1/data` yet.
  */
-import type {
-  DataCensusTimeline,
-  DataIndicatorBundle,
-  DataPageModel,
-  Phase1CoverageSummary,
-} from './types';
+import type { DataCensusTimeline, DataIndicatorBundle, DataPageModel } from './types';
 
 const FEDERAL_RESERVE_SCF = {
   label: 'Board of Governors of the Federal Reserve System, Survey of Consumer Finances',
@@ -108,13 +103,6 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   },
 };
 
-/** Matches `summarizePhase1IndicatorCatalog()` in domain (32 curated metrics). */
-export const PHASE1_COVERAGE_SUMMARY: Phase1CoverageSummary = {
-  metricCount: 32,
-  sampleObservationCount: 0,
-  themes: ['demography', 'wealth', 'housing', 'education', 'justice', 'labor', 'environment'],
-};
-
 /**
  * The decennial counts behind web figure D-01, copied from the published
  * `nationalPopulationTimeline` snapshot on 2026-12-10. States and DC; no Puerto Rico.
@@ -176,7 +164,6 @@ export const CENSUS_SHARE_TIMELINE: DataCensusTimeline = {
 export function getDataPageModel(): DataPageModel {
   return {
     indicators: DATA_INDICATOR_FIXTURE_BUNDLE,
-    phase1: PHASE1_COVERAGE_SUMMARY,
     census: CENSUS_SHARE_TIMELINE,
   };
 }
