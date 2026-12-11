@@ -36,7 +36,7 @@ export const mapFeaturePropertiesV1Schema = z.object({
   radiusMeters: z.number().min(0).max(1_000_000).optional(),
   eraBuckets: boundedArray(z.string().max(20), 200),
   status: z.string().max(100).optional(),
-  notabilityLabels: boundedArray(z.string().max(300), 100),
+  notabilityLabels: boundedArray(z.string().max(2000), 100),
   /** Public evidence-count transparency affordance — see module doc. Never a ranking score. */
   evidenceCount: z.number().int().min(0).max(100_000),
   confidenceTier: confidenceTierSchema,

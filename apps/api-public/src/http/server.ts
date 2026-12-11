@@ -14,7 +14,12 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dispatch } from './router.js';
 import type { HandlerDeps, ApiRequest } from './handlers.js';
-import { errorResponse, newRequestId, type ApiResponse } from './responses.js';
+import {
+  API_SECURITY_HEADERS,
+  errorResponse,
+  newRequestId,
+  type ApiResponse,
+} from './responses.js';
 
 export type PublicApiServerLimits = {
   /** Max full request-target (path + query) length. Defeats query bombs / cache-key confusion. */
@@ -158,6 +163,7 @@ export function createPublicApiRequestHandler(
       writeResponse(res, method, {
         status: 414,
         headers: {
+          ...API_SECURITY_HEADERS,
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
           'X-Request-Id': requestId,
@@ -181,6 +187,7 @@ export function createPublicApiRequestHandler(
       writeResponse(res, method, {
         status: 413,
         headers: {
+          ...API_SECURITY_HEADERS,
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
           'X-Request-Id': requestId,
