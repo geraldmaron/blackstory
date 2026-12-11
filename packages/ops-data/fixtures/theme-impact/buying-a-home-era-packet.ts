@@ -9,6 +9,8 @@
 
 const REDLINING = 'redlining' as const;
 const NOW = '2026-07-25T00:00:00.000Z';
+// Revision that follows the 2026-12-10 store refresh (SCF and Census H-5 restated in 2025 dollars).
+const UPDATED = '2026-12-11T02:00:00.000Z';
 const RETRIEVED = '2026-07-25T00:00:00.000Z';
 
 const CENSUS_HOUSING_SOURCE = 'Census Bureau Historical Census of Housing Tables';
@@ -25,7 +27,10 @@ const CENSUS_INCOME_URL =
 const DKKS_SOURCE = 'derenoncourt-wealth-of-two-nations';
 const DKKS_URL = 'https://www.elloraderenoncourt.com/us-inequality-data';
 const SCF_SOURCE = 'fed-survey-consumer-finances';
-const SCF_URL = 'https://www.federalreserve.gov/econres/scfindex.htm';
+// Medians are the Fed's public-data estimates, every year restated in 2025 dollars. The printed
+// 2025 report works from the internal data file and differs slightly ($36,800 and $332,100 for 2025).
+const SCF_URL =
+  'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv';
 const HMDA_SOURCE = 'hmda-loan-level';
 const HMDA_URL = 'https://ffiec.cfpb.gov/data-browser/';
 
@@ -209,30 +214,31 @@ const OBSERVATIONS: Observation[] = [
   obs({
     observationId: 'census-h5-median-hh-income-black-nation:nation:US:1985',
     metricId: 'census-h5-median-hh-income-black-nation',
-    estimate: 38630,
+    estimate: 39580,
     unit: 'USD',
     referencePeriod: '1985',
-    label: 'Median household income, Black householders, United States, 1985',
+    label: 'Median household income, Black householders, United States, 1985 (2025 dollars)',
     source: CENSUS_INCOME_SOURCE,
     sourceUrl: CENSUS_INCOME_URL,
-    contentHash: 'aecca67184ffc8d81c70d2a11ab1f5ec2c6ec83d50205ab15fd023c224292455',
+    contentHash: '0b01843ce537103d67970eabf588a52ef7afed21c8375298f4524c0074594047',
     humanCitation:
-      'U.S. Census Bureau, Historical Household Income Table H-5, median household income for Black householders, United States, 1985.',
+      'U.S. Census Bureau, Historical Household Income Table H-5, median household income for Black householders, United States, 1985, in 2025 dollars.',
   }),
   obs({
     observationId: 'census-h5-median-hh-income-white-nh-nation:nation:US:1985',
     metricId: 'census-h5-median-hh-income-white-nh-nation',
-    estimate: 66390,
+    estimate: 68030,
     unit: 'USD',
     referencePeriod: '1985',
-    label: 'Median household income, White non-Hispanic householders, United States, 1985',
+    label:
+      'Median household income, White non-Hispanic householders, United States, 1985 (2025 dollars)',
     source: CENSUS_INCOME_SOURCE,
     sourceUrl: CENSUS_INCOME_URL,
-    contentHash: 'f63528bcc394a3f336380b2bc5b4fc46f3f9472363781a427b277b3eca53cef7',
+    contentHash: '12f71c43d8f0ab52134298a6592c7aa95cca6cbc8471280897d3d75eb2071d08',
     humanCitation:
-      'U.S. Census Bureau, Historical Household Income Table H-5, median household income for White non-Hispanic householders, United States, 1985.',
+      'U.S. Census Bureau, Historical Household Income Table H-5, median household income for White non-Hispanic householders, United States, 1985, in 2025 dollars.',
   }),
-  // Present-day close 2023/2022
+  // Present-day close 2023, with wealth at the 2022 and 2025 surveys
   obs({
     observationId: 'obs:acs-homeownership-rate-black-nation:nation:US:2023',
     metricId: 'acs-homeownership-rate-black-nation',
@@ -301,28 +307,56 @@ const OBSERVATIONS: Observation[] = [
   obs({
     observationId: 'obs:scf-median-wealth-black-nation:nation:US:2022',
     metricId: 'scf-median-wealth-black-nation',
-    estimate: 44900,
+    estimate: 48262,
     unit: 'USD',
     referencePeriod: '2022',
-    label: 'Median family net worth, Black families, United States, 2022',
+    label: 'Median family net worth, Black families, United States, 2022 (2025 dollars)',
     source: SCF_SOURCE,
     sourceUrl: SCF_URL,
-    contentHash: 'dba83f29e70701e9cf3a71a0a9a53e4c523734e9b13175ca0f6b60925a0b1896',
+    contentHash: '73ec149a749c321f591ac0e4ab59869648798c8558d6e691d9d99c069e605370',
     humanCitation:
-      'Federal Reserve Survey of Consumer Finances, median family net worth for Black families, United States, 2022, in 2022 dollars.',
+      'Federal Reserve Survey of Consumer Finances, interactive chartbook data (public-data estimates), median family net worth for Black families, United States, 2022, in 2025 dollars.',
   }),
   obs({
     observationId: 'obs:scf-median-wealth-white-nation:nation:US:2022',
     metricId: 'scf-median-wealth-white-nation',
-    estimate: 285000,
+    estimate: 311143,
     unit: 'USD',
     referencePeriod: '2022',
-    label: 'Median family net worth, White non-Hispanic families, United States, 2022',
+    label:
+      'Median family net worth, White non-Hispanic families, United States, 2022 (2025 dollars)',
     source: SCF_SOURCE,
     sourceUrl: SCF_URL,
-    contentHash: 'c0888ae94b6f822d748087894e2949525a81a3bfc90477786ddc2013bb299c99',
+    contentHash: '9c342310cea205e1885e6cacf4165976f29804e8117e77dfa65c575d2ab51ac5',
     humanCitation:
-      'Federal Reserve Survey of Consumer Finances, median family net worth for White non-Hispanic families, United States, 2022, in 2022 dollars.',
+      'Federal Reserve Survey of Consumer Finances, interactive chartbook data (public-data estimates), median family net worth for White non-Hispanic families, United States, 2022, in 2025 dollars.',
+  }),
+  obs({
+    observationId: 'obs:scf-median-wealth-black-nation:nation:US:2025',
+    metricId: 'scf-median-wealth-black-nation',
+    estimate: 36420,
+    unit: 'USD',
+    referencePeriod: '2025',
+    label: 'Median family net worth, Black families, United States, 2025 (2025 dollars)',
+    source: SCF_SOURCE,
+    sourceUrl: SCF_URL,
+    contentHash: '9906b8ea5abd8a2d85faed49931605905fab272351cdba367f9aba163829bd01',
+    humanCitation:
+      'Federal Reserve Survey of Consumer Finances, interactive chartbook data (public-data estimates), median family net worth for Black families, United States, 2025, in 2025 dollars.',
+  }),
+  obs({
+    observationId: 'obs:scf-median-wealth-white-nation:nation:US:2025',
+    metricId: 'scf-median-wealth-white-nation',
+    estimate: 332120,
+    unit: 'USD',
+    referencePeriod: '2025',
+    label:
+      'Median family net worth, White non-Hispanic families, United States, 2025 (2025 dollars)',
+    source: SCF_SOURCE,
+    sourceUrl: SCF_URL,
+    contentHash: '9a2847d45986e542bf7fd2b5ee538b69e9789cff85009fe64640cf0c56c05730',
+    humanCitation:
+      'Federal Reserve Survey of Consumer Finances, interactive chartbook data (public-data estimates), median family net worth for White non-Hispanic families, United States, 2025, in 2025 dollars.',
   }),
 ];
 
@@ -578,14 +612,14 @@ const SUMMARY = [
   'Seventeen years pass. Your daughter signs for a house in 1955.',
   'The deed carries a clause the map never needed to say aloud: the lot may not "be, for said term of Fifty-years, occupied by any person not of the Caucasian race." A court will enforce it until 1948, and habit enforces it after. Alongside that language, the ownership numbers barely move: about 35 in 100 Black households own in 1950, against 57 in 100 white households; by 1960 it is 38 in 100 against 64 in 100. The wealth stacked behind those two doors is further apart still, roughly eight times as much for a white family as a Black one at the end of the decade.',
   'A generation passes. Your grandson gets a mortgage in 1985.',
-  'The covenant is void, the manual language struck, the Fair Housing Act (1968) seventeen years on the books. The gap holds its shape: about 44 in 100 Black households own their home, against 68 in 100 white households. In the same year, a Black household’s median income sits at $38,630 against $66,390 for a white one.',
-  'You apply online in 2023. No clause, no grade, no covenant: you upload documents to an underwriting system. It turns you down at about 1 in 8 if you are a Black applicant, and about 1 in 16 if you are white, roughly twice as likely to be denied. Homeownership stands at about 46 in 100 Black households against 74 in 100 white households, close to the spread the 1938 map opened with. The wealth behind the two applications is $44,900 against $285,000, about six to one.',
+  'The covenant is void, the manual language struck, the Fair Housing Act (1968) seventeen years on the books. The gap holds its shape: about 44 in 100 Black households own their home, against 68 in 100 white households. In the same year, a Black household’s median income sits at $39,580 against $68,030 for a white one, in 2025 dollars.',
+  'You apply online in 2023. No clause, no grade, no covenant: you upload documents to an underwriting system. It turns you down at about 1 in 8 if you are a Black applicant, and about 1 in 16 if you are white, roughly twice as likely to be denied. Homeownership stands at about 46 in 100 Black households against 74 in 100 white households, close to the spread the 1938 map opened with. The wealth behind the two applications, at the 2022 survey, is $48,262 against $311,143 in 2025 dollars, about six and a half to one. Two years after that application, the 2025 survey puts it at $36,420 against $332,120, about nine to one.',
   'The line drawn in 1938 no longer appears on any map. It appears in the chart.',
 ].join('\n\n');
 
 const METHOD_NOTE = [
   'National spine anchors, not a single-city model. Homeownership odds come from spine-homeownership-black-us / spine-homeownership-white-us (Census Historical Census of Housing spliced to ACS 1-Year). The 1938 era reads the 1940 decennial point; the covenant era brackets 1950 and 1960; the 1985 era reads the nearest decennial homeownership point (1980), since the homeownership spine has no 1985 value, while income is the exact 1985 Census H-5 series.',
-  'Wealth: the mid-century figure is the Derenoncourt et al. white-to-Black average wealth ratio at the 1959 benchmark; the present-day figures are Federal Reserve Survey of Consumer Finances median family net worth for 2022, in 2022 dollars. Income: Census Historical Household Income Table H-5 median household income for 1985. Mortgage denial: FFIEC HMDA national application denial rates for 2023.',
+  'Wealth: the mid-century figure is the Derenoncourt et al. white-to-Black average wealth ratio at the 1959 benchmark; the present-day figures are Federal Reserve Survey of Consumer Finances median family net worth for 2022 and 2025, both in 2025 dollars. They are the Fed’s public-data estimates, the series behind its interactive chartbook and public historical tables; the printed 2025 report works from the internal version of the survey and gives slightly different medians ($49,100 and $311,900 for 2022, $36,800 and $332,100 for 2025). Income: Census Historical Household Income Table H-5 median household income for 1985, in 2025 dollars. Mortgage denial: FFIEC HMDA national application denial rates for 2023.',
   'Causal language is gated. Only the 1938 sentence citing Aaronson, Hartley & Mazumder (2021) uses causal wording, resting on that study’s boundary-discontinuity design and its stated limits. Every other pairing (homeownership, income, wealth, denial) is juxtaposition: the facts are placed next to each other and the prose does not claim one produced another.',
   'The Chicago HOLC area description is quoted as period evidence of how grades were written; grade text describes mapped areas, not a lending outcome. Primary-document quotes are verbatim from public-domain sources; the restrictive covenant is the St. Louis instrument at issue in Shelley v. Kraemer, 334 U.S. 1 (1948).',
   'Narrative facts in the chapter built on this packet follow docs/methodology/chapter-fact-validation.md: gathered from fetched primary or official sources, independently re-verified against those sources by a second pass, and cut or attributed by name where only one institution carries them. Eleven dated artifacts now anchor the chronology: the 1911 Labadie Avenue covenant, Buchanan v. Warley (1917), the 1938 FHA Underwriting Manual paragraph 935, the 1940 HOLC area description for Chicago D-30, Shelley v. Kraemer (1948), the Fair Housing Act of 1968 with its section 810(a) enforcement clause, the Fair Housing Amendments Act of 1988, the CFPB contract-for-deed report (2024), the Aaronson/Hartley/Mazumder study, and the national homeownership spine.',
@@ -616,7 +650,7 @@ export const buyingAHomeEraPacket = {
   binding_purpose: null,
   status: 'review',
   created_at: NOW,
-  updated_at: NOW,
+  updated_at: UPDATED,
 } as const;
 
 export const buyingAHomeEraPackets = [buyingAHomeEraPacket] as const;
