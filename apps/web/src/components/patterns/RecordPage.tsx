@@ -163,32 +163,45 @@ export function RecordConnections({
 function RecordPager({ label, position, previous, next }: RecordPagerProps) {
   if (!previous && !next) return null;
   return (
-    <nav className="bs-section" aria-label={label}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-          flexWrap: 'wrap',
-        }}
-      >
+    <nav className="bs-section bs-record-pager" aria-label={label}>
+      {position ? (
+        <div className="bs-record-pager__meta">
+          <span>Archive list</span>
+          <span>{position}</span>
+        </div>
+      ) : null}
+      <div className="bs-record-pager__grid">
         {previous ? (
-          <Link className="bs-btn bs-btn--light" href={previous.href} rel="prev" prefetch={false}>
-            <FontAwesomeIcon icon={faArrowLeft} className="bs-ico" aria-hidden="true" />
-            <span>{previous.label}</span>
+          <Link
+            className="bs-record-pager__cell bs-record-pager__cell--prev"
+            href={previous.href}
+            rel="prev"
+            prefetch={false}
+          >
+            <span className="bs-record-pager__dir">
+              <FontAwesomeIcon icon={faArrowLeft} className="bs-ico" aria-hidden="true" />
+              <span>Previous record</span>
+            </span>
+            <span className="bs-record-pager__title">{previous.label}</span>
           </Link>
         ) : (
-          <span />
+          <span className="bs-record-pager__empty" aria-hidden="true" />
         )}
-        {position ? <span className="bs-section__meta">{position}</span> : null}
         {next ? (
-          <Link className="bs-btn bs-btn--light" href={next.href} rel="next" prefetch={false}>
-            <span>{next.label}</span>
-            <FontAwesomeIcon icon={faArrowRight} className="bs-ico" aria-hidden="true" />
+          <Link
+            className="bs-record-pager__cell bs-record-pager__cell--next"
+            href={next.href}
+            rel="next"
+            prefetch={false}
+          >
+            <span className="bs-record-pager__dir">
+              <span>Next record</span>
+              <FontAwesomeIcon icon={faArrowRight} className="bs-ico" aria-hidden="true" />
+            </span>
+            <span className="bs-record-pager__title">{next.label}</span>
           </Link>
         ) : (
-          <span />
+          <span className="bs-record-pager__empty" aria-hidden="true" />
         )}
       </div>
     </nav>
