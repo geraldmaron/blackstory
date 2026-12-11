@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { writeModelInvocation } from './model-invocation-log.js';
 import { sha256Json, sha256Bytes, type JsonValue } from '@repo/domain';
-import { assertQuoteAttached, type HarnessRawSubject } from '@repo/research-harness';
+import { assertQuoteAttached, type HarnessRawSubject } from './harness/index.js';
 import {
   assertContract,
   validateExecutionPlan,

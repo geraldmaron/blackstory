@@ -32,7 +32,6 @@
     "@repo/config": "workspace:*",
     "@repo/data-access": "workspace:*",
     "@repo/domain": "workspace:*",
-    "@repo/research-harness": "workspace:*",
     "@repo/research-kernel": "workspace:*",
     "@repo/security": "workspace:*",
     "@repo/ops-data": "workspace:*"

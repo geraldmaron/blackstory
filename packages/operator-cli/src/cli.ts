@@ -189,7 +189,7 @@ import {
   type EnrichmentBridgeClient,
   type EnrichedCandidate,
   type AdjudicatedRelationship,
-} from '@repo/research-harness';
+} from './harness/index.js';
 import {
   NOMINATION_PDF_LIMITS,
   fetchNrhpRegistryRow,

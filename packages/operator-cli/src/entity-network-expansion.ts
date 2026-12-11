@@ -5,6 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { RelationshipType } from '@repo/domain';
+import type { ResearchProfile } from '@repo/research-kernel';
 
 const WIKIDATA_ENTITY_DATA = (qid: string) =>
   `https://www.wikidata.org/wiki/Special:EntityData/${qid}.json`;
@@ -28,6 +29,10 @@ export type ExpansionConfig = {
   /** Hard cap on total candidates emitted for the whole run, across all hops. */
   readonly maxCandidates: number;
   readonly maxRequests?: number;
+  /** Ordered ISO language preference (defaults to profile.languages or ['en']). */
+  readonly languages?: readonly string[];
+  /** Optional domain profile supplying multilingual labels and Wikidata property mappings. */
+  readonly profile?: ResearchProfile;
 };
 
 export const DEFAULT_EXPANSION_CONFIG: ExpansionConfig = { depth: 1, maxCandidates: 50 };
@@ -144,8 +149,107 @@ export type NetworkCandidate = {
   readonly hop: 1 | 2;
 };
 
-function getLabel(doc: WikidataEntityDoc, qid: string): string {
-  return doc.entities?.[qid]?.labels?.en?.value ?? qid;
+function getLabel(
+  doc: WikidataEntityDoc,
+  qid: string,
+  languages: readonly string[] = ['en'],
+): string {
+  const labels = doc.entities?.[qid]?.labels;
+  if (!labels) return qid;
+  for (const lang of languages) {
+    const exact = labels[lang]?.value;
+    if (exact) return exact;
+    const base = lang.split('-')[0];
+    if (base && labels[base]?.value) return labels[base].value;
+  }
+  return labels.en?.value ?? Object.values(labels)[0]?.value ?? qid;
+}
+
+export interface EntityStubDraft {
+  readonly id: string;
+  readonly profileId: string;
+  readonly profileVersion: string;
+  readonly displayName: string;
+  readonly kind: string;
+  readonly externalIds: Readonly<Record<string, string>>;
+}
+
+export interface RelationshipHypothesisDraft {
+  readonly id: string;
+  readonly profileId: string;
+  readonly profileVersion: string;
+  readonly fromNodeKind: 'entity' | 'stub';
+  readonly fromNodeId: string;
+  readonly toNodeKind: 'entity' | 'stub';
+  readonly toNodeId: string;
+  readonly candidatePredicate: string;
+  readonly signalKind: 'wikidata_lead' | 'co_presence' | 'shared_institution';
+  readonly supportingSignalRefs: readonly string[];
+  readonly rationale: string;
+}
+
+/**
+ * Convert discovered network candidates into private research stubs (for uncataloged endpoints)
+ * and private relationship hypotheses. Never writes to canonical.entity_relationships.
+ */
+export function buildPrivateChainLeads(
+  candidates: readonly NetworkCandidate[],
+  canonicalEntityByQid: ReadonlyMap<string, string>,
+  profile: ResearchProfile,
+): {
+  readonly stubs: readonly EntityStubDraft[];
+  readonly hypotheses: readonly RelationshipHypothesisDraft[];
+} {
+  const stubMap = new Map<string, EntityStubDraft>();
+  const hypotheses: RelationshipHypothesisDraft[] = [];
+
+  const ensureNode = (
+    qid: string,
+    label: string,
+  ): { readonly kind: 'entity' | 'stub'; readonly id: string } => {
+    const canonicalId = canonicalEntityByQid.get(qid);
+    if (canonicalId) return { kind: 'entity', id: canonicalId };
+    const stubId = `stub:${profile.id}:${qid}`;
+    if (!stubMap.has(stubId)) {
+      stubMap.set(stubId, {
+        id: stubId,
+        profileId: profile.id,
+        profileVersion: profile.version,
+        displayName: label,
+        kind: 'other',
+        externalIds: { wikidataQid: qid },
+      });
+    }
+    return { kind: 'stub', id: stubId };
+  };
+
+  for (const candidate of candidates) {
+    const sourceNode = ensureNode(candidate.sourceQid, candidate.sourceLabel);
+    const targetNode = ensureNode(candidate.qid, candidate.label);
+    const from = candidate.hypothesis.direction === 'outgoing' ? sourceNode : targetNode;
+    const to = candidate.hypothesis.direction === 'outgoing' ? targetNode : sourceNode;
+    const key = createHash('sha256')
+      .update(`${profile.id}|${from.id}|${candidate.hypothesis.relationshipType}|${to.id}`)
+      .digest('hex')
+      .slice(0, 16);
+    hypotheses.push({
+      id: `hyp:${key}`,
+      profileId: profile.id,
+      profileVersion: profile.version,
+      fromNodeKind: from.kind,
+      fromNodeId: from.id,
+      toNodeKind: to.kind,
+      toNodeId: to.id,
+      candidatePredicate: candidate.hypothesis.relationshipType,
+      signalKind: 'wikidata_lead',
+      supportingSignalRefs: candidate.provenance.map((p) => p.referenceUrl),
+      rationale:
+        candidate.hypothesis.note ??
+        `Wikidata hop-${candidate.hop} traversal lead; requires primary/secondary evidence before promotion.`,
+    });
+  }
+
+  return { stubs: [...stubMap.values()], hypotheses };
 }
 
 function entityIdFromClaim(claim: WikidataClaim): string | undefined {
@@ -209,9 +313,13 @@ export type EntityNetworkExpansionMeta = {
   seedBirthDeathYears?: { birthYear?: number; deathYear?: number };
 };
 
-async function fetchLabel(qid: string, fetcher: WikidataFetcher): Promise<string> {
+async function fetchLabel(
+  qid: string,
+  fetcher: WikidataFetcher,
+  languages: readonly string[] = ['en'],
+): Promise<string> {
   const doc = (await fetcher(WIKIDATA_ENTITY_DATA(qid))) as WikidataEntityDoc;
-  return getLabel(doc, qid);
+  return getLabel(doc, qid, languages);
 }
 
 async function expandForwardClaims(
@@ -221,6 +329,7 @@ async function expandForwardClaims(
   hop: 1 | 2,
   seedBirthDeathOut?: { birthYear?: number; deathYear?: number },
   limit = 50,
+  languages: readonly string[] = ['en'],
 ): Promise<NetworkCandidate[]> {
   const doc = (await fetcher(WIKIDATA_ENTITY_DATA(seedQid))) as WikidataEntityDoc;
   const claims = doc.entities?.[seedQid]?.claims ?? {};
@@ -236,10 +345,10 @@ async function expandForwardClaims(
       if (!neighborQid) continue;
       if (out.length >= limit) return out;
       if (neighborQid === seedQid || !/^Q[0-9]+$/u.test(neighborQid)) continue;
-      const label = await fetchLabel(neighborQid, fetcher);
+      const label = await fetchLabel(neighborQid, fetcher, languages);
       out.push({
         sourceQid: seedQid,
-        sourceLabel: getLabel(doc, seedQid),
+        sourceLabel: getLabel(doc, seedQid, languages),
         qid: neighborQid,
         label,
         hop,
@@ -327,7 +436,21 @@ async function expandReverseClaims(
   return out;
 }
 
-function forwardMappingsFor(kind: EntityKindForExpansion): readonly PropertyMapping[] {
+function forwardMappingsFor(
+  kind: EntityKindForExpansion,
+  profile?: ResearchProfile,
+): readonly PropertyMapping[] {
+  if (profile?.wikidataProperties?.length) {
+    const filtered = profile.wikidataProperties
+      .filter((entry) => !entry.subjectKinds?.length || entry.subjectKinds.includes(kind))
+      .map((entry): PropertyMapping => ({
+        propertyId: entry.propertyId,
+        relationshipType: entry.predicate as RelationshipType,
+        direction: entry.direction,
+        ...(entry.note !== undefined ? { note: entry.note } : {}),
+      }));
+    if (filtered.length > 0) return filtered;
+  }
   if (kind === 'person') return PERSON_FORWARD_PROPERTIES;
   if (kind === 'organization' || kind === 'institution') return ORG_FORWARD_PROPERTIES;
   return [];
@@ -387,15 +510,17 @@ export async function expandEntityNetwork(
     cache.set(url, result);
     return result;
   };
+  const languages = config.languages ?? config.profile?.languages ?? ['en'];
   const seedBirthDeathOut =
     seed.kind === 'person' ? ({} as { birthYear?: number; deathYear?: number }) : undefined;
   const hop1Forward = await expandForwardClaims(
     seed.qid,
-    forwardMappingsFor(seed.kind),
+    forwardMappingsFor(seed.kind, config.profile),
     fetcher,
     1,
     seedBirthDeathOut,
     config.maxCandidates,
+    languages,
   );
   if (meta && seedBirthDeathOut) {
     const hasBirth = seedBirthDeathOut.birthYear !== undefined;

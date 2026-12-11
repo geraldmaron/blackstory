@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "women-science-brazil",
+  "version": "1.0.0",
+  "name": "Women in Science and Medicine in Brazil (19th-20th c.)",
+  "scope": {
+    "geography": "Brazil",
+    "principles": [
+      "Evidence before assertion",
+      "Preserve original Portuguese names, maiden/married aliases, and archival citations",
+      "No completeness overclaims"
+    ]
+  },
+  "vocabulary": {
+    "entityKinds": [
+      "person",
+      "institution",
+      "place",
+      "organization",
+      "publication",
+      "event",
+      "discovery"
+    ],
+    "relationshipPredicates": [
+      "located_at",
+      "occurred_at",
+      "attended",
+      "founded",
+      "employed_by",
+      "member_of",
+      "part_of",
+      "authored",
+      "collaborated_with",
+      "mentored_by",
+      "documented_by",
+      "developed",
+      "discovered"
+    ],
+    "claimClasses": ["standard", "highImpact", "biographical", "institutional", "livingPerson"]
+  },
+  "sensitivityRules": [
+    "Treat unknown living status as living for privacy decisions",
+    "Never publish ordinary-person residential precision",
+    "Render locations no sharper than stored precision"
+  ],
+  "sourceFitness": [
+    {
+      "sourceClass": "peer_reviewed_journal",
+      "claimClass": "standard",
+      "fitness": "authoritative",
+      "limitations": ["May reflect contemporary disciplinary framing"]
+    },
+    {
+      "sourceClass": "institutional_archive",
+      "claimClass": "institutional",
+      "fitness": "authoritative",
+      "limitations": ["Appointment records confirm role dates, not informal collaboration"]
+    },
+    {
+      "sourceClass": "wikipedia_or_wikidata",
+      "claimClass": "standard",
+      "fitness": "leadOnly",
+      "limitations": ["Discovery lead only; never sole citation for publication"]
+    }
+  ],
+  "queryPacks": {
+    "biographical": [
+      "trajetória científica",
+      "Museu Nacional",
+      "Academia Brasileira de Ciências",
+      "Faculdade de Medicina"
+    ],
+    "contradiction": ["disputa de prioridade", "data divergente", "correção biográfica"]
+  },
+  "riskClasses": [
+    {
+      "id": "standard",
+      "description": "Historical scientific biography and institutional record",
+      "budgetClass": "standard",
+      "escalationTriggers": ["identity conflict", "material contradiction"]
+    },
+    {
+      "id": "high-impact-living",
+      "description": "Living scientist, attribution dispute, or sensitive record",
+      "budgetClass": "highImpact",
+      "escalationTriggers": ["living-person risk", "identity conflict", "material contradiction"]
+    }
+  ],
+  "budgets": {
+    "standard": {
+      "queries": 40,
+      "candidateUrls": 100,
+      "fullCaptures": 30,
+      "relationshipHops": 3,
+      "durationMinutes": 60,
+      "paidModelUsd": 2
+    },
+    "highImpact": {
+      "queries": 100,
+      "candidateUrls": 250,
+      "fullCaptures": 75,
+      "relationshipHops": 4,
+      "durationMinutes": 240,
+      "paidModelUsd": 10
+    }
+  },
+  "modelPolicies": [
+    {
+      "mode": "deterministic",
+      "modelIds": [],
+      "authority": ["fetch", "parse", "hash", "deduplicate", "geocode"],
+      "requiresBenchmark": false,
+      "mayApprove": false
+    },
+    {
+      "mode": "free-batch",
+      "modelIds": ["google/gemma-4-31b-it:free", "openai/gpt-oss-20b:free"],
+      "authority": ["proposal-only-recall"],
+      "requiresBenchmark": true,
+      "mayApprove": false
+    },
+    {
+      "mode": "paid-research",
+      "modelIds": ["deepseek/deepseek-v3.2", "qwen/qwen3.5-122b-a10b"],
+      "authority": ["structured-extraction", "entailment", "contradiction-hunting"],
+      "requiresBenchmark": true,
+      "mayApprove": false
+    },
+    {
+      "mode": "independent-review",
+      "modelIds": ["benchmarked-distinct-family"],
+      "authority": ["adversarial-verification", "separate-approval"],
+      "requiresBenchmark": true,
+      "mayApprove": true
+    },
+    {
+      "mode": "trusted-session",
+      "modelIds": ["identified-claude-session", "identified-codex-session"],
+      "authority": ["scoped-operator-action", "canonical-draft"],
+      "requiresBenchmark": false,
+      "mayApprove": false
+    }
+  ],
+  "retention": {
+    "acceptedProvenanceDays": null,
+    "searchCacheDays": 30,
+    "failedModelPayloadDays": 90,
+    "deadLetterDraftDays": 180,
+    "holdExemptions": ["case", "audit", "rights"]
+  },
+  "publication": {
+    "automaticPublicPromotion": false,
+    "requireDistinctActor": true,
+    "requireDistinctModelFamily": true,
+    "claimPrecisionLowerBound": 0.99,
+    "highImpactPrecisionLowerBound": 0.995,
+    "entityFalseMergeUpperBound": 0.001,
+    "confidenceEceMaximum": 0.03,
+    "unsupportedSentenceRateMaximum": 0.005
+  },
+  "stopping": {
+    "frontierScoreThreshold": 0.05,
+    "consecutiveTasksBelowThreshold": 3,
+    "requireMandatoryNeedsComplete": true,
+    "requireContradictionSearch": true,
+    "escalationTriggers": ["identity conflict", "material contradiction", "living-person risk"]
+  },
+  "languages": ["pt", "en"],
+  "geocoder": {
+    "adapter": "nominatim",
+    "countryCodes": ["BR"]
+  },
+  "eras": [
+    { "id": "imperio_do_brasil", "label": "Império do Brasil", "startYear": 1822, "endYear": 1889 },
+    {
+      "id": "primeira_republica",
+      "label": "Primeira República",
+      "startYear": 1889,
+      "endYear": 1930
+    },
+    {
+      "id": "era_vargas_pos_guerra",
+      "label": "Era Vargas e Pós-Guerra",
+      "startYear": 1930,
+      "endYear": 1964
+    },
+    {
+      "id": "brasil_contemporaneo",
+      "label": "Brasil Contemporâneo",
+      "startYear": 1964,
+      "endYear": 2049
+    }
+  ],
+  "standingCaptureHosts": {
+    "allowDomains": [
+      "scielo.br",
+      "fiocruz.br",
+      "museunacional.ufrj.br",
+      "abc.org.br",
+      "bn.gov.br",
+      "usp.br",
+      "unicamp.br"
+    ],
+    "denyDomains": ["wikipedia.org", "wikidata.org"],
+    "retentionDays": 365
+  },
+  "reviewer": {
+    "actorId": "codex-review:gpt-6.1-sol",
+    "modelFamily": "openai",
+    "provider": "codex",
+    "model": "gpt-6.1-sol"
+  },
+  "wikidataProperties": [
+    {
+      "propertyId": "P108",
+      "predicate": "employed_by",
+      "direction": "outgoing",
+      "subjectKinds": ["person"]
+    },
+    {
+      "propertyId": "P69",
+      "predicate": "attended",
+      "direction": "outgoing",
+      "subjectKinds": ["person"]
+    },
+    {
+      "propertyId": "P463",
+      "predicate": "member_of",
+      "direction": "outgoing",
+      "subjectKinds": ["person"]
+    },
+    {
+      "propertyId": "P112",
+      "predicate": "founded",
+      "direction": "incoming",
+      "subjectKinds": ["organization", "institution"]
+    }
+  ]
+}

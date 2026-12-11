@@ -51,12 +51,9 @@ export function fetchNpsNetworkToFreedom(
   for (let i = 1; i < lines.length; i++) {
     const rawLine = lines[i];
     if (rawLine === undefined) continue;
-    const values = rawLine;
     const row: Record<string, string> = {};
     headers.forEach((header, idx) => {
-      if (header) {
-        row[header] = values[idx] || '';
-      }
+      if (header) row[header] = rawLine[idx] || '';
     });
 
     if (options.state && row.state?.toLowerCase() !== options.state.toLowerCase()) continue;

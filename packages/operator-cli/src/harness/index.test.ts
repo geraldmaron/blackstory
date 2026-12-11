@@ -1,15 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { fetchNpsNetworkToFreedom, fetchDplaItems } from './core/connector.js';
+import { fetchNpsNetworkToFreedom, fetchDplaItems } from './connector.js';
 import {
   findRelationshipCandidates,
   resolveTemporalWindowsForYear,
   extractYearFromText,
-} from './core/adjacency.js';
-import {
-  enrichSubjectCandidate,
-  type EnrichmentBridgeClient,
-} from './enrichment/enrichment-bridge.js';
+} from './adjacency.js';
+import { enrichSubjectCandidate, type EnrichmentBridgeClient } from './enrichment-bridge.js';
 
 test('NPS Network to Freedom Parser', () => {
   const csvData = `id,name,abstract,latitude,longitude,address,city,county,state,source_url
@@ -151,7 +148,7 @@ test('LLM Enrichment Bridge Mock Calling', async () => {
 });
 
 test('invalid model output remains intact and cannot be repaired into a candidate', async () => {
-  const { InvalidHarnessOutputError } = await import('./enrichment/enrichment-bridge.js');
+  const { InvalidHarnessOutputError } = await import('./enrichment-bridge.js');
   const subject = {
     id: 's',
     connectorKind: 'archive',
@@ -236,7 +233,7 @@ test('claim proposals require exact evidence from the cited record', async () =>
 });
 
 test('proximity cannot supply missing relationship evidence', async () => {
-  const { adjudicateRelationship } = await import('./enrichment/enrichment-bridge.js');
+  const { adjudicateRelationship } = await import('./enrichment-bridge.js');
   const a = {
     id: 'a',
     connectorKind: 'archive',
@@ -298,4 +295,51 @@ test('NPS CSV preserves quotes and embedded lines instead of losing archival con
   );
   assert.equal(rows[0]?.description, 'A said "joined".\nB signed.');
   assert.throws(() => fetchNpsNetworkToFreedom('id,name\na,"unfinished'), /unterminated/);
+});
+
+test('extractYearFromText supports pre-1700 and BCE dates and profile-defined eras', async () => {
+  const { extractYearFromText, resolveTemporalWindowsForYear } = await import('./adjacency.js');
+  assert.equal(extractYearFromText('Founded in 1549 in Salvador'), 1549);
+  assert.equal(extractYearFromText('Circa 300 BCE inscription'), -300);
+  const customEras = [{ id: 'colonial_brazil', startYear: 1500, endYear: 1822 }];
+  assert.deepEqual(resolveTemporalWindowsForYear(1549, customEras), ['colonial_brazil']);
+});
+
+test('buildEntityDossier blocks prose until required independent lineage count is met', async () => {
+  const { buildEntityDossier } = await import('./enrichment-bridge.js');
+  const singleLineage = buildEntityDossier(
+    'ent-1',
+    [
+      {
+        claimId: 'c1',
+        predicate: 'founded',
+        statement: 'Founded FBPF in 1922',
+        citationUrl: 'https://example.org/a',
+        quote: 'Founded FBPF in 1922',
+        lineageClusterId: 'lin-1',
+        highImpact: true,
+      },
+    ],
+    { minDistinctLineages: 1, highImpactMinLineages: 2 },
+  );
+  assert.equal(singleLineage.readyForProse, false);
+  assert.match(singleLineage.blockingReasons[0] ?? '', /independent lineages/);
+
+  const twoLineages = buildEntityDossier(
+    'ent-1',
+    [
+      ...singleLineage.claims,
+      {
+        claimId: 'c2',
+        predicate: 'employed_by',
+        statement: 'Appointed to Museu Nacional in 1919',
+        citationUrl: 'https://example.org/b',
+        quote: 'Appointed to Museu Nacional in 1919',
+        lineageClusterId: 'lin-2',
+      },
+    ],
+    { minDistinctLineages: 1, highImpactMinLineages: 2 },
+  );
+  assert.equal(twoLineages.readyForProse, true);
+  assert.equal(twoLineages.claims.length, 2);
 });
