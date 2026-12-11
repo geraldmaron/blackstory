@@ -1010,9 +1010,9 @@ export function mergeDataPageIndicatorBundle(
   });
   const infantMortality = buildNationalSeries(rows, {
     id: 'health-nchs-infant-mortality-nation',
-    title: 'Infant mortality, 1915 to 2013',
+    title: 'Infant mortality, 1915 to 2024',
     caption:
-      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s.',
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race.',
     geographyLabel: 'United States',
     unit: 'per_1k',
     yAxisLabel: 'Deaths per 1,000 live births',
