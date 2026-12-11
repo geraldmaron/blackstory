@@ -185,7 +185,7 @@ export const LIVES_CONDITIONS: readonly LivesConditionDefinition[] = [
     lastDecade: 2020,
   },
   {
-    // The NCHS series runs 1915 to 2013, so the census years it covers are 1920 through 2010.
+    // The NCHS series starts in 1915, so the first census year it covers is 1920.
     key: 'infant_mortality',
     seriesId: null,
     unit: 'per_1000',
@@ -195,7 +195,7 @@ export const LIVES_CONDITIONS: readonly LivesConditionDefinition[] = [
     },
     universe: 'Babies born alive that year',
     firstDecade: 1920,
-    lastDecade: 2010,
+    lastDecade: 2020,
   },
 ];
 

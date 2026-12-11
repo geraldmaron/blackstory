@@ -52,7 +52,7 @@ describe('DataScreen', () => {
     await fireEvent.press(getAllByLabelText(/^Numbers, View of /)[0]!);
     expect(getAllByTestId('data-figure-numbers')).toHaveLength(1);
     // The table speaks each value with its label.
-    expect(getAllByLabelText(/Black families: \$44,900/).length).toBeGreaterThan(0);
+    expect(getAllByLabelText(/Black families: \$36,420/).length).toBeGreaterThan(0);
   });
 
   it('renders coverage pulse and juxtaposition callout', async () => {
@@ -64,8 +64,8 @@ describe('DataScreen', () => {
 
   it('renders fixture wealth values in proportion bars', async () => {
     const { getByText } = await render(<DataScreen />);
-    expect(getByText('$44,900')).toBeTruthy();
-    expect(getByText('$285,000')).toBeTruthy();
+    expect(getByText('$36,420')).toBeTruthy();
+    expect(getByText('$332,120')).toBeTruthy();
   });
 
   it('renders fixture wealth and housing metric titles', async () => {

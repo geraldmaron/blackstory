@@ -35,8 +35,8 @@ describe('getDataPageModel', () => {
     const model = getDataPageModel();
     expect(model.censusTimelineAvailable).toBe(false);
     expect(model.indicators.servedFrom).toBe('fixture');
-    expect(model.indicators.wealthComparison.primary.value).toBe(44_900);
-    expect(model.indicators.wealthComparison.comparison.value).toBe(285_000);
+    expect(model.indicators.wealthComparison.primary.value).toBe(36_420);
+    expect(model.indicators.wealthComparison.comparison.value).toBe(332_120);
     expect(model.phase1.metricCount).toBe(PHASE1_COVERAGE_SUMMARY.metricCount);
   });
 

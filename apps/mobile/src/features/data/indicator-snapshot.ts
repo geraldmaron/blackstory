@@ -1,6 +1,7 @@
 /**
  * Verified Phase 1 indicator snapshot for mobile `/data` — values match
- * `DATA_PAGE_INDICATOR_FIXTURE_BUNDLE` in `@repo/domain` statistics (2026-07-22).
+ * `DATA_PAGE_INDICATOR_FIXTURE_BUNDLE` in `@repo/domain` statistics (wealth 2026-12-10, the rest
+ * 2026-07-22).
  * Bundled because mobile cannot import domain and api-public has no `/v1/data` yet.
  */
 import type { DataIndicatorBundle, DataPageModel, Phase1CoverageSummary } from './types';
@@ -43,13 +44,13 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'wealth-scf-median-nation',
     title: 'Median family net worth, Black vs White',
     caption:
-      'National median family net worth from the Survey of Consumer Finances. Wealth is measured at a point in time, not income, and reflects decades of policy and market context.',
+      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2025 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context.',
     geographyLabel: 'United States',
-    referencePeriod: '2022',
-    primary: { label: 'Black families', value: 44_900, unit: 'usd' },
-    comparison: { label: 'White non-Hispanic families', value: 285_000, unit: 'usd' },
+    referencePeriod: '2025',
+    primary: { label: 'Black families', value: 36_420, unit: 'usd' },
+    comparison: { label: 'White non-Hispanic families', value: 332_120, unit: 'usd' },
     ratioLabel: 'White-to-Black wealth ratio',
-    ratioValue: 6.3,
+    ratioValue: 9.1,
     sources: [FEDERAL_RESERVE_SCF],
   },
   imprisonmentComparison: {
