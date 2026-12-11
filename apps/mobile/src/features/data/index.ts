@@ -11,7 +11,7 @@ export { formatDataValue, formatCount } from './format';
 export { ProportionBar } from './ProportionBar';
 export { SparklineStrip } from './SparklineStrip';
 export { MethodCallout } from './MethodCallout';
-export { CensusModelFrame } from './CensusModelFrame';
+export { CensusShareFigure } from './CensusShareFigure';
 export type {
   DataPageModel,
   DataIndicatorBundle,

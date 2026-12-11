@@ -31,9 +31,16 @@ describe('formatCount', () => {
 });
 
 describe('getDataPageModel', () => {
-  it('serves fixture indicators and marks census timeline unavailable', () => {
+  it('serves fixture indicators and every census from 1790 to 2020', () => {
     const model = getDataPageModel();
-    expect(model.censusTimelineAvailable).toBe(false);
+    expect(model.census.rows.map((row) => row.year)).toEqual(
+      Array.from({ length: 24 }, (_, index) => 1790 + index * 10),
+    );
+    expect(model.census.rows.at(-1)).toEqual({
+      year: 2020,
+      blackPopulation: 41_104_200,
+      totalPopulation: 331_449_281,
+    });
     expect(model.indicators.servedFrom).toBe('fixture');
     expect(model.indicators.wealthComparison.primary.value).toBe(36_420);
     expect(model.indicators.wealthComparison.comparison.value).toBe(332_120);

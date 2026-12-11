@@ -1,5 +1,5 @@
 /**
- * Mobile Data screen — Ledger Line national modeling room: Census model frame, proportion bars, sparklines, and Phase 1 indicator stacks.
+ * Mobile Data screen — Ledger Line national modeling room: the census share figure, proportion bars, sparklines, and Phase 1 indicator stacks.
  */
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -16,7 +16,7 @@ import {
   space,
   useScreenScrollInsets,
 } from '@/ui';
-import { CensusModelFrame } from './CensusModelFrame';
+import { CensusShareFigure } from './CensusShareFigure';
 import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-copy';
 import { formatCount } from './format';
 import { getDataPageModel } from './indicator-snapshot';
@@ -78,7 +78,7 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.population.lede}
           </Text>
-          <CensusModelFrame />
+          <CensusShareFigure timeline={model.census} />
           <View style={{ alignItems: 'flex-start' }}>
             <Button
               label="Open the Archive map"

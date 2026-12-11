@@ -69,10 +69,27 @@ export type Phase1CoverageSummary = {
   readonly themes: readonly string[];
 };
 
-/** What the Data screen can show today (no live census timeline API on mobile). */
+/** One decennial census: the Black population counted and the total, states and DC. */
+export type DataCensusRow = {
+  readonly year: number;
+  readonly blackPopulation: number;
+  readonly totalPopulation: number;
+};
+
+export type DataCensusTimeline = {
+  readonly id: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly geographyLabel: string;
+  /** First census counted under the current definition; shares before it are measured differently. */
+  readonly definitionChangeYear: number;
+  readonly rows: readonly DataCensusRow[];
+  readonly sources: readonly DataSourceRef[];
+};
+
+/** What the Data screen shows: bundled figures, no live API on mobile yet. */
 export type DataPageModel = {
   readonly indicators: DataIndicatorBundle;
   readonly phase1: Phase1CoverageSummary;
-  /** Census national timeline is not served to mobile yet — always degraded for now. */
-  readonly censusTimelineAvailable: false;
+  readonly census: DataCensusTimeline;
 };

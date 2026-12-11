@@ -33,10 +33,16 @@ describe('DataScreen', () => {
     expect(getByText(/The national census picture, plus published figures/)).toBeTruthy();
   });
 
-  it('says the Census timeline is missing in words, with no stand-in chart', async () => {
-    const { getByText, queryByText } = await render(<DataScreen />);
-    expect(getByText('Census timeline not on this release yet')).toBeTruthy();
-    expect(queryByText('Decade axis')).toBeNull();
+  it('draws the census share figure with its highest, lowest and latest readings', async () => {
+    const { getByText, getByLabelText, queryByText } = await render(<DataScreen />);
+    expect(getByText('Black share of the U.S. population at each census')).toBeTruthy();
+    expect(
+      getByLabelText(
+        'One bar for each census from 1790 to 2020. Highest, 1790: 19.3%. Lowest, 1930: 9.7%. Latest, 2020: 12.4%. Every census is in Numbers.',
+      ),
+    ).toBeTruthy();
+    expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
+    expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
   it('opens every figure in Plain, with Numbers one tap away and its sources as the receipt', async () => {
@@ -52,7 +58,9 @@ describe('DataScreen', () => {
     await fireEvent.press(getAllByLabelText(/^Numbers, View of /)[0]!);
     expect(getAllByTestId('data-figure-numbers')).toHaveLength(1);
     // The table speaks each value with its label.
-    expect(getAllByLabelText(/Black families: \$36,420/).length).toBeGreaterThan(0);
+    // The first figure is the census share; its Numbers view lists every census.
+    expect(getAllByLabelText('1790: 19.3% · 757,208')).toHaveLength(1);
+    expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
 
   it('renders the juxtaposition callout and no status of its own data feed', async () => {
@@ -78,7 +86,7 @@ describe('DataScreen', () => {
     expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
   });
 
-  it('navigates Explore from the Census empty action', async () => {
+  it('navigates to the Archive map from the census section', async () => {
     const { getByText } = await render(<DataScreen />);
     fireEvent.press(getByText('Open the Archive map'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
