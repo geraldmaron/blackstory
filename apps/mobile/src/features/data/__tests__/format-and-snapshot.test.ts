@@ -41,10 +41,10 @@ describe('getDataPageModel', () => {
   });
 
   it('keeps grouped series periods and dual series ids', () => {
-    const home = DATA_INDICATOR_FIXTURE_BUNDLE.cookHomeownership;
-    expect(home.points).toHaveLength(3);
-    expect(home.series.map((s) => s.id)).toEqual(['black', 'white']);
-    expect(home.points[0]?.values.black).toBe(37.1);
+    const home = DATA_INDICATOR_FIXTURE_BUNDLE.nationalHomeownership;
+    expect(home.points).toHaveLength(6);
+    expect(home.series.map((s) => s.id)).toEqual(['black', 'white_nh']);
+    expect(home.points[0]?.values.black).toBe(21.3);
   });
 
   it('lists every Phase 1 theme used on web DataSections Themes strip', () => {

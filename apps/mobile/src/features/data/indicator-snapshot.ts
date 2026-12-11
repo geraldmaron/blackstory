@@ -16,19 +16,14 @@ const BJS_NPS = {
   url: 'https://bjs.ojp.gov/data-collection/nps',
 } as const;
 
-const NHGIS = {
-  label: 'IPUMS NHGIS / U.S. Census decennial county tables',
-  url: 'https://www.nhgis.org/citing-nhgis',
+const CENSUS_HISTORICAL_HOUSING = {
+  label: 'U.S. Census Bureau, Historical Census of Housing Tables',
+  url: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
 } as const;
 
-const HMDA = {
-  label: 'FFIEC Home Mortgage Disclosure Act Data Browser',
-  url: 'https://ffiec.cfpb.gov/data-browser/',
-} as const;
-
-const HUD_CHAS = {
-  label: 'HUD CHAS via Cook County Consolidated Plan Table 20',
-  url: 'https://www.cookcountyil.gov/sites/g/files/ywwepo161/files/documents/2025-09/Cook%20County%20Consolidated%20Plan%202025-2029%20September%202025.pdf',
+const ACS = {
+  label: 'U.S. Census Bureau, American Community Survey',
+  url: 'https://www.census.gov/programs-surveys/acs',
 } as const;
 
 const USSC = {
@@ -66,40 +61,27 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     ratioValue: 5.3,
     sources: [BJS_NPS],
   },
-  cookHomeownership: {
-    id: 'housing-nhgis-homeownership-cook',
-    title: 'Homeownership by householder race, Cook County',
+  // Six of the years in the web figure `nationalHomeownershipLongArc`; the strip has room for no more.
+  nationalHomeownership: {
+    id: 'housing-national-homeownership-nation',
+    title: 'Homeownership by householder race, United States',
     caption:
-      'Decennial Census county tenure tables: owner-occupied units divided by occupied units for Black alone and White alone householders. Labels changed across decades; values show published counts, not interpolated gaps.',
-    geographyLabel: 'Cook County, Illinois',
+      'Census Bureau historical tables give the national rate every ten years through 2000. The American Community Survey gives it every year from 2005. Six of those years are shown. Both spans use the same race definitions, Black alone and White alone Non-Hispanic.',
+    geographyLabel: 'United States',
     unit: 'percent',
     series: [
       { id: 'black', label: 'Black householder' },
-      { id: 'white', label: 'White householder' },
+      { id: 'white_nh', label: 'White Non-Hispanic householder' },
     ],
     points: [
-      { period: '1990', values: { black: 37.1, white: 63.8 } },
-      { period: '2000', values: { black: 42, white: 66.7 } },
-      { period: '2010', values: { black: 41.2, white: 67.2 } },
+      { period: '1900', values: { black: 21.3, white_nh: 48.5 } },
+      { period: '1940', values: { black: 22.8, white_nh: 45.7 } },
+      { period: '1970', values: { black: 42, white_nh: 65.3 } },
+      { period: '2000', values: { black: 46.3, white_nh: 73.1 } },
+      { period: '2010', values: { black: 45.8, white_nh: 73 } },
+      { period: '2024', values: { black: 45.4, white_nh: 74 } },
     ],
-    sources: [NHGIS],
-  },
-  hmdaDenialRates: {
-    id: 'credit-hmda-denial-cook',
-    title: 'Mortgage denial rate by applicant race, Cook County',
-    caption:
-      'Share of home mortgage applications denied (HMDA actions taken 1–3) for derived-race Black and White applicants. County aggregates, not individual lending decisions.',
-    geographyLabel: 'Cook County, Illinois',
-    unit: 'percent',
-    series: [
-      { id: 'black', label: 'Black applicants' },
-      { id: 'white', label: 'White applicants' },
-    ],
-    points: [
-      { period: '2022', values: { black: 10.9, white: 6.5 } },
-      { period: '2023', values: { black: 11.1, white: 7.2 } },
-    ],
-    sources: [HMDA],
+    sources: [CENSUS_HISTORICAL_HOUSING, ACS],
   },
   federalDrugSentences: {
     id: 'justice-ussc-crack-powder-nation',
@@ -118,19 +100,6 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
       { period: 'FY2023', values: { crack: 60, powder: 68 } },
     ],
     sources: [USSC],
-  },
-  costBurdenComparison: {
-    id: 'housing-chas-cost-burden-cook',
-    title: 'Cost-burdened households, Black vs White',
-    caption:
-      'Share of occupied households paying more than 30% of income on housing (HUD CHAS Table 20, suburban Cook jurisdiction in the Consolidated Plan). Place-specific affordability context, not a national average.',
-    geographyLabel: 'Suburban Cook County, Illinois',
-    referencePeriod: '2016–2020 ACS',
-    primary: { label: 'Black non-Hispanic householders', value: 44.6, unit: 'percent' },
-    comparison: { label: 'White non-Hispanic householders', value: 31.3, unit: 'percent' },
-    ratioLabel: 'Black minus White burden gap',
-    ratioValue: 13.3,
-    sources: [HUD_CHAS],
   },
 };
 

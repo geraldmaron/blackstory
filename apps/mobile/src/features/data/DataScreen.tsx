@@ -124,9 +124,7 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.housing.lede}
           </Text>
-          <GroupedSeriesMetric series={indicators.cookHomeownership} />
-          <GroupedSeriesMetric series={indicators.hmdaDenialRates} />
-          <RacePairMetric series={indicators.costBurdenComparison} />
+          <GroupedSeriesMetric series={indicators.nationalHomeownership} />
         </View>
 
         <View style={styles.section}>

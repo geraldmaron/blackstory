@@ -42,7 +42,7 @@ export type DataGroupedBarPoint = {
   readonly values: Readonly<Record<string, number>>;
 };
 
-/** Period × series values for homeownership, HMDA denial, USSC sentences. */
+/** Period × series values for homeownership and USSC sentences. */
 export type DataGroupedBarSeries = {
   readonly id: string;
   readonly title: string;
@@ -57,10 +57,8 @@ export type DataGroupedBarSeries = {
 export type DataIndicatorBundle = {
   readonly wealthComparison: DataRacePairSeries;
   readonly imprisonmentComparison: DataRacePairSeries;
-  readonly cookHomeownership: DataGroupedBarSeries;
-  readonly hmdaDenialRates: DataGroupedBarSeries;
+  readonly nationalHomeownership: DataGroupedBarSeries;
   readonly federalDrugSentences: DataGroupedBarSeries;
-  readonly costBurdenComparison: DataRacePairSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'fixture';
 };

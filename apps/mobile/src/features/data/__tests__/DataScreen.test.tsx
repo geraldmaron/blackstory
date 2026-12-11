@@ -69,9 +69,11 @@ describe('DataScreen', () => {
   });
 
   it('renders fixture wealth and housing metric titles', async () => {
-    const { getByText } = await render(<DataScreen />);
+    const { getByText, queryByText } = await render(<DataScreen />);
+    // Every figure on this screen is national.
+    expect(queryByText(/Cook County/)).toBeNull();
     expect(getByText('Median family net worth, Black vs White')).toBeTruthy();
-    expect(getByText('Homeownership by householder race, Cook County')).toBeTruthy();
+    expect(getByText('Homeownership by householder race, United States')).toBeTruthy();
     expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
   });
 

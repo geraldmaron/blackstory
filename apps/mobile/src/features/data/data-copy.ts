@@ -6,7 +6,7 @@
 
 export const DATA_INTRO = {
   kicker: 'Numbers',
-  lede: 'The national census picture, plus published figures on wealth, housing, credit and justice. Every chart names its source.',
+  lede: 'The national census picture, plus published figures on wealth, housing and justice. Every chart names its source.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
@@ -45,9 +45,9 @@ export const DATA_SECTION_COPY = {
   },
   housing: {
     index: '04',
-    kicker: 'NHGIS · HMDA · CHAS',
-    title: 'Housing, credit, and cost burden',
-    lede: 'Cook County homeownership, mortgage denial rates and housing cost burden from HUD’s CHAS data.',
+    kicker: 'U.S. Census',
+    title: 'Who owns their home',
+    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2024.',
   },
   justice: {
     index: '05',
