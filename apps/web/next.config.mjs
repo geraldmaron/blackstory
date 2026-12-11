@@ -22,6 +22,7 @@ const globalSecurityHeaders = securityHeadersForNextConfig();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // Isolate validation builds from the running local editor and its recovery state.
   distDir: process.env.APP_NEXT_DIST_DIR ?? '.next',
   // Allow local verification via 127.0.0.1 as well as localhost.

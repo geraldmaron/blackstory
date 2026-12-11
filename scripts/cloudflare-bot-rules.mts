@@ -75,18 +75,15 @@ const SCRIPTED_CLIENTS = [
   'PhantomJS',
 ] as const;
 
+const RETIRED_RULE_REFS = new Set(['bs_bot_ai_crawlers', 'bs_bot_seo_crawlers']);
+
 export const BOT_RULES: readonly Rule[] = [
   {
-    ref: 'bs_bot_ai_crawlers',
-    description: 'Block AI training and answer crawlers (agent-lists.ts AI_TRAINING_USER_AGENTS)',
+    ref: 'bs_bot_ai_and_seo_crawlers',
+    description:
+      'Block AI training/answer crawlers and SEO crawlers (agent-lists.ts AI_TRAINING_USER_AGENTS + SEO_TOOL_USER_AGENTS)',
     action: 'block',
-    expression: uaContainsAny(AI_TRAINING_USER_AGENTS),
-  },
-  {
-    ref: 'bs_bot_seo_crawlers',
-    description: 'Block SEO and marketing crawlers (agent-lists.ts SEO_TOOL_USER_AGENTS)',
-    action: 'block',
-    expression: uaContainsAny(SEO_TOOL_USER_AGENTS),
+    expression: uaContainsAny([...AI_TRAINING_USER_AGENTS, ...SEO_TOOL_USER_AGENTS]),
   },
   {
     ref: 'bs_bot_scanner_paths',
@@ -153,12 +150,16 @@ async function main(): Promise<void> {
   const entrypoint = await cf<CfRuleset>('GET', `${zone}/rulesets/phases/${PHASE}/entrypoint`);
   const existing = entrypoint?.rules ?? [];
   const byRef = new Map(existing.map((rule) => [rule.ref, rule]));
-  const foreign = existing.filter((rule) => !BOT_RULES.some((own) => own.ref === rule.ref));
+  const toRemove = existing.filter((rule) => RETIRED_RULE_REFS.has(rule.ref));
+  const foreign = existing.filter(
+    (rule) => !BOT_RULES.some((own) => own.ref === rule.ref) && !RETIRED_RULE_REFS.has(rule.ref),
+  );
   const toAdd = BOT_RULES.filter((rule) => !byRef.has(rule.ref));
   const toUpdate = BOT_RULES.filter((rule) => byRef.has(rule.ref));
 
   console.log(`custom rules now: ${existing.length} (${foreign.length} not owned by this script)`);
   for (const rule of foreign) console.log(`  keep   ${rule.description}`);
+  for (const rule of toRemove) console.log(`  remove ${rule.ref} [${rule.action}]`);
   for (const rule of toUpdate) console.log(`  update ${rule.ref} [${rule.action}]`);
   for (const rule of toAdd) console.log(`  add    ${rule.ref} [${rule.action}]`);
   for (const rule of BOT_RULES) {
@@ -193,6 +194,9 @@ async function main(): Promise<void> {
       rules: BOT_RULES.map(payload),
     });
   } else {
+    for (const rule of toRemove) {
+      await cf('DELETE', `${zone}/rulesets/${entrypoint.id}/rules/${rule.id}`);
+    }
     for (const rule of toUpdate) {
       const id = byRef.get(rule.ref)!.id;
       await cf('PATCH', `${zone}/rulesets/${entrypoint.id}/rules/${id}`, payload(rule));
