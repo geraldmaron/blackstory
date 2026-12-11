@@ -85,4 +85,15 @@ describe('getDataPageModel', () => {
       }
     }
   });
+
+  it('gives the registration figure ten states, each with both values, sorted by the before value', () => {
+    const { points } = DATA_INDICATOR_FIXTURE_BUNDLE.southernRegistration;
+    expect(points).toHaveLength(10);
+    for (const point of points) {
+      expect(typeof point.values.before).toBe('number');
+      expect(typeof point.values.after).toBe('number');
+    }
+    const before = points.map((point) => point.values.before!);
+    expect(before).toEqual([...before].sort((a, b) => a - b));
+  });
 });

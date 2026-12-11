@@ -21,6 +21,7 @@ import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-co
 import { getDataPageModel } from './indicator-snapshot';
 import { GroupedSeriesMetric } from './GroupedSeriesMetric';
 import { RacePairMetric } from './RacePairMetric';
+import { RegistrationPairsFigure } from './RegistrationPairsFigure';
 
 export function DataScreen() {
   const insets = useScreenScrollInsets();
@@ -125,6 +126,7 @@ export function DataScreen() {
             {DATA_SECTION_COPY.vote.lede}
           </Text>
           <GroupedSeriesMetric series={indicators.presidentialTurnout} />
+          <RegistrationPairsFigure series={indicators.southernRegistration} />
         </View>
 
         <View style={styles.section}>

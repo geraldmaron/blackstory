@@ -71,7 +71,7 @@ export const DATA_SECTION_COPY = {
     index: '08',
     kicker: 'U.S. Census',
     title: 'Who voted',
-    lede: 'The share of Black and White voting-age citizens who reported voting in presidential elections, from the Census Bureau.',
+    lede: 'Turnout in presidential elections from the Census Bureau, and registration in ten Southern states before and after the Voting Rights Act of 1965 from the U.S. Commission on Civil Rights.',
   },
   themes: {
     index: '09',

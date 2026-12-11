@@ -65,6 +65,7 @@ export type DataIndicatorBundle = {
   readonly povertyRates: DataGroupedBarSeries;
   readonly medianHouseholdIncome: DataGroupedBarSeries;
   readonly presidentialTurnout: DataGroupedBarSeries;
+  readonly southernRegistration: DataGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'fixture';
 };

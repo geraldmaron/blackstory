@@ -281,6 +281,41 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     ],
     sources: [CENSUS_VOTING_TABLE_A1, CENSUS_VOTING_2024_TABLE_4B],
   },
+  // Values copied from reference.statistical_observations on 2026-12-10; sorted by the 'before' value.
+  southernRegistration: {
+    id: 'vote-usccr-registration-south',
+    title: 'Registration before and after the Voting Rights Act, ten Southern states',
+    caption:
+      "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which is left out here.",
+    geographyLabel: 'Ten Southern states',
+    unit: 'percent',
+    series: [
+      { id: 'before', label: 'Before the Act' },
+      { id: 'after', label: 'After the Act' },
+    ],
+    points: [
+      { period: 'Mississippi', values: { before: 6.7, after: 59.8 } },
+      { period: 'Alabama', values: { before: 19.3, after: 51.6 } },
+      { period: 'Georgia', values: { before: 27.4, after: 52.6 } },
+      { period: 'Louisiana', values: { before: 31.6, after: 58.9 } },
+      { period: 'South Carolina', values: { before: 37.3, after: 51.2 } },
+      { period: 'Virginia', values: { before: 38.3, after: 55.6 } },
+      { period: 'Arkansas', values: { before: 40.4, after: 62.8 } },
+      { period: 'North Carolina', values: { before: 46.8, after: 51.3 } },
+      { period: 'Florida', values: { before: 51.2, after: 63.6 } },
+      { period: 'Tennessee', values: { before: 69.5, after: 71.7 } },
+    ],
+    sources: [
+      {
+        label: 'U.S. Commission on Civil Rights, Political Participation (1968), pp. 12-13',
+        url: 'https://www.crmvet.org/docs/ccr_voting_south_6805.pdf',
+      },
+      {
+        label: 'The same report at the Thurgood Marshall Law Library, University of Maryland',
+        url: 'https://www2.law.umaryland.edu/marshall/usccr/documents/cr12p753.pdf',
+      },
+    ],
+  },
 };
 
 /**

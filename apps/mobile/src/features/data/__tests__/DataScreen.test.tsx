@@ -107,6 +107,17 @@ describe('DataScreen', () => {
     }
   });
 
+  it('draws the registration figure with a summary label and a Numbers row per state', async () => {
+    const { getByText, getByLabelText, getAllByLabelText } = await render(<DataScreen />);
+    const title = 'Registration before and after the Voting Rights Act, ten Southern states';
+    expect(getByText(title)).toBeTruthy();
+    expect(
+      getByLabelText(/Lowest before the Act: Mississippi, 6\.7% before and 59\.8% after/),
+    ).toBeTruthy();
+    await fireEvent.press(getByLabelText(`Numbers, View of ${title}`));
+    expect(getAllByLabelText('Mississippi: 6.7% before · 59.8% after')).toHaveLength(1);
+  });
+
   it('navigates to the Archive map from the census section', async () => {
     const { getByText } = await render(<DataScreen />);
     fireEvent.press(getByText('Open the Archive map'));

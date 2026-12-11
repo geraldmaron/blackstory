@@ -7,6 +7,7 @@ export { formatDataValue, formatCount } from './format';
 export { ProportionBar } from './ProportionBar';
 export { SparklineStrip } from './SparklineStrip';
 export { CensusShareFigure } from './CensusShareFigure';
+export { RegistrationPairsFigure } from './RegistrationPairsFigure';
 export type {
   DataPageModel,
   DataIndicatorBundle,
