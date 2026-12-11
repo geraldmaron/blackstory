@@ -171,18 +171,6 @@
   outline-offset: 2px;
 }
 
-.ds-data-contents__notes {
-  display: grid;
-  gap: var(--ds-space-1);
-  margin: var(--ds-space-6) 0 0;
-  padding: var(--ds-space-3) 0 0;
-  border-top: 1px solid var(--night-line);
-  color: var(--night-faint);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-text-micro);
-  line-height: 1.4;
-}
-
 /* —— a section —————————————————————————————————————————————————————————— */
 .ds-data-section {
   scroll-margin-top: calc(var(--night-bar) + var(--ds-space-6));

@@ -73,10 +73,12 @@ export default async function DataPage({
                 <dt>Census</dt>
                 <dd>as of {model.populationAsOf}</dd>
               </div>
-              <div>
-                <dt>Series</dt>
-                <dd>as of {model.indicatorsAsOf}</dd>
-              </div>
+              {model.indicatorsAsOf ? (
+                <div>
+                  <dt>Series</dt>
+                  <dd>as of {model.indicatorsAsOf}</dd>
+                </div>
+              ) : null}
             </dl>
             <NightPlace />
           </div>
@@ -86,7 +88,7 @@ export default async function DataPage({
         <DataSections
           figures={model.figures}
           populationAsOf={model.populationAsOf}
-          indicatorsAsOf={model.indicatorsAsOf}
+          {...(model.indicatorsAsOf ? { indicatorsAsOf: model.indicatorsAsOf } : {})}
           views={parseFigureViews(raw.view)}
         />
       </div>

@@ -98,7 +98,8 @@ export const D01 = defineFigure<TimelineRow>({
   limits:
     'The Black share of the total U.S. population in each census. The plain chart’s axis starts ' +
     'at zero. The 1870 census is a known Southern undercount. The census changed the category it ' +
-    'counted under several times; Numbers lists the category for each year.',
+    'counted under several times; Numbers lists the category for each year. From 2000 the ' +
+    'totals include Puerto Rico; the earlier censuses in this series do not.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const counted = rows.filter((row) => shareOfTotal(row) !== null);
@@ -340,7 +341,8 @@ export const D03 = defineFigure<TimelineRow>({
     'Enslaved and free counts are stacked for 1790 to 1860; together they are the Black ' +
     'total. From 1870 the census gives one Black total. From 2000 the count is “Black alone,” ' +
     'when people could mark more than one race, so counts before and after are not a perfect ' +
-    'match. The 1870 count is a known Southern undercount.',
+    'match. The 1870 count is a known Southern undercount. From 2000 the totals include Puerto ' +
+    'Rico; the earlier censuses in this series do not.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const first = rows[0]!;

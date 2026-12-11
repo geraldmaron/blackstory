@@ -54,17 +54,33 @@ export const DATA_GAP_GROUPS = [
   { id: 'vote', label: 'The vote' },
 ] as const;
 
-/** Which registry figures stand under which heading, in reading order. */
+/**
+ * Which registry figures stand under which heading, in reading order. One figure a finding: a pair
+ * of numbers is drawn once, and every series here is the whole country (or says which states).
+ */
 export const DATA_FIGURE_GROUPS = {
-  counted: ['D-01', 'D-02', 'D-03', 'D-04', 'D-05'],
-  wealth: ['D-06', 'D-07', 'D-08', 'D-09'],
-  // The nation first, then Cook County as the one county the page follows.
-  housing: ['D-12', 'D-11', 'D-10', 'D-13'],
-  justice: ['D-14', 'D-15', 'D-17', 'D-26', 'D-18', 'D-16'],
+  counted: ['D-01', 'D-02', 'D-05'],
+  wealth: ['D-06', 'D-08', 'D-09'],
+  housing: ['D-12', 'D-11'],
+  justice: ['D-14', 'D-17', 'D-26', 'D-18', 'D-16'],
   health: ['D-19', 'D-20'],
   work: ['D-21', 'D-22', 'D-23'],
   vote: ['D-24', 'D-25'],
 } as const satisfies Record<string, readonly FigureId[]>;
+
+/**
+ * Figures no longer drawn on `/data`, and the figure that stands where each stood. Each keeps its
+ * own page and its place on the records it covers (D-10 is Cook County's). Its `/data#` addresses
+ * land on the stand-in.
+ */
+export const DATA_HUB_STAND_INS = {
+  'D-03': 'D-01',
+  'D-04': 'D-01',
+  'D-07': 'D-06',
+  'D-10': 'D-12',
+  'D-13': 'D-12',
+  'D-15': 'D-14',
+} as const satisfies Partial<Record<FigureId, FigureId>>;
 
 /** The anchor each figure had before it had an id. Kept so links made then still land. */
 export const DATA_LEGACY_ANCHORS: Readonly<Partial<Record<FigureId, string>>> = {
@@ -84,6 +100,16 @@ export const DATA_LEGACY_ANCHORS: Readonly<Partial<Record<FigureId, string>>> = 
   'D-16': 'justice-sentences',
 };
 
+/** Every older address that lands on a hub figure: its own, and those of the figures it stands in for. */
+export function hubAnchors(id: FigureId): readonly string[] {
+  const was = (Object.keys(DATA_HUB_STAND_INS) as (keyof typeof DATA_HUB_STAND_INS)[]).filter(
+    (key) => DATA_HUB_STAND_INS[key] === id,
+  );
+  return [DATA_LEGACY_ANCHORS[id], ...was.flatMap((key) => [key, DATA_LEGACY_ANCHORS[key]])].filter(
+    (anchor): anchor is string => anchor !== undefined,
+  );
+}
+
 /** Handoff from Data to the Methodology source-library section. */
 export const DATA_SOURCE_LIBRARY_HANDOFF = {
   href: METHODOLOGY_SOURCE_LIBRARY_HREF,
@@ -94,7 +120,7 @@ export const DATA_SOURCE_LIBRARY_HANDOFF = {
 export const DATA_READING_RULES = [
   {
     title: 'Published, not derived',
-    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported. Where a figure states a multiple, it is one published value divided by the other.',
+    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it.',
   },
   {
     title: 'Comparison, never cause',

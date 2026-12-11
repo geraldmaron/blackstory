@@ -196,6 +196,76 @@ test('figure findings compare the values instead of restating them', async () =>
     undefined,
   );
 
+  const { FIGURES } = await import('../../components/data/figures/registry');
+  const lines = (
+    unit: 'percent' | 'usd',
+    points: readonly (readonly [string, number?, number?])[],
+  ) =>
+    seriesData({
+      id: 't',
+      title: '',
+      caption: '',
+      geographyLabel: 'United States',
+      unit,
+      yAxisLabel: '',
+      sources: [],
+      series: [
+        { id: 'black', label: 'Black', fill: '' },
+        { id: 'white_nh', label: 'White non-Hispanic', fill: '' },
+      ],
+      points: points.map(([period, black, white_nh]) => ({
+        period,
+        values: {
+          ...(black === undefined ? {} : { black }),
+          ...(white_nh === undefined ? {} : { white_nh }),
+        },
+      })),
+    })!;
+  // The span is the first and last period that print both lines; a multiple is one over the other.
+  assert.equal(
+    FIGURES['D-22'].fromRows(
+      lines('percent', [
+        ['1959', 55.1],
+        ['1973', 31.4, 7.5],
+        ['2024', 18.4, 7.6],
+      ]),
+    ).headline,
+    'The Black poverty rate was 2.4 times the White non-Hispanic rate in 2024 and 4.2 times in 1973',
+  );
+  assert.equal(
+    FIGURES['D-12'].fromRows(
+      lines('percent', [
+        ['1900', 20.5, 46.3],
+        ['2024', 45.4, 74],
+      ]),
+    ).headline,
+    'The homeownership gap was 25.8 points in 1900 and 28.6 points in 2024',
+  );
+  assert.equal(
+    FIGURES['D-23'].fromRows(
+      lines('usd', [
+        ['1972', 40_000, 70_000],
+        ['2024', 56_020, 92_530],
+      ]),
+    ).headline,
+    'For each dollar of White non-Hispanic household income, Black households had 57 cents in 1972 and 61 cents in 2024',
+  );
+  assert.equal(
+    FIGURES['D-24'].fromRows(
+      lines('percent', [
+        ['1980', 53.9, 62.8],
+        ['2012', 66.6, 64.1],
+        ['2020', 62.6, 70.9],
+      ]),
+    ).headline,
+    'Black turnout was 8.9 points below White non-Hispanic turnout in 1980 and 8.3 points below in 2020; it was higher in 2012',
+  );
+  // One period gives no span, so the figure falls back to the latest values.
+  assert.match(
+    FIGURES['D-21'].fromRows(lines('percent', [['2024', 6, 3.6]])).headline,
+    /^In 2024: /,
+  );
+
   const trend = seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthTrend);
   if (trend && trend.rows.length > 1) {
     assert.match(gapTrendReading(trend) ?? '', /^The gap has (widened|narrowed) in dollars since /);

@@ -22,12 +22,12 @@ import {
 import {
   DATA_FIGURE_GROUPS,
   DATA_GAP_GROUPS,
-  DATA_LEGACY_ANCHORS,
   DATA_PAGE_SECTIONS,
   DATA_READING_LINKS,
   DATA_READING_RULES,
   DATA_SECTION_COPY,
   DATA_SOURCE_LIBRARY_HANDOFF,
+  hubAnchors,
   type DataPageSectionId,
 } from './data-copy';
 
@@ -37,7 +37,8 @@ export type DataSectionsProps = {
   /** The figures with something to draw in this release. */
   readonly figures: readonly FigureId[];
   readonly populationAsOf: string;
-  readonly indicatorsAsOf: string;
+  /** Absent when the series carry no stored build date: none is invented. */
+  readonly indicatorsAsOf?: string;
   /** The page's `view` URL parameter: each figure's own view. */
   readonly views: FigureViews;
 };
@@ -76,10 +77,10 @@ export function DataSections({
     <div className="ds-data-figures">
       {ids.map((id) => (
         <React.Fragment key={id}>
-          {/* The address this figure had before it had an id; old links still land on it. */}
-          {DATA_LEGACY_ANCHORS[id] ? (
-            <span id={DATA_LEGACY_ANCHORS[id]} className="ds-data-figures__was" />
-          ) : null}
+          {/* Older addresses, its own and those of figures it stands in for, still land here. */}
+          {hubAnchors(id).map((anchor) => (
+            <span key={anchor} id={anchor} className="ds-data-figures__was" />
+          ))}
           <SectionBoundary label="This chart">
             <Figure
               id={id}
@@ -109,10 +110,7 @@ export function DataSections({
   return (
     <div className="ds-data-layout">
       <div className="ds-data-layout__rail">
-        <DataContents
-          groups={contents}
-          notes={[`Census as of ${populationAsOf}`, `Indicators as of ${indicatorsAsOf}`]}
-        />
+        <DataContents groups={contents} />
       </div>
 
       <div className="ds-data-layout__main">
@@ -138,7 +136,10 @@ export function DataSections({
           </p>
         </Section>
 
-        <Section id="gaps" meta={`Indicators as of ${indicatorsAsOf}`}>
+        <Section
+          id="gaps"
+          {...(indicatorsAsOf ? { meta: `Indicators as of ${indicatorsAsOf}` } : {})}
+        >
           {gapGroups.map((group) => (
             <section
               key={group.id}

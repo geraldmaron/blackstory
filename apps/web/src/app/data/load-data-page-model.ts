@@ -5,7 +5,7 @@
  */
 import type { NationalPopulationTimelineRow } from '@repo/domain/statistics/public-data-summaries';
 import { getNationalPopulationTimelineSnapshot } from '../../lib/demographics/public-stats-source';
-import { getDataPageIndicatorBundle } from '../../lib/demographics/data-page-indicators';
+import { getDataPageIndicatorBuild } from '../../lib/demographics/data-page-indicators';
 import { FIGURES, FIGURE_IDS, type FigureId } from '../../components/data/figures/registry';
 
 async function safe<T>(promise: Promise<T | undefined | null>): Promise<T | undefined> {
@@ -29,13 +29,14 @@ export type DataPageModel = {
   readonly figures: readonly FigureId[];
   readonly latestCensus: NationalPopulationTimelineRow | undefined;
   readonly populationAsOf: string;
-  readonly indicatorsAsOf: string;
+  /** When the indicator series were built, where that is on record. Never the time of this read. */
+  readonly indicatorsAsOf?: string;
 };
 
 export async function loadDataPageModel(): Promise<DataPageModel> {
   const [timeline, indicators, loaded] = await Promise.all([
     safe(getNationalPopulationTimelineSnapshot()),
-    safe(getDataPageIndicatorBundle()),
+    safe(getDataPageIndicatorBuild()),
     Promise.all(FIGURE_IDS.map((id) => FIGURES[id].load())),
   ]);
 
@@ -47,6 +48,6 @@ export async function loadDataPageModel(): Promise<DataPageModel> {
     figures: FIGURE_IDS.filter((_, index) => loaded[index] !== undefined),
     latestCensus: timeline?.rows.at(-1),
     populationAsOf: formatAsOf(timeline?.generatedAt),
-    indicatorsAsOf: formatAsOf(indicators.generatedAt),
+    ...(indicators.builtAt ? { indicatorsAsOf: formatAsOf(indicators.builtAt) } : {}),
   };
 }
