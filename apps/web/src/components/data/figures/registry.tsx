@@ -31,6 +31,11 @@ import {
   D24,
   D25,
   D26,
+  D27,
+  D28,
+  D29,
+  D30,
+  D31,
 } from './indicators';
 
 export * from './figure-spec';
@@ -62,6 +67,11 @@ export const FIGURES = {
   'D-24': D24,
   'D-25': D25,
   'D-26': D26,
+  'D-27': D27,
+  'D-28': D28,
+  'D-29': D29,
+  'D-30': D30,
+  'D-31': D31,
 } as const satisfies Record<FigureId, RegisteredFigure>;
 
 export { FIGURE_IDS, figurePagePath, isFigureId, type FigureId } from './figure-ids';

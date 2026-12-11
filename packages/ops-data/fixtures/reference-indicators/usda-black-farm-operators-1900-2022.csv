@@ -1,0 +1,23 @@
+# Source: U.S. Department of Agriculture (USDA), Census of Agriculture (historical Bureau of the Census
+# and NASS 2022 Highlights: Black Producers, https://www.nass.usda.gov/Publications/Highlights/2024/Census22_HL_BlackProducers.pdf).
+# Methodology breaks:
+# - 1974 federal farm definition lowered coverage of small, low-sales operations (visible in 1978+).
+# - 2002 Census expanded demographic collection to multiple operators/producers per farm (up to 3 in 2002-2012, up to 4 in 2017+).
+# - 2022 value records farms with Black or African American producers (alone or in combination).
+year,black_operators_or_farms,series_basis
+1900,746717,principal_operator
+1910,893370,principal_operator
+1920,925708,principal_operator
+1930,882850,principal_operator
+1940,681790,principal_operator
+1950,559980,principal_operator
+1959,272541,principal_operator
+1969,87393,principal_operator
+1978,37351,principal_operator_post1974_def
+1982,33250,principal_operator_post1974_def
+1997,18451,principal_operator_post1974_def
+2002,37791,multi_operator_expansion
+2007,41024,multi_operator_expansion
+2012,44629,multi_producer_expansion
+2017,45508,multi_producer_expansion
+2022,32700,farms_with_black_producers

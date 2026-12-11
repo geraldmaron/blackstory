@@ -1,6 +1,7 @@
 /**
- * `/sources` body: the publishers the released catalog cites, with how many records cite each,
- * then how a URL becomes a citation and the kinds of publisher the archive weighs differently.
+ * `/sources` body: primary statistical agencies backing `/data`, every publisher cited across all
+ * five public surfaces, how a URL becomes a citation, and the kinds of publisher the archive
+ * weighs differently.
  */
 import React from 'react';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ import { SourcesTable } from './SourcesTable';
 void React;
 
 const SOURCES_JUMP = [
+  { id: 'data-agencies', label: 'Statistical agencies' },
   { id: 'publishers', label: 'Publishers' },
   { id: 'citation-chain', label: 'Citation chain' },
   { id: 'publisher-kinds', label: 'Kinds of publisher' },
@@ -28,13 +30,70 @@ export function sourcesDek(library: SourceLibrary | undefined): string {
     library.citingRecords === library.totalRecords
       ? 'every published record'
       : `${count(library.citingRecords)} of the ${count(library.totalRecords)} published records`;
-  return `${count(library.rows.length)} publishers, cited by ${citing}.`;
+  const agencyNote =
+    library.dataAgencies && library.dataAgencies.length > 0
+      ? ` Plus ${count(library.dataAgencies.length)} statistical and historical data agencies across Data, Law, Presidents, and Books.`
+      : '';
+  return `${count(library.rows.length)} publishers across all public surfaces, including citations from ${citing}.${agencyNote}`;
 }
 
 export function SourcesSections({ library }: { readonly library: SourceLibrary | undefined }) {
+  const agencies = library?.dataAgencies ?? [];
+
   return (
     <>
       <ContentsList sections={SOURCES_JUMP} />
+
+      <PageSection id="data-agencies" title="Statistical and primary data agencies">
+        <p className="ds-trust-lead">
+          Federal agencies and historical offices backing the indicators in Data &amp; Lives. Every
+          figure link opens the chart, CSV numbers table, and original agency release.
+        </p>
+        {agencies.length > 0 ? (
+          <div className="ds-sources-agencies__wrap">
+            <table className="ds-sources-agencies">
+              <thead>
+                <tr>
+                  <th scope="col">Agency or primary office</th>
+                  <th scope="col">Series cited</th>
+                  <th scope="col">Published figures on /data</th>
+                </tr>
+              </thead>
+              <tbody>
+                {agencies.map((agency) => (
+                  <tr key={agency.key}>
+                    <th scope="row" className="ds-sources-agencies__name">
+                      <a href={agency.url} target="_blank" rel="noopener noreferrer">
+                        {agency.label}
+                      </a>
+                      {agency.label.toLowerCase() !== agency.key.toLowerCase() ? (
+                        <span className="ds-sources-agencies__domain">{agency.key}</span>
+                      ) : null}
+                    </th>
+                    <td className="ds-sources-agencies__count">{count(agency.seriesCount)}</td>
+                    <td>
+                      <ul className="ds-sources-agencies__figs">
+                        {agency.figures.map((fig) => (
+                          <li key={fig.id}>
+                            <Link href={`/data#${fig.id}`} title={fig.title}>
+                              {fig.id}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="ds-trust-note">
+            Agency index loads alongside the public release; open{' '}
+            <Link href="/data">Data &amp; Lives</Link> to inspect figures directly.
+          </p>
+        )}
+      </PageSection>
 
       <PageSection id="publishers" title="Publishers">
         {library === undefined ? (
@@ -52,7 +111,7 @@ export function SourcesSections({ library }: { readonly library: SourceLibrary |
         )}
         <p className="ds-trust-note">
           Kind is read from the web address (.gov, .edu, .org), not from a review of the publisher.
-          Wikipedia is listed when a record cites it, and it never counts as one of the two
+          Wikipedia is listed as Reference only when cited, and it never counts as one of the two
           independent sources a grade needs. How a grade reads these sources is on the{' '}
           <Link href="/methodology#evidence-grades">methodology page</Link>.
         </p>
@@ -60,15 +119,15 @@ export function SourcesSections({ library }: { readonly library: SourceLibrary |
 
       <PageSection id="citation-chain" title="How a URL becomes a citation">
         <p className="ds-trust-lead">
-          A source is captured when it’s found, so the reading survives even if the page doesn’t.
+          A source is captured when it is found, so the reading survives even if the page moves.
         </p>
         <TrustFlow caption="From a research run to a record" steps={SOURCE_LINEAGE_STAGES} />
       </PageSection>
 
       <PageSection id="publisher-kinds" title="Kinds of publisher">
         <p className="ds-trust-lead">
-          A government archive isn’t the same kind of source as a newsroom or a crowd-edited wiki,
-          and a news or reference source never corroborates a claim alone.
+          A government archive is not the same kind of source as a newsroom or a crowd-edited wiki,
+          and a reference source never corroborates a claim alone.
         </p>
         <dl className="ds-trust-dl ds-trust-dl--split" aria-label="Kinds of publisher">
           {SOURCE_PUBLISHER_KINDS.map((entry) => (

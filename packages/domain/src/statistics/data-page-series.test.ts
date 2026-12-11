@@ -463,3 +463,37 @@ test('turnout starts in 1980, where the citizen columns by race start', () => {
     ['1980', '2020'],
   );
 });
+
+test('fixture bundle includes D-27 through D-31 primary national indicators with valid sources', () => {
+  const added = [
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.maternalMortality,
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators,
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.highSchoolCompletion,
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.bachelorsAttainment,
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackMembersOfCongress,
+  ];
+  for (const series of added) {
+    assert.ok(series !== undefined, 'expected new indicator series on fixture bundle');
+    assert.ok(series.points.length >= 6, `${series.id} has longitudinal points`);
+    assert.ok(series.sources.length >= 1, `${series.id} cites at least one source`);
+    for (const source of series.sources) {
+      assert.match(source.url, /\.gov\//, `${series.id} cites primary .gov source`);
+    }
+    assert.ok(!/[\u2013\u2014]/.test(series.title), `${series.id} title omits dashes`);
+    assert.ok(!/[\u2013\u2014]/.test(series.caption), `${series.id} caption omits dashes`);
+  }
+  assert.equal(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.maternalMortality?.points[0]?.period, '2018');
+  assert.equal(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators?.points[0]?.period, '1900');
+  assert.equal(
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.highSchoolCompletion?.points.at(-1)?.period,
+    '2023',
+  );
+  assert.equal(
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.bachelorsAttainment?.points.at(-1)?.period,
+    '2023',
+  );
+  assert.equal(
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackMembersOfCongress?.points[0]?.period,
+    '1869',
+  );
+});

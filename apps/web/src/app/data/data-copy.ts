@@ -51,7 +51,8 @@ export const DATA_GAP_GROUPS = [
   { id: 'justice', label: 'Justice' },
   { id: 'health', label: 'Health' },
   { id: 'work', label: 'Work and income' },
-  { id: 'vote', label: 'The vote' },
+  { id: 'education', label: 'Education' },
+  { id: 'vote', label: 'The vote and representation' },
 ] as const;
 
 /**
@@ -60,12 +61,13 @@ export const DATA_GAP_GROUPS = [
  */
 export const DATA_FIGURE_GROUPS = {
   counted: ['D-01', 'D-02', 'D-05'],
-  wealth: ['D-06', 'D-08', 'D-09'],
+  wealth: ['D-06', 'D-08', 'D-09', 'D-28'],
   housing: ['D-12', 'D-11'],
   justice: ['D-14', 'D-17', 'D-26', 'D-18', 'D-16'],
-  health: ['D-19', 'D-20'],
+  health: ['D-19', 'D-20', 'D-27'],
   work: ['D-21', 'D-22', 'D-23'],
-  vote: ['D-24', 'D-25'],
+  education: ['D-29', 'D-30'],
+  vote: ['D-24', 'D-25', 'D-31'],
 } as const satisfies Record<string, readonly FigureId[]>;
 
 /**

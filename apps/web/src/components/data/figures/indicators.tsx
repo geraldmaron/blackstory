@@ -543,3 +543,79 @@ export const D25 = seriesFigure({
   },
   basis: ({ extra }) => extra.geographyLabel,
 });
+
+function singleSeriesEnds(data: SeriesData):
+  | {
+      readonly first: { readonly period: string; readonly value: number };
+      readonly last: { readonly period: string; readonly value: number };
+      readonly unit: DataPageGroupedBarSeries['unit'];
+    }
+  | undefined {
+  const id = data.extra.series[0]?.id;
+  if (id === undefined) return undefined;
+  const values = data.rows.flatMap((row) => {
+    const value = row.values[id];
+    return value === undefined ? [] : [{ period: row.period, value }];
+  });
+  if (values.length < 2) return undefined;
+  return { first: values[0]!, last: values.at(-1)!, unit: data.extra.unit };
+}
+
+function attainmentHeadline(subject: string) {
+  return (data: SeriesData): string | undefined => {
+    const span = ends(data);
+    if (!span) return undefined;
+    const said = (value: number) => formatDataPageValue(value, data.extra.unit);
+    return `${subject} among Black adults (ages 25+) ${moved(span.first.a, span.last.a)} from ${said(span.first.a)} in ${span.first.period} to ${said(span.last.a)} in ${span.last.period}; White adults stood at ${said(span.last.b)}`;
+  };
+}
+
+export const D27 = seriesFigure({
+  id: 'D-27',
+  name: 'Maternal mortality rate, 2018 to 2023',
+  pick: (bundle) => bundle.maternalMortality,
+  form: 'lines',
+  headline: timesReading('Black mothers died at', 'the White rate'),
+});
+
+export const D28 = seriesFigure({
+  id: 'D-28',
+  name: 'Black farm operators and farms, 1900 to 2022',
+  pick: (bundle) => bundle.blackFarmOperators,
+  form: 'lines',
+  headline: (data) => {
+    const span = singleSeriesEnds(data);
+    if (!span) return undefined;
+    const said = (value: number) => formatDataPageValue(value, span.unit);
+    return `Black farm operators and farms ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
+  },
+});
+
+export const D29 = seriesFigure({
+  id: 'D-29',
+  name: 'High school completion (ages 25+), 1940 to 2023',
+  pick: (bundle) => bundle.highSchoolCompletion,
+  form: 'lines',
+  headline: attainmentHeadline('High school completion'),
+});
+
+export const D30 = seriesFigure({
+  id: 'D-30',
+  name: "Bachelor's degree or higher (ages 25+), 1940 to 2023",
+  pick: (bundle) => bundle.bachelorsAttainment,
+  form: 'lines',
+  headline: attainmentHeadline("Bachelor's degree attainment"),
+});
+
+export const D31 = seriesFigure({
+  id: 'D-31',
+  name: 'Black Members of Congress, 1869 to 2025',
+  pick: (bundle) => bundle.blackMembersOfCongress,
+  form: 'lines',
+  headline: (data) => {
+    const span = singleSeriesEnds(data);
+    if (!span) return undefined;
+    const said = (value: number) => formatDataPageValue(value, span.unit);
+    return `Black Members of Congress ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
+  },
+});

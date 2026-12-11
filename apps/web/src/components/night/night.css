@@ -925,7 +925,7 @@ html:has(.ds-night-near) {
   display: inline-block;
 }
 
-.ds-night[data-night='ready'] .ds-night-scene .ds-night-w > span {
+.ds-night[data-night='ready'] .ds-night-scene:not(.ds-night-scene--hero) .ds-night-w > span {
   transform: translateY(112%);
   transition: transform 0.95s var(--night-ease);
   transition-delay: calc(var(--i) * 55ms + 60ms);
@@ -1042,10 +1042,18 @@ html:has(.ds-night-near) {
   width: 0.22em;
 }
 
-/* The opening scene reads at first paint and rises on its own, with no script and no map. */
+/* The opening scene reads at first paint and rises smoothly with zero glyph clipping. */
+.ds-night-scene--hero {
+  --night-descender: 0.22em;
+}
+
+.ds-night-scene--hero .ds-night-w {
+  overflow: visible;
+}
+
 .ds-night .ds-night-scene--hero .ds-night-w > span {
   transform: none;
-  animation: ds-night-rise 0.9s var(--night-ease) calc(var(--i) * 60ms + 80ms) backwards;
+  animation: ds-night-up 0.65s var(--night-ease) calc(var(--i) * 45ms) backwards;
 }
 
 .ds-night .ds-night-scene--hero :is(.ds-night-lede, .ds-night-actions) {

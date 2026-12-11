@@ -159,6 +159,11 @@ test('the indicator fixture captions the figures print verbatim keep the same vo
     bundle.medianHouseholdIncome,
     bundle.presidentialTurnout,
     bundle.southernRegistration,
+    bundle.maternalMortality,
+    bundle.blackFarmOperators,
+    bundle.highSchoolCompletion,
+    bundle.bachelorsAttainment,
+    bundle.blackMembersOfCongress,
   ].filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
   for (const entry of series) {
     const strings = [

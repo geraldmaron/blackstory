@@ -23,6 +23,8 @@ import { RecordCite } from '../patterns/RecordCite';
 import { PresidentialProfileVectors } from '../presidents/PresidentialProfileVectors';
 import '../presidents/presidents-profile.css';
 import { buildPresidentialEraContext } from '../../lib/presidents/presidential-context';
+import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
+import { formatSignedScore } from '../../lib/presidents/presidential-scoring';
 import { StoryBody } from './StoryBody';
 import { StoryEnd } from './StoryEnd';
 import { StoryFigure } from './StoryFigure';
@@ -168,6 +170,9 @@ export async function StoryDetail({
   const presidentEntry = isPresident
     ? (buildPresidentialEraContext([story], 1789, new Date().getFullYear()).entries[0] ?? null)
     : null;
+  const presidentScorecard = presidentEntry
+    ? getPresidentialScoreBreakdown(presidentEntry.slug)
+    : undefined;
 
   const backHref = collection
     ? (COLLECTION_ROUTES[collection.id] ??
@@ -233,37 +238,39 @@ export async function StoryDetail({
                 ) : null}
                 <h1 className="bs-opener__title">{doc.title}</h1>
                 <p className="bs-opener__lede">{lede.dek}</p>
-                {lede.rest ? (
-                  <p
-                    style={{
-                      margin: '14px 0 0',
-                      fontFamily: 'var(--ds-font-editorial), Georgia, serif',
-                      fontSize: 17,
-                      lineHeight: 1.6,
-                      color: 'var(--bs-muted-on-dark)',
-                      maxWidth: '60ch',
-                    }}
-                  >
-                    {lede.rest}
-                  </p>
-                ) : null}
+                {lede.rest ? <p className="bs-opener__sublede">{lede.rest}</p> : null}
               </div>
 
               {hero && isEntry ? (
-                <div
-                  style={{
-                    border: '1px solid var(--bs-rule-dark)',
-                    background: 'var(--bs-ink-soft)',
-                  }}
-                >
+                <div className="bs-opener__portrait-frame">
                   <StoryFigure image={hero} width={240} eager />
                 </div>
               ) : null}
             </div>
 
-            {presidentEntry ? (
-              <div style={{ marginTop: 28 }}>
-                <PresidentialProfileVectors entry={presidentEntry} />
+            {presidentScorecard ? (
+              <div className="bs-pres-opener-strip" aria-label="Presidential impact summary">
+                <div className="bs-pres-opener-strip__score">
+                  <span className="bs-pres-opener-strip__label">Impact score</span>
+                  <strong className="bs-pres-opener-strip__val">
+                    {formatSignedScore(presidentScorecard.netIndex)}
+                  </strong>
+                  <span className="bs-pres-opener-strip__split">
+                    +{presidentScorecard.advances} advances / -{presidentScorecard.harms} harms
+                    across {presidentScorecard.eraApplicableCount} era areas
+                  </span>
+                </div>
+                {presidentScorecard.enslavementFlag === 'enslaved_in_office' ||
+                presidentScorecard.enslavementFlag === 'enslaved_before_office' ? (
+                  <span className="bs-pres-opener-strip__flag">
+                    {presidentScorecard.enslavementFlag === 'enslaved_in_office'
+                      ? 'Enslaved people while in office'
+                      : 'Enslaved people prior to office'}
+                  </span>
+                ) : null}
+                <a href="#impact-scorecard" className="bs-pres-opener-strip__link">
+                  Inspect 12-area scorecard
+                </a>
               </div>
             ) : null}
 
@@ -309,7 +316,7 @@ export async function StoryDetail({
                   published={doc.updatedAt ?? doc.publishedAt}
                   accessed={new Date().toISOString()}
                 />
-                <Link href="/corrections" className="bs-btn bs-btn--sm">
+                <Link href="/corrections" className="bs-btn">
                   <FontAwesomeIcon icon={faPenToSquare} className="bs-ico" aria-hidden="true" />
                   <span>Report an error</span>
                 </Link>
@@ -329,115 +336,103 @@ export async function StoryDetail({
         <div className="bs-folio">
           <div className="bs-folio__bar">
             <span className="bs-kicker bs-kicker--light" style={{ margin: 0 }}>
-              {isPresident ? 'Presidential record' : 'Story'}
+              {isPresident ? 'Presidential record & reading folio' : 'Story'}
             </span>
-            <div className="bs-folio__bar-meta">
-              {doc.eraLabel ? <span>{doc.eraLabel}</span> : null}
-              {doc.eraLabel && hasSources ? <span aria-hidden="true">·</span> : null}
-              {hasSources ? (
-                <span>
-                  {story.references.length}{' '}
-                  {story.references.length === 1 ? 'cited source' : 'cited sources'}
-                </span>
-              ) : null}
-            </div>
+            {!isPresident ? (
+              <div className="bs-folio__bar-meta">
+                {doc.eraLabel ? <span>{doc.eraLabel}</span> : null}
+                {doc.eraLabel && hasSources ? <span aria-hidden="true">·</span> : null}
+                {hasSources ? (
+                  <span>
+                    {story.references.length}{' '}
+                    {story.references.length === 1 ? 'cited source' : 'cited sources'}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           <div
             className={
-              headings.length > 0 ? 'bs-folio__layout' : 'bs-folio__layout bs-folio__layout--single'
+              headings.length > 0 || presidentEntry
+                ? 'bs-folio__layout'
+                : 'bs-folio__layout bs-folio__layout--single'
             }
           >
-            <div className="bs-prose">
-              <StoryBody
-                story={story}
-                numerals
-                renderFigure={({ figureId, writtenAsOf, fallback }) =>
-                  isFigureId(figureId) ? (
-                    <FigureEmbed
-                      id={figureId}
-                      fallback={fallback}
-                      {...(writtenAsOf ? { writtenAsOf } : {})}
-                    />
-                  ) : undefined
-                }
-              />
-
-              {hasSources ? (
-                <section className="bs-section" id="sources">
-                  <div className="bs-section__head">
-                    <h2 className="bs-section__title" id="sources-heading">
-                      Sources
-                    </h2>
-                    <span className="bs-section__meta">{story.references.length} references</span>
-                  </div>
-                  <StoryReferences references={story.references} headingId="sources-heading" />
-                </section>
-              ) : null}
-
-              <div className="bs-section">
-                <StoryEnd
-                  next={next}
-                  previous={previous}
-                  collectionLabel={collection?.label}
-                  nextPosition={
-                    nextIndex >= 0 ? `${nextIndex + 1} of ${members.length}` : undefined
-                  }
-                  chapters={chapters}
-                  records={
-                    <StoryRecords
-                      noun={noun}
-                      slug={doc.slug}
-                      linked={linkedRecords}
-                      records={citedRead.data}
-                      source={citedRead.source}
-                    />
+            <div className="bs-folio__main">
+              {presidentEntry ? <PresidentialProfileVectors entry={presidentEntry} /> : null}
+              <div className="bs-prose">
+                <StoryBody
+                  story={story}
+                  numerals
+                  renderFigure={({ figureId, writtenAsOf, fallback }) =>
+                    isFigureId(figureId) ? (
+                      <FigureEmbed
+                        id={figureId}
+                        fallback={fallback}
+                        {...(writtenAsOf ? { writtenAsOf } : {})}
+                      />
+                    ) : undefined
                   }
                 />
+
+                {hasSources ? (
+                  <section className="bs-section" id="sources">
+                    <div className="bs-section__head">
+                      <h2 className="bs-section__title" id="sources-heading">
+                        Sources
+                      </h2>
+                      <span className="bs-section__meta">{story.references.length} references</span>
+                    </div>
+                    <StoryReferences references={story.references} headingId="sources-heading" />
+                  </section>
+                ) : null}
+
+                <div className="bs-section">
+                  <StoryEnd
+                    next={next}
+                    previous={previous}
+                    collectionLabel={collection?.label}
+                    nextPosition={
+                      nextIndex >= 0 ? `${nextIndex + 1} of ${members.length}` : undefined
+                    }
+                    chapters={chapters}
+                    records={
+                      <StoryRecords
+                        noun={noun}
+                        slug={doc.slug}
+                        linked={linkedRecords}
+                        records={citedRead.data}
+                        source={citedRead.source}
+                      />
+                    }
+                  />
+                </div>
               </div>
             </div>
 
-            {headings.length > 0 ? (
+            {headings.length > 0 || presidentEntry ? (
               <aside className="bs-folio__rail" aria-label="Contents">
                 <div className="bs-folio__card">
                   <p className="bs-folio__card-title">In this {noun}</p>
-                  <ol
-                    style={{
-                      listStyle: 'none',
-                      margin: 0,
-                      padding: 0,
-                      display: 'grid',
-                      gap: 10,
-                    }}
-                  >
+                  <ol className="bs-folio__toc">
+                    {presidentEntry ? (
+                      <li>
+                        <a href="#impact-scorecard" className="bs-folio__toc-link">
+                          12-area impact scorecard
+                        </a>
+                      </li>
+                    ) : null}
                     {headings.map((heading) => (
                       <li key={heading.id}>
-                        <a
-                          href={`#${heading.id}`}
-                          style={{
-                            fontSize: 13.5,
-                            lineHeight: 1.4,
-                            color: 'var(--bs-folio-text)',
-                            textDecoration: 'none',
-                          }}
-                        >
+                        <a href={`#${heading.id}`} className="bs-folio__toc-link">
                           {heading.text}
                         </a>
                       </li>
                     ))}
                     {hasSources ? (
-                      <li style={{ paddingTop: 8, borderTop: '1px solid var(--bs-folio-rule)' }}>
-                        <a
-                          href="#sources"
-                          style={{
-                            fontFamily: 'var(--ds-font-mono), monospace',
-                            fontSize: 11.5,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
-                            color: 'var(--bs-folio-accent)',
-                            textDecoration: 'none',
-                          }}
-                        >
+                      <li className="bs-folio__toc-footer">
+                        <a href="#sources" className="bs-folio__toc-sources">
                           Sources ({story.references.length})
                         </a>
                       </li>

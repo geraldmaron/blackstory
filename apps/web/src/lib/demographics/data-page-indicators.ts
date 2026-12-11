@@ -168,7 +168,24 @@ async function loadDataPageIndicatorBuildFromPostgres(
   try {
     const snapshot = await readSnapshot('dataPageIndicatorSeries');
     if (isDataPageIndicatorBundle(snapshot)) {
-      return { bundle: snapshot, builtAt: snapshot.generatedAt };
+      const {
+        maternalMortality,
+        blackFarmOperators,
+        highSchoolCompletion,
+        bachelorsAttainment,
+        blackMembersOfCongress,
+      } = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
+      return {
+        bundle: {
+          ...(maternalMortality ? { maternalMortality } : {}),
+          ...(blackFarmOperators ? { blackFarmOperators } : {}),
+          ...(highSchoolCompletion ? { highSchoolCompletion } : {}),
+          ...(bachelorsAttainment ? { bachelorsAttainment } : {}),
+          ...(blackMembersOfCongress ? { blackMembersOfCongress } : {}),
+          ...snapshot,
+        },
+        builtAt: snapshot.generatedAt,
+      };
     }
   } catch {
     // Fall through to live observation query or fixture bundle.

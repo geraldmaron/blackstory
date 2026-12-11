@@ -10,7 +10,7 @@ export type DataPageSourceRef = {
 };
 
 export type DataPageValueUnit =
-  'usd' | 'percent' | 'per_100k' | 'per_1k' | 'months' | 'years' | 'ratio';
+  'usd' | 'percent' | 'per_100k' | 'per_1k' | 'months' | 'years' | 'ratio' | 'count';
 
 export type DataPageRacePairPoint = {
   readonly label: string;
@@ -88,6 +88,16 @@ export type DataPageIndicatorBundle = {
   readonly medianHouseholdIncome?: DataPageGroupedBarSeries;
   readonly presidentialTurnout?: DataPageGroupedBarSeries;
   readonly southernRegistration?: DataPageGroupedBarSeries;
+  /** CDC/NCHS maternal deaths per 100,000 live births by race/ethnicity, 2018 to 2023. */
+  readonly maternalMortality?: DataPageGroupedBarSeries;
+  /** USDA Census of Agriculture Black farm operators and Black-producer farms, 1900 to 2022. */
+  readonly blackFarmOperators?: DataPageGroupedBarSeries;
+  /** NCES Digest Table 104.10 high school completion rate (ages 25+), 1940 to 2023. */
+  readonly highSchoolCompletion?: DataPageGroupedBarSeries;
+  /** NCES Digest Table 104.10 bachelor's degree or higher attainment (ages 25+), 1940 to 2023. */
+  readonly bachelorsAttainment?: DataPageGroupedBarSeries;
+  /** U.S. House Historian count of Black Members of Congress by Congress start year, 1869 to 2025. */
+  readonly blackMembersOfCongress?: DataPageGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'postgres' | 'fixture';
 };
@@ -197,6 +207,28 @@ const DKKS = {
 const CENSUS_HISTORICAL_HOUSING = {
   label: 'U.S. Census Bureau, Historical Census of Housing Tables',
   url: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
+} as const;
+
+const NCHS_MATERNAL_MORTALITY = {
+  label: 'CDC NCHS, Maternal Mortality Rates in the United States, 2023 (Health E-Stats)',
+  url: 'https://www.cdc.gov/nchs/data/hestat/maternal-mortality/2023/maternal-mortality-rates-2023.htm',
+} as const;
+
+const USDA_CENSUS_AGRICULTURE = {
+  label:
+    'USDA National Agricultural Statistics Service, 2022 Census of Agriculture Highlights: Black Producers',
+  url: 'https://www.nass.usda.gov/Publications/Highlights/2024/Census22_HL_BlackProducers.pdf',
+} as const;
+
+const NCES_DIGEST_104_10 = {
+  label: 'NCES Digest of Education Statistics, Table 104.10 (Census CPS / Decennial)',
+  url: 'https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp',
+} as const;
+
+const HOUSE_HISTORIAN_BAIC = {
+  label:
+    'Office of the Historian, U.S. House of Representatives, Black-American Members by Congress',
+  url: 'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Data/Black-American-Representatives-and-Senators-by-Congress/',
 } as const;
 
 /** Verified against the published reference figures via domain mappers (2026-07-22). */
@@ -449,6 +481,281 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     sources: [HUD_CHAS],
     themeId: 'redlining',
     themeQuestionId: 'Q4',
+  },
+  maternalMortality: {
+    id: 'health-nchs-maternal-mortality-nation',
+    title: 'Maternal mortality rate, 2018 to 2023',
+    caption:
+      'Maternal deaths per 100,000 live births during pregnancy or within 42 days of pregnancy, single-race non-Hispanic groups, from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release).',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Deaths per 100,000 live births',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white_nh', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '2018', values: { black: 37.3, white_nh: 14.9 } },
+      { period: '2019', values: { black: 44.0, white_nh: 17.9 } },
+      { period: '2020', values: { black: 55.3, white_nh: 19.1 } },
+      { period: '2021', values: { black: 69.9, white_nh: 26.6 } },
+      { period: '2022', values: { black: 49.5, white_nh: 19.0 } },
+      { period: '2023', values: { black: 50.3, white_nh: 14.5 } },
+    ],
+    sources: [NCHS_MATERNAL_MORTALITY],
+  },
+  blackFarmOperators: {
+    id: 'wealth-usda-black-farm-operators-nation',
+    title: 'Black farm operators and farms, 1900 to 2022',
+    caption:
+      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (a 1974 federal farm definition change lowered small-farm counts from 1978 onward). From 2002 to 2017, USDA expanded demographic counts to multiple operators/producers per farm, and the 2022 point records farms with Black or African American producers alone or in combination.',
+    geographyLabel: 'United States',
+    unit: 'count',
+    yAxisLabel: 'Operators or farms',
+    series: [
+      {
+        id: 'black',
+        label: 'Black operators / Black-producer farms',
+        fill: 'var(--ds-viz-1)',
+        tone: 'hi',
+      },
+    ],
+    points: [
+      { period: '1900', values: { black: 746_717 } },
+      { period: '1910', values: { black: 893_370 } },
+      { period: '1920', values: { black: 925_708 } },
+      { period: '1930', values: { black: 882_850 } },
+      { period: '1940', values: { black: 681_790 } },
+      { period: '1950', values: { black: 559_980 } },
+      { period: '1959', values: { black: 272_541 } },
+      { period: '1969', values: { black: 87_393 } },
+      { period: '1978', values: { black: 37_351 } },
+      { period: '1982', values: { black: 33_250 } },
+      { period: '1997', values: { black: 18_451 } },
+      { period: '2002', values: { black: 37_791 } },
+      { period: '2007', values: { black: 41_024 } },
+      { period: '2012', values: { black: 44_629 } },
+      { period: '2017', values: { black: 45_508 } },
+      { period: '2022', values: { black: 32_700 } },
+    ],
+    sources: [USDA_CENSUS_AGRICULTURE],
+    themeId: 'wealth_gap',
+  },
+  highSchoolCompletion: {
+    id: 'education-nces-high-school-nation',
+    title: 'High school completion (ages 25+), 1940 to 2023',
+    caption:
+      'Percent of adults age 25 and over completing high school or equivalency (NCES Digest Table 104.10 from Census Decennial and CPS data). Through 2002, Black and White categories include persons of Hispanic origin; from 2003 onward, categories exclude Hispanic origin.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Percent of adults 25+',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '1940', values: { black: 7.7, white: 26.1 } },
+      { period: '1950', values: { black: 13.7, white: 36.4 } },
+      { period: '1960', values: { black: 21.7, white: 43.2 } },
+      { period: '1970', values: { black: 36.1, white: 57.4 } },
+      { period: '1975', values: { black: 42.6, white: 65.8 } },
+      { period: '1980', values: { black: 51.4, white: 71.9 } },
+      { period: '1985', values: { black: 59.9, white: 77.5 } },
+      { period: '1986', values: { black: 62.5, white: 78.2 } },
+      { period: '1987', values: { black: 63.6, white: 79.0 } },
+      { period: '1988', values: { black: 63.5, white: 79.8 } },
+      { period: '1989', values: { black: 64.7, white: 80.7 } },
+      { period: '1990', values: { black: 66.2, white: 81.4 } },
+      { period: '1991', values: { black: 66.8, white: 82.4 } },
+      { period: '1992', values: { black: 67.7, white: 83.4 } },
+      { period: '1993', values: { black: 70.5, white: 84.1 } },
+      { period: '1994', values: { black: 73.0, white: 84.9 } },
+      { period: '1995', values: { black: 73.8, white: 85.9 } },
+      { period: '1996', values: { black: 74.6, white: 86.0 } },
+      { period: '1997', values: { black: 75.3, white: 86.3 } },
+      { period: '1998', values: { black: 76.4, white: 87.1 } },
+      { period: '1999', values: { black: 77.4, white: 87.7 } },
+      { period: '2000', values: { black: 78.9, white: 88.4 } },
+      { period: '2001', values: { black: 79.5, white: 88.7 } },
+      { period: '2002', values: { black: 79.2, white: 88.7 } },
+      { period: '2003', values: { black: 80.3, white: 89.4 } },
+      { period: '2004', values: { black: 81.1, white: 90.0 } },
+      { period: '2005', values: { black: 81.4, white: 90.1 } },
+      { period: '2006', values: { black: 81.2, white: 90.5 } },
+      { period: '2007', values: { black: 82.8, white: 90.6 } },
+      { period: '2008', values: { black: 83.3, white: 91.5 } },
+      { period: '2009', values: { black: 84.2, white: 91.6 } },
+      { period: '2010', values: { black: 84.6, white: 92.1 } },
+      { period: '2011', values: { black: 84.8, white: 92.4 } },
+      { period: '2012', values: { black: 85.7, white: 92.5 } },
+      { period: '2013', values: { black: 85.9, white: 92.9 } },
+      { period: '2014', values: { black: 86.7, white: 93.1 } },
+      { period: '2015', values: { black: 87.7, white: 93.3 } },
+      { period: '2016', values: { black: 87.7, white: 93.8 } },
+      { period: '2017', values: { black: 88.1, white: 94.1 } },
+      { period: '2018', values: { black: 88.6, white: 94.3 } },
+      { period: '2019', values: { black: 88.8, white: 94.6 } },
+      { period: '2020', values: { black: 90.0, white: 95.1 } },
+      { period: '2021', values: { black: 90.8, white: 95.1 } },
+      { period: '2022', values: { black: 90.5, white: 95.2 } },
+      { period: '2023', values: { black: 91.3, white: 95.5 } },
+    ],
+    sources: [NCES_DIGEST_104_10],
+  },
+  bachelorsAttainment: {
+    id: 'education-nces-bachelors-nation',
+    title: "Bachelor's degree or higher (ages 25+), 1940 to 2023",
+    caption:
+      "Percent of adults age 25 and over holding a bachelor's degree or higher (NCES Digest Table 104.10). Prior to 1992, Census recorded 4 or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.",
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Percent of adults 25+',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '1940', values: { black: 1.3, white: 4.9 } },
+      { period: '1950', values: { black: 2.2, white: 6.6 } },
+      { period: '1960', values: { black: 3.5, white: 8.1 } },
+      { period: '1970', values: { black: 6.1, white: 11.6 } },
+      { period: '1975', values: { black: 6.4, white: 14.9 } },
+      { period: '1980', values: { black: 7.9, white: 18.4 } },
+      { period: '1985', values: { black: 11.1, white: 20.8 } },
+      { period: '1986', values: { black: 10.9, white: 20.9 } },
+      { period: '1987', values: { black: 10.8, white: 21.4 } },
+      { period: '1988', values: { black: 11.2, white: 21.8 } },
+      { period: '1989', values: { black: 11.7, white: 22.8 } },
+      { period: '1990', values: { black: 11.3, white: 23.1 } },
+      { period: '1991', values: { black: 11.5, white: 23.3 } },
+      { period: '1992', values: { black: 11.9, white: 23.2 } },
+      { period: '1993', values: { black: 12.2, white: 23.8 } },
+      { period: '1994', values: { black: 12.9, white: 24.3 } },
+      { period: '1995', values: { black: 13.3, white: 25.4 } },
+      { period: '1996', values: { black: 13.8, white: 25.9 } },
+      { period: '1997', values: { black: 13.3, white: 26.2 } },
+      { period: '1998', values: { black: 14.8, white: 26.6 } },
+      { period: '1999', values: { black: 15.5, white: 27.7 } },
+      { period: '2000', values: { black: 16.6, white: 28.1 } },
+      { period: '2001', values: { black: 16.1, white: 28.6 } },
+      { period: '2002', values: { black: 17.2, white: 29.4 } },
+      { period: '2003', values: { black: 17.4, white: 30.0 } },
+      { period: '2004', values: { black: 17.7, white: 30.6 } },
+      { period: '2005', values: { black: 17.6, white: 30.6 } },
+      { period: '2006', values: { black: 18.6, white: 31.0 } },
+      { period: '2007', values: { black: 18.7, white: 31.8 } },
+      { period: '2008', values: { black: 19.7, white: 32.6 } },
+      { period: '2009', values: { black: 19.4, white: 32.9 } },
+      { period: '2010', values: { black: 20.0, white: 33.2 } },
+      { period: '2011', values: { black: 20.2, white: 34.0 } },
+      { period: '2012', values: { black: 21.4, white: 34.5 } },
+      { period: '2013', values: { black: 22.0, white: 35.2 } },
+      { period: '2014', values: { black: 22.8, white: 35.6 } },
+      { period: '2015', values: { black: 22.9, white: 36.2 } },
+      { period: '2016', values: { black: 23.5, white: 37.3 } },
+      { period: '2017', values: { black: 24.3, white: 38.1 } },
+      { period: '2018', values: { black: 25.6, white: 38.8 } },
+      { period: '2019', values: { black: 26.3, white: 40.1 } },
+      { period: '2020', values: { black: 27.9, white: 41.3 } },
+      { period: '2021', values: { black: 28.3, white: 41.9 } },
+      { period: '2022', values: { black: 27.9, white: 41.8 } },
+      { period: '2023', values: { black: 29.0, white: 42.3 } },
+    ],
+    sources: [NCES_DIGEST_104_10],
+  },
+  blackMembersOfCongress: {
+    id: 'vote-house-black-members-congress-nation',
+    title: 'Black Members of Congress by Congress, 1869 to 2025',
+    caption:
+      'Total Black Americans serving in the House and Senate during each two-year Congress (41st through 119th), plotted by Congress start year, from the U.S. House Office of the Historian. Counts include non-voting delegates and partial-term service, and show zero members across the 50th Congress (1887 to 1889) and the 57th through 70th Congresses (1901 to 1929).',
+    geographyLabel: 'United States',
+    unit: 'count',
+    yAxisLabel: 'Members serving',
+    series: [
+      { id: 'total', label: 'Black Members of Congress', fill: 'var(--ds-viz-1)', tone: 'hi' },
+    ],
+    points: [
+      { period: '1869', values: { total: 3 } },
+      { period: '1871', values: { total: 5 } },
+      { period: '1873', values: { total: 7 } },
+      { period: '1875', values: { total: 8 } },
+      { period: '1877', values: { total: 4 } },
+      { period: '1879', values: { total: 1 } },
+      { period: '1881', values: { total: 2 } },
+      { period: '1883', values: { total: 2 } },
+      { period: '1885', values: { total: 2 } },
+      { period: '1887', values: { total: 0 } },
+      { period: '1889', values: { total: 3 } },
+      { period: '1891', values: { total: 1 } },
+      { period: '1893', values: { total: 1 } },
+      { period: '1895', values: { total: 1 } },
+      { period: '1897', values: { total: 1 } },
+      { period: '1899', values: { total: 1 } },
+      { period: '1901', values: { total: 0 } },
+      { period: '1903', values: { total: 0 } },
+      { period: '1905', values: { total: 0 } },
+      { period: '1907', values: { total: 0 } },
+      { period: '1909', values: { total: 0 } },
+      { period: '1911', values: { total: 0 } },
+      { period: '1913', values: { total: 0 } },
+      { period: '1915', values: { total: 0 } },
+      { period: '1917', values: { total: 0 } },
+      { period: '1919', values: { total: 0 } },
+      { period: '1921', values: { total: 0 } },
+      { period: '1923', values: { total: 0 } },
+      { period: '1925', values: { total: 0 } },
+      { period: '1927', values: { total: 0 } },
+      { period: '1929', values: { total: 1 } },
+      { period: '1931', values: { total: 1 } },
+      { period: '1933', values: { total: 1 } },
+      { period: '1935', values: { total: 1 } },
+      { period: '1937', values: { total: 1 } },
+      { period: '1939', values: { total: 1 } },
+      { period: '1941', values: { total: 1 } },
+      { period: '1943', values: { total: 1 } },
+      { period: '1945', values: { total: 2 } },
+      { period: '1947', values: { total: 2 } },
+      { period: '1949', values: { total: 2 } },
+      { period: '1951', values: { total: 2 } },
+      { period: '1953', values: { total: 2 } },
+      { period: '1955', values: { total: 3 } },
+      { period: '1957', values: { total: 4 } },
+      { period: '1959', values: { total: 4 } },
+      { period: '1961', values: { total: 4 } },
+      { period: '1963', values: { total: 5 } },
+      { period: '1965', values: { total: 6 } },
+      { period: '1967', values: { total: 6 } },
+      { period: '1969', values: { total: 11 } },
+      { period: '1971', values: { total: 14 } },
+      { period: '1973', values: { total: 17 } },
+      { period: '1975', values: { total: 18 } },
+      { period: '1977', values: { total: 18 } },
+      { period: '1979', values: { total: 18 } },
+      { period: '1981', values: { total: 19 } },
+      { period: '1983', values: { total: 22 } },
+      { period: '1985', values: { total: 21 } },
+      { period: '1987', values: { total: 23 } },
+      { period: '1989', values: { total: 25 } },
+      { period: '1991', values: { total: 28 } },
+      { period: '1993', values: { total: 41 } },
+      { period: '1995', values: { total: 44 } },
+      { period: '1997', values: { total: 42 } },
+      { period: '1999', values: { total: 39 } },
+      { period: '2001', values: { total: 39 } },
+      { period: '2003', values: { total: 40 } },
+      { period: '2005', values: { total: 43 } },
+      { period: '2007', values: { total: 47 } },
+      { period: '2009', values: { total: 42 } },
+      { period: '2011', values: { total: 45 } },
+      { period: '2013', values: { total: 47 } },
+      { period: '2015', values: { total: 49 } },
+      { period: '2017', values: { total: 53 } },
+      { period: '2019', values: { total: 60 } },
+      { period: '2021', values: { total: 67 } },
+      { period: '2023', values: { total: 68 } },
+      { period: '2025', values: { total: 71 } },
+    ],
+    sources: [HOUSE_HISTORIAN_BAIC],
   },
 };
 

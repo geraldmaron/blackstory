@@ -66,7 +66,11 @@ export function PresidentialProfileVectors({
   const harmPct = Math.min(100, Math.round((scorecard.harms / maxPts) * 100));
 
   return (
-    <section className="bs-detail-scorecard" aria-labelledby="pres-vectors-heading">
+    <section
+      id="impact-scorecard"
+      className="bs-detail-scorecard"
+      aria-labelledby="pres-vectors-heading"
+    >
       <div className="bs-detail-scorecard__top">
         <div>
           <p className="bs-kicker bs-kicker--light" style={{ margin: '0 0 6px' }}>
@@ -141,7 +145,7 @@ export function PresidentialProfileVectors({
         {scorecard.cells.map((cell) => {
           const isNa = cell.state === 'not_applicable';
           const selected = filter === cell.vector;
-          const glyph = isNa ? '—' : SCORE_SHORT[cell.state];
+          const glyph = isNa ? 'n/a' : SCORE_SHORT[cell.state];
           return (
             <button
               key={cell.vector}
@@ -205,7 +209,10 @@ export function PresidentialProfileVectors({
 
       {/* Editorial Hairline-Ruled Ledger */}
       <ul className="bs-detail-scorecard__list" aria-label="Documented area assessments">
-        {visibleCells.map((cell) => {
+        {(filter === 'all'
+          ? visibleCells.filter((cell) => cell.assessment !== undefined)
+          : visibleCells
+        ).map((cell) => {
           const a = cell.assessment;
           return (
             <li key={cell.vector} className="bs-detail-scorecard__item">
@@ -255,6 +262,22 @@ export function PresidentialProfileVectors({
             </li>
           );
         })}
+
+        {filter === 'all' && visibleCells.some((cell) => cell.assessment === undefined) ? (
+          <li className="bs-detail-scorecard__item bs-detail-scorecard__item--quiet">
+            <p className="bs-pres-drawer__note" style={{ margin: 0 }}>
+              <strong>
+                Also in the {scorecard.eraApplicableCount}-area {scorecard.era.label} baseline (no
+                major documented presidential act):
+              </strong>{' '}
+              {visibleCells
+                .filter((cell) => cell.assessment === undefined)
+                .map((cell) => cell.label)
+                .join(', ')}
+              .
+            </p>
+          </li>
+        ) : null}
       </ul>
     </section>
   );

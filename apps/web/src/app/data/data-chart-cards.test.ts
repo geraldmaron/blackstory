@@ -32,7 +32,7 @@ test('every registry figure is on the page once or has a stand-in there', () => 
   // keep their ids, their own pages and their record embeds.
   const placed: readonly string[] = Object.values(DATA_FIGURE_GROUPS).flat();
   const moved = Object.keys(DATA_HUB_STAND_INS);
-  assert.equal(FIGURE_IDS.length, 26);
+  assert.equal(FIGURE_IDS.length, 31);
   assert.deepEqual([...placed, ...moved].sort(), [...FIGURE_IDS].sort());
   assert.equal(new Set(placed).size, placed.length);
   for (const standIn of Object.values(DATA_HUB_STAND_INS)) assert.ok(placed.includes(standIn));
