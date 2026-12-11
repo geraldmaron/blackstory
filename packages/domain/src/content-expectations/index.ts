@@ -20,7 +20,7 @@
 import type { EntityKind } from '../entity-kinds.js';
 
 /** Bump when any spec's requirements change; recorded on every audit result. */
-export const CONTENT_EXPECTATIONS_SPEC_VERSION = 2;
+export const CONTENT_EXPECTATIONS_SPEC_VERSION = 3;
 
 export type ResearchCoverageTier = 'minimal' | 'partial' | 'substantial';
 
@@ -59,7 +59,7 @@ export interface ContentExpectationSpec {
 const BASELINE: Omit<ContentExpectationSpec, 'appliesTo'> = {
   minNarrativeParagraphs: 1,
   requiresImpactStatement: false,
-  minDistinctSources: 1,
+  minDistinctSources: 2,
   minResearchCoverage: 'partial',
 };
 
@@ -107,7 +107,7 @@ export const CONTENT_EXPECTATIONS: Record<EntityKind, ContentExpectationSpec> = 
     minDistinctSources: 2,
     minResearchCoverage: 'partial',
   },
-  other: { appliesTo: 'other', ...BASELINE, minResearchCoverage: 'minimal' },
+  other: { appliesTo: 'other', ...BASELINE, minDistinctSources: 1, minResearchCoverage: 'minimal' },
 };
 
 /** Stories (chapters and entries); long-form by definition. */

@@ -19,23 +19,37 @@
  * "do independent publishers agree?", where it is not. Same corpus, two different questions.
  */
 import {
+  OPERATIONAL_TAG_RUBRIC_VERSION,
   evaluateContentExpectations,
   isEntityKind,
+  isValidTopicId,
+  mergeOperationalTags,
   type ContentAuditResult,
   type EntityKind,
+  type GapTag,
+  type OperationalTag,
   type ResearchCoverageTier,
+  type TierTag,
+  type WaveTag,
 } from '@repo/domain';
+import { findProseVoiceIssues } from '@repo/domain/editorial';
+import { isWikipediaHost } from './tier1-sources.ts';
 
 /** The subset of a public entity projection this audit reads. */
 export type AuditableProjection = {
   readonly id?: unknown;
   readonly kind?: unknown;
+  readonly displayName?: unknown;
+  readonly summary?: unknown;
   readonly historicalContext?: unknown;
   readonly extendedNarrative?: unknown;
   readonly impactStatement?: unknown;
   readonly researchCoverage?: unknown;
   readonly claims?: unknown;
   readonly related?: unknown;
+  readonly topicIds?: unknown;
+  readonly eraBuckets?: unknown;
+  readonly primaryImage?: unknown;
 };
 
 /** Triage verdict recorded per entity. */
@@ -45,6 +59,9 @@ export type EntityContentAudit = {
   readonly entityId: string;
   readonly kind: EntityKind;
   readonly verdict: TriageVerdict;
+  readonly tier: TierTag;
+  readonly gaps: readonly GapTag[];
+  readonly tags: readonly OperationalTag[];
   readonly result: ContentAuditResult;
   readonly distinctSourceCount: number;
   readonly narrativeParagraphs: number;
@@ -101,20 +118,94 @@ function countCaseReferences(related: unknown): number {
   }).length;
 }
 
+const LOWERCASE_BY_CHOICE: ReadonlySet<string> = new Set(['bell hooks']);
+const GENERIC_TOPIC_CATCHALLS: ReadonlySet<string> = new Set(['history', 'movement']);
+const HARD_VOICE_RULES: ReadonlySet<string> = new Set(['stock-phrase', 'source-term']);
+
+function isBridgePublisher(publisher: string): boolean {
+  return (
+    publisher === 'wikipedia.org' ||
+    publisher.endsWith('.wikipedia.org') ||
+    publisher === 'wikidata.org' ||
+    publisher.endsWith('.wikidata.org') ||
+    publisher === 'wikipedia_api' ||
+    publisher === 'wikidata_api'
+  );
+}
+
+function allClaimsAreBridge(claims: unknown): boolean {
+  if (!Array.isArray(claims) || claims.length === 0) return false;
+  let sawPublisher = false;
+  for (const claim of claims) {
+    const record =
+      claim !== null && typeof claim === 'object' ? (claim as Record<string, unknown>) : null;
+    const href = typeof record?.citationHref === 'string' ? record.citationHref : undefined;
+    if (href && isWikipediaHost(href)) {
+      sawPublisher = true;
+      continue;
+    }
+    const pub = citationPublisher(claim);
+    if (pub === null) return false;
+    sawPublisher = true;
+    if (!isBridgePublisher(pub)) return false;
+  }
+  return sawPublisher;
+}
+
+function hasBadTopics(rawTopics: unknown): boolean {
+  if (!Array.isArray(rawTopics) || rawTopics.length === 0) return false;
+  if (rawTopics.length > 5) return true;
+  for (const item of rawTopics) {
+    if (typeof item !== 'string') return true;
+    if (!isValidTopicId(item) || GENERIC_TOPIC_CATCHALLS.has(item)) return true;
+  }
+  return false;
+}
+
+function hasBadDisplayName(displayName: string | undefined): boolean {
+  if (displayName === undefined) return false;
+  const trimmed = displayName.trim();
+  if (trimmed.length < 3) return true;
+  if (/^[a-z]/u.test(trimmed) && !LOWERCASE_BY_CHOICE.has(trimmed)) return true;
+  return false;
+}
+
+function hasAiOrPosterProse(summary: string | undefined, context: string | undefined): boolean {
+  for (const text of [summary, context]) {
+    if (!text) continue;
+    for (const finding of findProseVoiceIssues(text)) {
+      if (HARD_VOICE_RULES.has(finding.rule)) return true;
+    }
+  }
+  return false;
+}
+
+export type AuditProjectionOptions = {
+  readonly existingTags?: readonly string[];
+  readonly caseReferenceSearchRecorded?: boolean;
+  readonly knownCaseReferenceCount?: number;
+  readonly waveTag?: WaveTag;
+};
+
 /**
- * Audits one projection. Returns `null` when the projection carries no id or a kind outside the
- * public ontology — an unaudited record is reported as such rather than being scored against a
- * spec that does not apply to it.
+ * Audits one projection against content expectations and derives its operational tier, gap tags,
+ * and merged workflow tags. Returns `null` when the projection carries no id or an unknown kind.
  */
-export function auditProjection(projection: AuditableProjection): EntityContentAudit | null {
+export function auditProjection(
+  projection: AuditableProjection,
+  options?: AuditProjectionOptions,
+): EntityContentAudit | null {
   const id = asText(projection.id);
   if (id === undefined || typeof projection.kind !== 'string' || !isEntityKind(projection.kind))
     return null;
 
+  const displayName = asText(projection.displayName);
+  const summary = asText(projection.summary);
   const historicalContext = asText(projection.historicalContext);
   const extendedNarrative = asText(projection.extendedNarrative);
   const distinctSourceCount = countDistinctSources(projection.claims);
   const coverage = asCoverage(projection.researchCoverage);
+  const narrativeParagraphs = [historicalContext, extendedNarrative].filter(Boolean).length;
 
   const result = evaluateContentExpectations({
     id,
@@ -124,21 +215,71 @@ export function auditProjection(projection: AuditableProjection): EntityContentA
       ? { impactStatement: asText(projection.impactStatement)! }
       : {}),
     caseReferenceCount: countCaseReferences(projection.related),
-    // No case-reference search has ever been recorded for these records. The spec treats an
-    // unrecorded search as a failure by design — an unsearched zero is not an attested zero —
-    // and this pass does not pretend otherwise by passing a fabricated `true`.
-    caseReferenceSearchRecorded: false,
+    caseReferenceSearchRecorded: options?.caseReferenceSearchRecorded ?? false,
+    ...(options?.knownCaseReferenceCount !== undefined
+      ? { knownCaseReferenceCount: options.knownCaseReferenceCount }
+      : {}),
     distinctSourceCount,
     ...(coverage !== undefined ? { researchCoverage: coverage } : {}),
+  });
+
+  const gaps: GapTag[] = [];
+  const bridgeOnly = allClaimsAreBridge(projection.claims);
+  if (bridgeOnly) gaps.push('gap:bridge-only');
+  if (distinctSourceCount < 2) gaps.push('gap:single-source');
+  if (narrativeParagraphs === 0) gaps.push('gap:no-context');
+  if (hasAiOrPosterProse(summary, historicalContext)) gaps.push('gap:ai-prose');
+  if (hasBadTopics(projection.topicIds)) gaps.push('gap:bad-topics');
+  if (hasBadDisplayName(displayName)) gaps.push('gap:bad-name');
+  if (Array.isArray(projection.eraBuckets) && projection.eraBuckets.length === 0) {
+    gaps.push('gap:missing-era');
+  }
+  if (projection.primaryImage === null) gaps.push('gap:no-image');
+  if (Array.isArray(projection.related) && projection.related.length === 0) {
+    gaps.push('gap:no-related');
+  }
+  if (result.failedCheckIds.includes('impact_statement')) gaps.push('gap:missing-impact');
+  if (result.failedCheckIds.includes('case_references')) gaps.push('gap:unsearched-cases');
+
+  let tier: TierTag;
+  if (
+    bridgeOnly ||
+    distinctSourceCount === 0 ||
+    gaps.includes('gap:bad-name') ||
+    (gaps.includes('gap:single-source') && gaps.includes('gap:no-context'))
+  ) {
+    tier = 'tier:T0-stub';
+  } else if (
+    !result.passed ||
+    gaps.includes('gap:single-source') ||
+    gaps.includes('gap:no-context') ||
+    gaps.includes('gap:ai-prose') ||
+    gaps.includes('gap:bad-topics') ||
+    gaps.includes('gap:missing-impact') ||
+    gaps.includes('gap:unsearched-cases')
+  ) {
+    tier = 'tier:T1-thin';
+  } else {
+    tier = 'tier:T2-corroborated';
+  }
+
+  const tags = mergeOperationalTags(options?.existingTags ?? [], {
+    tier,
+    gaps,
+    rubricVersion: OPERATIONAL_TAG_RUBRIC_VERSION,
+    ...(options?.waveTag !== undefined ? { waveTag: options.waveTag } : {}),
   });
 
   return {
     entityId: id,
     kind: projection.kind,
-    verdict: result.passed ? 'meets_bar' : 'needs_work',
+    verdict: tier === 'tier:T2-corroborated' ? 'meets_bar' : 'needs_work',
+    tier,
+    gaps,
+    tags,
     result,
     distinctSourceCount,
-    narrativeParagraphs: [historicalContext, extendedNarrative].filter(Boolean).length,
+    narrativeParagraphs,
   };
 }
 
@@ -150,6 +291,8 @@ export type TriageSummary = {
   readonly needsWork: number;
   /** How many records failed each check, most common first — the work queue, ranked. */
   readonly failuresByCheck: readonly { readonly checkId: string; readonly count: number }[];
+  readonly byTier: readonly { readonly tier: TierTag; readonly count: number }[];
+  readonly byGap: readonly { readonly gap: GapTag; readonly count: number }[];
   readonly byKind: readonly {
     readonly kind: string;
     readonly meetsBar: number;
@@ -162,11 +305,17 @@ export function summarizeAudits(
   totalRows: number,
 ): TriageSummary {
   const failureCounts = new Map<string, number>();
+  const tierCounts = new Map<TierTag, number>();
+  const gapCounts = new Map<GapTag, number>();
   const kindCounts = new Map<string, { meetsBar: number; needsWork: number }>();
 
   for (const audit of audits) {
     for (const checkId of audit.result.failedCheckIds) {
       failureCounts.set(checkId, (failureCounts.get(checkId) ?? 0) + 1);
+    }
+    tierCounts.set(audit.tier, (tierCounts.get(audit.tier) ?? 0) + 1);
+    for (const gap of audit.gaps) {
+      gapCounts.set(gap, (gapCounts.get(gap) ?? 0) + 1);
     }
     const bucket = kindCounts.get(audit.kind) ?? { meetsBar: 0, needsWork: 0 };
     if (audit.verdict === 'meets_bar') bucket.meetsBar += 1;
@@ -182,6 +331,12 @@ export function summarizeAudits(
     needsWork: audits.filter((a) => a.verdict === 'needs_work').length,
     failuresByCheck: [...failureCounts.entries()]
       .map(([checkId, count]) => ({ checkId, count }))
+      .sort((a, b) => b.count - a.count),
+    byTier: [...tierCounts.entries()]
+      .map(([tier, count]) => ({ tier, count }))
+      .sort((a, b) => a.tier.localeCompare(b.tier)),
+    byGap: [...gapCounts.entries()]
+      .map(([gap, count]) => ({ gap, count }))
       .sort((a, b) => b.count - a.count),
     byKind: [...kindCounts.entries()]
       .map(([kind, counts]) => ({ kind, ...counts }))

@@ -112,4 +112,42 @@ test('summarizeAudits ranks failed checks by how many records they block', () =>
   assert.equal(summary.needsWork, 2);
   assert.equal(summary.failuresByCheck[0]?.count, 2);
   assert.equal(summary.byKind[0]?.kind, 'place');
+  assert.ok(summary.byTier.some((t) => t.tier === 'tier:T0-stub' && t.count === 2));
+  assert.ok(summary.byTier.some((t) => t.tier === 'tier:T2-corroborated' && t.count === 1));
+});
+
+test('auditProjection flags 1-source person with poster prose and bad topics as T1-thin (no false pass)', () => {
+  const audit = auditProjection({
+    id: 'gap_addie_mae_collins',
+    kind: 'person',
+    displayName: 'Addie Mae Collins',
+    summary:
+      'Addie Mae Collins was one of four girls killed in the 1963 bombing, a pivotal act of racial violence.',
+    historicalContext:
+      'The 16th Street Baptist Church bombing was a terrorist attack by the Ku Klux Klan in Birmingham, Alabama.',
+    researchCoverage: 'partial',
+    topicIds: ['civil-rights', 'movement', 'not-a-real-topic'],
+    claims: [claim('https://npgallery.nps.gov/AssetDetail/NRIS/05000315')],
+  });
+  assert.ok(audit);
+  assert.equal(audit!.verdict, 'needs_work');
+  assert.equal(audit!.tier, 'tier:T1-thin');
+  assert.ok(audit!.gaps.includes('gap:single-source'));
+  assert.ok(audit!.gaps.includes('gap:bad-topics'));
+  assert.ok(audit!.tags.includes('state:queued'));
+  assert.equal(audit!.tags.includes('state:skip-stable'), false);
+});
+
+test('auditProjection marks Wikipedia-only records as T0-stub with gap:bridge-only', () => {
+  const audit = auditProjection({
+    id: 'disc_example',
+    kind: 'place',
+    displayName: 'Example Hall',
+    historicalContext: 'A historic meeting hall documented only on Wikipedia.',
+    researchCoverage: 'partial',
+    claims: [claim('https://en.wikipedia.org/wiki/Example_Hall')],
+  });
+  assert.ok(audit);
+  assert.equal(audit!.tier, 'tier:T0-stub');
+  assert.ok(audit!.gaps.includes('gap:bridge-only'));
 });

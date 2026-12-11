@@ -144,3 +144,45 @@ test('a boundary-age entity (exactly staleDays old) is treated as stale (inclusi
   assert.equal(result.include, true);
   assert.equal(result.reason, 'stale');
 });
+
+test('buildEnrichmentSelectorQuery supports operational tag filters and exhausted cooldown', () => {
+  const { sql, params } = buildEnrichmentSelectorQuery({
+    requireAnyTags: ['tier:T0-stub', 'tier:T1-thin'],
+    excludeTags: ['state:skip-stable', 'state:needs-opus'],
+    exhaustedCooldownDays: 180,
+  });
+  assert.deepEqual(params, [
+    DEFAULT_STALE_DAYS,
+    ['tier:T0-stub', 'tier:T1-thin'],
+    ['state:skip-stable', 'state:needs-opus'],
+    180,
+  ]);
+  assert.match(sql, /COALESCE\(ee\.notes -> 'tags', '\[\]'::jsonb\) \?\| \$2::text\[\]/u);
+  assert.match(
+    sql,
+    /AND NOT \(COALESCE\(ee\.notes -> 'tags', '\[\]'::jsonb\) \?\| \$3::text\[\]\)/u,
+  );
+  assert.match(sql, /\? 'state:exhausted'/u);
+});
+
+test('evaluateEnrichmentCandidacy skips stable and exhausted operational tags even when past staleDays', () => {
+  const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+  const stable = evaluateEnrichmentCandidacy({
+    ledger: freshLedger({
+      lastEnrichedAt: ninetyDaysAgo,
+      tags: ['tier:T2-corroborated', 'state:skip-stable', 'rubric:v3'],
+    }),
+    staleDays: 30,
+  });
+  assert.deepEqual(stable, { include: false, reason: 'operational_tag_skip' });
+
+  const exhaustedFresh = evaluateEnrichmentCandidacy({
+    ledger: freshLedger({
+      lastEnrichedAt: null,
+      updatedAt: ninetyDaysAgo,
+      tags: ['tier:T1-thin', 'state:exhausted', 'rubric:v3'],
+    }),
+    exhaustedCooldownDays: 180,
+  });
+  assert.deepEqual(exhaustedFresh, { include: false, reason: 'operational_tag_skip' });
+});

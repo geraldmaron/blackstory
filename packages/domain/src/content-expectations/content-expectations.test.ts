@@ -120,7 +120,7 @@ test('missing researchCoverage is treated as minimal, failing partial floors', (
     id: 'person-1',
     kind: 'person',
     narrativeBlocks: [PARA],
-    distinctSourceCount: 1,
+    distinctSourceCount: 2,
   });
   assert.deepEqual(result.failedCheckIds, ['research_coverage']);
 });

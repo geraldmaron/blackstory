@@ -3,8 +3,23 @@
  * evidence. An unchanged evidence digest and fresh result prevent repeated drafting calls.
  */
 import type pg from 'pg';
+import {
+  OPERATIONAL_TAG_RUBRIC_VERSION,
+  shouldSkipEnrichmentWave,
+  type OperationalTag,
+} from '@repo/domain';
 
 export const DEFAULT_STALE_DAYS = 30;
+export const DEFAULT_EXHAUSTED_COOLDOWN_DAYS = 180;
+
+/** Tags excluded by default on routine enrichment waves when tag filtering is enabled. */
+export const DEFAULT_WAVE_EXCLUDED_TAGS: readonly OperationalTag[] = [
+  'state:skip-stable',
+  'state:held-living',
+  'state:held-selfpub',
+  'state:held-identity',
+  'state:needs-opus',
+];
 
 export type EntityEnrichmentSelectorParams = {
   /** Re-include entities last enriched more than this many days ago. Default 30. */
@@ -24,6 +39,12 @@ export type EntityEnrichmentSelectorParams = {
    * whenever this filter is supplied, so leave it empty to sweep everything.
    */
   readonly lanes?: readonly string[];
+  /** Require at least one of these operational tags in `ee.notes->'tags'`. */
+  readonly requireAnyTags?: readonly OperationalTag[];
+  /** Exclude entities carrying any of these operational tags in `ee.notes->'tags'`. */
+  readonly excludeTags?: readonly OperationalTag[];
+  /** Exclude `state:exhausted` rows updated within this many days. Only added when supplied. */
+  readonly exhaustedCooldownDays?: number;
 };
 
 export type BuiltEnrichmentSelectorQuery = {
@@ -59,6 +80,8 @@ export function buildEnrichmentSelectorQuery(
   const staleDays = params.staleDays ?? DEFAULT_STALE_DAYS;
   const missingFields = params.missingFields ?? [];
   const lanes = params.lanes ?? [];
+  const requireAnyTags = params.requireAnyTags ?? [];
+  const excludeTags = params.excludeTags ?? [];
 
   const queryParams: unknown[] = [];
   const missingFieldClauses: string[] = [];
@@ -83,6 +106,27 @@ export function buildEnrichmentSelectorQuery(
     laneClause = `\n      AND lc.lane = ANY($${queryParams.length}::text[])`;
   }
 
+  let requireTagsClause = '';
+  if (requireAnyTags.length > 0) {
+    queryParams.push(requireAnyTags);
+    requireTagsClause = `\n      AND COALESCE(ee.notes -> 'tags', '[]'::jsonb) ?| $${queryParams.length}::text[]`;
+  }
+
+  let excludeTagsClause = '';
+  if (excludeTags.length > 0) {
+    queryParams.push(excludeTags);
+    excludeTagsClause = `\n      AND NOT (COALESCE(ee.notes -> 'tags', '[]'::jsonb) ?| $${queryParams.length}::text[])`;
+  }
+
+  let exhaustedClause = '';
+  if (params.exhaustedCooldownDays !== undefined) {
+    queryParams.push(params.exhaustedCooldownDays);
+    exhaustedClause = `\n      AND NOT (
+        COALESCE(ee.notes -> 'tags', '[]'::jsonb) ? 'state:exhausted'
+        AND ee.updated_at > now() - make_interval(days => $${queryParams.length}::int)
+      )`;
+  }
+
   /**
    * Exclude recently swept empty results with an AND condition. Missing-field OR branches would
    * otherwise reselect them indefinitely because acquisition does not set last_enriched_at.
@@ -103,7 +147,7 @@ export function buildEnrichmentSelectorQuery(
     LEFT JOIN research.landscape_candidates lc ON lc.id = re.entity_id
     WHERE (
       ${inclusionReasons.join('\n      OR ')}
-    )${laneClause}${retrySkippedClause}
+    )${laneClause}${requireTagsClause}${excludeTagsClause}${exhaustedClause}${retrySkippedClause}
     ORDER BY re.entity_id
   `;
 
@@ -126,10 +170,17 @@ export async function selectEntitiesForEnrichment(
 export type EnrichmentLedgerSnapshot = {
   readonly lastEnrichedAt: string | null;
   readonly evidenceDigest: string | null;
+  readonly tags?: readonly string[];
+  readonly updatedAt?: string | null;
 };
 
 export type EnrichmentCandidacyReason =
-  'never_enriched' | 'missing_field' | 'stale' | 'unchanged_evidence_fresh' | 'fresh';
+  | 'never_enriched'
+  | 'missing_field'
+  | 'stale'
+  | 'unchanged_evidence_fresh'
+  | 'fresh'
+  | 'operational_tag_skip';
 
 export type EnrichmentCandidacyResult = {
   readonly include: boolean;
@@ -148,6 +199,8 @@ export type EnrichmentCandidacyInput = {
    */
   readonly freshEvidenceDigest?: string | null;
   readonly staleDays?: number;
+  readonly exhaustedCooldownDays?: number;
+  readonly currentRubricVersion?: string;
   readonly now?: Date;
 };
 
@@ -160,6 +213,21 @@ export function evaluateEnrichmentCandidacy(
   input: EnrichmentCandidacyInput,
 ): EnrichmentCandidacyResult {
   const staleDays = input.staleDays ?? DEFAULT_STALE_DAYS;
+  const now = input.now ?? new Date();
+
+  if (input.ledger?.tags && input.ledger.tags.length > 0) {
+    const cooldownDays = input.exhaustedCooldownDays ?? DEFAULT_EXHAUSTED_COOLDOWN_DAYS;
+    const updatedMs = input.ledger.updatedAt ? Date.parse(input.ledger.updatedAt) : Number.NaN;
+    const exhaustedCooldownExpired =
+      Number.isFinite(updatedMs) && now.getTime() - updatedMs >= cooldownDays * 86_400_000;
+    const waveDecision = shouldSkipEnrichmentWave(input.ledger.tags, {
+      currentRubricVersion: input.currentRubricVersion ?? OPERATIONAL_TAG_RUBRIC_VERSION,
+      exhaustedCooldownExpired,
+    });
+    if (waveDecision.skip) {
+      return { include: false, reason: 'operational_tag_skip' };
+    }
+  }
 
   if (!input.ledger || input.ledger.lastEnrichedAt === null) {
     return { include: true, reason: 'never_enriched' };
@@ -168,7 +236,6 @@ export function evaluateEnrichmentCandidacy(
     return { include: true, reason: 'missing_field' };
   }
 
-  const now = input.now ?? new Date();
   const lastEnrichedAt = new Date(input.ledger.lastEnrichedAt);
   const staleMs = staleDays * 24 * 60 * 60 * 1000;
   const isStale = now.getTime() - lastEnrichedAt.getTime() >= staleMs;

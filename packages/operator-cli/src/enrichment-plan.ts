@@ -112,7 +112,13 @@ const NEED_TEMPLATES: Partial<Record<ResearchDeficitCode, NeedTemplate>> = {
     mandatory: true,
     contradictionSearch: true,
     queries: (s, ctx) => [
-      q('', `"${s}" scholarship history of technology`, 'peer-reviewed scholarship'),
+      q(
+        '',
+        ctx.inventionContext === true
+          ? `"${s}" scholarship history of technology`
+          : `"${s}" historical scholarship`,
+        'peer-reviewed scholarship',
+      ),
       q('', `"${s}" contemporaneous newspaper account`, 'period reporting'),
       ...(ctx.inventionContext === true
         ? [q('', `"${s}" patent dispute OR interference`, 'priority adjudication')]
@@ -229,11 +235,17 @@ const NEED_TEMPLATES: Partial<Record<ResearchDeficitCode, NeedTemplate>> = {
       `An attribution or firstness claim about ${s} has had no prior-art or alternative-attribution search.`,
     mandatory: true,
     contradictionSearch: true,
-    queries: (s) => [
-      q('', `"${s}" prior art`, 'prior art'),
-      q('', `"${s}" patent lawsuit OR dispute`, 'court or interference record'),
-      q('', `who invented before "${s}"`, 'competing claimant'),
-    ],
+    queries: (s, ctx) =>
+      ctx.inventionContext === true
+        ? [
+            q('', `"${s}" prior art`, 'prior art'),
+            q('', `"${s}" patent lawsuit OR dispute`, 'court or interference record'),
+            q('', `who invented before "${s}"`, 'competing claimant'),
+          ]
+        : [
+            q('', `earlier than "${s}" history`, 'prior claimant'),
+            q('', `"${s}" first disputed OR contested`, 'competing attribution'),
+          ],
   },
   unresolved_contradiction: {
     question: (s) => `Which account of ${s} does the better evidence support?`,

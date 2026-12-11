@@ -78,6 +78,29 @@ Map every factual clause to reviewed evidence; a bibliography about the person i
 not support for new career totals, date inferences or praise. Completeness is not a
 quota: leave a field absent rather than invent detail or repeat the summary.
 
+## Bulk grading, operational tags, and staging (MCP)
+
+Use the `blackstory-operator` MCP server (host-launched via `scripts/start-operator-mcp-op.sh`,
+no credentials exposed to the agent) for bulk grading and staging waves:
+
+- `research_audit` — grades the active release (`tier:T0-stub`, `tier:T1-thin`,
+  `tier:T2-corroborated`), computes `gap:*` tags, and bulk-upserts merged operational tags into
+  `research.entity_enrichment.notes.tags` (`state:skip-stable` skips clean records on future waves).
+  Operational tags are internal-only and never projected to `published.release_entities`.
+- `research_select_wave` — returns the next N eligible entity IDs from Postgres, skipping
+  `state:skip-stable`, active holds, escalations, and exhausted rows in 180-day cooldown.
+- `research_enrich_prepare` — call **before** sweeping to reuse already-captured evidence and
+  emit evidence-bound prompts (`160-1200` char summary bounds, 2–4 topics).
+- `research_sweep` — fetches deterministic sources (`nrhp`, `dc-hpo`, `wikipedia` reference-hops,
+  optional `websearchLeadsPath`) for rows missing evidence (keep NRHP PDF chunks ≤5 to stay under
+  the 3-minute MCP timeout).
+- `research_enrich_apply` — validates verbatim-cited drafts into `research.entity_enrichment`.
+- `research_apply_landscape` — stages validated drafts + single-fact `summaryClaims` onto
+  `research.landscape_candidates`.
+- `research_stage_batch` — runs capture, independent Sol claim/text review, ledgers, and publisher
+  dry-run. Defaults to `--stage-only` (writes eligible IDs to `<workDir>/staged-ready-ids.txt`
+  without touching live release or CDN until cutover).
+
 ## Output
 
 Per entity: field checklist (present / blank / blocked), proposed fills with source URLs,

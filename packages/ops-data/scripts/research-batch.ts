@@ -15,7 +15,11 @@
  *   DATABASE_URL="$ADMIN_DATABASE_URL" node --conditions development --import tsx \
  *     packages/ops-data/scripts/research-batch.ts --ids=id1,id2 --work-dir=<dir outside the repo> \
  *     --drafter-actor=<who wrote the text> --drafter-family=anthropic \
- *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct]
+ *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct] [--stage-only]
+ *
+ * --stage-only (with --apply) runs capture, claim review, both ledgers, and the publisher dry-run
+ * gate, then appends eligible ids to <work-dir>/staged-ready-ids.txt and stops before touching
+ * published.release_entities or dispatching the catalog republish workflow.
  *
  * Before anything else, records whose text fails `preReviewTextCheck` (lowercase display name, a
  * month with no year, an em dash) are held with the reason, so they never cost a Sol cycle.
@@ -28,7 +32,7 @@
  * alone, and so does a record the publisher's own gates skip.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -87,6 +91,19 @@ export function firstJson(stdout: string): Record<string, unknown> {
     }
   }
   throw new Error('step printed no JSON report');
+}
+
+/** Appends eligible ids to a deduplicated cutover manifest in the work dir. */
+export function recordStagedReadyIds(filePath: string, ids: readonly string[]): string[] {
+  const existing = existsSync(filePath)
+    ? readFileSync(filePath, 'utf8')
+        .split(/\r?\n/u)
+        .map((line) => line.trim())
+        .filter(Boolean)
+    : [];
+  const merged = [...new Set([...existing, ...ids.map((id) => id.trim()).filter(Boolean)])];
+  writeFileSync(filePath, `${merged.join('\n')}\n`);
+  return merged;
 }
 
 /** The ids the publisher's dry run lists as eligible, limited to the ones that were asked for. */
@@ -253,10 +270,12 @@ async function main(): Promise<void> {
   if (workDir.startsWith(REPO_ROOT)) throw new Error('--work-dir must be outside the repository');
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required (the admin login)');
   const correct = process.argv.includes('--correct');
+  const stageOnly = process.argv.includes('--stage-only');
   Object.assign(log, {
     startedAt: new Date().toISOString(),
     apply,
     correct,
+    stageOnly,
     attempted: requested,
   });
   const switches = await query<{ enabled: boolean }>(
@@ -464,6 +483,20 @@ async function main(): Promise<void> {
   if (skipped.length > 0) console.log(`Held by the publisher: ${skipped.join(', ')}`);
   log.heldAtPublisher = skipped;
   if (eligible.length === 0) throw new Error('the publisher finds no record eligible');
+  if (stageOnly) {
+    const stagedFile = join(workDir, 'staged-ready-ids.txt');
+    const totalStaged = recordStagedReadyIds(stagedFile, eligible);
+    log.stagedReady = eligible;
+    log.stagedReadyFile = stagedFile;
+    console.log(
+      `\nStaged ${eligible.length} ready for cutover (${totalStaged.length} total in ${stagedFile}): ${eligible.join(', ')}. ` +
+        `Held: ${[...held, ...passing.filter((id) => !eligible.includes(id))].join(', ') || 'none'}.`,
+    );
+    console.log(
+      'Nothing published to live release or CDN (--stage-only). Run publish-release-entities-incremental.ts at cutover.',
+    );
+    return;
+  }
   const publishArgs = [`--ids=${eligible.join(',')}`, ...correction];
   step('publish', publisher, publishArgs, { DRY_RUN: '0', INCREMENTAL_PUBLISH_APPLY: '1' });
   log.published = eligible;
