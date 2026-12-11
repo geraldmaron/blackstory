@@ -69,6 +69,7 @@ describe('DataScreen', () => {
     const { getAllByText, queryByText } = await render(<DataScreen />);
     expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
     expect(queryByText(/single cause|prove a cause/)).toBeNull();
+    expect(queryByText(/did not vanish/)).toBeNull();
     expect(queryByText(/Juxtaposition/)).toBeNull();
     expect(queryByText(/Phase 1/)).toBeNull();
     expect(queryByText('Metrics defined')).toBeNull();
