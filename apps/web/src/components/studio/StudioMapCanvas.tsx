@@ -235,7 +235,6 @@ export function StudioMapCanvas({
       mapRef.current = null;
     };
     // Mount once per container lifecycle
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sync preset camera changes when no site is hovered/selected

@@ -51,6 +51,7 @@ export function StudioWorkbench({
     <div className="studio-root" data-concept={concept}>
       <header className="st-topbar" aria-label="Studio concept switcher">
         <div className="st-topbar__brand">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static brand lockup */}
           <img
             src="/brand/lockup-dark.png"
             alt="BlackStory"

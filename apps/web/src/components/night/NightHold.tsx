@@ -38,8 +38,7 @@ export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
 
 /**
  * Full screen is one place, the Archive's map, because that is where the filters are. Asked for
- * on another page it opens there with the camera left where the reader had it; `wideBack` says
- * leaving it should return to the page that asked. Memory only.
+ * on another page it opens there with the camera left where the reader had it. Memory only.
  */
 /** From this width a list and the map stand side by side (56rem = 896px, covers 1000x800 laptops). */
 const SPLIT_FROM = '(min-width: 56rem)';
@@ -49,7 +48,6 @@ const ABOVE = '(max-width: 55.9375rem) and (min-height: 34rem)';
 const MAP_WIN = 0.44;
 
 let wide = false;
-let wideBack = false;
 
 /**
  * Keeps `--night-band` at the height of the page's top block, which the timeline and the map's
@@ -347,7 +345,6 @@ function HoldSteer({
     }
     if (!filters) {
       wide = true;
-      wideBack = true;
       router.push('/archive#map');
     }
   };

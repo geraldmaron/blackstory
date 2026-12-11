@@ -171,6 +171,7 @@ export function StudioPresidentialVectors({
           <article className="st-pres__detail" aria-label={`${active.title} presidential record`}>
             <div className="st-pres__detail-head">
               {active.portraitUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
                 <img
                   src={active.portraitUrl}
                   alt={active.portraitAlt ?? active.title}

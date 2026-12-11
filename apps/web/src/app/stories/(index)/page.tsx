@@ -76,6 +76,7 @@ function ChapterCard({
             border: '1px solid var(--bs-folio-rule)',
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */}
           <img
             src={item.heroImage.url}
             alt={item.heroImage.alt || item.title}

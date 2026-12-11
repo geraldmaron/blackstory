@@ -276,3 +276,14 @@ test('figure pages are listed at their own address', () => {
   assert.ok(new Set(urls).has('https://blackbook.example/data/D-01'));
   assert.equal(urls.filter((url) => url.endsWith('/data/D-09')).length, 1);
 });
+
+test('extraPaths includes canonical book and law pages without duplicating static routes', () => {
+  const urls = buildPublicSitemapEntries({
+    siteUrl: 'https://blackbook.example',
+    extraPaths: ['/books/stamped', '/law/civil-rights-act-1875', '/books/stamped', '/books', ' '],
+  }).map((entry) => entry.url);
+  assert.ok(new Set(urls).has('https://blackbook.example/books/stamped'));
+  assert.ok(new Set(urls).has('https://blackbook.example/law/civil-rights-act-1875'));
+  assert.equal(urls.filter((url) => url === 'https://blackbook.example/books/stamped').length, 1);
+  assert.equal(urls.filter((url) => url === 'https://blackbook.example/books').length, 1);
+});

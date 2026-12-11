@@ -384,6 +384,7 @@ export function ConceptUnifiedDossier({ data }: { readonly data: StudioRecordPay
       <article id="unified-reading-folio" className="st-mono__paper st-mono__paper--textured">
         <div className="st-mono__sheet">
           <div className="st-mono__folio-bar">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand lockup */}
             <img
               src="/brand/lockup-light.png"
               alt="BlackStory"

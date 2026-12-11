@@ -450,6 +450,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     aria-label={`Read full record for ${entry.title}`}
                   >
                     {entry.portraitUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
                       <img
                         src={entry.portraitUrl}
                         alt={entry.portraitAlt || entry.title}
@@ -598,6 +599,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                       aria-label={`Read full record for ${entry.title}`}
                     >
                       {entry.portraitUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
                         <img
                           src={entry.portraitUrl}
                           alt={entry.portraitAlt || entry.title}

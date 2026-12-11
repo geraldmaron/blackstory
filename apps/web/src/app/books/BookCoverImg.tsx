@@ -19,6 +19,7 @@ export function BookCoverImg({
 
   if (src && !failed) {
     return (
+      /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
       <img src={src} alt={`Cover of ${title}`} loading="lazy" onError={() => setFailed(true)} />
     );
   }
