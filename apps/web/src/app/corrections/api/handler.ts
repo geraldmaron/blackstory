@@ -12,6 +12,8 @@ import {
   type QuarantinedSubmissionRecord,
 } from '@repo/security';
 import { requirePrivacyPepper } from '@/lib/web-security';
+import { REQUEST_SIZE_LIMITS } from '@/lib/web-security/constants';
+import { createPublicRateLimitGuard } from '@/lib/web-security/public-rate-limit-guard';
 import { buildPublicCorrectionStatus } from '../public-status';
 import {
   validateAbuseReportSubmission,
@@ -39,6 +41,7 @@ import type { createCorrectionRateLimitGuard } from '../rate-limit-guard';
 export type CorrectionRouteDependencies = {
   readonly integrityGuard: CorrectionRequestIntegrityGuard;
   readonly rateLimitGuard: ReturnType<typeof createCorrectionRateLimitGuard>;
+  readonly statusRateLimitGuard?: ReturnType<typeof createPublicRateLimitGuard>;
   readonly store: CorrectionSubmissionStore;
   readonly privacyPepper: string;
   readonly campaignDetector?: ReturnType<typeof createSubmissionCampaignDetector>;
@@ -54,8 +57,41 @@ export type CorrectionRouteDependencies = {
   readonly notify?: Notifier;
 };
 
-function jsonError(status: number, error: string, extra?: Record<string, unknown>): Response {
-  return NextResponse.json({ error, ...extra }, { status });
+function jsonError(
+  status: number,
+  error: string,
+  extra?: Record<string, unknown>,
+  headers?: HeadersInit,
+): Response {
+  return NextResponse.json({ error, ...extra }, { status, ...(headers ? { headers } : {}) });
+}
+
+async function readJsonBodyWithLimit(
+  request: Request,
+  maxBytes: number = REQUEST_SIZE_LIMITS.jsonBody,
+): Promise<
+  | { readonly ok: true; readonly body: unknown }
+  | { readonly ok: false; readonly response: Response }
+> {
+  const statedLength = Number(request.headers.get('content-length'));
+  if (Number.isFinite(statedLength) && statedLength > maxBytes) {
+    return { ok: false, response: jsonError(413, 'payload_too_large') };
+  }
+  let raw: ArrayBuffer;
+  try {
+    raw = await request.arrayBuffer();
+  } catch {
+    return { ok: false, response: jsonError(400, 'invalid_json') };
+  }
+  if (raw.byteLength > maxBytes) {
+    return { ok: false, response: jsonError(413, 'payload_too_large') };
+  }
+  try {
+    const text = new TextDecoder().decode(raw);
+    return { ok: true, body: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, response: jsonError(400, 'invalid_json') };
+  }
 }
 
 function networkTokenFor(clientIp: string, pepper: string): string {
@@ -130,12 +166,9 @@ export async function handleCorrectionSubmitRequest(
   if (!guard.allowed) return guard.response;
 
   try {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonError(400, 'invalid_json');
-    }
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.body;
 
     const validation = validateCorrectionSubmission(body as CorrectionSubmissionInput);
     if (!validation.valid) {
@@ -199,20 +232,42 @@ export async function handleCorrectionSubmitRequest(
 
 export async function handleCorrectionStatusRequest(
   request: Request,
-  deps: Pick<CorrectionRouteDependencies, 'store' | 'privacyPepper'>,
+  deps: Pick<CorrectionRouteDependencies, 'store' | 'privacyPepper' | 'statusRateLimitGuard'>,
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const receiptCode = url.searchParams.get('receipt')?.trim();
-  if (!receiptCode) {
-    return jsonError(400, 'receipt_required');
+  const noStoreHeaders = { 'Cache-Control': 'private, no-store' };
+  const clientIp = clientIpFrom(request);
+  const rateDecision = deps.statusRateLimitGuard?.evaluate({
+    subject: 'anonymous',
+    ...(clientIp ? { clientIp } : {}),
+    clientAttested: true,
+  });
+  if (rateDecision && !rateDecision.allowed) {
+    const denied = deps.statusRateLimitGuard!.formatDeniedResponse(rateDecision);
+    return NextResponse.json(denied.body, {
+      status: denied.status,
+      headers: { ...noStoreHeaders, ...denied.headers },
+    });
   }
 
-  const stored = await deps.store.getByReceiptCode(receiptCode, deps.privacyPepper);
-  if (!stored) {
-    return jsonError(404, 'not_found');
-  }
+  try {
+    const url = new URL(request.url);
+    const receiptCode = url.searchParams.get('receipt')?.trim();
+    if (!receiptCode) {
+      return jsonError(400, 'receipt_required', undefined, noStoreHeaders);
+    }
 
-  return NextResponse.json({ status: toPublicStatus(stored) }, { status: 200 });
+    const stored = await deps.store.getByReceiptCode(receiptCode, deps.privacyPepper);
+    if (!stored) {
+      return jsonError(404, 'not_found', undefined, noStoreHeaders);
+    }
+
+    return NextResponse.json(
+      { status: toPublicStatus(stored) },
+      { status: 200, headers: noStoreHeaders },
+    );
+  } finally {
+    if (rateDecision) deps.statusRateLimitGuard?.release(rateDecision.key);
+  }
 }
 
 export async function handleCorrectionAppealRequest(
@@ -223,12 +278,9 @@ export async function handleCorrectionAppealRequest(
   if (!guard.allowed) return guard.response;
 
   try {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonError(400, 'invalid_json');
-    }
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.body;
 
     const input = body as AppealSubmissionInput & { readonly sourceUrl?: string | undefined };
     const stored = await deps.store.getByReceiptCode(
@@ -318,12 +370,9 @@ export async function handleCorrectionAbuseReportRequest(
   if (!guard.allowed) return guard.response;
 
   try {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonError(400, 'invalid_json');
-    }
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.body;
 
     const validation = validateAbuseReportSubmission(body as AbuseReportInput);
     if (!validation.valid) {
@@ -380,7 +429,10 @@ export function getDefaultCorrectionStore(): CorrectionSubmissionStore {
 }
 
 let defaultGuards:
-  | Pick<CorrectionRouteDependencies, 'integrityGuard' | 'rateLimitGuard' | 'campaignDetector'>
+  | Pick<
+      CorrectionRouteDependencies,
+      'integrityGuard' | 'rateLimitGuard' | 'statusRateLimitGuard' | 'campaignDetector'
+    >
   | undefined;
 
 export async function buildDefaultCorrectionRouteDependencies(): Promise<CorrectionRouteDependencies> {
@@ -389,6 +441,7 @@ export async function buildDefaultCorrectionRouteDependencies(): Promise<Correct
   defaultGuards ??= {
     integrityGuard: createCorrectionRequestIntegrityGuard(),
     rateLimitGuard: createCorrectionRateLimitGuard(),
+    statusRateLimitGuard: createPublicRateLimitGuard('sourceInspection'),
     campaignDetector: createSubmissionCampaignDetector(),
   };
   return {

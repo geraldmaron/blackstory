@@ -67,6 +67,7 @@ export function isPublicDocumentCacheable(request: NextRequest): boolean {
   const pathname = request.nextUrl.pathname;
   if (pathname.startsWith('/corrections/status')) return false;
   if (pathname === '/design-system' || pathname.startsWith('/design-system/')) return false;
+  if (pathname === '/_studio' || pathname.startsWith('/_studio/')) return false;
   return surfaceClassFor(pathname) !== null;
 }
 
@@ -178,7 +179,9 @@ async function resolveProxyResponse(request: NextRequest): Promise<NextResponse>
     request.nextUrl.pathname === '/admin' ||
     request.nextUrl.pathname.startsWith('/admin/') ||
     request.nextUrl.pathname === '/design-system' ||
-    request.nextUrl.pathname.startsWith('/design-system/')
+    request.nextUrl.pathname.startsWith('/design-system/') ||
+    request.nextUrl.pathname === '/_studio' ||
+    request.nextUrl.pathname.startsWith('/_studio/')
   ) {
     return adminAuthGate(request);
   }

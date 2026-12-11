@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { createQuarantinedSubmission } from '@repo/security';
 import { saveQuarantinedRecord } from '@/lib/public-data/corrections-store';
 import { requirePrivacyPepper } from '@/lib/web-security';
+import { REQUEST_SIZE_LIMITS } from '@/lib/web-security/constants';
 import { notify } from '@/lib/notify/notify';
 import { createSubmitLeadRequestIntegrityGuard } from '../request-integrity-guard';
 import { createSubmitLeadRateLimitGuard } from '../rate-limit-guard';
@@ -35,13 +36,6 @@ function networkTokenFor(clientIp: string, pepper: string): string {
 export async function POST(request: Request): Promise<Response> {
   const clientIp = clientIpFrom(request);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonError(400, 'invalid_json');
-  }
-
   const integrityDecision = await requestIntegrityGuard({ headers: request.headers });
   if (!integrityDecision.allowed) {
     return jsonError(integrityDecision.status, 'request_integrity_required', {
@@ -63,6 +57,22 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
+    const statedLength = Number(request.headers.get('content-length'));
+    if (Number.isFinite(statedLength) && statedLength > REQUEST_SIZE_LIMITS.jsonBody) {
+      return jsonError(413, 'payload_too_large');
+    }
+
+    let body: unknown;
+    try {
+      const raw = await request.arrayBuffer();
+      if (raw.byteLength > REQUEST_SIZE_LIMITS.jsonBody) {
+        return jsonError(413, 'payload_too_large');
+      }
+      body = JSON.parse(new TextDecoder().decode(raw)) as unknown;
+    } catch {
+      return jsonError(400, 'invalid_json');
+    }
+
     const validation = validateLeadSubmission(body as LeadSubmissionInput);
     if (!validation.valid) {
       return jsonError(400, 'validation_failed', { issues: validation.issues });

@@ -149,8 +149,15 @@ test('a place page sets no cookie, so the edge can keep it', async () => {
   assert.equal(response.headers.get('set-cookie'), null);
 });
 
-test('component fixtures require staff authentication and never receive public CDN caching', async () => {
-  for (const path of ['/design-system', '/design-system/', '/design-system/fixture.png']) {
+test('component fixtures and studio workbench require staff authentication and never receive public CDN caching', async () => {
+  for (const path of [
+    '/design-system',
+    '/design-system/',
+    '/design-system/fixture.png',
+    '/_studio',
+    '/_studio/',
+    '/_studio/fixture.png',
+  ]) {
     const response = await proxy(requestFor(path));
     assert.equal(response.status, 307);
     assert.match(new URL(response.headers.get('location')!).pathname, /^\/admin\/login\/?$/);
