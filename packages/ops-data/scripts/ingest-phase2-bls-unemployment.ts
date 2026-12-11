@@ -37,7 +37,7 @@ import pg from 'pg';
 // (ingest-phase1-cps-a1.ts).
 const NATION_JURISDICTION = 'nation:US';
 const NATION_BOUNDARY_VERSION = 'national';
-const NATION_DATASET_VINTAGE = '2026-09-12';
+const NATION_DATASET_VINTAGE = '2026-12-10';
 
 interface BlsSeriesData {
   readonly seriesId: string;
@@ -92,11 +92,11 @@ function normalizePgConnectionString(connectionString: string): {
 
 /**
  * Streams and filters the BLS bulk Labor Force Statistics file as an alternative to the API's
- * request quota. Retain series/year/period identifiers and send an identifying User-Agent. Do
+ * request quota. Retain series/year/period identifiers and send a User-Agent. Do
  * not buffer the full distribution in memory.
  */
 const BLS_FLAT_FILE_URL = 'https://download.bls.gov/pub/time.series/ln/ln.data.1.AllData';
-const BLS_FLAT_FILE_USER_AGENT = 'BlackStory research ingest (geraldmarondagher@gmail.com)';
+const BLS_FLAT_FILE_USER_AGENT = 'research-ingest';
 
 async function fetchBlsDataFromFlatFile(
   seriesIds: readonly string[],
@@ -123,7 +123,9 @@ async function fetchBlsDataFromFlatFile(
     const period = (parts[2] ?? '').trim();
     if (!/^M(0[1-9]|1[0-2])$/.test(period)) return;
     const value = (parts[3] ?? '').trim();
-    if (value === '' || value === '-') return;
+    // '-' is a month BLS lists with no value (October 2025 was not collected). Keep the row: it
+    // is how the annual average knows BLS has closed out the year.
+    if (value === '') return;
     byySeries.get(seriesId)?.push({ year: (parts[1] ?? '').trim(), period, value });
   };
 
@@ -231,6 +233,7 @@ async function fetchBlsData(seriesIds: readonly string[]): Promise<Map<string, B
 
 function computeAnnualAverages(monthlyData: BlsSeriesData['data']): Map<number, AnnualAverage> {
   const byYear = new Map<number, number[]>();
+  const monthsListed = new Map<number, number>();
 
   for (const record of monthlyData) {
     const year = Number(record.year);
@@ -242,6 +245,7 @@ function computeAnnualAverages(monthlyData: BlsSeriesData['data']): Map<number, 
     const monthNum = Number(period.slice(1));
     if (monthNum < 1 || monthNum > 12) continue;
 
+    monthsListed.set(year, (monthsListed.get(year) ?? 0) + 1);
     const value = Number(record.value);
     if (isNaN(value)) continue;
 
@@ -253,10 +257,12 @@ function computeAnnualAverages(monthlyData: BlsSeriesData['data']): Map<number, 
 
   const annualAverages = new Map<number, AnnualAverage>();
   for (const [year, values] of byYear.entries()) {
-    // Require a full 12 months before writing an "annual average" — otherwise the
-    // in-progress current calendar year (e.g. Jan–Aug) gets averaged over a partial
-    // set of months and written as if it were a complete annual observation.
-    if (values.length === 12) {
+    // Require BLS to have listed all 12 months before writing an "annual average" — otherwise
+    // the in-progress current calendar year (e.g. Jan–Aug) gets averaged over a partial set of
+    // months and written as if it were a complete annual observation. A listed month with no
+    // value is left out of the average, as BLS does: "Annual estimates for 2025 are 11-month
+    // averages that exclude October."
+    if (monthsListed.get(year) === 12) {
       const average = values.reduce((a, b) => a + b, 0) / values.length;
       annualAverages.set(year, {
         year,
@@ -419,6 +425,7 @@ async function applyObservations(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'observed',$10,$11,$12::timestamptz,$13,$14::jsonb)
          ON CONFLICT (id) DO UPDATE SET
            estimate = EXCLUDED.estimate,
+           dataset_vintage = EXCLUDED.dataset_vintage,
            content_hash = EXCLUDED.content_hash,
            retrieved_at = EXCLUDED.retrieved_at,
            metadata = EXCLUDED.metadata`,

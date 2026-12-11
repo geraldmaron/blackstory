@@ -1026,9 +1026,9 @@ export function mergeDataPageIndicatorBundle(
     rows.filter((row) => Number(row.referencePeriod) >= 1972),
     {
       id: 'work-bls-unemployment-nation',
-      title: 'Unemployment rate, 1972 to 2024',
+      title: 'Unemployment rate, 1972 to 2025',
       caption:
-        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey.',
+        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown.',
       geographyLabel: 'United States',
       unit: 'percent',
       yAxisLabel: 'Unemployment rate',
