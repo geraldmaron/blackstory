@@ -20,7 +20,10 @@ void React;
 export function NightPlace({
   onPlace,
   stay = false,
+  autoFocus = false,
 }: {
+  /** True when the reader came to type a place (`/locate`): the field takes focus. */
+  readonly autoFocus?: boolean;
   /** Given, a typed place is handed here (the full-screen map goes to it) and not to Nearby. */
   readonly onPlace?: (name: string, c: readonly [number, number]) => void;
   /** True on the Archive: a town or an address moves this page's map instead of opening Nearby. */
@@ -45,6 +48,7 @@ export function NightPlace({
     <div className="ds-night-place">
       <PlaceControl
         catalogFeatures={[]}
+        autoFocus={autoFocus}
         offersRecords={false}
         placed={false}
         radiusId="all"

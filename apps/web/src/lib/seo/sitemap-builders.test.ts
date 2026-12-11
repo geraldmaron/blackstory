@@ -32,9 +32,9 @@ test('the sitemap never advertises a URL that redirects', () => {
     releaseGeneratedAt: '2026-07-17T00:00:00.000Z',
   });
   const urls = entries.map((entry) => entry.url);
-  // The map view is listed at its own address, the one sitemap URL with a query. The 4a
-  // addresses redirect to `/archive` in phase 4b, so none of them is listed.
-  assert.ok(urls.some((url) => url.endsWith('/archive?view=map')));
+  // The 4a addresses redirect to `/archive` in phase 4b, and `/archive?view=map` redirects to
+  // `/archive#map` (the same document), so none of them is listed.
+  assert.ok(!urls.some((url) => url.includes('view=map')), '/archive?view=map redirects');
   for (const retired of ['/explore', '/records', '/collections', '/history']) {
     assert.ok(!urls.some((url) => url.endsWith(retired)), `${retired} redirects`);
   }
@@ -134,11 +134,13 @@ test('a destination is left out of the sitemap only on purpose', () => {
   // that 404s. The web page exists now, so /terms came off the list and into the sitemap.
   // /story left this list by leaving the registry entirely when the route was deprecated.
   // /lives is now a public immersive room (crawl monthly). Only /design-system stays out.
+  // /archive?view=map is an alias: it redirects to `/archive#map`, the same document as
+  // `/archive` (owner, 2026-12-10: the list and the map are one destination).
   // Any further omission is an oversight until someone records why.
   const omitted = allDestinations()
     .filter((destination) => destination.crawl === undefined)
     .map((destination) => destination.path);
-  assert.deepEqual(omitted.sort(), ['/design-system']);
+  assert.deepEqual(omitted.sort(), ['/archive?view=map', '/design-system']);
 });
 
 test('the sitemap is the registry, not a second list of the same routes', () => {

@@ -177,7 +177,7 @@ describe('destination registry · the footer is derived, not authored', () => {
     assert.deepEqual(
       columns.map((column) => column.items.map((item) => item.href)),
       [
-        ['/archive', '/archive?view=map', '/law', '/books', '/presidents'],
+        ['/archive', '/law', '/books', '/presidents'],
         ['/stories', '/data', '/lives', '/memorial'],
         ['/about', '/faq', '/methodology', '/sources', '/errata'],
         ['/submit', '/corrections', '/support'],
@@ -257,7 +257,7 @@ describe('destination registry · the main menu', () => {
     assert.deepEqual(
       NAV_SECTIONS.map((section) => [section.label, section.href, section.items.length]),
       [
-        ['Archive', '/archive', 5],
+        ['Archive', '/archive', 4],
         ['Stories', '/stories', 0],
         ['Data', '/data', 2],
         ['Memorial', '/memorial', 0],
@@ -266,7 +266,8 @@ describe('destination registry · the main menu', () => {
     );
     const panel = (id: string) =>
       NAV_SECTIONS.find((section) => section.id === id)!.items.map((item) => item.label);
-    assert.deepEqual(panel('archive'), ['All records', 'Map', 'Law', 'Banned books', 'Presidents']);
+    // No "Map": the map is the Archive's own stage (owner, 2026-12-10).
+    assert.deepEqual(panel('archive'), ['All records', 'Law', 'Banned books', 'Presidents']);
     assert.deepEqual(panel('data'), ['Data', 'Lives']);
     assert.deepEqual(panel('about'), [
       'About',

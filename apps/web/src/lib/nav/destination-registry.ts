@@ -103,10 +103,9 @@ type WebPresentation = {
 
 const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freeze({
   home: { kind: 'PLACE', crawl: { changeFrequency: 'daily', priority: 1 } },
-  'archive-map': {
-    kind: 'MAP',
-    crawl: { changeFrequency: 'daily', priority: 0.9 },
-  },
+  // Not crawled: `/archive?view=map` is an alias that redirects to `/archive#map`, the same
+  // document as `/archive`, so the sitemap would teach a URL that disowns itself.
+  'archive-map': { kind: 'MAP' },
   stories: {
     kind: 'LONG FORM',
     crawl: { changeFrequency: 'weekly', priority: 0.8 },
@@ -397,7 +396,8 @@ const NAV_SECTION_SPEC: readonly {
 }[] = [
   {
     id: 'archive',
-    items: [['archive', 'All records'], ['archive-map'], ['law'], ['books'], ['presidents']],
+    // No "Map" entry: the map is the Archive's own stage, opened full screen by its button.
+    items: [['archive', 'All records'], ['law'], ['books'], ['presidents']],
     own: ['/explore', '/records', '/entity', '/place', '/invention'],
   },
   { id: 'stories', items: [] },

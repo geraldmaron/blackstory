@@ -286,7 +286,7 @@ function HoldSteer({
       wide = false;
       setFull(false);
       // The address stops asking for the full map once the reader has closed it.
-      if (window.location.hash === '#map')
+      if (window.location.hash.startsWith('#map'))
         window.history.replaceState(
           window.history.state,
           '',
@@ -299,14 +299,17 @@ function HoldSteer({
       setFull(true);
     }
   };
-  // The menu's "Map" is the Archive with its map open to the whole window (`/archive#map`). The
-  // router sets a fragment without a hashchange event, so it is read after each render.
+  // An old map address lands on the Archive with its map open to the whole window (`#map`, or
+  // `#map-find` from `/locate`, which also focuses the place field). The router sets a fragment
+  // without a hashchange event, so it is read after each render.
   const asked = useRef(false);
+  const [find, setFind] = useState(false);
   useEffect(() => {
-    const want = filters && window.location.hash === '#map';
+    const want = filters && window.location.hash.startsWith('#map');
     if (want && !asked.current) {
       wide = true;
       setFull(true);
+      setFind(window.location.hash === '#map-find');
     }
     asked.current = want;
   });
@@ -435,6 +438,7 @@ function HoldSteer({
       {full ? (
         <div className="ds-night-fullbar ds-night-place">
           <NightPlace
+            autoFocus={find}
             onPlace={(_name, c) => {
               setPicked(null);
               engine.select(own);

@@ -30,7 +30,6 @@ describe('SiteFooter', () => {
     assert.deepEqual(titles, ['Archive', 'Stories and Data', 'About', 'Take part']);
     for (const href of [
       '/archive',
-      '/archive?view=map',
       '/law',
       '/books',
       '/presidents',

@@ -9,9 +9,7 @@
  */
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { recordsQueryFromExplore } from '../../lib/discovery/explore-collection';
-import { parseExploreSearchParams } from '../../lib/map-experience/url-state';
-import { recordsHref } from '../../lib/records/records-query';
+import { archiveMapHref } from '../../lib/redirects/archive-routing';
 import { ListView, listMetadata, type ArchiveParams } from './list-view';
 
 // Every address is one reader's filter set over live data; nothing here is a static page.
@@ -19,16 +17,10 @@ export const dynamic = 'force-dynamic';
 
 type ArchivePageProps = { readonly searchParams: Promise<ArchiveParams> };
 
-/**
- * `view=map` is the Archive with its map open to the whole window: the same narrowing as the
- * list, with `#map`, which the map's controls read (`NightHold`). A fragment, because the proxy
- * strips any query parameter the list does not own.
- */
+/** `view=map`: the proxy answers it first (`archiveLensRedirect`); this is the fallback. */
 function mapAsList(params: ArchiveParams): string | null {
   const view = Array.isArray(params.view) ? params.view[0] : params.view;
-  if (view?.trim().toLowerCase() !== 'map') return null;
-  const list = recordsHref(recordsQueryFromExplore(parseExploreSearchParams(params)));
-  return `${list}#map`;
+  return view?.trim().toLowerCase() === 'map' ? archiveMapHref(params) : null;
 }
 
 export async function generateMetadata({ searchParams }: ArchivePageProps): Promise<Metadata> {

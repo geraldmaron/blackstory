@@ -37,7 +37,6 @@ export type BuildSitemapOptions = {
 
 const ARCHIVE_PATHS_BEFORE: Readonly<Record<string, string>> = {
   '/archive': '/records',
-  '/archive?view=map': '/explore',
 };
 
 /**

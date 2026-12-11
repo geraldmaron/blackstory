@@ -84,7 +84,7 @@ test('a rule onto /archive is temporary; every other config rule is permanent', 
   }
   assert.deepEqual(
     RULES.filter((rule) => !rule.permanent).map((rule) => rule.source),
-    ['/facts', '/facts/:path*', '/locate', '/library', '/rooms', '/inventions'],
+    ['/facts', '/facts/:path*', '/library', '/rooms', '/inventions'],
   );
 });
 
@@ -142,7 +142,6 @@ test('every folded path reaches its surface in exactly one hop', () => {
     ['/myths/anything', '/stories'],
     ['/legal', '/law'],
     ['/map', '/'],
-    ['/locate', '/archive'],
   ] as const;
 
   for (const [from, to] of oneHop) {
@@ -157,13 +156,13 @@ test('/legal keeps its slug rather than dumping every statute on the index', () 
   assert.equal(rule?.destination, '/law/:path*');
 });
 
-test('/locate opens the map view with the place finder, carrying the focus-instruction param', () => {
-  // Full destination with its query string, not just the bare path (see this file's doc
-  // comment): `?find=place` is what actually opens the place field on arrival, and a rule that
-  // dropped it on the way would look correct against `/archive` alone.
-  const rule = RULES.find((entry) => entry.source === '/locate');
-  assert.equal(rule?.destination, '/archive?view=map&find=place');
-  assert.equal(rule?.permanent, false);
+test('/locate has no config rule: the proxy sends it to the place finder in one hop', () => {
+  // A config rule runs before the proxy, so one here would cost the reader a second hop
+  // (archive-routing.test.ts holds `/locate` -> `/archive#map-find`).
+  assert.equal(
+    RULES.find((entry) => entry.source === '/locate'),
+    undefined,
+  );
   assert.equal(
     RULES.find((entry) => entry.source === '/inventions')?.destination,
     '/archive?kind=inventions',
@@ -176,7 +175,7 @@ test('/map lands on the front page; /explore has no config rule, least of all a 
   assert.ok(map, '/map must have a config rule');
   assert.equal(map?.destination, '/');
   assert.equal(map?.permanent, true);
-  // Its temporary move to `/archive?view=map` is the proxy's (archive-routing.test.ts).
+  // Its temporary move to the Archive's full-screen map is the proxy's (archive-routing.test.ts).
   assert.equal(explore, undefined, '/explore must not 308 (Chrome RSC cache hazard)');
 });
 
