@@ -4,6 +4,14 @@
 # Source xlsx: https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx
 # Fetched 2026-07-24; SHA-256 of xlsx: b38d248dfa9e13e41fed0dce1fe3255068bbfc57a379b317f43e709221541d70
 # Table title covers November 1964 to 2020 (2024 not published in this file).
+# 2024 ROW: Table A-1 had not been extended past 2020 when checked on 2026-12-10, so the 2024
+# row comes from the November 2024 detailed tables, Table 4b, UNITED STATES rows, columns
+# 'Percent voted (Citizen)' and 'Percent registered (Citizen)':
+#   https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx
+#   Fetched 2026-12-10; SHA-256 fa33c7db6986e49eab1b1930fa1e9bd64f966b9be74a056d0e237cbc1431155b
+# Same groups as A-1: the 2020 Table 4b rows 'White non-Hispanic alone', 'Black alone', 'Asian
+# alone' and 'Hispanic (of any race)' equal the A-1 2020 row cell for cell (70.9, 62.6, 59.7,
+# 53.7; registered 69.0 and 76.5). Replace this row from A-1 once Census extends that table.
 #
 # 1964-1976 (repo-zxjz.8 backfill): Table A-1's "Black" column has no Hispanic-origin
 # split in any year, so black_citizen_pct/black_registered_citizen_pct for these years
@@ -30,6 +38,7 @@
 # one, falling back to the total-population figure for years without a citizen count
 # (1968-1976 Black; all of 1964), matching the existing turnout columns' convention.
 year,white_non_hispanic_citizen_pct,black_citizen_pct,asian_citizen_pct,hispanic_citizen_pct,black_registered_citizen_pct,white_non_hispanic_registered_citizen_pct,white_incl_hispanic_pct
+2024,70.5,59.6,57.1,50.6,70.1,77.7,
 2020,70.9,62.6,59.7,53.7,69.0,76.5,
 2016,65.3,59.4,49.0,47.6,69.4,73.9,
 2012,64.1,66.2,47.3,48.0,73.1,73.7,

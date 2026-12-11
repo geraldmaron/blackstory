@@ -107,6 +107,12 @@ const FEDERAL_RESERVE_SCF = {
   url: 'https://www.federalreserve.gov/econres/scfindex.htm',
 } as const;
 
+// The Fed's file of medians by race, every wave restated in the newest wave's dollars.
+const FEDERAL_RESERVE_SCF_MEDIANS = {
+  label: 'Federal Reserve, Survey of Consumer Finances, medians by race and ethnicity (data file)',
+  url: 'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv',
+} as const;
+
 const BJS_NPS = {
   label: 'Bureau of Justice Statistics, National Prisoner Statistics',
   url: 'https://bjs.ojp.gov/data-collection/nps',
@@ -144,6 +150,12 @@ const CENSUS_INCOME_TABLE_H5 = {
 const CENSUS_VOTING_TABLE_A1 = {
   label: 'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
   url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx',
+} as const;
+
+// Table A-1 stopped at 2020 when last checked; the 2024 point is read from this table.
+const CENSUS_VOTING_2024_TABLE_4B = {
+  label: 'U.S. Census Bureau, Voting and Registration in the Election of November 2024, Table 4b',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx',
 } as const;
 
 const BJS_ADMISSIONS_1926_86 = {
@@ -195,14 +207,14 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-scf-median-nation',
     title: 'Median family net worth, Black vs White',
     caption:
-      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2022 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context.',
+      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2025 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context.',
     geographyLabel: 'United States',
-    referencePeriod: '2022',
-    primary: { label: 'Black families', value: 44_900, unit: 'usd' },
-    comparison: { label: 'White non-Hispanic families', value: 285_000, unit: 'usd' },
+    referencePeriod: '2025',
+    primary: { label: 'Black families', value: 36_420, unit: 'usd' },
+    comparison: { label: 'White non-Hispanic families', value: 332_120, unit: 'usd' },
     ratioLabel: 'White-to-Black wealth ratio',
-    ratioValue: 6.3,
-    sources: [FEDERAL_RESERVE_SCF],
+    ratioValue: 9.1,
+    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
     themeId: 'wealth_gap',
     themeQuestionId: 'Q3',
   },
@@ -210,29 +222,30 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-scf-median-trend-nation',
     title: 'Median family net worth since 1989',
     caption:
-      'Every Survey of Consumer Finances wave, in 2022 dollars. The gap never closes: Black family wealth loses its 1990s and 2000s gains to the Great Recession and only passes its 2007 level after 2019. The Fed cautions that the 1989 Black sample is small, so read that first pair as rough.',
+      'Every Survey of Consumer Finances wave, in 2025 dollars. The gap never closes. Black family wealth loses its 1990s and 2000s gains to the Great Recession, reaches its high in 2022, then falls by about a quarter in 2025 while White family wealth keeps rising. The Fed restates earlier waves at each release, so these are not the dollar figures it printed in 2022. It cautions that the 1989 Black sample is small, so read that first pair as rough.',
     geographyLabel: 'United States',
     unit: 'usd',
-    yAxisLabel: 'Median net worth (2022 dollars)',
+    yAxisLabel: 'Median net worth (2025 dollars)',
     series: [
       { id: 'black', label: 'Black families', fill: 'var(--ds-viz-1)' },
       { id: 'white', label: 'White non-Hispanic families', fill: 'var(--ds-viz-2)' },
     ],
     points: [
-      { period: '1989', values: { black: 9_200, white: 164_030 } },
-      { period: '1992', values: { black: 20_510, white: 144_420 } },
-      { period: '1995', values: { black: 21_130, white: 148_330 } },
-      { period: '1998', values: { black: 28_260, white: 174_750 } },
-      { period: '2001', values: { black: 32_450, white: 205_530 } },
-      { period: '2004', values: { black: 32_090, white: 221_470 } },
-      { period: '2007', values: { black: 30_140, white: 245_110 } },
-      { period: '2010', values: { black: 21_800, white: 178_280 } },
-      { period: '2013', values: { black: 16_780, white: 180_680 } },
-      { period: '2016', values: { black: 21_090, white: 210_940 } },
-      { period: '2019', values: { black: 27_970, white: 218_140 } },
-      { period: '2022', values: { black: 44_900, white: 285_000 } },
+      { period: '1989', values: { black: 10_850, white: 182_123 } },
+      { period: '1992', values: { black: 22_448, white: 158_046 } },
+      { period: '1995', values: { black: 23_130, white: 162_669 } },
+      { period: '1998', values: { black: 30_929, white: 191_520 } },
+      { period: '2001', values: { black: 35_359, white: 225_160 } },
+      { period: '2004', values: { black: 35_079, white: 242_408 } },
+      { period: '2007', values: { black: 32_887, white: 268_610 } },
+      { period: '2010', values: { black: 23_766, white: 193_937 } },
+      { period: '2013', values: { black: 18_220, white: 197_661 } },
+      { period: '2016', values: { black: 23_149, white: 230_811 } },
+      { period: '2019', values: { black: 30_573, white: 239_894 } },
+      { period: '2022', values: { black: 48_262, white: 311_143 } },
+      { period: '2025', values: { black: 36_420, white: 332_120 } },
     ],
-    sources: [FEDERAL_RESERVE_SCF],
+    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
     themeId: 'wealth_gap',
     themeQuestionId: 'Q3',
   },
@@ -984,9 +997,9 @@ export function mergeDataPageIndicatorBundle(
   });
   const lifeExpectancy = buildNationalSeries(rows, {
     id: 'health-nchs-life-expectancy-nation',
-    title: 'Life expectancy at birth, 1900 to 2021',
+    title: 'Life expectancy at birth, 1900 to 2024',
     caption:
-      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black line through 1960 is its figure for everyone who was not White. Through 1928 the figures cover only the states that registered deaths. The figure draws one year a decade to 2010 and single years from 2015. The space between two of those years is not itself drawn from data.',
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black line through 1960 is its figure for everyone who was not White. From 2018 both lines are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. The figure draws one year a decade to 2010 and single years from 2015. The space between two of those years is not itself drawn from data.',
     geographyLabel: 'United States',
     unit: 'years',
     yAxisLabel: 'Years',
@@ -1067,9 +1080,9 @@ export function mergeDataPageIndicatorBundle(
     rows.filter((row) => Number(row.referencePeriod) >= 1980),
     {
       id: 'vote-cps-turnout-nation',
-      title: 'Turnout in presidential elections, 1980 to 2020',
+      title: 'Turnout in presidential elections, 1980 to 2024',
       caption:
-        'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003.',
+        'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1, with 2024 from the bureau’s tables for that election. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003.',
       geographyLabel: 'United States',
       unit: 'percent',
       yAxisLabel: 'Reported voting',
@@ -1077,7 +1090,13 @@ export function mergeDataPageIndicatorBundle(
         { id: 'black', label: 'Black', metricId: 'cps-a1-turnout-black-nation' },
         { id: 'white_nh', label: 'White non-Hispanic', metricId: 'cps-a1-turnout-white-nation' },
       ],
-      sources: [CENSUS_VOTING_TABLE_A1],
+      sources: [
+        CENSUS_VOTING_TABLE_A1,
+        // Named only when a row came from it, so a series that stops at 2020 does not cite it.
+        ...(rows.some((row) => row.sourceUrl === CENSUS_VOTING_2024_TABLE_4B.url)
+          ? [CENSUS_VOTING_2024_TABLE_4B]
+          : []),
+      ],
     },
   );
 

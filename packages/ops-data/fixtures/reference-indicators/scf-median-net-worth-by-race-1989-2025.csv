@@ -1,0 +1,23 @@
+# Median family net worth by race, Survey of Consumer Finances, every triennial survey 1989 to 2025.
+# Values in 2025 inflation-adjusted U.S. dollars (full USD; the source file is in thousands).
+# Black: 'Black, non-Hispanic' families. White: 'White, non-Hispanic' families (the Fed's four-group
+#   classification; the survey bulletin's own tables group families slightly differently).
+# GENERATED from the Federal Reserve's published file, column Net_Worth, not typed:
+#   https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv
+#   Fetched 2026-12-10; SHA-256 6b7718e016f3fbee775ad10e2c04e7115159df4c28a07742c842d25b32a57bbd
+# The Fed restates every survey year in the newest survey's dollars and revises earlier estimates,
+#   so the whole series is replaced at each release. Never append one year to an older vintage.
+year,black_median_usd,white_median_usd
+1989,10850,182123
+1992,22448,158046
+1995,23130,162669
+1998,30929,191520
+2001,35359,225160
+2004,35079,242408
+2007,32887,268610
+2010,23766,193937
+2013,18220,197661
+2016,23149,230811
+2019,30573,239894
+2022,48262,311143
+2025,36420,332120

@@ -1,7 +1,10 @@
 /**
  * SCF national median wealth ingest for Phase 1 observations into
- * reference.statistical_observations. Uses curated published-table fixture
- * (FEDS note / SCF bulletin cells in 2022 dollars) — no microdata scrape.
+ * reference.statistical_observations. Uses a fixture generated from the Fed's
+ * published medians-by-race file (2025 dollars) — no microdata scrape.
+ *
+ * The Fed restates every wave in the newest wave's dollars, so a new release replaces
+ * the whole series; the upsert below overwrites each year's value, source and vintage.
  *
  * Usage (repo root):
  *   # Dry-run (default)
@@ -16,7 +19,7 @@
  *   # Custom fixture CSV
  *   node --conditions development --import tsx \
  *     packages/ops-data/scripts/ingest-phase1-scf-wealth.ts \
- *     --scf-fixture-csv=packages/ops-data/fixtures/reference-indicators/scf-median-net-worth-by-race-1989-2022.csv
+ *     --scf-fixture-csv=packages/ops-data/fixtures/reference-indicators/scf-median-net-worth-by-race-1989-2025.csv
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 import {
   fetchPhase1ScfWealthObservations,
   listPhase1ScfWealthIndicators,
-  SCF_FEDS_NOTE_MEDIAN_WEALTH_BY_RACE_URL,
+  PHASE1_SCF_WEALTH_DOLLAR_YEAR,
+  SCF_MEDIAN_WEALTH_BY_RACE_TABLE_URL,
   type Phase1ScfWealthObservationDraft,
 } from '@repo/domain';
 import pg from 'pg';
@@ -37,7 +41,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FIXTURE = join(
   __dirname,
-  '../fixtures/reference-indicators/scf-median-net-worth-by-race-1989-2022.csv',
+  '../fixtures/reference-indicators/scf-median-net-worth-by-race-1989-2025.csv',
 );
 
 function arg(name: string): string | undefined {
@@ -124,8 +128,7 @@ async function applyObservations(
           series.theme,
           JSON.stringify({
             raceEthnicitySlice: series.raceEthnicitySlice ?? null,
-            methodologyNote:
-              'Curated SCF bulletin / FEDS-note median net worth cells in 2022 dollars; not microdata-derived.',
+            methodologyNote: `Median net worth from the Fed's published SCF file, in ${PHASE1_SCF_WEALTH_DOLLAR_YEAR} dollars; not microdata-derived.`,
           }),
         ],
       );
@@ -140,6 +143,8 @@ async function applyObservations(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'observed',$10,$11,$12::timestamptz,$13,$14::jsonb)
          ON CONFLICT (id) DO UPDATE SET
            estimate = EXCLUDED.estimate,
+           dataset_vintage = EXCLUDED.dataset_vintage,
+           source_url = EXCLUDED.source_url,
            content_hash = EXCLUDED.content_hash,
            retrieved_at = EXCLUDED.retrieved_at,
            metadata = EXCLUDED.metadata`,
@@ -158,8 +163,8 @@ async function applyObservations(
           obs.retrievedAt,
           obs.contentHash,
           JSON.stringify({
-            inflationAdjustedToYear: 2022,
-            tableSource: SCF_FEDS_NOTE_MEDIAN_WEALTH_BY_RACE_URL,
+            inflationAdjustedToYear: PHASE1_SCF_WEALTH_DOLLAR_YEAR,
+            tableSource: SCF_MEDIAN_WEALTH_BY_RACE_TABLE_URL,
           }),
         ],
       );
@@ -204,7 +209,7 @@ async function main(): Promise<void> {
     rejectedParseRows: fetchResult.rejected.length,
     fixturePath: fetchResult.fixturePath,
     sourceUrl: fetchResult.sourceUrl,
-    tableSource: SCF_FEDS_NOTE_MEDIAN_WEALTH_BY_RACE_URL,
+    tableSource: SCF_MEDIAN_WEALTH_BY_RACE_TABLE_URL,
   };
 
   if (!apply) {

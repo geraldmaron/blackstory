@@ -181,8 +181,8 @@ test('StatePopulationShiftChart labels Puerto Rico instead of State 72', () => {
 test('the wealth pair draws both values, and its figure links the chapter behind the number', () => {
   const series = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthComparison;
   const html = renderToStaticMarkup(createElement(RacePairComparisonChart, { series }));
-  assert.match(html, /\$44,900/);
-  assert.match(html, /\$285,000/);
+  assert.match(html, /\$36,420/);
+  assert.match(html, /\$332,120/);
   const figure = FIGURES['D-07'].fromRows(pairData(series, 'pair')!);
   assert.match(figure.title, /Median family net worth/);
   assert.equal(figure.chapterHref, '/stories/the-gap-that-never-closed');

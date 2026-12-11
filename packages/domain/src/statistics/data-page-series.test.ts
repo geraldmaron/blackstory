@@ -25,7 +25,7 @@ function scfRow(
 test('fixture bundle carries chart compositions with chapter theme links', () => {
   const bundle = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
   assert.equal(bundle.wealthComparison.themeId, 'wealth_gap');
-  assert.equal(bundle.wealthComparison.referencePeriod, '2022');
+  assert.equal(bundle.wealthComparison.referencePeriod, '2025');
   assert.equal(bundle.imprisonmentComparison.themeId, 'drug_policy_state');
   assert.equal(bundle.imprisonmentComparison.referencePeriod, '2023');
   assert.equal(bundle.imprisonmentComparison.id, 'justice-bjs-imprisonment-nation');
@@ -64,14 +64,14 @@ test('fixture national homeownership long arc covers 1900 through 2024, decennia
   assert.equal(longArc.points.at(-1)?.values.white_nh, 74);
 });
 
-test('fixture wealth trend covers every SCF wave from 1989 through 2022', () => {
+test('fixture wealth trend covers every SCF wave from 1989 through 2025', () => {
   const trend = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthTrend;
   if (trend === undefined) throw new Error('wealthTrend fixture missing');
-  assert.equal(trend.points.length, 12);
+  assert.equal(trend.points.length, 13);
   assert.equal(trend.points[0]?.period, '1989');
-  assert.equal(trend.points.at(-1)?.period, '2022');
-  assert.equal(trend.points.at(-1)?.values.black, 44_900);
-  assert.equal(trend.points.at(-1)?.values.white, 285_000);
+  assert.equal(trend.points.at(-1)?.period, '2025');
+  assert.equal(trend.points.at(-1)?.values.black, 36_420);
+  assert.equal(trend.points.at(-1)?.values.white, 332_120);
 });
 
 test('mergeDataPageIndicatorBundle overlays warehouse observations when present', () => {
@@ -431,6 +431,22 @@ test('a warehouse row that names its source by a slug is cited under the tableâ€
       url: a1,
     },
   ]);
+
+  // The 2024 point is read from that election's own table, and is cited to it by name.
+  const table4b = 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx';
+  const with2024 = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    { ...nationRow('cps-a1-turnout-black-nation', '2020', 62.6), sourceUrl: a1 },
+    { ...nationRow('cps-a1-turnout-white-nation', '2020', 70.9), sourceUrl: a1 },
+    { ...nationRow('cps-a1-turnout-black-nation', '2024', 59.6), sourceUrl: table4b },
+    { ...nationRow('cps-a1-turnout-white-nation', '2024', 70.5), sourceUrl: table4b },
+  ]);
+  assert.deepEqual(
+    with2024.presidentialTurnout?.sources.map((source) => source.label),
+    [
+      'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
+      'U.S. Census Bureau, Voting and Registration in the Election of November 2024, Table 4b',
+    ],
+  );
 });
 
 test('turnout starts in 1980, where the citizen columns by race start', () => {
