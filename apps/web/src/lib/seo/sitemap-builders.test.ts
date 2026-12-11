@@ -134,13 +134,12 @@ test('a destination is left out of the sitemap only on purpose', () => {
   // that 404s. The web page exists now, so /terms came off the list and into the sitemap.
   // /story left this list by leaving the registry entirely when the route was deprecated.
   // /lives is now a public immersive room (crawl monthly). Only /design-system stays out.
-  // /archive?view=map is an alias: it redirects to `/archive#map`, the same document as
-  // `/archive` (owner, 2026-12-10: the list and the map are one destination).
+  // `/archive#map` is the in-page Atlas hash on `/archive`, not a standalone sitemap URL.
   // Any further omission is an oversight until someone records why.
   const omitted = allDestinations()
     .filter((destination) => destination.crawl === undefined)
     .map((destination) => destination.path);
-  assert.deepEqual(omitted.sort(), ['/archive?view=map', '/design-system']);
+  assert.deepEqual(omitted.sort(), ['/archive#map', '/design-system']);
 });
 
 test('the sitemap is the registry, not a second list of the same routes', () => {

@@ -93,7 +93,7 @@ header.ds-bar[data-world='night'] {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 400;
+  z-index: 400; /* local: fixed topbar sits above page and archive drawer layers */
   height: var(--bs-topbar-h);
   min-height: var(--bs-topbar-h);
   padding: 0;
@@ -383,7 +383,7 @@ nav.ds-tabbar .ds-tabbar__tab--quiet {
 /* Architectural Footer */
 footer.ds-shell-footer {
   position: relative;
-  z-index: 10;
+  z-index: 10; /* local: footer sits above background canvas */
   background: var(--bs-ink);
   color: var(--bs-text-on-dark);
   border-top: 1px solid var(--bs-rule-dark);
@@ -505,7 +505,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-surface {
   position: relative;
-  z-index: 4;
+  z-index: 4; /* local: surface content floats above backdrop scrim */
   min-height: 100vh;
   padding-top: var(--bs-topbar-h);
   overflow-x: clip;
@@ -646,7 +646,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-atlas-main {
   position: relative;
-  z-index: 2;
+  z-index: 2; /* local: atlas overlay sits above full-bleed map canvas */
   color: var(--bs-text-on-dark);
   pointer-events: none;
 }
@@ -1298,7 +1298,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-folio > * {
   position: relative;
-  z-index: 1;
+  z-index: 1; /* local: folio content sits above paper fiber texture */
 }
 
 .bs-folio__layout {
@@ -1516,7 +1516,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-memorial {
   position: relative;
-  z-index: 4;
+  z-index: 4; /* local: memorial root sits above globe backdrop */
   background: #080706;
   color: var(--bs-text-on-dark);
   min-height: 100vh;
@@ -1534,7 +1534,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-memorial-wall__header {
   position: relative;
-  z-index: 3;
+  z-index: 3; /* local: memorial header sits above floating names wall */
   max-width: var(--bs-grid-max);
   width: 100%;
   margin: 0 auto;
@@ -1565,7 +1565,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-memorial-list-section {
   position: relative;
-  z-index: 2;
+  z-index: 2; /* local: memorial remembrance list sits above backdrop */
   background: #0e0c0b;
   border-top: 1px solid rgba(247, 243, 238, 0.09);
   padding: 72px 24px 96px;
@@ -1730,7 +1730,7 @@ html[data-theme='dark'] .bs-dubois-plate {
   left: 0;
   bottom: 0;
   width: min(440px, 100vw);
-  z-index: 20;
+  z-index: 20; /* local: floating drawer panel sits above map surface */
   display: flex;
   flex-direction: column;
   background: var(--bs-ink);
@@ -3603,7 +3603,7 @@ header.ds-bar .ds-bar__search-input::placeholder {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 4;
+  z-index: 4; /* local: bottom gradient overlay sits above hero card */
   padding: 32px 24px 56px;
 }
 
@@ -3731,7 +3731,7 @@ header.ds-bar .ds-bar__search-input::placeholder {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  z-index: 60;
+  z-index: 60; /* local: search suggestions dropdown sits above drawer and chrome */
   width: min(440px, calc(100vw - 32px));
   padding: 18px;
   background: var(--bs-ink-soft);
@@ -4462,7 +4462,7 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 0; /* local: archive map stage pinned below drawer and controls */
   pointer-events: none;
   background: linear-gradient(
     90deg,
@@ -4503,7 +4503,7 @@ main.ds-records {
   main.ds-records .ds-records__pane {
     display: block !important;
     position: relative;
-    z-index: 25;
+    z-index: 25; /* local: archive list pane sits above pinned map stage */
     width: var(--bs-drawer-w) !important;
     min-height: 100svh;
     background: var(--bs-ink);
@@ -4531,7 +4531,7 @@ main.ds-records {
     position: fixed;
     top: calc(var(--bs-topbar-h) + 20px);
     left: var(--bs-drawer-w);
-    z-index: 45;
+    z-index: 45; /* local: archive drawer toggle floats beside pane and map */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4588,7 +4588,7 @@ main.ds-records {
     left: 50%;
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
-    z-index: 50;
+    z-index: 50; /* local: mobile map/list pill sits above drawer pane */
     display: inline-flex;
     align-items: center;
     gap: 8px;
