@@ -1,5 +1,5 @@
 /**
- * Mobile Data screen: the census share figure, then the wealth, housing and justice figures,
+ * Mobile Data screen: the census share figure, then the wealth, housing, justice, health, work and voting figures,
  * each with its sources, and the ways on to Themes, the map and Methodology.
  */
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -98,6 +98,33 @@ export function DataScreen() {
           </Text>
           <RacePairMetric series={indicators.imprisonmentComparison} />
           <GroupedSeriesMetric series={indicators.federalDrugSentences} />
+        </View>
+
+        <View style={styles.section}>
+          <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.health.title}</LedgerSectionLabel>
+          <Text variant="caption" colorRole="inkMuted">
+            {DATA_SECTION_COPY.health.lede}
+          </Text>
+          <GroupedSeriesMetric series={indicators.lifeExpectancy} />
+          <GroupedSeriesMetric series={indicators.infantMortality} />
+        </View>
+
+        <View style={styles.section}>
+          <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.work.title}</LedgerSectionLabel>
+          <Text variant="caption" colorRole="inkMuted">
+            {DATA_SECTION_COPY.work.lede}
+          </Text>
+          <GroupedSeriesMetric series={indicators.unemploymentRates} />
+          <GroupedSeriesMetric series={indicators.povertyRates} />
+          <GroupedSeriesMetric series={indicators.medianHouseholdIncome} />
+        </View>
+
+        <View style={styles.section}>
+          <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.vote.title}</LedgerSectionLabel>
+          <Text variant="caption" colorRole="inkMuted">
+            {DATA_SECTION_COPY.vote.lede}
+          </Text>
+          <GroupedSeriesMetric series={indicators.presidentialTurnout} />
         </View>
 
         <View style={styles.section}>

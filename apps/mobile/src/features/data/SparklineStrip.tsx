@@ -5,7 +5,7 @@
  */
 import { StyleSheet, View } from 'react-native';
 import { Text, space, useThemeColors } from '@/ui';
-import { formatDataValue } from './format';
+import { formatDataValue, formatStripValue } from './format';
 import type { DataGroupedBarSeries } from './types';
 
 export type SparklineStripProps = {
@@ -48,6 +48,11 @@ export function SparklineStrip({ series }: SparklineStripProps) {
             {comparisonLabel}
           </Text>
         </View>
+        {series.unit === 'years' || series.unit === 'per_1k' ? (
+          <Text variant="caption" colorRole="inkMuted">
+            {series.unit === 'years' ? 'Years' : 'Per 1,000'}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.rail}>
         {series.points.map((point) => {
@@ -101,7 +106,7 @@ export function SparklineStrip({ series }: SparklineStripProps) {
                     adjustsFontSizeToFit
                     minimumFontScale={0.8}
                   >
-                    {isMeasured(entry.value) ? formatDataValue(entry.value, series.unit) : 'n/a'}
+                    {isMeasured(entry.value) ? formatStripValue(entry.value, series.unit) : 'n/a'}
                   </Text>
                 </View>
               ))}

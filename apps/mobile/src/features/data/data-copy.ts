@@ -6,7 +6,7 @@
 
 export const DATA_INTRO = {
   kicker: 'Numbers',
-  lede: 'The national census picture, plus published figures on wealth, housing and justice. Every chart names its source.',
+  lede: 'The national census picture, plus published figures on wealth, housing, justice, health, work and voting. Every chart names its source.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
@@ -55,14 +55,32 @@ export const DATA_SECTION_COPY = {
     title: 'Imprisonment and federal drug sentences',
     lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras.',
   },
-  themes: {
+  health: {
     index: '06',
+    kicker: 'NCHS',
+    title: 'Life expectancy and infant mortality',
+    lede: 'How long Black and White Americans live, and how many babies die before age one, from the National Center for Health Statistics.',
+  },
+  work: {
+    index: '07',
+    kicker: 'BLS · U.S. Census',
+    title: 'Work, poverty and income',
+    lede: 'Unemployment from the Bureau of Labor Statistics, and poverty and household income from the Census Bureau.',
+  },
+  vote: {
+    index: '08',
+    kicker: 'U.S. Census',
+    title: 'Who voted',
+    lede: 'The share of Black and White voting-age citizens who reported voting in presidential elections, from the Census Bureau.',
+  },
+  themes: {
+    index: '09',
     kicker: 'Themes',
     title: 'The same numbers in context',
     lede: 'Themes set these figures next to the documents and policy eras they relate to, such as redlining and drug policy.',
   },
   next: {
-    index: '07',
+    index: '10',
     kicker: 'Next step',
     title: 'Dig into a place',
     lede: 'Open the map for county layers. Methodology sets out how outside statistics are read next to a record.',

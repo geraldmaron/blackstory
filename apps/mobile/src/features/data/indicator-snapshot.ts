@@ -31,6 +31,59 @@ const USSC = {
   url: 'https://www.ussc.gov/research/quick-facts',
 } as const;
 
+const NCHS_LIFE = {
+  label: 'NCHS, Death rates and life expectancy at birth (data.cdc.gov dataset w9j2-ggv5)',
+  url: 'https://data.cdc.gov/d/w9j2-ggv5',
+} as const;
+
+const NCHS_LIFE_TABLES_2024 = {
+  label: 'NCHS, United States Life Tables, 2024. National Vital Statistics Reports vol 75 no 5',
+  url: 'https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-05.pdf',
+} as const;
+
+const NCHS_INFANT_DQS = {
+  label:
+    'NCHS Data Query System, infant mortality rates by race of mother, Linked Birth/Infant Death Data Set (data.cdc.gov dataset j7ym-uwqy)',
+  url: 'https://data.cdc.gov/d/j7ym-uwqy',
+} as const;
+
+const NCHS_INFANT_HUS = {
+  label:
+    'NCHS, Health, United States 2019, infant mortality rates by race of mother, Linked Birth/Infant Death Data Set (data.cdc.gov dataset nfuu-hu6j)',
+  url: 'https://data.cdc.gov/d/nfuu-hu6j',
+} as const;
+
+const NCHS_INFANT_1915 = {
+  label:
+    'NCHS, Infant Mortality Rates, by Race: United States, 1915-2013 (data.cdc.gov dataset ddsk-zebd)',
+  url: 'https://data.cdc.gov/d/ddsk-zebd',
+} as const;
+
+const BLS_CPS = {
+  label: 'Bureau of Labor Statistics (BLS) Current Population Survey (CPS)',
+  url: 'https://www.bls.gov/cps/',
+} as const;
+
+const CENSUS_POVERTY_TABLE_2 = {
+  label: 'U.S. Census Bureau, Historical Poverty Tables: People, Table 2',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-poverty-people/hstpov2.xlsx',
+} as const;
+
+const CENSUS_INCOME_TABLE_H5 = {
+  label: 'U.S. Census Bureau, Historical Income Tables: Households, Table H-5',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx',
+} as const;
+
+const CENSUS_VOTING_TABLE_A1 = {
+  label: 'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx',
+} as const;
+
+const CENSUS_VOTING_2024_TABLE_4B = {
+  label: 'U.S. Census Bureau, Voting and Registration in the Election of November 2024, Table 4b',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx',
+} as const;
+
 /** Same figures web `/data` shows when serving fixtures. */
 export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   generatedAt: '2026-07-22T00:00:00.000Z',
@@ -100,6 +153,133 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
       { period: 'FY2023', values: { crack: 60, powder: 68 } },
     ],
     sources: [USSC],
+  },
+  // Values copied from `reference.statistical_observations` on 2026-12-10.
+  lifeExpectancy: {
+    id: 'health-nchs-life-expectancy-nation',
+    title: 'Life expectancy at birth, 1900 to 2024',
+    caption:
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black figure through 1960 is the one for everyone who was not White. From 2018 both figures are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. Six of those years are shown.',
+    geographyLabel: 'United States',
+    unit: 'years',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white', label: 'White' },
+    ],
+    points: [
+      { period: '1900', values: { black: 33, white: 47.6 } },
+      { period: '1930', values: { black: 48.1, white: 61.4 } },
+      { period: '1950', values: { black: 60.8, white: 69.1 } },
+      { period: '1980', values: { black: 68.1, white: 74.4 } },
+      { period: '2000', values: { black: 71.8, white: 77.3 } },
+      { period: '2024', values: { black: 74.8, white: 78.9 } },
+    ],
+    sources: [NCHS_LIFE, NCHS_LIFE_TABLES_2024],
+  },
+  infantMortality: {
+    id: 'health-nchs-infant-mortality-nation',
+    title: 'Infant mortality, 1915 to 2024',
+    caption:
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race. Six of those years are shown.',
+    geographyLabel: 'United States',
+    unit: 'per_1k',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white', label: 'White' },
+    ],
+    points: [
+      { period: '1915', values: { black: 195.2, white: 98.6 } },
+      { period: '1940', values: { black: 72.9, white: 43.2 } },
+      { period: '1960', values: { black: 44.3, white: 22.9 } },
+      { period: '1980', values: { black: 22.2, white: 10.9 } },
+      { period: '2000', values: { black: 14.1, white: 5.7 } },
+      { period: '2024', values: { black: 10.5, white: 4.6 } },
+    ],
+    sources: [NCHS_INFANT_DQS, NCHS_INFANT_HUS, NCHS_INFANT_1915],
+  },
+  unemploymentRates: {
+    id: 'work-bls-unemployment-nation',
+    title: 'Unemployment rate, 1972 to 2025',
+    caption:
+      'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown. Six of those years are shown.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white', label: 'White' },
+    ],
+    points: [
+      { period: '1972', values: { black: 10.4, white: 5.05 } },
+      { period: '1985', values: { black: 15.09, white: 6.2 } },
+      { period: '1995', values: { black: 10.38, white: 4.88 } },
+      { period: '2005', values: { black: 9.98, white: 4.37 } },
+      { period: '2015', values: { black: 9.56, white: 4.58 } },
+      { period: '2025', values: { black: 6.9, white: 3.73 } },
+    ],
+    sources: [BLS_CPS],
+  },
+  povertyRates: {
+    id: 'work-census-poverty-nation',
+    title: 'Poverty rate, 1973 to 2025',
+    caption:
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. The figure starts in 1973, the first year with a White non-Hispanic rate. The Black column changes from 'Black' to 'Black alone' in 2002. Six of those years are shown.",
+    geographyLabel: 'United States',
+    unit: 'percent',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white', label: 'White non-Hispanic' },
+    ],
+    points: [
+      { period: '1973', values: { black: 31.4, white: 7.5 } },
+      { period: '1985', values: { black: 31.3, white: 9.7 } },
+      { period: '1995', values: { black: 29.3, white: 8.5 } },
+      { period: '2005', values: { black: 24.9, white: 8.3 } },
+      { period: '2015', values: { black: 24.1, white: 9.1 } },
+      { period: '2025', values: { black: 17.3, white: 7.5 } },
+    ],
+    sources: [CENSUS_POVERTY_TABLE_2],
+  },
+  medianHouseholdIncome: {
+    id: 'work-census-median-income-nation',
+    title: 'Median household income, 1972 to 2025',
+    caption:
+      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. The figure starts in 1972, the first year with a White non-Hispanic median. The Black column changes from 'Black' to 'Black alone' in 2002. Six of those years are shown.",
+    geographyLabel: 'United States',
+    unit: 'usd',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white', label: 'White non-Hispanic' },
+    ],
+    points: [
+      { period: '1972', values: { black: 38170, white: 66320 } },
+      { period: '1985', values: { black: 39580, white: 68030 } },
+      { period: '1995', values: { black: 44020, white: 73090 } },
+      { period: '2005', values: { black: 48500, white: 79820 } },
+      { period: '2015', values: { black: 48700, white: 83080 } },
+      { period: '2025', values: { black: 59980, white: 96710 } },
+    ],
+    sources: [CENSUS_INCOME_TABLE_H5],
+  },
+  presidentialTurnout: {
+    id: 'vote-cps-turnout-nation',
+    title: 'Turnout in presidential elections, 1980 to 2024',
+    caption:
+      'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1, with 2024 from the bureau’s tables for that election. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003. Six of those years are shown.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    series: [
+      { id: 'black', label: 'Black' },
+      { id: 'white_nh', label: 'White non-Hispanic' },
+    ],
+    points: [
+      { period: '1980', values: { black: 53.9, white_nh: 66.2 } },
+      { period: '1992', values: { black: 59.2, white_nh: 70.2 } },
+      { period: '2000', values: { black: 56.8, white_nh: 61.8 } },
+      { period: '2008', values: { black: 64.7, white_nh: 66.1 } },
+      { period: '2016', values: { black: 59.4, white_nh: 65.3 } },
+      { period: '2024', values: { black: 59.6, white_nh: 70.5 } },
+    ],
+    sources: [CENSUS_VOTING_TABLE_A1, CENSUS_VOTING_2024_TABLE_4B],
   },
 };
 

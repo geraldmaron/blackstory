@@ -1,8 +1,18 @@
 /**
  * Unit tests for Data formatters and fixture snapshot integrity.
  */
-import { formatCount, formatDataValue } from '../format';
+import { formatCount, formatDataValue, formatStripValue } from '../format';
 import { DATA_INDICATOR_FIXTURE_BUNDLE, getDataPageModel } from '../indicator-snapshot';
+
+describe('formatStripValue', () => {
+  it('drops the unit word for years and per_1k, keeps it for the rest', () => {
+    expect(formatStripValue(74.8, 'years')).toBe('74.8');
+    expect(formatStripValue(98.6, 'per_1k')).toBe('98.6');
+    expect(formatStripValue(10.4, 'percent')).toBe('10.4%');
+    expect(formatStripValue(59_980, 'usd')).toBe('$60k');
+    expect(formatStripValue(96_710, 'usd')).toBe('$96.7k');
+  });
+});
 
 describe('formatDataValue', () => {
   it('formats USD without cents', () => {
@@ -17,6 +27,12 @@ describe('formatDataValue', () => {
   it('formats per-100k and months', () => {
     expect(formatDataValue(912, 'per_100k')).toBe('912 per 100k');
     expect(formatDataValue(60, 'months')).toBe('60 mo');
+  });
+
+  it('formats years and per-1,000 rates with at most one decimal', () => {
+    expect(formatDataValue(74.8, 'years')).toBe('74.8 years');
+    expect(formatDataValue(10.5, 'per_1k')).toBe('10.5 per 1,000');
+    expect(formatDataValue(195.2, 'per_1k')).toBe('195.2 per 1,000');
   });
 });
 
@@ -47,5 +63,26 @@ describe('getDataPageModel', () => {
     expect(home.points).toHaveLength(6);
     expect(home.series.map((s) => s.id)).toEqual(['black', 'white_nh']);
     expect(home.points[0]?.values.black).toBe(21.3);
+  });
+
+  it('gives each health, work and vote series six points with both values', () => {
+    const b = DATA_INDICATOR_FIXTURE_BUNDLE;
+    const all = [
+      b.lifeExpectancy,
+      b.infantMortality,
+      b.unemploymentRates,
+      b.povertyRates,
+      b.medianHouseholdIncome,
+      b.presidentialTurnout,
+    ];
+    for (const figure of all) {
+      expect(figure.points).toHaveLength(6);
+      expect(figure.series).toHaveLength(2);
+      for (const point of figure.points) {
+        for (const s of figure.series) {
+          expect(typeof point.values[s.id]).toBe('number');
+        }
+      }
+    }
   });
 });

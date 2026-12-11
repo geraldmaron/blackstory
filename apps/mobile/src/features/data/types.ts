@@ -5,7 +5,7 @@
  * nothing lints it).
  */
 
-export type DataValueUnit = 'usd' | 'percent' | 'per_100k' | 'months';
+export type DataValueUnit = 'usd' | 'percent' | 'per_100k' | 'months' | 'years' | 'per_1k';
 
 export type DataSourceRef = {
   readonly label: string;
@@ -59,6 +59,12 @@ export type DataIndicatorBundle = {
   readonly imprisonmentComparison: DataRacePairSeries;
   readonly nationalHomeownership: DataGroupedBarSeries;
   readonly federalDrugSentences: DataGroupedBarSeries;
+  readonly lifeExpectancy: DataGroupedBarSeries;
+  readonly infantMortality: DataGroupedBarSeries;
+  readonly unemploymentRates: DataGroupedBarSeries;
+  readonly povertyRates: DataGroupedBarSeries;
+  readonly medianHouseholdIncome: DataGroupedBarSeries;
+  readonly presidentialTurnout: DataGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'fixture';
 };

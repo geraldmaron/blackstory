@@ -34,7 +34,7 @@ describe('DataScreen', () => {
   });
 
   it('draws the census share figure with its highest, lowest and latest readings', async () => {
-    const { getByText, getByLabelText, queryByText } = await render(<DataScreen />);
+    const { getByText, getAllByText, getByLabelText, queryByText } = await render(<DataScreen />);
     expect(getByText('Black share of the U.S. population at each census')).toBeTruthy();
     expect(
       getByLabelText(
@@ -42,7 +42,7 @@ describe('DataScreen', () => {
       ),
     ).toBeTruthy();
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
-    expect(getByText(/United States · 1900 to 2024/)).toBeTruthy();
+    expect(getAllByText(/United States · 1900 to 2024/).length).toBeGreaterThan(0);
     expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
     expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
@@ -91,6 +91,20 @@ describe('DataScreen', () => {
     expect(getByText('Median family net worth, Black vs White')).toBeTruthy();
     expect(getByText('Homeownership by householder race, United States')).toBeTruthy();
     expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
+  });
+
+  it('renders the health, work and vote figure titles', async () => {
+    const { getByText } = await render(<DataScreen />);
+    for (const title of [
+      'Life expectancy at birth, 1900 to 2024',
+      'Infant mortality, 1915 to 2024',
+      'Unemployment rate, 1972 to 2025',
+      'Poverty rate, 1973 to 2025',
+      'Median household income, 1972 to 2025',
+      'Turnout in presidential elections, 1980 to 2024',
+    ]) {
+      expect(getByText(title)).toBeTruthy();
+    }
   });
 
   it('navigates to the Archive map from the census section', async () => {
