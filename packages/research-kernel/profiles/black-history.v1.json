@@ -27,16 +27,25 @@
       "invention"
     ],
     "relationshipPredicates": [
-      "served_as",
       "located_at",
-      "succeeded",
-      "challenged_law",
-      "participated_in",
-      "funded_by",
-      "founded",
-      "member_of",
-      "published",
       "occurred_at",
+      "attended",
+      "founded",
+      "employed_by",
+      "member_of",
+      "related_to",
+      "depicts",
+      "cites",
+      "governed_by",
+      "part_of",
+      "successor_of",
+      "caused",
+      "enabled",
+      "influenced",
+      "participated_in",
+      "overturned",
+      "commemorates",
+      "authored",
       "invented",
       "co_invented",
       "improved",
@@ -52,7 +61,8 @@
       "collaborated_with",
       "mentored_by",
       "litigated_with",
-      "documented_by"
+      "documented_by",
+      "other"
     ],
     "claimClasses": [
       "standard",
@@ -2966,5 +2976,101 @@
       "legal status ambiguity",
       "buried consequential connection"
     ]
-  }
+  },
+  "languages": ["en"],
+  "geocoder": {
+    "adapter": "us-census",
+    "countryCodes": ["US"]
+  },
+  "eras": [
+    {
+      "id": "colonial_early_republic",
+      "label": "Colonial & Early Republic",
+      "startYear": 1600,
+      "endYear": 1860
+    },
+    {
+      "id": "civil_war_reconstruction",
+      "label": "Civil War & Reconstruction",
+      "startYear": 1861,
+      "endYear": 1877
+    },
+    {
+      "id": "jim_crow_great_migration",
+      "label": "Jim Crow & Great Migration",
+      "startYear": 1878,
+      "endYear": 1953
+    },
+    {
+      "id": "civil_rights_modern",
+      "label": "Civil Rights & Modern Era",
+      "startYear": 1954,
+      "endYear": 2049
+    }
+  ],
+  "standingCaptureHosts": {
+    "allowDomains": [
+      "loc.gov",
+      "archives.gov",
+      "nps.gov",
+      "si.edu",
+      "nmaahc.si.edu",
+      "blackpast.org",
+      "encyclopediaofarkansas.net",
+      "georgiaencyclopedia.org",
+      "encyclopediavirginia.org",
+      "tshaonline.org",
+      "okhistory.org",
+      "chicagohistory.org",
+      "nypl.org"
+    ],
+    "denyDomains": ["wikipedia.org", "wikidata.org"],
+    "retentionDays": 365
+  },
+  "reviewer": {
+    "actorId": "codex-review:gpt-6.1-sol",
+    "modelFamily": "openai",
+    "provider": "codex",
+    "model": "gpt-6.1-sol"
+  },
+  "wikidataProperties": [
+    {
+      "propertyId": "P108",
+      "predicate": "employed_by",
+      "direction": "outgoing",
+      "subjectKinds": ["person"]
+    },
+    {
+      "propertyId": "P69",
+      "predicate": "attended",
+      "direction": "outgoing",
+      "subjectKinds": ["person"],
+      "note": "Wikidata P69 means educated at."
+    },
+    {
+      "propertyId": "P463",
+      "predicate": "member_of",
+      "direction": "outgoing",
+      "subjectKinds": ["person"]
+    },
+    {
+      "propertyId": "P485",
+      "predicate": "documented_by",
+      "direction": "outgoing",
+      "subjectKinds": ["person"],
+      "note": "Wikidata P485 identifies the archive holding records; it does not locate the person."
+    },
+    {
+      "propertyId": "P112",
+      "predicate": "founded",
+      "direction": "incoming",
+      "subjectKinds": ["organization", "institution"]
+    },
+    {
+      "propertyId": "P527",
+      "predicate": "part_of",
+      "direction": "incoming",
+      "subjectKinds": ["organization", "institution"]
+    }
+  ]
 }

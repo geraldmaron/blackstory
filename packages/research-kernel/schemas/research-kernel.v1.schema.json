@@ -445,6 +445,105 @@
         },
         "stopping": {
           "$ref": "#/$defs/StoppingPolicy"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "geocoder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["adapter"],
+          "properties": {
+            "adapter": {
+              "type": "string",
+              "enum": ["us-census", "nominatim", "custom"]
+            },
+            "countryCodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "uniqueItems": true
+            },
+            "endpoint": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "eras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "startYear", "endYear"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "startYear": { "type": "integer" },
+              "endYear": { "type": "integer" }
+            }
+          }
+        },
+        "standingCaptureHosts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowDomains"],
+          "properties": {
+            "allowDomains": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
+            "denyDomains": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
+            "retentionDays": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "reviewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actorId", "modelFamily", "provider", "model"],
+          "properties": {
+            "actorId": { "type": "string", "minLength": 1 },
+            "modelFamily": { "type": "string", "minLength": 1 },
+            "provider": {
+              "type": "string",
+              "enum": ["codex", "openrouter", "anthropic", "google", "custom"]
+            },
+            "model": { "type": "string", "minLength": 1 }
+          }
+        },
+        "wikidataProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["propertyId", "predicate", "direction"],
+            "properties": {
+              "propertyId": { "type": "string", "pattern": "^P[0-9]+$" },
+              "predicate": { "type": "string", "minLength": 1 },
+              "direction": { "type": "string", "enum": ["outgoing", "incoming"] },
+              "subjectKinds": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "note": { "type": "string" }
+            }
+          }
         }
       }
     },
