@@ -19,6 +19,7 @@ import {
   mapLivesNarrativesToEras,
   renumberLivesNarrativeReferences,
 } from '../../lib/lives/lives-narratives';
+import './lives.css';
 
 void React;
 
