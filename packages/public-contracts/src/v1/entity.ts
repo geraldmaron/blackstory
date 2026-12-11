@@ -126,7 +126,7 @@ export const entityV1Schema = z.object({
   statusHistory: boundedArray(statusHistoryEntryV1Schema, 500).optional(),
   eventWindow: eventWindowV1Schema.optional(),
   eraBuckets: boundedArray(z.string().max(20), 200).optional(),
-  notabilityLabels: boundedArray(z.string().max(300), 100).optional(),
+  notabilityLabels: boundedArray(z.string().max(2000), 100).optional(),
   notabilityBasis: boundedArray(notabilityBasisEntryV1Schema, 100).optional(),
   sensitivityClass: z.string().max(100).optional(),
   sensitivity: entitySensitivityV1Schema.optional(),

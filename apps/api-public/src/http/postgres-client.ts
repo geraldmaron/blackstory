@@ -69,6 +69,73 @@ export function normalizePgConnectionString(
   };
 }
 
+const POSTGRES_TIMEOUT_DEFAULTS = {
+  connectionTimeoutMillis: 5_000,
+  statementTimeoutMillis: 10_000,
+  queryTimeoutMillis: 12_000,
+  idleTimeoutMillis: 30_000,
+  max: 4,
+} as const;
+
+function readPositiveInteger(raw: string | undefined, fallback: number): number {
+  const value = raw?.trim() ? Number(raw) : Number.NaN;
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
+export function resolvePostgresPoolSettings(
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): {
+  readonly max: number;
+  readonly connectionTimeoutMillis: number;
+  readonly idleTimeoutMillis: number;
+  readonly query_timeout: number;
+  readonly statement_timeout: number;
+} {
+  const statementTimeout = readPositiveInteger(
+    environment.DATABASE_STATEMENT_TIMEOUT_MS,
+    POSTGRES_TIMEOUT_DEFAULTS.statementTimeoutMillis,
+  );
+  return {
+    max: readPositiveInteger(environment.DATABASE_POOL_MAX, POSTGRES_TIMEOUT_DEFAULTS.max),
+    connectionTimeoutMillis: readPositiveInteger(
+      environment.DATABASE_CONNECT_TIMEOUT_MS,
+      POSTGRES_TIMEOUT_DEFAULTS.connectionTimeoutMillis,
+    ),
+    idleTimeoutMillis: readPositiveInteger(
+      environment.DATABASE_IDLE_TIMEOUT_MS,
+      POSTGRES_TIMEOUT_DEFAULTS.idleTimeoutMillis,
+    ),
+    statement_timeout: statementTimeout,
+    query_timeout: Math.max(
+      statementTimeout + 2_000,
+      readPositiveInteger(
+        environment.DATABASE_QUERY_TIMEOUT_MS,
+        POSTGRES_TIMEOUT_DEFAULTS.queryTimeoutMillis,
+      ),
+    ),
+  };
+}
+
+/**
+ * Supavisor transaction mode (port 6543) shares one backend across clients and rejects startup
+ * `statement_timeout` options; query_timeout stays active client-side.
+ */
+export function publicPoolSettings(
+  connectionString: string,
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): Partial<ReturnType<typeof resolvePostgresPoolSettings>> {
+  const settings = resolvePostgresPoolSettings(environment);
+  let port = '';
+  try {
+    port = new URL(connectionString).port;
+  } catch {
+    // Unparseable URL fails at connect with the real error; keep session-mode settings.
+  }
+  if (port !== '6543') return settings;
+  const { statement_timeout: _startupOptionOnly, ...transactionSafe } = settings;
+  return transactionSafe;
+}
+
 export function getPostgresPool(
   environment: Readonly<Record<string, string | undefined>> = process.env,
 ): pg.Pool {
@@ -77,13 +144,14 @@ export function getPostgresPool(
     throw new Error('DATABASE_URL or APP_DATABASE_URL is required for postgres public reads');
   }
   if (!pool) {
-    const maxRaw = environment.DATABASE_POOL_MAX?.trim();
-    const max = maxRaw ? Number(maxRaw) : 4;
     const conn = normalizePgConnectionString(connectionString, environment);
     pool = new pg.Pool({
       connectionString: conn.connectionString,
-      max: Number.isInteger(max) && max > 0 ? max : 4,
+      ...publicPoolSettings(connectionString, environment),
       ...(conn.ssl ? { ssl: conn.ssl } : {}),
+    });
+    pool.on('error', (error) => {
+      console.error('postgres pool client error', error);
     });
   }
   return pool;
