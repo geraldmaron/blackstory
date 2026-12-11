@@ -27,8 +27,6 @@ const SCF_SOURCE = 'fed-survey-consumer-finances';
 const SCF_URL =
   'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv';
 const SCF_RETRIEVED = '2026-12-11T00:59:28.013Z';
-const SCF_RATIO_URL =
-  'https://www.federalreserve.gov/econres/notes/feds-notes/greater-wealth-greater-uncertainty-changes-in-racial-inequality-in-the-survey-of-consumer-finances-accessible-20231018.htm';
 const SCF_HUMAN =
   'Federal Reserve Board, Survey of Consumer Finances, interactive chartbook data (public-data estimates): median family net worth by race/ethnicity, in 2025 dollars.';
 
@@ -476,20 +474,19 @@ const OBS = {
     },
   },
   // The ratio rows are what seed-spine-series-clean.ts derives from the restated medians
-  // (estimate = white / Black; contentHash = sha256 of metric|year|white|Black). Until that
-  // series is reseeded the store still holds the 2022-dollar ratio (6.347 for 2022, no 2025
-  // row), so validate reports these two rows as mismatches.
+  // (estimate = white / Black, as the store returns it, to 15 significant digits; contentHash =
+  // sha256 of metric|year|white|Black).
   scfRatio2022: {
     observationId: 'obs:scf-wealth-ratio-white-black-nation:nation:US:2022',
     spineId: 'spine-wealth-ratio-median-hh-white-black-us',
     metricId: 'scf-wealth-ratio-white-black-nation',
-    estimate: 311143 / 48262,
+    estimate: 6.4469561974224,
     unit: 'ratio',
     referencePeriod: '2022',
     label: 'White-to-Black median family wealth ratio (2022 SCF)',
     provenance: {
       source: SCF_SOURCE,
-      sourceUrl: SCF_RATIO_URL,
+      sourceUrl: SCF_URL,
       retrievedAt: UPDATED,
       contentHash: '71821d2c4172a09eb62a4ce7c4fee0e3e44c9042b1313aa4964d2da8191a4d53',
       humanCitation:
@@ -500,13 +497,13 @@ const OBS = {
     observationId: 'obs:scf-wealth-ratio-white-black-nation:nation:US:2025',
     spineId: 'spine-wealth-ratio-median-hh-white-black-us',
     metricId: 'scf-wealth-ratio-white-black-nation',
-    estimate: 332120 / 36420,
+    estimate: 9.11916529379462,
     unit: 'ratio',
     referencePeriod: '2025',
     label: 'White-to-Black median family wealth ratio (2025 SCF)',
     provenance: {
       source: SCF_SOURCE,
-      sourceUrl: SCF_RATIO_URL,
+      sourceUrl: SCF_URL,
       retrievedAt: UPDATED,
       contentHash: '1fd2d943e2e7746ca310a12d117628f1374c618058357042686991e1398075dd',
       humanCitation:

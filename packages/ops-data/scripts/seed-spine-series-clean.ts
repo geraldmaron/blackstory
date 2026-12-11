@@ -1,6 +1,6 @@
 /**
  * Assemble national spine series with explicit source and denominator boundaries. Keep DKKS
- * mean per-capita wealth (1860-2019) separate from SCF median-household wealth (1989-2022).
+ * mean per-capita wealth (1860-2019) separate from SCF median-household wealth (1989-2025).
  * Preserve the decennial/ACS homeownership seam, NCHS race-label change, Census income/poverty
  * coverage gaps and BJS methodology seam. Imprisonment rates lack resourced 1978-2009 values;
  * admissions shares have unpublished years and no White comparison series. Reruns replace spine
@@ -17,7 +17,10 @@ const APPLY = process.env.SEED_SPINE_CLEAN_APPLY === '1';
 const SCF_RATIO_METRIC = 'scf-wealth-ratio-white-black-nation';
 const SCF_SOURCE = 'fed-survey-consumer-finances';
 const SCF_SOURCE_URL =
-  'https://www.federalreserve.gov/econres/notes/feds-notes/greater-wealth-greater-uncertainty-changes-in-racial-inequality-in-the-survey-of-consumer-finances-accessible-20231018.htm';
+  'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv';
+// The Fed restates every survey year in the newest year's dollars at each release. This is the
+// dollar year of the stored medians; change it with the next SCF refresh.
+const SCF_DOLLARS = '2025 dollars';
 
 type SpineSeed = {
   spineId: string;
@@ -82,7 +85,7 @@ async function main() {
 
   const scfRatio = await computeScfRatio(pool);
   if (scfRatio.length < 10) {
-    throw new Error(`SCF ratio computed only ${scfRatio.length} years — expected 12; aborting.`);
+    throw new Error(`SCF ratio computed only ${scfRatio.length} years — expected 13; aborting.`);
   }
 
   const spines: SpineSeed[] = [
@@ -110,23 +113,22 @@ async function main() {
     },
     {
       spineId: 'spine-wealth-ratio-median-hh-white-black-us',
-      title: 'The white-to-Black wealth ratio (median household), 1989–2022',
+      title: 'The white-to-Black wealth ratio (median household), 1989–2025',
       outcome: 'wealth-ratio-median-household',
       raceSlice: null,
       unit: 'ratio',
-      definition:
-        'Ratio of white to Black median family net worth, national, computed from the Federal Reserve Survey of Consumer Finances triennial series (2022 dollars). Registered as derived_measurements with formula white_median / black_median.',
+      definition: `Ratio of white to Black median family net worth, national, computed from the Federal Reserve Survey of Consumer Finances triennial series (${SCF_DOLLARS}). Registered as derived_measurements with formula white_median / black_median.`,
       comparabilityNote:
-        'MEDIAN household measure — captures the typical family and is far more volatile than the mean per-capita ratio (spikes to ~10.8x after the 2008 crisis as Black median wealth collapsed). Deliberately a SEPARATE spine from the DKKS mean ratio; the two answer different questions and must not be spliced. 1989 (17.8x) is a genuine SCF outlier (Black median net worth of $9,200), retained as reported.',
+        'MEDIAN household measure — captures the typical family and is far more volatile than the mean per-capita ratio (spikes to ~10.8x after the 2008 crisis as Black median wealth collapsed). Deliberately a SEPARATE spine from the DKKS mean ratio; the two answer different questions and must not be spliced. 1989 (16.8x) is a genuine SCF outlier (Black median net worth of $10,850 in 2025 dollars), retained as reported.',
       theme: 'wealth',
       segments: [
         {
           metricId: SCF_RATIO_METRIC,
           periodStart: '1989',
-          periodEnd: '2022',
+          periodEnd: '2025',
           priority: 1,
           spliceNote: 'SCF triennial median-household ratio, single source.',
-          seamCheck: { type: 'single-source', note: 'No seam; one source across 1989–2022.' },
+          seamCheck: { type: 'single-source', note: 'No seam; one source across 1989–2025.' },
         },
       ],
     },
@@ -522,12 +524,13 @@ async function main() {
       `INSERT INTO reference.statistical_series
          (metric_id, metric_definition, universe, unit, source_dataset, source_table, source_variable,
           geography_type, estimate_type, period_type, external_data_source_id, theme, metadata)
-       VALUES ($1,$2,$3,'ratio',$4,'SCF bulletin (derived)','median_net_worth_white / median_net_worth_black',
+       VALUES ($1,$2,$3,'ratio',$4,'SCF chartbook data (derived)','median_net_worth_white / median_net_worth_black',
           'nation','ratio','point-in-time',$4,'wealth', $5::jsonb)
-       ON CONFLICT (metric_id) DO UPDATE SET updated_at=now()`,
+       ON CONFLICT (metric_id) DO UPDATE SET metric_definition=EXCLUDED.metric_definition,
+         source_table=EXCLUDED.source_table, updated_at=now()`,
       [
         SCF_RATIO_METRIC,
-        'White-to-Black median family net worth ratio, national, computed from SCF median wealth series (2022 dollars).',
+        `White-to-Black median family net worth ratio, national, computed from SCF median wealth series (${SCF_DOLLARS}).`,
         'as published by source',
         SCF_SOURCE,
         JSON.stringify({ raceEthnicitySlice: null, derived: true }),
@@ -543,19 +546,21 @@ async function main() {
            (id, metric_id, jurisdiction_id, boundary_version, reference_period, dataset_vintage,
             estimate, race_ethnicity_slice, status, source, source_url, retrieved_at, content_hash, metadata)
          VALUES ($1,$2,'nation:US','nation-2022',$3,$4,$5,NULL,'observed',$6,$7,$8,$9,$10::jsonb)
-         ON CONFLICT (id) DO UPDATE SET estimate=EXCLUDED.estimate, content_hash=EXCLUDED.content_hash`,
+         ON CONFLICT (id) DO UPDATE SET estimate=EXCLUDED.estimate, content_hash=EXCLUDED.content_hash,
+           dataset_vintage=EXCLUDED.dataset_vintage, source_url=EXCLUDED.source_url,
+           retrieved_at=EXCLUDED.retrieved_at, metadata=EXCLUDED.metadata`,
         [
           obsId,
           SCF_RATIO_METRIC,
           r.year,
-          'SCF triennial bulletin — derived white/black median net worth ratio (2022 dollars)',
+          `SCF triennial survey — derived white/black median net worth ratio (${SCF_DOLLARS})`,
           r.value,
           SCF_SOURCE,
           SCF_SOURCE_URL,
           now,
           ch,
           JSON.stringify({
-            humanCitation: `White-to-Black median family net worth ratio, ${r.year}, computed from SCF (2022 dollars): ${r.whiteVal} / ${r.blackVal}.`,
+            humanCitation: `White-to-Black median family net worth ratio, ${r.year}, computed from SCF (${SCF_DOLLARS}): ${r.whiteVal} / ${r.blackVal}.`,
             derived: true,
           }),
         ],
@@ -566,13 +571,15 @@ async function main() {
            (id, method_id, method_version, input_observation_ids, value, formula, assumptions, status,
             generated_at, jurisdiction_id, reference_period, metric_id, source, source_url, content_hash, metadata)
          VALUES ($1,'ratio-of-medians','1',$2,$3,$4,$5,'derived',$6,'nation:US',$7,$8,$9,$10,$11,$12::jsonb)
-         ON CONFLICT (id) DO UPDATE SET value=EXCLUDED.value, content_hash=EXCLUDED.content_hash`,
+         ON CONFLICT (id) DO UPDATE SET value=EXCLUDED.value, content_hash=EXCLUDED.content_hash,
+           input_observation_ids=EXCLUDED.input_observation_ids, assumptions=EXCLUDED.assumptions,
+           generated_at=EXCLUDED.generated_at, source_url=EXCLUDED.source_url, metadata=EXCLUDED.metadata`,
         [
           dmId,
           r.inputIds,
           r.value,
           'white_median_net_worth / black_median_net_worth',
-          ['Both inputs are SCF median family net worth in 2022 dollars, same vintage.'],
+          [`Both inputs are SCF median family net worth in ${SCF_DOLLARS}, same vintage.`],
           now,
           r.year,
           SCF_RATIO_METRIC,
