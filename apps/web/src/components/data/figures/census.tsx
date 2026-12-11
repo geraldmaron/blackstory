@@ -98,8 +98,7 @@ export const D01 = defineFigure<TimelineRow>({
   limits:
     'The Black share of the total U.S. population in each census. The plain chart’s axis starts ' +
     'at zero. The 1870 census is a known Southern undercount. The census changed the category it ' +
-    'counted under several times; Numbers lists the category for each year. From 2000 the ' +
-    'totals include Puerto Rico; the earlier censuses in this series do not.',
+    'counted under several times; Numbers lists the category for each year.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const counted = rows.filter((row) => shareOfTotal(row) !== null);
@@ -324,7 +323,7 @@ export const D02 = defineFigure<TimelineRow>({
 
 /* —— D-03: the count at each census ———————————————————————————————————————————— */
 
-/** 41,341,383 gives "41.3". */
+/** 41,104,200 gives "41.1". */
 function millions(value: number): string {
   return (value / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
@@ -341,8 +340,7 @@ export const D03 = defineFigure<TimelineRow>({
     'Enslaved and free counts are stacked for 1790 to 1860; together they are the Black ' +
     'total. From 1870 the census gives one Black total. From 2000 the count is “Black alone,” ' +
     'when people could mark more than one race, so counts before and after are not a perfect ' +
-    'match. The 1870 count is a known Southern undercount. From 2000 the totals include Puerto ' +
-    'Rico; the earlier censuses in this series do not.',
+    'match. The 1870 count is a known Southern undercount.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const first = rows[0]!;
