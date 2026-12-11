@@ -18,7 +18,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { eraLabel, kindLabel, tipLines, townHref, type Light } from '../../lib/night/lights';
+import {
+  eraLabel,
+  kindLabel,
+  lightBounds,
+  tipLines,
+  townHref,
+  type Light,
+} from '../../lib/night/lights';
 import { clamp } from './night-math';
 import { isPhone, openingCamera, placedWords, type NightEngine } from './night-engine';
 import { NightPlace, PLACE_EVENT } from './NightPlace';
@@ -43,6 +50,37 @@ const MAP_WIN = 0.44;
 
 let wide = false;
 let wideBack = false;
+
+/**
+ * Full screen without a list beside it: the map's room is what its own controls leave, measured,
+ * so a light is never framed under the place field, the filters or the count at the foot.
+ */
+function fullPadding() {
+  const gap = 12;
+  const shown = (selector: string) => {
+    const box = document.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
+    return box && box.width > 0 && box.height > 0 ? box : null;
+  };
+  const over = [
+    'header.ds-bar',
+    ".ds-night[data-map='full'] .ds-night-fullbar",
+    ".ds-night[data-map='full'] .ds-records-toolbar",
+    ".ds-night[data-map='full'] .ds-records-active",
+  ];
+  const top = Math.max(0, ...over.map((selector) => shown(selector)?.bottom ?? 0)) + gap;
+  const dock = shown('.ds-night-fulllist');
+  const column = shown('.ds-night-zoom');
+  const right =
+    column && column.left > window.innerWidth / 2 ? window.innerWidth - column.left + gap : 0;
+  const bottom = dock ? window.innerHeight - dock.top + gap : gap;
+  // MapLibre needs some window left between its paddings (a phone on its side has little).
+  return {
+    top,
+    right,
+    left: 0,
+    bottom: Math.max(0, Math.min(bottom, window.innerHeight - top - 96)),
+  };
+}
 
 export function NightHold({
   light: given = null,
@@ -105,6 +143,7 @@ export function NightHold({
         const left = Math.round(list?.getBoundingClientRect().right ?? 0);
         return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
       }
+      if (wide && !beside()) return fullPadding();
       if (above() && !wide)
         return {
           top: 72,
@@ -247,7 +286,14 @@ export function NightHold({
     <>
       <span ref={markRef} hidden />
       {steer && engine ? (
-        <HoldSteer engine={engine} own={light} filters={filters} split={split} count={count} />
+        <HoldSteer
+          engine={engine}
+          own={light}
+          filters={filters}
+          split={split}
+          count={count}
+          frame={frame}
+        />
       ) : null}
     </>
   );
@@ -268,14 +314,18 @@ function HoldSteer({
   filters,
   split,
   count,
+  frame,
 }: {
   readonly engine: NightEngine;
   readonly own: Light | null;
   readonly filters: boolean;
   readonly split: boolean;
   readonly count: number | undefined;
+  /** The list's ground as text (`NightHold`), empty for the whole archive. */
+  readonly frame: string;
 }) {
   const router = useRouter();
+  const { lights } = useNightStage();
   const [full, setFull] = useState(() => filters && wide);
   const toggle = () => {
     if (!filters) {
@@ -330,6 +380,8 @@ function HoldSteer({
   useEffect(() => {
     engine.onPick = (light) => {
       if (light.id === own?.id) return;
+      // One card at a time: the pressed light's, never its hover card beside it.
+      if (tipRef.current) tipRef.current.hidden = true;
       setPicked(light);
       engine.select(light);
       // Where the page lists this record, the list comes to its row.
@@ -337,10 +389,12 @@ function HoldSteer({
         .querySelector(`[data-record-id="${CSS.escape(light.id)}"]`)
         ?.scrollIntoView({ block: 'center', behavior: engine.still ? 'auto' : 'smooth' });
     };
+    // A touch has no hover: a tap is a press, and it gets the card alone.
+    const touch = window.matchMedia('(hover: none)');
     engine.onHover = (light, at) => {
       const tip = tipRef.current;
       if (!tip) return;
-      tip.hidden = !light;
+      tip.hidden = !light || touch.matches;
       if (!light) return;
       tipLines(light).forEach((line, n) => {
         tip.children[n]!.textContent = line;
@@ -368,7 +422,7 @@ function HoldSteer({
         engine.map.cooperativeGestures.enable();
     }
     // The hold measures the room the map has from the page; it has just changed.
-    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    const raf = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     const onKey = (event: KeyboardEvent) => {
       // An open filter menu takes Escape first.
       if (
@@ -380,11 +434,57 @@ function HoldSteer({
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       delete root.dataset.map;
     };
   }, [engine, full, split]);
+
+  // Opened without a list beside it, full screen frames what the list holds in the room its
+  // controls leave: the band's camera on a phone is the low orbit, with the country at its top.
+  // Once per opening; a new filter while open is the hold's own frame (NightHold).
+  const fitted = useRef(false);
+  useEffect(() => {
+    if (!full) {
+      fitted.current = false;
+      return undefined;
+    }
+    if (fitted.current || window.matchMedia(SPLIT_FROM).matches) return undefined;
+    const ground = frame
+      ? (frame.split(',').map(Number) as [number, number, number, number])
+      : lights
+        ? lightBounds(lights)
+        : null;
+    if (!ground) return undefined;
+    const [west, south, east, north] = ground;
+    // After the resize above has laid out the controls the padding is measured from.
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        // Marked here, not before: a run cut short by a new render must still fit.
+        fitted.current = true;
+        engine.orbiting = false;
+        engine.map.setPadding(fullPadding());
+        try {
+          engine.map.fitBounds(
+            [
+              [west, south],
+              [east, north],
+            ],
+            {
+              padding: 8,
+              maxZoom: 11.5,
+              pitch: 0,
+              bearing: 0,
+              duration: engine.still ? 0 : 1200,
+            },
+          );
+        } catch {
+          // MapLibre's globe fit throws where the window leaves no room for the bounds.
+        }
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [engine, full, frame, lights]);
 
   const close = () => {
     setPicked(null);
@@ -425,10 +525,15 @@ function HoldSteer({
         >
           <Glyph d="M5 12h14" />
         </button>
-        <button type="button" aria-label="Rotate the map left" onClick={() => turn(30)}>
+        <button type="button" aria-label="Rotate the map left" data-rotate onClick={() => turn(30)}>
           <Glyph d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-.9 5" />
         </button>
-        <button type="button" aria-label="Rotate the map right" onClick={() => turn(-30)}>
+        <button
+          type="button"
+          aria-label="Rotate the map right"
+          data-rotate
+          onClick={() => turn(-30)}
+        >
           <Glyph d="M19 5v5h-5M18.5 10a7.5 7.5 0 1 0 .9 5" />
         </button>
         <button type="button" aria-label="North up" onClick={() => turn(0)}>

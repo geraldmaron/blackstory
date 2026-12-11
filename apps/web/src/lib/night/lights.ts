@@ -143,6 +143,24 @@ export function townCounts(
   return [...towns].map(([place, t]) => ({ place, n: t.n, c: [t.lng / t.n, t.lat / t.n] }));
 }
 
+/**
+ * The ground most of a set of lights stands on, as [west, south, east, north]: the outer 4% on
+ * each axis is left out, so one record in Alaska does not pull the frame off the other thousand.
+ */
+export function lightBounds(
+  lights: readonly Pick<Light, 'c'>[],
+): readonly [number, number, number, number] | null {
+  if (lights.length === 0) return null;
+  const mid = (values: number[]) => {
+    values.sort((a, b) => a - b);
+    const cut = Math.floor(values.length * 0.04);
+    return [values[cut]!, values[values.length - 1 - cut]!] as const;
+  };
+  const [west, east] = mid(lights.map((light) => light.c[0]));
+  const [south, north] = mid(lights.map((light) => light.c[1]));
+  return [west, south, east, north];
+}
+
 /** The hover card of a light: its name, where and when, and its source count. */
 export function tipLines(light: Light): readonly [string, string, string] {
   const sources = `${light.sources.toLocaleString('en-US')} ${light.sources === 1 ? 'source' : 'sources'}`;

@@ -24,6 +24,10 @@
     color-mix(in srgb, var(--ds-night-glass-deep) 82%, transparent)
   );
   --night-shadow: 0 20px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  /* Paper under the text: the rag fiber of --ds-texture-paper (tokens.css), drawn in pale paper
+     so it shows on ink. A sheet of the record, so panels and reading sheets carry it and
+     controls do not. Off where contrast or forced colors ask for plain grounds, and in print. */
+  --night-paper: none;
   --night-radius: calc(var(--ds-radius-md) + 4px);
   --night-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The floating header's foot: what a pinned caption and the timeline start under. */
@@ -291,11 +295,20 @@ html:has(.ds-night-near) {
   filter: invert(1);
 }
 
+@media screen and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  .ds-night,
+  [data-world='night'] {
+    --night-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .35' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .93 0 0 0 0 .86 .15 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+}
+
 /* ---- shared pieces ------------------------------------------------------ */
 
 .ds-night-glass {
   border: 1px solid var(--night-line);
-  background: var(--night-glass);
+  background:
+    var(--night-paper) 0 0 / 260px 260px,
+    var(--night-glass);
   box-shadow: var(--night-shadow);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
@@ -1621,7 +1634,9 @@ html:has(.ds-night-near) {
     padding: 0 var(--ds-space-1);
     border: 1px solid var(--night-line);
     border-radius: var(--night-radius);
-    background: var(--night-glass);
+    background:
+      var(--night-paper) 0 0 / 260px 260px,
+      var(--night-glass);
     box-shadow: var(--night-shadow);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
     backdrop-filter: blur(22px) saturate(160%);
@@ -1857,6 +1872,7 @@ html:has(.ds-night-near) {
         var(--night-line)
       )
       top / 100% 1px no-repeat,
+    var(--night-paper) 0 0 / 260px 260px,
     radial-gradient(
       70% 20rem at 50% 0,
       color-mix(in srgb, var(--ds-night-ember) 15%, transparent),
@@ -2223,6 +2239,14 @@ a.ds-night-row {
   display: none;
 }
 
+/* A touch turns the map with two fingers and the "N" sets it straight; the turn buttons are for
+   a mouse, and on a phone they were two of fourteen targets on one screen. */
+@media (pointer: coarse) {
+  .ds-night-zoom [data-rotate] {
+    display: none;
+  }
+}
+
 /* Phone: the timeline and the map's credits hold the top right, so the buttons take the left. */
 @media (max-width: 47.9375rem) {
   .ds-night-zoom {
@@ -2520,13 +2544,6 @@ html:has(.ds-night[data-map='full']) {
   }
 }
 
-/* Phone: the filters take the timeline's place; Era is one of them. */
-@media (max-width: 47.9375rem) {
-  .ds-night[data-map='full']:has(.ds-records) .ds-night-ribbon {
-    display: none;
-  }
-}
-
 /* Full screen: a place field, so the map can be sent somewhere by name. */
 .ds-night-fullbar {
   position: absolute;
@@ -2538,16 +2555,75 @@ html:has(.ds-night[data-map='full']) {
   pointer-events: auto;
 }
 
-@media (max-width: 47.9375rem) {
-  .ds-night-fullbar {
-    top: calc(var(--night-bar) + 9.5rem);
+/* Below the split, full screen is one instrument: the place field across the top, the filters
+   and their chips under it, one column of map buttons down the right edge, and the count docked
+   on the tab bar. The camera frames the room left between them (NightHold's `fullPadding`). */
+@media (max-width: 63.9375rem) {
+  .ds-night[data-map='full'] {
+    /* The place field's own height (PlaceControl) sets where the second row starts. */
+    --full-row: calc(var(--night-bar) + var(--ds-space-2) + 3.625rem + var(--ds-space-2));
+  }
+
+  .ds-night[data-map='full'] .ds-night-fullbar {
+    top: calc(var(--night-bar) + var(--ds-space-2));
     right: var(--night-gutter);
     left: var(--night-gutter);
     width: auto;
   }
 
-  .ds-night[data-map='full'] .ds-records :is(.ds-night-zoom, .ds-night-pick) {
-    top: calc(var(--night-bar) + 14rem);
+  .ds-night[data-map='full'] .ds-records .ds-night-doc__sheet {
+    top: var(--full-row);
+    right: calc(var(--night-gutter) + 2.75rem + var(--ds-space-3));
+  }
+
+  .ds-night[data-map='full'] .ds-records .ds-night-zoom {
+    top: var(--full-row);
+    right: var(--night-gutter);
+    left: auto;
+    grid-auto-flow: row;
+    grid-template-columns: none;
+  }
+
+  /* The filters float on the map here, so their bar has no ground of its own on any height. */
+  .ds-night[data-map='full'] .ds-records .ds-records-toolbar {
+    position: static;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+  }
+
+  /* A pressed light's card rises from the foot as one sheet, over the count while it is open. */
+  .ds-night[data-map='full'] .ds-records .ds-night-pick {
+    top: auto;
+    right: var(--ds-space-2);
+    bottom: calc(var(--night-tab) + var(--ds-space-2));
+    left: var(--ds-space-2);
+    z-index: 7; /* local: over the docked count it covers while open */
+    width: auto;
+  }
+
+  /* A phone on its side has no height for a column: the buttons run in a row beside the filters. */
+  @media (max-height: 30rem) {
+    .ds-night[data-map='full'] .ds-records .ds-night-zoom {
+      grid-auto-flow: column;
+    }
+
+    .ds-night[data-map='full'] .ds-records .ds-night-doc__sheet {
+      right: calc(var(--night-gutter) + 6 * 2.75rem + 6 * var(--ds-space-1) + var(--ds-space-3));
+    }
+  }
+
+  /* The filters take the timeline's place; Era is one of them. */
+  .ds-night[data-map='full']:has(.ds-records) .ds-night-ribbon {
+    display: none;
+  }
+
+  /* The map's credits on the buttons' side, just above the dock. */
+  .ds-night[data-map='full']:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    top: auto;
+    right: var(--night-gutter);
+    bottom: calc(var(--night-tab) + var(--ds-space-2) + 3.5rem + var(--ds-space-2));
+    left: auto;
   }
 }
 
@@ -2555,14 +2631,18 @@ html:has(.ds-night[data-map='full']) {
    hold, and the way back to the list. From 64rem the list itself is there (above). */
 .ds-night-fulllist {
   position: fixed;
-  bottom: calc(var(--night-tab) + var(--ds-space-4));
-  left: var(--night-gutter);
+  /* Docked on the tab bar, its width and height, so the two read as one unit at the foot. */
+  right: var(--ds-space-2);
+  bottom: calc(var(--night-tab) + var(--ds-space-2));
+  left: var(--ds-space-2);
   z-index: 6; /* local: over the band, under the header */
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--ds-space-4);
+  height: 3.5rem;
   margin: 0;
-  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
+  padding: 0 var(--ds-space-1) 0 var(--ds-space-4);
   border: var(--ds-border-width) solid var(--night-line);
   border-radius: var(--night-radius);
   color: var(--night-text);
@@ -2623,13 +2703,6 @@ html:has(.ds-night[data-map='full']) {
   .ds-night-zoom {
     grid-template-columns: none;
     grid-auto-flow: column;
-  }
-}
-
-/* Phone full screen: the card opens under the buttons, never on them. */
-@media (max-width: 47.9375rem) {
-  .ds-night[data-map='full'] .ds-records .ds-night-pick {
-    top: calc(var(--night-bar) + 17.5rem);
   }
 }
 
@@ -2983,5 +3056,94 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
 
   .ds-night:not([data-night='unavailable']) .ds-lives-read[data-band] .lives-era__side {
     margin-top: var(--ds-space-8);
+  }
+}
+
+/* A place the field could not find: said on its own ground, never over the map's buttons. In
+   full screen the row under the field steps down to make room for it. */
+.ds-night[data-map='full']:has(.ds-night-fullbar .ds-place__status:not(:empty)) {
+  --full-row: calc(var(--night-bar) + var(--ds-space-2) + 3.625rem + var(--ds-space-2) + 3rem);
+}
+
+.ds-night-fullbar .ds-place__status:not(:empty) {
+  font-size: var(--ds-text-caption);
+}
+
+.ds-night-place .ds-place__status:not(:empty) {
+  margin-top: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--night-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-night-ink);
+  color: var(--night-text);
+}
+
+/* ---- Print: a record or a story on paper, with no stage behind it ---- */
+/* Teaching with it (docs/ui/redesign-2026-12.md section 4, journey 6): the caption's pale text
+   came out white on white. The page prints as ink on paper; the map, its instruments and the
+   shell stay on screen. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* Paper has no time: an entrance still waiting on its delay would print as a blank. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ds-night-eyebrow {
+    color: #7a4a14;
+  }
+
+  .ds-night,
+  [data-world='night'] {
+    --night-text: #111;
+    --night-soft: #333;
+    --night-faint: #555;
+    --night-line: #bbb;
+    background: #fff;
+    color: #111;
+  }
+
+  :is(
+    .ds-night__sky,
+    .ds-night__stars,
+    .ds-night__map,
+    .ds-night__air,
+    .ds-night__tether,
+    .ds-night__horizon,
+    .ds-night-ribbon,
+    .ds-night-zoom,
+    .ds-night-tip,
+    .ds-night-pick,
+    .ds-night-fullbar,
+    .ds-night-fulllist,
+    .ds-night-place,
+    .ds-bar,
+    .ds-tabbar
+  ) {
+    display: none !important;
+  }
+
+  .ds-night-doc__top {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  :is(.ds-night-glass, .ds-night-card, .ds-night-doc__sheet) {
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    border-color: #bbb;
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: #111;
   }
 }

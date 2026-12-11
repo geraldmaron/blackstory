@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { KindMark } from '../../components/night/NightCloth';
 import { PLACE_EVENT } from '../../components/night/NightPlace';
 import { spelled } from '../../lib/night/place-suggest';
-import { eraLabel, kindLabel, type Light } from '../../lib/night/lights';
+import { eraLabel, kindLabel, lightBounds, type Light } from '../../lib/night/lights';
 import { useRouter } from 'next/navigation';
 import { NightHold } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
@@ -49,19 +49,7 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
     return { set, lights: lights.filter((light) => set.has(light.id)) };
   }, [ids, lights]);
 
-  const bounds = useMemo(() => {
-    if (!held || held.lights.length === 0) return null;
-    // The ground most of the list stands on: one record in Alaska does not pull the frame off
-    // the other thousand.
-    const mid = (values: number[]) => {
-      values.sort((a, b) => a - b);
-      const cut = Math.floor(values.length * 0.04);
-      return [values[cut]!, values[values.length - 1 - cut]!] as const;
-    };
-    const [west, east] = mid(held.lights.map((light) => light.c[0]));
-    const [south, north] = mid(held.lights.map((light) => light.c[1]));
-    return [west, south, east, north] as const;
-  }, [held]);
+  const bounds = useMemo(() => (held ? lightBounds(held.lights) : null), [held]);
 
   useEffect(() => {
     if (!engine || !lights) return undefined;
