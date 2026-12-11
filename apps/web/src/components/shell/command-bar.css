@@ -317,6 +317,11 @@
   cursor: pointer;
 }
 
+.ds-menu__chevron {
+  width: 10px;
+  height: 10px;
+}
+
 .ds-menu__toggle:hover,
 .ds-menu__item[data-open] .ds-menu__toggle {
   color: var(--ds-ink);

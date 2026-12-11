@@ -107,16 +107,19 @@
   --ds-fixed-accent: #d07a32;
 
   /*
-   * The night world (docs/ui/redesign-2026-12.md section 8). Fixed like the ink ground: the map is
-   * night in both themes. Cool tones are the world; sand and ember belong to records and controls.
+   * The night world (docs/ui/redesign-2026-12.md section 8), unified with the BlackStory mark
+   * (`brand/scripts/brand-geometry.mjs` MARK_COLORS: ink #0C0C0C, paper #F7F3EE, sand #E9BF85,
+   * copper #D68149, mahogany #861701). Warm obsidian grounds replace cold navy so every surface
+   * belongs to the logo; indigo stays strictly on the globe's atmospheric twilight limb.
    */
-  --ds-night-ink: #05060b;
-  --ds-night-indigo: #17265a;
-  --ds-night-glass: #131726;
-  --ds-night-glass-deep: #080910;
+  --ds-night-ink: #0a0908;
+  --ds-night-indigo: #1a243d;
+  --ds-night-mahogany: #861701;
+  --ds-night-glass: #191512;
+  --ds-night-glass-deep: #100e0c;
   --ds-night-sand: #e9bf85;
-  --ds-night-ember: #e08f49;
-  --ds-night-light: #ffe0b8;
+  --ds-night-ember: #d68149;
+  --ds-night-light: #f3d5a5;
 }
 
 [data-theme='dark'] [data-ground='paper']:not([data-ground-fixed]),
@@ -169,10 +172,10 @@
   --ds-error-bg: #3a1610;
   --ds-error-border: #d66b54;
 
-  /* Confidence: high → green, medium → olive, low → orange (glyph still required). */
-  --ds-confidence-high-fg: #a9d9b4;
-  --ds-confidence-high-bg: #12301c;
-  --ds-confidence-high-border: #5cad73;
+  /* Confidence: high → archival sage green, medium → olive, low → orange (glyph still required). */
+  --ds-confidence-high-fg: #90c29c;
+  --ds-confidence-high-bg: #152b1c;
+  --ds-confidence-high-border: #529968;
   --ds-confidence-medium-fg: #d4d48e;
   --ds-confidence-medium-bg: #2a2a0e;
   --ds-confidence-medium-border: #c4c04a;

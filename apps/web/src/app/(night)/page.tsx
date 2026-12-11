@@ -14,7 +14,28 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowDown,
+  faArrowRight,
+  faBookOpen,
+  faBoxArchive,
+  faBuildingColumns,
+  faCalendarDay,
+  faClockRotateLeft,
+  faCompass,
+  faLandmark,
+  faLayerGroup,
+  faLocationCrosshairs,
+  faLocationDot,
+  faMapLocationDot,
+  faSchool,
+  faScroll,
+  faUser,
+} from '@fortawesome/free-solid-svg-icons';
 import { loadDoorPinPlate } from '../../lib/map-experience/door-catalog';
+import { confidenceIconFor } from '../../lib/map-experience/confidence-icons';
 import { listNewestPublicAdditions } from '../../lib/public-data/source';
 import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
 import {
@@ -37,8 +58,6 @@ import { LocateGlyph, NearLink } from '../../components/night/NearLink';
 
 void React;
 
-// shortcut: a day is read in Eastern time for every reader and carries no year; use the reader's
-// own zone and add the year if additions ever stop for long enough to make the date unclear.
 const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -46,21 +65,11 @@ const ADDED_DAY = new Intl.DateTimeFormat('en-US', {
 });
 const ADDED_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 
-/**
- * No `title`: the root layout's default is the product name.
- * Canonical is the bare `/` (SP-19).
- */
 export const metadata: Metadata = {
   description: ABOUT_LINE,
   alternates: { canonical: absolutePublicUrl('/') },
 };
 
-/**
- * The place the front page travels to and the records it walks between, by entity id. Durham's
- * Parrish Street is a stand-in chosen for how many sited records sit within a short walk; which
- * place leads is the owner's call (redesign-2026-12.md section 12). A record that is not in the
- * release, or is no longer placed at a real site, is left out and the walk closes up.
- */
 const JOURNEY_PLACE = {
   id: 'ent_research_case_20260902_black-wall-street-parrish-street-durham',
   step: 'Parrish Street',
@@ -79,6 +88,25 @@ type Shown = {
 };
 
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
+
+function kindIconFor(kind: string): IconDefinition {
+  switch (kind) {
+    case 'person':
+      return faUser;
+    case 'school':
+      return faSchool;
+    case 'institution':
+    case 'organization':
+      return faLandmark;
+    case 'event':
+      return faCalendarDay;
+    case 'law':
+    case 'case':
+      return faScroll;
+    default:
+      return faLocationDot;
+  }
+}
 
 /** A heading split into words, so each can rise on its own (night.css). Read as one line. */
 function Words({ text }: { readonly text: string }) {
@@ -99,6 +127,7 @@ function Words({ text }: { readonly text: string }) {
 function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: boolean }) {
   const { light, summary, sceneId } = shown;
   const marks = Math.min(light.claims, 14);
+  const confidenceTier = light.claims >= 3 ? 'high' : light.claims >= 1 ? 'medium' : 'unrated';
   return (
     <section
       className="ds-night-scene"
@@ -110,10 +139,19 @@ function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: 
       tabIndex={-1}
     >
       <div className="ds-night-pin">
-        <article className="ds-night-card ds-night-glass ds-night-lit">
+        <article className="ds-night-card ds-night-card--bare bs-night-editorial">
           <div className="ds-night-card__in">
-            <p className="ds-night-eyebrow">
-              {kindLabel(light.kind)} · {eraLabel(light)}
+            <p className="ds-night-meta">
+              <FontAwesomeIcon
+                icon={kindIconFor(light.kind)}
+                className="ds-night-ico ds-night-ico--accent"
+                aria-hidden="true"
+              />
+              <span>{kindLabel(light.kind)}</span>
+              <span className="ds-night-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{eraLabel(light)}</span>
             </p>
             <h2 id={`${sceneId}-h`}>
               <Words text={light.name} />
@@ -131,26 +169,35 @@ function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: 
             >
               Read more
             </button>
-            <dl className="ds-night-proof">
-              <div>
-                <dt>Evidence</dt>
-                <dd>
-                  <span className="ds-night-ev" aria-hidden="true">
-                    {Array.from({ length: marks }, (_, n) => (
-                      <i key={n} style={{ '--n': n } as React.CSSProperties} />
-                    ))}
-                  </span>
-                  {proofLabel(light)}
-                </dd>
+            <div className="ds-night-receipt" aria-label="Evidence and placement">
+              <div className="ds-night-receipt__row">
+                <FontAwesomeIcon
+                  icon={confidenceIconFor(confidenceTier)}
+                  className="ds-night-ico ds-night-ico--accent"
+                  aria-hidden="true"
+                />
+                <span className="ds-night-ev" aria-hidden="true">
+                  {Array.from({ length: marks }, (_, n) => (
+                    <i key={n} style={{ '--n': n } as React.CSSProperties} />
+                  ))}
+                </span>
+                <span className="ds-night-receipt__text">{proofLabel(light)}</span>
               </div>
-              <div>
-                <dt>Place</dt>
-                <dd>{precisionInWords(RANK_PRECISION[light.rank] ?? 'city')}</dd>
+              <div className="ds-night-receipt__row">
+                <FontAwesomeIcon
+                  icon={faLocationCrosshairs}
+                  className="ds-night-ico ds-night-ico--muted"
+                  aria-hidden="true"
+                />
+                <span className="ds-night-receipt__text">
+                  {precisionInWords(RANK_PRECISION[light.rank] ?? 'city')}
+                </span>
               </div>
-            </dl>
+            </div>
             <p className="ds-night-actions">
               <Link className="ds-night-btn" href={light.href}>
-                Open the record
+                <span>Open the record</span>
+                <FontAwesomeIcon icon={faArrowRight} className="ds-night-ico" aria-hidden="true" />
               </Link>
             </p>
           </div>
@@ -161,7 +208,6 @@ function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: 
 }
 
 export default async function HomePage() {
-  // The live catalog is runtime data. Its loaders cache release data across requests.
   await connection();
   const [{ features }, additions] = await Promise.all([
     loadDoorPinPlate(),
@@ -174,7 +220,6 @@ export default async function HomePage() {
   ): Shown | null => {
     const feature = byId.get(pick.id);
     const light = feature ? fromLightRows([toLightRow(feature)])[0] : undefined;
-    // Only a record with a real site or area is traveled to: the camera lands at street level.
     if (!feature || !light || light.rank < SITED_RANK) return null;
     return { sceneId, step: pick.step, light, summary: feature.properties.oneLineStory };
   };
@@ -227,10 +272,7 @@ export default async function HomePage() {
         >
           <div className="ds-night-pin">
             <div className="ds-night-card ds-night-card--bare">
-              {/* The project's position, in the words its About already uses. One such line a page. */}
               <p className="ds-night-stance">History shouldn’t be erased.</p>
-              {/* The first word changes in place, so the heading's name is the settled brand line
-                  and the sequence is written out once for a screen reader. */}
               <h1 id="the-country-h" aria-label={HERO_HEADLINE_PHASES[0]!.accessibleLabel}>
                 <span aria-hidden="true">
                   <span className="ds-night-w">
@@ -266,26 +308,70 @@ export default async function HomePage() {
                   see what Black people built there and how it shaped the country.
                 </p>
               </div>
-              <p className="ds-night-tally">
-                <strong data-total="">{total}</strong> sourced records
-              </p>
-              {fresh && lastAdded ? (
-                <p className="ds-night-delta">
-                  {fresh.week > 0
-                    ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
-                    : 'Last added '}
-                  <time dateTime={ADDED_DATE.format(lastAdded)}>{ADDED_DAY.format(lastAdded)}</time>
+              <div className="ds-night-ledger">
+                <p className="ds-night-ledger__item">
+                  <FontAwesomeIcon
+                    icon={faLayerGroup}
+                    className="ds-night-ico ds-night-ico--accent"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <strong data-total="">{total}</strong> sourced records
+                  </span>
                 </p>
-              ) : null}
+                {fresh && lastAdded ? (
+                  <p className="ds-night-ledger__item ds-night-ledger__item--fresh">
+                    <FontAwesomeIcon
+                      icon={faClockRotateLeft}
+                      className="ds-night-ico ds-night-ico--muted"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {fresh.week > 0
+                        ? `${fresh.week.toLocaleString('en-US')} added in the last 7 days, latest `
+                        : 'Last added '}
+                      <time dateTime={ADDED_DATE.format(lastAdded)}>
+                        {ADDED_DAY.format(lastAdded)}
+                      </time>
+                    </span>
+                  </p>
+                ) : null}
+              </div>
               <p className="ds-night-actions">
                 <NearLink className="ds-night-btn is-primary">
                   <LocateGlyph />
-                  Near me
+                  <span>Near me</span>
                 </NearLink>
                 <a className="ds-night-btn" href="#by-decade">
-                  Travel through it <span aria-hidden="true">↓</span>
+                  <span>Travel through it</span>
+                  <FontAwesomeIcon icon={faArrowDown} className="ds-night-ico" aria-hidden="true" />
                 </a>
               </p>
+              <nav className="ds-night-doors" aria-label="Direct entry">
+                <Link className="ds-night-door" href="/archive">
+                  <FontAwesomeIcon
+                    icon={faBoxArchive}
+                    className="ds-night-ico"
+                    aria-hidden="true"
+                  />
+                  <span>Archive</span>
+                </Link>
+                <Link className="ds-night-door" href="/stories">
+                  <FontAwesomeIcon icon={faBookOpen} className="ds-night-ico" aria-hidden="true" />
+                  <span>Reading</span>
+                </Link>
+                <Link className="ds-night-door" href="/presidents">
+                  <FontAwesomeIcon
+                    icon={faBuildingColumns}
+                    className="ds-night-ico"
+                    aria-hidden="true"
+                  />
+                  <span>Presidents</span>
+                </Link>
+                <Link className="ds-night-door ds-night-door--quiet" href="/memorial">
+                  <span>Memorial</span>
+                </Link>
+              </nav>
             </div>
             <p className="ds-night-cue" aria-hidden="true">
               Scroll
@@ -302,24 +388,31 @@ export default async function HomePage() {
           tabIndex={-1}
         >
           <div className="ds-night-pin">
-            <div className="ds-night-card ds-night-glass">
-              <h2 className="ds-night-eyebrow" id="by-decade-h">
-                By decade
-              </h2>
-              <p className="ds-visually-hidden">
-                The map lights each record at the decade its history begins
-                {earliest ? `, from the ${earliest}s to today` : ''}. {total} records are on the
-                map.
-              </p>
-              <div aria-hidden="true">
-                <p className="ds-night-year" data-year="">
-                  2025
+            <div className="ds-night-card ds-night-card--bare bs-night-editorial">
+              <div className="ds-night-card__in">
+                <h2 className="ds-night-meta" id="by-decade-h">
+                  <FontAwesomeIcon
+                    icon={faClockRotateLeft}
+                    className="ds-night-ico ds-night-ico--accent"
+                    aria-hidden="true"
+                  />
+                  <span>By decade</span>
+                </h2>
+                <p className="ds-visually-hidden">
+                  The map lights each record at the decade its history begins
+                  {earliest ? `, from the ${earliest}s to today` : ''}. {total} records are on the
+                  map.
                 </p>
-                <p className="ds-night-lede">
-                  <span data-count="">{total}</span> <span data-count-noun="">records</span> by this
-                  year
-                </p>
-                <p className="ds-night-delta" data-delta="" />
+                <div aria-hidden="true">
+                  <p className="ds-night-year" data-year="">
+                    2025
+                  </p>
+                  <p className="ds-night-lede">
+                    <span data-count="">{total}</span> <span data-count-noun="">records</span> by
+                    this year
+                  </p>
+                  <p className="ds-night-delta" data-delta="" />
+                </div>
               </div>
             </div>
           </div>
@@ -339,32 +432,75 @@ export default async function HomePage() {
           tabIndex={-1}
         >
           <div className="ds-night-pin">
-            <div className="ds-night-card ds-night-glass">
-              <p className="ds-night-eyebrow">
-                {shown.length > 0
-                  ? `${NUMBER_WORDS[shown.length] ?? shown.length} records out of ${total}`
-                  : `${total} records`}
-              </p>
-              <h2 id="near-you-h">
-                <Words text="Now find the ones" />{' '}
-                <em className="ds-night-w">
-                  <span style={{ '--i': 4 } as React.CSSProperties}>near you.</span>
-                </em>
-              </h2>
-              <p className="ds-night-actions">
-                <NearLink className="ds-night-btn is-primary">
-                  <LocateGlyph />
-                  Near me
-                </NearLink>
-                {home && city ? (
-                  <NearLink place={{ name: home.light.place, c: home.light.c }}>
-                    Explore {city}
+            <div className="ds-night-card ds-night-card--bare bs-night-editorial">
+              <div className="ds-night-card__in">
+                <p className="ds-night-meta">
+                  <FontAwesomeIcon
+                    icon={faMapLocationDot}
+                    className="ds-night-ico ds-night-ico--accent"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {shown.length > 0
+                      ? `${NUMBER_WORDS[shown.length] ?? shown.length} records out of ${total}`
+                      : `${total} records`}
+                  </span>
+                </p>
+                <h2 id="near-you-h">
+                  <Words text="Now find the ones" />{' '}
+                  <em className="ds-night-w">
+                    <span style={{ '--i': 4 } as React.CSSProperties}>near you.</span>
+                  </em>
+                </h2>
+                <p className="ds-night-actions">
+                  <NearLink className="ds-night-btn is-primary">
+                    <LocateGlyph />
+                    <span>Near me</span>
                   </NearLink>
-                ) : null}
-                <Link className="ds-night-btn" href="/archive">
-                  Browse the archive
-                </Link>
-              </p>
+                  {home && city ? (
+                    <NearLink place={{ name: home.light.place, c: home.light.c }}>
+                      <FontAwesomeIcon
+                        icon={faCompass}
+                        className="ds-night-ico"
+                        aria-hidden="true"
+                      />
+                      <span>Explore {city}</span>
+                    </NearLink>
+                  ) : null}
+                  <Link className="ds-night-btn" href="/archive">
+                    <FontAwesomeIcon
+                      icon={faBoxArchive}
+                      className="ds-night-ico"
+                      aria-hidden="true"
+                    />
+                    <span>Browse the archive</span>
+                  </Link>
+                </p>
+                <nav
+                  className="ds-night-doors ds-night-doors--compact"
+                  aria-label="Continue exploring"
+                >
+                  <Link className="ds-night-door" href="/stories">
+                    <FontAwesomeIcon
+                      icon={faBookOpen}
+                      className="ds-night-ico"
+                      aria-hidden="true"
+                    />
+                    <span>Reading</span>
+                  </Link>
+                  <Link className="ds-night-door" href="/presidents">
+                    <FontAwesomeIcon
+                      icon={faBuildingColumns}
+                      className="ds-night-ico"
+                      aria-hidden="true"
+                    />
+                    <span>Presidents</span>
+                  </Link>
+                  <Link className="ds-night-door ds-night-door--quiet" href="/memorial">
+                    <span>Memorial</span>
+                  </Link>
+                </nav>
+              </div>
             </div>
           </div>
         </section>

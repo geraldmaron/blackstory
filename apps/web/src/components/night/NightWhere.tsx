@@ -6,6 +6,8 @@
  * reader: each scene and the Nearby panel already name the place in their own text.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCompass } from '@fortawesome/free-solid-svg-icons';
 import { nightReadout, type Readout } from './night-readout';
 
 void React;
@@ -44,11 +46,7 @@ export function NightWhere() {
   }, [short, name, tick]);
   return (
     <p className="ds-night-where" aria-hidden="true" ref={ref}>
-      <svg viewBox="0 0 24 24" width="16" height="16">
-        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeOpacity=".4" />
-        <path className="ds-night-where__north" d="M12 3.5l3.2 8.5H8.8z" />
-        <path d="M12 20.5L8.8 12h6.4z" fill="currentColor" fillOpacity=".35" />
-      </svg>
+      <FontAwesomeIcon icon={faCompass} className="ds-night-where__ico" aria-hidden="true" />
       <b>{short ? shortName(name) : name}</b>
       <span>{coords}</span>
     </p>

@@ -12,8 +12,6 @@ import { TrustMast } from '../../components/trust';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
 import { ABOUT_LEDE } from './about-copy';
 import { AboutSections, type AboutSectionsProps } from './AboutSections';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './about-page.css';
 
 void React;

@@ -11,8 +11,6 @@ import { parentCrumb, PageFrame } from '../../components/page';
 import { TrustMast, TrustSheet } from '../../components/trust';
 import { loadSourceLibrary } from './load-source-library';
 import { SourcesSections, sourcesDek } from './SourcesSections';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './sources.css';
 
 void React;

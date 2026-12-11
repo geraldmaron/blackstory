@@ -73,7 +73,7 @@ describe('destination registry · coverage', () => {
       assert.equal(destinationFor(path)?.parent, '/', `${path} parents to the front page`);
     }
     // The map is a view of the Archive, not a destination beside it.
-    assert.equal(destinationFor('/archive?view=map')?.parent, '/archive');
+    assert.equal(destinationFor('/archive#map')?.parent, '/archive');
   });
 
   it('the lenses hang off the Archive, and the old addresses are not destinations', () => {
@@ -127,7 +127,7 @@ describe('destination registry · card content', () => {
   it('a card title may be a verb where the breadcrumb label cannot be', () => {
     assert.equal(cardTitleFor(destinationFor('/submit')!), 'Submit a lead');
     assert.equal(destinationFor('/submit')?.label, 'Submit', 'the crumb stays short');
-    assert.equal(cardTitleFor(destinationFor('/stories')!), 'Stories');
+    assert.equal(cardTitleFor(destinationFor('/stories')!), 'Reading');
   });
 
   it('every group in the type is a group the registry actually populates', () => {
@@ -172,7 +172,7 @@ describe('destination registry · the footer is derived, not authored', () => {
     const columns = footerColumns();
     assert.deepEqual(
       columns.map((column) => column.title),
-      ['Archive', 'Stories and Data', 'About', 'Take part'],
+      ['Archive', 'Reading and Data', 'About', 'Take part'],
     );
     assert.deepEqual(
       columns.map((column) => column.items.map((item) => item.href)),
@@ -198,8 +198,8 @@ describe('destination registry · the footer is derived, not authored', () => {
     const home = destinationFor('/');
     assert.ok(home);
     assert.equal(home.description, undefined);
-    const map = destinationFor('/archive?view=map');
-    assert.equal(map?.label, 'Map');
+    const map = destinationFor('/archive#map');
+    assert.equal(map?.label, 'Atlas');
     assert.equal(map?.description, 'The map.');
     assert.equal(destinationFor('/archive')?.label, 'Archive');
   });
@@ -253,29 +253,19 @@ describe('destination registry · id lookup', () => {
 });
 
 describe('destination registry · the main menu', () => {
-  it('has five sections; panels hold the approved links, in order', () => {
+  it('has three streamlined sections; panels hold the approved links, in order', () => {
     assert.deepEqual(
       NAV_SECTIONS.map((section) => [section.label, section.href, section.items.length]),
       [
-        ['Archive', '/archive', 4],
-        ['Stories', '/stories', 0],
-        ['Data', '/data', 2],
+        ['Archive', '/archive', 5],
+        ['Reading', '/stories', 4],
         ['Memorial', '/memorial', 0],
-        ['About', '/about', 5],
       ],
     );
     const panel = (id: string) =>
       NAV_SECTIONS.find((section) => section.id === id)!.items.map((item) => item.label);
-    // No "Map": the map is the Archive's own stage (owner, 2026-12-10).
-    assert.deepEqual(panel('archive'), ['All records', 'Law', 'Banned books', 'Presidents']);
-    assert.deepEqual(panel('data'), ['Data', 'Lives']);
-    assert.deepEqual(panel('about'), [
-      'About',
-      'Questions',
-      'Methodology',
-      'Source library',
-      'Errata',
-    ]);
+    assert.deepEqual(panel('archive'), ['All records', 'Law', 'Banned books', 'Data', 'Lives']);
+    assert.deepEqual(panel('stories'), ['Essays & chapters', 'Presidents', 'Methodology', 'About']);
   });
 
   it('every panel link is a destination', () => {
@@ -289,20 +279,23 @@ describe('destination registry · the main menu', () => {
   it('the current section is the page, a panel page or a child of either', () => {
     const at = (path: string) => navSectionFor(path)?.id ?? null;
     assert.equal(at('/'), null);
+    assert.equal(at('/near'), 'archive');
     assert.equal(at('/archive'), 'archive');
-    assert.equal(at('/presidents'), 'archive');
-    assert.equal(at('/presidents/abraham-lincoln'), 'archive');
     assert.equal(at('/law/plessy'), 'archive');
     assert.equal(at('/books/beloved'), 'archive');
+    assert.equal(at('/data'), 'archive');
+    assert.equal(at('/lives'), 'archive');
+    assert.equal(at('/lives/explorer'), 'archive');
     assert.equal(at('/entity/abc'), 'archive');
     assert.equal(at('/place/abc'), 'archive');
     assert.equal(at('/stories/x'), 'stories');
-    assert.equal(at('/data'), 'data');
-    assert.equal(at('/lives'), 'data');
-    assert.equal(at('/lives/explorer'), 'data');
+    assert.equal(at('/presidents'), 'stories');
+    assert.equal(at('/presidents/abraham-lincoln'), 'stories');
+    assert.equal(at('/methodology'), 'stories');
+    assert.equal(at('/about'), 'stories');
+    assert.equal(at('/faq'), 'stories');
+    assert.equal(at('/errata'), 'stories');
     assert.equal(at('/memorial'), 'memorial');
-    assert.equal(at('/faq'), 'about');
-    assert.equal(at('/errata'), 'about');
     assert.equal(at('/privacy'), null);
   });
 });

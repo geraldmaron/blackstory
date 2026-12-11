@@ -6,6 +6,8 @@
  * missing (map-libre-lifecycle.ts).
  */
 import React, { useEffect, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import {
   HOLD_STILL_KEY,
   READ_AS_DOCUMENTS_KEY,
@@ -44,12 +46,19 @@ export function WorldControls({ inline = false }: { readonly inline?: boolean } 
           type="button"
           className="ds-world-controls__button"
           aria-pressed={still}
+          aria-label={still ? 'Resume map motion' : 'Hold map still'}
+          title={still ? 'Resume map motion' : 'Hold map still'}
           onClick={() => {
             setWorldPref(HOLD_STILL_KEY, !still);
             setStill(!still);
           }}
         >
-          Hold still
+          <FontAwesomeIcon
+            icon={still ? faPlay : faPause}
+            className="ds-world-controls__ico"
+            aria-hidden="true"
+          />
+          <span className="ds-world-controls__label">Hold still</span>
         </button>
       )}
     </section>

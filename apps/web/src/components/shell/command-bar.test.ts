@@ -12,20 +12,21 @@ import { SHELL_TABS, currentTabFor } from './shell-tabs';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), 'utf8');
 
-test('the phone tabs are Archive, Stories, Data and Memorial, in that order, from the registry', () => {
+test('the phone tabs are Archive, Reading and Memorial, in that order, from the registry', () => {
   assert.deepEqual(
     SHELL_TABS.map((tab) => tab.label),
-    ['Archive', 'Stories', 'Data', 'Memorial'],
+    ['Archive', 'Reading', 'Memorial'],
   );
   assert.deepEqual(
     SHELL_TABS.map((tab) => tab.href),
-    ['/archive', '/stories', '/data', '/memorial'],
+    ['/archive', '/stories', '/memorial'],
   );
   assert.match(read('shell-tabs.ts'), /primaryNavDestinations\(\)/);
 });
 
-test('a record, a lens and a president belong to the Archive; Lives is Data; Questions is About', () => {
+test('a record, near, law, books, and data belong to Archive; presidents and trust pages to Reading', () => {
   assert.equal(currentTabFor('/'), null);
+  assert.equal(currentTabFor('/near'), '/archive');
   assert.equal(currentTabFor('/archive'), '/archive');
   assert.equal(currentTabFor('/entity/abc'), '/archive');
   assert.equal(currentTabFor('/place/abc'), '/archive');
@@ -33,16 +34,16 @@ test('a record, a lens and a president belong to the Archive; Lives is Data; Que
   assert.equal(currentTabFor('/law'), '/archive');
   assert.equal(currentTabFor('/law/fair-housing-act-1968'), '/archive');
   assert.equal(currentTabFor('/books/beloved'), '/archive');
+  assert.equal(currentTabFor('/lives'), '/archive');
+  assert.equal(currentTabFor('/data/D-09'), '/archive');
+  assert.equal(currentTabFor('/lives/explorer'), '/archive');
   assert.equal(currentTabFor('/stories/the-count'), '/stories');
-  assert.equal(currentTabFor('/presidents'), '/archive');
-  assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/archive');
+  assert.equal(currentTabFor('/presidents'), '/stories');
+  assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/stories');
   assert.equal(currentTabFor('/stories/x'), '/stories');
-  assert.equal(currentTabFor('/lives'), '/data');
-  assert.equal(currentTabFor('/faq'), '/about');
-  assert.equal(currentTabFor('/data/D-09'), '/data');
-  assert.equal(currentTabFor('/lives/explorer'), '/data');
+  assert.equal(currentTabFor('/faq'), '/stories');
+  assert.equal(currentTabFor('/methodology'), '/stories');
   assert.equal(currentTabFor('/memorial'), '/memorial');
-  assert.equal(currentTabFor('/methodology'), '/about');
   assert.equal(currentTabFor('/privacy'), null);
 });
 

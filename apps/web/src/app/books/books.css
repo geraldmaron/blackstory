@@ -501,3 +501,152 @@ body:has(.ds-books) .ds-reading-progress {
     transition: none;
   }
 }
+
+/* —— Rebuilt `/books` Obsidian Opener + Archive Paper Catalog Folio —— */
+
+.ds-books--rebuilt .ds-night-doc__top {
+  display: none;
+}
+
+.ds-books--rebuilt .ds-night-doc__sheet {
+  padding-top: calc(var(--night-bar, 4.5rem) + var(--ds-space-4));
+}
+
+.ds-books-opener {
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 2.5rem);
+  border: 1px solid rgba(233, 191, 133, 0.16);
+  border-top: 2px solid #d68149;
+  border-radius: 0;
+  background-color: #0c0c0c;
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.88) 0%, rgba(12, 12, 12, 0.96) 100%),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: #f7f3ee;
+}
+
+.ds-books-opener__head {
+  max-width: 46rem;
+}
+
+.ds-books-opener__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-3);
+  color: #e9bf85;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ds-books-opener__title {
+  margin: 0 0 var(--ds-space-3);
+  color: #f7f3ee;
+  font-family: var(--ds-font-display);
+  font-size: clamp(2.25rem, 4.8vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ds-books-opener__dek {
+  margin: 0;
+  color: rgba(247, 243, 238, 0.86);
+  font-family: var(--ds-font-editorial);
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+.ds-books-opener__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: var(--ds-space-3);
+  margin: var(--ds-space-6) 0 0;
+  padding: var(--ds-space-5) 0 0;
+  border-top: 1px solid rgba(247, 243, 238, 0.12);
+  list-style: none;
+}
+
+.ds-books-opener__fact {
+  display: grid;
+  gap: 0.3rem;
+  padding: var(--ds-space-4);
+  border: 1px solid rgba(233, 191, 133, 0.14);
+  background: #12100e;
+}
+
+.ds-books-opener__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e9bf85;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ds-books-opener__val,
+.ds-books-opener__link {
+  color: #f7f3ee;
+  font-family: var(--ds-font-display);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.ds-books-opener__link {
+  text-decoration: underline;
+  text-decoration-color: rgba(233, 191, 133, 0.55);
+  text-underline-offset: 0.18em;
+}
+
+.ds-books-opener__link:hover {
+  color: #e9bf85;
+}
+
+.ds-books-opener__sub {
+  color: rgba(247, 243, 238, 0.68);
+  font-size: var(--ds-text-caption);
+  line-height: 1.4;
+}
+
+.ds-books-opener__sub a {
+  color: #e9bf85;
+  text-decoration: underline;
+}
+
+.ds-books-folio {
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border: 1px solid #d7cfc2;
+  border-top: 0;
+  border-radius: 0;
+  background-color: #f7f3ee;
+  background-image:
+    linear-gradient(180deg, rgba(247, 243, 238, 0.92), rgba(247, 243, 238, 0.96)),
+    url('/brand/textures/archive-paper-fiber.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: #0c0c0c;
+  --ds-canvas: #f7f3ee;
+  --ds-surface: #fbf8f2;
+  --ds-surface-sunken: #efe9de;
+  --ds-ink: #0c0c0c;
+  --ds-ink-muted: #524b43;
+  --ds-accent: #8e4f2a;
+  --ds-rule: #d7cfc2;
+  --ds-border: #d7cfc2;
+  --ds-border-control: #8c8378;
+  --night-text: #0c0c0c;
+  --night-soft: #3a352f;
+  --night-faint: #5e564d;
+  --night-line: #d7cfc2;
+  --ds-night-sand: #8e4f2a;
+}

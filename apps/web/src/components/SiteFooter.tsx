@@ -62,7 +62,9 @@ export function SiteFooter({ night = false }: { readonly night?: boolean } = {})
                       {/* Footer nav mounts on every route; skip the default viewport prefetch
                           so it doesn't compete with whatever the current page actually needs. */}
                       <Link href={item.href} prefetch={false}>
-                        <DestinationIcon id={item.icon} className="ds-shell-footer__icon" />
+                        {item.icon === 'memorial' ? null : (
+                          <DestinationIcon id={item.icon} className="ds-shell-footer__icon" />
+                        )}
                         {item.label}
                       </Link>
                     </li>

@@ -13,7 +13,9 @@
  * themselves, so all five record families cite the same way.
  */
 import React, { type ReactNode } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Receipt, type ConfidenceLevel } from '@repo/ui';
+import { confidenceIconFor } from '../../lib/map-experience/confidence-icons';
 import { confidenceTierPhrase } from '../../lib/evidence/confidence-language';
 import type { EvidenceDisputeView, EvidenceRetractionNotice } from '../../lib/evidence';
 import { sourceDisplayName } from '../../lib/evidence/source-label';
@@ -50,17 +52,9 @@ export function GradeTag({ level }: { readonly level: ConfidenceLevel | 'unrated
   return <GradeMeter level={level} small />;
 }
 
-const METER_FILLED: Readonly<Record<ConfidenceLevel | 'unrated', number>> = {
-  high: 3,
-  medium: 2,
-  low: 1,
-  unrated: 0,
-};
-
 /**
- * The grade as lights, the archive's own mark: a record is a light on the map, and a claim shows
- * how many of three its sources light. The lit count carries the grade without color, and the
- * word carries it without sight.
+ * Archival Evidence Seal: replaces the legacy 3-dot traffic-light meter across the entire app
+ * with BlackStory's Font Awesome confidence icon + clean bordered seal pill (never color alone).
  */
 export function GradeMeter({
   level,
@@ -69,15 +63,14 @@ export function GradeMeter({
   readonly level: ConfidenceLevel | 'unrated';
   readonly small?: boolean;
 }) {
-  const lit = METER_FILLED[level];
   return (
     <span className={`ds-grade-meter ds-grade-tag--${level}`} data-small={small || undefined}>
-      <span className="ds-grade-meter__lights" aria-hidden="true">
-        {[0, 1, 2].map((light) => (
-          <span key={light} className="ds-grade-meter__light" data-on={light < lit || undefined} />
-        ))}
-      </span>
-      {confidenceTierPhrase(level)}
+      <FontAwesomeIcon
+        icon={confidenceIconFor(level)}
+        className="ds-grade-meter__icon"
+        aria-hidden="true"
+      />
+      <span>{confidenceTierPhrase(level)}</span>
     </span>
   );
 }

@@ -5,6 +5,15 @@
  * script. The map is the stage behind the page, so it is not a view to switch to.
  */
 import React, { type ReactNode } from 'react';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBook,
+  faFlask,
+  faLandmark,
+  faLayerGroup,
+  faScroll,
+} from '@fortawesome/free-solid-svg-icons';
 import { Chip, PageTitle, Segmented } from '@repo/ui';
 import { destinationById } from '../../lib/nav/destination-registry';
 import { recordsHref } from '../../lib/records/records-query';
@@ -21,15 +30,27 @@ const LENSES: readonly {
   readonly id: ArchiveLens;
   readonly label: string;
   readonly href: string;
+  readonly icon: IconDefinition;
 }[] = [
-  { id: 'law', label: destinationById('law')?.label ?? 'Law', href: '/law' },
-  { id: 'books', label: destinationById('books')?.label ?? 'Banned books', href: '/books' },
+  { id: 'law', label: destinationById('law')?.label ?? 'Law', href: '/law', icon: faScroll },
+  {
+    id: 'books',
+    label: destinationById('books')?.label ?? 'Banned books',
+    href: '/books',
+    icon: faBook,
+  },
   {
     id: 'presidents',
     label: destinationById('presidents')?.label ?? 'Presidents',
     href: '/presidents',
+    icon: faLandmark,
   },
-  { id: 'inventions', label: 'Inventions', href: recordsHref({ kind: INVENTIONS_KIND }) },
+  {
+    id: 'inventions',
+    label: 'Inventions',
+    href: recordsHref({ kind: INVENTIONS_KIND }),
+    icon: faFlask,
+  },
 ];
 
 export type ArchiveHeadProps = {
@@ -86,10 +107,12 @@ export function ArchiveHead({
       )}
       <nav className="ds-archive-head__lenses" aria-label="Collections in the archive">
         <Chip href={WHOLE_ARCHIVE.list} selected={lens === null}>
-          All records
+          <FontAwesomeIcon icon={faLayerGroup} className="ds-night-ico" aria-hidden="true" /> All
+          records
         </Chip>
         {LENSES.map((item) => (
           <Chip key={item.id} href={item.href} selected={lens === item.id}>
+            <FontAwesomeIcon icon={item.icon} className="ds-night-ico" aria-hidden="true" />{' '}
             {item.label}
           </Chip>
         ))}

@@ -157,6 +157,17 @@ export function surfaceClassFor(pathname: string, _search?: string): SurfaceClas
   // public class it does not.
   if (path === '/admin' || path.startsWith('/admin/')) return null;
 
+  // Standalone design sandbox (`/ _studio`, escaped as `%5Fstudio` on disk) renders zero public
+  // shell chrome and stays outside the public surface registry.
+  if (
+    path === '/_studio' ||
+    path.startsWith('/_studio/') ||
+    path === '/%5Fstudio' ||
+    path.startsWith('/%5Fstudio/')
+  ) {
+    return null;
+  }
+
   if (ENDPOINT_ROUTE_SET.has(path)) return null;
 
   const exact = SURFACE_CLASS_BY_PATH.get(path);

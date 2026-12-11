@@ -187,22 +187,17 @@
     height: 2px;
   }
 
-  /* One instrument, in the decade ribbon's dress (night.css): a hairline panel holding the
-     readout (the year at the reading line, then the law's name) over the track. Eras that are
-     not being read wait faint, so the one that is stands out in copper. */
+  /* Architectural Obsidian TimeRail: 0px radius, 2px copper top rule, flat matte ground. */
   .ds-law-axis--live {
     --law-axis-x: 2.75rem;
     --law-axis-now: 7rem;
     --law-band-rest: color-mix(in srgb, var(--ds-fixed-paper) 22%, transparent);
     box-sizing: border-box;
     padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
-    border: var(--ds-border-width) solid var(--night-line, var(--ds-rule));
-    border-radius: var(--ds-radius-lg);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ds-fixed-paper) 6%, transparent),
-      transparent 16rem
-    );
+    border: var(--ds-border-width) solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+    border-top: 2px solid var(--ds-night-ember, #d68149);
+    border-radius: 0;
+    background: #0e0c0b;
   }
 
   .ds-law-axis--live .ds-law-axis__track {

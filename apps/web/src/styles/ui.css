@@ -1,0 +1,5121 @@
+/* ============================================================================
+   BlackStory Ground-Up UI Foundation (`apps/web/src/styles/ui.css`)
+   Clean-slate architectural design system across 4 registers:
+     1. Obsidian Atlas (`.bs-atlas`)
+     2. Exhibition Bento Dossier (`.bs-dossier`)
+     3. Archive Paper Monograph (`.bs-monograph` / `.bs-folio`)
+     4. Sacred Memorial (`.bs-memorial`)
+
+   Strict Brand Palette (`brand/scripts/brand-geometry.mjs`):
+     Ink #0C0C0C · Archive Paper #F7F3EE · Sand #E9BF85 · Copper #D68149
+     Accessible Copper on Light #8E4F2A · Mahogany #861701
+
+   Flat matte only. Zero backdrop-filter blur. Zero rounded glass cards.
+   ============================================================================ */
+
+:root {
+  --bs-ink: #0c0c0c;
+  --bs-ink-soft: #131110;
+  --bs-ink-elev: #1a1614;
+  --bs-ink-hover: #211c19;
+
+  --bs-paper: #f7f3ee;
+  --bs-paper-warm: #efe8df;
+  --bs-paper-surface: #fbf8f3;
+  --bs-paper-rule: rgba(12, 12, 12, 0.14);
+  --bs-paper-rule-strong: rgba(12, 12, 12, 0.28);
+
+  --bs-sand: #e9bf85;
+  --bs-copper: #d68149;
+  --bs-copper-ink: #8e4f2a;
+  --bs-mahogany: #861701;
+
+  --bs-text-on-dark: #f7f3ee;
+  --bs-muted-on-dark: rgba(247, 243, 238, 0.8);
+  --bs-subtle-on-dark: rgba(247, 243, 238, 0.68);
+  --bs-rule-dark: rgba(247, 243, 238, 0.14);
+  --bs-rule-dark-strong: rgba(247, 243, 238, 0.32);
+  --bs-rule-copper: rgba(214, 129, 73, 0.42);
+
+  --bs-text-on-light: #0c0c0c;
+  --bs-muted-on-light: #4a433c;
+
+  /* Active folio tokens — ALWAYS crisp, tactile Archive Paper #F7F3EE + Black Ink #0C0C0C
+     (matches approved `/_studio` Obsidian -> Archive Paper dual-register material contract). */
+  --bs-folio-bg: var(--bs-paper);
+  --bs-folio-bg-alt: var(--bs-paper-warm);
+  --bs-folio-surface: var(--bs-paper-surface);
+  --bs-folio-text: var(--bs-text-on-light);
+  --bs-folio-muted: var(--bs-muted-on-light);
+  --bs-folio-rule: var(--bs-paper-rule);
+  --bs-folio-rule-strong: var(--bs-paper-rule-strong);
+  --bs-folio-accent: var(--bs-copper-ink);
+  --bs-folio-texture: url('/brand/textures/archive-paper-fiber.jpg');
+  --bs-folio-texture-opacity: 0.34;
+
+  --bs-topbar-h: 56px;
+  --bs-grid-max: 1360px;
+  --bs-reading-max: 68ch;
+  --bs-radius-ctrl: 8px;
+}
+
+/* Guarantee every @repo/ui and inner component inside `.bs-folio` reads light Archive Paper
+   tokens even when `<html data-theme="dark">` is active (default site theme). */
+.bs-folio {
+  color-scheme: light;
+  --ds-canvas: #f7f3ee;
+  --ds-surface: #fbf8f3;
+  --ds-surface-raised: #ffffff;
+  --ds-surface-sunken: #efe8df;
+  --ds-ink: #0c0c0c;
+  --ds-ink-muted: #4e4740;
+  --ds-ink-subtle: #645c53;
+  --ds-accent: #8e4f2a;
+  --ds-accent-graphic: #d68149;
+  --ds-border: rgba(12, 12, 12, 0.14);
+  --ds-border-control: rgba(12, 12, 12, 0.32);
+  --ds-border-strong: #0c0c0c;
+  --ds-rule: rgba(12, 12, 12, 0.14);
+  --night-text: #0c0c0c;
+  --night-soft: #3a352f;
+  --night-faint: #5e564d;
+  --night-line: rgba(12, 12, 12, 0.15);
+  --ds-night-sand: #8e4f2a;
+}
+
+/* ============================================================================
+   1. ARCHITECTURAL HEADER, MOBILE TAB BAR & FOOTER (SOLID MATTE, ZERO BLUR)
+   ============================================================================ */
+
+header.ds-bar,
+header.ds-bar[data-world='night'] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 400;
+  height: var(--bs-topbar-h);
+  min-height: var(--bs-topbar-h);
+  padding: 0;
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+  border-bottom: 1px solid var(--bs-rule-dark);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+header.ds-bar .ds-bar__inner,
+header.ds-bar[data-world='night'] .ds-bar__inner {
+  max-width: var(--bs-grid-max);
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+header.ds-bar .ds-bar__group,
+header.ds-bar[data-world='night'] .ds-bar__group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+header.ds-bar .ds-bar__group::before,
+header.ds-bar[data-world='night'] .ds-bar__group::before {
+  display: none;
+}
+
+header.ds-bar .ds-bar__group--end,
+header.ds-bar[data-world='night'] .ds-bar__group--end {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+header.ds-bar .ds-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: var(--bs-text-on-dark);
+  text-decoration: none;
+}
+
+header.ds-bar .ds-bar__tabs {
+  display: flex;
+  align-items: stretch;
+  height: var(--bs-topbar-h);
+  margin: 0 auto 0 12px;
+}
+
+header.ds-bar .ds-menu__list {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+header.ds-bar .ds-menu__item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+header.ds-bar .ds-menu__link,
+header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 44px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--bs-muted-on-dark);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transition: color 160ms ease;
+}
+
+header.ds-bar .ds-menu__link:hover,
+header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab:hover {
+  color: var(--bs-text-on-dark);
+  background: transparent;
+}
+
+header.ds-bar .ds-menu__link[aria-current='page'],
+header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab[aria-current='page'] {
+  color: var(--bs-text-on-dark);
+  font-weight: 600;
+}
+
+header.ds-bar .ds-menu__link[aria-current='page']::after,
+header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  background: var(--bs-copper);
+}
+
+header.ds-bar .ds-menu__link--quiet,
+header.ds-bar[data-world='night'] .ds-bar__tabs .ds-menu__link--quiet {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+  color: var(--bs-subtle-on-dark);
+}
+
+header.ds-bar .ds-menu__link--quiet:hover {
+  color: var(--bs-text-on-dark);
+}
+
+header.ds-bar .ds-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--bs-subtle-on-dark);
+  cursor: pointer;
+}
+
+header.ds-bar .ds-menu__toggle:hover {
+  color: var(--bs-text-on-dark);
+}
+
+header.ds-bar .ds-menu__panel,
+header.ds-bar[data-world='night'] .ds-menu__panel {
+  background: var(--bs-ink-soft);
+  border: 1px solid var(--bs-rule-dark-strong);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 6px;
+}
+
+header.ds-bar .ds-menu__panel a {
+  color: var(--bs-text-on-dark);
+  border-radius: 0;
+}
+
+header.ds-bar .ds-menu__panel a:hover {
+  background: var(--bs-ink-elev);
+  color: var(--bs-sand);
+}
+
+header.ds-bar .ds-bar__utility {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header.ds-bar .ds-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+header.ds-bar .ds-bar__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-rule-dark);
+  background: transparent;
+  color: var(--bs-muted-on-dark);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+header.ds-bar .ds-bar__tool:hover {
+  color: var(--bs-text-on-dark);
+  border-color: var(--bs-rule-dark-strong);
+  background: var(--bs-ink-elev);
+}
+
+/* Keep theme toggle visible on non-globe surfaces */
+header.ds-bar:not([data-globe='true']) .ds-bar__theme {
+  display: inline-flex !important;
+}
+
+header.ds-bar .ds-bar__near {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-copper);
+  background: var(--bs-copper);
+  color: var(--bs-ink);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+header.ds-bar .ds-bar__near:hover {
+  background: var(--bs-sand);
+  border-color: var(--bs-sand);
+  color: var(--bs-ink);
+}
+
+@media (max-width: 47.9375rem) {
+  header.ds-bar,
+  header.ds-bar[data-world='night'] {
+    position: relative;
+    height: 52px;
+    min-height: 52px;
+  }
+
+  header.ds-bar .ds-bar__inner,
+  header.ds-bar[data-world='night'] .ds-bar__inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  header.ds-bar .ds-bar__tabs {
+    display: none;
+  }
+
+  header.ds-bar .ds-bar__near span {
+    display: none;
+  }
+}
+
+/* Solid Matte Mobile Bottom Tab Bar */
+nav.ds-tabbar,
+nav.ds-tabbar[data-world='night'] {
+  background: var(--bs-ink);
+  border-top: 1px solid var(--bs-rule-dark);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+nav.ds-tabbar .ds-tabbar__tab {
+  color: var(--bs-muted-on-dark);
+}
+
+nav.ds-tabbar .ds-tabbar__tab[aria-current='page'] {
+  color: var(--bs-text-on-dark);
+}
+
+nav.ds-tabbar .ds-tabbar__tab--quiet {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+}
+
+/* Architectural Footer */
+footer.ds-shell-footer {
+  position: relative;
+  z-index: 10;
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+  border-top: 1px solid var(--bs-rule-dark);
+  padding: 64px 24px 36px;
+}
+
+footer.ds-shell-footer .ds-shell-footer__inner {
+  max-width: var(--bs-grid-max);
+  margin: 0 auto;
+}
+
+footer.ds-shell-footer .ds-shell-footer__top {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 48px;
+  padding-bottom: 44px;
+  border-bottom: 1px solid var(--bs-rule-dark);
+}
+
+footer.ds-shell-footer .ds-shell-footer__note {
+  margin: 14px 0 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--bs-muted-on-dark);
+  max-width: 30ch;
+}
+
+footer.ds-shell-footer .ds-shell-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+footer.ds-shell-footer .ds-shell-footer__column-title {
+  margin: 0 0 14px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+}
+
+footer.ds-shell-footer .ds-shell-footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+footer.ds-shell-footer .ds-shell-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--bs-muted-on-dark);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+footer.ds-shell-footer .ds-shell-footer__links a:hover {
+  color: var(--bs-text-on-dark);
+}
+
+footer.ds-shell-footer .ds-shell-footer__legal {
+  max-width: var(--bs-grid-max);
+  margin: 24px auto 0;
+}
+
+footer.ds-shell-footer .ds-shell-footer__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  color: var(--bs-subtle-on-dark);
+}
+
+footer.ds-shell-footer .ds-shell-footer__policy {
+  display: flex;
+  gap: 18px;
+}
+
+footer.ds-shell-footer .ds-shell-footer__policy a,
+footer.ds-shell-footer .ds-shell-footer__operator {
+  color: var(--bs-subtle-on-dark);
+  text-decoration: none;
+}
+
+footer.ds-shell-footer .ds-shell-footer__policy a:hover,
+footer.ds-shell-footer .ds-shell-footer__operator:hover {
+  color: var(--bs-text-on-dark);
+}
+
+@media (max-width: 60rem) {
+  footer.ds-shell-footer .ds-shell-footer__top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  footer.ds-shell-footer .ds-shell-footer__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  footer.ds-shell-footer {
+    padding: 44px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ============================================================================
+   2. SHARED ARCHITECTURAL PRIMITIVES (USED ACROSS ALL 4 REGISTERS)
+   ============================================================================ */
+
+.bs-surface {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  padding-top: var(--bs-topbar-h);
+  overflow-x: clip;
+  font-family:
+    var(--ds-font-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-surface {
+    padding-top: 0;
+  }
+}
+
+.bs-surface--obsidian {
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+}
+
+.bs-surface--paper {
+  background: var(--bs-folio-bg);
+  color: var(--bs-folio-text);
+}
+
+.bs-container {
+  max-width: var(--bs-grid-max);
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.bs-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+}
+
+.bs-kicker--light {
+  color: var(--bs-folio-accent);
+}
+
+.bs-ico {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.bs-ico--copper {
+  color: var(--bs-copper);
+}
+
+.bs-ico--sand {
+  color: var(--bs-sand);
+}
+
+/* Buttons: flat matte, 8px radius, crisp borders */
+.bs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.bs-btn:hover {
+  background: var(--bs-ink-hover);
+  border-color: var(--bs-copper);
+  color: var(--bs-text-on-dark);
+}
+
+.bs-btn--primary {
+  background: var(--bs-copper);
+  border-color: var(--bs-copper);
+  color: var(--bs-ink);
+  font-weight: 600;
+}
+
+.bs-btn--primary:hover {
+  background: var(--bs-sand);
+  border-color: var(--bs-sand);
+  color: var(--bs-ink);
+}
+
+.bs-btn--light {
+  background: var(--bs-folio-surface);
+  border-color: var(--bs-folio-rule-strong);
+  color: var(--bs-folio-text);
+}
+
+.bs-btn--light:hover {
+  border-color: var(--bs-folio-accent);
+  color: var(--bs-folio-accent);
+}
+
+.bs-btn--sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   3. REGISTER 1: OBSIDIAN ATLAS (HOME `/` & NEARBY `/near`)
+   ============================================================================ */
+
+.bs-atlas-main {
+  position: relative;
+  z-index: 2;
+  color: var(--bs-text-on-dark);
+  pointer-events: none;
+}
+
+.bs-atlas-main a,
+.bs-atlas-main button,
+.bs-atlas-main input {
+  pointer-events: auto;
+}
+
+.bs-atlas-hero {
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  padding: calc(var(--bs-topbar-h) + 32px) 24px 48px;
+}
+
+.bs-atlas-hero__grid {
+  max-width: var(--bs-grid-max);
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) 1fr;
+  align-items: end;
+  gap: 32px;
+}
+
+.bs-atlas-plate {
+  position: relative;
+  pointer-events: auto;
+  background: var(--bs-ink);
+  border: 1px solid var(--bs-rule-dark);
+  border-left: 3px solid var(--bs-copper);
+  padding: 32px 32px 28px;
+}
+
+.bs-atlas-plate--patina {
+  background-color: var(--bs-ink);
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.86), rgba(12, 12, 12, 0.96)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size: cover;
+}
+
+.bs-atlas-stance {
+  margin: 0 0 10px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+}
+
+.bs-atlas-h1 {
+  margin: 0 0 18px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-atlas-h1 em {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--bs-sand);
+}
+
+.bs-atlas-lede {
+  margin: 0 0 20px;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--bs-muted-on-dark);
+  max-width: 48ch;
+}
+
+.bs-atlas-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 14px 0;
+  margin: 0 0 22px;
+  border-top: 1px solid var(--bs-rule-dark);
+  border-bottom: 1px solid var(--bs-rule-dark);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-atlas-ledger strong {
+  color: var(--bs-text-on-dark);
+  font-weight: 600;
+}
+
+.bs-atlas-ledger__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.bs-atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.bs-atlas-doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--bs-rule-dark);
+  border: 1px solid var(--bs-rule-dark);
+}
+
+.bs-atlas-door {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.bs-atlas-door:hover {
+  background: var(--bs-ink-elev);
+  color: var(--bs-sand);
+}
+
+.bs-atlas-door--quiet {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--bs-muted-on-dark);
+}
+
+/* Atlas scroll scenes (no glassmorphism, crisp solid obsidian architectural plates) */
+.bs-atlas-scene {
+  min-height: calc(var(--screens, 1.8) * 100svh);
+  position: relative;
+}
+
+.bs-atlas-pin {
+  position: sticky;
+  top: var(--bs-topbar-h);
+  min-height: calc(100svh - var(--bs-topbar-h));
+  display: flex;
+  align-items: flex-end;
+  padding: 24px 24px 48px;
+  max-width: var(--bs-grid-max);
+  margin: 0 auto;
+}
+
+.bs-atlas-card {
+  width: min(500px, 100%);
+  pointer-events: auto;
+  background: var(--bs-ink);
+  border: 1px solid var(--bs-rule-dark);
+  border-top: 2px solid var(--bs-copper);
+  padding: 26px 28px;
+}
+
+.bs-atlas-card__h2 {
+  margin: 8px 0 12px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-atlas-card__h2 em {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--bs-sand);
+}
+
+.bs-atlas-card__body {
+  margin: 0 0 18px;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-atlas-year {
+  margin: 4px 0 8px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-atlas-receipt {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  margin-bottom: 18px;
+  border-top: 1px solid var(--bs-rule-dark);
+  border-bottom: 1px solid var(--bs-rule-dark);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-atlas-receipt__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-atlas-hero {
+    padding: 20px 14px calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bs-atlas-hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-atlas-plate {
+    padding: 22px 18px 20px;
+  }
+
+  .bs-atlas-doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bs-atlas-pin {
+    padding: 16px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bs-atlas-card {
+    padding: 20px 18px;
+  }
+}
+
+/* ============================================================================
+   4. REGISTER 2: EXHIBITION BENTO DOSSIER (`/place/[slug]`, `/entity/[id]`)
+   ============================================================================ */
+
+.bs-dossier-obsidian {
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+  padding: 28px 0 40px;
+  border-bottom: 1px solid var(--bs-rule-dark);
+}
+
+.bs-dossier-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-subtle-on-dark);
+}
+
+.bs-dossier-crumb a {
+  color: var(--bs-sand);
+  text-decoration: none;
+}
+
+.bs-dossier-crumb a:hover {
+  text-decoration: underline;
+}
+
+/* Exhibition Bento Grid (zero border-radius, 1px hairline dividers) */
+.bs-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--bs-rule-dark);
+  border: 1px solid var(--bs-rule-dark);
+}
+
+.bs-bento__cell {
+  background: var(--bs-ink-soft);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bs-bento__cell--hero {
+  grid-column: span 7;
+  background-color: var(--bs-ink);
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.84), rgba(12, 12, 12, 0.96)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size: cover;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+}
+
+.bs-bento__cell--map {
+  grid-column: span 5;
+  padding: 0;
+  background: var(--bs-ink);
+  min-height: 420px;
+}
+
+.bs-bento__cell--full-hero {
+  grid-column: span 12;
+  background-color: var(--bs-ink);
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.84), rgba(12, 12, 12, 0.96)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size: cover;
+  padding: 32px;
+  gap: 20px;
+}
+
+.bs-bento__cell--seals {
+  grid-column: span 6;
+}
+
+.bs-bento__cell--nearby {
+  grid-column: span 6;
+}
+
+.bs-bento__cell--wide {
+  grid-column: span 12;
+}
+
+.bs-bento__title {
+  margin: 0 0 10px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-bento__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--bs-sand);
+}
+
+.bs-bento__summary {
+  margin: 16px 0 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 18.5px;
+  line-height: 1.55;
+  color: var(--bs-muted-on-dark);
+  max-width: 56ch;
+}
+
+/* Monumental Year Span */
+.bs-monument {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--bs-rule-dark);
+  border-bottom: 1px solid var(--bs-rule-dark);
+}
+
+.bs-monument__year {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-monument__bridge {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 60px;
+}
+
+.bs-monument__line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--bs-rule-copper);
+}
+
+.bs-monument__span {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+  white-space: nowrap;
+}
+
+.bs-cell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bs-rule-dark);
+  background: var(--bs-ink);
+}
+
+.bs-cell-bar--flush {
+  padding: 0 0 14px;
+  margin-bottom: 16px;
+  background: transparent;
+}
+
+.bs-cell-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-cell-meta {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-subtle-on-dark);
+}
+
+.bs-bento__map-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+/* 1-click Split Atlas Expansion */
+.bs-split-atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: 1px;
+  background: var(--bs-rule-dark);
+  border: 1px solid var(--bs-rule-dark);
+  min-height: 580px;
+}
+
+.bs-split-atlas__map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-ink);
+  min-height: 560px;
+}
+
+.bs-split-atlas__rail {
+  background: var(--bs-ink-soft);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+/* Clean Proximity List */
+.bs-nearby-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--bs-rule-dark);
+  border: 1px solid var(--bs-rule-dark);
+}
+
+.bs-nearby-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
+  text-decoration: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.bs-nearby-row:hover,
+.bs-nearby-row--active {
+  background: var(--bs-ink-elev);
+}
+
+.bs-nearby-row__name {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-nearby-row__sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-subtle-on-dark);
+}
+
+.bs-nearby-row__dist {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+  color: var(--bs-sand);
+  white-space: nowrap;
+}
+
+@media (max-width: 60rem) {
+  .bs-bento__cell--hero,
+  .bs-bento__cell--map,
+  .bs-bento__cell--seals,
+  .bs-bento__cell--nearby {
+    grid-column: span 12;
+  }
+
+  .bs-split-atlas {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-split-atlas__map {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-bento__cell,
+  .bs-bento__cell--hero,
+  .bs-bento__cell--full-hero {
+    padding: 18px 16px;
+  }
+
+  .bs-bento__cell--map {
+    min-height: 300px;
+  }
+
+  .bs-bento__map-wrap {
+    min-height: 260px;
+  }
+}
+
+/* ============================================================================
+   5. REGISTER 3: ARCHIVE PAPER MONOGRAPH & READING FOLIO
+   ============================================================================ */
+
+.bs-opener {
+  position: relative;
+  background-color: var(--bs-ink);
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.84), rgba(12, 12, 12, 0.96)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size: cover;
+  color: var(--bs-text-on-dark);
+  padding: 56px 0 48px;
+  border-bottom: 2px solid var(--bs-copper);
+}
+
+.bs-opener__inner {
+  max-width: var(--bs-grid-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.bs-opener__title {
+  margin: 0 0 14px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--bs-text-on-dark);
+  max-width: 22ch;
+}
+
+.bs-opener__lede {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: clamp(18px, 1.8vw, 22px);
+  line-height: 1.5;
+  color: var(--bs-muted-on-dark);
+  max-width: 58ch;
+}
+
+.bs-opener__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bs-rule-dark);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+}
+
+/* Archive Paper Folio (dissolves seamlessly from Obsidian Opener) */
+.bs-folio {
+  position: relative;
+  background-color: var(--bs-folio-bg);
+  color: var(--bs-folio-text);
+  padding: 56px 0 84px;
+}
+
+.bs-folio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--bs-folio-texture);
+  background-size: 480px auto;
+  opacity: var(--bs-folio-texture-opacity);
+  pointer-events: none;
+}
+
+.bs-folio > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bs-folio__layout {
+  max-width: var(--bs-grid-max);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 56px;
+  align-items: start;
+}
+
+.bs-folio__layout--single {
+  grid-template-columns: minmax(0, 760px);
+}
+
+.bs-folio__layout--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bs-prose {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.72;
+  color: var(--bs-folio-text);
+  max-width: var(--bs-reading-max);
+}
+
+.bs-prose h2 {
+  margin: 44px 0 14px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--bs-folio-text);
+}
+
+.bs-prose h3 {
+  margin: 30px 0 10px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 650;
+  color: var(--bs-folio-text);
+}
+
+.bs-prose p {
+  margin: 0 0 20px;
+}
+
+.bs-prose a {
+  color: var(--bs-folio-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bs-prose blockquote {
+  margin: 28px 0;
+  padding: 16px 0 16px 24px;
+  border-left: 3px solid var(--bs-copper);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--bs-folio-text);
+}
+
+.bs-folio__rail {
+  position: sticky;
+  top: calc(var(--bs-topbar-h) + 24px);
+  display: grid;
+  gap: 24px;
+}
+
+.bs-folio__card {
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule);
+  padding: 20px;
+}
+
+.bs-folio__card-title {
+  margin: 0 0 12px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bs-folio-accent);
+}
+
+/* Section rules & exhibit headers on Archive Paper */
+.bs-section {
+  padding-top: 36px;
+  margin-top: 36px;
+  border-top: 1px solid var(--bs-folio-rule);
+}
+
+.bs-section:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.bs-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.bs-section__title {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bs-folio-text);
+}
+
+.bs-section__meta {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-folio-muted);
+}
+
+/* Architectural Table / Ledger Rows on Archive Paper */
+.bs-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--bs-folio-rule);
+}
+
+.bs-ledger-item {
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.bs-ledger-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px 20px;
+  padding: 18px 0;
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.bs-ledger-link:hover .bs-ledger-title {
+  color: var(--bs-folio-accent);
+}
+
+.bs-ledger-title {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--bs-folio-text);
+  transition: color 150ms ease;
+}
+
+.bs-ledger-summary {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--bs-folio-muted);
+  max-width: 68ch;
+}
+
+.bs-ledger-meta {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  color: var(--bs-folio-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 60rem) {
+  .bs-folio__layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .bs-folio__rail {
+    position: static;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-opener {
+    padding: 36px 0 32px;
+  }
+
+  .bs-opener__inner,
+  .bs-folio__layout {
+    padding: 0 16px;
+  }
+
+  .bs-folio {
+    padding: 36px 0 64px;
+  }
+
+  .bs-prose {
+    font-size: 17.5px;
+  }
+}
+
+/* ============================================================================
+   6. REGISTER 4: SACRED MEMORIAL (`/memorial`, P-01 AMENDMENT)
+   Zero counters, zero harm imagery, zero bento/icon chrome, zero map pins.
+   ============================================================================ */
+
+.bs-memorial {
+  position: relative;
+  z-index: 4;
+  background: #080706;
+  color: var(--bs-text-on-dark);
+  min-height: 100vh;
+}
+
+.bs-memorial-wall {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: #080706;
+}
+
+.bs-memorial-wall__header {
+  position: relative;
+  z-index: 3;
+  max-width: var(--bs-grid-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: calc(var(--bs-topbar-h) + 48px) 24px 64px;
+  pointer-events: none;
+}
+
+.bs-memorial-wall__kicker {
+  margin: 0 0 10px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(233, 191, 133, 0.72);
+}
+
+.bs-memorial-wall__title {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: rgba(247, 243, 238, 0.94);
+  max-width: 18ch;
+}
+
+.bs-memorial-list-section {
+  position: relative;
+  z-index: 2;
+  background: #0e0c0b;
+  border-top: 1px solid rgba(247, 243, 238, 0.09);
+  padding: 72px 24px 96px;
+}
+
+.bs-memorial-list-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-memorial-wall__header {
+    padding: 40px 16px 48px;
+  }
+
+  .bs-memorial-list-section {
+    padding: 48px 16px 88px;
+  }
+}
+
+/* ============================================================================
+   7. DOMAIN EXHIBITS (BOOKS GALLERY, LAW CHRONOLOGY, DATA DU BOIS PLATES)
+   ============================================================================ */
+
+/* Books Visual Cover Gallery */
+.bs-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 28px 22px;
+}
+
+.bs-book-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.bs-book-card__cover {
+  aspect-ratio: 2 / 3;
+  background: var(--bs-ink);
+  border: 1px solid var(--bs-folio-rule-strong);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  transition: border-color 160ms ease;
+}
+
+.bs-book-card:hover .bs-book-card__cover {
+  border-color: var(--bs-copper);
+}
+
+.bs-book-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bs-book-card__title {
+  margin: 0 0 4px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--bs-folio-text);
+}
+
+.bs-book-card__author {
+  margin: 0 0 6px;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 14px;
+  color: var(--bs-folio-muted);
+}
+
+.bs-book-card__meta {
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-folio-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Law Interactive Vertical Chronology */
+.bs-chronology {
+  position: relative;
+  border-left: 2px solid var(--bs-folio-rule-strong);
+  margin-left: 12px;
+  padding-left: 28px;
+  display: grid;
+  gap: 28px;
+}
+
+.bs-chronology__item {
+  position: relative;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.bs-chronology__item::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  background: var(--bs-copper);
+  border: 2px solid var(--bs-folio-bg);
+}
+
+.bs-chronology__year {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--bs-folio-accent);
+}
+
+/* Du Bois Inspired Data Exhibits */
+.bs-dubois-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.bs-dubois-plate {
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-top: 4px solid var(--bs-ink);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-theme='dark'] .bs-dubois-plate {
+  border-top-color: var(--bs-copper);
+}
+
+@media (max-width: 56rem) {
+  .bs-dubois-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Keep glass blur off without clobbering night.css patina plates or lit copper rims */
+.ds-night-glass,
+.ds-night-ribbon.ds-night-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Nearby (`/near`) Architectural Obsidian Side Rail */
+.bs-near-panel {
+  position: fixed;
+  top: var(--bs-topbar-h);
+  left: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+  border-right: 1px solid var(--bs-rule-dark);
+  pointer-events: auto;
+}
+
+.bs-near-panel__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+}
+
+.bs-near-panel__title {
+  margin: 0 0 12px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-near-panel__title em {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--bs-sand);
+}
+
+.bs-near-panel__note {
+  margin: 0 0 18px;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-near-panel__proof {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--bs-rule-dark);
+  border-bottom: 1px solid var(--bs-rule-dark);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-near-panel__proof-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-near-panel__cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.bs-near-panel__foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 24px;
+  background: var(--bs-ink-soft);
+  border-top: 1px solid var(--bs-rule-dark);
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-near-panel {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 44svh;
+    border-right: 0;
+    border-top: 2px solid var(--bs-copper);
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Map Canvas Shell (shared by StudioMapCanvas inside DossierMapBento) */
+.st-map-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  background: var(--bs-ink);
+  overflow: hidden;
+}
+
+.st-map-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.st-map-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-ink-soft);
+}
+
+/* Grouped Institutional Authority Seals (on Archive Paper Reading Folio) */
+.ds-seals {
+  margin-bottom: 24px;
+}
+
+.ds-seals__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1px;
+  background: var(--bs-folio-rule-strong);
+  border: 1px solid var(--bs-folio-rule-strong);
+}
+
+.ds-seal {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: start;
+  width: 100%;
+  padding: 16px;
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.ds-seal:hover,
+.ds-seal--active {
+  background: var(--bs-folio-bg-alt);
+}
+
+.ds-seal--active {
+  box-shadow: inset 0 -2px 0 var(--bs-copper);
+}
+
+.ds-seal__emblem {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-ink);
+  color: var(--bs-sand);
+  font-size: 14px;
+}
+
+.ds-seal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-seal__issuer {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--bs-folio-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ds-seal__domain {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-folio-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-seal__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bs-folio-rule);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-folio-muted);
+}
+
+.ds-seal__grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--bs-folio-accent);
+  font-weight: 600;
+}
+
+.ds-seal-drawer {
+  margin-top: 12px;
+  padding: 18px 20px;
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-left: 3px solid var(--bs-copper);
+}
+
+.ds-seal-drawer__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.ds-seal-drawer__title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-seal-drawer__domain,
+.ds-seal-drawer__grade,
+.ds-seal-drawer__date {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-folio-muted);
+}
+
+.ds-seal-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ds-seal-drawer__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.ds-seal-drawer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bs-folio-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Trust & Utility Monograph Opener (`PageHeader` inside `.bs-opener`) */
+.bs-trust-opener .ds-page-header {
+  padding: 0;
+  border: 0;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-trust-opener .ds-page-header__crumb,
+.bs-trust-opener .ds-page-header__crumb a {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+  text-decoration: none;
+}
+
+.bs-trust-opener .ds-page-header__title,
+.bs-trust-opener h1 {
+  margin: 10px 0 14px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--bs-text-on-dark);
+}
+
+.bs-trust-opener .ds-page-header__dek {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: clamp(17.5px, 1.8vw, 21px);
+  line-height: 1.5;
+  color: var(--bs-muted-on-dark);
+  max-width: 58ch;
+}
+
+.bs-trust-folio {
+  max-width: none;
+}
+
+.bs-trust-folio input[type='text'],
+.bs-trust-folio input[type='email'],
+.bs-trust-folio input[type='url'],
+.bs-trust-folio input[type='search'],
+.bs-trust-folio select,
+.bs-trust-folio textarea {
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-radius: 0;
+  padding: 10px 12px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 15px;
+}
+
+/* Serene Remembrance List (Sacred Memorial below the fold) */
+.bs-memorial-held {
+  margin: 0 0 28px;
+  max-width: 56ch;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: clamp(19px, 2vw, 23px);
+  line-height: 1.65;
+  color: rgba(247, 243, 238, 0.9);
+}
+
+.bs-memorial-held p {
+  margin: 0 0 12px;
+}
+
+.bs-memorial-note {
+  margin: 0 0 40px;
+  padding: 14px 0 14px 20px;
+  border-left: 2px solid rgba(233, 191, 133, 0.35);
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(247, 243, 238, 0.68);
+}
+
+.bs-memorial-groups {
+  margin-top: 36px;
+  display: grid;
+  gap: 44px;
+}
+
+.bs-memorial-group {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(247, 243, 238, 0.1);
+}
+
+.bs-memorial-letter {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: rgba(233, 191, 133, 0.78);
+}
+
+.bs-memorial-names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 240px;
+  column-gap: 36px;
+}
+
+.bs-memorial-entry {
+  break-inside: avoid;
+  padding: 7px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bs-memorial-name {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.35;
+  color: rgba(247, 243, 238, 0.92);
+}
+
+.bs-memorial-name a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(233, 191, 133, 0.4);
+  text-underline-offset: 3px;
+}
+
+.bs-memorial-meta {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: rgba(247, 243, 238, 0.48);
+}
+
+.bs-memorial-foot {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(247, 243, 238, 0.1);
+  display: grid;
+  gap: 16px;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(247, 243, 238, 0.62);
+}
+
+.bs-memorial-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 12px;
+}
+
+.bs-memorial-foot-links a {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  color: rgba(233, 191, 133, 0.85);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-memorial-group {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .bs-memorial-names {
+    columns: 1;
+  }
+}
+
+/* Folio Masthead Bar (directly from approved `/_studio` Paper Monograph) */
+.bs-folio__bar {
+  max-width: var(--bs-grid-max);
+  margin: 0 auto 40px;
+  padding: 0 24px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  border-bottom: 1px solid var(--bs-folio-rule-strong);
+}
+
+.bs-folio__lockup {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.bs-folio__bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bs-folio-muted);
+}
+
+/* Presidential Editorial Index & 12-Area Scorecard (`/presidents` & `/presidents/[slug]`) */
+.bs-pres-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Calm, warm scoring explainer */
+.bs-pres-calculus {
+  background: #fbf8f3;
+  border: 1px solid rgba(12, 12, 12, 0.11);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.bs-pres-calculus__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 10px;
+}
+
+.bs-pres-calculus__title {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-calculus__pill {
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f2ece3;
+  border: 1px solid rgba(12, 12, 12, 0.1);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-calculus__copy {
+  margin: 0 0 16px;
+  max-width: 76ch;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-calculus__copy strong {
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.bs-vec-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(12, 12, 12, 0.1);
+}
+
+.bs-vec-pill-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.bs-pres-calculus__details {
+  border-top: 1px solid rgba(12, 12, 12, 0.08);
+  padding-top: 10px;
+}
+
+.bs-pres-calculus__summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bs-copper-ink);
+}
+
+.bs-pres-calculus__expanded {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bs-pres-calculus__formula-plain {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-calculus__formula-plain code {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #f1ebe2;
+  color: var(--bs-folio-text);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+}
+
+.bs-pres-eras-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.bs-pres-era-box {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f5efe6;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-pres-era-box__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-era-box__top span {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bs-copper-ink);
+}
+
+.bs-pres-era-box p {
+  margin: 4px 0 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-vec-defs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 18px;
+}
+
+.bs-pres-vec-def {
+  padding-top: 10px;
+  border-top: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-pres-vec-def dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bs-folio-text);
+  margin-bottom: 3px;
+}
+
+.bs-pres-vec-def dd {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--bs-folio-muted);
+}
+
+/* Refined Controls: Cards/List View Switch, Sort, Search, 12-Area Filters */
+.bs-pres-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(12, 12, 12, 0.12);
+}
+
+.bs-pres-controls__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.bs-pres-view-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 8px;
+  background: #ede6dc;
+  border: 1px solid rgba(12, 12, 12, 0.1);
+}
+
+.bs-pres-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bs-folio-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.bs-pres-view-btn:hover {
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-view-btn--active {
+  background: #ffffff;
+  color: var(--bs-folio-text);
+  border: 1px solid rgba(12, 12, 12, 0.1);
+}
+
+.bs-pres-controls__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-pres-control-label {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-select,
+.bs-pres-search {
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.16);
+  color: var(--bs-folio-text);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+}
+
+.bs-pres-search-wrap {
+  flex: 1 1 230px;
+  display: flex;
+}
+
+.bs-pres-search {
+  width: 100%;
+}
+
+.bs-pres-count {
+  margin: 0;
+  margin-left: auto;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-count strong {
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-vector-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.bs-pres-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.14);
+  color: var(--bs-folio-text);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.bs-pres-chip:hover {
+  border-color: var(--bs-copper-ink);
+  background: #fbf8f3;
+}
+
+.bs-pres-chip--active {
+  background: var(--bs-ink);
+  border-color: var(--bs-ink);
+  color: var(--bs-paper);
+}
+
+.bs-pres-chip--active:hover {
+  background: var(--bs-ink);
+  color: var(--bs-paper);
+}
+
+.bs-pres-chip--mahogany {
+  border-color: rgba(134, 23, 1, 0.32);
+  color: var(--bs-mahogany);
+}
+
+.bs-pres-chip--mahogany.bs-pres-chip--active {
+  background: var(--bs-mahogany);
+  border-color: var(--bs-mahogany);
+  color: var(--bs-paper);
+}
+
+/* Proportional Advances vs. Harms visual bar */
+.bs-pres-bar {
+  width: 100%;
+  margin: 4px 0 3px;
+}
+
+.bs-pres-bar__track {
+  display: flex;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(12, 12, 12, 0.08);
+  overflow: hidden;
+  gap: 2px;
+}
+
+.bs-pres-bar__adv {
+  display: block;
+  height: 100%;
+  background: #144b34;
+  border-radius: 999px;
+}
+
+.bs-pres-bar__harm {
+  display: block;
+  height: 100%;
+  background: var(--bs-mahogany);
+  border-radius: 999px;
+}
+
+/* ==================== REFINED CARDS VIEW ==================== */
+.bs-pres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  gap: 22px;
+  align-items: start;
+}
+
+.bs-pres-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.11);
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--bs-folio-text);
+  transition: border-color 160ms ease;
+}
+
+.bs-pres-card:hover {
+  border-color: rgba(142, 79, 42, 0.42);
+}
+
+.bs-pres-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 14px;
+}
+
+.bs-pres-card__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bs-pres-card__portrait {
+  width: 64px;
+  height: 80px;
+  flex: 0 0 64px;
+  border-radius: 7px;
+  background: var(--bs-ink);
+  border: 1px solid rgba(12, 12, 12, 0.1);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.bs-pres-card__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.bs-pres-card__numeral {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--bs-sand);
+}
+
+.bs-pres-card__meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bs-pres-card__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bs-copper-ink);
+}
+
+.bs-pres-card__name {
+  margin: 0 0 4px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-card__name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bs-pres-card__name-link:hover {
+  color: var(--bs-copper-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bs-pres-card__era-line {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--bs-folio-muted);
+}
+
+/* Refined Editorial Score Readout */
+.bs-pres-score-plate {
+  flex: 0 0 auto;
+  min-width: 118px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #f7f3ec;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-pres-score-plate--advance {
+  background: #f0f6f2;
+  border-color: rgba(20, 75, 52, 0.2);
+}
+
+.bs-pres-score-plate--harm {
+  background: #faf1ee;
+  border-color: rgba(134, 23, 1, 0.2);
+}
+
+.bs-pres-score-plate--mixed {
+  background: #faf3ea;
+  border-color: rgba(142, 79, 42, 0.22);
+}
+
+.bs-pres-score-plate__eyebrow {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-score-plate__value {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--bs-folio-text);
+  margin: 1px 0;
+}
+
+.bs-pres-score-plate--advance .bs-pres-score-plate__value,
+.bs-pres-score-num--advance {
+  color: #144b34;
+}
+
+.bs-pres-score-plate--harm .bs-pres-score-plate__value,
+.bs-pres-score-num--harm {
+  color: var(--bs-mahogany);
+}
+
+.bs-pres-score-plate--mixed .bs-pres-score-plate__value,
+.bs-pres-score-num--mixed {
+  color: #7a411e;
+}
+
+.bs-pres-score-plate__split {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.bs-pres-split-adv {
+  color: #144b34;
+}
+
+.bs-pres-split-harm {
+  color: var(--bs-mahogany);
+}
+
+/* Dignified Non-Cancellable Enslavement Notice */
+.bs-pres-enslave-flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 22px 14px;
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.bs-pres-enslave-flag--office {
+  background: #f9eae6;
+  border-left: 3px solid var(--bs-mahogany);
+  color: #6b1301;
+}
+
+.bs-pres-enslave-flag--prior {
+  background: #f7f0ea;
+  border-left: 3px solid #9a4722;
+  color: #5e2c14;
+}
+
+.bs-pres-card__body {
+  padding: 0 22px 16px;
+}
+
+.bs-pres-card__summary {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--bs-folio-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Refined 12-Area Visual Pills (calm light archival surface + high-contrast signed glyph) */
+.bs-pres-matrix-wrap {
+  padding: 0 22px 18px;
+}
+
+.bs-pres-matrix {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bs-pres-matrix--detail {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bs-vec-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  text-align: left;
+  min-width: 0;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.bs-vec-cell--btn {
+  cursor: pointer;
+  min-height: 50px;
+}
+
+.bs-vec-cell--btn:hover:not(:disabled) {
+  border-color: var(--bs-copper-ink);
+}
+
+.bs-vec-cell--btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.bs-vec-cell--selected {
+  outline: 2px solid var(--bs-copper-ink);
+  outline-offset: 1px;
+}
+
+.bs-vec-cell__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.bs-vec-cell__ico {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.bs-vec-cell__score {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+.bs-vec-cell__label {
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Soft, refined WCAG AA archival state palettes */
+.bs-vec-cell--pos2 {
+  background: #ebf4ef;
+  border-color: rgba(20, 75, 52, 0.28);
+  color: #103d2a;
+}
+
+.bs-vec-cell--pos2 .bs-vec-cell__score,
+.bs-vec-cell--pos2 .bs-vec-pill-num {
+  background: #144b34;
+  color: #f7f3ee;
+}
+
+.bs-vec-cell--pos1 {
+  background: #f3f8f5;
+  border-color: rgba(20, 75, 52, 0.18);
+  color: #184f39;
+}
+
+.bs-vec-cell--pos1 .bs-vec-cell__score,
+.bs-vec-cell--pos1 .bs-vec-pill-num {
+  background: rgba(20, 75, 52, 0.14);
+  color: #103d2a;
+}
+
+.bs-vec-cell--mixed {
+  background: #fbf3e9;
+  border-color: rgba(142, 79, 42, 0.25);
+  color: #6d3919;
+}
+
+.bs-vec-cell--mixed .bs-vec-cell__score,
+.bs-vec-cell--mixed .bs-vec-pill-num {
+  background: rgba(142, 79, 42, 0.16);
+  color: #6d3919;
+}
+
+.bs-vec-cell--neg1 {
+  background: #fbf1ee;
+  border-color: rgba(134, 23, 1, 0.22);
+  color: #791b09;
+}
+
+.bs-vec-cell--neg1 .bs-vec-cell__score,
+.bs-vec-cell--neg1 .bs-vec-pill-num {
+  background: rgba(134, 23, 1, 0.14);
+  color: #791b09;
+}
+
+.bs-vec-cell--neg2 {
+  background: #f9eae6;
+  border-color: rgba(134, 23, 1, 0.34);
+  color: #6b1301;
+}
+
+.bs-vec-cell--neg2 .bs-vec-cell__score,
+.bs-vec-cell--neg2 .bs-vec-pill-num {
+  background: var(--bs-mahogany);
+  color: #f7f3ee;
+}
+
+.bs-vec-cell--empty {
+  background: #f8f5ef;
+  border-color: rgba(12, 12, 12, 0.07);
+  color: #5a524a;
+}
+
+.bs-vec-cell--empty .bs-vec-cell__score,
+.bs-vec-cell--empty .bs-vec-pill-num {
+  background: transparent;
+  color: #6e665d;
+}
+
+.bs-vec-cell--na {
+  background: #f3efe8;
+  border-color: rgba(12, 12, 12, 0.05);
+  color: #6e665d;
+  opacity: 0.72;
+}
+
+.bs-vec-cell--na .bs-vec-cell__score,
+.bs-vec-cell--na .bs-vec-pill-num {
+  background: transparent;
+  color: #6e665d;
+}
+
+.bs-vec-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(12, 12, 12, 0.12);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==================== REFINED LIST VIEW ==================== */
+.bs-pres-list {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.11);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bs-pres-row {
+  border-bottom: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-pres-row:last-child {
+  border-bottom: 0;
+}
+
+.bs-pres-row__main {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 108px auto;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 14px 20px;
+  transition: background 140ms ease;
+}
+
+.bs-pres-row__main:hover {
+  background: #fbf8f3;
+}
+
+.bs-pres-row__portrait {
+  width: 46px;
+  height: 56px;
+  border-radius: 6px;
+  background: var(--bs-ink);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.bs-pres-row__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.bs-pres-row__identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-pres-row__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.bs-pres-row__name {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-row__term {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-row__enslave {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bs-pres-row__enslave--office {
+  background: #f9eae6;
+  color: #6b1301;
+}
+
+.bs-pres-row__enslave--prior {
+  background: #f7f0ea;
+  color: #5e2c14;
+}
+
+.bs-pres-row__ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bs-pres-ribbon-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bs-pres-ribbon-pip__val {
+  line-height: 1;
+}
+
+.bs-pres-row__score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-pres-row__score-num {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.bs-pres-row__score-split {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Expandable Inline Breakdown & Primary Citations */
+.bs-pres-drawer {
+  padding: 16px 22px 18px;
+  background: #faf6f0;
+  border-top: 1px solid rgba(12, 12, 12, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-pres-drawer__summary-row {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-drawer__summary-row strong {
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bs-pres-drawer__item {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-pres-drawer__item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  margin-bottom: 5px;
+}
+
+.bs-pres-drawer__vec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-drawer__act {
+  margin: 0 0 4px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-drawer__note {
+  margin: 0 0 7px;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.54;
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-drawer__src {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bs-copper-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.bs-pres-drawer__src:hover {
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-card__foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 22px;
+  background: #fbf8f3;
+  border-top: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-pres-card__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.14);
+  color: var(--bs-folio-text);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.bs-pres-card__toggle:hover {
+  border-color: var(--bs-copper-ink);
+  color: var(--bs-copper-ink);
+}
+
+.bs-pres-card__dossier-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 4px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bs-copper-ink);
+  text-decoration: none;
+}
+
+.bs-pres-card__dossier-link:hover {
+  color: var(--bs-folio-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==================== DETAIL PAGE (`/presidents/[slug]`) ==================== */
+.bs-detail-scorecard {
+  margin: 0 0 40px;
+  padding: 26px 28px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.11);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bs-detail-scorecard .bs-pres-enslave-flag {
+  margin: 0;
+}
+
+.bs-detail-scorecard__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.bs-detail-scorecard__title {
+  margin: 0 0 6px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bs-folio-text);
+}
+
+.bs-detail-scorecard__math {
+  margin: 0;
+  max-width: 58ch;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bs-folio-muted);
+}
+
+.bs-detail-scorecard__math strong {
+  color: var(--bs-folio-text);
+}
+
+.bs-detail-scorecard__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-detail-scorecard__item {
+  padding: 16px 0;
+  border-top: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-detail-scorecard__item:last-child {
+  padding-bottom: 4px;
+}
+
+.bs-detail-scorecard__item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 56rem) {
+  .bs-pres-row__main {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+  }
+
+  .bs-pres-row__actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(12, 12, 12, 0.06);
+  }
+}
+
+@media (max-width: 48rem) {
+  .bs-pres-card__head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bs-pres-score-plate {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 6px 12px;
+  }
+
+  .bs-pres-score-plate .bs-pres-bar {
+    order: 4;
+    flex: 1 0 100%;
+  }
+
+  .bs-pres-matrix,
+  .bs-pres-matrix--detail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bs-pres-chip,
+  .bs-pres-view-btn,
+  .bs-pres-card__toggle,
+  .bs-pres-card__dossier-link {
+    min-height: 44px;
+  }
+
+  .bs-pres-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 28rem) {
+  .bs-pres-card__head,
+  .bs-pres-card__body,
+  .bs-pres-matrix-wrap,
+  .bs-pres-drawer,
+  .bs-pres-card__foot,
+  .bs-pres-row__main,
+  .bs-detail-scorecard {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .bs-pres-enslave-flag {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .bs-pres-row__main {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .bs-pres-row__score {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+
+/* Override legacy dark/prod cards inside `.bs-folio` (Methodology, About, Sources, FAQ, Data, EvidenceList) */
+.bs-folio .ds-page-section,
+.bs-folio .ds-trust-sheet,
+.bs-folio .ds-trust-band {
+  background: transparent !important;
+  color: var(--bs-folio-text) !important;
+  border-color: var(--bs-folio-rule) !important;
+}
+
+.bs-folio .ds-section-heading,
+.bs-folio h2,
+.bs-folio h3,
+.bs-folio h4 {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  color: var(--bs-folio-text);
+}
+
+.bs-folio p,
+.bs-folio li {
+  color: var(--bs-folio-text);
+}
+
+.bs-folio .ds-evidence__item,
+.bs-folio .ds-notice,
+.bs-folio .ds-timeline__item {
+  background: var(--bs-folio-surface);
+  border-color: var(--bs-folio-rule-strong);
+  border-radius: 0;
+  color: var(--bs-folio-text);
+}
+
+/* Visual QA Polish: Header chevron spacing, Search input contrast, Cite button contrast,
+   Responsive Opener Split, Sacred Memorial Wall visibility & Name Finder styling */
+
+header.ds-bar .ds-menu__item {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+header.ds-bar .ds-menu__link[data-has-panel] {
+  padding-right: 4px;
+}
+
+header.ds-bar .ds-menu__toggle {
+  position: static;
+  margin-left: 0;
+  width: 26px;
+  flex-shrink: 0;
+}
+
+header.ds-bar .ds-bar__search {
+  background: #171412;
+  border: 1px solid var(--bs-rule-dark-strong);
+  border-radius: var(--bs-radius-ctrl);
+  color: var(--bs-text-on-dark);
+}
+
+header.ds-bar .ds-bar__search input,
+header.ds-bar .ds-bar__search-input {
+  color: var(--bs-text-on-dark);
+  background: transparent;
+}
+
+header.ds-bar .ds-bar__search input::placeholder,
+header.ds-bar .ds-bar__search-input::placeholder {
+  color: var(--bs-muted-on-dark);
+}
+
+/* Ensure Cite button (.ds-button) inside dark Obsidian openers is high-contrast */
+.bs-dossier-obsidian .ds-button,
+.bs-opener .ds-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bs-dossier-obsidian .ds-button:hover,
+.bs-opener .ds-button:hover {
+  border-color: var(--bs-copper);
+  background: var(--bs-ink-hover);
+  color: var(--bs-text-on-dark);
+}
+
+.bs-opener .ds-button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bs-cell-bar {
+  flex-wrap: wrap;
+}
+
+/* Responsive Opener Split (e.g. Presidential Monograph portrait + title) */
+.bs-opener__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-opener__split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Sacred Memorial Wall visibility & serene Name Finder styling */
+.bs-memorial {
+  --ds-fixed-paper: #f7f3ee;
+  --ds-night-ink: #080706;
+  --night-soft: rgba(247, 243, 238, 0.74);
+  --ds-ink: #f7f3ee;
+}
+
+.bs-memorial-wall {
+  display: block;
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  background: #080706;
+}
+
+.bs-memorial-wall .ds-memorial-stage {
+  width: 100%;
+  height: 115svh;
+}
+
+.bs-memorial-wall .ds-memorial-wall {
+  background: #080706;
+  color: #f7f3ee !important;
+  animation: none !important;
+}
+
+.bs-memorial-wall__header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 32px 24px 56px;
+}
+
+.ds-memorial-index__finder {
+  margin: 0 0 32px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(247, 243, 238, 0.1);
+  border-bottom: 1px solid rgba(247, 243, 238, 0.1);
+  display: grid;
+  gap: 18px;
+}
+
+.ds-memorial-index__find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.ds-memorial-index__find-label {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(233, 191, 133, 0.8);
+}
+
+.ds-memorial-index__find-input {
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: #14110f;
+  border: 1px solid rgba(247, 243, 238, 0.2);
+  border-radius: 0;
+  color: #f7f3ee;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 16px;
+}
+
+.ds-memorial-index__find-status {
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  color: rgba(247, 243, 238, 0.6);
+}
+
+.ds-memorial-index__jump-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ds-memorial-index__jump-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 6px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 12px;
+  color: rgba(247, 243, 238, 0.78);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.ds-memorial-index__jump-link:hover,
+.ds-memorial-index__jump-link[aria-current='location'] {
+  color: #e9bf85;
+  border-color: rgba(233, 191, 133, 0.36);
+}
+
+.ds-memorial-index__jump-link[aria-disabled='true'] {
+  color: rgba(247, 243, 238, 0.22);
+}
+
+/* Ensure Cite disclosure (.ds-cite__toggle & .ds-cite__panel) inside dark Obsidian openers is high-contrast */
+.bs-dossier-obsidian .ds-cite,
+.bs-opener .ds-cite {
+  position: relative;
+  display: inline-block;
+}
+
+.bs-dossier-obsidian .ds-cite__toggle,
+.bs-opener .ds-cite__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark) !important;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bs-opener .ds-cite__toggle {
+  min-height: 40px;
+  padding: 0 14px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bs-dossier-obsidian .ds-cite__toggle:hover,
+.bs-opener .ds-cite__toggle:hover {
+  border-color: var(--bs-copper);
+  background: var(--bs-ink-hover);
+  color: var(--bs-text-on-dark) !important;
+}
+
+.bs-dossier-obsidian .ds-cite__panel,
+.bs-opener .ds-cite__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: min(440px, calc(100vw - 32px));
+  padding: 18px;
+  background: var(--bs-ink-soft);
+  border: 1px solid var(--bs-rule-dark-strong);
+  color: var(--bs-text-on-dark);
+}
+
+.bs-dossier-obsidian .ds-cite__style,
+.bs-opener .ds-cite__style {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bs-sand);
+}
+
+.bs-dossier-obsidian .ds-cite__text,
+.bs-opener .ds-cite__text {
+  color: var(--bs-text-on-dark);
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* WCAG 2.2 AA Focus Visible, Touch Targets (>=44px on mobile), Multi-Breakpoint Responsive Guards */
+.bs-surface :focus-visible,
+.bs-memorial :focus-visible,
+header.ds-bar :focus-visible,
+footer.ds-shell-footer :focus-visible,
+nav.ds-tabbar :focus-visible {
+  outline: 3px solid var(--bs-copper);
+  outline-offset: 2px;
+}
+
+.bs-pres-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+}
+
+@media (max-width: 64rem) {
+  header.ds-bar .ds-bar__inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  header.ds-bar .ds-bar__group:first-child {
+    flex-shrink: 0;
+  }
+
+  header.ds-bar .ds-bar__group--end {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  header.ds-bar .ds-bar__tabs {
+    margin: 0 0 0 4px;
+  }
+
+  header.ds-bar .ds-bar__tabs .ds-destination-icon {
+    display: none;
+  }
+
+  header.ds-bar .ds-menu__link,
+  header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  header.ds-bar .ds-menu__toggle {
+    width: 22px;
+  }
+
+  header.ds-bar .ds-bar__near span {
+    display: none;
+  }
+}
+
+.ds-world-controls__button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-btn--sm {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .ds-memorial-index__jump-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .bs-books-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+
+  .bs-dossier-obsidian .ds-cite__panel,
+  .bs-opener .ds-cite__panel {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: 72px;
+    width: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .bs-btn,
+  .bs-pres-card,
+  .bs-book-card__cover,
+  .ds-seal,
+  .bs-bento__cell {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ============================================================================
+   8. PRECISION VISUAL & INTUITIVENESS OVERRIDES (HOME, HEADER, LAW, STORIES, DATA)
+   ============================================================================ */
+
+/* 1. Never show duplicate phone search/menu icon buttons on desktop (>= 48rem) */
+@media (min-width: 48rem) {
+  header.ds-bar .ds-bar__search-open,
+  header.ds-bar .ds-bar__menu-open {
+    display: none !important;
+  }
+}
+
+/* 2. Guarantee 44x44px touch target on Hold Still button */
+header.ds-bar .ds-world-controls__button,
+header.ds-bar[data-world='night'] .ds-world-controls__button {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+}
+
+/* 3. Tablet 768px..1024px header clearance (prevents BlackStory / Atlas overlap on `/`) */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  header.ds-bar .ds-bar__brand {
+    --ds-lockup-size: 6.5rem;
+  }
+
+  header.ds-bar .ds-bar__search {
+    max-width: 120px;
+  }
+
+  header.ds-bar .ds-bar__near {
+    padding: 0 10px;
+    min-width: 44px;
+  }
+}
+
+/* 4. Home (`/`) Hero Plate: override night.css narrow 27.5rem card width, eliminate headline
+      overflow, fit full hero cleanly above fold, and fix 1600/1800 decade ribbon overlap */
+.bs-atlas-hero {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--bs-topbar-h) + 20px) 24px 36px;
+}
+
+.bs-atlas-hero__grid {
+  max-width: var(--bs-grid-max);
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) 1fr;
+  align-items: center;
+  gap: 28px;
+}
+
+.ds-night-card.bs-atlas-plate {
+  width: min(560px, 100%) !important;
+  max-width: 100% !important;
+  padding: 24px 28px 22px;
+  overflow: visible;
+  background-color: rgba(12, 12, 12, 0.92);
+  border: 1px solid var(--bs-rule-dark);
+  border-left: 3px solid var(--bs-copper);
+}
+
+.bs-atlas-h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.15rem, 3.6vw, 3.35rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  overflow-wrap: normal;
+}
+
+.bs-atlas-lede {
+  margin: 0 0 16px;
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.bs-atlas-ledger {
+  padding: 12px 0;
+  margin: 0 0 16px;
+  gap: 8px 20px;
+}
+
+.bs-atlas-actions {
+  margin: 0 0 16px;
+}
+
+.ds-night-ribbon__axis span:first-child {
+  display: none;
+}
+
+@media (max-width: 47.9375rem) {
+  .bs-atlas-hero {
+    align-items: flex-end;
+    padding: 20px 14px calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ds-night-card.bs-atlas-plate {
+    padding: 20px 18px 18px;
+  }
+}
+
+/* 5. Smooth Tonal Dissolve: Obsidian (#0C0C0C) -> Tactile Archive Paper (#F7F3EE) */
+.bs-opener,
+.bs-dossier-obsidian {
+  border-bottom: 0;
+}
+
+.bs-dissolve {
+  position: relative;
+  height: 64px;
+  background: linear-gradient(
+    180deg,
+    #0c0c0c 0%,
+    #1c1714 26%,
+    #4c3d31 54%,
+    #b9a896 80%,
+    #f7f3ee 100%
+  );
+}
+
+/* 6. Unify Cite button (.ds-cite / .ds-cite__toggle) — zero double border, identical to .bs-btn */
+.bs-dossier-obsidian .ds-cite,
+.bs-opener .ds-cite {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+.bs-dossier-obsidian .ds-cite__toggle,
+.bs-opener .ds-cite__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--bs-radius-ctrl);
+  border: 1px solid var(--bs-rule-dark-strong) !important;
+  background: var(--bs-ink-soft) !important;
+  color: var(--bs-text-on-dark) !important;
+  font-family: var(--ds-font-sans), system-ui, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+
+.bs-dossier-obsidian .ds-cite__toggle::before,
+.bs-opener .ds-cite__toggle::before {
+  display: none !important;
+}
+
+.bs-dossier-obsidian .ds-cite__toggle::marker,
+.bs-opener .ds-cite__toggle::marker,
+.bs-dossier-obsidian .ds-cite__toggle::-webkit-details-marker,
+.bs-opener .ds-cite__toggle::-webkit-details-marker {
+  display: none;
+  content: '';
+}
+
+.bs-dossier-obsidian .ds-cite__toggle:hover,
+.bs-opener .ds-cite__toggle:hover {
+  border-color: var(--bs-copper) !important;
+  background: var(--bs-ink-hover) !important;
+}
+
+/* 7. Fix Evidence Grade link & icon spacing (`.ds-recpage__grade` / `.ds-recpage__icon`) */
+.ds-recpage__grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bs-sand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.ds-recpage__grade:hover {
+  color: var(--bs-text-on-dark);
+}
+
+.ds-recpage__icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  color: var(--bs-copper);
+}
+
+.ds-recpage__plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ds-recpage__terms,
+.ds-recpage__aside {
+  margin: 20px 0 0;
+  padding: 12px 0 12px 16px;
+  border-left: 2px solid var(--bs-folio-rule-strong);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--bs-folio-muted);
+}
+
+.ds-recpage__terms a,
+.ds-recpage__aside a {
+  color: var(--bs-folio-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 8. Inner Monograph Styles for Stories, Presidents & Data (replaces deleted story.css & data-page.css) */
+.ds-story-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.ds-story-figures__item {
+  margin: 0;
+  padding: 18px;
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-top: 3px solid var(--bs-copper);
+}
+
+.ds-story-figures__number {
+  display: block;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--bs-folio-text);
+}
+
+.ds-story-figures__label {
+  margin-top: 6px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--bs-folio-muted);
+}
+
+.ds-story-year {
+  margin: 36px 0 4px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--bs-folio-accent);
+}
+
+.ds-story-doc {
+  margin: 28px 0;
+  padding: 22px 24px;
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-left: 3px solid var(--bs-ink);
+}
+
+.ds-story-doc__title {
+  margin: 0 0 10px;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--bs-folio-text);
+}
+
+.ds-story-caption {
+  margin: 8px 0 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--bs-folio-muted);
+}
+
+.ds-story-divider {
+  border: 0;
+  border-top: 1px solid var(--bs-folio-rule-strong);
+  margin: 36px 0;
+}
+
+.ds-reading-table {
+  margin: 28px 0;
+}
+
+.ds-reading-table__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+}
+
+.ds-reading-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.ds-reading-table th,
+.ds-reading-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.ds-reading-table th {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--bs-folio-bg-alt);
+  color: var(--bs-folio-text);
+}
+
+/* Numbered Story Sources */
+.ds-story-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ds-story-sources__item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bs-folio-rule);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ds-story-sources__num {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bs-folio-accent);
+}
+
+/* StoryEnd Previous / Next & More Chapters (prevents giant uncropped thumbnails) */
+.ds-story-end {
+  display: grid;
+  gap: 32px;
+}
+
+.ds-story-next__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.ds-story-next__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 16px;
+  align-items: start;
+  padding: 18px;
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  text-decoration: none;
+  color: var(--bs-folio-text);
+}
+
+.ds-story-next__item:hover {
+  border-color: var(--bs-copper);
+}
+
+.ds-story-next__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-story-next__meta,
+.ds-story-next__term {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-folio-accent);
+}
+
+.ds-story-next__title {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--bs-folio-text);
+}
+
+.ds-story-next__summary {
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--bs-folio-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ds-story-next__thumb {
+  width: 72px;
+  height: 90px;
+  overflow: hidden;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-ink);
+}
+
+.ds-story-next__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.ds-story-chapters__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.ds-story-chapters__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--bs-folio-surface);
+  border: 1px solid var(--bs-folio-rule-strong);
+  text-decoration: none;
+  color: var(--bs-folio-text);
+}
+
+.ds-story-chapters__media {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bs-ink);
+}
+
+.ds-story-chapters__media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-night-doors {
+    gap: 4px 12px !important;
+    margin-top: 12px !important;
+    padding-top: 12px !important;
+  }
+
+  .ds-night-door {
+    font-size: 13px !important;
+    gap: 5px !important;
+  }
+}
+
+.ds-story-chapters__title {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ds-story-chapters__years {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  color: var(--bs-folio-accent);
+}
+
+/* Data Sections (`/data`) */
+.ds-data-section {
+  padding-top: 36px;
+  margin-top: 36px;
+  border-top: 1px solid var(--bs-folio-rule-strong);
+}
+
+.ds-data-section:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* ============================================================================
+   9. SITE-WIDE ARCHIVAL EVIDENCE SEAL, SEAMLESS HOME SCENES & GOOGLE MAPS-STYLE
+      COLLAPSIBLE ARCHIVE DRAWER
+   ============================================================================ */
+
+/* 1. New Site-Wide Archival Evidence Seal (replaces legacy 3-dot `●○○` GradeMeter everywhere) */
+.ds-grade-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--bs-rule-dark-strong);
+  border-radius: 4px;
+  background: rgba(247, 243, 238, 0.05);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--bs-muted-on-dark);
+}
+
+.ds-grade-meter__icon {
+  width: 0.9em;
+  height: 0.9em;
+  flex-shrink: 0;
+}
+
+.ds-grade-meter.ds-grade-tag--high {
+  border-color: rgba(214, 129, 73, 0.55);
+  background: rgba(214, 129, 73, 0.14);
+  color: #f4c694;
+}
+
+.ds-grade-meter.ds-grade-tag--high .ds-grade-meter__icon {
+  color: var(--bs-copper);
+}
+
+.ds-grade-meter.ds-grade-tag--medium {
+  border-color: rgba(233, 191, 133, 0.36);
+  background: rgba(233, 191, 133, 0.09);
+  color: var(--bs-sand);
+}
+
+.ds-grade-meter.ds-grade-tag--low {
+  border-color: rgba(247, 243, 238, 0.22);
+  background: rgba(247, 243, 238, 0.04);
+  color: rgba(247, 243, 238, 0.78);
+}
+
+.ds-grade-meter.ds-grade-tag--unrated {
+  border-color: rgba(247, 243, 238, 0.14);
+  background: transparent;
+  color: rgba(247, 243, 238, 0.56);
+}
+
+/* On Archive Paper (`.bs-folio`), invert cleanly to crisp paper ink & accessible copper */
+.bs-folio .ds-grade-meter {
+  border-color: var(--bs-folio-rule-strong);
+  background: var(--bs-folio-bg-alt);
+  color: var(--bs-folio-muted);
+}
+
+.bs-folio .ds-grade-meter.ds-grade-tag--high {
+  border-color: rgba(142, 79, 42, 0.45);
+  background: rgba(142, 79, 42, 0.1);
+  color: var(--bs-copper-ink);
+}
+
+.bs-folio .ds-grade-meter.ds-grade-tag--high .ds-grade-meter__icon {
+  color: var(--bs-copper-ink);
+}
+
+.bs-folio .ds-grade-meter.ds-grade-tag--medium {
+  border-color: rgba(12, 12, 12, 0.28);
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+}
+
+.bs-folio .ds-grade-meter.ds-grade-tag--low {
+  border-color: rgba(12, 12, 12, 0.18);
+  background: transparent;
+  color: var(--bs-folio-muted);
+}
+
+/* 2. Seamless Bare-Over-Globe Scroll Scenes on `/` (eliminates cheap popping/blurring boxes) */
+.ds-night-scene .ds-night-card {
+  filter: none !important;
+  transform: translateY(calc((1 - var(--vis, 1)) * 8px)) !important;
+  transition: opacity 220ms ease;
+}
+
+.ds-night-card.bs-night-editorial {
+  width: min(35rem, 100%);
+  padding: 20px 0 20px 24px;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid rgba(214, 129, 73, 0.55) !important;
+  box-shadow: none !important;
+}
+
+.ds-night-card.bs-night-editorial .ds-night-card__in {
+  padding: 0;
+  text-shadow: 0 2px 24px rgba(8, 7, 6, 0.85);
+}
+
+/* Soft continuous left vignette on `/` so bare editorial type stays legible over bright pins */
+.ds-night-tour::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 9, 8, 0.82) 0%,
+    rgba(10, 9, 8, 0.52) 38%,
+    rgba(10, 9, 8, 0) 68%
+  );
+}
+
+/* 3. Unified Google Maps-Style Collapsible Archive Drawer (`/archive`) */
+main.ds-records {
+  --bs-drawer-w: clamp(25.5rem, 36vw, 31rem);
+}
+
+/* Desktop & Small Laptop (>= 56rem / 896px): real collapsible left drawer pane */
+@media (min-width: 56rem) {
+  .ds-night-doc.ds-records {
+    padding-top: var(--bs-topbar-h) !important;
+  }
+
+  .ds-night:has(main.ds-records) .ds-night__map {
+    clip-path: none !important;
+  }
+
+  .ds-night:has(main.ds-records) .ds-night-ribbon {
+    top: auto !important;
+    bottom: 16px !important;
+    right: 16px !important;
+    left: auto !important;
+    width: 22rem !important;
+    transform: none !important;
+  }
+
+  .ds-night-doc.ds-records::before {
+    display: none !important;
+  }
+
+  main.ds-records .ds-records__pane {
+    display: block !important;
+    position: relative;
+    z-index: 25;
+    width: var(--bs-drawer-w) !important;
+    min-height: 100svh;
+    background: var(--bs-ink);
+    border-right: 1px solid var(--bs-rule-dark);
+    pointer-events: auto;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  main.ds-records .ds-records__pane .ds-night-doc__top,
+  main.ds-records .ds-records__pane .ds-night-doc__sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .ds-records__pane {
+    transform: translateX(-105%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .bs-drawer-tab {
+    position: fixed;
+    top: calc(var(--bs-topbar-h) + 20px);
+    left: var(--bs-drawer-w);
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 30px;
+    height: 48px;
+    padding: 0 8px;
+    background: var(--bs-ink);
+    color: var(--bs-text-on-dark);
+    border: 1px solid var(--bs-rule-dark-strong);
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    pointer-events: auto;
+    transition:
+      left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .bs-drawer-tab:hover {
+    background: var(--bs-ink-elev);
+    border-color: var(--bs-copper);
+    color: var(--bs-sand);
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .bs-drawer-tab {
+    left: 0;
+    padding: 0 14px;
+    border-left: 2px solid var(--bs-copper);
+  }
+
+  .bs-drawer-tab__label {
+    font-family: var(--ds-font-mono), monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bs-drawer-mobile-fab {
+    display: none !important;
+  }
+}
+
+/* Mobile & Tablet (< 56rem / 896px): full-bleed map toggle + non-overlapping controls */
+@media (max-width: 55.9375rem) {
+  .bs-drawer-tab {
+    display: none !important;
+  }
+
+  .bs-drawer-mobile-fab {
+    position: fixed;
+    left: 50%;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--bs-copper);
+    color: var(--bs-ink);
+    border: 1px solid var(--bs-sand);
+    border-radius: 999px;
+    font-family: var(--ds-font-mono), monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  /* Hide map zoom controls while scrolling list so they never overlap Archive rows */
+  main.ds-records:not([data-drawer-collapsed='true']) .ds-night-zoom {
+    display: none !important;
+  }
+
+  /* Full map mode: unclip the 3D globe to 100% viewport height */
+  .ds-night:has(main.ds-records[data-drawer-collapsed='true']) {
+    --map-win: 100svh;
+  }
+
+  .ds-night:has(main.ds-records[data-drawer-collapsed='true']) .ds-night__map {
+    clip-path: none !important;
+    height: 100svh !important;
+    bottom: 0 !important;
+  }
+
+  .ds-night:has(main.ds-records[data-drawer-collapsed='true']) .ds-night-ribbon {
+    top: auto !important;
+    bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .ds-records__pane {
+    display: none !important;
+  }
+}
+
+/* Responsive Archive Head inside Drawer (flush-left spine across every viewport, zero centering drift) */
+.ds-records .ds-archive-head {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 12px;
+}
+
+.ds-records .ds-archive-head > * {
+  flex: 0 0 auto !important;
+  width: 100%;
+}
+
+.ds-records .ds-archive-head__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.5vw, 2.3rem) !important;
+  line-height: 1.05;
+}
+
+.ds-records .ds-archive-head__views {
+  margin: 0 !important;
+  width: auto !important;
+  align-self: flex-start !important;
+}
+
+.ds-records .ds-archive-head__lenses {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  align-self: stretch !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.ds-records .ds-archive-head__lenses .ds-chip {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* Responsive Icon-Equipped Filter Toolbar (horizontal wrap, never vertical staircase, no duplicate Filters button) */
+.ds-records-toolbar__inner {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 6px !important;
+}
+
+.ds-records-toolbar__facets {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px !important;
+  flex: 1 1 auto;
+}
+
+.ds-records-toolbar__facet {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 12.5px !important;
+  border-radius: 6px !important;
+}
+
+.ds-records-toolbar__fa {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--bs-copper);
+  flex-shrink: 0;
+}
+
+/* Hide redundant "Filters" sheet trigger whenever the individual facet buttons are visible */
+@media (min-width: 34rem) {
+  .ds-records-toolbar__sheet-button {
+    display: none !important;
+  }
+}
+
+@media (max-width: 33.9375rem) {
+  .ds-records-toolbar__facets {
+    display: none !important;
+  }
+
+  .ds-records-toolbar__sheet-button {
+    display: inline-flex !important;
+    min-height: 44px !important;
+  }
+}
+
+/* 4. Compact, Information-Dense Archive Rows (~76px instead of 160px!) */
+.ds-records .ds-record {
+  border-bottom: 1px solid var(--bs-rule-dark);
+}
+
+.ds-records .ds-record__link {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    'mark name decade'
+    'mark place foot'
+    'mark summary summary' !important;
+  align-items: center !important;
+  gap: 3px 12px !important;
+  padding: 12px 14px !important;
+  text-decoration: none;
+  background: transparent;
+  transition: background 140ms ease;
+}
+
+.ds-records .ds-record__link:hover {
+  background: var(--bs-ink-elev);
+}
+
+.ds-records .ds-record__mark {
+  grid-area: mark !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--bs-rule-dark-strong) !important;
+  background: var(--bs-ink-soft) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.ds-records .ds-record__mark .ds-record__kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ds-records .ds-record__mark .ds-record__kind-icon {
+  width: 17px !important;
+  height: 17px !important;
+  color: var(--bs-copper) !important;
+}
+
+/* Keep kind label accessible to screen readers without bloating the 44x44 mark tile */
+.ds-records .ds-record__mark .ds-record__kind-word {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ds-records .ds-record__mark[class*='ds-thumb'] .ds-record__kind {
+  display: none !important;
+}
+
+.ds-records .ds-record__name {
+  grid-area: name !important;
+  font-family: var(--ds-font-display), system-ui, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  color: var(--bs-text-on-dark) !important;
+  text-decoration: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-records .ds-record__decade {
+  grid-area: decade !important;
+  font-family: var(--ds-font-mono), monospace !important;
+  font-size: 11px !important;
+  color: var(--bs-sand) !important;
+  white-space: nowrap;
+}
+
+.ds-records .ds-record__place {
+  grid-area: place !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px !important;
+  color: var(--bs-muted-on-dark) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-records .ds-record__summary {
+  grid-area: summary !important;
+  font-family: var(--ds-font-editorial), Georgia, serif !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  color: var(--bs-subtle-on-dark) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  margin: 2px 0 0 !important;
+}
+
+.ds-records .ds-record__foot {
+  grid-area: foot !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-top: 0 !important;
+  justify-self: end;
+}
+
+.ds-records .ds-record__foot .ds-grade-meter {
+  padding: 1px 6px;
+  font-size: 9.5px;
+}
+
+.ds-records .ds-record__sources {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 10.5px;
+  color: var(--bs-subtle-on-dark);
+  white-space: nowrap;
+}
+
+/* 5. Clean Single-Column Bottom-Right Map Controls (replaces mid-right 2x3 antipattern) */
+.ds-night-zoom {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 136px !important;
+  right: 16px !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--bs-rule-dark-strong) !important;
+  border: 1px solid var(--bs-rule-dark-strong) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  z-index: 30 !important;
+}
+
+.ds-night-zoom button {
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bs-ink) !important;
+  color: var(--bs-text-on-dark) !important;
+  box-shadow: none !important;
+}
+
+.ds-night-zoom button:hover {
+  background: var(--bs-ink-elev) !important;
+  color: var(--bs-sand) !important;
+}
+
+/* Hide redundant rotate-left / rotate-right buttons on desktop map stack; North reset suffices */
+.ds-night-zoom button[data-rotate] {
+  display: none !important;
+}
+
+@media (max-width: 63.9375rem) {
+  .ds-night-zoom {
+    bottom: calc(188px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+  }
+
+  .ds-night-zoom button {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bs-btn,
+  header.ds-bar .ds-menu__link,
+  .bs-atlas-door,
+  .bs-nearby-row,
+  .bs-book-card__cover {
+    transition: none;
+  }
+}
+
+/* ==================== MATURE MATTE SKELETON LOADING STATES ==================== */
+@keyframes bs-skel-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.bs-skel {
+  display: block;
+  flex-shrink: 0;
+  animation: bs-skel-breathe 1.65s ease-in-out infinite;
+}
+
+.bs-skel--obsidian {
+  background: rgba(247, 243, 238, 0.11);
+}
+
+.bs-skel--copper {
+  background: rgba(214, 129, 73, 0.34);
+}
+
+.bs-skel--paper {
+  background: rgba(12, 12, 12, 0.08);
+}
+
+.bs-skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-skel-stack--tight {
+  gap: 8px;
+}
+
+.bs-skel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.bs-skel-row--between {
+  justify-content: space-between;
+}
+
+.bs-skel-spacer {
+  margin-top: 14px;
+}
+
+.bs-skel-opener-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 32px;
+  align-items: start;
+}
+
+.bs-skel-opener-portrait {
+  width: 200px;
+  height: 248px;
+  border-radius: 8px;
+}
+
+.bs-skel-panel {
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-skel-stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 22px;
+  margin-bottom: 32px;
+}
+
+.bs-skel-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 20px;
+}
+
+.bs-skel-card {
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.09);
+  overflow: hidden;
+}
+
+.bs-skel-card__media {
+  width: 100%;
+  height: 176px;
+  border-radius: 0;
+}
+
+.bs-skel-book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 0;
+}
+
+.bs-skel-card__body {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bs-skel-pres-card {
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 12, 12, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bs-skel-portrait {
+  width: 64px;
+  height: 80px;
+  border-radius: 7px;
+}
+
+.bs-skel-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(12, 12, 12, 0.1);
+}
+
+.bs-skel-ledger__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(12, 12, 12, 0.08);
+}
+
+.bs-skel-record-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px 0 36px;
+  align-items: stretch;
+}
+
+.bs-skel-record-map {
+  width: 100%;
+  min-height: 290px;
+  border-radius: 10px;
+}
+
+.bs-skel-nearby {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.bs-skel-nearby__row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(247, 243, 238, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 56rem) {
+  .bs-skel-opener-split,
+  .bs-skel-record-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-skel-opener-portrait {
+    width: 140px;
+    height: 174px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-skel {
+    animation: none;
+    opacity: 0.7;
+  }
+}

@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { NearbyListSkeleton } from '../../components/loading/SurfaceSkeleton';
 import { PlaceControl, type PlaceResolved } from '../../components/map-experience/PlaceControl';
 import { nightPadding, placedWords } from '../../components/night/night-engine';
 import { milesLabel } from '../../components/night/night-math';
@@ -313,12 +314,14 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
 
   const row = (entry: { readonly light: Light; readonly miles: number | null }, i: number) => (
     <li key={entry.light.id}>
-      <button className="ds-night-row" type="button" onClick={() => setIndex(i)}>
-        <b>{entry.light.name}</b>
-        <small>
-          {kindLabel(entry.light.kind)} · {eraLabel(entry.light)}
-        </small>
-        <span className="ds-night-row__d">
+      <button className="bs-nearby-row" type="button" onClick={() => setIndex(i)}>
+        <span>
+          <span className="bs-nearby-row__name">{entry.light.name}</span>
+          <span className="bs-nearby-row__sub">
+            {kindLabel(entry.light.kind)} · {eraLabel(entry.light)}
+          </span>
+        </span>
+        <span className="bs-nearby-row__dist">
           {entry.miles === null ? '' : milesLabel(entry.miles)}
         </span>
       </button>
@@ -326,81 +329,78 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   );
 
   return (
-    <aside
-      className="ds-night-panel ds-night-glass ds-night-lit"
-      aria-label="Places near a point"
-      ref={panelRef}
-    >
-      <div className="ds-night-panel__body" tabIndex={-1} ref={bodyRef}>
+    <aside className="bs-near-panel" aria-label="Places near a point" ref={panelRef}>
+      <div className="bs-near-panel__body" tabIndex={-1} ref={bodyRef}>
         {shown ? (
           <>
-            <button className="ds-night-more" type="button" onClick={() => setIndex(null)}>
-              <span aria-hidden="true">←</span> Back to the list
+            <button
+              className="bs-btn bs-btn--sm"
+              type="button"
+              onClick={() => setIndex(null)}
+              style={{ marginBottom: 18 }}
+            >
+              <span aria-hidden="true">←</span> Back to list
             </button>
-            <p className="ds-night-eyebrow">
+            <p className="bs-kicker">
               {kindLabel(shown.kind)} · {eraLabel(shown)}
             </p>
-            <h2>{shown.name}</h2>
-            {text ? <p className="ds-night-body">{text}</p> : null}
-            <dl className="ds-night-proof">
-              <div>
-                <dt>Evidence</dt>
-                <dd>{proofLabel(shown)}</dd>
+            <h2 className="bs-near-panel__title">{shown.name}</h2>
+            {text ? <p className="bs-near-panel__note">{text}</p> : null}
+            <div className="bs-near-panel__proof" aria-label="Evidence and placement">
+              <div className="bs-near-panel__proof-row">
+                <strong>Evidence:</strong> <span>{proofLabel(shown)}</span>
               </div>
-              <div>
-                <dt>Place</dt>
-                <dd>{placedWords(shown)}</dd>
+              <div className="bs-near-panel__proof-row">
+                <strong>Place:</strong> <span>{placedWords(shown)}</span>
               </div>
-            </dl>
+            </div>
           </>
         ) : area ? (
           <>
-            <p className="ds-night-eyebrow">Nearby</p>
-            <h2>{area.title}</h2>
-            <p className="ds-night-note">{area.note}</p>
+            <p className="bs-kicker">Nearby</p>
+            <h2 className="bs-near-panel__title">{area.title}</h2>
+            <p className="bs-near-panel__note">{area.note}</p>
             {feedFailed ? (
-              <p className="ds-night-body" role="alert">
+              <p className="bs-near-panel__note" role="alert">
                 The records did not load. Reload the page to try again.
               </p>
             ) : !near ? (
-              <p className="ds-night-body">Loading the records…</p>
+              <NearbyListSkeleton />
             ) : (
               <>
                 {near.far && nearest ? (
-                  <p className="ds-night-body">
+                  <p className="bs-near-panel__note">
                     Nothing within {NEAR_MILES} miles is on the record yet. The nearest is{' '}
                     {nearest.light.name}, {milesLabel(nearest.miles)} away.
                   </p>
                 ) : null}
-                <ol className="ds-night-rows">{near.sited.map((entry, i) => row(entry, i))}</ol>
+                <ol className="bs-nearby-list">{near.sited.map((entry, i) => row(entry, i))}</ol>
                 {near.also.length > 0 ? (
-                  <>
-                    <p className="ds-night-eyebrow ds-night-eyebrow--gap">
-                      Also on the record in {near.town.split(',')[0]}
-                    </p>
-                    <p className="ds-night-note">
+                  <div style={{ marginTop: 24 }}>
+                    <p className="bs-kicker">Also on the record in {near.town.split(',')[0]}</p>
+                    <p className="bs-near-panel__note">
                       These are placed at the city or county, so they carry no distance.
                     </p>
-                    <ul className="ds-night-rows">
+                    <ul className="bs-nearby-list">
                       {near.also.map((light, i) =>
                         row({ light, miles: null }, near.sited.length + i),
                       )}
                     </ul>
-                  </>
+                  </div>
                 ) : null}
               </>
             )}
           </>
         ) : (
           <>
-            <p className="ds-night-eyebrow">Nearby</p>
-            <h1 className="ds-night-h2">
+            <p className="bs-kicker">Obsidian Atlas · Nearby</p>
+            <h1 className="bs-near-panel__title">
               Find what is <em>near you</em>
             </h1>
-            {message ? <p className="ds-night-body">{message}</p> : null}
-            <p className="ds-night-actions">
+            {message ? <p className="bs-near-panel__note">{message}</p> : null}
+            <div className="bs-atlas-actions">
               <button
-                className="ds-night-btn is-primary"
+                className="bs-btn bs-btn--primary"
                 type="button"
                 onClick={() => void locate()}
                 disabled={busy}
@@ -409,12 +409,14 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
                 <LocateGlyph />
                 Use my location
               </button>
+            </div>
+            <p className="bs-near-panel__note">
+              Your position stays on this device and is never sent to BlackStory. The map loads its
+              tiles for the area in view.
             </p>
-            <p className="ds-night-note">
-              Your position stays on this device and is never sent to BlackStory. The map does load
-              its tiles for the area in view.
+            <p className="bs-kicker" style={{ marginTop: 20 }}>
+              Or type a place
             </p>
-            <p className="ds-night-eyebrow ds-night-eyebrow--gap">Or type a place</p>
             <div className="ds-night-place">
               <PlaceControl
                 catalogFeatures={[]}
@@ -427,13 +429,13 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
               />
             </div>
             {cities.length > 0 ? (
-              <>
-                <p className="ds-night-eyebrow ds-night-eyebrow--gap">Or start with a city</p>
-                <p className="ds-night-cities">
+              <div style={{ marginTop: 24 }}>
+                <p className="bs-kicker">Or start with a city</p>
+                <div className="bs-near-panel__cities">
                   {cities.map((city) => (
                     <button
                       key={city.name}
-                      className="ds-night-btn"
+                      className="bs-btn bs-btn--sm"
                       type="button"
                       onClick={() =>
                         open({
@@ -447,18 +449,17 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
                       {city.name.split(',')[0]}
                     </button>
                   ))}
-                </p>
-              </>
+                </div>
+              </div>
             ) : null}
           </>
         )}
       </div>
-      {/* What comes next is always in reach, under the part that scrolls. */}
       {shown ? (
-        <p className="ds-night-panel__foot">
+        <div className="bs-near-panel__foot">
           {next ? (
             <button
-              className="ds-night-btn is-primary"
+              className="bs-btn bs-btn--primary"
               type="button"
               onClick={() => setIndex(((index ?? 0) + 1) % rows.length)}
               aria-label={`Next place: ${next.name}`}
@@ -466,16 +467,16 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
               Next place <span aria-hidden="true">→</span>
             </button>
           ) : null}
-          <Link className="ds-night-btn" href={shown.href}>
-            Open the full record
+          <Link className="bs-btn" href={shown.href}>
+            Open record
           </Link>
-        </p>
+        </div>
       ) : area ? (
-        <p className="ds-night-panel__foot">
-          <button className="ds-night-btn" type="button" onClick={home}>
+        <div className="bs-near-panel__foot">
+          <button className="bs-btn" type="button" onClick={home}>
             Change place
           </button>
-        </p>
+        </div>
       ) : null}
       <p className="ds-visually-hidden" role="status">
         {said}

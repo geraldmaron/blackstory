@@ -1,17 +1,16 @@
-/** `/lives`: one life question across time, using only publishable and cited comparisons. */
+/**
+ * `/lives`: ground-up Archive Paper decade exhibit for Lives across the decades.
+ */
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faClockRotateLeft } from '@fortawesome/free-solid-svg-icons';
 import { LIVES_NATIONAL, LIVES_REGIONS } from '@repo/domain/statistics/lives';
 import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
-import { PageHeader } from '@repo/ui';
-import Link from 'next/link';
-import { parentCrumb, PageFrame } from '../../components/page';
-import { TrustMast, TrustSheet } from '../../components/trust';
-import { livesDecadeNumeral } from '../../components/lives/lives-mast';
 import { emptyLivesAreaBundle, loadLivesAreaView } from '../../lib/lives/lives-source';
 import { LIVES_EXPLORER_PATH, type RawLivesSearchParams } from '../../lib/lives/lives-url-state';
 import { parseLivesMilestone } from '../../lib/lives/lives-milestones';
-import { LivesStage } from '../../components/lives/LivesStage';
 import { LivesSourceNotice } from '../../components/lives/LivesSourceNotice';
 import { LivesMilestoneExperience } from '../../components/lives/LivesMilestoneExperience';
 import { resolveStoryCollection } from '../../lib/stories/source';
@@ -20,9 +19,6 @@ import {
   mapLivesNarrativesToEras,
   renumberLivesNarrativeReferences,
 } from '../../lib/lives/lives-narratives';
-import '../../components/story/story.css';
-import '../reading-page.css';
-import './lives.css';
 
 void React;
 
@@ -51,50 +47,56 @@ export default async function LivesIndexPage({
   const narratives = renumberLivesNarrativeReferences(mapping.byEraId);
 
   return (
-    <PageFrame
-      width="wide"
-      className="ds-trust-doc ds-lives ds-lives-read"
-      stage={<LivesStage within=".ds-lives" />}
-    >
-      {/* The map stands beside this page, so its opening is on the page, not on the map. */}
-      <div className="ds-doc__mast">
-        <TrustMast
-          numeral={livesDecadeNumeral(bundle)}
-          tools={
-            // The page reads the nation; each region's own tables live in the appendix. Without
-            // this row the only way there was a link at the foot of a very long page.
-            <nav className="lives-regions" aria-label="By region">
-              <span className="lives-regions__label">By region</span>
-              {LIVES_REGIONS.map((region) => (
-                <Link
-                  key={region.slug}
-                  className="ds-doc-chip"
-                  href={`${LIVES_EXPLORER_PATH}?area=${region.slug}`}
-                  title={region.summary}
-                >
-                  {region.name}
-                </Link>
-              ))}
-            </nav>
-          }
-        >
-          <PageHeader
-            display
-            crumb={parentCrumb('/lives')}
-            linkAs={Link}
-            title="Lives across the decades"
-            dek="One ordinary question, followed through the census, the rules in force and the words of the people who lived it."
-          />
-        </TrustMast>
+    <main id="main" className="bs-surface bs-surface--obsidian">
+      <header className="bs-opener">
+        <div className="bs-opener__inner">
+          <p className="bs-kicker">
+            <FontAwesomeIcon
+              icon={faClockRotateLeft}
+              className="bs-ico bs-ico--copper"
+              aria-hidden="true"
+            />
+            <span>Timeline · Data & Voices</span>
+          </p>
+          <h1 className="bs-opener__title">Lives across the decades</h1>
+          <p className="bs-opener__lede">
+            One ordinary question, followed through the census, the rules in force, and the words of
+            the people who lived it.
+          </p>
+          <nav
+            aria-label="By region"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 22 }}
+          >
+            {LIVES_REGIONS.map((region) => (
+              <Link
+                key={region.slug}
+                className="bs-btn bs-btn--sm"
+                href={`${LIVES_EXPLORER_PATH}?area=${region.slug}`}
+                title={region.summary}
+              >
+                {region.name}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <div className="bs-dissolve" aria-hidden="true" />
+      <div className="bs-folio">
+        <div className="bs-folio__layout bs-folio__layout--wide">
+          <div>
+            <LivesSourceNotice
+              source={loaded?.source ?? 'unreadable'}
+              areaName={bundle.areaName}
+              retryHref="/lives"
+            />
+            <LivesMilestoneExperience
+              bundle={bundle}
+              milestone={milestone}
+              narratives={narratives}
+            />
+          </div>
+        </div>
       </div>
-      <TrustSheet>
-        <LivesSourceNotice
-          source={loaded?.source ?? 'unreadable'}
-          areaName={bundle.areaName}
-          retryHref="/lives"
-        />
-        <LivesMilestoneExperience bundle={bundle} milestone={milestone} narratives={narratives} />
-      </TrustSheet>
-    </PageFrame>
+    </main>
   );
 }

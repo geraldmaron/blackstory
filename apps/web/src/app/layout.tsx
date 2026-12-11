@@ -31,6 +31,7 @@ import { SiteShell } from '../components/SiteShell';
 import { RouteFocus } from '../components/shell/RouteFocus';
 import './shell.css';
 import '../components/night/transitions.css';
+import '../styles/ui.css';
 
 /** Archive Paper — light canvas / default splash + theme-color. */
 const ARCHIVE_PAPER = '#F4EFE5';

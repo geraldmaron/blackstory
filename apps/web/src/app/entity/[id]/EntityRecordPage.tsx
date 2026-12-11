@@ -30,6 +30,7 @@ import {
   type RecordConnection,
   type RecordFileRow,
 } from '../../../components/patterns/RecordPage';
+import { RecordAuthoritySeals } from '../../../components/patterns/RecordAuthoritySeals';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
 import {
@@ -548,6 +549,7 @@ export function EntityRecordView({
       {/* The claims lead the reading, beside the exhibits (DESIGN.md section 9.1). */}
       {evidence.length > 0 ? (
         <RecordBeat id="sources" title="What the sources say">
+          <RecordAuthoritySeals items={evidence} />
           <EvidenceList items={evidence} />
         </RecordBeat>
       ) : null}

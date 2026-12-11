@@ -17,21 +17,20 @@
   --night-text: color-mix(in srgb, var(--ds-fixed-paper) 96%, transparent);
   --night-soft: color-mix(in srgb, var(--ds-fixed-paper) 78%, transparent);
   --night-faint: color-mix(in srgb, var(--ds-fixed-paper) 64%, transparent);
-  --night-line: color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+  --night-line: color-mix(in srgb, var(--ds-fixed-paper) 9%, transparent);
   --night-glass: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ds-night-glass) 80%, transparent),
-    color-mix(in srgb, var(--ds-night-glass-deep) 82%, transparent)
+    160deg,
+    color-mix(in srgb, var(--ds-night-glass) 78%, transparent) 0%,
+    color-mix(in srgb, var(--ds-night-glass-deep) 86%, transparent) 70%,
+    color-mix(in srgb, var(--ds-night-mahogany) 14%, var(--ds-night-glass-deep)) 100%
   );
-  --night-shadow: 0 20px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  /* Paper under the text: the rag fiber of --ds-texture-paper (tokens.css), drawn in pale paper
-     so it shows on ink. A sheet of the record, so panels and reading sheets carry it and
-     controls do not. Off where contrast or forced colors ask for plain grounds, and in print. */
+  --night-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(247, 243, 238, 0.07);
   --night-paper: none;
-  --night-radius: calc(var(--ds-radius-md) + 4px);
+  --night-radius: 14px;
+  --night-control-radius: 8px;
   --night-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* The floating header's foot: what a pinned caption and the timeline start under. */
-  --night-bar: calc(var(--ds-header-h) + var(--ds-space-3) + env(safe-area-inset-top, 0px));
+  /* The atmospheric header's foot: what a pinned caption and the timeline start under. */
+  --night-bar: calc(var(--ds-header-h) + var(--ds-space-2) + env(safe-area-inset-top, 0px));
   /* The floating phone tab bar's top edge; 0 from 48rem up, where there is none. */
   --night-tab: 0px;
   /* Room under a heading's clipped words for their descenders, relative to the type size. */
@@ -92,6 +91,11 @@ html:has(.ds-night-near) {
   margin: 0;
 }
 
+.ds-night ::selection {
+  background: color-mix(in srgb, var(--ds-night-ember) 34%, transparent);
+  color: var(--ds-fixed-paper);
+}
+
 .ds-night :focus-visible {
   outline: 2px solid var(--ds-night-sand);
   outline-offset: 3px;
@@ -105,7 +109,7 @@ html:has(.ds-night-near) {
 
 /* ---- the stage's layers ------------------------------------------------- */
 
-/* The sky behind the world: cool above, a low ember where the ground would be. */
+/* The sky behind the world: deep warm obsidian with a mahogany-copper twilight horizon. */
 .ds-night__sky {
   position: fixed;
   inset: 0;
@@ -114,13 +118,13 @@ html:has(.ds-night-near) {
   background:
     radial-gradient(
       95% 75% at 80% -10%,
-      var(--ds-night-indigo) 0%,
-      color-mix(in srgb, var(--ds-night-indigo) 38%, transparent) 40%,
-      transparent 72%
+      color-mix(in srgb, var(--ds-night-mahogany) 42%, var(--ds-night-ink)) 0%,
+      color-mix(in srgb, var(--ds-night-mahogany) 18%, transparent) 42%,
+      transparent 74%
     ),
     radial-gradient(
       70% 55% at 12% 112%,
-      color-mix(in srgb, var(--ds-fixed-accent) 20%, transparent),
+      color-mix(in srgb, var(--ds-night-ember) 20%, transparent),
       transparent 70%
     ),
     var(--ds-night-ink);
@@ -295,23 +299,44 @@ html:has(.ds-night-near) {
   filter: invert(1);
 }
 
-@media screen and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-  .ds-night,
-  [data-world='night'] {
-    --night-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .35' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .93 0 0 0 0 .86 .15 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  }
-}
+/* Clean obsidian surfaces: feTurbulence noise grain removed for crisp archival legibility. */
 
 /* ---- shared pieces ------------------------------------------------------ */
 
+/* Architectural Obsidian Exhibit Plate: flat matte, 0px radius, obsidian patina texture, zero glass blur. */
+.ds-night-plate {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+  border-top: 2px solid var(--ds-night-ember);
+  border-radius: 0;
+  background-color: #0e0c0b;
+  background-image:
+    linear-gradient(180deg, rgba(12, 10, 9, 0.9) 0%, rgba(12, 10, 9, 0.96) 100%),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  box-shadow: none;
+}
+
+.ds-night-ico {
+  width: 0.92em;
+  height: 0.92em;
+  flex: none;
+}
+
+.ds-night-ico--accent {
+  color: var(--ds-night-ember);
+}
+
+.ds-night-ico--muted {
+  color: var(--night-faint);
+}
+
 .ds-night-glass {
-  border: 1px solid var(--night-line);
-  background:
-    var(--night-paper) 0 0 / 260px 260px,
-    var(--night-glass);
-  box-shadow: var(--night-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+  background: #0e0c0b;
+  box-shadow: none;
 }
 
 /* The edge of a panel catches the light of the record it describes (--a, --lit: night-engine). */
@@ -352,25 +377,28 @@ html:has(.ds-night-near) {
   gap: var(--ds-space-2);
   min-height: 2.75rem;
   padding: 0 var(--ds-space-5);
-  border: 1px solid var(--night-line);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+  border-radius: var(--night-control-radius);
+  background: color-mix(in srgb, var(--ds-night-glass) 58%, transparent);
   color: var(--night-text);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
   font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
     background var(--ds-duration-base),
+    border-color var(--ds-duration-base),
     transform var(--ds-duration-base) var(--night-ease),
     box-shadow var(--ds-duration-base);
 }
 
 .ds-night-btn:hover {
-  background: color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ds-night-sand) 38%, transparent);
+  background: color-mix(in srgb, var(--ds-night-ember) 12%, var(--ds-night-glass));
 }
 
 .ds-night-btn:active {
@@ -383,17 +411,25 @@ html:has(.ds-night-near) {
 }
 
 .ds-night-btn.is-primary {
-  border-color: transparent;
-  background: linear-gradient(180deg, var(--ds-night-ember), var(--ds-fixed-accent));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-color: var(--ds-night-ember);
+  background: var(--ds-night-ember);
+  box-shadow: none;
   color: var(--ds-fixed-ink);
+  font-weight: 600;
 }
 
 .ds-night-btn.is-primary:hover {
-  box-shadow:
-    0 6px 28px color-mix(in srgb, var(--ds-fixed-accent) 45%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  filter: brightness(1.07);
+  border-color: var(--ds-night-sand);
+  background: var(--ds-night-sand);
+  box-shadow: none;
+  filter: none;
+}
+
+.ds-bar[data-world='night'] .ds-bar__near[aria-current='page'] {
+  border: 1px solid color-mix(in srgb, var(--ds-night-ember) 72%, transparent);
+  background: color-mix(in srgb, var(--ds-night-ember) 18%, transparent);
+  box-shadow: none;
+  color: var(--ds-night-sand);
 }
 
 .ds-night-eyebrow {
@@ -509,10 +545,143 @@ html:has(.ds-night-near) {
   font-variant-numeric: tabular-nums;
 }
 
+.ds-night-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ds-night-meta__sep {
+  color: var(--night-faint);
+}
+
+.ds-night h2.ds-night-meta {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+}
+
+.ds-night-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-5);
+  margin-top: var(--ds-space-5);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+}
+
+.ds-night-ledger__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--night-soft);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.ds-night-ledger__item strong {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 650;
+}
+
+.ds-night-ledger__item--fresh {
+  color: var(--ds-night-sand);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ds-night-doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-5);
+  margin-top: var(--ds-space-5);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--night-line);
+}
+
+.ds-night-doors--compact {
+  margin-top: var(--ds-space-4);
+  padding-top: var(--ds-space-3);
+}
+
+.ds-night-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  color: var(--night-soft);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--ds-duration-fast);
+}
+
+.ds-night-door:hover {
+  color: var(--ds-night-sand);
+}
+
+.ds-night-door .ds-night-ico {
+  color: var(--ds-night-ember);
+  opacity: 0.85;
+}
+
+.ds-night-door--quiet {
+  margin-left: auto;
+  color: var(--night-faint);
+  font-family: var(--ds-font-editorial);
+  font-style: italic;
+}
+
+.ds-night-door--quiet:hover {
+  color: var(--ds-fixed-paper);
+}
+
+.ds-night-receipt {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-4);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--night-line);
+}
+
+.ds-night-receipt__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--night-soft);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.45;
+}
+
+.ds-night-receipt__text {
+  min-width: 0;
+}
+
 .ds-night-body {
   color: var(--night-soft);
-  font-size: var(--ds-text-body);
-  line-height: 1.55;
+  font-family: var(--ds-font-editorial);
+  font-size: 1.03rem;
+  line-height: 1.6;
 }
 
 .ds-night-body.is-clamped {
@@ -626,12 +795,19 @@ html:has(.ds-night-near) {
   filter: blur(calc((1 - var(--vis, 1)) * 8px));
 }
 
-/* Never taller than the room the pin leaves between the header and the foot: it scrolls inside. */
+.ds-night-card.ds-night-plate {
+  max-height: 100%;
+  padding: 0;
+  overflow: auto;
+  border-radius: 0;
+}
+
 .ds-night-card.ds-night-glass {
   max-height: 100%;
   padding: var(--ds-space-6);
   overflow: auto;
-  border-radius: calc(var(--ds-radius-lg) - 4px);
+  border-radius: 0;
+  background: #0e0c0b;
 }
 
 /* The lit edge is drawn outside the card, so the card itself must not clip: its inside scrolls. */
@@ -646,7 +822,7 @@ html:has(.ds-night-near) {
   min-height: 0;
   padding: var(--ds-space-6);
   overflow: auto;
-  border-radius: inherit;
+  border-radius: 0;
 }
 
 .ds-night-card--bare {
@@ -946,9 +1122,9 @@ html:has(.ds-night-near) {
 
 .ds-night-rail a span {
   padding: var(--ds-space-2) var(--ds-space-3);
-  border: 1px solid var(--night-line);
-  border-radius: var(--ds-radius-sm);
-  background: color-mix(in srgb, var(--ds-night-glass-deep) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+  border-radius: 0;
+  background: #0e0c0b;
   opacity: 0;
   white-space: nowrap;
   transform: translateX(6px);
@@ -984,7 +1160,7 @@ html:has(.ds-night-near) {
   display: none;
   width: min(31rem, 38vw);
   padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-2);
-  border-radius: var(--night-radius);
+  border-radius: 0;
 }
 
 .ds-night[data-night='ready'] .ds-night-ribbon {
@@ -1272,20 +1448,27 @@ html:has(.ds-night-near) {
   animation: none;
 }
 
-/* ---- the header, as two glass groups ------------------------------------ */
+/* ---- the header: weightless editorial navigation over a soft top vignette ---- */
 
 .ds-bar[data-world='night'] {
   position: fixed;
-  padding-top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
-  background: none;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: var(--ds-space-4);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ds-night-ink) 86%, transparent) 0%,
+    color-mix(in srgb, var(--ds-night-ink) 48%, transparent) 62%,
+    transparent 100%
+  );
   box-shadow: none;
   pointer-events: none;
 }
 
 .ds-bar[data-world='night'] .ds-bar__inner {
   justify-content: space-between;
-  gap: var(--ds-space-2);
-  width: calc(100% - var(--ds-space-3) * 2);
+  gap: var(--ds-space-4);
+  width: min(100% - var(--ds-gutter) * 2, var(--ds-width-wide));
+  height: calc(var(--ds-header-h) + var(--ds-space-2));
 }
 
 .ds-bar[data-world='night'] .ds-bar__group {
@@ -1293,43 +1476,128 @@ html:has(.ds-night-near) {
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: var(--ds-space-4);
+  gap: var(--ds-space-5);
   min-width: 0;
   height: 100%;
-  padding-inline: var(--ds-space-4);
-  border-radius: var(--night-radius);
+  padding-inline: 0;
+  border-radius: 0;
   pointer-events: auto;
 }
 
-/* The glass is a layer of its own, so the group does not become the containing block of the
-   phone search sheet, which is fixed to the window. */
+/* No floating pill capsules and no hard boxed bar: navigation floats weightlessly over the sky. */
 .ds-bar[data-world='night'] .ds-bar__group::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1; /* local: the glass sits behind its own group */
-  border: 1px solid var(--night-line);
-  border-radius: inherit;
-  background: var(--night-glass);
-  box-shadow: var(--night-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  display: none;
 }
 
 .ds-bar[data-world='night'] .ds-bar__group--end {
   flex: none;
-  padding-inline: var(--ds-space-2);
+  gap: var(--ds-space-4);
+  padding-inline: 0;
+}
+
+.ds-bar[data-world='night'] .ds-bar__tabs {
+  gap: var(--ds-space-2);
+}
+
+.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--night-soft);
+}
+
+.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab:hover {
+  color: var(--ds-night-sand);
+}
+
+.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab[aria-current='page'] {
+  color: var(--ds-fixed-paper);
+  font-weight: 550;
+}
+
+.ds-bar[data-world='night'] .ds-bar__utility {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  pointer-events: auto;
+}
+
+@media (min-width: 64rem) {
+  /* True 3-zone Editorial Masthead: Brand+Coords (left) | Newsreader Nav (true center) | Utility (right). */
+  .ds-bar[data-world='night'] .ds-bar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__group--end {
+    display: contents;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs {
+    justify-self: center;
+    gap: var(--ds-space-6);
+    pointer-events: auto;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-destination-label svg {
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    color: var(--ds-night-ember);
+    opacity: 0.82;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-menu__link--quiet {
+    color: var(--night-faint);
+    font-style: italic;
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
+    font-family: var(--ds-font-editorial);
+    font-size: var(--ds-text-body);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--night-soft);
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab:hover,
+  .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab[aria-current='page'] {
+    color: var(--ds-fixed-paper);
+  }
+
+  .ds-bar[data-world='night'] .ds-bar__utility {
+    justify-self: end;
+  }
+
+  /* Compact search index at rest so the header stays airy; glides open smoothly on focus. */
+  .ds-bar[data-world='night']
+    .ds-bar__search-region:not(:focus-within, :has(.ds-bar__search-input:not(:placeholder-shown))) {
+    width: 10rem;
+  }
 }
 
 .ds-bar[data-world='night'] .ds-bar__tools {
   gap: var(--ds-space-2);
   margin-inline: 0;
+  padding-left: var(--ds-space-3);
 }
 
-/* The search field is a target like the buttons beside it. */
+/* Soft translucent search index: subtle underline at rest, refined obsidian glow on focus. */
 .ds-bar[data-world='night'] .ds-bar__search {
-  height: 2.75rem;
-  border-radius: var(--ds-radius-full);
+  height: 2.5rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 20%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ds-bar[data-world='night'] .ds-bar__search:focus-within {
+  border-bottom-color: var(--ds-night-ember);
+  border-radius: var(--night-control-radius) var(--night-control-radius) 0 0;
+  background: color-mix(in srgb, var(--ds-night-glass) 48%, transparent);
 }
 
 .ds-bar[data-world='night'] .ds-bar__theme {
@@ -1340,14 +1608,12 @@ html:has(.ds-night-near) {
   margin-right: 0;
 }
 
-/* The menu panels are short cards of the same glass as the groups they hang from. */
 .ds-bar[data-world='night'] .ds-menu__panel {
-  border: 1px solid var(--night-line);
-  border-radius: var(--night-radius);
-  background: var(--night-glass);
-  box-shadow: var(--night-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+  border-top: 2px solid var(--ds-night-ember);
+  border-radius: 0;
+  background: #0e0c0b;
+  box-shadow: none;
 }
 
 /* Where the map is looking: compass, place, and the middle of the view. */
@@ -1419,44 +1685,44 @@ html:has(.ds-night-near) {
   content: '';
 }
 
-/* The motion switch as the bar's own icon: two bars to hold still, a triangle once held. The
-   words stay in the button as its name. */
+/* The motion switch as the bar's own Font Awesome icon: pause to hold still, play once held. */
 .ds-bar[data-world='night'] .ds-world-controls__button {
   position: relative;
-  width: 2.75rem;
-  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  min-height: 2.5rem;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--night-line);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 16%, transparent);
+  border-radius: var(--night-control-radius);
+  background: #14110f;
   box-shadow: none;
-  color: var(--night-text);
-  text-indent: -99rem;
+  color: var(--night-soft);
 }
 
-.ds-bar[data-world='night'] .ds-world-controls__button::before {
-  content: '';
+.ds-bar[data-world='night'] .ds-world-controls__label {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 18px;
-  height: 18px;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ds-bar[data-world='night'] .ds-world-controls__ico {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.ds-bar[data-world='night'] .ds-world-controls__button:hover {
+  border-color: var(--ds-night-ember);
+  color: var(--ds-night-sand);
 }
 
 .ds-bar[data-world='night'] .ds-world-controls__button[aria-pressed='true'] {
   border-color: var(--ds-night-sand);
   color: var(--ds-night-sand);
-}
-
-.ds-bar[data-world='night'] .ds-world-controls__button[aria-pressed='true']::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
 }
 
 /* ---- narrower windows --------------------------------------------------- */
@@ -1615,10 +1881,9 @@ html:has(.ds-night-near) {
     --night-tab: calc(var(--ds-tabbar-h) + var(--ds-space-2));
   }
 
-  /* The phone bar: the lockup and the place on the left, search and the motion switch on the
-     right. Nearby is the first tab at the foot. */
+  /* Hide location readout on narrow phones so the lockup never crowds or truncates mid-word. */
   .ds-night-where {
-    display: flex;
+    display: none;
   }
 
   .ds-bar[data-world='night'] .ds-bar__near {
@@ -1634,25 +1899,23 @@ html:has(.ds-night-near) {
     padding-inline: var(--ds-space-1);
   }
 
-  .ds-night-where {
-    padding-left: var(--ds-space-3);
+  /* Flush architectural Obsidian bar at the bottom edge, zero floating pill capsule or blur. */
+  .ds-tabbar[data-world='night'] {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--ds-space-1) env(safe-area-inset-bottom, 0px);
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+    border-radius: 0;
+    background: #0c0c0c;
+    box-shadow: none;
   }
 
-  /* The tab bar floats as one glass capsule over the map. */
-  .ds-tabbar[data-world='night'] {
-    right: var(--ds-space-2);
-    bottom: max(var(--ds-space-2), env(safe-area-inset-bottom, 0px));
-    left: var(--ds-space-2);
-    height: 3.5rem;
-    padding: 0 var(--ds-space-1);
-    border: 1px solid var(--night-line);
-    border-radius: var(--night-radius);
-    background:
-      var(--night-paper) 0 0 / 260px 260px,
-      var(--night-glass);
-    box-shadow: var(--night-shadow);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+  .ds-tabbar[data-world='night'] .ds-tabbar__tab--quiet {
+    font-family: var(--ds-font-editorial);
+    font-style: italic;
   }
 
   .ds-tabbar[data-world='night'] .ds-tabbar__tab {
@@ -1679,9 +1942,10 @@ html:has(.ds-night-near) {
   }
 
   /* The caption keeps to the lower half, so the place it describes shows above it. */
+  .ds-night-card.ds-night-plate,
   .ds-night-card.ds-night-glass {
     max-height: min(54svh, 100%);
-    padding: var(--ds-space-4) var(--ds-space-5);
+    padding: 0;
   }
 
   .ds-night-card.ds-night-lit {
@@ -1874,31 +2138,37 @@ html:has(.ds-night-near) {
   --night-scrim: calc(var(--night-bar) + var(--ds-space-4));
   position: relative;
   padding: var(--night-scrim) var(--night-gutter) var(--ds-space-16);
-  /* The page's top edge catches the ember along the horizon it rises over. */
+  /* Seamless atmospheric dissolve from the 3D map into the warm obsidian reading ground. */
   background:
-    linear-gradient(
-        90deg,
-        var(--night-line),
-        color-mix(in srgb, var(--ds-night-ember) 75%, transparent) 28%,
-        color-mix(in srgb, var(--ds-night-light) 85%, transparent) 46%,
-        color-mix(in srgb, var(--ds-night-ember) 60%, transparent) 64%,
-        var(--night-line)
-      )
-      top / 100% 1px no-repeat,
-    var(--night-paper) 0 0 / 260px 260px,
     radial-gradient(
-      70% 20rem at 50% 0,
-      color-mix(in srgb, var(--ds-night-ember) 15%, transparent),
-      transparent
+      70% 24rem at 50% 0,
+      color-mix(in srgb, var(--ds-night-ember) 9%, transparent),
+      transparent 70%
     ),
     radial-gradient(
-      52rem 36rem at 100% 4rem,
-      color-mix(in srgb, var(--ds-night-indigo) 46%, transparent),
-      transparent 72%
+      52rem 34rem at 92% 4rem,
+      color-mix(in srgb, var(--ds-night-mahogany) 18%, transparent),
+      transparent 74%
     ),
     var(--ds-night-ink);
-  box-shadow: 0 -28px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: none;
   pointer-events: auto;
+}
+
+/* Feathered atmospheric fade rising up over the bottom of the 3D map so there is zero hard cut. */
+.ds-night-doc:not([data-plain]) .ds-night-doc__sheet::before {
+  content: '';
+  position: absolute;
+  inset: -11rem 0 auto;
+  height: 11rem;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ds-night-ink) 32%, transparent) 38%,
+    color-mix(in srgb, var(--ds-night-ink) 78%, transparent) 74%,
+    var(--ds-night-ink) 100%
+  );
 }
 
 /*
@@ -1951,7 +2221,7 @@ html:has(.ds-night-near) {
 }
 
 .ds-night-cloth .d {
-  color: color-mix(in srgb, var(--ds-night-indigo) 78%, var(--ds-night-light));
+  color: color-mix(in srgb, var(--ds-night-mahogany) 76%, var(--ds-night-sand));
 }
 
 /* A quiet record's cloth is undyed and still. */
@@ -1963,88 +2233,14 @@ html:has(.ds-night-near) {
   color: color-mix(in srgb, var(--ds-fixed-paper) 72%, transparent);
 }
 
-.ds-night-doc__sheet > .ds-night-cloth {
-  position: absolute;
-  inset: 0 0 auto;
-}
-
 /*
- * Weave: rows of drawn marks (a zigzag, dots, diamonds, ticks) in the panel's own light, laid in
- * the corner of a caption and under the page's cloth, and gone before the reading. The marks are
- * a mask (`--weave`), so the color is the stage's.
+ * Quiet architectural seams: the document sheet already carries a 1px copper-to-sand horizon
+ * hairline and warm mahogany/copper undertone at its top edge. Decorative geometric weave/diamond
+ * bands are intentionally omitted so the typography, photography, and map carry the soul.
  */
-.ds-night-doc {
-  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 12l12-8 12 8 12-8 12 8M12 30l6 6-6 6-6-6zM36 30l6 6-6 6-6-6zM4 51v7M12 51v7M20 51v7M28 51v7M36 51v7M44 51v7'/%3E%3Cpath stroke-width='3.2' d='M6 22h.01M18 22h.01M30 22h.01M42 22h.01'/%3E%3C/svg%3E");
-}
-
-.ds-night-doc__top .ds-night-card::after,
-.ds-night-doc__sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto auto;
-  z-index: -1; /* local: under the panel's own text, over its ground */
-  width: min(100%, 30rem);
-  height: min(100%, 22rem);
-  border-radius: inherit;
-  background: linear-gradient(200deg, var(--ds-night-light), var(--ds-night-ember));
-  opacity: 0.3;
-  pointer-events: none;
-  -webkit-mask:
-    var(--weave) 100% 0 / 3rem 4rem,
-    radial-gradient(110% 110% at 100% 0, black 8%, transparent 70%);
-  -webkit-mask-composite: source-in;
-  mask:
-    var(--weave) 100% 0 / 3rem 4rem,
-    radial-gradient(110% 110% at 100% 0, black 8%, transparent 70%);
-  mask-composite: intersect;
-}
-
-/* In a caption it is a count: one diamond beside the way back for each accepted source, to ten. */
-.ds-night-doc__top .ds-night-card::after {
-  inset: var(--ds-space-6) var(--ds-space-6) auto auto;
-  width: calc(var(--sources, 0) * 1.5rem);
-  height: 1.25rem;
-  border-radius: 0;
-  background: var(--ds-night-sand);
-  opacity: 0.8;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 6-6 6-6-6z'/%3E%3C/svg%3E")
-    0 0 / 1.5rem 1.25rem;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 6-6 6-6-6z'/%3E%3C/svg%3E")
-    0 0 / 1.5rem 1.25rem;
-}
-
-/* On the page it is one ghost row under the cloth, in the room the header's scrim leaves empty. */
-.ds-night-doc__sheet::before {
-  inset: 1.75rem 0 auto;
-  z-index: auto;
-  width: auto;
-  height: calc(var(--night-scrim) - 1.75rem);
-  border-radius: 0;
-  opacity: 0.34;
-  -webkit-mask:
-    var(--weave) 50% 0 / 3rem 4rem,
-    linear-gradient(black 20%, transparent 88%);
-  -webkit-mask-composite: source-in;
-  mask:
-    var(--weave) 50% 0 / 3rem 4rem,
-    linear-gradient(black 20%, transparent 88%);
-  mask-composite: intersect;
-}
-
-.ds-night-doc[data-quiet] .ds-night-doc__top .ds-night-card::after,
-.ds-night-doc[data-quiet] .ds-night-doc__sheet::before {
-  background: var(--ds-fixed-paper);
-  opacity: 0.12;
-}
-
-.ds-night-doc[data-quiet] .ds-night-doc__top .ds-night-card::after {
-  opacity: 0.55;
-}
-
-/* Set into the flat of a caption's top edge, clear of its round corners. */
+.ds-night-doc__sheet > .ds-night-cloth,
 .ds-night-card__cloth {
-  width: auto;
-  margin-inline: var(--ds-space-6);
+  display: none;
 }
 
 /* The header floats over a page that scrolls, so whatever passes under it falls to ink first. */
@@ -2231,16 +2427,20 @@ a.ds-night-row {
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1px solid var(--night-line);
-  border-radius: var(--ds-radius-sm);
-  background: color-mix(in srgb, var(--ds-night-ink) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+  border-radius: var(--night-control-radius);
+  background: #100e0c;
   color: var(--night-text);
   font: 500 var(--ds-text-subtitle) / 1 var(--ds-font-display);
   cursor: pointer;
+  transition:
+    border-color var(--ds-duration-fast),
+    color var(--ds-duration-fast);
 }
 
 .ds-night-zoom button:hover {
-  border-color: var(--night-soft);
+  border-color: var(--ds-night-ember);
+  color: var(--ds-night-sand);
 }
 
 .ds-night-zoom button:focus-visible {
@@ -2260,13 +2460,20 @@ a.ds-night-row {
   }
 }
 
-/* Phone: the timeline and the map's credits hold the top right, so the buttons take the left. */
+/* Phone: keep a compact 2-button edge stack (fullscreen + north up) clear of the (i) button;
+   pinch/two-finger handles zoom and rotation natively without eating the top of the map. */
 @media (max-width: 47.9375rem) {
   .ds-night-zoom {
-    top: calc(var(--night-bar) + 4.5rem);
-    right: auto;
-    left: var(--night-gutter);
-    grid-auto-flow: column;
+    top: calc(var(--night-bar) + 8rem);
+    right: var(--night-gutter);
+    left: auto;
+    grid-template-columns: auto;
+    grid-auto-flow: row;
+  }
+
+  .ds-night-zoom [data-rotate],
+  .ds-night-zoom [data-zoom] {
+    display: none;
   }
 }
 
@@ -2645,9 +2852,9 @@ html:has(.ds-night[data-map='full']) {
 .ds-night-fulllist {
   position: fixed;
   /* Docked on the tab bar, its width and height, so the two read as one unit at the foot. */
-  right: var(--ds-space-2);
-  bottom: calc(var(--night-tab) + var(--ds-space-2));
-  left: var(--ds-space-2);
+  right: 0;
+  bottom: var(--night-tab);
+  left: 0;
   z-index: 6; /* local: over the band, under the header */
   display: flex;
   align-items: center;
@@ -2655,9 +2862,10 @@ html:has(.ds-night[data-map='full']) {
   gap: var(--ds-space-4);
   height: 3.5rem;
   margin: 0;
-  padding: 0 var(--ds-space-1) 0 var(--ds-space-4);
-  border: var(--ds-border-width) solid var(--night-line);
-  border-radius: var(--night-radius);
+  padding: 0 var(--ds-space-2) 0 var(--ds-space-4);
+  border-top: var(--ds-border-width) solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+  border-radius: 0;
+  background: #0c0c0c;
   color: var(--night-text);
   font-size: var(--ds-text-body);
   pointer-events: auto;
@@ -2733,13 +2941,19 @@ html:has(.ds-night[data-map='full']) {
 }
 
 .ds-night-doc[data-plain] .ds-doc__mast {
+  margin-inline: auto;
   padding-bottom: var(--ds-space-10);
 }
 
 .ds-night-doc[data-plain] .ds-doc__mast .ds-page-header__title {
-  max-width: 18ch;
-  font-size: var(--ds-text-display, var(--ds-text-headline));
-  line-height: 1.02;
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.ds-night-doc[data-plain] .ds-trust-mast__figure {
+  text-wrap: pretty;
 }
 
 /* The masthead sits on the same container as the body under it. The kit's masthead is a wide

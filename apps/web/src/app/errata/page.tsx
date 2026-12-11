@@ -28,8 +28,6 @@ import { parentCrumb, PageFrame } from '../../components/page';
 import { ErrataSections } from './ErrataSections';
 import { errataDate } from './errata-headline';
 import { resolveErrataRecordHrefs, type CatalogName } from './errata-records';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './errata.css';
 
 export const metadata: Metadata = buildStaticPageMetadata({

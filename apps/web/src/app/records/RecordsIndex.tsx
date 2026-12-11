@@ -32,6 +32,7 @@ import { archiveQueryString } from '../../lib/records/records-query';
 import { earliestDecade } from '../../lib/records/records-matching';
 import { membershipSentence } from '../../lib/discovery/continuity-label';
 import { ArchiveHead, INVENTIONS_KIND } from '../archive/ArchiveHead';
+import { ArchiveDrawerToggle } from '../archive/ArchiveDrawerToggle';
 import { DecadeJump } from './DecadeJump';
 import { RecordRow } from './RecordRow';
 import { RecordsToolbar, type ToolbarMenu } from './RecordsToolbar';
@@ -420,11 +421,19 @@ export function RecordsIndexPage({
   return (
     <main className="ds-night-main ds-night-doc ds-records" id="main">
       {stage}
-      {/* One pane for the head and the list: beside the map on a wide window, under it on a
-          narrow one, where it is the part that scrolls (records-index.css). */}
+      <ArchiveDrawerToggle count={model.totalMatched} />
+      {/* Collapsible Google Maps-style Archive drawer beside the 3D globe */}
       <div className="ds-records__pane">
         <header className="ds-night-doc__top">
-          <div className="ds-night-card ds-night-glass ds-night-lit ds-records__caption">
+          <div
+            className="ds-night-card ds-records__caption"
+            style={{
+              background: 'var(--bs-ink)',
+              border: '1px solid var(--bs-rule-dark)',
+              borderTop: '2px solid var(--bs-copper)',
+              borderRadius: 0,
+            }}
+          >
             <div className="ds-night-card__in">
               <ArchiveHead
                 title="Archive"

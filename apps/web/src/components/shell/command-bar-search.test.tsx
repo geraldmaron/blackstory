@@ -126,15 +126,10 @@ describe('CommandBar destinations', () => {
     assert.doesNotMatch(source, /pathname === ['"]\/memorial['"]/);
   });
 
-  it('labels the theme button with the theme it switches to, and no pressed state', () => {
+  it('omits a global light/dark theme toggle because each surface owns its intentional register', () => {
     const source = code('components/shell/CommandBar.tsx');
-    assert.match(source, /aria-label=\{`Switch to \$\{switchTo\} theme`\}/);
-    assert.doesNotMatch(source, /Switch between light and dark/);
-    // Read from <html data-theme> through an external store, so hydration starts from the
-    // server's label and every later change, whoever makes it, relabels the button.
-    assert.match(source, /useSyncExternalStore\(subscribeToTheme, nextTheme, nextThemeOnServer\)/);
-    assert.match(source, /attributeFilter: \['data-theme'\]/);
-    assert.doesNotMatch(source, /aria-pressed/);
+    assert.doesNotMatch(source, /ds-bar__theme/);
+    assert.doesNotMatch(source, /toggleDocumentTheme/);
   });
 
   it('does not greet with the catalog count', () => {

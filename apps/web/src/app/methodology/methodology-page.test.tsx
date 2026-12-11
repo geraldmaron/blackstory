@@ -58,7 +58,7 @@ test('the grade key states each letter once, plus Not graded, and never a fourth
   assert.match(sectionsSource, /<GradeKey/);
   assert.match(sectionsSource, /<GradeMatrix/);
   assert.match(sectionsSource, /<GradeKey \/>\s*<GradeTry \/>\s*<GradeMatrix/);
-  assert.equal(renderToStaticMarkup(<GradeKey />).match(/ds-grade-meter__light"/g)?.length, 12);
+  assert.equal(renderToStaticMarkup(<GradeKey />).match(/ds-grade-meter__icon/g)?.length, 4);
 });
 
 test('the grade rule gives Not graded for zero sources, and the try control opens on A', () => {

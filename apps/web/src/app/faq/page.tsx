@@ -18,8 +18,6 @@ import { TrustMast, TrustSheet } from '../../components/trust';
 import { FAQ_ENTRIES, FAQ_LEDE, FAQ_SECTIONS, faqEntryId, type FaqLink } from './faq-copy';
 import { FaqFinder } from './FaqFinder';
 import { FaqHashOpener } from './FaqHashOpener';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './faq.css';
 
 void React;

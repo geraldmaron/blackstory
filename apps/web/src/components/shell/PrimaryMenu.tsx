@@ -9,6 +9,8 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { NAV_SECTIONS, navSectionFor, type NavSection } from '../../lib/nav/destination-registry';
 import { DestinationIcon } from '../patterns/DestinationIcon';
 
@@ -50,13 +52,17 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
         }}
       >
         <Link
-          className="ds-tabs__tab ds-menu__link"
+          className={
+            section.id === 'memorial'
+              ? 'ds-tabs__tab ds-menu__link ds-menu__link--quiet'
+              : 'ds-tabs__tab ds-menu__link'
+          }
           href={section.href}
           aria-current={current === section.id ? 'page' : undefined}
           data-has-panel={hasPanel ? '' : undefined}
         >
           <span className="ds-destination-label">
-            <DestinationIcon id={section.icon} />
+            {section.id === 'memorial' ? null : <DestinationIcon id={section.icon} />}
             {section.label}
           </span>
         </Link>
@@ -70,15 +76,11 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
               aria-label={`${section.label} pages`}
               onClick={() => setOpenId(open ? null : section.id)}
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path
-                  d="m2.5 4.5 3.5 3.5 3.5-3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                className="ds-menu__chevron"
+                aria-hidden="true"
+              />
             </button>
             <ul id={panelId} className="ds-menu__panel">
               {section.items.map((link) => (

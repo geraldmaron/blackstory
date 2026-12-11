@@ -52,7 +52,7 @@ export function PhoneMenuSheet({
       className="ds-menu-sheet"
       aria-label="Menu"
       data-ground="ink"
-      data-ground-fixed={night ? '' : undefined}
+      data-ground-fixed=""
       data-world={night ? 'night' : undefined}
       // Escape closes the dialog natively; this keeps the owner's state in step.
       onClose={onClose}

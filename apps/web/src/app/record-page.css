@@ -12,14 +12,34 @@
   --recpage-measure: 41rem;
 }
 
-/* —— the caption ——————————————————————————————————————————————————————— */
+/* —— the open Living Monograph hero (no floating glass box over the map) —— */
+
+.ds-recpage__hero {
+  min-height: clamp(28rem, 74svh, 50rem);
+  padding-bottom: var(--ds-space-8);
+}
+
+.ds-recpage__hero-inner {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  pointer-events: auto;
+}
+
+.ds-recpage__hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3) var(--ds-space-5);
+  margin-bottom: var(--ds-space-3);
+}
 
 .ds-recpage__crumb {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
   min-height: 2.75rem;
-  margin-top: calc(var(--ds-space-3) * -1);
   color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   font-weight: 500;
@@ -30,18 +50,480 @@
   color: var(--ds-night-sand);
 }
 
-/* The name is the page's one headline. It is held to the caption, so a long name steps down a
-   role instead of running to five lines over the map. */
+.ds-recpage__meta {
+  margin: 0;
+}
+
+/* Monumental open editorial title directly over the dissolved map horizon. */
 .ds-night .ds-recpage__title {
-  margin: var(--ds-space-3) 0 var(--ds-space-1);
-  font-size: min(var(--ds-text-headline), 9.5vw);
-  line-height: 1;
+  max-width: 17ch;
+  margin: 0;
+  color: var(--ds-fixed-paper);
+  font-size: clamp(2.6rem, 5.8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+  text-wrap: balance;
   overflow-wrap: break-word;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
 }
 
 .ds-night .ds-recpage__title[data-long] {
-  font-size: calc(var(--ds-text-title) * 1.4);
-  line-height: 1.08;
+  max-width: 24ch;
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  line-height: 1.04;
+}
+
+/* —— the horizontal 4-column archival ledger band (zero box, pure rhythm) —— */
+
+.ds-recpage .ds-night-doc__sheet {
+  padding-top: var(--ds-space-4);
+}
+
+.ds-recpage__ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ds-space-6) var(--ds-space-10);
+  max-width: 72rem;
+  margin: 0 auto var(--ds-space-12);
+  padding: var(--ds-space-6) 0 var(--ds-space-8);
+  border-top: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 10%, transparent);
+}
+
+.ds-recpage__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-recpage__fact {
+  padding: var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 14%, transparent);
+  border-top: 2px solid color-mix(in srgb, var(--ds-night-ember) 65%, transparent);
+  border-radius: 0;
+  background-color: #100e0c;
+  background-image:
+    linear-gradient(180deg, rgba(14, 12, 11, 0.92), rgba(14, 12, 11, 0.97)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    360px 360px;
+}
+
+.ds-recpage__fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ds-recpage__fact-val {
+  color: var(--night-text);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.45;
+}
+
+.ds-recpage__fact-val small {
+  display: block;
+  margin-top: var(--ds-space-1);
+  color: var(--night-faint);
+  font-size: var(--ds-text-caption);
+}
+
+.ds-recpage__ext-ico {
+  margin-left: 0.4em;
+  opacity: 0.72;
+}
+
+.ds-recpage__hero-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0;
+}
+
+@media (max-width: 63.9375rem) {
+  .ds-recpage__ledger {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-6);
+  }
+}
+
+/* —— Visual Storytelling: Epoch Chronometer & Provenance Matrix —— */
+
+.ds-chrono {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(14rem, 1fr);
+  gap: var(--ds-space-8);
+  max-width: 72rem;
+  margin: 0 auto var(--ds-space-12);
+  padding: var(--ds-space-6) var(--ds-space-8);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+  border-top: 2px solid var(--ds-night-ember);
+  border-radius: 0;
+  background-color: #0f0d0b;
+  background-image:
+    linear-gradient(180deg, rgba(14, 12, 11, 0.9), rgba(14, 12, 11, 0.96)),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  box-shadow: none;
+}
+
+.ds-chrono__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ds-chrono__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  margin-bottom: var(--ds-space-6);
+}
+
+.ds-chrono__label {
+  display: block;
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ds-chrono__span {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-chrono__meta {
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+}
+
+.ds-chrono__track {
+  padding: var(--ds-space-5) 0 var(--ds-space-8);
+}
+
+.ds-chrono__rail {
+  position: relative;
+  height: 4px;
+  border-radius: var(--ds-radius-full);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 12%, transparent);
+}
+
+.ds-chrono__tick {
+  position: absolute;
+  top: -1.4rem;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--ds-fixed-paper) 16%, transparent);
+}
+
+.ds-chrono__tick i {
+  position: absolute;
+  top: -0.15rem;
+  left: 0.35rem;
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-chrono__anchor {
+  position: absolute;
+  top: 4px;
+  height: 0.85rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--ds-night-sand) 26%, transparent);
+}
+
+.ds-chrono__anchor em {
+  position: absolute;
+  top: 1.05rem;
+  left: 0;
+  color: color-mix(in srgb, var(--ds-night-sand) 64%, transparent);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-style: normal;
+  white-space: nowrap;
+  transform: translateX(-20%);
+}
+
+.ds-chrono__bar {
+  position: absolute;
+  top: -3px;
+  height: 10px;
+  border-radius: var(--ds-radius-full);
+  background: linear-gradient(90deg, var(--ds-night-ember), var(--ds-night-sand));
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--ds-night-ember) 65%, transparent),
+    inset 0 1px 0 rgba(255, 250, 240, 0.55);
+}
+
+.ds-chrono[data-quiet] .ds-chrono__bar {
+  background: var(--ds-fixed-paper);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ds-fixed-paper) 38%, transparent);
+}
+
+.ds-chrono__prov {
+  display: grid;
+  align-content: center;
+  gap: var(--ds-space-3);
+  padding-left: var(--ds-space-8);
+  border-left: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 10%, transparent);
+}
+
+.ds-chrono__prov-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.ds-chrono__count {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: clamp(2.4rem, 3.6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-chrono__prov-meta {
+  display: grid;
+  gap: var(--ds-space-2);
+  flex: 1 1 auto;
+}
+
+.ds-chrono__prov-meta span {
+  color: var(--night-soft);
+  font-size: var(--ds-text-body-sm);
+}
+
+.ds-chrono__bars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  height: 0.5rem;
+}
+
+.ds-chrono__seg {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ds-fixed-paper) 10%, transparent);
+}
+
+.ds-chrono__seg[data-on] {
+  background: linear-gradient(180deg, var(--ds-night-sand), var(--ds-night-ember));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ds-night-ember) 45%, transparent);
+}
+
+@media (max-width: 63.9375rem) {
+  .ds-chrono {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-6);
+    padding: var(--ds-space-5);
+  }
+
+  .ds-chrono__prov {
+    padding-top: var(--ds-space-5);
+    padding-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 10%, transparent);
+    border-left: 0;
+  }
+
+  .ds-chrono__anchor em {
+    display: none;
+  }
+}
+
+/* —— Visual Storytelling: Spatial Bearing Compass Cards (Nearby) —— */
+
+.ds-spatial-list {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: var(--ds-space-4) 0 var(--ds-space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.ds-night h2.ds-recpage__near-title,
+.ds-recpage__near-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-3);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ds-spatial-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4) var(--ds-space-4) calc(var(--ds-space-4) + 3px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 14%, transparent);
+  border-radius: 0;
+  background: #100e0c;
+  color: var(--night-text);
+  text-decoration: none;
+  transition:
+    border-color var(--ds-duration-fast),
+    background var(--ds-duration-fast);
+}
+
+.ds-spatial-card:hover {
+  border-color: var(--ds-night-ember);
+  background: #171310;
+}
+
+.ds-spatial-card__pin {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+  background: #0c0c0c;
+  color: var(--ds-night-ember);
+}
+
+.ds-spatial-card__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-spatial-card__copy b {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.ds-spatial-card__copy small {
+  color: var(--night-faint);
+  font-size: var(--ds-text-caption);
+}
+
+.ds-spatial-card__dist {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-spatial-card__dist strong {
+  color: var(--ds-night-sand);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+}
+
+.ds-spatial-card__dist em {
+  color: var(--night-faint);
+  font-size: var(--ds-text-micro);
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.ds-spatial-card__meter {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--ds-fixed-paper) 6%, transparent);
+}
+
+.ds-spatial-card__meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ds-night-mahogany), var(--ds-night-ember));
+}
+
+/* —— Visual Storytelling: Tactile Archival Evidence Plates —— */
+
+.ds-night .ds-evidence {
+  display: grid;
+  gap: var(--ds-space-4);
+  counter-reset: evidence-plate;
+}
+
+.ds-night .ds-evidence__item {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-5) var(--ds-space-6) var(--ds-space-5) var(--ds-space-12);
+  border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 9%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--ds-night-glass) 78%, transparent) 0%,
+    color-mix(in srgb, var(--ds-night-glass-deep) 94%, transparent) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(247, 243, 238, 0.05);
+  counter-increment: evidence-plate;
+  transition: border-color var(--ds-duration-fast);
+}
+
+.ds-night .ds-evidence__item::before {
+  content: counter(evidence-plate, decimal-leading-zero);
+  position: absolute;
+  top: var(--ds-space-5);
+  left: var(--ds-space-4);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.ds-night .ds-evidence__item:hover {
+  border-color: color-mix(in srgb, var(--ds-night-sand) 26%, transparent);
+}
+
+.ds-night .ds-evidence__statement {
+  margin: 0;
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-editorial);
+  line-height: 1.55;
+}
+
+.ds-night .ds-evidence__receipt {
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 8%, transparent);
 }
 
 /* The grade is a link to the claims it grades: a glyph and a word, never color alone. */
@@ -93,14 +575,14 @@
 
 .ds-recpage__cite > .ds-cite__toggle {
   padding: 0 var(--ds-space-5);
-  border: 1px solid var(--night-line);
-  border-radius: var(--ds-radius-full);
-  background: color-mix(in srgb, var(--ds-fixed-paper) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
+  border-radius: var(--night-control-radius);
+  background: color-mix(in srgb, var(--ds-night-glass) 58%, transparent);
   color: var(--night-text);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
   font-weight: 500;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
   text-transform: none;
 }
 
@@ -148,12 +630,12 @@
   min-width: 0;
 }
 
-/* The summary opens the reading, in the editorial face. */
+/* The summary opens the reading seamlessly in the editorial serif face. */
 .ds-recpage__lede {
   color: var(--night-text);
   font-family: var(--ds-font-editorial);
-  font-size: var(--ds-text-editorial-lede);
-  line-height: 1.42;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -246,16 +728,14 @@
   margin-top: var(--ds-space-12);
 }
 
-/* A section opens under one row of the weave (night.css). */
+/* A section opens under a crisp architectural copper-to-mahogany rule. */
 .ds-night .ds-recpage__beat .ds-section-heading::before {
   content: '';
   display: block;
-  width: var(--ds-space-18);
-  height: var(--ds-space-4);
+  width: var(--ds-space-8);
+  height: 2px;
   margin-bottom: var(--ds-space-3);
-  background: linear-gradient(90deg, var(--ds-night-ember), var(--ds-night-light));
-  -webkit-mask: var(--weave) 0 0 / 3rem 4rem;
-  mask: var(--weave) 0 0 / 3rem 4rem;
+  background: linear-gradient(90deg, var(--ds-night-ember), var(--ds-night-mahogany));
 }
 
 .ds-recpage[data-quiet] .ds-recpage__beat .ds-section-heading::before {
@@ -269,11 +749,32 @@
   scroll-margin-top: calc(var(--night-bar) + var(--ds-space-4));
 }
 
+/* Textured Archive Paper Reading Folio for longform historical context and impact prose. */
 .ds-recpage__prose {
-  color: var(--night-soft);
+  padding: var(--ds-space-6) var(--ds-space-7);
+  border: 1px solid #d7cfc2;
+  border-top: 2px solid #8e4f2a;
+  background-color: #f7f3ee;
+  background-image:
+    linear-gradient(180deg, rgba(247, 243, 238, 0.92), rgba(247, 243, 238, 0.96)),
+    url('/brand/textures/archive-paper-fiber.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: #161412;
   font-family: var(--ds-font-editorial);
   font-size: var(--ds-text-editorial);
-  line-height: 1.62;
+  line-height: 1.68;
+}
+
+.ds-recpage__prose a {
+  color: #8e4f2a;
+  text-decoration-color: rgba(142, 79, 42, 0.55);
+}
+
+.ds-recpage__prose a:hover {
+  color: #0c0c0c;
+  text-decoration-color: #0c0c0c;
 }
 
 .ds-recpage__prose p {
@@ -282,6 +783,219 @@
 
 .ds-recpage__prose p:last-child {
   margin-bottom: 0;
+}
+
+/* —— Grouped Institutional Authority Seals (graduated from StudioAuthoritySeals) —— */
+
+.ds-rec-ico {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+.ds-rec-ico--xs {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.ds-rec-ico--accent {
+  color: var(--ds-night-ember);
+}
+
+.ds-seals {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin-bottom: var(--ds-space-6);
+}
+
+.ds-seals__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--ds-space-3);
+}
+
+.ds-seal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  align-items: start;
+  padding: var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+  border-radius: 0;
+  background: #100e0c;
+  color: var(--night-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--ds-duration-fast),
+    background var(--ds-duration-fast);
+}
+
+.ds-seal:hover,
+.ds-seal--active {
+  border-color: var(--ds-night-ember);
+  background: #171310;
+}
+
+.ds-seal__emblem {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid color-mix(in srgb, var(--ds-night-sand) 22%, transparent);
+  background: #0c0c0c;
+  color: var(--ds-night-ember);
+}
+
+.ds-seal__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-seal__issuer {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ds-seal__domain {
+  overflow: hidden;
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-seal__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding-top: var(--ds-space-2);
+  border-top: 1px solid var(--night-line);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ds-seal__count {
+  color: var(--night-soft);
+}
+
+.ds-seal__grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ds-night-sand);
+}
+
+.ds-seal-drawer {
+  padding: var(--ds-space-5);
+  border: 1px solid color-mix(in srgb, var(--ds-night-ember) 45%, transparent);
+  border-top: 2px solid var(--ds-night-ember);
+  background: #13100d;
+}
+
+.ds-seal-drawer__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: 1px solid var(--night-line);
+}
+
+.ds-seal-drawer__title-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.ds-seal-drawer__issuer {
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: 1rem;
+}
+
+.ds-seal-drawer__domain,
+.ds-seal-drawer__grade,
+.ds-seal-drawer__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--night-faint);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+}
+
+.ds-seal-drawer__list {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-seal-drawer__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.ds-seal-drawer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ds-night-sand);
+  font-size: var(--ds-text-body-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ds-seal-drawer__link:hover {
+  color: var(--ds-fixed-paper);
+}
+
+.ds-seal-drawer__text {
+  color: var(--night-soft);
+  font-size: var(--ds-text-body-sm);
+}
+
+/* —— 1-click Split Atlas expanded map posture on desktop —— */
+@media (min-width: 64rem) {
+  .ds-recpage[data-map-expanded='true'] .ds-recpage__hero {
+    min-height: 18rem;
+    padding-bottom: var(--ds-space-4);
+    margin-left: 56%;
+  }
+
+  .ds-recpage[data-map-expanded='true'] .ds-night-doc__sheet {
+    margin-left: 56%;
+    border-left: 1px solid color-mix(in srgb, var(--ds-night-sand) 18%, transparent);
+    background: #0c0c0c;
+  }
+
+  .ds-recpage[data-map-expanded='true'] .ds-recpage__ledger,
+  .ds-recpage[data-map-expanded='true'] .ds-chrono,
+  .ds-recpage[data-map-expanded='true'] .ds-recpage__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'intro'
+      'side'
+      'body';
+  }
 }
 
 /* Connected records and the stories that cite this one: the whole row is the link. */
@@ -507,37 +1221,39 @@
 }
 
 .ds-recpage__file > .ds-night-cloth {
-  margin-bottom: var(--ds-space-6);
+  display: none;
 }
 
 .ds-recpage__file-rows {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--ds-space-4);
-  margin-top: var(--ds-space-5);
+  margin: var(--ds-space-5) 0 0;
+  padding: 0;
+  list-style: none;
   color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   line-height: 1.5;
 }
 
-.ds-recpage__file-rows > div {
+.ds-recpage__file-row {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  gap: var(--ds-space-4);
+  gap: 2px;
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid var(--night-line);
 }
 
-.ds-recpage__file-rows dt {
+.ds-recpage__file-label {
   color: var(--night-faint);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-micro);
   font-weight: 500;
   letter-spacing: 0.09em;
-  line-height: 1.9;
   text-transform: uppercase;
 }
 
-.ds-recpage__file-rows dd {
-  max-width: var(--recpage-measure);
-  margin: 0;
+.ds-recpage__file-val {
+  color: var(--night-soft);
 }
 
 .ds-recpage__plain-list {

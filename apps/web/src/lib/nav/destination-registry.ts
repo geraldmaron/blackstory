@@ -228,7 +228,8 @@ const WEB_ROUTES: Readonly<Record<string, Partial<SemanticDestination> | null>> 
     path: '/archive',
     description: 'Every record: on the map, in a list or along time.',
   },
-  explore: { id: 'archive-map', path: '/archive?view=map', parent: '/archive' },
+  explore: { id: 'archive-map', label: 'Atlas', path: '/archive#map', parent: '/archive' },
+  stories: { label: 'Reading' },
   collections: null,
   presidents: { parent: '/archive' },
   law: { parent: '/archive' },
@@ -261,8 +262,10 @@ const DESTINATIONS: readonly Destination[] = WEB_SEMANTIC.map((semantic) => {
     : { ...semantic, ...presentation, group };
 });
 
-/** The header's and the phone tab bar's four destinations, in order (DESIGN.md 7.6, `Nav`). */
-export const PRIMARY_NAV_IDS = ['archive', 'stories', 'data', 'memorial'] as const;
+/** The header's and the phone tab bar's three destinations, in order: Archive, Reading, Memorial.
+ * Atlas (`/archive#map`) and Archive (`/archive`) are merged into one spatial Archive destination
+ * with a collapsible side drawer. */
+export const PRIMARY_NAV_IDS = ['archive', 'stories', 'memorial'] as const;
 
 export function primaryNavDestinations(): readonly Destination[] {
   return PRIMARY_NAV_IDS.map((id) => {
@@ -396,14 +399,15 @@ const NAV_SECTION_SPEC: readonly {
 }[] = [
   {
     id: 'archive',
-    // No "Map" entry: the map is the Archive's own stage, opened full screen by its button.
-    items: [['archive', 'All records'], ['law'], ['books'], ['presidents']],
-    own: ['/explore', '/records', '/entity', '/place', '/invention'],
+    items: [['archive', 'All records'], ['law'], ['books'], ['data'], ['lives']],
+    own: ['/near', '/explore', '/records', '/entity', '/place', '/invention'],
   },
-  { id: 'stories', items: [] },
-  { id: 'data', items: [['data'], ['lives']] },
+  {
+    id: 'stories',
+    items: [['stories', 'Essays & chapters'], ['presidents'], ['methodology'], ['about']],
+    own: ['/faq', '/sources', '/errata'],
+  },
   { id: 'memorial', items: [] },
-  { id: 'about', items: [['about'], ['faq'], ['methodology'], ['sources'], ['errata']] },
 ];
 
 const requireDestination = (id: string): Destination => {
@@ -422,6 +426,9 @@ const pathOnly = (path: string) => path.split(/[?#]/, 1)[0] ?? path;
 export const NAV_SECTIONS: readonly NavSection[] = NAV_SECTION_SPEC.map((spec) => {
   const main = requireDestination(spec.id);
   const items = spec.items.map(navLink);
+  // `/archive#map` shares the `/archive` pathname, so Atlas only claims its explicit `own` routes
+  // (`/near`), while Archive owns `/archive` and its record/lens routes.
+  const mainOwns = main.path.includes('#') ? [] : [main.path];
   return {
     id: spec.id,
     label: main.label,
@@ -429,7 +436,9 @@ export const NAV_SECTIONS: readonly NavSection[] = NAV_SECTION_SPEC.map((spec) =
     items,
     icon: main.icon,
     owns: [
-      ...new Set([main.path, ...items.map((item) => item.href), ...(spec.own ?? [])].map(pathOnly)),
+      ...new Set(
+        [...mainOwns, ...items.map((item) => item.href), ...(spec.own ?? [])].map(pathOnly),
+      ),
     ],
   };
 });
@@ -460,8 +469,6 @@ function footerItem([id, label]: NavSpec): FooterNavItem {
   return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
 }
 
-const sectionSpec = (id: string) => NAV_SECTION_SPEC.find((spec) => spec.id === id)!.items;
-
 /** Four headed groups. A route joins the footer by being in a spec, so a redirect cannot linger. */
 export function footerColumns(): readonly FooterColumn[] {
   const column = (title: string, specs: readonly NavSpec[]): FooterColumn => ({
@@ -469,9 +476,9 @@ export function footerColumns(): readonly FooterColumn[] {
     items: specs.map(footerItem),
   });
   return [
-    column('Archive', sectionSpec('archive')),
-    column('Stories and Data', [['stories'], ['data'], ['lives'], ['memorial']]),
-    column('About', sectionSpec('about')),
+    column('Archive', [['archive', 'All records'], ['law'], ['books'], ['presidents']]),
+    column('Reading and Data', [['stories'], ['data'], ['lives'], ['memorial']]),
+    column('About', [['about'], ['faq'], ['methodology'], ['sources'], ['errata']]),
     column('Take part', [
       ['submit', 'Submit a lead'],
       ['corrections', 'Report an error'],

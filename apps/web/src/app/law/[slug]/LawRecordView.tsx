@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpRightFromSquare, faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   formatRecordDate,
@@ -21,6 +21,7 @@ import {
   RecordProse,
   type RecordFileRow,
 } from '../../../components/patterns/RecordPage';
+import { RecordAuthoritySeals } from '../../../components/patterns/RecordAuthoritySeals';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
 import { LEGAL_DISCLAIMER_BODY, LEGAL_SECTION_LABELS } from '../../../components/legal/copy';
@@ -126,10 +127,39 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
 
   const retrieved = formatRecordDate(snapshot.citation.archive.retrievedAt);
   const reviewed = explainer ? formatRecordDate(explainer.reviewedAt) : undefined;
+  const primaryCitationHref =
+    snapshot.citation.archive.sourceUrl ||
+    snapshot.citation.archive.archivedCaptureUrl ||
+    sources[0]?.source.href;
+
   const file: RecordFileRow[] = [
     {
       label: 'Citation',
-      value: <span className="ds-mono">{snapshot.citation.canonicalCitation}</span>,
+      value: primaryCitationHref ? (
+        <a
+          href={primaryCitationHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ds-mono"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            color: 'var(--bs-folio-accent)',
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px',
+          }}
+        >
+          <span>{snapshot.citation.canonicalCitation}</span>
+          <FontAwesomeIcon
+            icon={faArrowUpRightFromSquare}
+            style={{ width: '0.78em', height: '0.78em', flexShrink: 0 }}
+            aria-hidden="true"
+          />
+        </a>
+      ) : (
+        <span className="ds-mono">{snapshot.citation.canonicalCitation}</span>
+      ),
     },
     ...(reviewed ? [{ label: 'Last reviewed', value: <time>{reviewed}</time> }] : []),
     {
@@ -196,9 +226,20 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
               Official text
             </a>
           ),
-          detail: `${sources.length} primary source${sources.length === 1 ? '' : 's'}${
-            retrieved ? `, archived ${retrieved}` : ''
-          }`,
+          detail: (
+            <a
+              href="#sources"
+              style={{
+                color: 'var(--bs-muted-on-dark)',
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+              }}
+            >
+              {`${sources.length} primary source${sources.length === 1 ? '' : 's'}${
+                retrieved ? `, archived ${retrieved}` : ''
+              }`}
+            </a>
+          ),
         },
       ]}
       actions={{
@@ -282,6 +323,7 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
       ) : null}
 
       <RecordBeat id="sources" title="What the sources say">
+        <RecordAuthoritySeals items={sources} />
         <EvidenceList items={sources} />
       </RecordBeat>
     </RecordPage>

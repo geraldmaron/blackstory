@@ -1,0 +1,17 @@
+{
+  "policy": "Abstract material surface textures only, per docs/ui/brand.md (2026-11-23). No people, places, buildings, documents, maps, or events. Never layered over photographs or archival scans.",
+  "assets": [
+    {
+      "file": "archive-paper-fiber.jpg",
+      "role": "Tactile Archive Paper (#F7F3EE) cotton-rag ground texture for the Reading Folio register",
+      "prompt": "Ultra-subtle, flat top-down macro scan of warm museum archival cotton-rag paper stock in #F7F3EE and #EFE8DF tones. Extremely fine, quiet organic paper fibers with low contrast and even studio lighting so dark ink text reads cleanly on top. No wrinkles, no stains, no vignette, no borders.",
+      "generatedAt": "2026-12-11"
+    },
+    {
+      "file": "obsidian-patina.jpg",
+      "role": "Matte dark obsidian & warm bronze mineral surface texture for the Dossier hero frame",
+      "prompt": "Ultra-subtle, flat top-down macro surface of matte dark obsidian slate with whisper-quiet warm bronze mineral grain in #0C0C0C and #161210 tones. Very low contrast, completely even matte lighting, no spotlight, no glare, no geometric pattern, no text.",
+      "generatedAt": "2026-12-11"
+    }
+  ]
+}

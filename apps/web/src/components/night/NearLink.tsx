@@ -7,30 +7,22 @@
  */
 import React from 'react';
 import Link from 'next/link';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faLocationCrosshairs } from '@fortawesome/free-solid-svg-icons';
 import { askNear } from './night-readout';
 
 void React;
 
 export function LocateGlyph() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-    </svg>
+    <FontAwesomeIcon icon={faLocationCrosshairs} className="ds-night-ico" aria-hidden="true" />
   );
 }
 
 export function NearLink({
   place,
   className = 'ds-night-btn',
+  current = false,
   children,
 }: {
   /** A named place to open on. Without one the press asks for the reader's position. */
@@ -41,12 +33,14 @@ export function NearLink({
     readonly from?: string;
   };
   readonly className?: string;
+  readonly current?: boolean;
   readonly children: React.ReactNode;
 }) {
   return (
     <Link
       className={className}
       href="/near"
+      aria-current={current ? 'page' : undefined}
       onClick={(event) => {
         // A press that opens another tab or window asks nothing of this one.
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)

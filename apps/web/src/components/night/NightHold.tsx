@@ -41,10 +41,10 @@ export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
  * on another page it opens there with the camera left where the reader had it; `wideBack` says
  * leaving it should return to the page that asked. Memory only.
  */
-/** From this width a list and the map stand side by side (records-index.css). */
-const SPLIT_FROM = '(min-width: 64rem)';
+/** From this width a list and the map stand side by side (56rem = 896px, covers 1000x800 laptops). */
+const SPLIT_FROM = '(min-width: 56rem)';
 /** Narrower than that, on a window tall enough, the map is pinned above the list instead. */
-const ABOVE = '(max-width: 63.9375rem) and (min-height: 34rem)';
+const ABOVE = '(max-width: 55.9375rem) and (min-height: 34rem)';
 /** The share of the window the map keeps there (`--map-win` in records-index.css). */
 const MAP_WIN = 0.44;
 
@@ -143,20 +143,25 @@ export function NightHold({
     const beside = () => split && window.matchMedia(SPLIT_FROM).matches;
     const above = () => split && window.matchMedia(ABOVE).matches;
     const padding = () => {
-      // In full screen the same sheet is the list's panel over the map's left (night.css).
+      // When the Google Maps-style Archive drawer is collapsed, give the 3D globe 100% of the viewport.
       if (beside()) {
+        const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
+        if (collapsed) return { top: 72, right: 0, bottom: 0, left: 0 };
         const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
         const left = Math.round(list?.getBoundingClientRect().right ?? 0);
         return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
       }
       if (wide && !beside()) return fullPadding();
-      if (above() && !wide)
+      if (above() && !wide) {
+        const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
+        if (collapsed) return { top: 56, right: 0, left: 0, bottom: 72 };
         return {
           top: 72,
           right: 0,
           left: 0,
           bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
         };
+      }
       const band = top.offsetHeight;
       // Hidden in full screen, where the map has the whole window.
       const box = card && card.offsetHeight > 0 ? card.getBoundingClientRect() : undefined;
@@ -332,36 +337,27 @@ function HoldSteer({
 }) {
   const router = useRouter();
   const { lights } = useNightStage();
-  const [full, setFull] = useState(() => filters && wide);
+  const [full, setFull] = useState(false);
   const toggle = () => {
+    if (filters) {
+      // Unified Google Maps-style drawer on /archive: toggling fullscreen collapses/expands the
+      // side drawer instead of spawning a second disparate floating-card map UI.
+      window.dispatchEvent(new CustomEvent('bs-archive-drawer-toggle'));
+      return;
+    }
     if (!filters) {
       wide = true;
       wideBack = true;
-      router.push('/archive');
-    } else if (full) {
-      wide = false;
-      setFull(false);
-      // The address stops asking for the full map once the reader has closed it.
-      if (window.location.hash.startsWith('#map'))
-        window.history.replaceState(
-          window.history.state,
-          '',
-          window.location.pathname + window.location.search,
-        );
-      if (wideBack) router.back();
-      wideBack = false;
-    } else {
-      wide = true;
-      setFull(true);
+      router.push('/archive#map');
     }
   };
-  // An old map address lands on the Archive with its map open to the whole window (`#map`, or
-  // `#map-find` from `/locate`, which also focuses the place field). The router sets a fragment
-  // without a hashchange event, so it is read after each render.
+  // On /archive (`filters === true`), `#map` is handled directly by `ArchiveDrawerToggle`
+  // (collapsing the side drawer cleanly to reveal the full 3D globe without legacy `data-map=full`).
   const asked = useRef(false);
   const [find, setFind] = useState(false);
   useEffect(() => {
-    const want = filters && window.location.hash.startsWith('#map');
+    if (filters) return;
+    const want = window.location.hash.startsWith('#map');
     if (want && !asked.current) {
       wide = true;
       setFull(true);
@@ -512,6 +508,7 @@ function HoldSteer({
         <button
           type="button"
           aria-label="Zoom the map in"
+          data-zoom
           onClick={() => {
             // A reader's own move: a list that follows the map follows this too.
             window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail: '' }));
@@ -523,6 +520,7 @@ function HoldSteer({
         <button
           type="button"
           aria-label="Zoom the map out"
+          data-zoom
           onClick={() => {
             // A reader's own move: a list that follows the map follows this too.
             window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail: '' }));
