@@ -1,0 +1,384 @@
+/*
+ * Presidential Profile Register (`/presidents/[slug]`):
+ * Obsidian `#0C0C0C` + patina opener with interactive federal vectors (`enslavement`,
+ * `legislation`, `courts`, `enforcement`) dissolving seamlessly into a textured Archive Paper
+ * (`#F7F3EE` + paper fiber) monograph.
+ */
+
+.ds-pres-ico {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+.ds-pres-ico--xs {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.ds-pres-ico--accent {
+  color: #d68149;
+}
+
+.ds-story--presidents .ds-doc__column {
+  padding-top: 0;
+}
+
+.ds-pres-opener {
+  position: relative;
+  width: 100%;
+  max-width: var(--ds-width-record);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+  border: 1px solid rgba(233, 191, 133, 0.16);
+  border-top: 2px solid #d68149;
+  border-radius: 0;
+  background-color: #0c0c0c;
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.88) 0%, rgba(12, 12, 12, 0.96) 100%),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: #f7f3ee;
+}
+
+.ds-pres-opener__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13.5rem;
+  align-items: start;
+  gap: var(--ds-space-8);
+}
+
+.ds-pres-opener__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0 0 var(--ds-space-4);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e9bf85;
+}
+
+.ds-pres-opener__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #f7f3ee;
+  text-decoration: none;
+}
+
+.ds-pres-opener__back:hover {
+  color: #e9bf85;
+}
+
+.ds-pres-opener__title {
+  margin: 0 0 var(--ds-space-4);
+  color: #f7f3ee;
+  font-family: var(--ds-font-display);
+  font-size: clamp(2.25rem, 4.8vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ds-pres-opener__grid--full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ds-pres-opener__term {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 var(--ds-space-4);
+  color: #e9bf85;
+  font-family: var(--ds-font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.015em;
+}
+
+.ds-pres-opener__rest {
+  max-width: 42rem;
+  margin: var(--ds-space-3) 0 0;
+  color: rgba(247, 243, 238, 0.76);
+  font-family: var(--ds-font-editorial);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.ds-pres-opener__hero {
+  margin: var(--ds-space-6) 0 0;
+}
+
+.ds-pres-opener__dek {
+  max-width: 42rem;
+  margin: 0;
+  color: rgba(247, 243, 238, 0.88);
+  font-family: var(--ds-font-editorial);
+  font-size: clamp(1.1rem, 1.4vw, 1.28rem);
+  line-height: 1.55;
+}
+
+.ds-pres-opener__portrait {
+  width: 13.5rem;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.ds-pres-opener__portrait img {
+  display: block;
+  width: 100%;
+  max-height: 18rem;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid rgba(233, 191, 133, 0.24);
+}
+
+.ds-pres-opener__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3) var(--ds-space-5);
+  margin-top: var(--ds-space-6);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid rgba(247, 243, 238, 0.12);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 238, 0.72);
+}
+
+.ds-pres-opener__meta-items,
+.ds-pres-opener__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.ds-pres-opener__bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e9bf85;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ds-pres-opener__bar a:hover {
+  color: #f7f3ee;
+}
+
+/* —— Presidential Vectors panel inside the Obsidian opener —— */
+
+.ds-pres-vectors {
+  margin-top: var(--ds-space-6);
+  padding-top: var(--ds-space-6);
+  border-top: 1px solid rgba(233, 191, 133, 0.18);
+}
+
+.ds-pres-vectors__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
+}
+
+.ds-night h2.ds-pres-vectors__title,
+.ds-pres-vectors__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0;
+  color: #e9bf85;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ds-pres-vectors__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.ds-pres-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid rgba(247, 243, 238, 0.18);
+  border-radius: 8px;
+  background: #151210;
+  color: rgba(247, 243, 238, 0.84);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-caption);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ds-pres-tab:hover {
+  border-color: #d68149;
+  color: #f7f3ee;
+}
+
+.ds-pres-tab--on {
+  border-color: #d68149;
+  background: #d68149;
+  color: #0c0c0c;
+  font-weight: 600;
+}
+
+.ds-pres-standing {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-4);
+  padding: var(--ds-space-4);
+  border: 1px solid rgba(247, 243, 238, 0.14);
+  background: #14110f;
+}
+
+.ds-pres-standing--mahogany {
+  border-left: 3px solid #861701;
+  background: #1a0f0c;
+}
+
+.ds-pres-standing--quiet {
+  border-left: 3px solid #e9bf85;
+}
+
+.ds-pres-standing__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e9bf85;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ds-pres-standing__note {
+  margin: 0;
+  color: rgba(247, 243, 238, 0.9);
+  font-family: var(--ds-font-editorial);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.ds-pres-acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-pres-act {
+  padding: var(--ds-space-4);
+  border: 1px solid rgba(247, 243, 238, 0.12);
+  background: #12100e;
+}
+
+.ds-pres-act__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ds-pres-act__vector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e9bf85;
+}
+
+.ds-pres-act__year {
+  color: rgba(247, 243, 238, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-pres-act__text {
+  margin: 0;
+  color: rgba(247, 243, 238, 0.88);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+}
+
+.ds-pres-empty {
+  margin: 0;
+  color: rgba(247, 243, 238, 0.7);
+  font-size: var(--ds-text-body-sm);
+}
+
+/* —— Seamless Archive Paper Monograph below the Obsidian opener —— */
+
+.ds-story--presidents .ds-story__main {
+  margin-top: 0;
+  padding: clamp(2rem, 4.5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid #d7cfc2;
+  border-top: 0;
+  background-color: #f7f3ee;
+  background-image:
+    linear-gradient(180deg, rgba(247, 243, 238, 0.92), rgba(247, 243, 238, 0.96)),
+    url('/brand/textures/archive-paper-fiber.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: #0c0c0c;
+  --ds-ink: #0c0c0c;
+  --ds-ink-muted: #524b43;
+  --ds-accent: #8e4f2a;
+  --ds-rule: #d7cfc2;
+  --night-text: #0c0c0c;
+  --night-soft: #3a352f;
+  --night-faint: #5e564d;
+  --night-line: #d7cfc2;
+  --ds-night-sand: #8e4f2a;
+}
+
+@media (min-width: 64rem) {
+  .ds-pres-opener {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .ds-story--presidents .ds-story__main {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-pres-opener__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-pres-opener__portrait {
+    width: 8.5rem;
+  }
+}
