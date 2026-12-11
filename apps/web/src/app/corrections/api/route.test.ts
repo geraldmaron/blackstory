@@ -296,3 +296,45 @@ test('a correction with an email mails its receipt; every correction alerts the 
   );
   assert.deepEqual(sent[0]?.data, { receiptCode });
 });
+
+test('status lookup enforces rate limits and sets private no-store when statusRateLimitGuard is wired', async () => {
+  const { createPublicRateLimitGuard } = await import('@/lib/web-security/public-rate-limit-guard');
+  const deps = await buildDeps();
+  const statusGuard = createPublicRateLimitGuard('sourceInspection', {
+    now: () => 1_700_000_000_000,
+  });
+  const guardedDeps = { ...deps, statusRateLimitGuard: statusGuard };
+
+  for (let i = 0; i < 30; i += 1) {
+    const res = await handleCorrectionStatusRequest(
+      new Request('http://localhost/corrections/status/api?receipt=BB-COR-0000000000000000', {
+        headers: { 'x-forwarded-for': '198.51.100.77' },
+      }),
+      guardedDeps,
+    );
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store');
+  }
+
+  const limited = await handleCorrectionStatusRequest(
+    new Request('http://localhost/corrections/status/api?receipt=BB-COR-0000000000000000', {
+      headers: { 'x-forwarded-for': '198.51.100.77' },
+    }),
+    guardedDeps,
+  );
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('cache-control'), 'private, no-store');
+});
+
+test('correction POST rejects oversized JSON body with 413 payload_too_large', async () => {
+  const deps = await buildDeps();
+  const oversized = {
+    ...VALID_CORRECTION,
+    statement: 'a'.repeat(70_000),
+  };
+  const res = await handleCorrectionSubmitRequest(
+    postJson('/corrections/api', oversized, '198.51.100.78'),
+    deps,
+  );
+  assert.equal(res.status, 413);
+});

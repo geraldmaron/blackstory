@@ -28,6 +28,7 @@ export function isAuthGatedPath(pathname: string): boolean {
   if (
     !pathname.startsWith('/admin/') &&
     !pathname.startsWith('/design-system/') &&
+    !pathname.startsWith('/_studio/') &&
     STATIC_ASSET.test(pathname)
   )
     return false;

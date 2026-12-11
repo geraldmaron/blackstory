@@ -153,13 +153,18 @@ export async function handleSearchRequest(
       pageSize: canonical.pageSize,
     };
 
-    const hybridFlag = readHybridFlagFromParams(url.searchParams);
-    const laneKillSwitchParams = readLaneKillSwitchParams(url.searchParams);
+    const hybridEnabledInRuntime = process.env.ENABLE_PUBLIC_HYBRID_SEARCH === '1';
+    const hybridFlag = hybridEnabledInRuntime ? readHybridFlagFromParams(url.searchParams) : null;
+    const laneKillSwitchParams = hybridEnabledInRuntime
+      ? readLaneKillSwitchParams(url.searchParams)
+      : {};
     const hybridResponse = await runWebHybridSearch(searchInput, {
       searchIndex: deps.searchIndex,
       ...(hybridFlag !== null ? { hybridFlag } : {}),
       laneKillSwitchParams,
-      ...(url.searchParams.get('vectorUnavailable') === '1' ? { vectorLaneUnavailable: true } : {}),
+      ...(hybridEnabledInRuntime && url.searchParams.get('vectorUnavailable') === '1'
+        ? { vectorLaneUnavailable: true }
+        : {}),
     });
     const result = hybridResponse.result;
     const retrievalTelemetry = hybridResponse.telemetry;

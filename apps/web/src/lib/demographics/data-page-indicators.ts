@@ -9,8 +9,65 @@ import {
   type DataPageIndicatorBundle,
   type DataPageObservationRow,
 } from '@repo/domain/statistics/data-page-series';
+import {
+  createLiveCatalogMemoryCache,
+  createSingleFlight,
+} from '../public-data/live-catalog-cache';
 import { fetchMaterializedSnapshot } from '../public-data/materialized-snapshots';
 import { queryPostgres, resolvePostgresConnectionString } from '../public-data/postgres-client';
+
+const DATA_PAGE_INDICATORS_TTL_MS = 30 * 60 * 1000;
+
+export type DataPageIndicatorBuild = {
+  readonly bundle: DataPageIndicatorBundle;
+  readonly builtAt?: string;
+};
+
+export type DataPageIndicatorDeps = {
+  readonly hasConnection?: () => boolean;
+  readonly fetchSnapshot?: (name: string) => Promise<unknown | undefined>;
+  readonly queryObservations?: () => Promise<readonly DataPageObservationRow[]>;
+  readonly now?: () => number;
+};
+
+export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) {
+  const indicatorBuildCache = createLiveCatalogMemoryCache<DataPageIndicatorBuild>({
+    maxEntries: 2,
+    defaultTtlMs: DATA_PAGE_INDICATORS_TTL_MS,
+    ...(deps.now ? { now: deps.now } : {}),
+  });
+  const indicatorBuildSingleFlight = createSingleFlight();
+
+  return {
+    async load(): Promise<DataPageIndicatorBuild> {
+      const hasConnection =
+        deps.hasConnection ?? (() => Boolean(resolvePostgresConnectionString()));
+      if (!hasConnection()) {
+        return {
+          bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+          builtAt: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.generatedAt,
+        };
+      }
+
+      const nowMs = deps.now?.() ?? Date.now();
+      const cached = indicatorBuildCache.get('live', nowMs);
+      if (cached) return cached;
+
+      return indicatorBuildSingleFlight('live', async () => {
+        const rechecked = indicatorBuildCache.get('live', deps.now?.() ?? Date.now());
+        if (rechecked) return rechecked;
+        const built = await loadDataPageIndicatorBuildFromPostgres(deps);
+        indicatorBuildCache.set('live', built, deps.now?.() ?? Date.now());
+        return built;
+      });
+    },
+    clearCache(): void {
+      indicatorBuildCache.clear();
+    },
+  };
+}
+
+const defaultLoader = createDataPageIndicatorLoader();
 
 const DATA_PAGE_METRIC_IDS = [
   'scf-median-wealth-black-nation',
@@ -74,22 +131,29 @@ async function fetchDataPageObservations(): Promise<readonly DataPageObservation
  * `reference.statistical_observations` carry none: that bundle's `generatedAt` is only the moment
  * of the merge, so it is not a version of the data and is never printed as one.
  */
-export async function getDataPageIndicatorBuild(): Promise<{
-  readonly bundle: DataPageIndicatorBundle;
-  readonly builtAt?: string;
-}> {
-  if (resolvePostgresConnectionString()) {
-    try {
-      const snapshot = await fetchMaterializedSnapshot('dataPageIndicatorSeries');
-      if (isDataPageIndicatorBundle(snapshot)) {
-        return { bundle: snapshot, builtAt: snapshot.generatedAt };
-      }
-    } catch {
-      // Fall through to live observation query or fixture bundle.
+export async function getDataPageIndicatorBuild(
+  deps?: DataPageIndicatorDeps,
+): Promise<DataPageIndicatorBuild> {
+  if (deps) {
+    return createDataPageIndicatorLoader(deps).load();
+  }
+  return defaultLoader.load();
+}
+
+async function loadDataPageIndicatorBuildFromPostgres(
+  deps: DataPageIndicatorDeps,
+): Promise<DataPageIndicatorBuild> {
+  const readSnapshot = deps.fetchSnapshot ?? fetchMaterializedSnapshot;
+  try {
+    const snapshot = await readSnapshot('dataPageIndicatorSeries');
+    if (isDataPageIndicatorBundle(snapshot)) {
+      return { bundle: snapshot, builtAt: snapshot.generatedAt };
     }
+  } catch {
+    // Fall through to live observation query or fixture bundle.
   }
 
-  const observations = await fetchDataPageObservations();
+  const observations = await (deps.queryObservations ?? fetchDataPageObservations)();
   if (observations.length > 0) {
     return {
       bundle: mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, observations),
@@ -100,6 +164,11 @@ export async function getDataPageIndicatorBuild(): Promise<{
     bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
     builtAt: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.generatedAt,
   };
+}
+
+/** Test seam: clear the cross-request indicator cache between test cases. */
+export function __resetDataPageIndicatorCacheForTests(): void {
+  defaultLoader.clearCache();
 }
 
 export async function getDataPageIndicatorBundle(): Promise<DataPageIndicatorBundle> {
