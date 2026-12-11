@@ -212,20 +212,20 @@ async function main() {
     },
     {
       spineId: 'spine-life-expectancy-black-us',
-      title: 'Black life expectancy at birth, 1900–2021',
+      title: 'Black life expectancy at birth, 1900–2024',
       outcome: 'life-expectancy-birth',
       raceSlice: 'black',
       unit: 'years',
       definition:
         'Life expectancy at birth from NCHS life tables, national. The population measured changes twice within the series; see the comparability note.',
       comparabilityNote:
-        'Three populations share this series, by NCHS\'s own account. 1900–1969 is the NONWHITE population: "Before 1970, data for the black population are not available. Data shown for 1900–1969 are for the nonwhite population" (NCHS, United States Life Tables, 2017, NVSR 68-7, Table 19, footnote 1). 1970–2017 is the Black population, all origins. From 2018 NCHS reports the non-Hispanic single-race Black population, so 2018–2021 are not directly comparable with 2017 and earlier. Values through 2017 come from the NCHS open dataset "Death rates and life expectancy at birth" (data.cdc.gov/d/w9j2-ggv5); 2018–2021 come from the United States Life Tables report for each year. NCHS gives 74.8 for 2019, 71.5 for 2020 and 71.2 for 2021.',
+        'Three populations share this series, by NCHS\'s own account. 1900–1969 is the NONWHITE population: "Before 1970, data for the black population are not available. Data shown for 1900–1969 are for the nonwhite population" (NCHS, United States Life Tables, 2017, NVSR 68-7, Table 19, footnote 1). 1970–2017 is the Black population, all origins. From 2018 NCHS reports the non-Hispanic single-race Black population, so 2018–2024 are not directly comparable with 2017 and earlier. Values through 2017 come from the NCHS open dataset "Death rates and life expectancy at birth" (data.cdc.gov/d/w9j2-ggv5); 2018–2024 come from the United States Life Tables report for each year. NCHS gives 74.8 for 2019, 71.5 for 2020 and 71.2 for 2021.',
       theme: 'health',
       segments: [
         {
           metricId: 'nchs-life-expectancy-birth-black-nation',
           periodStart: '1900',
-          periodEnd: '2021',
+          periodEnd: '2024',
           priority: 1,
           spliceNote:
             'Single publisher, three populations: nonwhite to 1969, Black from 1970, non-Hispanic single-race Black from 2018.',
@@ -240,20 +240,20 @@ async function main() {
     },
     {
       spineId: 'spine-life-expectancy-white-us',
-      title: 'White life expectancy at birth, 1900–2021',
+      title: 'White life expectancy at birth, 1900–2024',
       outcome: 'life-expectancy-birth',
       raceSlice: 'white',
       unit: 'years',
       definition:
         'Life expectancy at birth from NCHS life tables, national. The population measured changes at 2018; see the comparability note.',
       comparabilityNote:
-        '1900–2017 is the white population, all origins, from the NCHS open dataset "Death rates and life expectancy at birth" (data.cdc.gov/d/w9j2-ggv5). From 2018 NCHS reports the non-Hispanic single-race White population, so 2018–2021 are not directly comparable with 2017 and earlier. NCHS gives 78.8 for 2019, 77.4 for 2020 and 76.7 for 2021.',
+        '1900–2017 is the white population, all origins, from the NCHS open dataset "Death rates and life expectancy at birth" (data.cdc.gov/d/w9j2-ggv5). From 2018 NCHS reports the non-Hispanic single-race White population, so 2018–2024 are not directly comparable with 2017 and earlier. NCHS gives 78.8 for 2019, 77.4 for 2020 and 76.7 for 2021.',
       theme: 'health',
       segments: [
         {
           metricId: 'nchs-life-expectancy-birth-white-nation',
           periodStart: '1900',
-          periodEnd: '2021',
+          periodEnd: '2024',
           priority: 1,
           spliceNote:
             'Single publisher, two populations: white of all origins to 2017, non-Hispanic single-race White from 2018.',
@@ -267,62 +267,63 @@ async function main() {
     },
     {
       spineId: 'spine-turnout-black-us',
-      title: 'Black voter turnout (citizen), presidential years 1980–2020',
+      title: 'Black voter turnout (citizen), presidential years 1980–2024',
       outcome: 'voter-turnout-citizen',
       raceSlice: 'black',
       unit: 'percent',
       definition:
-        'Reported voting rate as a share of Black citizens, presidential elections, from Census CPS Table A-1.',
+        'Reported voting rate as a share of Black citizens, presidential elections, from the Census CPS Voting and Registration tables.',
       comparabilityNote:
-        'Single CPS source. COVERAGE GAP: only presidential years 1980–2020 landed; the 1964/68/72/76 elections and 2024 are not yet ingested (tracked on repo-zxjz.8). Do not present as a full 1964-onward series until backfilled.',
+        'Single CPS source. 1980–2020 come from historical Table A-1; 2024 comes from the November 2024 Voting and Registration report, Table 4b. The spine starts in 1980 because A-1 gives 1964–1976 as a share of the total voting-age population, not of citizens; those rows are in the store under the same metric and are left out here. Census cautions that citizenship was not collected uniformly before 1996.',
       theme: 'political-participation',
       segments: [
         {
           metricId: 'cps-a1-turnout-black-nation',
           periodStart: '1980',
-          periodEnd: '2020',
+          periodEnd: '2024',
           priority: 1,
-          spliceNote: 'CPS A-1 citizen turnout; single source; pre-1980 not yet ingested.',
+          spliceNote:
+            'CPS citizen turnout; A-1 through 2020, Table 4b for 2024; pre-1980 is not citizen-based.',
           seamCheck: {
             type: 'single-source',
-            note: 'No seam; coverage 1980–2020 only (pre-1980 + 2024 pending, repo-zxjz.8).',
+            note: 'No seam; citizen-based coverage 1980–2024.',
           },
         },
       ],
     },
     {
       spineId: 'spine-turnout-white-us',
-      title: 'White voter turnout (citizen), presidential years 1980–2020',
+      title: 'White voter turnout (citizen), presidential years 1980–2024',
       outcome: 'voter-turnout-citizen',
       raceSlice: 'white',
       unit: 'percent',
       definition:
-        'Reported voting rate as a share of white citizens, presidential elections, from Census CPS Table A-1.',
+        'Reported voting rate as a share of White non-Hispanic citizens, presidential elections, from the Census CPS Voting and Registration tables.',
       comparabilityNote:
-        'Single CPS source. Same 1980–2020 coverage gap as the Black turnout spine (repo-zxjz.8).',
+        'Single CPS source. 1980–2020 come from historical Table A-1; 2024 comes from the November 2024 Voting and Registration report, Table 4b. The spine starts in 1980: for 1964–1976 A-1 gives only White including Hispanic, as a share of the total voting-age population, which is a different group and is kept as its own metric. Census cautions that citizenship was not collected uniformly before 1996.',
       theme: 'political-participation',
       segments: [
         {
           metricId: 'cps-a1-turnout-white-nation',
           periodStart: '1980',
-          periodEnd: '2020',
+          periodEnd: '2024',
           priority: 1,
-          spliceNote: 'CPS A-1 citizen turnout; single source.',
+          spliceNote: 'CPS citizen turnout; A-1 through 2020, Table 4b for 2024.',
           seamCheck: {
             type: 'single-source',
-            note: 'No seam; coverage 1980–2020 only.',
+            note: 'No seam; citizen-based coverage 1980–2024.',
           },
         },
       ],
     },
     {
       spineId: 'spine-median-hh-income-black-us',
-      title: 'Black median household income, 1967–2024',
+      title: 'Black median household income, 1967–2025',
       outcome: 'median-household-income',
       raceSlice: 'black',
-      unit: 'USD (2024 dollars)',
+      unit: 'USD (2025 dollars)',
       definition:
-        'Median household income for Black householders, national, in 2024 constant dollars, from Census CPS ASEC Table H-5.',
+        'Median household income for Black householders, national, in 2025 constant dollars, from Census CPS ASEC Table H-5.',
       comparabilityNote:
         'Single Census source across the whole span; no splice. Re-ingested from the real published table after repo-gfyn found the prior fixture smoothed/rounded to 5-year sampled points — this is now the full annual series.',
       theme: 'wealth',
@@ -330,7 +331,7 @@ async function main() {
         {
           metricId: 'census-h5-median-hh-income-black-nation',
           periodStart: '1967',
-          periodEnd: '2024',
+          periodEnd: '2025',
           priority: 1,
           spliceNote: 'Census H-5, single source, full annual span.',
           seamCheck: { type: 'single-source', note: 'No seam.' },
@@ -339,12 +340,12 @@ async function main() {
     },
     {
       spineId: 'spine-median-hh-income-white-us',
-      title: 'White (non-Hispanic) median household income, 1972–2024',
+      title: 'White (non-Hispanic) median household income, 1972–2025',
       outcome: 'median-household-income',
       raceSlice: 'white-non-hispanic',
-      unit: 'USD (2024 dollars)',
+      unit: 'USD (2025 dollars)',
       definition:
-        'Median household income for White non-Hispanic householders, national, in 2024 constant dollars, from Census CPS ASEC Table H-5.',
+        'Median household income for White non-Hispanic householders, national, in 2025 constant dollars, from Census CPS ASEC Table H-5.',
       comparabilityNote:
         'Single Census source. REAL GAP: the source table has no White-non-Hispanic-specific series before 1972 (only a "White" series that includes Hispanic white households, a different race/ethnicity slice, so it is not substituted in here); 1983 is also unpublished ("N") in the source and is omitted rather than interpolated.',
       theme: 'wealth',
@@ -352,19 +353,19 @@ async function main() {
         {
           metricId: 'census-h5-median-hh-income-white-nh-nation',
           periodStart: '1972',
-          periodEnd: '2024',
+          periodEnd: '2025',
           priority: 1,
           spliceNote: 'Census H-5, single source; coverage starts 1972 in the published table.',
           seamCheck: {
             type: 'single-source',
-            note: 'No seam; coverage 1972–2024 only (no White-NH series before 1972; 1983 unpublished).',
+            note: 'No seam; coverage 1972–2025 only (no White-NH series before 1972; 1983 unpublished).',
           },
         },
       ],
     },
     {
       spineId: 'spine-poverty-rate-black-us',
-      title: 'Black poverty rate, 1959–2024',
+      title: 'Black poverty rate, 1959–2025',
       outcome: 'poverty-rate',
       raceSlice: 'black',
       unit: 'percent',
@@ -377,7 +378,7 @@ async function main() {
         {
           metricId: 'census-p2-poverty-rate-black-nation',
           periodStart: '1959',
-          periodEnd: '2024',
+          periodEnd: '2025',
           priority: 1,
           spliceNote: 'Census Table 2, single source; 1960–1965 unpublished gap preserved.',
           seamCheck: {
@@ -389,7 +390,7 @@ async function main() {
     },
     {
       spineId: 'spine-poverty-rate-white-us',
-      title: 'White (non-Hispanic) poverty rate, 1973–2024',
+      title: 'White (non-Hispanic) poverty rate, 1973–2025',
       outcome: 'poverty-rate',
       raceSlice: 'white-non-hispanic',
       unit: 'percent',
@@ -402,12 +403,12 @@ async function main() {
         {
           metricId: 'census-p2-poverty-rate-white-nh-nation',
           periodStart: '1973',
-          periodEnd: '2024',
+          periodEnd: '2025',
           priority: 1,
           spliceNote: 'Census Table 2, single source; coverage starts 1973 in the published table.',
           seamCheck: {
             type: 'single-source',
-            note: 'No seam; coverage 1973–2024 only (no White-NH series before 1973).',
+            note: 'No seam; coverage 1973–2025 only (no White-NH series before 1973).',
           },
         },
       ],
