@@ -2822,28 +2822,49 @@ a.ds-night-row {
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 30; /* local: phone and tablet summary sheet anchored cleanly below the pinned map */
+    z-index: 30; /* local: phone and tablet summary sheet anchored cleanly below the full map */
     flex-direction: column;
     gap: var(--ds-space-2);
     width: auto;
-    max-height: 60svh;
+    max-height: 52svh;
     margin: 0;
-    padding: var(--ds-space-2) var(--ds-space-4)
+    padding: 0 var(--ds-space-4)
       calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + var(--ds-space-4));
     border-inline: 0;
     border-bottom: 0;
     border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
     overflow-y: auto;
+    touch-action: pan-y;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ds-night-pick__grab {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
-    width: 36px;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+  }
+
+  .ds-night-pick__grab::before {
+    content: '';
+    display: block;
+    width: 40px;
     height: 4px;
-    margin: 0 auto;
     border-radius: var(--ds-radius-full);
     background: var(--night-line);
+  }
+
+  .ds-night-pick__step,
+  .ds-night-pick__close {
+    width: 44px;
+    height: 44px;
   }
 
   .ds-night-pick--photo {
@@ -2874,7 +2895,7 @@ a.ds-night-row {
 
   .ds-night-pick__cta {
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 
