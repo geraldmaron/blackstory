@@ -45,6 +45,9 @@ order, its controls and its stop rules.
    drafts. Sonnet drafts, 8 to 10 rows per agent, from stored evidence only, self-check before reply.
    Summary 400 to 900 characters even though the validator now allows 160. No "first", "only",
    ranking or superlative unless two independent sources state it.
+   Give drafters the list of evidence they may cite: registered hosts only, never Wikipedia. In
+   wave 1, 16 of 27 drafts were blocked at claim review for citing Wikipedia or unregistered hosts
+   because the brief did not say so.
 4. **Stage, audit, then publish.** Run `research-batch.ts ... --apply --stage-only` first. It stops
    after both ledgers and the publisher dry run, before anything goes live. Then the audit:
    - Wave 1: every staged record, by independent Opus subagents with web search, 5 records each.
