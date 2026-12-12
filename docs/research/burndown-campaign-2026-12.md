@@ -17,6 +17,7 @@ order, its controls and its stop rules.
 | Campaign state | `~/.cache/blackstory/waves/campaign-2026-12-12/` |
 | Cohorts | `cohort-A-solid.txt` (157), `cohort-B-partial.txt` (191), `cohort-C-none.txt` (121, 26 NRHP), `cohort-D-conflict.txt` (24), `cohort-held-or-identity.txt` (32, not in this campaign). Shuffled once with a fixed seed; take ids in file order |
 | Source packets | `finder/packets/<id>.json`, `finder/leads.json` (copied from the 2026-12-08 finder run) |
+| New solid packets | `cohort-A2-solid-new.txt` (15), packets and leads in `finder-nopacket/` (finder run 2026-12-12 on 55 rows that had never been searched: 15 solid, 24 partial, 15 none, 1 conflict). Run after cohort A, same procedure; sweep with `finder-nopacket/leads.json` |
 | One wave's work dir | `wave-NN/` inside the campaign dir. Keep it: `verdict-cache.jsonl` and `web-check.jsonl` there let corrections skip reviews already paid for |
 | Ledger | `ledger.jsonl` (one line per record per outcome) and `waves.jsonl` (one summary line per wave) |
 
