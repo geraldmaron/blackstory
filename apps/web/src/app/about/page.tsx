@@ -55,7 +55,7 @@ export default async function AboutPage() {
               ? undefined
               : {
                   value: states.total.toLocaleString('en-US'),
-                  label: 'published records, each pinned where its sources put it',
+                  label: 'published records pinned to documented places',
                 }
           }
         >
@@ -63,7 +63,7 @@ export default async function AboutPage() {
             display
             crumb={parentCrumb('/about')}
             linkAs={Link}
-            title="Doing my part, and making room for yours."
+            title="Built by one person, open to everyone."
             dek={ABOUT_LEDE}
           />
         </TrustMast>

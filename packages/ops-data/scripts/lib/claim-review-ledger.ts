@@ -25,12 +25,14 @@
  */
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
+import { resolveSourceLineage } from '@repo/domain-core/claims/lineage';
 import {
   buildReleaseSourceFromLandscape,
   canonicalUpsertParamsFromLandscape,
   type LandscapePublishRow,
 } from './incremental-publish.ts';
 import { assessPublicationClaims, loadReviewedClaimAssessments } from './confidence.ts';
+import { providerOf } from './public-text-review.ts';
 
 export const CLAIM_REVIEW_BENCHMARK = 'session-claim-review-v1';
 export const REVIEW_INSTRUCTIONS =
@@ -407,6 +409,7 @@ export function validateVerdict(
   prepared: PreparedClaim,
   verdict: Verdict,
   reviewerActorId: string,
+  reviewerModelFamily?: string,
 ): VerdictResult {
   const errors: string[] = [];
   const reviewer = reviewerActorId.trim();
@@ -420,6 +423,17 @@ export function validateVerdict(
   }
   if (reviewer === prepared.producer.actorId) {
     errors.push('reviewer actor equals the producer actor; an AI never checks its own work');
+  }
+  const reviewerProvider = reviewerModelFamily ? providerOf(reviewerModelFamily) : null;
+  const producerProvider = providerOf(prepared.producer.modelFamily);
+  if (
+    reviewerProvider !== null &&
+    producerProvider !== null &&
+    reviewerProvider === producerProvider
+  ) {
+    errors.push(
+      'reviewer model provider equals producer model provider; cross-vendor review required',
+    );
   }
   const fitnessReason = text(verdict.fitnessReason);
   const supportReason = text(verdict.supportReason);
@@ -675,12 +689,13 @@ export async function writeEntityApprovals(
         producer.actorId,
       ],
     );
-    const lineageId = `lineage_claim_review_${capture.captureId}`;
+    const lineage = resolveSourceLineage({ url: claim.citationHref });
+    const lineageId = `lineage_claim_review_${sha256(lineage.key).slice(0, 24)}`;
     await db.query(
       `INSERT INTO evidence.lineage_clusters (id, root_capture_id, method_version, confidence, rationale)
-       VALUES ($1, $2, $3, NULL, 'Single captured document; no shared-upstream analysis performed.')
+       VALUES ($1, $2, $3, NULL, $4)
        ON CONFLICT (id) DO NOTHING`,
-      [lineageId, capture.captureId, CLAIM_REVIEW_BENCHMARK],
+      [lineageId, capture.captureId, CLAIM_REVIEW_BENCHMARK, `${lineage.kind}: ${lineage.basis}`],
     );
     await db.query(
       `INSERT INTO evidence.lineage_cluster_members (cluster_id, capture_id, relationship)
@@ -857,7 +872,12 @@ export async function runClaimReview(
       continue;
     }
     seen.add(verdict.packetId);
-    const result = validateVerdict(claim, verdict, input.reviewer.actorId);
+    const result = validateVerdict(
+      claim,
+      verdict,
+      input.reviewer.actorId,
+      input.reviewer.modelFamily,
+    );
     if (result.kind === 'approve') {
       approvals.push(result.approval);
       report.approved.push({

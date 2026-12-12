@@ -286,11 +286,32 @@ const CLASS_RANK: Readonly<Record<SourceRegisterClass, number>> = {
   government_record: 2,
 };
 
+function registrableDomainForHost(hostname: string): string {
+  const normalized = normalizeHostname(hostname);
+  const labels = normalized.split('.');
+  if (labels.length <= 2) return normalized;
+  const keep = /\.(state|k12)\.[a-z]{2}\.us$/u.test(normalized)
+    ? 4
+    : /\.(gov|org|ac|co|edu)\.[a-z]{2}$/u.test(normalized)
+      ? 3
+      : 2;
+  return labels.slice(-keep).join('.');
+}
+
+/** True when `evidenceHost` is the same host, a parent, a subdomain, or a sibling under the same registrable domain as `targetHost`. */
+export function isSameSiteFamily(evidenceHost: string, targetHost: string): boolean {
+  return (
+    hostMatchesRegisterHost(evidenceHost, targetHost) ||
+    hostMatchesRegisterHost(targetHost, evidenceHost) ||
+    registrableDomainForHost(evidenceHost) === registrableDomainForHost(targetHost)
+  );
+}
+
 /**
  * Build a register entry from two isolated source assessments, or say why not. Both assessors
  * must come from different model vendors, both must recommend registering, and each must cite at
- * least one https page that is not on the host itself and not Wikipedia (a publisher describing
- * itself is not an assessment of it, and Wikipedia is a bridge source). The class follows from each assessor's organization type, and the entry
+ * least one https page that is not on the host's site family and not Wikipedia (a publisher
+ * describing itself is not an assessment of it, and Wikipedia is a bridge source). The class follows from each assessor's organization type, and the entry
  * takes the LOWER of the two. Government authority is never granted this way: a government
  * agency belongs on a government TLD or behind a Wikidata authority record.
  */
@@ -323,9 +344,10 @@ export function entryFromAssessments(input: {
       try {
         const url = new URL(item.url);
         // Wikipedia is a bridge source everywhere in this pipeline; it is not an assessment either.
+        // Same-site parent/sibling domains are not independent third parties either.
         return (
           url.protocol === 'https:' &&
-          !hostMatchesRegisterHost(url.hostname, host) &&
+          !isSameSiteFamily(url.hostname, host) &&
           !isWikipediaHost(url.href)
         );
       } catch {

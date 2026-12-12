@@ -18,6 +18,7 @@ function summaryInBounds(draft: { summary?: unknown; bestEffort?: unknown }): bo
 
 const DRY_RUN = process.env.DRY_RUN !== '0';
 const APPLY = process.env.APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY === '1';
+const INCLUDE_BEST_EFFORT = process.argv.includes('--include-best-effort');
 
 function flag(name: string, fallback: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -195,6 +196,13 @@ async function main(): Promise<void> {
       continue;
     }
     const summary = typeof draft.summary === 'string' ? draft.summary : undefined;
+    if (draft.bestEffort === true && !INCLUDE_BEST_EFFORT) {
+      skipped.push({
+        entityId: row.entity_id,
+        reason: `bestEffort draft held out of landscape staging (${String(draft.bestEffortReason ?? 'no reason recorded')}); pass --include-best-effort to override`,
+      });
+      continue;
+    }
     if (summary === undefined || !summaryInBounds(draft)) {
       skipped.push({
         entityId: row.entity_id,
@@ -202,14 +210,15 @@ async function main(): Promise<void> {
       });
       continue;
     }
+    const evidenceCitations = buildEvidenceCitations(draft, docsById);
     staged.push({
       entityId: row.entity_id,
       summaryLen: summary.length,
       topicIds: Array.isArray(draft.topicIds) ? draft.topicIds.length : 0,
       eraBuckets: Array.isArray(draft.eraBuckets) ? draft.eraBuckets.length : 0,
       keywords: Array.isArray(draft.keywords) ? draft.keywords.length : 0,
-      evidenceCitations: buildEvidenceCitations(draft, docsById),
-      summaryClaims: buildSummaryClaims(draft, docsById, buildEvidenceCitations(draft, docsById)),
+      evidenceCitations,
+      summaryClaims: buildSummaryClaims(draft, docsById, evidenceCitations),
     });
   }
 
@@ -285,7 +294,8 @@ async function main(): Promise<void> {
             keywords: Array.isArray(draft.keywords) ? draft.keywords : undefined,
             evidenceCitations:
               plan.evidenceCitations.length > 0 ? plan.evidenceCitations : undefined,
-            summaryClaims: plan.summaryClaims.length > 0 ? plan.summaryClaims : undefined,
+            // Always overwrite summaryClaims (including []) so stale claims from a prior draft cannot survive.
+            summaryClaims: plan.summaryClaims,
           }),
         ],
       );

@@ -1,7 +1,6 @@
 /**
- * `/methodology`: how a record gets in, what its grade means, and the rules around place and
- * living people. Each section opens on its one-sentence answer; processes are drawn as figures;
- * enumerations are lists.
+ * `/methodology`: how a record gets in, how the archive runs day to day, what its grade means,
+ * and the rules around place, sources, and living people.
  *
  * This is the one page that defines the evidence grades. Every other page links here.
  */
@@ -13,7 +12,15 @@ import { MEMORIAL_LINK_NOTE } from '../memorial/memorial-copy';
 import { Prose, FactList, ContentsList, PageSection } from '../../components/page';
 import { TrustBand, TrustFlow, TrustLinks, TrustSheet } from '../../components/trust';
 import { GradeTry } from './GradeTry';
-import { GradeKey, GradeMatrix, PrecisionLadder } from './MethodologyFigures';
+import {
+  CorrectionLifecycleDiagram,
+  GradeKey,
+  GradeMatrix,
+  OperationsLoopDiagram,
+  PrecisionLadder,
+  SourceLadderDiagram,
+  VerificationGateDiagram,
+} from './MethodologyFigures';
 import {
   ADMISSION_GREEN_BOOK_NOTE,
   ADMISSION_LEAD,
@@ -21,8 +28,8 @@ import {
   ADMISSION_STEPS,
   CATALOG_VIEWS,
   DIGNITY_RULES,
-  FIGURE_LINEAGE_CREDIT,
   EDITORIAL_STANDARDS,
+  FIGURE_LINEAGE_CREDIT,
   GRADE_RULE_NOTES,
   GRADES_LEAD,
   INTERNET_ARCHIVE_LEAD,
@@ -35,6 +42,8 @@ import {
   METHODOLOGY_PAGE_SECTIONS,
   METHODOLOGY_PUBLISH_RULES,
   METHODOLOGY_SOURCE_LIBRARY_HREF,
+  OPERATIONS_DAY_TO_DAY,
+  OPERATIONS_LEAD,
   PRECISION_CONTEXT,
   PRECISION_LEAD,
   RECORD_ANATOMY_STEPS,
@@ -91,6 +100,7 @@ export function MethodologySections() {
             steps={ADMISSION_STEPS}
             note={ADMISSION_GREEN_BOOK_NOTE}
           />
+          <VerificationGateDiagram />
           <Prose>
             <p>{ADMISSION_OWNERSHIP}</p>
           </Prose>
@@ -98,7 +108,33 @@ export function MethodologySections() {
           <h3 className="ds-trust-subhead">How a claim is verified</h3>
           <PlainList items={VERIFICATION_STEPS} label="How a claim is verified" />
         </PageSection>
+      </TrustSheet>
 
+      <TrustBand tone="sand">
+        <PageSection id="how-the-archive-runs" title="How the archive runs day to day">
+          <Lead>{OPERATIONS_LEAD}</Lead>
+          <OperationsLoopDiagram />
+          <h3 className="ds-trust-subhead">How daily research runs</h3>
+          <PlainList items={OPERATIONS_DAY_TO_DAY} label="How daily research runs" />
+          <CorrectionLifecycleDiagram />
+          <TrustLinks
+            links={[
+              {
+                href: '/corrections',
+                title: 'Submit a correction',
+                line: 'Challenge a date, place, or claim and get a receipt to track it.',
+              },
+              {
+                href: '/errata',
+                title: 'Read the errata log',
+                line: 'Every post-release fix, dated and readable in reverse order.',
+              },
+            ]}
+          />
+        </PageSection>
+      </TrustBand>
+
+      <TrustSheet>
         <PageSection id="evidence-grades" title="What the evidence grades mean">
           <Lead>{GRADES_LEAD}</Lead>
           <GradeKey />
@@ -106,8 +142,8 @@ export function MethodologySections() {
           <GradeMatrix />
           <PlainList items={GRADE_RULE_NOTES} label="How the grade rule reads its inputs" />
           <p className="ds-trust-note">
-            Every citation on the site is built the same way, including the one the Copy citation
-            command puts on your clipboard. Here is one.
+            Every citation on the site uses the same format, including the one Copy citation puts on
+            your clipboard.
           </p>
           <Citation label="Example citation" source={EXAMPLE_CITATION} />
         </PageSection>
@@ -132,8 +168,6 @@ export function MethodologySections() {
         </PageSection>
       </TrustSheet>
 
-      {/* The page changes ground between chapters: how a record is built stands on sand, and the
-          rule that protects living people on its own ink band. */}
       <TrustBand tone="sand">
         <PageSection id="how-it-holds-together" title="How it holds together">
           <Lead>{STRUCTURE_LEAD}</Lead>
@@ -159,12 +193,12 @@ export function MethodologySections() {
               {
                 href: '/lives',
                 title: 'Lives',
-                line: 'Published counts beside sourced voices, places, laws and records.',
+                line: 'Published counts beside sourced voices, places, laws, and records.',
               },
               {
                 href: '/data',
                 title: 'Data',
-                line: 'The national indicator charts, each with its source and limits.',
+                line: 'National indicator charts, each with its agency source and limits.',
               },
             ]}
           />
@@ -175,6 +209,7 @@ export function MethodologySections() {
 
         <PageSection id="where-the-evidence-comes-from" title="Where the evidence comes from">
           <Lead>{SOURCE_LIBRARY_LEAD}</Lead>
+          <SourceLadderDiagram />
           <TrustLinks
             links={[
               {
@@ -218,10 +253,10 @@ export function MethodologySections() {
               lists those archived copies beside the bibliography.
             </p>
             <p>
-              Nothing goes to the Internet Archive automatically. Cited public pages are saved
-              through the Wayback Machine, and a curated research export can be set aside for a
-              person to review before anything is uploaded. The public site never uploads anything
-              by itself.
+              Nothing goes to the Internet Archive automatically. Cited public pages can be anchored
+              through the Wayback Machine under an explicit decision, and curated research exports
+              stay set aside for a person to review before any upload. The public site never uploads
+              anything by itself.
             </p>
           </Prose>
         </PageSection>

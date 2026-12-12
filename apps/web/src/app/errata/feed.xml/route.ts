@@ -7,16 +7,26 @@
  * identity does not shift with the host a crawler happened to hit.
  */
 import { buildErrataRssFeed } from '../../../lib/trust/errata-feed';
-import { listErrataEntries } from '../../../lib/trust/errata-seed';
+import {
+  PUBLIC_ERRATA_SNAPSHOT_NAME,
+  listErrataEntries,
+  mergeErrataEntries,
+  parseLiveErrataEntries,
+} from '../../../lib/trust/errata-seed';
+import { fetchMaterializedSnapshot } from '../../../lib/public-data/materialized-snapshots';
 import { TRUST_PATHS, resolveTrustUrl } from '../../../lib/trust/site-identity';
 
 export async function GET(request: Request) {
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
   const feedUrl = resolveTrustUrl(TRUST_PATHS.errataFeedRss, origin);
-  const entries = listErrataEntries().map((entry) =>
-    entry.affectedUrl
-      ? { ...entry, affectedUrl: new URL(entry.affectedUrl, origin).toString() }
-      : entry,
+  const livePayload = await fetchMaterializedSnapshot(PUBLIC_ERRATA_SNAPSHOT_NAME).catch(
+    () => undefined,
+  );
+  const entries = mergeErrataEntries(listErrataEntries(), parseLiveErrataEntries(livePayload)).map(
+    (entry) =>
+      entry.affectedUrl
+        ? { ...entry, affectedUrl: new URL(entry.affectedUrl, origin).toString() }
+        : entry,
   );
   const body = buildErrataRssFeed(entries, feedUrl);
   return new Response(body, {

@@ -28,24 +28,24 @@ import { METHODOLOGY_SOURCE_LIBRARY_HREF } from '../methodology/methodology-copy
  * Do not retype either. Scribe locked the mast; paint imports it.
  */
 export const ABOUT_LINE =
-  'BlackStory is a place-connected archive of Black history, covering people, places, and events pinned to where they happened, with the source attached to every claim.';
+  'BlackStory is a place-connected archive of Black history. People, institutions, and events are pinned to where they happened, with a source attached to every claim.';
 
 /** Brand support line. Keep on the door under the product name. */
 export const ABOUT_SUPPORT_LINE = 'People. Places. Evidence. Context.';
 
-export const ABOUT_LEDE = `${ABOUT_LINE} I built it with the tools and records available to me, and it’s unfinished on purpose.`;
+export const ABOUT_LEDE = `${ABOUT_LINE} I built it with public records and the tools I have, and it is still growing.`;
 
 /** Origin paragraph the door steals. You walk past the place. Do not retype. */
 export const ABOUT_WALK_PAST =
-  "That access started to feel like an obligation. Most of us walk past documented Black history every day without knowing it's there, whether it's a school, a street, a building, or a court case that decided what the people around us were allowed to do. The records exist. They're just scattered across archives, agency databases, court reporters, and library catalogs that don't talk to each other.";
+  'People walk past documented Black history every day without realizing it. A school, a street, a church, or a court case shaped the neighborhood, and the records still exist across archives, agency databases, court reporters, and library catalogs that rarely connect to one another.';
 
 /** Why this exists, in the maker's own voice. Rendered as consecutive paragraphs. */
 export const ABOUT_ORIGIN = [
-  "I'm not an institution. I'm one person with a laptop, a stack of evenings, and access to more public records than any generation before mine could have searched in a lifetime.",
+  'BlackStory is run by one person, not an institution. I build it in the evenings using public records that are now searchable online.',
   ABOUT_WALK_PAST,
-  "I'm not a historian, and I'm not an expert in the software I use to do this. What I have is the means, and enough command of the tools to put history that other people are working to hide in front of more of the people it belongs to. That's the size of the claim, and I'd rather state it that small than dress it up.",
-  'So I started pulling the records into one place, pinned to where they happened, with the source attached to every claim. I parse and review this in good faith, and I still get things wrong, because there’s more of it than one person can hold at once. Those mistakes are in the errata with the earlier wording still readable, because a correction you can’t check is just a second assertion.',
-  "This was never going to be finished by one person, and I was never going to be the authority on any of it. I'll do my part for as long as I can. The rest of the work is making this solid enough that somebody else can add to it and trust what they find.",
+  'I am not a trained historian, and I am not a professional archivist. I have the time and tools to pull scattered public records into one searchable map so more people can find them.',
+  'Every claim carries its source. I review records in good faith, and mistakes still happen because one person cannot hold thousands of files in mind at once. When an error is caught, the fix is logged in the public errata with the earlier wording intact.',
+  'One person will never finish this, and I am not an authority on the history itself. I will keep building it for as long as I can, and keep the sources and contribution forms open so others can check and add to it.',
 ] as const;
 
 /**
@@ -53,14 +53,14 @@ export const ABOUT_ORIGIN = [
  * choice rather than a rule the software can enforce. FAQ answers the short form and points here.
  */
 export const ABOUT_STANCE = {
-  heading: 'How I mean this',
+  heading: 'How I approach this',
   paragraphs: [
-    "This is not anti-white, and it is not a case against anybody else. Black history is here because it happened in these places, and because the paper that survived it is still sitting in public files. Presence here is not a subtraction from anyone else's history.",
-    'I try to keep the framing even. Assembling the site is still an opinion. I chose what to look for, which records to open first, and what to leave for later. The citations are how you form your own reading, including one that disagrees with mine.',
-    'You can challenge how I assembled this. You shouldn’t have to go looking for who I am in order to do it. I work as a product manager. The job is storytelling that has to survive the facts. I’ve done that at IBM, AT&T, HashiCorp and Sentry Data Systems, and I’ve led employee groups for people who were not the default in those rooms.',
+    "Focusing on Black history is not anti-white and is not an argument against anyone else's history. These records are here because the events happened in these places and the public documents survived.",
+    'Assembling an archive is still an opinion. I choose what to research first and what to leave for later. Putting the citations on every record lets you read the sources directly and reach your own conclusions.',
+    'You should know who built this if you want to challenge it. I work as a product manager, previously at IBM, AT&T, HashiCorp, and Sentry Data Systems, where I also led employee resource groups.',
   ],
   maker: {
-    lead: 'The rest of who I am, if you want it, is at',
+    lead: 'More about me at',
     href: MAKER.url,
     label: 'geralddagher.com',
   },
@@ -68,7 +68,7 @@ export const ABOUT_STANCE = {
 
 /** Place pillar body. The ground the record sits on. Do not retype. */
 export const ABOUT_ON_THE_GROUND =
-  'People, schools, congregations, businesses and events are pinned to the ground they happened on, at the precision their sources support, so a record is something you can go and stand in front of.';
+  'People, schools, congregations, businesses, and events are pinned to where they happened at the precision their sources support.';
 
 /** What every record stands on. Rules, stated impersonally. */
 export const ABOUT_PILLARS: readonly {
@@ -76,20 +76,20 @@ export const ABOUT_PILLARS: readonly {
   readonly body: string;
 }[] = [
   {
-    title: 'Every record sits somewhere you can stand',
+    title: 'Pinned to a real place',
     body: ABOUT_ON_THE_GROUND,
   },
   {
-    title: 'Citations, and a grade for how sure the archive is',
-    body: 'An accepted claim carries its citations, and every record carries a grade worked out by one published rule. Where the sources disagree, the record says so and keeps both of them.',
+    title: 'Citations and a clear grade',
+    body: 'Every accepted claim lists its sources, and every record carries an evidence grade set by one published rule. When credible sources disagree, the record keeps both accounts.',
   },
   {
-    title: 'A point is drawn no sharper than its source',
-    body: 'A record known to a county is drawn as a county, and a point that’s been widened is never labeled as an address.',
+    title: 'Precision matches the source',
+    body: 'A record known only to a county is placed at the county level. A widened coordinate is never labeled as an exact street address.',
   },
   {
-    title: 'The protections are in the code, not in the tone',
-    body: 'Public precision stops at a city, a campus or an institution. Current home addresses for living private people don’t appear on public pages, and a record whose living status is unknown is treated as living.',
+    title: 'Privacy enforced in code',
+    body: 'Public coordinates stop at city, campus, or institution precision. Home addresses for living private people never appear on public pages, and anyone whose living status is unknown is treated as living.',
   },
 ] as const;
 
@@ -103,8 +103,8 @@ export const ABOUT_SOURCE_LIBRARY_HANDOFF = {
 export const ABOUT_COLLECTIONS_HANDOFF = {
   href: '/archive',
   label: 'Browse the collections',
-  lede: 'Past the map and the records, the archive keeps sets you read in their own order, from every president on the record to the laws, the data, lives decade by decade, banned books and the memorial wall.',
-  line: 'If a collection isn’t on that list, it isn’t finished.',
+  lede: 'Beyond the map and individual records, the archive organizes material into focused collections covering presidential records, legislation, demographic data, biographies by decade, banned books, and the memorial wall.',
+  line: 'Collections appear here once they meet the same citation rules.',
 } as const;
 
 /**
@@ -121,30 +121,30 @@ export const ABOUT_COLLECTIONS_HANDOFF = {
 export const ABOUT_NEO = {
   heading: 'How the writing is made',
   rules: [
-    'The long-form writing here, the chapters and the articles, is narrated in a single voice. The voice is called Neo. Neo is not a person, not a byline, and signs nothing. It’s a written standard, and whoever, or whatever, is doing the writing has to work under it, which covers how a document gets quoted, which sentences have to carry a citation, and which endings are off limits.',
-    'AI drafts that prose. Saying so here is cheaper than letting you find it out. Every piece then goes through the same steps before anything publishes.',
-    "None of that can move the evidence bar. Voice never relaxes an evidence gate. Facts are gathered from fetched sources and checked before any prose is written, never from a model's memory, and load-bearing figures need two independent sources. When a detail can't be sourced, the scene is written without it.",
+    'Chapters and articles follow a single written standard called Neo. It is a style guide, not a person or a byline, and it sets rules for quoting documents and attaching citations.',
+    'AI drafts those pieces under that standard, and every piece goes through the same checks before publication.',
+    "Style edits never override an evidence gate. Facts are gathered from fetched sources and checked before any writing starts, never pulled from a model's memory. Load-bearing numbers require two independent sources; details that cannot be sourced are left out.",
   ],
   human: [
-    "I decide what gets researched, I read every lead and correction, and a release reaches the public site because a person activated it. None of that gets handed to a machine. When the archive is wrong, it's wrong in my name and I fix it where you can see it.",
+    'I decide what gets researched, I read every lead and correction, and a person triggers every release to the public site. When a record is wrong, I fix it publicly.',
   ],
   /** The passes a piece goes through, in order. Was the middle of one long paragraph. */
   steps: [
-    { title: 'Drafted', body: 'AI drafts the piece under the voice document.' },
+    { title: 'Drafted', body: 'AI drafts the piece under the written standard.' },
     {
-      title: 'Read',
-      body: 'Line by line against it, for voice and for the dignity of the people in the file.',
+      title: 'Edited',
+      body: 'Checked line by line for accuracy and respectful framing.',
     },
     {
-      title: 'Attacked',
-      body: 'A separate review hunts the sentence a specialist would write a letter about. A finding is a blocker the writer can’t overrule.',
+      title: 'Challenged',
+      body: 'A separate critical review flags unsupported claims or misleading omissions. Any finding blocks release.',
     },
-    { title: 'Gated', body: 'Code gates check source tiers, citations and length.' },
+    { title: 'Verified', body: 'Automated checks verify source tiers, citations, and length.' },
     { title: 'Released', body: 'A person activates the release.' },
   ],
-  hand: 'One part of this is made with a pen and stays that way. The cover plate on an article is a scan of a real drawing: dry felt-tip on cream paper, one weight of line, hatch fills, a sliver of burnt ochre. It is not a generated image and not a stock photo, and that’s enforced rather than promised. A plate whose file, link or caption points at a stock library or an image generator can’t publish.',
+  hand: 'Each article cover is a scanned ink drawing on paper. It is not a generated image and not a stock photo. The publishing check rejects any cover whose file, link, or caption points to a stock library or an image generator.',
   photographs:
-    "A photograph shown large, at the top of a record or beside the map on the front page, is that record's own sourced image, in its own color. Its credit and license sit right beside it. A few background textures, like paper fiber and a print dot screen, are made with an image generator. They're patterns, and they show no person, place, document or event.",
+    "Large photographs on record pages and the front page are each record's own sourced image, shown with its credit and license beside it. A few subtle background textures, such as paper grain and print dot screens, were generated as abstract patterns and depict no person, place, document, or event.",
 } as const;
 
 /**
@@ -155,21 +155,20 @@ export const ABOUT_NEO = {
  * itself and never stated its limits.
  */
 export const ABOUT_REFUSALS = [
-  'Claim to be complete. This archive is missing far more than it holds, and it says so on the pages where that matters.',
-  'Draw a point on the map sharper than its source supports. A record known to a county is shown as a county.',
-  'Publish a fact because a model produced it. Facts come from fetched sources and are checked before any of the writing starts.',
-  'Publish a living private person at a street address, or frame anyone as a case study in harm.',
-  'Fix a mistake quietly. Corrections are published, with the earlier wording still readable.',
-  "Treat Black history as a rebuttal of anyone else's. Presence here isn't a subtraction from another archive, and it isn't a claim that somebody else's experience didn't happen.",
-  'Ask you to make an account, or to identify yourself, in order to read anything here.',
+  'Claim to be complete. BlackStory holds a fraction of documented Black history and notes its gaps openly.',
+  'Draw a pin sharper than its source supports. A record known only to a county is placed at the county level.',
+  'Publish a fact because a model generated it. Facts come from fetched sources and are checked before writing starts.',
+  'Publish a living private person at a street address, or reduce anyone to a case study in harm.',
+  'Hide corrections. Every accepted fix is logged in the public errata with the earlier wording still readable.',
+  "Frame Black history as a rebuttal of anyone else's history. Documenting these places does not erase other archives.",
+  'Require an account or sign-in to read any public page.',
 ] as const;
 
 /** The invitation. Rendered above the take-part cards. */
 export const ABOUT_CONTRIBUTE = {
   heading: 'Add to it',
-  lede: 'Most of what’s missing here is already known by somebody, and often that somebody isn’t in an archive at all. You don’t need an account or a credential to hand it over.',
+  lede: 'Much of what is missing here is already known by local historians, families, and neighbors. You do not need an account or credentials to send a lead.',
   terms:
-    'I read every lead before anything is published. Nothing you send goes public on arrival, and nothing is published without a source someone else can check. If you tell the archive it’s wrong, you get a receipt code and a tracked outcome, not a thank-you note.',
-  direct:
-    'This is a side project. If you want to partner, or a form is the wrong shape for what you have, write to me:',
+    'I read every lead before anything is published. Submissions do not go live on arrival, and nothing publishes without a source another reader can check. Every correction receives a receipt code so you can track its outcome.',
+  direct: 'If you want to partner, or if the forms do not fit what you want to share, email',
 } as const;

@@ -1,11 +1,8 @@
 /**
  * Static methodology copy.
  *
- * Speaker: the archive states rules the software enforces. The first-person sentences on the
- * page are the maker's commitments and are marked as such where they are used.
- *
- * Each section opens on its one-sentence answer (`lead`). Enumerations that used to hide inside
- * paragraphs are lists here, so the page can draw them as lists.
+ * Written in plain, direct prose: every section opens on its rule, lists carry enumerations,
+ * and every capability matches what the code enforces. No specific model or vendor is named.
  *
  * THE GRADE DEFINITIONS LIVE HERE AND NOWHERE ELSE. Every other page links to
  * `/methodology#evidence-grades` rather than restating them. They describe the one rule in
@@ -13,13 +10,14 @@
  * changes, these sentences change with it.
  */
 export const METHODOLOGY_INTRO_LEDE =
-  'This page is the receipt for everything else on the site. It covers how a record gets in, what its grade means, why the map never draws a point sharper than its source, and what happens when a record touches someone who’s still living.';
+  'A local agent handles daily triage, research, and drafting; an independent reviewer checks every claim word for word against saved source text; and nothing publishes until automated rules and the site owner clear it.';
 
 export const METHODOLOGY_PAGE_SECTIONS: readonly {
   readonly id: string;
   readonly label: string;
 }[] = [
   { id: 'how-a-record-gets-in', label: 'How a record gets in' },
+  { id: 'how-the-archive-runs', label: 'How the archive runs day to day' },
   { id: 'evidence-grades', label: 'Evidence grades' },
   { id: 'editorial-standards', label: 'Editorial standards' },
   { id: 'how-a-point-is-drawn', label: 'How a point is drawn' },
@@ -30,69 +28,196 @@ export const METHODOLOGY_PAGE_SECTIONS: readonly {
   { id: 'internet-archive', label: 'Internet Archive' },
 ] as const;
 
-/* —— How a record gets in ————————————————————————————————————————————————————— */
+/* == How a record gets in ===================================================== */
 
 export const ADMISSION_LEAD =
-  'Before a record publishes, it has to be pinned to a real place, and its claims have to check out against the sources they cite.';
+  'Before a record publishes, it has to be tied to a real place, backed by saved source text, and cleared by an independent reviewer that did not write it.';
 
 /** The admission pipeline, in the order it runs. */
 export const ADMISSION_STEPS = [
   {
     title: 'Found',
-    body: 'A research run turns up a candidate and the sources that mention it.',
+    body: 'A research batch or a reader tip turns up a subject and the sources that mention it.',
   },
   {
     title: 'Placed',
-    body: 'It’s pinned to a state, a city, a campus or a documented site.',
+    body: 'The record is pinned to a state, county, city, campus, or documented site, never sharper than its source.',
   },
   {
     title: 'Checked',
-    body: 'An AI check tests each proposed claim against a saved copy of its source.',
+    body: 'An independent reviewer checks each claim and sentence against a saved copy of the cited source.',
   },
   {
     title: 'Published',
-    body: 'A last set of automated checks decides, and then a person turns the release on.',
+    body: 'Automated privacy, duplicate, and grade checks run last, and the site owner publishes the batch.',
   },
 ] as const;
 
 export const ADMISSION_GREEN_BOOK_NOTE =
-  'Listings from the Negro Motorist Green Book skip the model check. Instead, a program confirms that the name, address, kind of business and edition year appear exactly in the New York Public Library’s digitized listing data, and each one is marked as a registry listing. The address is the one printed in that edition, and the business may be long gone.';
+  'Listings from the Negro Motorist Green Book skip the prose model check. A script confirms that the name, address, business type, and edition year match the New York Public Library digitized listing data, and labels each one as a registry listing. The address reflects that printed edition; the business may no longer exist.';
 
-/** The maker's commitment, kept in his voice. */
+/** The maker's commitment, kept in first person. */
 export const ADMISSION_OWNERSHIP =
-  'The model check tests what a source supports, and it can still miss an error in the source. There’s more here than one person can read, so I built these checks and I answer for them. When one gets something wrong, that’s on me, and I fix it where you can see it.';
+  'Automated checks verify whether a source supports a sentence, and they can still miss an error inside the source itself. There is more history here than one person can read alone, so I built these rails and I answer for them. When a record gets something wrong, that is on me, and the fix is logged where you can read it.';
+
+/** Five sequential gates every drafted record must pass before staging or release. */
+export const VERIFICATION_GATES = [
+  {
+    step: '01',
+    gate: 'Source capture',
+    checks:
+      'Fetches cited pages directly and keeps a private copy only while reuse terms allow it.',
+    onFail: 'An unreachable, blocked, or unvetted host stops the claim.',
+  },
+  {
+    step: '02',
+    gate: 'Claim review',
+    checks:
+      'An independent reviewer checks each claim against the saved source text. Quoted words must match verbatim.',
+    onFail: 'Any misquoted or unsupported claim is rejected and logged.',
+  },
+  {
+    step: '03',
+    gate: 'Wording lock',
+    checks:
+      'Every sentence in the summary and historical context ties back to an approved claim and locks to that exact wording.',
+    onFail: 'Any later edit or stray fact clears the approval until re-checked.',
+  },
+  {
+    step: '04',
+    gate: 'Privacy & duplicates',
+    checks:
+      'Blocks living-person street addresses, unreviewed living people, withdrawn entries, and duplicate records.',
+    onFail: 'The record stays off the public release.',
+  },
+  {
+    step: '05',
+    gate: 'Grade & publish',
+    checks:
+      'Calculates the A, B, or C grade from independent sources, queues the batch for owner review, and logs later fixes to Errata.',
+    onFail: 'Held for the site owner before release.',
+  },
+] as const;
 
 /** What the publish path holds every record to. */
 export const METHODOLOGY_PUBLISH_RULES = [
   {
     title: 'Every claim comes with a source',
-    body: 'Every public claim carries citations you can open, and the record carries a grade you can read for yourself.',
+    body: 'Every public claim carries citations you can open, and the record carries a grade computed from the same rule across the site.',
   },
   {
     title: 'Sources that disagree stay disagreeing',
-    body: 'When two sources conflict, the record says so and names both readings. Neither one gets quietly dropped so the page can sound settled.',
+    body: 'When two sources conflict on a date, name, or fact, the record states the disagreement and attributes each reading. Neither citation is dropped to force a clean pass.',
   },
   {
     title: 'A fix never erases what it fixed',
-    body: 'A fix gets added to a record, and the earlier wording stays readable. A withdrawn record keeps its address too, so an old link doesn’t quietly go dead.',
+    body: 'Corrections update the record in place and append a dated entry to the public errata log. Withdrawn records keep their address so old links explain what happened.',
   },
   {
-    title: 'Living people aren’t put on the map at home',
-    body: 'Home addresses stay off public pages, and a point gets widened to a larger area before it’s drawn.',
+    title: 'Living people stay off the map at home',
+    body: 'Home addresses stay off public pages, and coordinates widen to a broader area before anything is drawn.',
   },
 ] as const;
 
 export const VERIFICATION_STEPS = [
-  'Checking starts with the sources closest to the event, or closest to the moment the record itself was made.',
-  'Where primary material is thin, a claim has to hold up against independent scholarship before it counts as corroborated.',
-  'When sources contradict each other, that goes into the notes on those sources. It doesn’t get dropped.',
-  'Every change is added to the revision log with a note on what changed, so nothing gets edited silently.',
+  'Verification starts with the records closest to the event or closest to when the institution or site existed.',
+  'When primary material is thin, a claim must hold up against independent scholarship before it counts as corroborated.',
+  'When sources contradict each other, the conflict stays visible in the text and citations.',
+  'Post-release edits write a dated entry to the errata log so nothing changes without a public record.',
 ] as const;
 
-/* —— Evidence grades ————————————————————————————————————————————————————————— */
+/* == How the archive runs day to day ========================================== */
+
+export const OPERATIONS_LEAD =
+  'One person runs BlackStory with four separate roles: a local agent that handles daily research and triage, an independent reviewer that checks every claim, automated rules enforced in code, and the site owner who publishes.';
+
+/** Separation of powers across the four operational roles. No vendor or model names. */
+export const OPERATIONS_ROLES = [
+  {
+    step: '01',
+    role: 'Local agent',
+    scope: 'Daily research, triage, and drafting',
+    handles: [
+      'Reviews incoming reader tips, questions, and correction reports',
+      'Picks thin records in small batches and checks saved source copies before fetching new pages',
+      'Gathers missing evidence from archives and drafts cited summaries',
+      'Tracks rejected claims, name mix-ups, and missing topics between batches',
+    ],
+    cannotDo: 'Cannot approve its own claims, override privacy rules, or publish directly.',
+  },
+  {
+    step: '02',
+    role: 'Independent reviewer',
+    scope: 'Second-opinion claim and wording check',
+    handles: [
+      'Runs on a separate AI provider from the local agent, in an isolated session',
+      'Reads only the record name, the proposed claim or summary, and the saved source text',
+      'Rejects partial, guessed, or overstated claims and flags namesake mix-ups',
+      'Logs every approval and rejection so nothing passes without a record',
+    ],
+    cannotDo: 'Never sees the local agent’s notes or reasoning, and cannot publish.',
+  },
+  {
+    step: '03',
+    role: 'Automated rules',
+    scope: 'Hard checks enforced in code before saving',
+    handles: [
+      'Confirms every quoted passage appears word for word in the saved source text',
+      'Locks approved wording so any later edit clears approval until re-checked',
+      'Calculates the A, B, or C grade and blocks duplicates or living-person street addresses',
+      'Drops expired source copies and clears text when a source is withdrawn',
+    ],
+    cannotDo: 'Cannot judge historical meaning or spot an error inside a primary source.',
+  },
+  {
+    step: '04',
+    role: 'Site owner',
+    scope: 'Editorial policy, hard calls, and publishing',
+    handles: [
+      'Sets editorial policy, privacy limits, and which publishers count as independent',
+      'Resolves held records, contested history, and living-person questions',
+      'Reviews finished batches before publishing them to the live site',
+      'Answers publicly for mistakes and signs off on major corrections',
+    ],
+    cannotDo: 'Cannot rewrite a live record without adding a public errata entry.',
+  },
+] as const;
+
+export const OPERATIONS_DAY_TO_DAY = [
+  'Work runs in small batches (around 50 records at a time) instead of open-ended scraping. After every two batches, the run pauses to audit rejected claims, name mix-ups, and missing topics.',
+  'Saved source copies are checked before any new fetch runs, so the archive does not repeatedly hit libraries or re-read pages it already holds.',
+  'If a batch shows an unusual number of rejected claims or weak sources, work stops until the root problem is fixed.',
+  'Older records published before these checks existed are being re-checked and upgraded batch by batch rather than assumed complete.',
+] as const;
+
+/** Four-step accountability loop when a reader challenges a record. */
+export const CORRECTION_LOOP_STEPS = [
+  {
+    step: '01',
+    title: 'Report & receipt',
+    body: 'A reader submits a correction or dispute at /corrections and receives a tracking receipt.',
+  },
+  {
+    step: '02',
+    title: 'Local agent triage',
+    body: 'The local agent opens the submission, checks the cited sources, and gathers any missing evidence.',
+  },
+  {
+    step: '03',
+    title: 'Independent review',
+    body: 'Any revised claim or wording goes back through the independent reviewer and verbatim quote check.',
+  },
+  {
+    step: '04',
+    title: 'In-place fix & errata',
+    body: 'The live record updates and a dated entry publishes to /errata and its JSON and RSS feeds.',
+  },
+] as const;
+
+/* == Evidence grades ========================================================== */
 
 export const GRADES_LEAD =
-  'Every record carries one letter, A, B or C. One rule sets it, and the rule is the record’s strongest claim, capped by how many independent sources back it.';
+  'Every record carries one letter: A, B, or C. One rule sets it from the strongest claim on the record, capped by how many independent sources back it.';
 
 /**
  * The record grade, stated once. The letters are the ones the register, the map and every record
@@ -116,51 +241,51 @@ export const RECORD_GRADE_DEFINITIONS = [
   {
     grade: 'Not graded',
     meaning:
-      'No claim on the record cites a source yet. That means it hasn’t been assessed, which isn’t the same as a poor grade.',
+      'No claim on the record cites a source yet. That means it has not been assessed, which is different from a poor grade.',
   },
 ] as const;
 
 /** The rule's inputs, in words. */
 export const GRADE_RULE_NOTES = [
-  'Each claim has its own level (high, medium or low), and the record shows it as that claim’s own letter.',
-  'Independent means a different publisher. Wikipedia and the record’s own registry listing get cited, but neither counts toward the two.',
-  'A grade is printed as a word beside its lights, and the number of lights lit carries it too, so you never have to read it from a color.',
-  'A grade measures how independent the sources are and how close they sit to the event. Crime statistics never go into it, and neither does any framing built around violence.',
+  'Each claim carries its own level (high, medium, or low), and the record displays it beside that claim.',
+  'Independent means a different publisher or upstream work. Wikipedia and the record’s own registry listing get cited when relevant, but neither counts toward the two.',
+  'A grade always prints as a letter beside its lights, and the count of lit lights matches it, so you never have to read it from color alone.',
+  'A grade measures source independence and closeness to the record. Crime statistics and violence-based framing never enter the grade.',
 ] as const;
 
-/* —— Editorial standards ———————————————————————————————————————————————————— */
+/* == Editorial standards ====================================================== */
 
-/** Defensibility rails: what a hostile reader can hold any public record to. */
+/** Defensibility rails: what a skeptical reader can hold any public record to. */
 export const EDITORIAL_STANDARDS = [
   {
     title: 'A high-stakes claim needs two independent sources',
-    body: 'Wikipedia and other aggregators can bring a claim into review, but they can’t back it up alone. The second source has to be one that could have disagreed, which means different custody, a different method or a different institution. A “first” or an “only,” or a designation that says a place shut people out, needs an institutional or scholarly source.',
+    body: 'Wikipedia and aggregators can bring a claim into review, but they cannot back it up alone. A second source has to be one that could have disagreed: different custody, a different method, or a different institution. Any "first," "only," or exclusion claim needs institutional or scholarly backing and a counter-search.',
   },
   {
-    title: 'Quotes have to match the source word for word',
-    body: 'Every fact in a record’s write-up points to a specific piece of evidence and quotes it exactly, from the text the drafter was given. If the quote isn’t in that text character for character, the draft is rejected before it goes any further.',
+    title: 'Quotes must match the saved source word for word',
+    body: 'Every factual claim points to a saved source copy and quotes it verbatim. If the quote does not appear character for character in that text, automated rules reject it before it can be approved.',
   },
   {
-    title: 'When the evidence isn’t there, the record waits',
-    body: 'If the saved sources can’t support an entry worth publishing, the record is refused or put off. Filler prose doesn’t stand in for a history nobody has found yet.',
+    title: 'When the evidence is missing, the record waits',
+    body: 'If saved sources cannot support a grounded entry, the record waits. Filler prose never replaces history that has not been sourced yet.',
   },
   {
-    title: 'Summaries run 400 to 900 characters',
-    body: 'The floor is 400 characters and the hard ceiling is 900. A summary can come in shorter only when the search for evidence has run out and the draft says so, with the reason. A blank reason doesn’t count.',
+    title: 'Summaries stay concise and grounded (160 to 1,200 characters)',
+    body: 'Drafts target 250 to 700 characters, with hard limits at 160 and 1,200. A shorter best-effort draft is held back from release unless the search was exhausted and the reason is recorded.',
   },
   {
     title: 'Sundown towns and racial violence are documented history, not spectacle',
-    body: 'Exclusion and violence are written from dated, sourced records. A record opens on what people did and why the place matters before it gets to the harm. There’s no lurid detail, and a town is never described as it is today on the strength of a historical designation alone.',
+    body: 'Exclusion and violence are written from dated, sourced records. A record opens on what people built and why the place mattered before covering harm. No lurid detail appears, and a town is never described as it is today from a historical designation alone.',
   },
 ] as const;
 
-/* —— How a point is drawn ————————————————————————————————————————————————————— */
+/* == How a point is drawn ===================================================== */
 
 export const PRECISION_LEAD =
-  'A record is never drawn sharper than its sources support, and exact home addresses aren’t drawn at all.';
+  'A record is never drawn sharper than its sources support, and exact home addresses for living people stay off the map.';
 
 export const PRECISION_CONTEXT =
-  'Place is how this archive is organized. It’s also the field most likely to put a living person on a map at their own front door, so it gets the strictest rules on the site.';
+  'Place organizes this archive. It is also the field most likely to expose a living person at their front door, so it carries the strictest bounds on the site.';
 
 /**
  * The precision steps a public point can take, coarsest first. `precision` is the stored value the
@@ -179,76 +304,79 @@ export const PRECISION_LEVELS = [
 ] as const;
 
 export const DIGNITY_RULES = [
-  'Public precision runs from the whole country down to a campus or an institution. It never reaches a street address or exact home coordinates for a living person.',
-  'A point is drawn no sharper than the precision stored for the public. A point that’s been widened is never labeled as an exact address.',
-  'Records near violence don’t get red or alarm colors, and there’s no crime heat map. Color is never the only signal.',
-  'If nobody knows whether a person is living, they’re treated as living. Current home addresses don’t appear on public pages or in links that hand you off to another site.',
-  'Hard history is documented wherever the sources support it. The default view is still presence, meaning people, institutions and places across time.',
+  'Public precision runs from national down to a campus or documented institution. It never reaches a living person’s street address or home coordinates.',
+  'A point is drawn no sharper than its stored public precision. A widened area is never labeled as an exact address.',
+  'Violence-adjacent records never use red alarm hues or crime heat maps. Color is never the sole signal.',
+  'When sources do not confirm whether a person is deceased, the archive treats them as living and withholds residential precision.',
+  'Hard history is documented wherever sources support it, while the default view stays centered on presence: people, institutions, and places over time.',
 ] as const;
 
 export const LIMITATION_RULES = [
-  'Coverage is uneven across places and eras. A blank spot on the map doesn’t prove nothing happened there. It may just mean the sources haven’t cleared the checks yet.',
-  'A fact that rests on one source is published with a note saying how sure that is, and why.',
-  'Outside statistics (the census, the ACS, series that agencies report voluntarily) come with their own gaps. Who took part and what was suppressed are part of reading the number.',
-  'Links rot and archives go missing. Where a web source was saved, the saved copy travels with the citation. Where it wasn’t, you can see the gap.',
+  'Coverage is uneven across counties and decades. An empty stretch on the map does not mean nothing happened there; it means records have not cleared review yet.',
+  'A single-source fact publishes with a lower grade so you can see how thin its backing is.',
+  'Published agency statistics (Census, ACS, BJS, HMDA, SCF) carry their own collection limits and suppression rules.',
+  'Web links decay. Where a source was archived, the snapshot link travels with the citation; where it was not, the gap stays visible.',
 ] as const;
 
-/* —— How it holds together ———————————————————————————————————————————————————— */
+/* == How it holds together ==================================================== */
 
 export const STRUCTURE_LEAD =
-  'One record is a subject, its claims, the citations under each claim and a grade. The site shows that same catalog three ways.';
+  'One record holds a subject, individual claims, verifiable citations under each claim, and a single grade. The site renders that same catalog three ways.';
 
 export const RECORD_ANATOMY_STEPS = [
-  { title: 'Subject', body: 'The person, place, school, business or event.' },
-  { title: 'Claims', body: 'One statement each, with its own level.' },
-  { title: 'Citations', body: 'The sources under each claim, which you can open.' },
-  { title: 'Grade', body: 'One letter, set by how many independent sources agree.' },
+  { title: 'Subject', body: 'The person, place, school, business, law, invention, or event.' },
+  { title: 'Claims', body: 'One specific statement each, checked against saved source text.' },
+  { title: 'Citations', body: 'The publishers, links, and archived snapshots under each claim.' },
+  { title: 'Grade', body: 'One letter, set by claim strength and independent source count.' },
 ] as const;
 
 export const CATALOG_VIEWS = [
-  { title: 'Records', body: 'The whole archive as a list, filtered and sorted.' },
-  { title: 'Map', body: 'The same records, drawn at the precision each one carries.' },
-  { title: 'Record page', body: 'One record in full: claims, citations, grade and history.' },
+  { title: 'Archive list', body: 'The released catalog as a filterable, sortable ledger.' },
+  { title: 'Map', body: 'The same records, drawn strictly at the precision each one carries.' },
+  {
+    title: 'Record page',
+    body: 'A single record in full, with its claims, citations, grade, and revision trail.',
+  },
 ] as const;
 
-/* —— Lives across the decades ——————————————————————————————————————————————— */
+/* == Lives across the decades ================================================= */
 
 export const LIVES_METHOD_LEAD =
-  'Lives puts published federal statistics next to sourced voices, places, laws and records, one question about daily life at a time, decade by decade.';
+  'Lives places published federal statistics beside sourced voices, places, laws, and records, decade by decade, without inventing automated causal claims.';
 
 /** The rules the Lives lede used to run together in one paragraph. */
 export const LIVES_METHOD_POINTS = [
-  'The full decade and region tables are in the evidence appendix.',
-  'Every figure says who it counts.',
-  'When the page says how something felt, it’s quoting a named speaker.',
-  'What a rule led to is either shown next to the numbers with no causal claim, or stated as a claim that cleared its own source check.',
-  'From 1913 on, published incomes are restated in comparison-year dollars using the CPI. That doesn’t invent a historical price tag for a modern product.',
+  'Full decade and region tables sit in the evidence appendix.',
+  'Every figure names the exact population or household group it counts.',
+  'When a page describes how life felt, it quotes a named speaker with attribution.',
+  'Laws and policies appear beside measured indicators as context, never as an automated claim of percent effect.',
+  'From 1913 on, published incomes are restated in comparison-year dollars using CPI-U-RS without inventing historical price tags.',
 ] as const;
 
 export const LIVES_METHOD_RULES = [
   {
-    title: 'Who’s counted comes first',
-    body: 'Every measure prints the people or households it describes. Tenure and household income stay household measures, and schooling names its age range. The page never says "you would have been."',
+    title: 'Who is counted comes first',
+    body: 'Every measure states the people or households it describes. Tenure and household income stay household measures, and schooling names its age range.',
   },
   {
-    title: 'Published, derived, modeled',
-    body: 'Observed figures come from agency tables. Derived income uses the chained CPI-U-RS. Modeled affordability compares rent or home value to income from the same year, and it’s labeled as modeled. Class based on occupation never goes into an affordability model.',
+    title: 'Published, derived, and modeled stay labeled',
+    body: 'Observed figures come directly from agency tables. Derived income uses chained CPI-U-RS. Modeled affordability compares rent or home value to same-year income and is marked as modeled.',
   },
   {
-    title: 'A topic shows up when it’s sourced',
-    body: 'Housing, school, policy, justice, testimony and war appear only once there’s sourced material ready for them. Unfinished placeholders stay off the public pages. Where a note says the history is missing, it names what was searched. The broader series on Data are somewhere to go next, and they aren’t broken out by Lives region. Crime heat maps are forbidden.',
+    title: 'A topic appears only when sourced',
+    body: 'Housing, school, policy, justice, testimony, and war appear only once sourced material exists for them. Missing stretches state what was searched rather than hiding behind placeholders.',
   },
   {
-    title: 'Every group is drawn alike, and every rule is described',
-    body: 'Each group’s bar has the same height and weight, so you can read a gap by eye. Every rule that began in a stretch is listed with what it did. What followed a rule is stated on that rule’s own card, from its record and with its source, and never next to the measured gap.',
+    title: 'Every group is drawn on the same scale',
+    body: 'Comparison bars share the same baseline and height so gaps read honestly by eye. Statutes appear on their own cards with sources rather than stapled to a gap as proof of causation.',
   },
   {
     title: 'How a voice reached the page',
-    body: 'Each account says whether the words are the speaker’s own writing, were told to a writer, were reported by an observer, or come from a recorded interview, and it names the writer or interviewer. Recordings play from the archive that holds them and are never copied here. A stretch with no published comparison appears only when there’s sourced history to tell, and it says why there’s no figure.',
+    body: 'Each account states whether the words were written by the speaker, told to an interviewer, or reported by an observer, naming the recorder. Audio plays from its holding archive and is never copied here.',
   },
   {
     title: 'No community review yet',
-    body: 'No community reviewer has read the first-person accounts on Lives yet, and as of September 2026 that review hasn’t been asked for. When it is, this entry will name who was asked and what they said.',
+    body: 'No community reviewer has read the first-person accounts on Lives yet, and as of September 2026 that review has not been requested. When it happens, this note will name who reviewed them and what changed.',
   },
 ] as const;
 
@@ -257,33 +385,33 @@ export const LIVES_METHOD_RULES = [
  * same credit stands under each Portrait.
  */
 export const FIGURE_LINEAGE_CREDIT =
-  'A Portrait view on Data follows the forms of the data portraits W.E.B. Du Bois made for the 1900 Paris Exposition, and it’s drawn from the same numbers as the plain chart and the table.';
+  'Portrait views on Data follow the graphic forms W.E.B. Du Bois created for the 1900 Paris Exposition, drawn from the same underlying tables as the standard charts.';
 
-/* —— Where the evidence comes from ——————————————————————————————————————————— */
+/* == Where the evidence comes from ============================================ */
 
 /** Canonical public source-library room. Methodology keeps a hash handoff for old links. */
 export const METHODOLOGY_SOURCE_LIBRARY_HREF = '/sources';
 
 export const SOURCE_LIBRARY_LEAD =
-  'Every public claim traces back to a publisher you can open. The source library lists every one the archive cites, with how many records cite it.';
+  'Every public claim traces to a publisher you can open. The source library lists every cited publisher and how many records rely on it.';
 
 /** The evidence chain from discovery to a reader-facing citation. */
 export const SOURCE_LINEAGE_STAGES = [
   {
     title: 'Research run',
-    body: 'A search with a set scope finds a possible claim and the web address it came from.',
+    body: 'A research batch turns up a claim and the page it came from.',
   },
   {
     title: 'Capture',
-    body: 'The cited page is fetched, or saved in the Wayback Machine, so a dead link doesn’t take the reading with it.',
+    body: 'The cited page is fetched and saved privately for review, or linked to a Wayback snapshot, so link rot does not erase verification.',
   },
   {
     title: 'Citation',
-    body: 'The claim keeps the publisher, the address and the excerpt the drafter was given.',
+    body: 'The claim keeps its publisher, link, source identity, and exact quote.',
   },
   {
     title: 'Record',
-    body: 'The citation reaches a public page with a grade and a bibliography you can open.',
+    body: 'The citation reaches the public page with its grade and clickable bibliography.',
   },
 ] as const;
 
@@ -294,46 +422,62 @@ export const SOURCE_LINEAGE_STAGES = [
 export const SOURCE_PUBLISHER_KINDS = [
   {
     kind: 'Government archive',
-    body: 'Federal and state archives, registers, and custody systems that hold primary records.',
+    body: 'Federal and state archives, registers, and custody systems holding primary records.',
     examples: 'National Archives, Library of Congress, NPS National Register of Historic Places',
   },
   {
     kind: 'Government agency',
-    body: 'Statistical and regulatory series published by a public agency on its own site.',
+    body: 'Statistical and regulatory series published directly by a public agency.',
     examples:
-      'U.S. Census Bureau, Bureau of Justice Statistics, HUD, Federal Reserve Board, United States Sentencing Commission',
+      'U.S. Census Bureau, Bureau of Justice Statistics, HUD, Federal Reserve Board, U.S. Sentencing Commission',
   },
   {
     kind: 'Court or legal',
-    body: 'Opinions, dockets, and legal repositories where a claim rests on a filed record.',
-    examples: 'State supreme courts, federal district archives',
+    body: 'Opinions, dockets, statutes, and filed legal repositories.',
+    examples: 'U.S. Statutes at Large, state supreme courts, federal district archives',
   },
   {
     kind: 'Academic library or archive',
-    body: 'University presses, digital libraries, and curated finding aids.',
-    examples: 'IPUMS NHGIS, state historical society collections',
+    body: 'University presses, digital special collections, and curated finding aids.',
+    examples: 'IPUMS NHGIS, state historical society collections, HBCU archives',
   },
   {
     kind: 'Museum and heritage nonprofit',
-    body: 'Institutions and nonprofits that look after local history and can show where their material came from.',
-    examples: 'Smithsonian-affiliated collections, state heritage trusts',
+    body: 'Collecting institutions and heritage trusts that document their provenance.',
+    examples: 'Smithsonian collections, state heritage trusts, local historical societies',
   },
   {
     kind: 'News and reference',
-    body: 'News reporting and reference works. They can bring a claim into review, but they never back one up alone.',
-    examples: 'Regional newspapers, encyclopedias, NPR',
+    body: 'Vetted newspapers and edited reference works. Useful as leads or context, and held to independent corroboration for high-stakes claims.',
+    examples: 'Black press archives, regional newspapers, state encyclopedias, NPR',
   },
 ] as const;
 
-/* —— Living person protection ———————————————————————————————————————————————— */
+export const SOURCE_CORROBORATION_GROUPS = {
+  counts: [
+    'Federal & state archives (NARA, LOC, NPS)',
+    'Public agency data (Census, BJS, HUD, Fed)',
+    'Courts, statutes & filed legal records',
+    'Universities, HBCU & historical society archives',
+    'Museums, heritage trusts & vetted newsrooms',
+  ],
+  discoveryOnly: [
+    'Wikipedia & Wikidata (discovery leads only)',
+    'Scraped aggregators & mirror directories',
+    'Unrecognized hosts without authority review',
+    'Same-publisher copies or syndicated reprints',
+  ],
+} as const;
+
+/* == Living person protection ================================================= */
 
 export const METHODOLOGY_DIGNITY_LINE =
-  'People are named, and named with the role, place and time the sources give them. Nobody here is background texture for a map.';
+  'People are named with the role, place, and time the sources give them. Nobody here is background texture for a map.';
 
 export const LIVING_LEAD =
-  'When the sources don’t say whether someone is living, the archive treats them as living and publishes accordingly.';
+  'When sources do not confirm whether someone is deceased, the archive treats them as living and holds residential details back.';
 
-/* —— Internet Archive —————————————————————————————————————————————————————— */
+/* == Internet Archive ========================================================= */
 
 export const INTERNET_ARCHIVE_LEAD =
-  'BlackStory links out to preserved copies. It doesn’t republish full pages from other sites.';
+  'BlackStory links out to preserved snapshots. It never republishes full third-party web pages.';

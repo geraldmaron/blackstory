@@ -180,6 +180,11 @@ SELECT
   ) AS enrichment_draft_unstaged
 FROM research.landscape_candidates lc
 WHERE lc.id = ANY($1::text[])
+  AND NOT EXISTS (
+    SELECT 1 FROM canonical.entities me
+     WHERE me.id IN (lc.id, lc.source_item_id)
+       AND me.merge_state->>'status' = 'absorbed'
+  )
 ORDER BY lc.id
 `;
 
@@ -231,6 +236,11 @@ SELECT
   ) AS enrichment_draft_unstaged
 FROM research.landscape_candidates lc
 WHERE lc.lane = $1
+  AND NOT EXISTS (
+    SELECT 1 FROM canonical.entities me
+     WHERE me.id IN (lc.id, lc.source_item_id)
+       AND me.merge_state->>'status' = 'absorbed'
+  )
 ORDER BY lc.id
 `;
 
@@ -1118,6 +1128,48 @@ async function main(): Promise<void> {
           ),
         ],
       );
+    }
+    if (correctedIds.size > 0) {
+      const hasSnapshots = (
+        await client.query(
+          `SELECT to_regclass('published.materialized_snapshots') IS NOT NULL AS present`,
+        )
+      ).rows[0]?.present;
+      if (hasSnapshots) {
+        const correctedNames = prepared
+          .filter((row) => correctedIds.has(row.id))
+          .map((row) => (projectionString(row.entityRow.projection, 'displayName') ?? '').trim())
+          .filter(Boolean)
+          .sort((a, b) => a.localeCompare(b));
+        if (correctedNames.length > 0) {
+          const nowIso = new Date().toISOString();
+          const errataEntry = {
+            id: `errata_live_correction_${nowIso.replace(/[^0-9]/gu, '').slice(0, 14)}_${correctedNames.length}`,
+            timestamp: nowIso,
+            changeType: 'correction',
+            headline:
+              correctedNames.length === 1
+                ? `${correctedNames[0]}: record text and citations updated`
+                : `${correctedNames.length} published records updated after review`,
+            summary:
+              correctedNames.length === 1
+                ? `Updated ${correctedNames[0]} in place after independent claim and public-text review.`
+                : `Updated ${correctedNames.length} published records in place after independent claim and public-text review.`,
+            affectedRecords: correctedNames,
+          };
+          await client.query(
+            `INSERT INTO published.materialized_snapshots (name, payload, updated_at)
+             VALUES ('public-errata-corrections-v1', jsonb_build_object('entries', jsonb_build_array($1::jsonb)), now())
+             ON CONFLICT (name) DO UPDATE
+             SET payload = jsonb_build_object(
+                   'entries',
+                   jsonb_build_array($1::jsonb) || COALESCE(published.materialized_snapshots.payload->'entries', '[]'::jsonb)
+                 ),
+                 updated_at = now()`,
+            [JSON.stringify(errataEntry)],
+          );
+        }
+      }
     }
     // A retraction recorded while this run worked must still withdraw the record, so the
     // decisions are read again as the last step. Existing decision rows are share-locked until

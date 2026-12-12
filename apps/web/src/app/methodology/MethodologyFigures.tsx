@@ -1,20 +1,150 @@
 /**
- * The figures on `/methodology`, drawn in HTML so they reflow, read in order and take both themes
- * from the tokens: the grade key, the grade rule as a table, and the precision ladder.
+ * Visual figures on `/methodology`, built in semantic HTML and CSS tokens so they reflow
+ * cleanly across desktop, split-pane, and mobile viewports in both light and dark themes.
  *
- * The grade table is generated from `confidenceTierFromEvidenceInputs` itself rather than typed
- * out, so the figure cannot drift from the rule it explains.
+ * The grade table is generated directly from `confidenceTierFromEvidenceInputs` via `gradeFor`,
+ * so the figure cannot drift from the live rule.
  */
 import React from 'react';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 import { GradeMeter } from '../../components/evidence/EvidenceList';
 import { recordMarkFor } from '../../lib/map-experience/geo-precision';
 import { gradeFor, meterLevelFor } from './grade-rule';
-import { PRECISION_LEVELS, RECORD_GRADE_DEFINITIONS } from './methodology-copy';
+import {
+  CORRECTION_LOOP_STEPS,
+  OPERATIONS_ROLES,
+  PRECISION_LEVELS,
+  RECORD_GRADE_DEFINITIONS,
+  SOURCE_CORROBORATION_GROUPS,
+  SOURCE_LINEAGE_STAGES,
+  VERIFICATION_GATES,
+} from './methodology-copy';
 
 void React;
 
 export { gradeFor };
+
+/** Visual 5-gate filter showing pass flow vs. hold/quarantine branches before publication. */
+export function VerificationGateDiagram() {
+  return (
+    <figure className="ds-meth-diagram" aria-label="Five verification gates before publication">
+      <figcaption className="ds-meth-diagram__caption">
+        Five gates between a draft and a public page. Any failure stops the record at that gate.
+      </figcaption>
+      <ol className="ds-gate-flow">
+        {VERIFICATION_GATES.map((item) => (
+          <li key={item.step} className="ds-gate-card">
+            <div className="ds-gate-card__head">
+              <span className="ds-gate-card__num">{item.step}</span>
+              <strong className="ds-gate-card__title">{item.gate}</strong>
+            </div>
+            <p className="ds-gate-card__body">{item.checks}</p>
+            <div className="ds-gate-card__stop">
+              <span className="ds-gate-card__stop-tag">Hold</span>
+              <span>{item.onFail}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+/** Four-role separation of powers across daily archive operations (no model names). */
+export function OperationsLoopDiagram() {
+  return (
+    <figure
+      className="ds-meth-diagram"
+      aria-label="Separation of duties across local agent, independent reviewer, automated rules, and site owner"
+    >
+      <figcaption className="ds-meth-diagram__caption">
+        Who handles what day to day, and the hard boundary each role cannot cross.
+      </figcaption>
+      <ol className="ds-ops-grid">
+        {OPERATIONS_ROLES.map((item) => (
+          <li key={item.step} className="ds-ops-card">
+            <div className="ds-ops-card__head">
+              <span className="ds-ops-card__step">{item.step}</span>
+              <div>
+                <strong className="ds-ops-card__role">{item.role}</strong>
+                <span className="ds-ops-card__scope">{item.scope}</span>
+              </div>
+            </div>
+            <ul className="ds-ops-card__list">
+              {item.handles.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <p className="ds-ops-card__limit">
+              <strong>Boundary:</strong> {item.cannotDo}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+/** Visual comparison of corroborating source lineages vs. discovery-only leads. */
+export function SourceLadderDiagram() {
+  return (
+    <figure
+      className="ds-meth-diagram"
+      aria-label="Evidence chain and what counts toward independent corroboration"
+    >
+      <figcaption className="ds-meth-diagram__caption">
+        How a URL becomes a citation, and which source types count toward independent corroboration.
+      </figcaption>
+      <ol className="ds-lineage-strip" aria-label="Evidence lineage stages">
+        {SOURCE_LINEAGE_STAGES.map((stage, index) => (
+          <li key={stage.title} className="ds-lineage-strip__step">
+            <span className="ds-lineage-strip__index">{index + 1}</span>
+            <strong className="ds-lineage-strip__title">{stage.title}</strong>
+            <p className="ds-lineage-strip__body">{stage.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="ds-corrob-split">
+        <div className="ds-corrob-col ds-corrob-col--counts">
+          <p className="ds-corrob-col__head">Counts toward corroboration</p>
+          <ul className="ds-corrob-col__list">
+            {SOURCE_CORROBORATION_GROUPS.counts.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="ds-corrob-col ds-corrob-col--bridge">
+          <p className="ds-corrob-col__head">Discovery lead only (never counts toward two)</p>
+          <ul className="ds-corrob-col__list">
+            {SOURCE_CORROBORATION_GROUPS.discoveryOnly.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/** Visual 4-step public correction and errata feedback loop. */
+export function CorrectionLifecycleDiagram() {
+  return (
+    <figure className="ds-meth-diagram" aria-label="How reader corrections reach the errata log">
+      <figcaption className="ds-meth-diagram__caption">
+        What happens when a reader challenges a published record.
+      </figcaption>
+      <ol className="ds-corr-flow">
+        {CORRECTION_LOOP_STEPS.map((item) => (
+          <li key={item.step} className="ds-corr-flow__step">
+            <span className="ds-corr-flow__num">{item.step}</span>
+            <strong className="ds-corr-flow__title">{item.title}</strong>
+            <p className="ds-corr-flow__body">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
 
 /** The one statement of what each grade means. */
 export function GradeKey() {

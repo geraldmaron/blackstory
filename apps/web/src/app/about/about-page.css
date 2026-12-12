@@ -1,157 +1,410 @@
 /**
- * `/about` page-local layout: the records-by-state figure and the foot credit.
+ * `/about` page-local layout: prose measure, interactive US coverage explorer, and desktop
+ * multi-column grids for pillars, refusals, and related links.
  *
- * MOBILE FIRST. Any multi-column rule here has to sit inside a `min-width` query; the state
- * grid is the one exception, because a tile map is a fixed 11-column figure at every width.
+ * MOBILE FIRST. Every multi-column rule sits inside a `min-width` query.
  */
 
-/* —— records by state ——————————————————————————————————————————————————————— */
-.ds-about-states {
-  margin: var(--ds-space-8) 0 var(--ds-space-6);
+/* Constrain narrative prose to a comfortable reading measure inside the wide folio. */
+.ds-about-room .ds-doc-prose,
+.ds-about-room .ds-trust-lead {
+  max-width: 64ch;
 }
 
-.ds-about-states__title {
-  margin-bottom: var(--ds-space-4);
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-subtitle);
-  font-weight: 600;
-  line-height: 1.35;
+.ds-about-room .ds-doc-section {
+  scroll-margin-top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-6));
+}
+
+/* —— Interactive US coverage explorer (map + ranked ledger) ———————————————— */
+.ds-about-coverage {
+  margin: var(--ds-space-8) 0 var(--ds-space-8);
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-top: 3px solid var(--bs-copper);
+  background: var(--bs-folio-surface);
+}
+
+.ds-about-coverage__head {
+  display: grid;
+  gap: var(--ds-space-5);
+  padding: var(--ds-space-5);
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.ds-about-coverage__title {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  line-height: 1.25;
   letter-spacing: var(--ds-tracking-title);
   color: var(--ds-ink);
 }
 
-.ds-about-states__grid {
+.ds-about-coverage__stats {
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(8, auto);
-  gap: 2px;
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0;
+}
+
+.ds-about-coverage__stat {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid var(--bs-folio-rule);
+}
+
+.ds-about-coverage__stat dt {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-ink-muted);
+}
+
+.ds-about-coverage__stat dd {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-display-3);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+}
+
+.ds-about-coverage__body {
+  display: grid;
+  gap: 0;
+}
+
+.ds-about-coverage__map-pane {
+  display: grid;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-5);
+  border-bottom: 1px solid var(--bs-folio-rule);
+  background: var(--bs-paper);
+}
+
+.ds-about-coverage__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+}
+
+.ds-about-coverage__state-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.ds-about-coverage__state-path {
+  stroke: var(--bs-paper);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition:
+    fill 140ms ease,
+    stroke 140ms ease;
+}
+
+.ds-about-coverage__state-path[data-step='0'],
+.ds-about-coverage__dc-box[data-step='0'],
+.ds-about-coverage__swatch[data-step='0'] {
+  fill: var(--bs-paper);
+  background: var(--bs-paper);
+  stroke: var(--ds-border-control);
+  box-shadow: inset 0 0 0 1px var(--ds-border-control);
+}
+
+.ds-about-coverage__state-path[data-step='1'],
+.ds-about-coverage__dc-box[data-step='1'],
+.ds-about-coverage__swatch[data-step='1'] {
+  fill: color-mix(in srgb, var(--ds-material-sand) 48%, var(--bs-paper));
+  background: color-mix(in srgb, var(--ds-material-sand) 48%, var(--bs-paper));
+}
+
+.ds-about-coverage__state-path[data-step='2'],
+.ds-about-coverage__dc-box[data-step='2'],
+.ds-about-coverage__swatch[data-step='2'] {
+  fill: var(--ds-material-sand);
+  background: var(--ds-material-sand);
+}
+
+.ds-about-coverage__state-path[data-step='3'],
+.ds-about-coverage__dc-box[data-step='3'],
+.ds-about-coverage__swatch[data-step='3'] {
+  fill: var(--bs-copper);
+  background: var(--bs-copper);
+}
+
+.ds-about-coverage__state-path[data-step='4'],
+.ds-about-coverage__dc-box[data-step='4'],
+.ds-about-coverage__swatch[data-step='4'] {
+  fill: var(--ds-material-copper-deep);
+  background: var(--ds-material-copper-deep);
+}
+
+.ds-about-coverage__state-path[data-step='5'],
+.ds-about-coverage__dc-box[data-step='5'],
+.ds-about-coverage__swatch[data-step='5'] {
+  fill: var(--bs-ink);
+  background: var(--bs-ink);
+}
+
+.ds-about-coverage__state-link:hover .ds-about-coverage__state-path,
+.ds-about-coverage__state-link:focus-visible .ds-about-coverage__state-path,
+.ds-about-coverage__state-path[data-active='true'],
+.ds-about-coverage__state-link:hover .ds-about-coverage__dc-box,
+.ds-about-coverage__state-link:focus-visible .ds-about-coverage__dc-box,
+.ds-about-coverage__dc-box[data-active='true'] {
+  stroke: var(--bs-ink);
+  stroke-width: 2.4;
+}
+
+.ds-about-coverage__dc-leader {
+  stroke: var(--ds-ink-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.ds-about-coverage__dc-box {
+  stroke: var(--bs-paper);
+  stroke-width: 1.4;
+}
+
+.ds-about-coverage__dc-label {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  fill: var(--bs-text-on-light);
+  pointer-events: none;
+}
+
+.ds-about-coverage__dc-label[data-step='4'],
+.ds-about-coverage__dc-label[data-step='5'] {
+  fill: var(--bs-text-on-dark);
+}
+
+.ds-about-coverage__map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid var(--bs-folio-rule);
+}
+
+.bs-prose .ds-about-coverage__readout,
+.ds-about-coverage__readout {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  color: var(--ds-ink-muted);
+}
+
+.ds-about-coverage__readout strong {
+  color: var(--ds-ink);
+}
+
+.bs-prose .ds-about-coverage__legend,
+.ds-about-coverage__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+}
+
+.ds-about-coverage__swatch {
+  width: 1rem;
+  height: 0.625rem;
+  border-radius: 2px;
+}
+
+/* Ranked coverage ledger */
+.ds-about-coverage__ledger {
+  display: grid;
+  align-content: start;
+  padding: var(--ds-space-5);
+  background: var(--bs-folio-surface);
+}
+
+.ds-about-coverage__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.ds-about-coverage__tab {
+  min-height: 2.25rem;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid var(--ds-border-control);
+  background: transparent;
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ds-about-coverage__tab[aria-selected='true'] {
+  border-color: var(--bs-ink);
+  background: var(--bs-ink);
+  color: var(--bs-text-on-dark);
+}
+
+.ds-about-coverage__tab:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.bs-prose .ds-about-coverage__rows,
+.ds-about-coverage__rows {
+  display: grid;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ds-about-states__tile {
+.ds-about-coverage__rows[data-scrollable='true'] {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.ds-about-coverage__row {
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.bs-prose .ds-about-coverage__row-link,
+.ds-about-coverage__row-link {
   display: grid;
-  align-content: center;
-  justify-items: center;
-  aspect-ratio: 1;
-  min-width: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ds-ink) var(--tile-ink, 4%), var(--ds-canvas));
-  color: var(--tile-text, var(--ds-ink));
-  font-family: var(--ds-font-mono);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.ds-about-states__tile[data-step='0'] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ds-rule);
-  color: var(--ds-ink-muted);
-}
-
-/* One warm ramp, light to dark: sand tint, sand, copper, deep copper, ink. Lightness falls at
-   every step, and every tile prints its count, so the shade is never read alone. */
-.ds-about-states__tile[data-step='1'],
-.ds-about-states__swatch[data-step='1'] {
-  background: color-mix(in srgb, var(--ds-material-sand) 45%, var(--ds-canvas));
-}
-
-.ds-about-states__tile[data-step='2'],
-.ds-about-states__swatch[data-step='2'] {
-  background: var(--ds-material-sand);
-  --tile-text: var(--ds-fixed-ink);
-}
-
-.ds-about-states__tile[data-step='3'],
-.ds-about-states__swatch[data-step='3'] {
-  background: var(--ds-material-copper);
-  --tile-text: var(--ds-fixed-ink);
-}
-
-.ds-about-states__tile[data-step='4'],
-.ds-about-states__swatch[data-step='4'] {
-  background: var(--ds-material-copper-deep);
-  --tile-text: var(--ds-fixed-paper);
-}
-
-.ds-about-states__tile[data-step='5'],
-.ds-about-states__swatch[data-step='5'] {
-  background: var(--ds-material-ink);
-  --tile-text: var(--ds-fixed-paper);
-}
-
-.ds-about-states__postal {
-  font-size: var(--ds-text-micro);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-/* Full-strength tile text: dimming it dropped the count under 4.5:1 on the copper step. */
-.ds-about-states__count {
-  display: none;
-  font-size: var(--ds-text-micro);
-}
-
-@media (min-width: 40rem) {
-  .ds-about-states__grid {
-    gap: var(--ds-space-1);
-  }
-
-  .ds-about-states__postal {
-    font-size: var(--ds-text-micro);
-  }
-
-  .ds-about-states__count {
-    display: block;
-  }
-}
-
-.ds-about-states__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ds-space-2) var(--ds-space-6);
-  margin-top: var(--ds-space-3);
-}
-
-.ds-about-states__legend {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 2.75rem;
   align-items: center;
-  gap: var(--ds-space-1);
-  margin: 0;
-  font-family: var(--ds-font-sans);
+  gap: var(--ds-space-3);
+  min-height: 2.5rem;
+  padding: var(--ds-space-2) var(--ds-space-2);
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+
+.ds-about-coverage__row-link:hover,
+.ds-about-coverage__row-link[data-active='true'] {
+  background: var(--bs-paper-warm);
+  color: var(--ds-accent);
+}
+
+.ds-about-coverage__row-name {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-about-coverage__row-bar {
+  display: block;
+  height: 0.375rem;
+  background: var(--bs-paper-warm);
+  overflow: hidden;
+}
+
+.ds-about-coverage__row-fill {
+  display: block;
+  height: 100%;
+  background: var(--bs-copper-ink);
+}
+
+.ds-about-coverage__row-count {
+  text-align: right;
+  font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ds-ink-muted);
 }
 
-.ds-about-states__legend > span:first-child {
-  margin-right: var(--ds-space-1);
-}
-
-.ds-about-states__legend > span:last-child {
-  margin-left: var(--ds-space-1);
-}
-
-.ds-about-states__swatch {
-  width: 1rem;
-  height: 0.625rem;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ds-ink) var(--tile-ink, 4%), var(--ds-canvas));
-}
-
-.ds-about-states__note {
-  max-width: 44ch;
-  margin: 0;
-  font-family: var(--ds-font-sans);
+.bs-prose .ds-about-coverage__gap-cta,
+.ds-about-coverage__gap-cta {
+  margin: var(--ds-space-4) 0 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-caption);
   line-height: 1.5;
   color: var(--ds-ink-muted);
 }
 
-.ds-about-page__foot {
-  margin-block-start: var(--ds-space-12);
-  padding-top: var(--ds-space-4);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
+.bs-prose .ds-about-coverage__note,
+.ds-about-coverage__note {
+  margin: 0;
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border-top: 1px solid var(--bs-folio-rule);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+  color: var(--ds-ink-muted);
+}
+
+/* —— Pillars (FactList) styling ————————————————————————————————————————————— */
+.ds-about-room #pillars .ds-doc-facts {
+  border-top: 0;
+  padding-top: 0;
+  gap: var(--ds-space-4);
+}
+
+.ds-about-room #pillars .ds-doc-facts > li {
+  padding: var(--ds-space-5);
+  border: 1px solid var(--bs-folio-rule);
+  border-top: 2px solid var(--bs-copper);
+  background: var(--bs-folio-surface);
+}
+
+.ds-about-room #pillars .ds-doc-facts__title {
+  display: block;
+  margin-bottom: var(--ds-space-2);
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-subtitle);
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+@media (min-width: 48rem) {
+  .ds-about-coverage__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-6);
+  }
+
+  .ds-about-room #pillars .ds-doc-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-5);
+  }
+
+  .ds-about-room #refusals .ds-trust-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ds-space-8);
+    row-gap: var(--ds-space-5);
+  }
+
+  .ds-about-room .ds-trust-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ds-space-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  .ds-about-coverage__body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(19rem, 0.9fr);
+  }
+
+  .ds-about-coverage__map-pane {
+    border-bottom: 0;
+    border-right: 1px solid var(--bs-folio-rule);
+  }
 }

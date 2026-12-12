@@ -48,11 +48,18 @@ export function TrustSheet({
 }
 
 export function TrustBand({
+  tone,
   children,
 }: {
-  readonly tone?: string;
+  readonly tone?: 'ink' | 'sand' | string;
   readonly fixed?: boolean;
   readonly children: ReactNode;
 }) {
-  return <div className="bs-section">{children}</div>;
+  const toneClass =
+    tone === 'ink'
+      ? 'bs-trust-band bs-trust-band--ink'
+      : tone === 'sand'
+        ? 'bs-trust-band bs-trust-band--sand'
+        : 'bs-section';
+  return <div className={toneClass}>{children}</div>;
 }

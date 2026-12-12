@@ -67,8 +67,8 @@ export function TermsSections() {
       <PageSection id="scope" title="BlackStory, and who runs it">
         <p className="ds-trust-copy">
           This page covers BlackStory at <span className="ds-phrase-nowrap">blackstory.app</span>{' '}
-          and the archive it publishes. It is a notice rather than an agreement: you are not asked
-          to accept it, and nothing on it is written to work only if you had.
+          and the archive it publishes. It is a plain notice, not a binding agreement. You are not
+          asked to accept it.
         </p>
         <p className="ds-trust-copy">
           BlackStory is run by <strong>Gerald Dagher</strong>, an individual. There is no company
@@ -82,9 +82,9 @@ export function TermsSections() {
         <p className="ds-trust-copy">
           BlackStory is a free, public archive of Black American history. There is nothing to buy
           and nothing to subscribe to, and reading a published page never asks you to sign in. Every
-          record is research: claims carry the sources they rest on and a stated confidence grade,
-          so you can see how firmly a thing is held before you rely on it. How a record earns that
-          grade is set out in the <Link href="/methodology">methodology</Link>.
+          record carries the sources its claims rest on and a stated confidence grade, so you can
+          check how well supported a claim is before relying on it. How a record earns that grade is
+          set out in the <Link href="/methodology">methodology</Link>.
         </p>
         <ul className="ds-trust-list" aria-label="What this archive is not">
           {NOT_THIS_RULES.map((rule) => {
@@ -105,11 +105,9 @@ export function TermsSections() {
           waste your time and mine.
         </p>
         <p className="ds-trust-copy">
-          One ask, and it is an ask rather than a rule: please do not collect from the site at a
-          rate that degrades it for the people trying to read it. What the site currently says to
-          crawlers and to automated readers lives at <a href="/robots.txt">/robots.txt</a> and{' '}
-          <a href="/ai.txt">/ai.txt</a>, and those two files are the current answer for machine
-          access.
+          Please do not collect from the site at a rate that slows it down for readers. What the
+          site currently says to crawlers and automated readers lives at{' '}
+          <a href="/robots.txt">/robots.txt</a> and <a href="/ai.txt">/ai.txt</a>.
         </p>
       </PageSection>
 
@@ -119,17 +117,16 @@ export function TermsSections() {
           <a href={LICENSE_DEED} rel="license noopener noreferrer" target="_blank">
             {LICENSE_NAME}
           </a>
-          . Copy it, republish it, translate it, quote it at length, build something else on top of
-          it, commercially or not. The condition is credit: name BlackStory and link back to the
-          page you took it from, and say if you changed it.
+          . Copy it, republish it, translate it, quote it at length, or build on top of it,
+          commercially or not. Credit is required, so name BlackStory and link back to the page you
+          took it from, and note if you changed it.
         </p>
         <p className="ds-trust-copy">
           That license reaches the writing and the selection, because that is all a license can
-          reach. The facts in a record belong to nobody. A date, a name, a street address, a count
-          of who was there: those are not anyone&apos;s property, and you may use them with no
-          license at all and no credit owed. What was made here is the prose, the arrangement, and
-          the judgment about what to include and what to leave out, and that is the part CC BY 4.0
-          asks you to credit.
+          reach. The facts in a record belong to nobody. Dates, names, street addresses, and counts
+          are not anyone&apos;s property, and you may use them with no license at all and no credit
+          owed. What was made here is the prose, the arrangement, and the judgment about what to
+          include and what to leave out, and that is the part CC BY 4.0 asks you to credit.
         </p>
         <p className="ds-trust-copy">
           The license does not reach material that is not BlackStory&apos;s to license. Photographs,
@@ -157,10 +154,9 @@ export function TermsSections() {
           You get a receipt code, a status you can check with it, and one appeal if a correction is
           closed and you think the outcome was wrong. What you send may be used to correct or extend
           a published record. Send only material you are free to send, and leave out a living
-          person&apos;s home address or other sensitive details unless the correction genuinely
-          turns on them. Start at the <Link href="/corrections">corrections lane</Link> for
-          something already published, or <Link href="/submit">submit a lead</Link> for something
-          that is not.
+          person&apos;s home address or other sensitive details unless the correction requires them.
+          Start at the <Link href="/corrections">corrections lane</Link> for something already
+          published, or <Link href="/submit">submit a lead</Link> for something that is not.
         </p>
       </PageSection>
 
@@ -175,8 +171,8 @@ export function TermsSections() {
           A person reads it, not a filter, and the form carries a category for a living-person
           precision or sensitivity concern so it is flagged as one from the start. If the record is
           wrong it gets fixed, and the fix is published in the{' '}
-          <Link href="/errata">errata log</Link> rather than quietly swapped in. If it turns out to
-          be right, you get told that and why, and you can appeal it once.
+          <Link href="/errata">errata log</Link> instead of being changed in secret. If it turns out
+          to be right, you get told that and why, and you can appeal it once.
         </p>
       </PageSection>
 
@@ -197,23 +193,23 @@ export function TermsSections() {
       <PageSection id="accuracy" title="Accuracy, and the limits of this archive">
         <p className="ds-trust-copy">
           The research here is provided as it stands, without warranty of completeness or currency.
-          Sources sit on the record itself so you can check the work rather than take it on trust,
-          and records change as the evidence changes: a confidence grade moves, a claim gets
-          withdrawn, a date gets narrowed. A gap is not a finding either. A place with no record
-          here usually means nobody has done that work yet.
+          Sources sit on the record itself so you can check the work directly. Records also change
+          as new evidence arrives, which can move a confidence grade, narrow a date, or withdraw a
+          claim. An empty spot on the map does not mean nothing happened there. It usually means no
+          one has documented that place here yet.
         </p>
         <p className="ds-trust-copy">
-          That paragraph describes the archive; it does not excuse it. A disclaimer does not make a
-          wrong record less wrong, and it does not relieve me of the work of putting it right. If
-          something here is inaccurate, the answer is a correction, not this sentence.
+          That paragraph describes the archive; it does not excuse it. A disclaimer does not relieve
+          me of the work of putting it right. If something here is inaccurate, report it through the
+          corrections form so it can be corrected.
         </p>
       </PageSection>
 
       <PageSection id="liability" title="Limits on liability">
         <p className="ds-trust-copy">
-          BlackStory is free to read and is run by one person rather than a company. To the extent
-          the law allows, I am not liable for indirect or consequential loss arising from the use of
-          this archive.
+          BlackStory is free to read and is run by one person, not a company. To the extent the law
+          allows, I am not liable for indirect or consequential loss arising from the use of this
+          archive.
         </p>
       </PageSection>
 

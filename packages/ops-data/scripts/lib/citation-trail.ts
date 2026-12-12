@@ -5,6 +5,7 @@
  * planning.dc.gov, etc.).
  */
 import { extractOutboundLinks, extractUrlsFromText } from './fetch-page.ts';
+import { lookupSourceRegisterByUrl } from './source-register.ts';
 import {
   hostLineageKey,
   isReputableSecondaryHost,
@@ -52,7 +53,8 @@ export function collectTier2TrailLinks(
   const candidates = [...extractOutboundLinks(html, baseUrl), ...extractUrlsFromText(inlineSource)];
   return candidates.filter((url) => {
     if (isWikipediaHost(url)) return false;
-    if (!isReputableSecondaryHost(url)) return false;
+    if (!isReputableSecondaryHost(url) && lookupSourceRegisterByUrl(url) === undefined)
+      return false;
     const host = hostLineageKey(url);
     if (!host || excludeHosts.has(host)) return false;
     if (seen.has(url)) return false;

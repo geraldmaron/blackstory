@@ -35,6 +35,125 @@ export type PresidentialEraId =
 export type NumericVectorScore = -2 | -1 | 0 | 1 | 2;
 export type VectorScoreState = NumericVectorScore | 'no_documented_action' | 'not_applicable';
 
+export type ScoringLens = 'structural' | 'equal';
+
+export type InstrumentTier =
+  'constitutional' | 'statutory_judicial' | 'executive_admin' | 'symbolic_conduct';
+
+export type InstrumentTierMeta = {
+  readonly tier: InstrumentTier;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly multiplier: number;
+  readonly description: string;
+};
+
+/**
+ * Legal durability and institutional force tiers used by the Structural Weight lens.
+ * Distinguishes constitutional amendments and landmark structural statutes from reversible
+ * executive orders, appropriations, and symbolic conduct.
+ */
+export const INSTRUMENT_TIERS: Readonly<Record<InstrumentTier, InstrumentTierMeta>> = {
+  constitutional: {
+    tier: 'constitutional',
+    label: 'Constitutional / Landmark',
+    shortLabel: 'Landmark (2.0x)',
+    multiplier: 2.0,
+    description:
+      'Constitutional amendments, regime-defining civil rights or slavery statutes, and landmark Supreme Court or armed-forces structural acts.',
+  },
+  statutory_judicial: {
+    tier: 'statutory_judicial',
+    label: 'Federal Statute / Courts',
+    shortLabel: 'Statute / Court (1.25x)',
+    multiplier: 1.25,
+    description:
+      'Signed or vetoed federal statutes, Article III and Supreme Court nominations, and Commander-in-Chief military deployments.',
+  },
+  executive_admin: {
+    tier: 'executive_admin',
+    label: 'Executive / Agency / Funding',
+    shortLabel: 'Executive (0.75x)',
+    multiplier: 0.75,
+    description:
+      'Reversible executive orders, agency rules, appropriations, grants, Cabinet appointments, pardons, and DOJ enforcement initiatives.',
+  },
+  symbolic_conduct: {
+    tier: 'symbolic_conduct',
+    label: 'Rhetoric / Household / Symbolic',
+    shortLabel: 'Symbolic (0.4x)',
+    multiplier: 0.4,
+    description:
+      'Speeches, addresses, political alignment, and White House household practice (personal enslavement is flagged separately outside arithmetic).',
+  },
+};
+
+/**
+ * Domain structural weights for the Structural Weight lens.
+ * Core constitutional liberty, franchise, civil rights, and courts weigh higher than
+ * targeted appropriations and executive appointments.
+ */
+export const VECTOR_DOMAIN_WEIGHTS: Readonly<Record<ImpactVectorKey, number>> = {
+  freedom: 1.6,
+  voting: 1.5,
+  civil_rights: 1.5,
+  courts: 1.3,
+  justice: 1.3,
+  housing: 1.2,
+  military: 1.2,
+  education: 1.15,
+  labor: 1.15,
+  health: 1.1,
+  funding: 0.8,
+  representation: 0.7,
+};
+
+/** Deterministic, inspectable classification of an assessment's legal instrument durability. */
+export function classifyInstrumentTier(
+  assessment: Pick<VectorAssessmentInput, 'act' | 'role'>,
+): InstrumentTierMeta {
+  const act = assessment.act.toLowerCase();
+  const role = assessment.role.toLowerCase();
+  const combined = `${act} ${role}`;
+
+  if (
+    /13th amendment|14th amendment|15th amendment|fifteenth amendment|emancipation proclamation|civil rights act of (1866|1875|1964)|voting rights act of 1965|fair housing act|fugitive slave act|kansas-nebraska act|missouri compromise|dred scott|enforcement acts of 1870|ku klux klan act|freedmen's bureau|reconstruction acts|compromise of 1850|compromise of 1877|patient protection and affordable care act|medicare and medicaid act|social security act|executive order 9981|united states colored troops|segregation of federal departments|abolition of.*slave trade|act prohibiting importation of slaves|naturalization act of 1790|field order no\. 15|sherman's|brown v\.|little rock|supreme court.*taney|thurgood marshall|indian removal|annexation of texas|mexican-american war|anti-drug abuse act|violent crime control|omnibus crime control|gi bill|servicemen's readjustment|fha|national housing act|elementary & secondary education act|higher education act of 1965/u.test(
+      act,
+    )
+  ) {
+    return INSTRUMENT_TIERS.constitutional;
+  }
+
+  if (
+    /juneteenth|executive order|interagency|task force|appropriations|funding|relief|subsidy|postpartum|patronage|cabinet|vice president|minister|officeholders|removals|memorandum|memo|presidential memo|pardons|clemency|consent decrees|doj rule|hud rule/u.test(
+      combined,
+    ) &&
+    !/supreme court|chief justice|article iii|fair sentencing act|civil rights act|voting rights act/u.test(
+      combined,
+    )
+  ) {
+    return INSTRUMENT_TIERS.executive_admin;
+  }
+
+  if (
+    /supreme court|chief justice|article iii|judicial|judge|statute|act\b|joint resolution|veto|troops|military|commander|suspension of habeas corpus|militia act|treaty/u.test(
+      combined,
+    )
+  ) {
+    return INSTRUMENT_TIERS.statutory_judicial;
+  }
+
+  if (
+    /executive|policy|agency|department|diplomatic|proclamation|enforcement|administration/u.test(
+      combined,
+    )
+  ) {
+    return INSTRUMENT_TIERS.executive_admin;
+  }
+
+  return INSTRUMENT_TIERS.symbolic_conduct;
+}
+
 export type EnslavementFlag =
   'enslaved_in_office' | 'enslaved_before_office' | 'did_not_enslave' | 'post_emancipation';
 
@@ -216,7 +335,21 @@ export type ResolvedVectorCell = {
   readonly label: string;
   readonly shortLabel: string;
   readonly state: VectorScoreState;
+  readonly domainWeight: number;
+  readonly instrument?: InstrumentTierMeta;
+  readonly weightedPoints?: number;
   readonly assessment?: VectorAssessmentInput;
+};
+
+export type StructuralScoreView = {
+  readonly netIndex: number;
+  readonly advances: number;
+  readonly harms: number;
+  readonly netPoints: number;
+  readonly maxPoints: number;
+  readonly formulaText: string;
+  readonly bandLabel: string;
+  readonly bandTone: 'advance' | 'mixed' | 'harm' | 'thin';
 };
 
 export type PresidentialScoreBreakdown = {
@@ -235,9 +368,28 @@ export type PresidentialScoreBreakdown = {
   readonly formulaText: string;
   readonly bandLabel: string;
   readonly bandTone: 'advance' | 'mixed' | 'harm' | 'thin';
+  /** Domain- and legal-durability-weighted score (constitutional/landmark > statutory > executive > symbolic). */
+  readonly structural: StructuralScoreView;
   readonly cells: readonly ResolvedVectorCell[];
   readonly cellsByKey: Readonly<Record<ImpactVectorKey, ResolvedVectorCell>>;
 };
+
+export function selectScoreView(
+  scorecard: PresidentialScoreBreakdown,
+  lens: ScoringLens,
+): StructuralScoreView {
+  if (lens === 'structural') return scorecard.structural;
+  return {
+    netIndex: scorecard.netIndex,
+    advances: scorecard.advances,
+    harms: scorecard.harms,
+    netPoints: scorecard.netPoints,
+    maxPoints: scorecard.maxPoints,
+    formulaText: scorecard.formulaText,
+    bandLabel: scorecard.bandLabel,
+    bandTone: scorecard.bandTone,
+  };
+}
 
 export const SCORE_LABELS: Readonly<Record<NumericVectorScore, string>> = {
   2: 'Structural Advance (+2)',
@@ -262,6 +414,24 @@ export function formatSignedScore(value: number): string {
   return String(value);
 }
 
+function bandForScore(
+  documentedCount: number,
+  netIndex: number,
+): { readonly bandLabel: string; readonly bandTone: PresidentialScoreBreakdown['bandTone'] } {
+  if (documentedCount === 0) {
+    return { bandLabel: 'Limited presidential record', bandTone: 'thin' };
+  }
+  if (netIndex >= 35) return { bandLabel: 'Net structural advance', bandTone: 'advance' };
+  if (netIndex >= 10) return { bandLabel: 'Net targeted progress', bandTone: 'advance' };
+  if (netIndex > -10) return { bandLabel: 'Mixed or contested record', bandTone: 'mixed' };
+  if (netIndex > -35) return { bandLabel: 'Net regressive record', bandTone: 'harm' };
+  return { bandLabel: 'Net structural harm', bandTone: 'harm' };
+}
+
+function roundTenth(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 export function computePresidentialScore(
   record: PresidentialScorecardRecord,
 ): PresidentialScoreBreakdown {
@@ -275,12 +445,15 @@ export function computePresidentialScore(
 
   let advances = 0;
   let harms = 0;
+  let weightedAdvancesRaw = 0;
+  let weightedHarmsRaw = 0;
   let mixedCount = 0;
   let documentedCount = 0;
 
   const cells: ResolvedVectorCell[] = IMPACT_VECTORS.map((meta) => {
     const assessment = byKey.get(meta.key);
     const inEra = applicableSet.has(meta.key);
+    const domainWeight = VECTOR_DOMAIN_WEIGHTS[meta.key];
 
     if (!inEra) {
       return {
@@ -288,6 +461,7 @@ export function computePresidentialScore(
         label: meta.label,
         shortLabel: meta.shortLabel,
         state: 'not_applicable',
+        domainWeight,
       };
     }
 
@@ -297,19 +471,32 @@ export function computePresidentialScore(
         label: meta.label,
         shortLabel: meta.shortLabel,
         state: 'no_documented_action',
+        domainWeight,
       };
     }
 
+    const instrument = classifyInstrumentTier(assessment);
+    const weightedPoints = roundTenth(assessment.score * domainWeight * instrument.multiplier);
+
     documentedCount += 1;
-    if (assessment.score > 0) advances += assessment.score;
-    else if (assessment.score < 0) harms += Math.abs(assessment.score);
-    else mixedCount += 1;
+    if (assessment.score > 0) {
+      advances += assessment.score;
+      weightedAdvancesRaw += assessment.score * domainWeight * instrument.multiplier;
+    } else if (assessment.score < 0) {
+      harms += Math.abs(assessment.score);
+      weightedHarmsRaw += Math.abs(assessment.score) * domainWeight * instrument.multiplier;
+    } else {
+      mixedCount += 1;
+    }
 
     return {
       vector: meta.key,
       label: meta.label,
       shortLabel: meta.shortLabel,
       state: assessment.score,
+      domainWeight,
+      instrument,
+      weightedPoints,
       assessment,
     };
   });
@@ -322,29 +509,37 @@ export function computePresidentialScore(
       ? Math.sign(netPoints) * Math.round((Math.abs(netPoints) / maxPoints) * 100)
       : 0;
 
-  let bandLabel: string;
-  let bandTone: PresidentialScoreBreakdown['bandTone'];
-  if (documentedCount === 0) {
-    bandLabel = 'Limited presidential record';
-    bandTone = 'thin';
-  } else if (netIndex >= 35) {
-    bandLabel = 'Net structural advance';
-    bandTone = 'advance';
-  } else if (netIndex >= 10) {
-    bandLabel = 'Net targeted progress';
-    bandTone = 'advance';
-  } else if (netIndex > -10) {
-    bandLabel = 'Mixed or contested record';
-    bandTone = 'mixed';
-  } else if (netIndex > -35) {
-    bandLabel = 'Net regressive record';
-    bandTone = 'harm';
-  } else {
-    bandLabel = 'Net structural harm';
-    bandTone = 'harm';
-  }
-
+  const { bandLabel, bandTone } = bandForScore(documentedCount, netIndex);
   const formulaText = `round((${advances} - ${harms}) / (2 x ${eraApplicableCount}) x 100) = ${formatSignedScore(netIndex)}`;
+
+  // Structural baseline scales each era's domain weights at the federal-statute benchmark (2 x 1.25),
+  // so only multi-pillar constitutional/landmark records approach +/-100 without premature clipping.
+  const structuralMaxRaw = era.applicableVectors.reduce(
+    (sum, key) =>
+      sum + VECTOR_DOMAIN_WEIGHTS[key] * 2 * INSTRUMENT_TIERS.statutory_judicial.multiplier,
+    0,
+  );
+  const structuralAdvances = roundTenth(weightedAdvancesRaw);
+  const structuralHarms = roundTenth(weightedHarmsRaw);
+  const structuralNetPoints = roundTenth(weightedAdvancesRaw - weightedHarmsRaw);
+  const structuralMaxPoints = roundTenth(structuralMaxRaw);
+  const structuralNetRaw =
+    structuralMaxRaw > 0 && structuralNetPoints !== 0
+      ? Math.round(((weightedAdvancesRaw - weightedHarmsRaw) / structuralMaxRaw) * 100)
+      : 0;
+  const structuralNetIndex = Math.max(-100, Math.min(100, structuralNetRaw));
+  const structuralBand = bandForScore(documentedCount, structuralNetIndex);
+  const structural: StructuralScoreView = {
+    netIndex: structuralNetIndex,
+    advances: structuralAdvances,
+    harms: structuralHarms,
+    netPoints: structuralNetPoints,
+    maxPoints: structuralMaxPoints,
+    formulaText: `clamp(round((${structuralAdvances} - ${structuralHarms}) / ${structuralMaxPoints} x 100)) = ${formatSignedScore(structuralNetIndex)}`,
+    bandLabel: structuralBand.bandLabel,
+    bandTone: structuralBand.bandTone,
+  };
+
   const cellsByKey = Object.fromEntries(cells.map((c) => [c.vector, c])) as Record<
     ImpactVectorKey,
     ResolvedVectorCell
@@ -366,6 +561,7 @@ export function computePresidentialScore(
     formulaText,
     bandLabel,
     bandTone,
+    structural,
     cells,
     cellsByKey,
   };

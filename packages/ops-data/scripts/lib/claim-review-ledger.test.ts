@@ -139,6 +139,23 @@ test('an approval writes only with a verbatim quote, a distinct reviewer and a c
   const self = validateVerdict(claim, approve(claim, { reviewerActorId: producerId }), producerId);
   assert.equal(self.kind, 'refused');
 
+  const openaiDraft = buildReviewClaims(
+    row(),
+    'gpt-5-mini drafting',
+    new Map([
+      ['https://registry.example.org/test-person', capture()],
+      [EVIDENCE_URL, capture()],
+    ]),
+  ).prepared.find((entry) => entry.claim.claimRole === 'record_index');
+  assert.ok(openaiDraft);
+  const sameVendor = validateVerdict(
+    openaiDraft,
+    approve(openaiDraft, { reviewerActorId: 'codex-review:gpt-6.1-sol' }),
+    'codex-review:gpt-6.1-sol',
+    'openai',
+  );
+  assert.equal(sameVendor.kind, 'refused');
+
   const relabeled = validateVerdict(claim, approve(claim), 'codex-review:other-model');
   assert.equal(relabeled.kind, 'refused');
 

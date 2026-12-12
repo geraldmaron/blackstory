@@ -38,6 +38,7 @@ import {
 } from '@repo/security/url-safety';
 import { collectTier1TrailLinks, collectTier2TrailLinks } from './citation-trail.ts';
 import { fetchPage, type FetchedPage } from './fetch-page.ts';
+import { lookupSourceRegisterByUrl } from './source-register.ts';
 import {
   hostLineageKey,
   isReputableSecondaryHost,
@@ -600,7 +601,11 @@ export function pickIndependentTier2SearchHit(
   const excludeHosts = excludeHostSet(excludeUrls);
   return results.find((result) => {
     if (isWikipediaHost(result.url)) return false;
-    if (!isReputableSecondaryHost(result.url)) return false;
+    if (
+      !isReputableSecondaryHost(result.url) &&
+      lookupSourceRegisterByUrl(result.url) === undefined
+    )
+      return false;
     const host = hostLineageKey(result.url);
     return host !== undefined && !excludeHosts.has(host);
   });

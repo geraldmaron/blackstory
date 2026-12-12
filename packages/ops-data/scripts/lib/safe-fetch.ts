@@ -258,3 +258,56 @@ export async function safeFetchPage(
     finalUrl: result.finalUrl,
   };
 }
+
+export type SafeFetchBytesResult =
+  | {
+      readonly ok: true;
+      readonly bytes: Uint8Array;
+      readonly contentType: string;
+      readonly finalUrl: string;
+    }
+  | { readonly ok: false; readonly reason: string };
+
+/**
+ * DNS-pinned safe fetch for binary documents such as NRHP nomination PDFs.
+ * Uses the same SSRF and malware-signature gates as `safeFetchPage`.
+ */
+export async function safeFetchBytes(
+  url: string,
+  options: {
+    readonly allowedContentTypes: readonly string[];
+    readonly maxBytes?: number;
+    readonly maxDurationMs?: number;
+    readonly userAgent?: string;
+  },
+): Promise<SafeFetchBytesResult> {
+  let capturedBytes: Uint8Array | undefined;
+  const result: SafeFetchResult = await executeSafeFetch(
+    url,
+    {
+      resolveHost,
+      transport: performPinnedRequest,
+      parser: async (content) => {
+        const indicators = checkMalwareSignatures(content);
+        capturedBytes = content;
+        return { safe: indicators.length === 0, indicators, extractedText: '' };
+      },
+    },
+    {
+      limits: {
+        allowedContentTypes: options.allowedContentTypes,
+        ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+        ...(options.maxDurationMs === undefined ? {} : { maxDurationMs: options.maxDurationMs }),
+      },
+      ...(options.userAgent === undefined ? {} : { userAgent: options.userAgent }),
+    },
+  );
+  if (!result.ok) return { ok: false, reason: result.reason };
+  if (!result.parser.safe || !capturedBytes) return { ok: false, reason: 'malware_indicator' };
+  return {
+    ok: true,
+    bytes: capturedBytes,
+    contentType: result.contentType ?? '',
+    finalUrl: result.finalUrl,
+  };
+}

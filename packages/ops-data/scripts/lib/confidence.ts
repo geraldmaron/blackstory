@@ -14,14 +14,6 @@ const GOVERNMENT_TLDS = ['gov', 'mil'];
 const GOVERNMENT_DOMAINS = ['si.edu'];
 const ARCHIVAL_DOMAINS = ['rosenwald.fisk.edu', 'archive.org'];
 
-/**
- * Substrings of a *hostname label*, not of the whole URL. A newspaper's masthead shows up in
- * its domain (nytimes.com, chicagotribune.com), so the hint has to match inside a label rather
- * than against the whole name — but it is matched per label, so a path or query cannot smuggle
- * "times" into the decision.
- */
-const NEWS_HOST_HINTS = ['news', 'times', 'post', 'tribune', 'gazette', 'herald'];
-
 function hostUnderTld(hostname: string, tld: string): boolean {
   return hostname.endsWith(`.${tld}`);
 }
@@ -51,7 +43,9 @@ export function classifySourceForConfidence(url: string): string {
   }
   if (
     GOVERNMENT_TLDS.some((tld) => hostUnderTld(hostname, tld)) ||
-    GOVERNMENT_DOMAINS.some((domain) => hostMatches(hostname, domain))
+    GOVERNMENT_DOMAINS.some((domain) => hostMatches(hostname, domain)) ||
+    /\.(state|k12)\.[a-z]{2}\.us$/u.test(hostname) ||
+    /\.gov\.[a-z]{2}$/u.test(hostname)
   )
     return 'government_record';
   // A patent specification is the same government grant whichever mirror serves it —
@@ -83,9 +77,6 @@ export function classifySourceForConfidence(url: string): string {
   const registered = lookupSourceRegister(hostname);
   if (registered) return registered.sourceClass;
   if (isReputableSecondaryHost(url)) return 'reputable_secondary';
-  const labels = hostname.split('.');
-  if (NEWS_HOST_HINTS.some((hint) => labels.some((label) => label.includes(hint))))
-    return 'news_reportage';
   return 'unknown';
 }
 
