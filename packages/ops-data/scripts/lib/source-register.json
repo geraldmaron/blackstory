@@ -2,6 +2,70 @@
   "version": 1,
   "entries": [
     {
+      "host": "abc7chicago.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "ABC7 Chicago (WLS-TV)",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "ABC7 Chicago is the website of WLS-TV, the ABC owned-and-operated station in Chicago, with a newsroom operating since 1948 under FCC licensing. It does original local reporting, and the Chicago Sun-Times independently describes its Eyewitness News format. It is a mainstream broadcaster's news site, not a promotional or anonymous one.",
+            "evidence": [
+              {
+                "url": "https://chicago.suntimes.com/entertainment-and-culture/2020/10/22/21526147/joel-daly-dead-wls-chicago-abc-eyewitness-news-happy-talk-sundowners-obituary",
+                "quote": "the “Eyewitness News” team concept was born when longtime Chicago news anchor Fahey Flynn (left) joined Joel Daly at WLS-TV"
+              },
+              {
+                "url": "https://abc7chicago.com/archive/5773183/",
+                "quote": "WENR-TV/Ch.7, an ABC-owned station, signed on in Chicago."
+              },
+              {
+                "url": "https://abc7chicago.com/",
+                "quote": "Copyright © 2026 ABC, Inc., WLS-TV Chicago. All Rights Reserved."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "ABC7 Chicago is the news publisher WLS-TV, a Disney-owned television station broadcasting since September 17, 1948. It has an identified newsroom leadership, credited articles, and a correction-reporting channel; independent Axios coverage confirms its ownership. Its website primarily reports local and regional news, including investigations, rather than promoting its corporate owner, making it an accountable publisher suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://www.axios.com/newsletters/axios-chicago-a664b960-1b2e-4b43-a41e-d34f3c2eb200",
+                "quote": "In Chicago, Kimmel is aired on WLS-TV (ABC 7), which is owned and operated by Disney."
+              },
+              {
+                "url": "https://chicagodefender.com/abc-7-celebrates-75-years-of-broadcasting-in-chicago/",
+                "quote": "the ABC station WENR-TV/Channel 7 made its television debut in Chicago on Sept. 17, 1948."
+              },
+              {
+                "url": "https://abc7chicago.com/post/abc-7-chicagos-doug-whitmire-promoted-vice-president/15085514/",
+                "quote": "ABC 7 Chicago's Assistant News Director Doug Whitmire has been promoted to vice president of News"
+              },
+              {
+                "url": "https://abc7chicago.com/post/abc-7-chicagos-doug-whitmire-promoted-vice-president/15085514/",
+                "quote": "Report a correction or typo"
+              },
+              {
+                "url": "https://abc7chicago.com/",
+                "quote": "Need a story investigated? Contact the ABC7 I-Team"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
       "host": "abhmuseum.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -432,6 +496,87 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "benedict.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Benedict College",
+      "basis": {
+        "wikidata": "Q4887262",
+        "officialWebsite": "https://benedict.edu/",
+        "authorityIds": {
+          "lcnaf": "n79081530",
+          "viaf": "158264986",
+          "isni": "0000000105581623",
+          "ror": "045r9wn29",
+          "grid": "grid.423229.c"
+        },
+        "instanceOf": ["Q1377182", "Q1620945", "Q23002054"]
+      },
+      "reviewedBy": "Burn-down wave 2 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T20:19:41.015Z",
+      "verifiedAt": "2026-12-12T20:18:39.301Z"
+    },
+    {
+      "host": "blackcitizenship.nyhistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Black Citizenship in the Age of Jim Crow (New-York Historical Society)",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The site is the virtual version of a 2018 exhibition created by the New-York Historical Society, an established museum and library, with lead support from the National Endowment for the Humanities. The Atlanta History Center independently confirms the exhibition's origin, and it was developed with the National Museum of African American History and Culture.",
+            "evidence": [
+              {
+                "url": "https://www.atlantahistorycenter.com/exhibitions/black-citizenship-in-the-age-of-jim-crow/",
+                "quote": "created by the New-York Historical Society"
+              },
+              {
+                "url": "https://blackcitizenship.nyhistory.org/",
+                "quote": "recounts the dramatic, national story of the struggle for Black equality after the end of slavery"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The site is published by the New-York Historical Society, an established nonprofit museum and library founded in 1804. Named curators, a writer, and research historians provide editorial accountability, although no explicit corrections policy was found. The National WWI Museum independently confirms its curatorial responsibility; this site presents historical interpretation rather than primarily promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://blackcitizenship.nyhistory.org/",
+                "quote": "This virtual tour of New-York Historical Society’s 2018 traveling exhibit recounts the dramatic, national story of the struggle for Black equality after the end of slavery."
+              },
+              {
+                "url": "https://blackcitizenship.nyhistory.org/wp-content/uploads/2020/08/Credit-Panel.pdf",
+                "quote": "CO-CURATORS: Dr. Marci Reaven, Lily Wong\nWRITER: Marjorie Waters"
+              },
+              {
+                "url": "https://www.theworldwar.org/exhibitions/black-citizenship",
+                "quote": "It was developed in collaboration with New-York Historical Trustee Dr. Henry Louis Gates Jr, and Reconstruction-era scholars Dr. Eric Foner, Dr. Michele Mitchell, and other distinguished historians."
+              },
+              {
+                "url": "https://www.charitynavigator.org/ein/131624124",
+                "quote": "501(c)(3) organization"
+              },
+              {
+                "url": "https://findingaids.library.nyu.edu/nyhs/nyhs_archives_rg05/",
+                "quote": "The New-York Historical Society is New York's oldest museum."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
       "host": "blog.lib.uiowa.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "library",
@@ -635,6 +780,70 @@
       "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-08T04:54:03.331Z",
       "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "chicagocrusader.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Chicago Crusader",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The Chicago Crusader is a Black weekly newspaper founded in 1940 and published by Dorothy R. Leavell through Crusader Newspaper Group, which also publishes the Gary Crusader. Leavell is a long-time leader of the National Newspaper Publishers Association, and the paper does original community reporting with bylines. It is a newspaper with continuous publication history, though its about page names no staff and no corrections process.",
+            "evidence": [
+              {
+                "url": "https://encyclopedia.com/education/news-wires-white-papers-and-books/leavell-dorothy-r-1944",
+                "quote": "Dorothy Leavell took over as owner and publisher of both the Chicago and Gary Crusader newspapers."
+              },
+              {
+                "url": "https://chicagocrusader.com/about/",
+                "quote": "published by Black newspaper champion Dorothy R. Leavell"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The Chicago Crusader is a weekly newspaper founded in 1940, published by the Crusader Newspaper Group and owned by Dorothy R. Leavell since 1968. Named editorial leadership, bylined local reporting, public contact information, and independent recognition from the Illinois Press Association and Indiana Journalism Hall of Fame establish editorial accountability, although I found no explicit corrections policy. Its principal purpose is reporting news about Black communities in Chicago and Gary, rather than promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://chicagocrusader.com/about/",
+                "quote": "The Chicago Crusader, first published in 1940, was co-founded by businessman and labor leader Balm Leavell, Jr. along with partner Joseph H. Jefferson."
+              },
+              {
+                "url": "https://chicagocrusader.com/crusader-publisher-inducted-into-indiana-journalism-hall-of-fame/",
+                "quote": "Leavell has owned the Crusader Newspaper Group, based in Chicago, since 1968"
+              },
+              {
+                "url": "https://www.illinoispress.org/Home/tabid/105/ArticleID/1949/Dorothy-Leavell-joins-Illinois-Press-Association-Board-of-Directors.aspx",
+                "quote": "Dorothy Leavell, editor and publisher of the Crusader Group, is joining the IPA Board of Directors."
+              },
+              {
+                "url": "https://www.ijhf.org/members/2023/dorothy-leavell",
+                "quote": "She was inducted into the Broadcasters Print Media Hall of Fame and the National Association of Black Journalists Hall of Fame."
+              },
+              {
+                "url": "https://chicagocrusader.com/pritzker-joins-black-clergy-to-boost-turnout/",
+                "quote": "Pritzker joins Black clergy to boost turnout\n\n  * October 23, 2026\n\n  * By Erick Johnson"
+              },
+              {
+                "url": "https://chicagocrusader.com/contact/",
+                "quote": "Chicago Office\nThe Chicago Crusader Newspaper\n6429 S. King Drive\nChicago, IL 60637\nPhone: (773) 752-2500"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "chipublib.org",
@@ -969,6 +1178,70 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-12T07:31:41.765Z",
       "verifiedAt": "2026-12-12T07:31:41.765Z"
+    },
+    {
+      "host": "discoverniagara.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "cultural_institution",
+      "label": "Niagara Falls National Heritage Area",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "Discover Niagara is published by Niagara Falls National Heritage Area, Inc., a 501(c)(3) nonprofit created in 2013 as the coordinating entity for a National Heritage Area that Congress designated in 2008 and that the National Park Service evaluates. It has a named executive director and staff, including a Ph.D. historian who directs education and interpretive planning, and its history stories carry bylines. The stories are short and interpretive with some tourism promotion, so it is a registerable cultural institution but not a deep scholarly source.",
+            "evidence": [
+              {
+                "url": "https://discoverniagara.org",
+                "quote": "Designated by the United States Congress in 2008, its mission is to preserve, protect and promote the historic, natural and cultural resources of the area stretching from Niagara Falls to Old Fort Niagara in Youngstown, New York."
+              },
+              {
+                "url": "https://www.discoverniagara.org/our-team",
+                "quote": "Dr. Hope L. Russell, Ph.D Director of Education and Interpretive Planning, Historian"
+              },
+              {
+                "url": "https://www.nps.gov/subjects/heritageareas/upload/ASFWP-signed-Niagara-NHA-letters-May-2022.pdf",
+                "quote": "In 2013, the Commission created the Niagara Falls National Heritage Area, Inc. (NFNHAI), a 501(c)(3) nonprofit organization, to serve as the coordinating entity to meet the purposes, goals, and objectives of the area’s legislation and approved management plan."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "Discoverniagara.org is published by Niagara Falls National Heritage Area, Inc., a board-governed nonprofit established in 2013 following the heritage area's congressional designation in 2008. Accountability includes named directors, a staff historian responsible for education and interpretation, and signed historical articles; no formal corrections policy was found. Although the site promotes its tours and programs, it also publishes regional historical interpretation beyond its own organizational history, and an independent University of Pennsylvania evaluation supports its standing as a heritage institution.",
+            "evidence": [
+              {
+                "url": "https://home.nps.gov/subjects/heritageareas/upload/NFNHA-Evaluation-Findings-compressed.pdf",
+                "quote": "the NFNHAI was established and designated as the heritage area’s coordinating entity in 2013"
+              },
+              {
+                "url": "https://home.nps.gov/subjects/heritageareas/upload/ASFWP-signed-Niagara-NHA-letters-May-2022.pdf",
+                "quote": "The Evaluation found that NFNHAI has the governance, leadership, staff, and partnerships in place to lead a sustainable NHA."
+              },
+              {
+                "url": "https://www.discoverniagara.org/non-profit-organization",
+                "quote": "A non-profit board now operates the Niagara Falls National Heritage Area"
+              },
+              {
+                "url": "https://www.discoverniagara.org/our-team",
+                "quote": "Dr. Hope L. Russell, Ph.D\n\nDirector of Education and Interpretive Planning, Historian"
+              },
+              {
+                "url": "https://www.discoverniagara.org/cataract-house",
+                "quote": "Hope L. Russell, Ph.D."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "dlg.usg.edu",
@@ -1320,6 +1593,70 @@
       "verifiedAt": "2026-11-26T03:20:57.695Z"
     },
     {
+      "host": "findingaids.auctr.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "archive",
+      "label": "Archives Research Center, Atlanta University Center Robert W. Woodruff Library",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "The finding aids site is the public interface of the Archives Research Center, run by the Atlanta University Center Robert W. Woodruff Library. Its holdings, built on the Atlanta University Negro Collection, are among the major archival collections on African American history, and finding aids describe archival holdings under library management. It is a professional archive and a standard citation target.",
+            "evidence": [
+              {
+                "url": "https://findingaids.auctr.edu",
+                "quote": "The Archives Research Center’s collections primarily document the African American experience through civil rights, race relations, education, literature, visual and performing arts, religion, politics, and social work."
+              },
+              {
+                "url": "https://www.georgiaencyclopedia.org/articles/education/atlanta-university-center/m-8562",
+                "quote": "The Robert W. Woodruff Library, which contains one of the country's most extensive collections of archival material relating to African American history"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "The finding-aids site is published by the Atlanta University Center Robert W. Woodruff Library, established in 1982 and operated as a nonprofit corporation with trustee oversight. Named processing archivists and collections managers provide institutional accountability, although no explicit corrections policy was found on the pages reviewed. Independent recognition includes the American Library Association’s 2016 Excellence in Academic Libraries Award. Its collections document broader African American history alongside institutional records, making it a scholarly archive rather than primarily an organizational promotional site.",
+            "evidence": [
+              {
+                "url": "https://findingaids.auctr.edu/",
+                "quote": "Under the auspices of the Atlanta University Center Robert W. Woodruff Library, the archival and manuscript holdings continue to develop and expand."
+              },
+              {
+                "url": "https://www.auctr.edu/about/",
+                "quote": "Established in 1982"
+              },
+              {
+                "url": "https://www.auctr.edu/about/",
+                "quote": "It is governed by a ten-member Board of Trustees."
+              },
+              {
+                "url": "https://www.auctr.edu/about/staff-directory/?_sft_category=archives-and-special-collections",
+                "quote": "Moore, Amber\n\nHead of Processing and Collections Management"
+              },
+              {
+                "url": "https://www.ala.org/winner/atlanta-university-center-robert-w-woodruff-library",
+                "quote": "winner in the university category, was selected for transformative change in innovative services and programs."
+              },
+              {
+                "url": "https://www.auctr.edu/archives-and-collections/archives/",
+                "quote": "The core of the manuscript collections document civil rights, race relations, education, literature, visual and performing arts, religion, politics, and social work."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
       "host": "georgiaencyclopedia.org",
       "sourceClass": "reputable_secondary",
       "orgType": "encyclopedia",
@@ -1417,6 +1754,74 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "historiccolumbia.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Historic Columbia",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "Historic Columbia is the nonprofit that operates the historic house museums of Columbia, South Carolina (Robert Mills House, Hampton-Preston Mansion, Mann-Simons Site, Museum of the Reconstruction Era, Modjeska Monteith Simkins House) and runs research, object collection and preservation programs. The Advisory Council on Historic Preservation describes it as an established preservation organization, and it has a board, staff directory and collections. It is a museum and historical organization a historian would cite for local history.",
+            "evidence": [
+              {
+                "url": "https://historiccolumbia.org",
+                "quote": "Historic Columbia is committed to preserving places and sharing complex stories from the past that connect us in the present and inspire our future."
+              },
+              {
+                "url": "https://www.achp.gov/node/8022",
+                "quote": "Founded more than 50 years ago, Historic Columbia is dedicated to preserving the historic and cultural heritage of Columbia and Richland County."
+              },
+              {
+                "url": "https://hub.catalogit.app/9505",
+                "quote": "Historic Columbia Foundation 1601 Richland Street Columbia, SC 29201"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "Historic Columbia publishes the site as a nonprofit museum and preservation organization established in 1961, with governance through a Board of Trustees. Named staff bylines and documented responsibility for interpretive rigor provide accountability, although no formal corrections policy was found in the pages reviewed. The National Trust for Historic Preservation independently recognized it with its 2024 organizational excellence award. Its site promotes tours and fundraising but also provides museum interpretation, collections, and regional history research, supporting registration as an accountable historical institution.",
+            "evidence": [
+              {
+                "url": "https://www.historiccolumbia.org/sites/default/files/Historic%20Columbia%20Executive%20Director%20position%20description.pdf",
+                "quote": "Historic Columbia is a nonprofit 501c3 organization dedicated to preserving Columbia and Richland County’s historic and cultural heritage"
+              },
+              {
+                "url": "https://www.historiccolumbia.org/sites/default/files/Historic%20Columbia%20Executive%20Director%20position%20description.pdf",
+                "quote": "Reporting To Board of Trustees, through the Board President"
+              },
+              {
+                "url": "https://www.historiccolumbia.org/blog",
+                "quote": "By: John Sherrer, Director of Preservation"
+              },
+              {
+                "url": "https://savingplaces.org/stories/more-than-buildings-how-historic-columbia-builds-community-through-preservation",
+                "quote": "Historic Columbia is the 2024 recipient of the Trustees’ Award for Organizational Excellence"
+              },
+              {
+                "url": "https://www.achp.gov/preserve-america/stewards/historic-columbia",
+                "quote": "Historic Columbia’s Woodrow Wilson Family Home is one of only four museums in the country to focus principally on the period of Reconstruction."
+              },
+              {
+                "url": "https://www.historiccolumbia.org/research-portfolio",
+                "quote": "Click below to learn more about our current and recent research projects."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "history.denverlibrary.org",
@@ -1677,6 +2082,24 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "ischool.uw.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Washington Information School",
+      "basis": {
+        "wikidata": "Q7896574",
+        "officialWebsite": "https://ischool.uw.edu/",
+        "authorityIds": {
+          "lcnaf": "no2001059087",
+          "viaf": "129335480"
+        },
+        "instanceOf": ["Q180958", "Q6031190", "Q97999343"]
+      },
+      "reviewedBy": "Burn-down wave 2 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T20:19:41.015Z",
+      "verifiedAt": "2026-12-12T20:18:39.301Z"
+    },
+    {
       "host": "jbhe.com",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -1740,6 +2163,70 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-11-26T03:20:57.695Z",
       "verifiedAt": "2026-11-26T03:20:57.695Z"
+    },
+    {
+      "host": "jimcrowmuseum.ferris.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Jim Crow Museum, Ferris State University",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The Jim Crow Museum is a museum, archive and research facility of Ferris State University in Big Rapids, Michigan, founded around the collection of sociology professor David Pilgrim. National outlets including CBS News and NBC News have covered it, and it publishes essays, a timeline and exhibit documentation under a named university staff. It is an advocacy-minded museum, so interpretive framing should be separated from object and date facts, but it is an accountable institutional source.",
+            "evidence": [
+              {
+                "url": "https://jimcrowmuseum.ferris.edu",
+                "quote": "The Jim Crow Museum is an anti-racism institution. We educate the public on the history and impact of racial discrimination in America."
+              },
+              {
+                "url": "https://www.nbcnews.com/news/world/jim-crow-museum-racist-memorabilia-michigan-flna739935",
+                "quote": "The museum's goal is to use objects of intolerance to teach tolerance and promote social justice."
+              },
+              {
+                "url": "https://www.cbsnews.com/news/jim-crow-museum-promotes-tolerance",
+                "quote": "All are now housed at Ferris State's Jim Crow Museum of Racist Memorabilia"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "Ferris State University operates this museum, founded by David Pilgrim in 1996, giving it approximately 30 years of institutional history. Its educational articles have identified authorship and curatorial accountability, and some carry revision dates, although I found no formal corrections policy. Independent WCMU reporting confirms its public museum operations; its historical exhibits and educational resources substantively address racism and African American history rather than chiefly promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://fsutorch.com/2026/01/28/updates-on-new-jim-crow-museum/",
+                "quote": "The museum was originally established in 1996 and founded by Dr. David Pilgrim, who donated his collection of racist artifacts to the university."
+              },
+              {
+                "url": "https://jimcrowmuseum.ferris.edu/faq.htm",
+                "quote": "Unless stated otherwise, the articles on the Jim Crow Museum Web site were written by Dr. David Pilgrim"
+              },
+              {
+                "url": "https://jimcrowmuseum.ferris.edu/essays/civility.htm",
+                "quote": "David Pilgrim\nCurator, Jim Crow Museum\nMarch 30, 2006\nEdited 2019"
+              },
+              {
+                "url": "https://www.wcmu.org/local-regional-news/2026-09-29/jim-crow-museum-moves-to-new-home-at-ferris-state-university",
+                "quote": "Jim Crow Museum moves to new home at Ferris State University"
+              },
+              {
+                "url": "https://jimcrowmuseum.ferris.edu/index.htm",
+                "quote": "The Jim Crow Museum is an anti-racism institution. We educate the public on the history and impact of racial discrimination in America."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "kinginstitute.stanford.edu",
@@ -1831,6 +2318,62 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "ktalnews.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "KTAL News (NBC 6, Shreveport-Texarkana)",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "ktalnews.com is the news site of KTAL-TV, the NBC affiliate for the Shreveport-Texarkana market, owned by Nexstar Media Group and staffed as a working local newsroom. I could not open the site directly because its bot protection returned HTTP 403, so this rests on Nexstar-syndicated copy that names KTALnews.com and on an industry (ATSC) page naming KTAL-TV as a Nexstar-owned NBC affiliate. Ownership and station identity are clear, but pages were not reviewed for corrections practice.",
+            "evidence": [
+              {
+                "url": "https://www.yahoo.com/news/shooting-texarkana-kills-one-man-150016861.html",
+                "quote": "For the latest news, weather, sports, and streaming video, head to KTALnews.com."
+              },
+              {
+                "url": "https://www.atsc.org/news/tv-tech-nextgen-tv-six-local-stations-launch-3-0-broadcasts-in-shreveport-la/",
+                "quote": "KTAL-TV (the Nexstar-owned NBC affiliate)"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "KTALnews.com is the news website of KTAL NBC 6, a Nexstar Media Group station serving Shreveport and the surrounding region; opened independent coverage establishes its operation by at least 2022, although its founding date could not be verified from accessible pages. Independent trade reporting documents a named news director, digital director, anchors, and regular newscasts, supporting editorial accountability and a primary purpose of reporting news rather than promoting its owner. Outside coverage also records recognition from the Louisiana Association of Broadcasters. The station’s own pages were inaccessible during this review, so current bylines and a corrections policy remain unverified.",
+            "evidence": [
+              {
+                "url": "https://www.nexstar.tv/stations/",
+                "quote": "KTAL, KMSS, KSHV\n\nktalnews.com | arklatexhomepage.com"
+              },
+              {
+                "url": "https://marketshare.tvnewscheck.com/2022/02/21/ktal-asks-shreveport-viewers-to-switch-to-them-and-many-do/",
+                "quote": "KTAL, Nexstar’s NBC affiliate in Shreveport, La."
+              },
+              {
+                "url": "https://marketshare.tvnewscheck.com/2022/02/21/ktal-asks-shreveport-viewers-to-switch-to-them-and-many-do/",
+                "quote": "That team includes Marcus Stroud, news director; Marissa Diaz, in the newly created position of digital director;"
+              },
+              {
+                "url": "https://marketshare.tvnewscheck.com/2022/03/31/ktal-earns-awards-for-gm-and-community-service-from-louisiana-broadcasters/",
+                "quote": "The Louisiana Association of Broadcasters recognized KTAL Shreveport with the Prestige Award for Community Service – Large Market"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "library.gsu.edu",
@@ -2310,6 +2853,92 @@
       "verifiedAt": "2026-11-26T02:58:12.722Z"
     },
     {
+      "host": "nccivilwarcenter.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "NC History Center on the Civil War, Emancipation & Reconstruction",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "Site of the state-supported Museum of the Cape Fear Historical Complex (Fayetteville), which is a division of the NC Department of Natural and Cultural Resources and is being converted into a statewide history center. It publishes exhibit narratives under a named list of contributing historians and scholars (all Ph.D.s on its roster page) plus advisors and directors, with a fact-based mission. The center is still under construction (opening 2028), so content is mostly planning and exhibit text, but the accountable museum parentage and independent coverage support registering.",
+            "evidence": [
+              {
+                "url": "https://nccivilwarcenter.org/about/about-the-center/",
+                "quote": "The comprehensive plan that resulted from this concentrated expertise will transform the State-supported Museum of the Cape Fear Historical Complex into the NC History Center on the Civil War, Emancipation & Reconstruction."
+              },
+              {
+                "url": "https://museumofthecapefear.ncdcr.gov/arsenal-park",
+                "quote": "The Museum of The Cape Fear Historical Complex is a division of the NC Department of Natural and Cultural Resources"
+              },
+              {
+                "url": "https://www.wunc.org/news/2019-05-21/will-fayettevilles-civil-war-history-center-educate-the-state-or-divide-the-city",
+                "quote": "Once completed, the history center will be a 65,000 square-foot state-owned facility"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The publisher is a nonprofit museum-development foundation with named directors; the project dates to a 2007 planning grant, although the foundation’s original incorporation date was not established. Independent preservation coverage and state records confirm its museum affiliation and planned transfer of the completed building to state ownership. Its historical collection credits contributors, editors, and vetters, providing editorial accountability, although no formal corrections policy was found. Fundraising and construction promotion are prominent, but its substantial edited historical collection and educational material support registration as a museum publisher.",
+            "evidence": [
+              {
+                "url": "https://nccivilwarcenter.org/about/about-the-center/",
+                "quote": "In 2007, the Museum of the Cape Fear Historical Complex Foundation received a planning grant from the North Carolina General Assembly."
+              },
+              {
+                "url": "https://nccivilwarcenter.org/join/gifts-pledges/",
+                "quote": "The North Carolina Civil War History Center Foundation is exempt from Federal income tax under section 501(c)(3) of the Internal Revenue Code."
+              },
+              {
+                "url": "https://nccivilwarcenter.org/about/advisors-directors/",
+                "quote": "Chair: John M. “Mac” Healy, Fayetteville"
+              },
+              {
+                "url": "https://nccivilwarcenter.org/story-collection/",
+                "quote": "Submitted by Matthew Howell; Vetted by Cheri Todd Molter and Kobe M. Brown; Edited by Cheri Todd Molter"
+              },
+              {
+                "url": "https://ncpreservation.org/wp-content/uploads/2015/10/ncpc-newsletter-10_2015_final.pdf",
+                "quote": "The N.C. Civil War History Center is affiliated with the Museum of the Cape Fear Historical Complex"
+              },
+              {
+                "url": "https://www.osbm.nc.gov/council-state-agenda-june-3-2025/open",
+                "quote": "Upon completion of construction and acceptance by the State Construction Office, the building will become property of the State."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
+      "host": "ncronline.org",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "National Catholic Reporter",
+      "basis": {
+        "wikidata": "Q1266813",
+        "officialWebsite": "http://NCRonline.org",
+        "authorityIds": {
+          "lcnaf": "no2001046716",
+          "viaf": "148077234"
+        },
+        "instanceOf": ["Q11032", "Q2085381"]
+      },
+      "reviewedBy": "Burn-down wave 2 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T20:19:41.015Z",
+      "verifiedAt": "2026-12-12T20:18:39.301Z"
+    },
+    {
       "host": "newhavenmuseum.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -2730,6 +3359,70 @@
       "verifiedAt": "2026-12-08T17:29:41.191Z"
     },
     {
+      "host": "saintpaulhistorical.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "cultural_institution",
+      "label": "Saint Paul Historical",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "Free web and mobile history guide published by Historic Saint Paul, a preservation nonprofit founded in 1998 with help from the City of Saint Paul and listed with Charity Navigator under EIN 41-1903550. Stories carry author credits (for example named historians and arts councils) and tours are curated by a named project team, and the project is funded in part by Minnesota Historical Society Legacy funds. Weakness: no stated corrections policy, and some stories are written by consultants or corporate histories, so individual entries still need their own sourcing.",
+            "evidence": [
+              {
+                "url": "https://saintpaulhistorical.com/about",
+                "quote": "Historic Saint Paul was founded in 1998 by a group of committed citizens, with assistance from the City of Saint Paul."
+              },
+              {
+                "url": "https://saintpaulhistorical.com/",
+                "quote": "Curated by The Saint Paul Historical Team"
+              },
+              {
+                "url": "https://www.charitynavigator.org/ein/411903550",
+                "quote": "HISTORIC SAINT PAUL IS A NONPROFIT ORGANIZATION WORKING TO PRESERVE AND PROMOTE THE CULTURAL HERITAGE, CHARACTER, AND VITALITY OF SAINT PAUL NEIGHBORHOODS"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "historical_society",
+            "reason": "Saint Paul Historical is a public-history project of Historic Saint Paul, a nonprofit established in 1998; independent documentation records the website by 2017. Institutional responsibility and named authors provide accountability, and both MNopedia and the Ramsey County Historical Society use its material, although I could not verify a corrections policy or current editorial roster because the site was inaccessible. Its subject is Saint Paul’s neighborhood history rather than promotion of its owner.",
+            "evidence": [
+              {
+                "url": "https://play.google.com/store/apps/details?hl=en_US&id=com.dxysolutions.stpahistorical",
+                "quote": "Content developed by: Historic Saint Paul"
+              },
+              {
+                "url": "https://stpaul.granicus.com/DocumentViewer.php?file=stpaul_a8262a098048d8060b46d9a3524aedde.pdf&view=1",
+                "quote": "Historic Saint Paul is a nonprofit organization, established in 1998"
+              },
+              {
+                "url": "https://www.mnhs.org/mnopedia/search/index/structure/dacotah-building",
+                "quote": "Nelson, Paul. “Dacotah Building (W. A. Frost).” Saint Paul Historical."
+              },
+              {
+                "url": "https://rchs.com/wp-content/uploads/2017/12/Lowertown-Interpretive-Plan_Final-Report_201712.pdf",
+                "quote": "St. Paul Historical\nhttp://saintpaulhistorical.com/tours/browse/\nSearched through “tours” and “stories” sections"
+              },
+              {
+                "url": "https://www.legacy.mn.gov/projects/tour-saint-paul-frogtown-and-west-end",
+                "quote": "Historic Saint Paul produced Tour Saint Paul guides for the city’s West End and Frogtown neighborhoods."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
       "host": "samford.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -2749,6 +3442,28 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "savingplaces.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "National Trust for Historic Preservation",
+      "basis": {
+        "wikidata": "Q1967792",
+        "officialWebsite": "https://savingplaces.org/",
+        "authorityIds": {
+          "lcnaf": "n50000455",
+          "viaf": "141353304",
+          "isni": "0000000404885651",
+          "ror": "048vs0x15",
+          "grid": "grid.447238.e",
+          "imls": "8401100205"
+        },
+        "instanceOf": ["Q163740", "Q89126428"]
+      },
+      "reviewedBy": "Burn-down wave 2 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T20:19:41.015Z",
+      "verifiedAt": "2026-12-12T20:18:39.301Z"
     },
     {
       "host": "seamheads.com",
@@ -3147,6 +3862,146 @@
       "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
+      "host": "tclf.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "cultural_institution",
+      "label": "The Cultural Landscape Foundation",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "The Cultural Landscape Foundation is a nonprofit established in 1998 and led by founder Charles Birnbaum, a former National Park Service staffer; it publishes the What's Out There database of landscape profiles with essays and biographies, including a guide to African American cultural landscapes. The American Society of Landscape Architects gave that guide a 2024 Honor Award in Communications, an independent recognition, and its leadership and staff are named on the site. No formal corrections policy was found, so register with that caveat.",
+            "evidence": [
+              {
+                "url": "https://www.tclf.org/about",
+                "quote": "A non-profit established in 1998, The Cultural Landscape Foundation® (TCLF) connects people to places."
+              },
+              {
+                "url": "https://asla.org/2024awards/9315.html",
+                "quote": "2024 ASLA Professional Awards Honor Award, Communications What’s Out There Guide to African American Cultural Landscapes"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "cultural_institution",
+            "reason": "Tclf.org is published by The Cultural Landscape Foundation, a nonprofit founded by Charles A. Birnbaum in 1998, with named leadership and board oversight. It publishes substantive landscape histories, biographies, and oral histories beyond organizational promotion; public contributions receive staff review, and database content is vetted by researchers and historians, although no formal corrections policy was found. Independent scholarly resource directories recognize its historical collections, supporting registration while acknowledging its preservation advocacy.",
+            "evidence": [
+              {
+                "url": "https://www.tclf.org/donate",
+                "quote": "The Cultural Landscape Foundation (TCLF) is a 501(c)(3) non-profit founded in 1998 with a mission of “connecting people to places.”"
+              },
+              {
+                "url": "https://www.tclf.org/leadership-and-staff",
+                "quote": "The Cultural Landscape Foundation (TCLF) was founded by Charles A. Birnbaum in 1998 to document cultural landscapes and advocate for their stewardship."
+              },
+              {
+                "url": "https://www.tclf.org/position-executive-director",
+                "quote": "This role will require interacting with the Board of Directors and other critical stakeholders groups who influence the overall direction and vision of TCLF."
+              },
+              {
+                "url": "https://www.tclf.org/stewardship/nominate-landslide",
+                "quote": "The articles are reviewed and vetted by TCLF staff prior to publication on our website in hopes of encouraging an informed dialogue."
+              },
+              {
+                "url": "https://www.tclf.org/events/participate/2026-sponsorship-opportunities",
+                "quote": "all vetted by researchers and historians."
+              },
+              {
+                "url": "https://www.sahlandscape.org/online-digital-resources",
+                "quote": "Maintained by The Cultural Landscape Foundation, the website offers examples and photographs of the 4 general types of cultural landscapes."
+              },
+              {
+                "url": "https://www.foundationforlandscapestudies.org/website_links/landscape_websites.php",
+                "quote": "“Pioneers,” which provide essays and images concerning a variety of cultural and designed landscapes. The site also offers interactive online exhibitions."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
+      "host": "theartstory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "encyclopedia",
+      "label": "The Art Story",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "The Art Story Foundation, a 501(c)(3) nonprofit, publishes an art-history encyclopedia with a documented review chain: a Masters-level art historian writes each page, a PhD-level specialist edits it, and other editors and proofreaders review it, with weekly corrections. Its team page names writers and editors with graduate art-history training, and a college library research guide lists it as a general art source. The subject is modern art rather than history broadly, but it is an accountable reference publisher.",
+            "evidence": [
+              {
+                "url": "https://www.theartstory.org/about-us-notes.htm",
+                "quote": "Each page is first written/compiled by a Masters-level art historian, and subsequently edited by a PhD-level specialist in the field."
+              },
+              {
+                "url": "https://www.theartstory.org/about-us-notes.htm",
+                "quote": "For that reason The Art Story updates and corrects content on a weekly basis."
+              },
+              {
+                "url": "https://library.ric.edu/art-336",
+                "quote": "The Art Story continues to cover all the major movements, artists, and ideas in modern art."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "The Art Story Foundation, an educational nonprofit led by founder and president Michael Zurakhinsky, operates the site, which launched in October 2009. It publishes art history rather than mainly promoting its own organization, names expert contributors, and describes specialist editing and weekly corrections. Chapman University’s Leatherby Libraries independently recommends it as an encyclopedic reference resource; its lack of scholarly citations limits its use for advanced research but does not negate its publisher accountability.",
+            "evidence": [
+              {
+                "url": "https://www.theartstory.org/terms.htm",
+                "quote": "This website was created and is operated by The Art Story Foundation, an educational 501(c)(3) non-profit organization."
+              },
+              {
+                "url": "https://www.theartstory.org/about-us-our-team.htm",
+                "quote": "Michael Zurakhinsky - Founder and President"
+              },
+              {
+                "url": "https://www.theartstory.org/about-us-founder.htm",
+                "quote": "the site was finally launched in October of 2009."
+              },
+              {
+                "url": "https://www.theartstory.org/about-us-notes.htm",
+                "quote": "subsequently edited by a PhD-level specialist in the field."
+              },
+              {
+                "url": "https://www.theartstory.org/about-us-notes.htm",
+                "quote": "The Art Story updates and corrects content on a weekly basis."
+              },
+              {
+                "url": "https://blogs.chapman.edu/library/2021/05/27/my-librarians-favorite-resources-film-media-arts-and-art/",
+                "quote": "It is an encyclopedic reference website."
+              },
+              {
+                "url": "https://blogs.chapman.edu/library/2021/05/27/my-librarians-favorite-resources-film-media-arts-and-art/",
+                "quote": "it is a useful resource to get a deep intellectual background on an artistic topic."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
       "host": "umbc.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -3407,6 +4262,70 @@
       "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-08T16:28:52.788Z",
       "verifiedAt": "2026-12-08T16:28:52.788Z"
+    },
+    {
+      "host": "wttw.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "public_broadcaster",
+      "label": "WTTW Chicago",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "WTTW is Chicago's nonprofit PBS member station, founded in 1955 by civic leaders and operating since then; WTTW News produces reported local stories and the nightly Chicago Tonight. Current, the public media trade publication, describes it as having a longstanding tradition of producing a nightly news report. As a public broadcaster with a news staff and local history documentaries it is accountable and citable, with the usual caveat that program pages promote its own shows.",
+            "evidence": [
+              {
+                "url": "https://www.wttw.com/about/history",
+                "quote": "WTTW (Window to the World) was founded in 1955 by Inland Steel Chairman Edward Ryerson and other civic leaders with the goal of providing educational television content to the city."
+              },
+              {
+                "url": "https://current.org/2009/10/news-coop-for-chicago-print-online-on-wttw/",
+                "quote": "WTTW, one of the few public TV stations with a longstanding tradition of producing a nightly news report, is a founding partner in the Chicago News Cooperative"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "WTTW is Chicago’s PBS public broadcaster, founded in 1955, whose website is owned and operated by Window To The World Communications, Inc., an Illinois nonprofit corporation. It has named journalists, published editorial standards, and an explicit commitment to correcting errors; independent Axios reporting confirms its established political and public affairs journalism. Its site presents news, history, documentaries, and educational programming, providing sufficient accountability for registration rather than functioning mainly as promotion for its owner.",
+            "evidence": [
+              {
+                "url": "https://www.wttw.com/terms-of-use",
+                "quote": "This website is owned and operated by Window To The World Communications, Inc (\"WWCI\"), an Illinois not-for-profit corporation"
+              },
+              {
+                "url": "https://www.wttw.com/about/history",
+                "quote": "WTTW (Window to the World) was founded in 1955 by Inland Steel Chairman Edward Ryerson and other civic leaders"
+              },
+              {
+                "url": "https://www.wttw.com/content/wttw-news-standards",
+                "quote": "We will do everything we can to avoid mistakes, but when they do happen, we will correct them promptly and appropriately."
+              },
+              {
+                "url": "https://news.wttw.com/about",
+                "quote": "Eunice Alpasan is a reporter for WTTW News."
+              },
+              {
+                "url": "https://www.axios.com/local/chicago/2024/03/26/paris-schutz-leaves-wttw",
+                "quote": "Why it matters: Schutz, who also hosts \"Week in Review,\" has become a trusted voice at the station for political and public affairs news."
+              },
+              {
+                "url": "https://www.wttw.com/",
+                "quote": "Discover the Midwest region's fascinating history, natural beauty, and unexpected treasures."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T20:27:59.699Z",
+      "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
       "host": "www.amacad.org",
