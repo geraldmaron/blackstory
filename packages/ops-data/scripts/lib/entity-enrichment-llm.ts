@@ -9,6 +9,7 @@ import { isValidTopicId } from '@repo/domain';
 import { findProseVoiceIssues } from '@repo/domain/editorial';
 import { redactStreetAddresses } from './evidence-collectors/redact-address.ts';
 import { findRawRegistryVocabulary } from './nrhp-area-labels.ts';
+import { COPY_SHARE, copiedShare } from './source-leads.ts';
 import {
   stripMarkdownCodeFence,
   type LlmCompletionRequest,
@@ -165,7 +166,29 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     '3. Never invent dates, names, events, or quotes that are not present in the evidence.\n' +
     '4. Write each sentence so that one cited quote states its fact. A sentence that connects, ' +
     'sums up or draws a conclusion from several facts has no single quote behind it and fails ' +
-    'review; cut it or split it into sentences that each rest on one quote.',
+    'review; cut it or split it into sentences that each rest on one quote.\n' +
+    '5. Write every sentence in your own words. Only the citation quote is copied. Change the ' +
+    'shape of the sentence, not just a word or two, and keep names, titles, dates, numbers and ' +
+    'limits exact. Text that repeats the source is rejected.',
+
+  'FIDELITY. Say what the source says, no more.\n' +
+    '- One fact and one verbatim quote per sentence. A quote is a complete thought: never cut ' +
+    'it before a possessive, a noun or a limit.\n' +
+    '- Keep every limit the source gives ("the first built in Atlanta" keeps "in Atlanta" in ' +
+    'both the sentence and the quote).\n' +
+    '- Cut "first", "only", "oldest" and "largest" unless the quote says it in those words, ' +
+    'and then attribute it to the source by name.\n' +
+    '- Where two documents disagree on a date, place, number or cause, leave that detail out, ' +
+    'or give both with attribution. Never pick one.\n' +
+    '- An opinion ("most prominent", "father of") is attributed to whoever holds it, or left ' +
+    'out.\n' +
+    '- Verbs stay as weak as the source: recruited is not enlisted, fined is not paid, a ' +
+    'reprieve is not saved. Add no cause, motive, date or place from elsewhere.\n' +
+    '- The entry is about the named subject only. A fact about a parent, spouse, building or ' +
+    'later namesake belongs only where the quote ties it to the subject.\n' +
+    '- Living or possibly living people: public career only. No family, health, money, ' +
+    'accusations, arrests, trials or full birth date. Roles go in the past tense with a year, ' +
+    'never "currently" or "is". Never imply a death, and do not write died, killed or death.',
 
   'WHAT AN ENTRY IS FOR. Significance, not fabric.\n' +
     'An entry says who the subject mattered to, what happened there, which people, ' +
@@ -501,6 +524,23 @@ function checkNeoVoice(text: string | null, errors: string[], fieldLabel: string
   }
 }
 
+/** A citation proves the fact; it doesn't license publishing the source's own sentences. */
+function checkOwnWords(
+  text: string | null | undefined,
+  subject: EnrichmentSubject,
+  errors: string[],
+  fieldLabel: string,
+): void {
+  if (!text) return;
+  const share = copiedShare(text, subject.evidence.map((item) => item.text).join('\n'));
+  if (share >= COPY_SHARE) {
+    errors.push(
+      `${fieldLabel}: ${Math.round(share * 100)}% is copied word for word from the evidence; ` +
+        'write it in your own words',
+    );
+  }
+}
+
 export function validateEnrichmentResponse(
   subject: EnrichmentSubject,
   allowedTopicIds: readonly string[],
@@ -602,6 +642,8 @@ export function validateEnrichmentResponse(
 
   checkNeoVoice(summary, errors, 'summary');
   checkNeoVoice(historicalContext ?? null, errors, 'historicalContext');
+  checkOwnWords(summary, subject, errors, 'summary');
+  checkOwnWords(historicalContext, subject, errors, 'historicalContext');
   checkNoRawRegistryVocabulary(summary, errors, 'summary');
   checkNoRawRegistryVocabulary(historicalContext ?? null, errors, 'historicalContext');
   checkNoRawRegistryVocabulary(keywords.join('; '), errors, 'keywords');

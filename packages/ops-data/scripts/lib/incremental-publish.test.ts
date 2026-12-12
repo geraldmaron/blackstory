@@ -1127,6 +1127,32 @@ test('canonicalUpsertParamsFromLandscape maps personReview livingStatus', () => 
   assert.equal(params.kind, 'person');
 });
 
+test('a presumed_deceased review survives to the canonical row, the release source and a republish', () => {
+  const row = nrhpRow({
+    kind: 'person',
+    payload: {
+      personReview: {
+        approved: true,
+        approvedBy: 'operator',
+        approvedAt: '2026-12-08T00:00:00.000Z',
+        basis: 'born 1822; could not still be alive',
+        livingStatus: 'presumed_deceased',
+      },
+    },
+  });
+  assert.equal(canonicalUpsertParamsFromLandscape(row, 'p1').livingStatus, 'presumed_deceased');
+  assert.equal(buildReleaseSourceFromLandscape(row)?.livingStatus, 'presumed_deceased');
+  assert.equal(
+    parseCanonicalStatusSnapshot({
+      entity_id: 'p1',
+      living_status: 'presumed_deceased',
+      status_history: [],
+      kind_detail: null,
+    })?.livingStatus,
+    'presumed_deceased',
+  );
+});
+
 /**
  * Published citations must include the documents used by the enrichment draft, not only its
  * discovery registry.

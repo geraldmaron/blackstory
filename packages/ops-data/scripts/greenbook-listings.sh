@@ -3,17 +3,18 @@
 # claim review. Dry run by default (reads only); --apply writes the staged rows, the captures and
 # the approvals. Run from the repo root.
 #
-#   packages/ops-data/scripts/greenbook-listings.sh [--apply] [--limit=N] [--state-cap=N]
+#   packages/ops-data/scripts/greenbook-listings.sh [--apply] [--limit=N] [--state-cap=N] [--exclude-ids=FILE]
 #
 # Needs the owner's preservation decisions for the two NYPL files (default: the vault copy approved
 # 2026-11-08). Publishing still needs a new signed release (docs/runbooks/production-release.md).
 set -euo pipefail
-APPLY=0; LIMIT=1000; CAP=1000
+APPLY=0; LIMIT=1000; CAP=1000; EXCLUDE=
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
     --limit=*) LIMIT="${arg#*=}" ;;
     --state-cap=*) CAP="${arg#*=}" ;;
+    --exclude-ids=*) EXCLUDE="${arg#*=}" ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
@@ -24,13 +25,15 @@ SCRIPTS=packages/ops-data/scripts
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 set -a; . apps/web/.env.local; set +a; export DATABASE_SSL=1
+# The web login in DATABASE_URL cannot read research.* (docs/research/agent-local-env.md).
+export DATABASE_URL="${ADMIN_DATABASE_URL:?run WITH_ADMIN=1 pnpm env:local:op}"
 run() { fnm exec --using=22 -- node --conditions development --import tsx "$@"; }
 curl -fsS -m 120 -o "$WORK/1947.geojson" "$BASE/geojson/1947.geojson"
 curl -fsS -m 120 -o "$WORK/greenbook_1956.json" "$BASE/web/public/data/greenbook_1956.json"
 
 echo "== stage =="
-if [ "$APPLY" = 1 ]; then DRY_RUN=0 run $SCRIPTS/stage-greenbook-listings.ts --source-dir="$WORK" --limit="$LIMIT" --state-cap="$CAP" | head -30
-else run $SCRIPTS/stage-greenbook-listings.ts --source-dir="$WORK" --limit="$LIMIT" --state-cap="$CAP" | head -30; fi
+if [ "$APPLY" = 1 ]; then DRY_RUN=0 run $SCRIPTS/stage-greenbook-listings.ts --source-dir="$WORK" --limit="$LIMIT" --state-cap="$CAP" --exclude-ids="$EXCLUDE" | head -30
+else run $SCRIPTS/stage-greenbook-listings.ts --source-dir="$WORK" --limit="$LIMIT" --state-cap="$CAP" --exclude-ids="$EXCLUDE" | head -30; fi
 
 echo "== capture =="
 if [ "$APPLY" = 1 ]; then

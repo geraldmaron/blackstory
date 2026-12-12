@@ -88,29 +88,41 @@ type Haystack = { points: string[]; normalized: string; origin: number[] };
 // large registry files, so keep the last few prepared texts.
 const haystacks = new Map<string, Haystack>();
 
-function prepareHaystack(text: string): Haystack {
-  const cached = haystacks.get(text);
-  if (cached) return cached;
+// Captures put a space where a link's tag was, as in "Atlanta , has" or "( NAACP )". Spacing next to
+// punctuation carries no meaning, so both sides drop it; every other character must still match.
+const CLOSES = /^[,.;:!?)\]’'”]$/u;
+
+function normalizeSpacing(text: string): Haystack {
   // Normalized haystack plus, for each normalized code unit, the code point it came from.
   const points = Array.from(text);
   let normalized = '';
   const origin: number[] = [];
   points.forEach((point, index) => {
     const isSpace = /\s/u.test(point);
-    if (isSpace && (normalized.length === 0 || normalized.endsWith(' '))) return;
+    if (isSpace && (normalized === '' || /[ ([“]$/u.test(normalized.slice(-1)))) return;
+    if (CLOSES.test(point) && normalized.endsWith(' ')) {
+      normalized = normalized.slice(0, -1);
+      origin.pop();
+    }
     const kept = isSpace ? ' ' : point;
     normalized += kept;
     for (let unit = 0; unit < kept.length; unit += 1) origin.push(index);
   });
+  return { points, normalized, origin };
+}
+
+function prepareHaystack(text: string): Haystack {
+  const cached = haystacks.get(text);
+  if (cached) return cached;
   if (haystacks.size >= 3) haystacks.clear();
-  const prepared = { points, normalized, origin };
+  const prepared = normalizeSpacing(text);
   haystacks.set(text, prepared);
   return prepared;
 }
 
-/** Find `quote` in `text`, treating any whitespace run in either as one space. */
+/** Find `quote` in `text`, ignoring differences in spacing (see `normalizeSpacing`). */
 export function locateQuote(text: string, quote: string): QuoteLocation | null {
-  const needle = quote.replace(/\s+/gu, ' ').trim();
+  const needle = normalizeSpacing(quote).normalized.trim();
   if (needle.length === 0) return null;
   const { points, normalized, origin } = prepareHaystack(text);
   const at = normalized.indexOf(needle);

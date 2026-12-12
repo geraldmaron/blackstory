@@ -7,7 +7,10 @@ import { createHash } from 'node:crypto';
 import type { EnrichmentSubject } from './entity-enrichment-llm.ts';
 import { type EvidenceExcerpt, excerptForWindow } from './evidence-excerpt.ts';
 
-/** Per-source cap so one huge nomination form does not crowd out every other source. */
+/**
+ * Per-source cap so one huge page does not crowd out every other source. A source may go past it
+ * when its even share of the remaining budget is larger, which takes nothing from the others.
+ */
 export const MAX_CHARS_PER_SOURCE = 4_000;
 
 /**
@@ -94,7 +97,9 @@ export function selectEvidenceForModel(
   for (const [index, row] of ordered.entries()) {
     if (budget <= 0) break;
     const perSourceCap =
-      row.source_tier === 'tier1' ? MAX_CHARS_PER_TIER1_SOURCE : MAX_CHARS_PER_SOURCE;
+      row.source_tier === 'tier1'
+        ? MAX_CHARS_PER_TIER1_SOURCE
+        : Math.max(MAX_CHARS_PER_SOURCE, Math.floor(budget / (ordered.length - index)));
     // Keep a slice for each source still queued behind this one, so a long tier-1 document cannot
     // crowd the others out of the bundle entirely.
     // With many sources the reserve can exceed the whole budget, so this source always keeps at
@@ -120,6 +125,22 @@ export function selectEvidenceForModel(
     budget -= text.length;
   }
   return evidence;
+}
+
+/**
+ * Whole stored pages, for checking a finished draft: a verbatim quote is good wherever it sits on
+ * the page, and copied wording counts even when it falls outside the drafter's window.
+ */
+export function wholeEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['evidence'] {
+  return rows
+    .filter((row) => row.content_text !== null && row.content_text.length > 0)
+    .map((row) => ({
+      id: row.id,
+      sourceTier: row.source_tier as 'tier1' | 'tier2',
+      title: row.title,
+      text: row.content_text ?? '',
+      readNote: null,
+    }));
 }
 
 /** Same digest formula used by sweep-entity-evidence.ts, so unchanged evidence compares equally. */
@@ -152,6 +173,7 @@ export type FetchEnrichmentSubjectsResult = {
 export async function fetchEnrichmentSubjects(
   pool: QueryablePool,
   entityIds: readonly string[],
+  selectEvidence = selectEvidenceForModel,
 ): Promise<FetchEnrichmentSubjectsResult> {
   if (entityIds.length === 0) return { subjects: [], skippedNoEvidence: [] };
 
@@ -181,7 +203,7 @@ export async function fetchEnrichmentSubjects(
   for (const entityId of entityIds) {
     const candidate = candidateById.get(entityId);
     const evidenceRowsForEntity = evidenceByEntity.get(entityId) ?? [];
-    const evidence = selectEvidenceForModel(evidenceRowsForEntity);
+    const evidence = selectEvidence(evidenceRowsForEntity);
     if (evidence.length === 0 || candidate === undefined) {
       skippedNoEvidence.push(entityId);
       continue;

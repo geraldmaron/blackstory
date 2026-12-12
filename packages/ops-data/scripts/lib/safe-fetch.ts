@@ -136,7 +136,7 @@ export type SafeFetchedPage = {
 
 /**
  * Safely fetches `url` and returns its decoded text, or `undefined` if the
- * URL is rejected by policy, unreachable, too large, wrong content type, or
+ * URL is rejected by policy, unreachable, not a 2xx, too large, wrong content type, or
  * trips a malware indicator. Never throws — every research-pipeline caller
  * treats "couldn't get this source" as a normal, expected outcome.
  */
@@ -233,29 +233,67 @@ export async function safeFetchIsReachable(
   return { reachable: false, reason: result.reason };
 }
 
-/** Same as `safeFetchText` but also returns the raw HTML, for citation-link extraction. */
-export async function safeFetchPage(
+export type SafeFetchPageOptions = {
+  readonly allowedContentTypes?: readonly string[];
+  readonly maxDurationMs?: number;
+  readonly maxResponseBytes?: number;
+};
+
+/** For a chosen source rather than a crawl: archives serve scanned PDFs, large and slowly. */
+export const LEAD_PAGE_OPTIONS: SafeFetchPageOptions = {
+  allowedContentTypes: ['text/html', 'application/xhtml+xml', 'application/pdf'],
+  maxDurationMs: 45_000,
+  maxResponseBytes: 15 * 1024 * 1024,
+};
+
+export type SafeFetchPageResult =
+  | { readonly ok: true; readonly page: SafeFetchedPage }
+  | { readonly ok: false; readonly reason: string };
+
+/** A completed response is only a source when the server said so: an error page is text too. */
+export function refusedStatus(status: number | undefined): string | undefined {
+  return status !== undefined && (status < 200 || status > 299) ? `http_${status}` : undefined;
+}
+
+/** PDF text comes from the same extractor the nomination collector uses; HTML is unchanged. */
+async function parsePage(content: Uint8Array, contentType: string): Promise<ParserWithRawHtml> {
+  if (!contentType.includes('pdf')) return parseTextOnly(content, contentType);
+  const indicators = checkMalwareSignatures(content);
+  if (indicators.length > 0) return { safe: false, indicators, extractedText: '', rawHtml: '' };
+  const { extractText, getDocumentProxy } = await import('unpdf');
+  const { text } = await extractText(await getDocumentProxy(content), { mergePages: true });
+  return { safe: true, indicators, extractedText: text.trim(), rawHtml: '' };
+}
+
+/** `safeFetchPage` with the reason kept, so a dead link, a refusal and an outage stay distinct. */
+export async function safeFetchPageResult(
   url: string,
-  options: { readonly allowedContentTypes?: readonly string[] } = {},
-): Promise<SafeFetchedPage | undefined> {
+  options: SafeFetchPageOptions = {},
+): Promise<SafeFetchPageResult> {
   const result: SafeFetchResult = await executeSafeFetch(
     url,
-    { resolveHost, transport: performPinnedRequest, parser: parseTextOnly },
-    options.allowedContentTypes
-      ? { limits: { allowedContentTypes: options.allowedContentTypes } }
-      : {},
+    { resolveHost, transport: performPinnedRequest, parser: parsePage },
+    { limits: options },
   );
-  if (!result.ok || !result.parser.safe) return undefined;
+  if (!result.ok) return { ok: false, reason: result.reason };
+  const refused = refusedStatus(result.status);
+  if (refused !== undefined) return { ok: false, reason: refused };
   const parser = result.parser as ParserWithRawHtml;
   // parseContentInSandbox's regex strip is the malware-safety gate (kept as-is);
   // Trafilatura re-extraction on the SAME already-safety-checked HTML is a pure
   // quality upgrade (drops nav/boilerplate the regex can't distinguish from
   // content) — falls back to the regex text if the Python worker is unavailable.
-  const trafilatura = await extractWithTrafilatura(parser.rawHtml, result.finalUrl);
+  const trafilatura =
+    parser.rawHtml === ''
+      ? undefined
+      : await extractWithTrafilatura(parser.rawHtml, result.finalUrl);
   return {
-    html: parser.rawHtml,
-    text: trafilatura?.text ?? parser.extractedText,
-    finalUrl: result.finalUrl,
+    ok: true,
+    page: {
+      html: parser.rawHtml,
+      text: trafilatura?.text ?? parser.extractedText,
+      finalUrl: result.finalUrl,
+    },
   };
 }
 
@@ -310,4 +348,13 @@ export async function safeFetchBytes(
     contentType: result.contentType ?? '',
     finalUrl: result.finalUrl,
   };
+}
+
+/** Same as `safeFetchText` but also returns the raw HTML, for citation-link extraction. */
+export async function safeFetchPage(
+  url: string,
+  options: SafeFetchPageOptions = {},
+): Promise<SafeFetchedPage | undefined> {
+  const result = await safeFetchPageResult(url, options);
+  return result.ok ? result.page : undefined;
 }

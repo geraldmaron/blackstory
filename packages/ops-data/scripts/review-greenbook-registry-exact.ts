@@ -85,7 +85,9 @@ async function main(): Promise<void> {
         });
         continue;
       }
-      const quotes = listingQuotes(claim.capture.text, facts);
+      // A renamed row is still filed under the name the transcription gave it.
+      const sourceName = String(claim.row.provenance.originalDisplayName ?? facts.name);
+      const quotes = listingQuotes(claim.capture.text, { ...facts, name: sourceName });
       if (!quotes) {
         // A miss in a capture that hit the text cap says nothing about the listing.
         if (CAPTURE_TEXT_CAPS.has(claim.capture.text.length)) noVerdict += 1;

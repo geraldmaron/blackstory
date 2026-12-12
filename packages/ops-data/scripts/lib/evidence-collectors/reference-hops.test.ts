@@ -68,6 +68,14 @@ test('extractReferenceLinks resolves relative hrefs and dedupes repeated links',
   assert.match(links[0]!.anchorText, /Tri-State Bank record/u);
 });
 
+test('extractReferenceLinks decodes the ampersands HTML requires in an href', () => {
+  const [link] = extractReferenceLinks(
+    '<a href="/m.asp?m=1&amp;pid=2">marker</a>',
+    'https://example.org/',
+  );
+  assert.equal(link?.url, 'https://example.org/m.asp?m=1&pid=2');
+});
+
 test('planReferenceHops follows in-policy relevant links and ranks tier1 first', () => {
   const plan = planReferenceHops({
     candidates: [

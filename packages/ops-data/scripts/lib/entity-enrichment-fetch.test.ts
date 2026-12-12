@@ -11,6 +11,7 @@ import {
   MAX_TOTAL_EVIDENCE_CHARS,
   MIN_CHARS_RESERVED_PER_REMAINING_SOURCE,
   selectEvidenceForModel,
+  wholeEvidence,
 } from './entity-enrichment-fetch.ts';
 
 function row(id: string, tier: 'tier1' | 'tier2', length: number) {
@@ -24,7 +25,7 @@ function row(id: string, tier: 'tier1' | 'tier2', length: number) {
   };
 }
 
-test('a tier1 nomination gets the larger window, a tier2 stub does not', () => {
+test('a tier1 nomination and a tier2 page split the budget between them', () => {
   const evidence = selectEvidenceForModel([
     row('nom', 'tier1', 60_000),
     row('wiki', 'tier2', 9_000),
@@ -32,7 +33,17 @@ test('a tier1 nomination gets the larger window, a tier2 stub does not', () => {
   const nom = evidence.find((item) => item.id === 'nom');
   const wiki = evidence.find((item) => item.id === 'wiki');
   assert.equal(nom?.text.length, MAX_CHARS_PER_TIER1_SOURCE);
-  assert.equal(wiki?.text.length, MAX_CHARS_PER_SOURCE);
+  assert.equal(wiki?.text.length, MAX_TOTAL_EVIDENCE_CHARS - MAX_CHARS_PER_TIER1_SOURCE);
+});
+
+test('tier2 pages use the budget other sources leave free, and stay capped when none is', () => {
+  const lengths = (count: number) =>
+    selectEvidenceForModel(
+      Array.from({ length: count }, (_, i) => row(`t2_${i}`, 'tier2', 60_000)),
+    ).map((item) => item.text.length);
+  assert.deepEqual(lengths(1), [MAX_TOTAL_EVIDENCE_CHARS]);
+  assert.deepEqual(lengths(2), [10_000, 10_000]);
+  assert.deepEqual(lengths(5), Array(5).fill(MAX_CHARS_PER_SOURCE));
 });
 
 test('a short source is never padded — it contributes only what it has', () => {
@@ -94,4 +105,10 @@ test('empty sources are skipped rather than emitted as blank evidence', () => {
     evidence.map((item) => item.id),
     ['real'],
   );
+});
+
+test('a finished draft is checked against the whole page, not the drafting window', () => {
+  const [page] = wholeEvidence([row('long', 'tier2', 60_000), row('empty', 'tier2', 0)]);
+  assert.equal(page?.text.length, 60_000);
+  assert.equal(wholeEvidence([row('empty', 'tier2', 0)]).length, 0);
 });
