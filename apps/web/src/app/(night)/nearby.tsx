@@ -109,7 +109,6 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
     say('Finding you');
     const outcome = await requestBrowserLocation(
       typeof navigator === 'undefined' ? undefined : navigator.geolocation,
-      { timeout: 8000, maximumAge: 60000 },
     );
     // The reader chose something else while the browser was asking: that choice stands.
     if (mine !== asked.current) return;

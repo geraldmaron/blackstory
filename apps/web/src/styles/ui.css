@@ -315,7 +315,8 @@ header.ds-bar .ds-bar__near {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ds-space-2) - 1px);
-  min-height: 36px;
+  height: 40px;
+  min-height: 40px;
   padding: 0 var(--ds-space-3);
   border-radius: var(--bs-radius-ctrl);
   border: 1px solid var(--bs-copper);

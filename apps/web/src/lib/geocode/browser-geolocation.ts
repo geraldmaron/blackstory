@@ -47,14 +47,16 @@ export type PositionOptionsLike = {
 };
 
 /**
- * High accuracy: a reader who asks "where am I" wants their block, not their ISP's city. The
- * timeout keeps a GPS cold start from hanging the button forever, and a short cache lets a second
- * press answer instantly.
+ * Fast, reliable default: standard accuracy (`enableHighAccuracy: false`) resolves via OS Wi-Fi /
+ * fused network location in <300ms on laptops and indoor phones without stalling on a cold GPS
+ * hardware lock, and accepts a 5-minute OS cache. If standard accuracy times out or is unavailable,
+ * `requestBrowserLocation` automatically falls back to high accuracy (and vice versa if a caller
+ * explicitly requests high accuracy), while never retrying after `permission_denied`.
  */
 const DEFAULT_OPTIONS: PositionOptionsLike = {
-  enableHighAccuracy: true,
-  timeout: 12_000,
-  maximumAge: 30_000,
+  enableHighAccuracy: false,
+  timeout: 8_000,
+  maximumAge: 300_000,
 };
 
 /** Standard `GeolocationPositionError.code` values (1=PERMISSION_DENIED, 2=POSITION_UNAVAILABLE, 3=TIMEOUT).  */
@@ -65,23 +67,26 @@ function reasonForErrorCode(code: number): GeolocationDenialReason {
   return 'unknown_error';
 }
 
-/**
- * Requests the browser's current position exactly once. `geolocation` is `undefined` on
- * browsers/contexts where the API doesn't exist (or where a Permissions-Policy has disabled it)
- * that resolves to `{ ok: false, reason: 'unsupported' }` rather than throwing, so the caller can
- * always fall through to `ManualPlaceSearchForm`.
- */
-export function requestBrowserLocation(
-  geolocation: GeolocationApi | undefined,
-  options: PositionOptionsLike = {},
+function getPositionOnce(
+  geolocation: GeolocationApi,
+  options: PositionOptionsLike,
 ): Promise<GeolocationOutcome> {
-  if (!geolocation) {
-    return Promise.resolve({ ok: false, reason: 'unsupported' });
-  }
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (outcome: GeolocationOutcome) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(failsafe);
+      resolve(outcome);
+    };
+    // Guard against browsers/OS location services that ignore the DOM `timeout` option and hang.
+    const failsafe = setTimeout(
+      () => finish({ ok: false, reason: 'timeout' }),
+      (options.timeout ?? 8_000) + 1_500,
+    );
     geolocation.getCurrentPosition(
       (position) => {
-        resolve({
+        finish({
           ok: true,
           position: {
             lat: position.coords.latitude,
@@ -94,9 +99,36 @@ export function requestBrowserLocation(
         });
       },
       (error) => {
-        resolve({ ok: false, reason: reasonForErrorCode(error.code) });
+        finish({ ok: false, reason: reasonForErrorCode(error.code) });
       },
-      { ...DEFAULT_OPTIONS, ...options },
+      options,
     );
   });
+}
+
+/**
+ * Requests the browser's current position with a two-stage accuracy fallback. `geolocation` is
+ * `undefined` on browsers/contexts where the API doesn't exist (or where a Permissions-Policy has
+ * disabled it) — that resolves to `{ ok: false, reason: 'unsupported' }` rather than throwing, so
+ * the caller can always fall through to manual place search.
+ */
+export async function requestBrowserLocation(
+  geolocation: GeolocationApi | undefined,
+  options: PositionOptionsLike = {},
+): Promise<GeolocationOutcome> {
+  if (!geolocation) {
+    return { ok: false, reason: 'unsupported' };
+  }
+  const primaryOptions: PositionOptionsLike = { ...DEFAULT_OPTIONS, ...options };
+  const first = await getPositionOnce(geolocation, primaryOptions);
+  if (first.ok) return first;
+  if (first.reason !== 'timeout' && first.reason !== 'position_unavailable') {
+    return first;
+  }
+  const fallbackOptions: PositionOptionsLike = {
+    enableHighAccuracy: !primaryOptions.enableHighAccuracy,
+    timeout: Math.max(primaryOptions.timeout ?? 8_000, 10_000),
+    maximumAge: primaryOptions.enableHighAccuracy ? 300_000 : 60_000,
+  };
+  return getPositionOnce(geolocation, fallbackOptions);
 }

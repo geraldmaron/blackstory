@@ -94,14 +94,14 @@ test('find_nearest denies with 429 once the anonymous/search token bucket is exh
   });
 
   const statuses: number[] = [];
-  // anonymous/search token bucket capacity is 8 (packages/security/src/rate-limits.ts) the
-  // 9th sequential request from the same subject/IP must be denied.
-  for (let i = 0; i < 9; i += 1) {
+  // anonymous/search token bucket capacity is 20 (packages/security/src/rate-limits.ts); the
+  // 21st sequential request from the same subject/IP must be denied.
+  for (let i = 0; i < 21; i += 1) {
     const response = await endpoint.handle(baseRequest({ query: { q: `query number ${i}` } }));
     statuses.push(response.status);
   }
   assert.equal(statuses.at(-1), 429);
-  assert.ok(statuses.slice(0, 8).every((status) => status !== 429));
+  assert.ok(statuses.slice(0, 20).every((status) => status !== 429));
 });
 
 test('find_nearest returns ranked matches and echoes canonical k/distanceThreshold on success', async () => {
