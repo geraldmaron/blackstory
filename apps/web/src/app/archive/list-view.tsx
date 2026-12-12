@@ -16,9 +16,11 @@ import { ARCHIVE_REDIRECTS_ENABLED } from '../../lib/redirects/archive-redirects
 import { RecordsIndexPage } from '../records/RecordsIndex';
 import { SeedInAddress } from '../records/SeedInAddress';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
-import { getSharedPublicEntities } from '../../lib/map-experience/shared-map-data';
 import { buildEntityPhotoIndex } from '../../lib/map-experience/entity-photo-index';
-import { listNewestPublicAdditions } from '../../lib/public-data/source';
+import {
+  listNewestPublicAdditions,
+  listPublicEntityViewsByIds,
+} from '../../lib/public-data/source';
 import { freshness } from '../../lib/night/lights';
 import { BUCKET_STARTS } from '../../components/night/night-math';
 import { NightPlace } from '../../components/night/NightPlace';
@@ -96,13 +98,14 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
     redirect(recordsHref({ ...query, collection: 'missing', page: 1 }));
   }
 
-  // Thumbnails for the rows on this page only: the record's rights-cleared image, by record id.
-  const { data: entities } = await getSharedPublicEntities();
-  const photoIndex = buildEntityPhotoIndex(entities);
+  // Thumbnails for the rows on this page only: thin batched point-get for just the rendered ids
+  // instead of downloading and hydrating the entire 20.5 MB entities.json release catalog.
   const pageRows = [
     ...model.rows,
     ...(model.chronology?.sections.flatMap((section) => section.rows) ?? []),
   ];
+  const { data: pageEntities } = await listPublicEntityViewsByIds(pageRows.map((row) => row.id));
+  const photoIndex = buildEntityPhotoIndex(pageEntities);
   const photos: Record<string, string> = {};
   for (const row of pageRows) {
     const photo = photoIndex[row.id];

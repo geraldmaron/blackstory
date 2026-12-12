@@ -213,3 +213,38 @@ for (const path of ['/entity/ent_test', '/place/test-place', '/invention/test-in
     assert.equal(response.headers.get('Vercel-CDN-Cache-Control'), 'no-store');
   });
 }
+
+test('/data strips combinatorial ?view= and junk params via 308 while keeping legacy ?s=lives', async () => {
+  const viewTrap = await proxy(requestFor('/data?view=D-01:numbers,D-02:portrait'));
+  assert.equal(viewTrap.status, 308);
+  assert.equal(new URL(viewTrap.headers.get('location')!).pathname, '/data');
+  assert.equal(new URL(viewTrap.headers.get('location')!).search, '');
+
+  const junk = await proxy(requestFor('/data?x=1&utm_source=bot'));
+  assert.equal(junk.status, 308);
+  assert.equal(new URL(junk.headers.get('location')!).search, '');
+
+  const legacyLives = await proxy(requestFor('/data?s=lives&area=deep-south'));
+  assert.equal(legacyLives.status, 200);
+});
+
+test('/data/[figure], /presidents, and static pages strip junk query strings via 308', async () => {
+  const figJunk = await proxy(requestFor('/data/D-01?view=bogus&utm_source=x'));
+  assert.equal(figJunk.status, 308);
+  assert.equal(new URL(figJunk.headers.get('location')!).search, '');
+
+  const figPortrait = await proxy(requestFor('/data/D-01?view=portrait'));
+  assert.equal(figPortrait.status, 200);
+
+  for (const dirty of [
+    '/presidents?utm_source=x',
+    '/presidents/abraham-lincoln?ref=abc',
+    '/sources?foo=bar',
+    '/books/beloved?fbclid=123',
+    '/memorial?x=1',
+  ]) {
+    const res = await proxy(requestFor(dirty));
+    assert.equal(res.status, 308, dirty);
+    assert.equal(new URL(res.headers.get('location')!).search, '', dirty);
+  }
+});

@@ -20,11 +20,15 @@ import {
   recordsQueryString,
 } from '../records/records-query';
 import {
+  BOOKS_PAGE_PARAM_ALLOWLIST,
   CORRECTIONS_PAGE_PARAM_ALLOWLIST,
+  DATA_FIGURE_PAGE_PARAM_ALLOWLIST,
+  DATA_PAGE_LEGACY_PARAM_ALLOWLIST,
   ERRATA_PAGE_PARAM_ALLOWLIST,
   STORIES_PAGE_PARAM_ALLOWLIST,
   EXPLORE_PAGE_PARAM_ALLOWLIST,
   LAW_PAGE_PARAM_ALLOWLIST,
+  LIVES_EXPLORER_PARAM_ALLOWLIST,
   PLACE_PAGE_PARAM_ALLOWLIST,
   SEARCH_PAGE_PARAM_ALLOWLIST,
   TRACKING_QUERY_KEYS,
@@ -125,6 +129,18 @@ export function getAllowedQueryParamsForPath(pathname: string): readonly string[
   if (path === '/errata') {
     return ERRATA_PAGE_PARAM_ALLOWLIST;
   }
+  if (path === '/books') {
+    return BOOKS_PAGE_PARAM_ALLOWLIST;
+  }
+  if (path === '/data') {
+    return DATA_PAGE_LEGACY_PARAM_ALLOWLIST;
+  }
+  if (path.startsWith('/data/')) {
+    return DATA_FIGURE_PAGE_PARAM_ALLOWLIST;
+  }
+  if (path === '/lives/explorer') {
+    return LIVES_EXPLORER_PARAM_ALLOWLIST;
+  }
   // `/invention/` is the same reading room as `/place/` and carries the same DiscoveryState,
   // so it must keep the same arrival keys or the edge strips return state before the page runs.
   if (isPublicRecordPath(path)) {
@@ -192,6 +208,57 @@ export function normalizeQueryString(
   }
   if (isPublicRecordPath(path)) {
     return normalizeRecordArrivalQuery(bag);
+  }
+  if (path === '/data') {
+    // Only preserve the legacy `?s=lives` redirect contract; strip `?view=...` and junk params so
+    // `/data` collapses to one Cloudflare-cacheable URL instead of a combinatorial crawl trap.
+    if (firstString(bag.s)?.toLowerCase() !== 'lives') return '';
+    const legacy = new URLSearchParams();
+    legacy.set('s', 'lives');
+    const area = firstString(bag.area);
+    if (area && /^[a-z0-9-]{1,40}$/i.test(area)) legacy.set('area', area.toLowerCase());
+    const race = firstString(bag.race);
+    if (race && /^[a-z-]{1,20}$/i.test(race)) legacy.set('race', race.toLowerCase());
+    const decade = firstString(bag.decade);
+    if (decade && /^\d{4}s?$/.test(decade)) legacy.set('decade', decade);
+    legacy.sort();
+    return legacy.toString();
+  }
+  if (path.startsWith('/data/')) {
+    const view = firstString(bag.view)?.toLowerCase();
+    return view === 'portrait' || view === 'numbers' ? `view=${view}` : '';
+  }
+  if (path === '/books') {
+    const books = new URLSearchParams();
+    const q = firstString(bag.q)?.slice(0, 120);
+    if (q) books.set('q', q);
+    const author = firstString(bag.author)?.slice(0, 120);
+    if (author) books.set('author', author);
+    const state = firstString(bag.state);
+    if (state && (/^[A-Za-z]{2}$/.test(state) || state.toLowerCase() === 'all')) {
+      books.set('state', state.toLowerCase() === 'all' ? 'all' : state.toUpperCase());
+    }
+    const sort = firstString(bag.sort)?.toLowerCase();
+    if (sort && ['title', 'author', 'year', 'citations', 'states'].includes(sort)) {
+      books.set('sort', sort);
+    }
+    const dir = firstString(bag.dir)?.toLowerCase();
+    if (dir === 'asc' || dir === 'desc') books.set('dir', dir);
+    const view = firstString(bag.view)?.toLowerCase();
+    if (view === 'covers' || view === 'states') books.set('view', view);
+    books.sort();
+    return books.toString();
+  }
+  if (path === '/lives/explorer') {
+    const lives = new URLSearchParams();
+    const area = firstString(bag.area);
+    if (area && /^[a-z0-9-]{1,40}$/i.test(area)) lives.set('area', area.toLowerCase());
+    const race = firstString(bag.race);
+    if (race && /^[a-z-]{1,20}$/i.test(race)) lives.set('race', race.toLowerCase());
+    const decade = firstString(bag.decade);
+    if (decade && /^\d{4}s?$/.test(decade)) lives.set('decade', decade);
+    lives.sort();
+    return lives.toString();
   }
 
   const normalized = new URLSearchParams();

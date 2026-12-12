@@ -108,6 +108,32 @@ test('an artifact GET asks for compression and refreshes by conditional GET', as
   assert.equal(second, first, 'and it is the same parsed object, not a re-parse');
 });
 
+test('concurrent cold fetches for the same artifact coalesce onto one network request', async () => {
+  __resetReleaseArtifactMemoForTests();
+  let calls = 0;
+  let releaseResponse: (() => void) | undefined;
+  const fetchImpl = async () => {
+    calls += 1;
+    await new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    return new Response(entitiesBody(3), { status: 200, headers: { etag: '"v-sf"' } });
+  };
+
+  const p1 = fetchReleaseEntitiesListArtifact('rel_001', { env: ORIGIN_ENV, fetchImpl });
+  const p2 = fetchReleaseEntitiesListArtifact('rel_001', { env: ORIGIN_ENV, fetchImpl });
+  const p3 = fetchReleaseEntitiesListArtifact('rel_001', { env: ORIGIN_ENV, fetchImpl });
+  // Let the single flight start before releasing the response.
+  await Promise.resolve();
+  releaseResponse?.();
+
+  const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+  assert.equal(calls, 1, 'three concurrent callers must share one download');
+  assert.equal(r1?.entityCount, 3);
+  assert.equal(r2, r1);
+  assert.equal(r3, r1);
+});
+
 test('a changed ETag is a full download that replaces the remembered artifact', async () => {
   __resetReleaseArtifactMemoForTests();
   let version = 1;

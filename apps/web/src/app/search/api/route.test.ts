@@ -32,7 +32,7 @@ async function buildDeps(
   return {
     integrityGuard,
     rateLimitGuard: createSearchRateLimitGuard({ now: () => 0 }),
-    searchIndex: getSnapshotSearchIndex(),
+    ...(overrides.loadSearchIndex ? {} : { searchIndex: getSnapshotSearchIndex() }),
     ...overrides,
   };
 }
@@ -206,4 +206,62 @@ test('hybrid=1 is ignored when ENABLE_PUBLIC_HYBRID_SEARCH is unset (prevents ps
   } finally {
     if (prev !== undefined) process.env.ENABLE_PUBLIC_HYBRID_SEARCH = prev;
   }
+});
+
+test('lazy loadSearchIndex is never invoked when integrity, guardrail, or rate-limit guards deny', async () => {
+  let loadCalls = 0;
+  const loadSearchIndex = async () => {
+    loadCalls += 1;
+    return getSnapshotSearchIndex();
+  };
+
+  const deps = await buildDeps({ loadSearchIndex });
+
+  const deniedIntegrity = await handleSearchRequest(
+    searchRequest('?q=dunbar', { integrity: false }),
+    deps,
+  );
+  assert.equal(deniedIntegrity.status, 401);
+  assert.equal(loadCalls, 0);
+
+  const deniedSql = await handleSearchRequest(searchRequest('?sql=DROP+TABLE'), deps);
+  assert.equal(deniedSql.status, 400);
+  assert.equal(loadCalls, 0);
+
+  const deniedWildcard = await handleSearchRequest(searchRequest('?q=***'), deps);
+  assert.equal(deniedWildcard.status, 400);
+  assert.equal(loadCalls, 0);
+
+  // Exhaust the 20-call anonymous rate limit using bad queries? Valid queries count toward the
+  // bucket too; run 18 valid queries (total 20 with the 2 allowed-through-rate-limit 400s above).
+  for (let i = 0; i < 18; i += 1) {
+    const ok = await handleSearchRequest(searchRequest('?q=dunbar'), deps);
+    assert.equal(ok.status, 200);
+  }
+  const callsAtLimit = loadCalls;
+  const deniedRate = await handleSearchRequest(searchRequest('?q=dunbar'), deps);
+  assert.equal(deniedRate.status, 429);
+  assert.equal(loadCalls, callsAtLimit, '429 rate-limit denial must not trigger index load');
+});
+
+test('a failing loadSearchIndex releases the rate-limit concurrency slot in finally', async () => {
+  let shouldFail = true;
+  const deps = await buildDeps({
+    loadSearchIndex: async () => {
+      if (shouldFail) throw new Error('simulated artifact timeout');
+      return getSnapshotSearchIndex();
+    },
+  });
+
+  // Trigger more failures than the anonymous concurrency cap to prove every failure releases its slot.
+  for (let i = 0; i < 6; i += 1) {
+    await assert.rejects(
+      handleSearchRequest(searchRequest('?q=dunbar'), deps),
+      /simulated artifact timeout/,
+    );
+  }
+
+  shouldFail = false;
+  const recovered = await handleSearchRequest(searchRequest('?q=dunbar'), deps);
+  assert.equal(recovered.status, 200);
 });

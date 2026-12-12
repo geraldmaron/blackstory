@@ -85,6 +85,7 @@ export function DataSections({
             <Figure
               id={id}
               views={views}
+              inPlace
               elsewhere={{ href: figurePagePath(id), label: `Figure ${id} on its own page` }}
             />
           </SectionBoundary>

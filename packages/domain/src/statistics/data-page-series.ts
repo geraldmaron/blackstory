@@ -1475,6 +1475,50 @@ export function mergeDataPageIndicatorBundle(
   };
 }
 
+/** Canonical metric IDs queried from `reference.statistical_observations` to build `/data` series. */
+export const DATA_PAGE_METRIC_IDS = [
+  'scf-median-wealth-black-nation',
+  'scf-median-wealth-white-nation',
+  'bjs-imprisonment-rate-black-nation',
+  'bjs-imprisonment-rate-white-nation',
+  'bjs-imprisonment-rate-hispanic-nation',
+  'bjs-admissions-share-black-nation',
+  'bjs-jail-rate-black-nation',
+  'bjs-jail-rate-white-nation',
+  'bjs-jail-rate-hispanic-nation',
+  'cfpb-hmda-denial-rate-black-nation',
+  'cfpb-hmda-denial-rate-white-nh-nation',
+  'nchs-life-expectancy-birth-black-nation',
+  'nchs-life-expectancy-birth-white-nation',
+  'nchs-infant-mortality-black-nation',
+  'nchs-infant-mortality-white-nation',
+  'bls-unemployment-rate-black-nation',
+  'bls-unemployment-rate-white-nation',
+  'census-p2-poverty-rate-black-nation',
+  'census-p2-poverty-rate-white-nh-nation',
+  'census-h5-median-hh-income-black-nation',
+  'census-h5-median-hh-income-white-nh-nation',
+  'cps-a1-turnout-black-nation',
+  'cps-a1-turnout-white-nation',
+  'cps-a1-turnout-white-incl-hispanic-nation',
+  'usccr-black-registration-rate-state',
+  'nhgis-homeownership-rate-black-county',
+  'nhgis-homeownership-rate-white-county',
+  'acs-homeownership-rate-black-county',
+  'acs-homeownership-rate-white_nh-county',
+  'hmda-denial-rate-black-county',
+  'hmda-denial-rate-white-county',
+  'ussc-average-sentence-months-crack-nation',
+  'ussc-average-sentence-months-powder-nation',
+  'hud-chas-cost-burden-black-county',
+  'hud-chas-cost-burden-white-county',
+  'dkks-wealth-ratio-white-black-nation',
+  'census-decennial-homeownership-black-nation',
+  'census-decennial-homeownership-white_nh-nation',
+  'acs-homeownership-rate-black-nation',
+  'acs-homeownership-rate-white_nh-nation',
+] as const;
+
 export function isDataPageIndicatorBundle(value: unknown): value is DataPageIndicatorBundle {
   if (value === null || typeof value !== 'object') return false;
   const candidate = value as DataPageIndicatorBundle;

@@ -114,26 +114,80 @@ export const resolveStory = cache(
   },
 );
 
+export type ResolveStoryCollectionOptions = {
+  /**
+   * When false, skip loading linked theme-impact packets and map entities. Use this for index
+   * and metadata consumers (e.g. `/presidents`, `/data`) that never render map insets or charts.
+   */
+  readonly hydrateLinkedData?: boolean;
+};
+
+/** Pure batch-hydration helper for a story collection (1 packet query + 1 entity query total). */
+export async function hydrateStoryCollectionDocs(
+  docs: readonly PublicStoryProjectionDoc[],
+  loaders: {
+    readonly loadPackets: (ids: readonly string[]) => Promise<readonly ThemeImpactPacketView[]>;
+    readonly loadEntities: (ids: readonly string[]) => Promise<readonly PublicEntityView[]>;
+  },
+  options: ResolveStoryCollectionOptions = {},
+): Promise<readonly HydratedStory[]> {
+  if (docs.length === 0) return [];
+  if (options.hydrateLinkedData === false) {
+    return docs.map((doc) => hydrateStory(doc, [], []));
+  }
+
+  const allPacketIds = new Set<string>();
+  const allEntityIds = new Set<string>();
+  const packetIdsByDoc = docs.map((doc) => {
+    const ids = storyPacketIds(doc);
+    for (const id of ids) allPacketIds.add(id);
+    return ids;
+  });
+  const entityIdsByDoc = docs.map((doc) => {
+    const ids = storyMapEntityIds(doc);
+    for (const id of ids) allEntityIds.add(id);
+    return ids;
+  });
+
+  const [allPackets, allEntities] = await Promise.all([
+    allPacketIds.size > 0 ? loaders.loadPackets([...allPacketIds]) : Promise.resolve([]),
+    allEntityIds.size > 0 ? loaders.loadEntities([...allEntityIds]) : Promise.resolve([]),
+  ]);
+
+  const packetById = new Map(
+    allPackets.flatMap((packet) => (packet.packetId ? ([[packet.packetId, packet]] as const) : [])),
+  );
+  const entityById = new Map(allEntities.map((entity) => [entity.id, entity] as const));
+
+  return docs.map((doc, index) => {
+    const packets = packetIdsByDoc[index]!.flatMap((id) => {
+      const hit = packetById.get(id);
+      return hit ? [hit] : [];
+    });
+    const entities = entityIdsByDoc[index]!.flatMap((id) => {
+      const hit = entityById.get(id);
+      return hit ? [hit] : [];
+    });
+    return hydrateStory(doc, packets, entities);
+  });
+}
+
 /**
  * Every story in one collection, hydrated, in collection order. Lives uses this to read a column's era
  * narratives. Degrades to an empty list: a Lives page without its prose still has its figures and
  * rules, while one that throws has nothing.
  */
-export const resolveStoryCollection = cache(
-  async (collectionId: string): Promise<readonly HydratedStory[]> => {
+const resolveStoryCollectionCached = cache(
+  async (collectionId: string, hydrateLinkedData: boolean): Promise<readonly HydratedStory[]> => {
     if (!shouldAttemptLiveReads()) return [];
     try {
       const docs = (await listReleaseStoriesCached())
         .filter((doc) => doc.collection?.id === collectionId)
         .sort((a, b) => (a.collection?.position ?? 0) - (b.collection?.position ?? 0));
-      return await Promise.all(
-        docs.map(async (doc) => {
-          const [packets, entities] = await Promise.all([
-            loadPacketViews(storyPacketIds(doc)),
-            loadEntities(storyMapEntityIds(doc)),
-          ]);
-          return hydrateStory(doc, packets, entities);
-        }),
+      return await hydrateStoryCollectionDocs(
+        docs,
+        { loadPackets: loadPacketViews, loadEntities },
+        { hydrateLinkedData },
       );
     } catch (error) {
       logReadFailure(`resolveStoryCollection(${collectionId})`, error);
@@ -141,6 +195,13 @@ export const resolveStoryCollection = cache(
     }
   },
 );
+
+export function resolveStoryCollection(
+  collectionId: string,
+  options: ResolveStoryCollectionOptions = {},
+): Promise<readonly HydratedStory[]> {
+  return resolveStoryCollectionCached(collectionId, options.hydrateLinkedData ?? true);
+}
 
 export async function loadPacketViews(
   packetIds: readonly string[],

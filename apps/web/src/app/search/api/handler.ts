@@ -32,7 +32,13 @@ import type { createSearchRateLimitGuard } from './rate-limit-guard';
 export type SearchRouteDependencies = {
   readonly integrityGuard: SearchRequestIntegrityGuard;
   readonly rateLimitGuard: ReturnType<typeof createSearchRateLimitGuard>;
-  readonly searchIndex: readonly PublicSearchIndexDoc[];
+  /**
+   * Preloaded search index (used by unit tests). Production supplies `loadSearchIndex` so denied
+   * integrity, rate-limit, and guardrail requests never download 9.2 MB `search-index.json`.
+   */
+  readonly searchIndex?: readonly PublicSearchIndexDoc[];
+  /** Lazy search-index reader invoked only after all three guards allow the request. */
+  readonly loadSearchIndex?: () => Promise<readonly PublicSearchIndexDoc[]>;
   /**
    * Resolves a law/case result to /law/{slug}. Undefined leaves the href unresolved; production
    * supplies the legal-catalog resolver in route.ts.
@@ -153,13 +159,14 @@ export async function handleSearchRequest(
       pageSize: canonical.pageSize,
     };
 
+    const searchIndex = deps.loadSearchIndex ? await deps.loadSearchIndex() : deps.searchIndex;
     const hybridEnabledInRuntime = process.env.ENABLE_PUBLIC_HYBRID_SEARCH === '1';
     const hybridFlag = hybridEnabledInRuntime ? readHybridFlagFromParams(url.searchParams) : null;
     const laneKillSwitchParams = hybridEnabledInRuntime
       ? readLaneKillSwitchParams(url.searchParams)
       : {};
     const hybridResponse = await runWebHybridSearch(searchInput, {
-      searchIndex: deps.searchIndex,
+      ...(searchIndex !== undefined ? { searchIndex } : {}),
       ...(hybridFlag !== null ? { hybridFlag } : {}),
       laneKillSwitchParams,
       ...(hybridEnabledInRuntime && url.searchParams.get('vectorUnavailable') === '1'

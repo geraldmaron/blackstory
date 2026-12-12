@@ -23,11 +23,11 @@ const defaultRateLimitGuard = createSearchRateLimitGuard();
 const defaultIntegrityGuard: SearchRequestIntegrityGuard = createSearchRequestIntegrityGuard();
 
 export async function GET(request: Request): Promise<Response> {
-  const index = await getPublicSearchIndex();
   return handleSearchRequest(request, {
     integrityGuard: defaultIntegrityGuard,
     rateLimitGuard: defaultRateLimitGuard,
-    searchIndex: index.data,
+    // Defer the 9.2 MB search-index read until integrity, rate-limit, and query guardrails allow.
+    loadSearchIndex: async () => (await getPublicSearchIndex()).data,
     resolveLawCaseHref,
   });
 }

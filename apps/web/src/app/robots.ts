@@ -41,6 +41,12 @@ export const CRAWL_DISALLOWED_QUERY_SHAPES: readonly string[] = [
   '/records?*&',
   '/records?q=',
   '/explore?',
+  // `/data` renders in-place radio switches rather than `?view=` links; disallowing `/data?`
+  // keeps crawlers with stale `?view=...` URL queues from hammering the origin. Multi-param
+  // browse combinations on `/books` and `/lives` are likewise uncacheable permutations.
+  '/data?',
+  '/books?*&',
+  '/lives?*&',
 ];
 
 /** Non-public staff/API prefixes crawlers should not spend budget probing. */

@@ -26,6 +26,10 @@ import { buildPresidentialEraContext } from '../../lib/presidents/presidential-c
 import { PRESIDENTIAL_SCORECARD_MAP } from '../../lib/presidents/presidential-scorecards';
 import { IMPACT_VECTOR_MAP, type ImpactVectorKey } from '../../lib/presidents/presidential-scoring';
 import { loadRecordsCatalog } from '../../lib/records/records-catalog';
+import {
+  getArchiveSummarySnapshot,
+  type ArchiveSummarySnapshot,
+} from '../../lib/public-data/compact-snapshots';
 import { resolveStoryCollection } from '../../lib/stories/source';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { termSpans } from '../presidents/(index)/term-spans';
@@ -464,15 +468,22 @@ function buildArchiveDecades(
 
 function buildStates(params: {
   readonly archiveRows: readonly ArchiveCatalogEntryLike[];
+  readonly archiveCountsByState?: Readonly<Record<string, number>>;
   readonly books: BannedBooksListingSnapshot | null;
   readonly shifts2010: readonly StatePopulationChange[];
   readonly shifts2000: readonly StatePopulationChange[];
   readonly southernRegistration: DataPageGroupedBarSeries | undefined;
 }): ExplorerStateRecord[] {
   const archiveCounts = new Map<string, number>();
-  for (const row of params.archiveRows) {
-    const code = resolveStateCode(row);
-    if (code) archiveCounts.set(code, (archiveCounts.get(code) ?? 0) + 1);
+  if (params.archiveCountsByState) {
+    for (const [code, count] of Object.entries(params.archiveCountsByState)) {
+      archiveCounts.set(code.toUpperCase(), count);
+    }
+  } else {
+    for (const row of params.archiveRows) {
+      const code = resolveStateCode(row);
+      if (code) archiveCounts.set(code, (archiveCounts.get(code) ?? 0) + 1);
+    }
   }
 
   const bookCounts = new Map<string, number>();
@@ -599,6 +610,7 @@ export type ExplorerReaders = {
   readonly loadTimeline: () => Promise<NationalPopulationTimelineSnapshot | null>;
   readonly loadPresidents: () => Promise<readonly HydratedStory[]>;
   readonly loadLegal: () => Promise<LegalCatalogSource>;
+  readonly loadArchiveSummary?: () => Promise<ArchiveSummarySnapshot | undefined>;
   readonly loadArchive?: () => Promise<{ readonly data: readonly ArchiveCatalogEntryLike[] }>;
   readonly loadBooks?: () => Promise<BannedBooksListingSnapshot | null>;
   readonly loadStateShifts2010?: () => Promise<readonly StatePopulationChange[]>;
@@ -613,7 +625,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     timelineResult,
     presidentStories,
     legalCatalog,
-    archiveResult,
+    archiveSummary,
     booksResult,
     shifts2010,
     shifts2000,
@@ -622,9 +634,9 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     readers.loadTimeline().catch(() => null),
     readers.loadPresidents().catch(() => []),
     readers.loadLegal().catch(() => ({ snapshots: [], explainerFor: () => undefined })),
-    readers.loadArchive
-      ? readers.loadArchive().catch(() => ({ data: [] }))
-      : Promise.resolve({ data: [] }),
+    readers.loadArchiveSummary
+      ? readers.loadArchiveSummary().catch(() => undefined)
+      : Promise.resolve(undefined),
     readers.loadBooks ? readers.loadBooks().catch(() => null) : Promise.resolve(null),
     readers.loadStateShifts2010
       ? readers.loadStateShifts2010().catch(() => [])
@@ -633,6 +645,15 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
       ? readers.loadStateShifts2000().catch(() => [])
       : Promise.resolve([]),
   ]);
+
+  const archiveResult =
+    archiveSummary !== undefined
+      ? { data: [] as readonly ArchiveCatalogEntryLike[] }
+      : readers.loadArchive
+        ? await readers
+            .loadArchive()
+            .catch(() => ({ data: [] as readonly ArchiveCatalogEntryLike[] }))
+        : { data: [] as readonly ArchiveCatalogEntryLike[] };
 
   const bundle = indicatorResult?.bundle;
   const candidateTracks: (ExplorerTrack | undefined)[] = [
@@ -762,9 +783,15 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     presidents: buildPresidents(presidentStories, currentYear),
     lawEvents: buildLawEvents(legalCatalog),
     presets: buildPresets(availableIds),
-    archiveByDecade: buildArchiveDecades(archiveResult.data),
+    archiveByDecade: archiveSummary
+      ? Array.from({ length: 24 }, (_, idx) => {
+          const decade = 1790 + idx * 10;
+          return { decade, count: archiveSummary.byDecade[String(decade)] ?? 0 };
+        })
+      : buildArchiveDecades(archiveResult.data),
     states: buildStates({
       archiveRows: archiveResult.data,
+      ...(archiveSummary ? { archiveCountsByState: archiveSummary.byState } : {}),
       books: booksResult,
       shifts2010,
       shifts2000,
@@ -778,8 +805,9 @@ export async function loadDataExplorerModel(): Promise<DataExplorerModel> {
   return buildDataExplorerModel({
     loadIndicators: getDataPageIndicatorBuild,
     loadTimeline: getNationalPopulationTimelineSnapshot,
-    loadPresidents: () => resolveStoryCollection('presidents'),
+    loadPresidents: () => resolveStoryCollection('presidents', { hydrateLinkedData: false }),
     loadLegal: loadLegalCatalog,
+    loadArchiveSummary: getArchiveSummarySnapshot,
     loadArchive: loadRecordsCatalog,
     loadBooks: loadBannedBooksListing,
     loadStateShifts2010: () => getStatePopulationChanges('2010', '2020'),

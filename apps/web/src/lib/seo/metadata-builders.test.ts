@@ -156,7 +156,7 @@ test('robots.txt adds no Disallow for the routes that carry a noindex', () => {
     assert.match(
       pattern,
       // Record families are here for their seeded addresses only (`/place/*?*seed=`).
-      /^\/(archive|records|explore)\?|^\/(place|entity|invention)\/\*\?\*seed=$/,
+      /^\/(archive|records|explore|data|books|lives)\?|^\/(place|entity|invention)\/\*\?\*seed=$/,
       `${pattern} must be a query shape, not a route`,
     );
     const bare = pattern.slice(0, pattern.indexOf('?'));

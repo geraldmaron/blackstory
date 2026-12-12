@@ -28,6 +28,10 @@ import {
   resolvePublicEntityRedirect,
   resolvePublicEntityView,
 } from '../../../lib/public-data/source';
+import {
+  collisionMapFromPlaceSlugIndex,
+  getPlaceSlugIndexSnapshot,
+} from '../../../lib/public-data/compact-snapshots';
 import { canStandHere, isInternalRecordLabel } from '../../../lib/place/public-place-path';
 import { publicRecordHref, placeSlugCollisionCounts } from '../../../lib/place/place-slug';
 import type { PublicEntityView } from '../../../data/public-seed';
@@ -88,8 +92,13 @@ async function publicAddressOf(entity: PublicEntityView): Promise<string | undef
   if (!canStandHere(entity) || isInternalRecordLabel(entity.displayName)) return undefined;
   let collisions: ReadonlyMap<string, number> | undefined;
   try {
-    const index = await getPublicSearchIndex();
-    collisions = placeSlugCollisionCounts(index.data);
+    const slugSnapshot = await getPlaceSlugIndexSnapshot();
+    if (slugSnapshot) {
+      collisions = collisionMapFromPlaceSlugIndex(slugSnapshot);
+    } else {
+      const index = await getPublicSearchIndex();
+      collisions = placeSlugCollisionCounts(index.data);
+    }
   } catch {
     collisions = undefined;
   }

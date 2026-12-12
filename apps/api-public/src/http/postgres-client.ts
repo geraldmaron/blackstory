@@ -4,6 +4,7 @@
  * Mirrors `apps/web/src/lib/public-data/postgres-client.ts` so api-public and web share one
  * connection contract without cross-app imports.
  */
+import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
 
 let pool: pg.Pool | undefined;
@@ -73,7 +74,7 @@ const POSTGRES_TIMEOUT_DEFAULTS = {
   connectionTimeoutMillis: 5_000,
   statementTimeoutMillis: 10_000,
   queryTimeoutMillis: 12_000,
-  idleTimeoutMillis: 30_000,
+  idleTimeoutMillis: 5_000,
   max: 4,
 } as const;
 
@@ -120,10 +121,14 @@ export function resolvePostgresPoolSettings(
  * Supavisor transaction mode (port 6543) shares one backend across clients and rejects startup
  * `statement_timeout` options; query_timeout stays active client-side.
  */
+const TRANSACTION_POOLER_DEFAULT_MAX = 5;
+
 export function publicPoolSettings(
   connectionString: string,
   environment: Readonly<Record<string, string | undefined>> = process.env,
-): Partial<ReturnType<typeof resolvePostgresPoolSettings>> {
+): Partial<ReturnType<typeof resolvePostgresPoolSettings>> & {
+  readonly allowExitOnIdle?: boolean;
+} {
   const settings = resolvePostgresPoolSettings(environment);
   let port = '';
   try {
@@ -131,9 +136,12 @@ export function publicPoolSettings(
   } catch {
     // Unparseable URL fails at connect with the real error; keep session-mode settings.
   }
-  if (port !== '6543') return settings;
+  if (port !== '6543') return { ...settings, allowExitOnIdle: true };
   const { statement_timeout: _startupOptionOnly, ...transactionSafe } = settings;
-  return transactionSafe;
+  const max = environment.DATABASE_POOL_MAX?.trim()
+    ? transactionSafe.max
+    : TRANSACTION_POOLER_DEFAULT_MAX;
+  return { ...transactionSafe, max, allowExitOnIdle: true };
 }
 
 export function getPostgresPool(
@@ -150,6 +158,7 @@ export function getPostgresPool(
       ...publicPoolSettings(connectionString, environment),
       ...(conn.ssl ? { ssl: conn.ssl } : {}),
     });
+    attachDatabasePool(pool);
     pool.on('error', (error) => {
       console.error('postgres pool client error', error);
     });

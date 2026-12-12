@@ -130,12 +130,36 @@ const WATCHED_READS: readonly WatchedRead[] = [
     description: 'Live statistical observations fallback for /data and /sources indicators',
     fingerprint:
       'SELECT metric_id, jurisdiction_id, reference_period, estimate, source, source_url%FROM reference.statistical_observations%WHERE metric_id = ANY%',
-    // Measured 2026-12-12: ~206 bytes/row (~1,419 rows per call ≈ 292 kB).
+    // Measured 2026-12-12: ~206 bytes/row (~2,094 rows per call ≈ 431 kB).
     bytesPerRow: 206,
-    // Healthy is one pull per instance per 30m (data-page-indicators single-flight cache TTL);
-    // 1GB/day is ~3,600 pulls, an order of magnitude above healthy and far below the 2026-12
-    // ~50-64GB/day incident.
+    // Healthy is 0 calls/day once dataPageIndicatorSeries is materialized, or <=1/30m fallback.
     budgetBytesPerDay: 1 * GB,
+  },
+  {
+    label: 'release_entities_point_read',
+    description: 'Single-entity projection point-get (/place, /entity, /invention)',
+    fingerprint:
+      'SELECT projection%FROM published.release_entities%WHERE release_id = $1 AND entity_id = $2%',
+    // Measured 2026-12-12: avg 4,240 bytes/row across 5,010 active entities.
+    bytesPerRow: 4_240,
+    // Healthy with unstable_cache + Cloudflare edge cache is well under 1 GB/day (~250k point-gets).
+    budgetBytesPerDay: 1 * GB,
+  },
+  {
+    label: 'release_entities_batch_read',
+    description: 'Batched entity projection read (neighbors, story rails, /archive thumbnails)',
+    fingerprint:
+      'SELECT%FROM published.release_entities%WHERE release_id = $1 AND entity_id = ANY%',
+    // Average ~3,000 bytes/row across full + slimmed neighbor batch reads.
+    bytesPerRow: 3_000,
+    budgetBytesPerDay: 1 * GB,
+  },
+  {
+    label: 'release_stories_full',
+    description: 'Full published.release_stories list pull (must stay cached, never per-request)',
+    fingerprint: 'SELECT%FROM published.release_stories%ORDER BY%',
+    bytesPerRow: 4_638,
+    budgetBytesPerDay: 512 * 1024 * 1024,
   },
 ];
 
