@@ -78,6 +78,21 @@ order, its controls and its stop rules.
     citation page drops before drafting (`hold:thin-evidence`). In wave 1 these cost passes and would
     have ended as 300-character entries.
 
+### Added after wave 2 (9 of 27 admitted rows live, 1 in 3)
+
+11. **Live-name check before screening.** Run the duplicates stage and a name-overlap check against
+    live records before the screeners see a row. Wave 2's screeners admitted two records already live,
+    and an NRHP church held at publish for sharing a live record's name.
+12. **Rerun ids the publisher skips.** `claim_assessment_required` on a record that passed everything
+    is a timing race: a later claim review of another record citing the same host adds a lineage
+    member and voids the earlier approvals. Rerun the skipped id alone with the same work dir; the
+    cached verdicts restamp it. Loosening that check is a gate change for the owner, not a wave.
+13. **Hard cycle cap.** Two correction passes per record. An audit finding earns one more, then the
+    record holds. Tell correctors the summary floor is 400 characters. A row whose draft draws many
+    unconfirmed statements is thin: hold it, do not correct it.
+14. **Parallel early work.** Assess hosts and sweep evidence in parallel (three sweep processes) from
+    the start; serial sweeping ran about 3 minutes a row.
+
 Rejected from the review: binding the web-check cache to cited URLs. The check searches pages outside
 the cited ones, and a correction changes the text, which reruns it anyway.
 
