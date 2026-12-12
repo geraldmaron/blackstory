@@ -130,6 +130,84 @@ export async function fetchPublicEntityProjectionsByIds(
   return entities;
 }
 
+/**
+ * Slimmed batch read for 1-hop/2-hop/3-hop relationship neighbors. Strips heavy optional prose,
+ * media, and provenance fields inside Postgres before transferring rows across Supavisor while
+ * keeping `claims`, `related`, `summary`, and `eraBuckets` required for citation retention.
+ */
+export async function fetchPublicEntityNeighborProjectionsByIds(
+  releaseId: string,
+  entityIds: readonly string[],
+): Promise<readonly PublicEntityProjectionDoc[]> {
+  const unique = [...new Set(entityIds.map((id) => id.trim()).filter((id) => id.length > 0))];
+  if (unique.length === 0) return [];
+
+  const entities: PublicEntityProjectionDoc[] = [];
+  for (let offset = 0; offset < unique.length; offset += POSTGRES_ENTITY_BATCH_SIZE) {
+    const chunk = unique.slice(offset, offset + POSTGRES_ENTITY_BATCH_SIZE);
+    const rows = await queryPostgres<ProjectionRow>(
+      `SELECT (projection
+         - 'historicalContext'
+         - 'extendedNarrative'
+         - 'impactStatement'
+         - 'notabilityBasis'
+         - 'notabilityLabels'
+         - 'primaryImage'
+         - 'location'
+         - 'visit'
+         - 'statusHistory'
+         - 'eraProvenance'
+         - 'statusProvenance'
+         - 'caseReferenceAudit'
+         - 'keywords') AS projection
+       FROM published.release_entities
+       WHERE release_id = $1 AND entity_id = ANY($2::text[])`,
+      [releaseId, chunk],
+    );
+    for (const row of rows) {
+      const parsed = parseEntityProjection(row.projection);
+      if (parsed) entities.push(parsed);
+    }
+  }
+  return entities;
+}
+
+/**
+ * Narrow release read for pin photo indexes (`/atlas/photos`, `/door/photos`). Reads only rows
+ * carrying `primaryImage` and strips heavy non-photo/non-sensitivity fields inside Postgres so
+ * photo routes never download the full 20.5 MB `entities.json` release artifact.
+ */
+export async function listPublicEntityPhotoProjections(
+  releaseId: string,
+): Promise<readonly PublicEntityProjectionDoc[]> {
+  const rows = await queryPostgres<ProjectionRow>(
+    `SELECT (projection
+       - 'extendedNarrative'
+       - 'impactStatement'
+       - 'notabilityBasis'
+       - 'notabilityLabels'
+       - 'location'
+       - 'visit'
+       - 'statusHistory'
+       - 'eraProvenance'
+       - 'statusProvenance'
+       - 'caseReferenceAudit'
+       - 'keywords'
+       - 'related') AS projection
+     FROM published.release_entities
+     WHERE release_id = $1
+       AND projection ? 'primaryImage'
+     ORDER BY entity_id`,
+    [releaseId],
+  );
+  const entities: PublicEntityProjectionDoc[] = [];
+  for (const row of rows) {
+    const parsed = parseEntityProjection(row.projection);
+    if (parsed) entities.push(parsed);
+  }
+  return entities;
+}
+
 export async function listPublicSearchIndexDocs(
   releaseId: string,
 ): Promise<readonly PublicSearchProjectionDoc[]> {

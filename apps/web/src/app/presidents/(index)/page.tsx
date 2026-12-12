@@ -31,7 +31,7 @@ export const metadata: Metadata = buildStaticPageMetadata({
 });
 
 export default async function PresidentsPage() {
-  const stories = await resolveStoryCollection('presidents');
+  const stories = await resolveStoryCollection('presidents', { hydrateLinkedData: false });
   const thisYear = new Date().getFullYear();
   const context = buildPresidentialEraContext(stories, 1789, thisYear);
   const newestFirst = sortPresidentsNewestFirst(context.entries);

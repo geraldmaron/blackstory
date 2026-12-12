@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { PublicEntityView } from '../../data/public-seed';
 import {
   buildDoorPinPhotoIndex,
+  buildDoorPinPhotoIndexFromMap,
   buildEntityPhotoIndex,
   MAX_PHOTO_IDS,
   pickPhotoIds,
@@ -139,4 +140,16 @@ test('pickPhotoIds answers only the ids a request names, and the whole index wit
   const many = Array.from({ length: MAX_PHOTO_IDS + 5 }, (_, i) => `a${i}`).join(',');
   const wide = Object.fromEntries(many.split(',').map((id) => [id, view]));
   assert.equal(Object.keys(pickPhotoIds(wide, `http://x/p?ids=${many}`)).length, MAX_PHOTO_IDS);
+});
+
+test('buildDoorPinPhotoIndexFromMap matches buildDoorPinPhotoIndex and ignores prototype keys', () => {
+  const photoMap = buildEntityPhotoIndex([IMAGED_COMMONS, IMAGED_NON_COMMONS, UNIMAGED]);
+  const index = buildDoorPinPhotoIndexFromMap(
+    photoMap,
+    ['toString', 'ent_unimaged', 'ent_imaged_commons'],
+    firstPaintPinId,
+  );
+  assert.deepEqual(Object.keys(index), [firstPaintPinId(2)]);
+  assert.equal(index[firstPaintPinId(2)]?.credit, IMAGED_COMMONS.primaryImage?.credit);
+  assert.doesNotMatch(JSON.stringify(index), /ent_[a-z0-9_]+/);
 });

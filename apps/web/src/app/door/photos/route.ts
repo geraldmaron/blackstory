@@ -11,25 +11,25 @@
  * one reliable-photo-set definition — joined against the already-cached Door pin plate's feature
  * order, so no real entity id is ever serialized into this response.
  */
-import { getSharedPublicEntities } from '../../../lib/map-experience/shared-map-data';
 import {
   DOOR_PIN_REDIRECT_CACHE_CONTROL,
-  loadDoorPinPlate,
+  loadDoorPinEntityIds,
 } from '../../../lib/map-experience/door-catalog';
 import {
-  buildDoorPinPhotoIndex,
+  buildDoorPinPhotoIndexFromMap,
   pickPhotoIds,
 } from '../../../lib/map-experience/entity-photo-index';
+import { getCachedEntityPhotoIndex } from '../../../lib/map-experience/load-entity-photo-index';
 import { firstPaintPinId } from '../../../lib/map-experience/first-paint-pins';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
-  const [{ data: entities }, { features }] = await Promise.all([
-    getSharedPublicEntities(),
-    loadDoorPinPlate(),
+  const [photoByEntityId, pinEntityIds] = await Promise.all([
+    getCachedEntityPhotoIndex(),
+    loadDoorPinEntityIds(),
   ]);
-  const index = buildDoorPinPhotoIndex(entities, features, firstPaintPinId);
+  const index = buildDoorPinPhotoIndexFromMap(photoByEntityId, pinEntityIds, firstPaintPinId);
 
   return new Response(JSON.stringify(pickPhotoIds(index, request.url)), {
     status: 200,

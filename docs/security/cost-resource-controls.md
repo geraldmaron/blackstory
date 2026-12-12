@@ -423,6 +423,63 @@ seeded address space finite: sixteen times the records and lenses. The challenge
 lines stay until a few days of analytics show the crawl has stopped growing. With a finite set,
 seeded record pages could be edge-cached and the `seed=` challenge dropped; neither is done.
 
+### The `/data?view=` crawl trap and cross-platform egress pass (2026-12-12)
+
+Observed live on 2026-12-12: `/data` emitted cumulative view-switcher links
+(`?view=D-01:numbers,D-02:portrait,…`) across ~31 figures (a combinatorial URL space), while
+`/data` was absent from `proxy.ts` query normalization, `robots.txt` query disallows, and
+Cloudflare's `bs_bot_crawl_trap` rule. Crawlers walking those URLs hit Vercel Origin at ~15 req/s
+(`cache: MISS`), spinning up Fluid instances that downloaded `entities.json` (20.5 MB raw / 3.6 MB
+brotli) 696× and `search-index.json` (9.2 MB raw / 1.47 MB brotli) 1,349× in 24h (peaking at
+234/hr), re-scanned `reference.statistical_observations` (~2,094 rows/call, ~4.2 GB/day because
+`dataPageIndicatorSeries` was not materialized and lacked `unstable_cache`), and opened 20,807
+Supavisor connections in 24h.
+
+Layered 1-2-3 controls landed in code:
+
+1. **Eliminate URL generation + normalize + WAF challenge:** `/data` figures now render with the
+   zero-JS `inPlace` CSS radio switch (`FigureBody.tsx`), emitting zero `?view=` links and
+   `prefetch={false}` on figure-page links. `proxy.ts` and `query-normalization.ts` now normalize
+   `/data` (keeping only legacy `?s=lives`), `/data/[figure]`, `/books`, `/lives/explorer`, and
+   previously un-normalized static/detail routes (`/presidents`, `/sources`, `/faq`, `/near`,
+   `/memorial`, etc.). `robots.ts` disallows `/data?`, `/books?*&`, and `/lives?*&`, and
+   `scripts/cloudflare-bot-rules.mts` extends `bs_bot_crawl_trap` to `/data` query URLs and
+   `/books` multi-parameter queries.
+2. **Shared cross-instance caching + compact snapshots + R2 artifact target:** `data-page-indicators.ts` now rides
+   `createReleaseScopedCache` (`unstable_cache`, 30m TTL) backed by
+   `packages/ops-data/scripts/build-data-page-indicators-snapshot.ts` (`dataPageIndicatorSeries`).
+   `publish-release-catalog-artifacts.ts` also materializes `placeSlugIndex` (~225 KB) and
+   `archiveSummary` (~1.5 KB) so `/place/[slug]`, `/invention/[slug]`, `/entity/[id]`, `/about`,
+   and `/data` stop downloading 9.2 MB `search-index.json`, and supports zero-egress Cloudflare R2
+   publishing (`r2-artifact-upload.ts`) when `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_BASE_URL` are configured. `/archive` list
+   view now fetches only rendered-page thumbnails via `listPublicEntityViewsByIds`, `/atlas/photos`
+   and `/door/photos` read a 30m `unstable_cache` photo index (~440 KB built from
+   `projection ? 'primaryImage'`), and `loadDrawnRecordHrefs` reads the compact `unstable_cache`
+   Door redirect table (~320 KB) so `/records`, `/archive`, `/atlas/photos`, and `/door/photos`
+   never pull 20.5 MB `entities.json` on cold Fluid starts. `release-artifact-fetch.ts` coalesces
+   concurrent cold downloads with single-flight.
+3. **Query, Fluid pool, and media hardening:** `resolveStoryCollection` batches packet and entity loads
+   (eliminating the 45-story N+1 loop on `/data` and `/presidents`), `loadLiveEntity` caches
+   single-entity neighborhoods in `unstable_cache` with slimmed neighbor SQL projections,
+   `active_release` pointer rides a 60s `unstable_cache`, all Vercel Postgres pools (`apps/web`
+   public + admin and `apps/api-public`) attach to `@vercel/functions`'s `attachDatabasePool(pool)`
+   with `idleTimeoutMillis: 5_000`, `allowExitOnIdle: true`, and `max: 5` on Supavisor transaction
+   mode (`:6543`), and `check-public-read-egress.ts` watches point, batch, and `release_stories`
+   reads. `fix-public-media-cache-control.ts` repairs `no-cache` headers on the 238 existing
+   `public-media/public/entities/*` images.
+
+Operator dashboard checklist to pair with this deploy:
+- Cloudflare Cache Rule 2: add `or starts_with(http.request.uri.path, "/data/")` and change
+  `http.request.method eq "GET"` to `http.request.method in {"GET" "HEAD"}`.
+- Cloudflare WAF: run `scripts/cloudflare-bot-rules.mts --apply`.
+- Cloudflare Rate Limiting: include `/data`, `/archive`, `/records`, `/explore`, `/books`, `/search/api`.
+- Cloudflare Network: switch WebSockets **OFF**.
+- Vercel: configure Spend Management hard cap (`repo-n7jq`); review Vercel Agent billing.
+- Supabase: run `build-data-page-indicators-snapshot.ts`, `SNAPSHOTS_ONLY=1 publish-release-catalog-artifacts.ts`,
+  and `fix-public-media-cache-control.ts` (with apply flags), and switch Auth DB connection
+  allocation to percentage mode.
+
 ### WebSocket upgrade requests are refused in the proxy (2026-12-04)
 
 The site has no WebSocket endpoint. Vercel Functions accept WebSocket upgrades, so a request with

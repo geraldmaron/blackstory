@@ -215,9 +215,17 @@ export function FigureBody({
             ) : null}
             {data.chapterHref || elsewhere ? (
               <p className="ds-figure__limits ds-figure__screen">
-                {data.chapterHref ? <Link href={data.chapterHref}>Read the chapter</Link> : null}
+                {data.chapterHref ? (
+                  <Link href={data.chapterHref} prefetch={false}>
+                    Read the chapter
+                  </Link>
+                ) : null}
                 {data.chapterHref && elsewhere ? <span aria-hidden="true"> · </span> : null}
-                {elsewhere ? <Link href={elsewhere.href}>{elsewhere.label}</Link> : null}
+                {elsewhere ? (
+                  <Link href={elsewhere.href} prefetch={false}>
+                    {elsewhere.label}
+                  </Link>
+                ) : null}
               </p>
             ) : null}
           </div>

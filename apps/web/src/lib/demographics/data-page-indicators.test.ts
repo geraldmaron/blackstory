@@ -61,3 +61,43 @@ test('createDataPageIndicatorLoader coalesces concurrent requests and caches liv
   await loader.load();
   assert.equal(queryCalls, 2);
 });
+
+test('createDataPageIndicatorLoader shares cached indicator builds across instances via Next data cache', async () => {
+  const sharedStore = new Map<string, unknown>();
+  const sharedNextCache = <T>(fn: () => Promise<T>, keyParts: readonly string[]) => {
+    const key = keyParts.join(':');
+    return async (): Promise<T> => {
+      if (sharedStore.has(key)) return sharedStore.get(key) as T;
+      const value = await fn();
+      sharedStore.set(key, value);
+      return value;
+    };
+  };
+
+  let queryCalls = 0;
+  const makeLoader = () =>
+    createDataPageIndicatorLoader({
+      hasConnection: () => true,
+      getReleaseMeta: async () => ({ releaseId: 'rel_1', activatedAt: '2026-12-12T00:00:00Z' }),
+      nextCache: sharedNextCache,
+      fetchSnapshot: async () => undefined,
+      queryObservations: async () => {
+        queryCalls += 1;
+        return [
+          {
+            metricId: 'scf-median-wealth-black-nation',
+            jurisdictionId: 'US',
+            referencePeriod: '2022',
+            estimate: 44900,
+            source: 'Federal Reserve SCF',
+            sourceUrl: 'https://www.federalreserve.gov/',
+          },
+        ];
+      },
+    });
+
+  const first = await makeLoader().load();
+  const second = await makeLoader().load();
+  assert.equal(queryCalls, 1);
+  assert.deepEqual(second, first);
+});

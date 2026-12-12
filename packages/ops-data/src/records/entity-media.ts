@@ -4,6 +4,16 @@ import { supabasePublicMediaUrl } from '@repo/domain';
 /** Supabase Storage bucket id for public HTTPS delivery. */
 export const SUPABASE_PUBLIC_MEDIA_BUCKET = 'public-media';
 
+/**
+ * Default Cache-Control header for public entity images. Uploading without an explicit long TTL
+ * caused 238 entity images (458 MB, up to 20 MB each) to land with `cache_control: "no-cache"`,
+ * forcing uncached Storage egress ($0.09/GB) on every fetch.
+ */
+export const PUBLIC_MEDIA_CACHE_CONTROL = 'public, max-age=86400, s-maxage=31536000';
+
+/** Soft ceiling for uploaded primary entity images (1 MB); larger source scans must be downscaled. */
+export const PUBLIC_MEDIA_MAX_BYTES = 1_000_000;
+
 export type EntityPrimaryImageObjectRef = {
   readonly bucket: string;
   readonly objectPath: string;

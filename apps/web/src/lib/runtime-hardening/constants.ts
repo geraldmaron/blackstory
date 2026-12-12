@@ -127,6 +127,19 @@ export type CorrectionsPageParam = (typeof CORRECTIONS_PAGE_PARAM_ALLOWLIST)[num
 /** `/errata?type=` narrows the log to one kind of change through plain links. */
 export const ERRATA_PAGE_PARAM_ALLOWLIST = ['type'] as const;
 
+/** Allowed browse keys on `/books` (`RawBooksBrowseParams`). */
+export const BOOKS_PAGE_PARAM_ALLOWLIST = ['q', 'state', 'author', 'sort', 'dir', 'view'] as const;
+export type BooksPageParam = (typeof BOOKS_PAGE_PARAM_ALLOWLIST)[number];
+
+/** Allowed legacy redirect keys on `/data` (only kept when `s=lives`). */
+export const DATA_PAGE_LEGACY_PARAM_ALLOWLIST = ['s', 'area', 'race', 'decade'] as const;
+
+/** Allowed view param on individual `/data/[figure]` pages. */
+export const DATA_FIGURE_PAGE_PARAM_ALLOWLIST = ['view'] as const;
+
+/** Allowed filter keys on `/lives/explorer` (`lives-url-state.ts`). */
+export const LIVES_EXPLORER_PARAM_ALLOWLIST = ['area', 'race', 'decade'] as const;
+
 /**
  * Allowed arrival keys on public place, invention and entity record URLs.
  *

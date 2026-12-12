@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { PageHeader } from '@repo/ui';
 import { parentCrumb, PageFrame } from '../../components/page';
 import { TrustMast } from '../../components/trust';
+import { US_STATES } from '@repo/domain/map/geography';
+import { getArchiveSummarySnapshot } from '../../lib/public-data/compact-snapshots';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
 import { ABOUT_LEDE } from './about-copy';
 import { AboutSections, type AboutSectionsProps } from './AboutSections';
@@ -25,9 +27,24 @@ export const metadata: Metadata = buildStaticPageMetadata({
     'BlackStory is a place-connected Black history archive, built by one person so documented history stays findable, and kept open so other people can add to it.',
 });
 
+const STATE_NAME_BY_POSTAL = new Map(
+  US_STATES.map((state) => [state.postalCode.toUpperCase(), state.name] as const),
+);
+
 /** The figure is an addition, so a catalog outage drops it rather than the page. */
 async function loadStates(): Promise<AboutSectionsProps['states']> {
   try {
+    const summary = await getArchiveSummarySnapshot();
+    if (summary) {
+      const counts = Object.entries(summary.byState)
+        .map(([postal, count]) => ({
+          postal,
+          name: STATE_NAME_BY_POSTAL.get(postal) ?? postal,
+          count,
+        }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      return { total: summary.totalAll, counts };
+    }
     const { model } = await loadRecordsIndex(recordsQueryCacheKey({}));
     return {
       total: model.totalAll,

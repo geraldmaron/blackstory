@@ -7,6 +7,7 @@
  * pass `rejectUnauthorized: false`. Without this, live reads throw; postgres mode must not
  * silently substitute the 4-entity Dunbar seed (map layout is also `force-dynamic`).
  */
+import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
 import { resolvePostgresPoolSettings } from '../postgres-pool-settings';
 
@@ -84,10 +85,14 @@ export function normalizePgConnectionString(
  * own setting (`ALTER ROLE blackstory_web_runtime SET statement_timeout`) is the server-side cap,
  * and `query_timeout` stays as the client-side one.
  */
+const TRANSACTION_POOLER_DEFAULT_MAX = 5;
+
 export function publicPoolSettings(
   connectionString: string,
   environment: Readonly<Record<string, string | undefined>> = process.env,
-): Partial<ReturnType<typeof resolvePostgresPoolSettings>> {
+): Partial<ReturnType<typeof resolvePostgresPoolSettings>> & {
+  readonly allowExitOnIdle?: boolean;
+} {
   const settings = resolvePostgresPoolSettings(environment);
   let port = '';
   try {
@@ -95,9 +100,15 @@ export function publicPoolSettings(
   } catch {
     // An unparseable URL fails at connect with the real error; keep the session-mode settings.
   }
-  if (port !== '6543') return settings;
+  if (port !== '6543') return { ...settings, allowExitOnIdle: true };
   const { statement_timeout: _startupOptionOnly, ...transactionSafe } = settings;
-  return transactionSafe;
+  // Official Vercel Fluid Compute + Supavisor transaction-mode defaults: short idle timeout (5s)
+  // paired with `attachDatabasePool` and max 5 connections per Fluid instance (multiplexing
+  // concurrent requests without queueing), overridable via DATABASE_POOL_MAX.
+  const max = environment.DATABASE_POOL_MAX?.trim()
+    ? transactionSafe.max
+    : TRANSACTION_POOLER_DEFAULT_MAX;
+  return { ...transactionSafe, max, allowExitOnIdle: true };
 }
 
 export function getPostgresPool(
@@ -117,6 +128,7 @@ export function getPostgresPool(
       ...publicPoolSettings(connectionString, environment),
       ...(conn.ssl ? { ssl: conn.ssl } : {}),
     });
+    attachDatabasePool(pool);
     // An idle client erroring out (server restart, pooler eviction) emits on the pool. Without a
     // listener node treats it as an unhandled 'error' event and takes the whole server down.
     pool.on('error', (error) => {

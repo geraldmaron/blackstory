@@ -16,6 +16,11 @@ import {
   getPublicSearchIndex,
   resolvePublicEntityView,
 } from '../../lib/public-data/source';
+import {
+  getPlaceSlugIndexSnapshot,
+  resolveSlugFromPlaceSlugIndex,
+  type PlaceSlugIndexSnapshot,
+} from '../../lib/public-data/compact-snapshots';
 import { getPublicEntity, listPublicEntities, type PublicEntityView } from '../../data/public-seed';
 import {
   canStandHere,
@@ -32,6 +37,7 @@ type PlaceReaders = {
   readonly isPostgres: () => boolean;
   readonly isPostgresMisconfigured: () => boolean;
   readonly hasActiveRelease: () => Promise<boolean>;
+  readonly readSlugIndex?: () => Promise<PlaceSlugIndexSnapshot | undefined>;
   readonly readIndex: () => Promise<{
     readonly data: readonly PublicSearchIndexDoc[];
   }>;
@@ -56,8 +62,17 @@ export function createPlaceRecordLoader(readers: PlaceReaders) {
       if (entityId && !(await readers.hasActiveRelease())) {
         throw new Error('[public-data] Active release is unavailable for public place reads');
       }
-      const id =
-        entityId ?? resolvePlaceSlugFromSearchIndex((await readers.readIndex()).data, base);
+      let id = entityId;
+      if (!id && readers.readSlugIndex) {
+        const slugSnapshot = await readers.readSlugIndex();
+        if (slugSnapshot) {
+          id = resolveSlugFromPlaceSlugIndex(slugSnapshot, base);
+        } else {
+          id = resolvePlaceSlugFromSearchIndex((await readers.readIndex()).data, base);
+        }
+      } else if (!id) {
+        id = resolvePlaceSlugFromSearchIndex((await readers.readIndex()).data, base);
+      }
       if (!id) return undefined;
       const { data } = await readers.readRecord(id);
       return data && canStandHere(data) ? data : undefined;
@@ -80,6 +95,7 @@ export const loadPlaceRecord = cache(
     isPostgres: isPostgresPublicDataSource,
     isPostgresMisconfigured: isPostgresPublicDataMisconfigured,
     hasActiveRelease: async () => (await getPublicActiveReleaseMeta()) !== undefined,
+    readSlugIndex: getPlaceSlugIndexSnapshot,
     readIndex: getPublicSearchIndex,
     readRecord: resolvePublicEntityView,
     seedById: getPublicEntity,

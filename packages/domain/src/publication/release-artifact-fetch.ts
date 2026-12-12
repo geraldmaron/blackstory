@@ -114,6 +114,7 @@ function warnArtifactMiss(objectPath: string, reason: string): void {
 type ArtifactMemoEntry = { readonly etag: string; readonly value: unknown };
 const ARTIFACT_MEMO_MAX_ENTRIES = 4;
 const artifactMemo = new Map<string, ArtifactMemoEntry>();
+const inFlightArtifacts = new Map<string, Promise<unknown>>();
 
 function rememberArtifact(objectPath: string, entry: ArtifactMemoEntry): void {
   artifactMemo.delete(objectPath);
@@ -125,9 +126,10 @@ function rememberArtifact(objectPath: string, entry: ArtifactMemoEntry): void {
   }
 }
 
-/** Test seam: forget every remembered artifact so cases do not see each other's ETags. */
+/** Test seam: forget every remembered artifact and in-flight call so cases do not interfere. */
 export function __resetReleaseArtifactMemoForTests(): void {
   artifactMemo.clear();
+  inFlightArtifacts.clear();
 }
 
 /**
@@ -159,51 +161,62 @@ async function fetchJsonArtifact<T>(
   const url = remoteArtifactUrl(objectPath, env);
   // Not a miss worth logging: no origin configured is a deliberate "Postgres only" posture.
   if (!url) return undefined;
+  // Single-flight per URL inside a process: concurrent cold requests on a Fluid instance share
+  // one Storage GET instead of multiplying multi-MB downloads during a burst.
+  const existingFlight = inFlightArtifacts.get(url);
+  if (existingFlight !== undefined) {
+    return existingFlight as Promise<T | undefined>;
+  }
   const remembered = artifactMemo.get(objectPath);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const startedAtMs = Date.now();
-  try {
-    const response = await fetchImpl(url, {
-      signal: controller.signal,
-      // `no-store`, deliberately: the cross-request cache for these bodies is the caller's
-      // release-scoped memory (apps/web) or this module's memo, never Next's data cache, which
-      // cannot hold them. Passing `force-cache` only produced a per-fetch "over 2MB" warning.
-      cache: 'no-store',
-      headers: artifactRequestHeaders(remembered),
-    });
-    if (response.status === 304) {
-      if (remembered) return remembered.value as T;
-      warnArtifactMiss(objectPath, 'http 304 with nothing remembered');
+  const flight = (async (): Promise<T | undefined> => {
+    try {
+      const response = await fetchImpl(url, {
+        signal: controller.signal,
+        // `no-store`, deliberately: the cross-request cache for these bodies is the caller's
+        // release-scoped memory (apps/web) or this module's memo, never Next's data cache, which
+        // cannot hold them. Passing `force-cache` only produced a per-fetch "over 2MB" warning.
+        cache: 'no-store',
+        headers: artifactRequestHeaders(remembered),
+      });
+      if (response.status === 304) {
+        if (remembered) return remembered.value as T;
+        warnArtifactMiss(objectPath, 'http 304 with nothing remembered');
+        return undefined;
+      }
+      if (!response.ok) {
+        warnArtifactMiss(objectPath, `http ${response.status}`);
+        return undefined;
+      }
+      const parsed = (await response.json()) as T;
+      const etag = response.headers.get('etag');
+      if (etag) rememberArtifact(objectPath, { etag, value: parsed });
+      // Logged only on a real download, not on a 304: the Vercel log line is the signal that says
+      // whether artifacts are still being re-downloaded, and its `encoding` field is the check
+      // that compression is being negotiated.
+      console.info(`[public-data] release artifact downloaded in ${Date.now() - startedAtMs}ms`, {
+        objectPath,
+        encoding: response.headers.get('content-encoding') ?? 'identity',
+        revalidated: remembered !== undefined,
+      });
+      return parsed;
+    } catch (error) {
+      const aborted = controller.signal.aborted;
+      const message = error instanceof Error ? error.message : String(error);
+      warnArtifactMiss(
+        objectPath,
+        aborted ? `timeout after ${timeoutMs}ms` : `fetch/parse failed: ${message}`,
+      );
       return undefined;
+    } finally {
+      clearTimeout(timer);
+      inFlightArtifacts.delete(url);
     }
-    if (!response.ok) {
-      warnArtifactMiss(objectPath, `http ${response.status}`);
-      return undefined;
-    }
-    const parsed = (await response.json()) as T;
-    const etag = response.headers.get('etag');
-    if (etag) rememberArtifact(objectPath, { etag, value: parsed });
-    // Logged only on a real download, not on a 304: the Vercel log line is the signal that says
-    // whether artifacts are still being re-downloaded, and its `encoding` field is the check
-    // that compression is being negotiated.
-    console.info(`[public-data] release artifact downloaded in ${Date.now() - startedAtMs}ms`, {
-      objectPath,
-      encoding: response.headers.get('content-encoding') ?? 'identity',
-      revalidated: remembered !== undefined,
-    });
-    return parsed;
-  } catch (error) {
-    const aborted = controller.signal.aborted;
-    const message = error instanceof Error ? error.message : String(error);
-    warnArtifactMiss(
-      objectPath,
-      aborted ? `timeout after ${timeoutMs}ms` : `fetch/parse failed: ${message}`,
-    );
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-  }
+  })();
+  inFlightArtifacts.set(url, flight);
+  return flight;
 }
 
 export async function fetchReleaseEntitiesListArtifact(
