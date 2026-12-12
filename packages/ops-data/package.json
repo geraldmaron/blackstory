@@ -61,7 +61,7 @@
     "lint": "echo 'lint: use root pnpm lint'"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
+    "@google/genai": "^3.8.0",
     "@repo/data-access": "workspace:*",
     "@repo/domain": "workspace:*",
     "@repo/domain-core": "workspace:*",
