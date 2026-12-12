@@ -2779,6 +2779,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-pres-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--ds-space-4);
@@ -2995,12 +2996,12 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-pres-matrix {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: calc(var(--ds-space-1) + 2px);
 }
 
 .bs-pres-matrix--detail {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--ds-space-2);
 }
 
@@ -3406,6 +3407,503 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-pres-drawer__src:hover {
   color: var(--bs-folio-text);
+}
+
+/* Legal durability tier badges and weighted point breakdown */
+.bs-pres-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bs-pres-card {
+  min-width: 0;
+}
+
+.bs-pres-view-switch {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.bs-pres-search-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bs-pres-search,
+.bs-pres-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bs-pres-drawer__weights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-2);
+}
+
+.bs-pres-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--ds-space-2);
+  border-radius: 999px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--ds-reg-paper-surface);
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-tier-pill--constitutional {
+  border-color: var(--bs-copper-ink);
+  color: var(--bs-copper-ink);
+}
+
+.bs-pres-tier-pill--statutory_judicial {
+  border-color: var(--bs-folio-rule-strong);
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-tier-pill--executive_admin,
+.bs-pres-tier-pill--symbolic_conduct {
+  border-color: var(--bs-folio-rule);
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-weight-meta {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--bs-folio-muted);
+}
+
+/* Non-shifting Fixed Slide-Over Evidence Inspector Drawer (flat matte, strictly below topbar) */
+.bs-pres-inspector-backdrop {
+  position: fixed;
+  top: var(--bs-topbar-h);
+  left: 0;
+  right: 0;
+  bottom: var(--ds-tabbar-h, 0px);
+  z-index: 350; /* local: slide-over inspector sits cleanly below fixed topbar (400) and clears phone tabbar */
+  background: rgba(10, 10, 10, 0.36);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bs-pres-inspector {
+  width: min(520px, 100vw);
+  max-width: 100%;
+  height: 100%;
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+  border-left: 1px solid var(--bs-folio-rule-strong);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bs-pres-inspector__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4) var(--ds-space-5);
+  background: var(--ds-reg-paper-surface);
+  border-bottom: 1px solid var(--bs-folio-rule);
+  flex-shrink: 0;
+}
+
+.bs-pres-inspector__identity {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bs-pres-inspector__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--bs-folio-muted);
+  margin-bottom: var(--ds-space-1);
+}
+
+.bs-pres-inspector__title {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  color: var(--bs-folio-text);
+  overflow-wrap: anywhere;
+}
+
+.bs-pres-inspector__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  flex-shrink: 0;
+}
+
+.bs-pres-inspector__icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+  cursor: pointer;
+}
+
+.bs-pres-inspector__icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.bs-pres-inspector__icon-btn:focus-visible,
+.bs-pres-matrix-cell-btn:focus-visible,
+.bs-pres-matrix-table__name-btn:focus-visible,
+.bs-pres-plot__point:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.bs-pres-inspector__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ds-space-4) var(--ds-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+
+.bs-pres-inspector__score-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--bs-folio-rule);
+  background: var(--ds-reg-paper-cream);
+}
+
+.bs-pres-inspector__math-box {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-1);
+}
+
+.bs-pres-inspector__lens-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.bs-pres-inspector__band {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  font-weight: 700;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-inspector__lens-toggle {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-radius: 999px;
+  border: 1px solid var(--bs-copper-ink);
+  background: transparent;
+  color: var(--bs-copper-ink);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-pres-inspector__formula,
+.bs-pres-inspector__meta {
+  margin: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--bs-folio-muted);
+  overflow-wrap: anywhere;
+}
+
+.bs-pres-enslave-flag--inspector {
+  margin: 0;
+}
+
+.bs-pres-drawer__item--focused {
+  border-left: 3px solid var(--bs-copper-ink);
+}
+
+.bs-pres-inspector__foot {
+  padding: var(--ds-space-3) var(--ds-space-5);
+  background: var(--ds-reg-paper-surface);
+  border-top: 1px solid var(--bs-folio-rule);
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.bs-pres-card--selected,
+.bs-pres-row--selected {
+  border-color: var(--bs-copper-ink);
+}
+
+.bs-pres-card__toggle--active {
+  border-color: var(--bs-copper-ink);
+  color: var(--bs-copper-ink);
+}
+
+/* Visual Plot View */
+.bs-pres-plot {
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+  padding: var(--ds-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bs-pres-plot__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.bs-pres-plot__title {
+  margin: 0 0 var(--ds-space-1);
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-plot__sub {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-plot__readout {
+  min-height: 36px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-reg-paper-cream);
+  border: 1px solid var(--bs-folio-rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-plot__enslave-note {
+  color: var(--bs-mahogany);
+  font-weight: 600;
+}
+
+.bs-pres-plot__canvas-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bs-pres-plot__svg {
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  display: block;
+}
+
+.bs-pres-plot__band-even {
+  fill: transparent;
+}
+
+.bs-pres-plot__band-odd {
+  fill: rgba(12, 12, 12, 0.03);
+}
+
+.bs-pres-plot__grid-line {
+  stroke: var(--bs-folio-rule);
+  stroke-width: 1;
+}
+
+.bs-pres-plot__zero-line {
+  stroke: var(--bs-folio-text);
+  stroke-width: 1.25;
+  stroke-opacity: 0.55;
+}
+
+.bs-pres-plot__tick {
+  stroke: var(--bs-folio-rule-strong);
+  stroke-width: 1;
+}
+
+.bs-pres-plot__era-label,
+.bs-pres-plot__axis-text,
+.bs-pres-plot__axis-title {
+  fill: var(--bs-folio-muted);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+}
+
+.bs-pres-plot__point {
+  cursor: pointer;
+}
+
+.bs-pres-plot__point-label {
+  fill: var(--bs-folio-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.bs-pres-plot__point-label--active {
+  fill: var(--bs-folio-text);
+  font-weight: 700;
+}
+
+/* Matrix Comparison View */
+.bs-pres-matrix-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+}
+
+.bs-pres-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+}
+
+.bs-pres-matrix-table th,
+.bs-pres-matrix-table td {
+  padding: var(--ds-space-2) var(--ds-space-1);
+  border-bottom: 1px solid var(--bs-folio-rule);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bs-pres-matrix-table thead th {
+  background: var(--ds-reg-paper-surface);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--bs-folio-muted);
+  border-bottom: 1px solid var(--bs-folio-rule-strong);
+}
+
+.bs-pres-matrix-table__sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2; /* local: sticky president column above scrolling cells */
+  background: var(--bs-folio-surface);
+  text-align: left !important;
+  padding-left: var(--ds-space-3) !important;
+  border-right: 1px solid var(--bs-folio-rule);
+}
+
+.bs-pres-matrix-table thead .bs-pres-matrix-table__sticky {
+  background: var(--ds-reg-paper-surface);
+}
+
+.bs-pres-matrix-table__row--selected .bs-pres-matrix-table__sticky {
+  border-left: 3px solid var(--bs-copper-ink);
+}
+
+.bs-pres-matrix-table__name-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--bs-folio-text);
+}
+
+.bs-pres-matrix-table__name-btn span {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--bs-folio-muted);
+}
+
+.bs-pres-matrix-table__score {
+  font-family: var(--ds-font-mono), monospace;
+}
+
+.bs-pres-matrix-cell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 var(--ds-space-1);
+  border-radius: 6px;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bs-pres-matrix-cell-btn--static {
+  cursor: default;
+  font-weight: 500;
+}
+
+@media (max-width: 48rem) {
+  .bs-pres-inspector-backdrop {
+    top: 0;
+    bottom: var(--ds-tabbar-h, 0px);
+    z-index: 350; /* local: clears fixed phone tabbar at bottom while filling top when mobile header scrolls */
+  }
+
+  .bs-pres-inspector {
+    width: 100vw;
+    border-left: 0;
+  }
+
+  .bs-pres-inspector__head,
+  .bs-pres-inspector__body,
+  .bs-pres-inspector__foot {
+    padding-left: var(--ds-space-4);
+    padding-right: var(--ds-space-4);
+  }
+
+  .bs-pres-inspector__foot {
+    padding-bottom: calc(var(--ds-space-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bs-pres-plot {
+    padding: var(--ds-space-4);
+  }
+
+  .bs-pres-matrix-table__sticky {
+    max-width: 148px;
+    white-space: normal;
+  }
 }
 
 .bs-pres-card__foot {

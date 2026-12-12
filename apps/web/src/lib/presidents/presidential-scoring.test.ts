@@ -110,6 +110,38 @@ describe('presidential-scoring & 12-vector scorecards', () => {
     assert.equal(fdr.netIndex, -4);
   });
 
+  it('weights constitutional and landmark statutes above reversible executive orders in structural lens', () => {
+    const lbj = getPresidentialScoreBreakdown('lyndon-b-johnson');
+    const lincoln = getPresidentialScoreBreakdown('abraham-lincoln');
+    const grant = getPresidentialScoreBreakdown('ulysses-s-grant');
+    const biden = getPresidentialScoreBreakdown('joe-biden');
+    const clinton = getPresidentialScoreBreakdown('bill-clinton');
+    const andrewJohnson = getPresidentialScoreBreakdown('andrew-johnson');
+    const fdr = getPresidentialScoreBreakdown('franklin-d-roosevelt');
+
+    assert.ok(lbj && lincoln && grant && biden && clinton && andrewJohnson && fdr);
+    // Constitutional / Reconstruction transformation outranks executive-heavy modern records
+    assert.ok(
+      lbj.structural.netIndex > lincoln.structural.netIndex,
+      `expected LBJ (${lbj.structural.netIndex}) > Lincoln (${lincoln.structural.netIndex})`,
+    );
+    assert.ok(
+      lincoln.structural.netIndex > biden.structural.netIndex,
+      `expected Lincoln (${lincoln.structural.netIndex}) > Biden (${biden.structural.netIndex})`,
+    );
+    assert.ok(
+      grant.structural.netIndex > biden.structural.netIndex,
+      `expected Grant (${grant.structural.netIndex}) > Biden (${biden.structural.netIndex})`,
+    );
+    // 1994 Crime Bill and FHA/Social Security structural harms weigh honestly against executive advances
+    assert.ok(clinton.structural.netIndex < clinton.netIndex);
+    assert.ok(fdr.structural.netIndex < fdr.netIndex);
+    assert.ok(andrewJohnson.structural.netIndex < -50);
+    // Every documented cell carries a classified legal instrument tier
+    assert.equal(lincoln.cellsByKey.freedom.instrument?.tier, 'constitutional');
+    assert.equal(biden.cellsByKey.voting.instrument?.tier, 'executive_admin');
+  });
+
   it('marks all 8 in-office enslavers with non-cancellable enslaved_in_office flag', () => {
     const inOffice = PRESIDENTIAL_SCORECARDS.filter(
       (c) => c.enslavementFlag === 'enslaved_in_office',

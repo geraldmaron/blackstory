@@ -18,7 +18,9 @@ import {
   SCORE_LABELS,
   SCORE_SHORT,
   formatSignedScore,
+  selectScoreView,
   type ImpactVectorKey,
+  type ScoringLens,
   type VectorScoreState,
 } from '../../lib/presidents/presidential-scoring';
 import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
@@ -45,6 +47,7 @@ export function PresidentialProfileVectors({
 }) {
   const scorecard = getPresidentialScoreBreakdown(entry.slug);
   const [filter, setFilter] = useState<DetailFilter>('all');
+  const [lens, setLens] = useState<ScoringLens>('structural');
 
   const visibleCells = useMemo(() => {
     if (!scorecard) return [];
@@ -59,11 +62,12 @@ export function PresidentialProfileVectors({
 
   if (!scorecard) return null;
 
+  const activeScore = selectScoreView(scorecard, lens);
   const isInOfficeEnslaver = scorecard.enslavementFlag === 'enslaved_in_office';
   const isPriorEnslaver = scorecard.enslavementFlag === 'enslaved_before_office';
-  const maxPts = Math.max(scorecard.maxPoints, 1);
-  const advPct = Math.min(100, Math.round((scorecard.advances / maxPts) * 100));
-  const harmPct = Math.min(100, Math.round((scorecard.harms / maxPts) * 100));
+  const maxPts = Math.max(activeScore.maxPoints, 1);
+  const advPct = Math.min(100, Math.round((activeScore.advances / maxPts) * 100));
+  const harmPct = Math.min(100, Math.round((activeScore.harms / maxPts) * 100));
 
   return (
     <section
@@ -87,17 +91,42 @@ export function PresidentialProfileVectors({
             Impact across 12 areas
           </h2>
           <p className="bs-detail-scorecard__math">
-            +{scorecard.advances} advance points minus {scorecard.harms} harm points
+            +{activeScore.advances} advance points minus {activeScore.harms} harm points
             {scorecard.mixedCount > 0 ? `, ${scorecard.mixedCount} mixed` : ''} across{' '}
-            {scorecard.eraApplicableCount} areas (max ±{scorecard.maxPoints}) yields{' '}
-            <strong>{formatSignedScore(scorecard.netIndex)}</strong>.
+            {scorecard.eraApplicableCount} areas (baseline {activeScore.maxPoints}) yields{' '}
+            <strong>{formatSignedScore(activeScore.netIndex)}</strong>.
           </p>
+          <div
+            className="bs-pres-view-switch"
+            role="group"
+            aria-label="Scoring weight lens"
+            style={{ marginTop: '10px', width: 'fit-content' }}
+          >
+            <button
+              type="button"
+              onClick={() => setLens('structural')}
+              aria-pressed={lens === 'structural'}
+              className={`bs-pres-view-btn ${lens === 'structural' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              Structural ({formatSignedScore(scorecard.structural.netIndex)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setLens('equal')}
+              aria-pressed={lens === 'equal'}
+              className={`bs-pres-view-btn ${lens === 'equal' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              Equal weight ({formatSignedScore(scorecard.netIndex)})
+            </button>
+          </div>
         </div>
 
-        <div className={`bs-pres-score-plate bs-pres-score-plate--${scorecard.bandTone}`}>
-          <span className="bs-pres-score-plate__eyebrow">Impact score</span>
+        <div className={`bs-pres-score-plate bs-pres-score-plate--${activeScore.bandTone}`}>
+          <span className="bs-pres-score-plate__eyebrow">
+            {lens === 'structural' ? 'Structural score' : 'Equal weight'}
+          </span>
           <span className="bs-pres-score-plate__value">
-            {formatSignedScore(scorecard.netIndex)}
+            {formatSignedScore(activeScore.netIndex)}
           </span>
           <div className="bs-pres-bar" aria-hidden="true">
             <span className="bs-pres-bar__track">
@@ -110,9 +139,9 @@ export function PresidentialProfileVectors({
             </span>
           </div>
           <span className="bs-pres-score-plate__split">
-            <span className="bs-pres-split-adv">+{scorecard.advances} adv</span>
+            <span className="bs-pres-split-adv">+{activeScore.advances} adv</span>
             <span aria-hidden="true">·</span>
-            <span className="bs-pres-split-harm">-{scorecard.harms} harm</span>
+            <span className="bs-pres-split-harm">-{activeScore.harms} harm</span>
           </span>
         </div>
       </div>
@@ -234,6 +263,23 @@ export function PresidentialProfileVectors({
 
               {a ? (
                 <>
+                  {cell.instrument ? (
+                    <div className="bs-pres-drawer__weights">
+                      <span
+                        className={`bs-pres-tier-pill bs-pres-tier-pill--${cell.instrument.tier}`}
+                      >
+                        {cell.instrument.shortLabel}
+                      </span>
+                      <span className="bs-pres-weight-meta">
+                        Domain {cell.domainWeight}x · Weighted{' '}
+                        <strong>
+                          {cell.weightedPoints !== undefined
+                            ? formatSignedScore(cell.weightedPoints)
+                            : '0'}
+                        </strong>
+                      </span>
+                    </div>
+                  ) : null}
                   <p className="bs-pres-drawer__act">
                     <strong>{a.act}</strong> · {a.year} · {a.role}
                   </p>

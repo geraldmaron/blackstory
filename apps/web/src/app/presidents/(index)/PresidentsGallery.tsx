@@ -1,42 +1,47 @@
 'use client';
 
 /**
- * Refined Editorial Presidential Index for `/presidents`.
+ * Editorial Presidential Index for `/presidents`.
  *
- * - Default order: most recent to oldest (Donald Trump 45th & 47th first, Joe Biden 46th second,
- *   down to George Washington 1st).
- * - Supports both refined Cards view and scannable List view (`[ Cards | List ]`).
- * - Calm, warm editorial visual language (subtle radii, hairline dividers, proportional
- *   Advances/Harms balance bar, whisper-quiet area pills with high-contrast signed glyphs).
- * - Transparent, un-cancelled score decomposition + non-cancellable enslavement marker +
- *   expandable sourced calculus & direct primary links on every president.
+ * - Four toggleable views: Cards, List, Visual Plot (Timeline & Advances-vs-Harms), and Matrix.
+ * - Two scoring lenses: Structural Weight (weights constitutional/landmark statutes and core
+ *   rights above reversible executive orders) and Equal Weight (raw -2 to +2 baseline).
+ * - Non-shifting slide-over Evidence Inspector Drawer so inspecting any president or vector
+ *   never moves or reflows the main page.
  */
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
-  faArrowUpRightFromSquare,
   faCalculator,
-  faChevronDown,
-  faChevronUp,
+  faChartColumn,
   faGrip,
   faList,
+  faSliders,
+  faTableCells,
   faUserLock,
 } from '@fortawesome/free-solid-svg-icons';
 import type { PresidentialContextEntry } from '../../../lib/presidents/presidential-context';
 import {
   IMPACT_VECTORS,
+  INSTRUMENT_TIERS,
   PRESIDENTIAL_ERAS,
   SCORE_LABELS,
   SCORE_SHORT,
+  VECTOR_DOMAIN_WEIGHTS,
   extractLatestTermStart,
   formatSignedScore,
+  selectScoreView,
   type ImpactVectorKey,
   type PresidentialScoreBreakdown,
+  type ScoringLens,
+  type StructuralScoreView,
   type VectorScoreState,
 } from '../../../lib/presidents/presidential-scoring';
 import { IMPACT_VECTOR_ICONS } from '../../../components/presidents/vector-icons';
+import { PresidentsVisualPlot } from '../../../components/presidents/PresidentsVisualPlot';
+import { PresidentInspectorDrawer } from '../../../components/presidents/PresidentInspectorDrawer';
 
 void React;
 
@@ -45,7 +50,7 @@ export type PresidentGalleryItem = {
   readonly scorecard?: PresidentialScoreBreakdown | undefined;
 };
 
-type ViewMode = 'cards' | 'list';
+type ViewMode = 'cards' | 'list' | 'plot' | 'matrix';
 type SortMode = 'newest' | 'oldest' | 'highest_index' | 'lowest_index' | 'most_harms';
 type FilterMode = 'all' | 'enslaved_any' | ImpactVectorKey;
 
@@ -65,10 +70,10 @@ function stateAccessibleLabel(label: string, state: VectorScoreState): string {
   return `${label}: ${SCORE_LABELS[state]}`;
 }
 
-function ScoreBalanceBar({ scorecard }: { readonly scorecard: PresidentialScoreBreakdown }) {
-  const maxPts = Math.max(scorecard.maxPoints, 1);
-  const advPct = Math.min(100, Math.round((scorecard.advances / maxPts) * 100));
-  const harmPct = Math.min(100, Math.round((scorecard.harms / maxPts) * 100));
+function ScoreBalanceBar({ score }: { readonly score: StructuralScoreView }) {
+  const maxPts = Math.max(score.maxPoints, 1);
+  const advPct = Math.min(100, Math.round((score.advances / maxPts) * 100));
+  const harmPct = Math.min(100, Math.round((score.harms / maxPts) * 100));
 
   return (
     <div className="bs-pres-bar" aria-hidden="true">
@@ -82,74 +87,19 @@ function ScoreBalanceBar({ scorecard }: { readonly scorecard: PresidentialScoreB
   );
 }
 
-function InlineCalculusDrawer({
-  title,
-  scorecard,
-}: {
-  readonly title: string;
-  readonly scorecard: PresidentialScoreBreakdown;
-}) {
-  const scoredCells = scorecard.cells.filter((c) => typeof c.state === 'number' && c.assessment);
-
-  return (
-    <div className="bs-pres-drawer" aria-label={`Score breakdown for ${title}`}>
-      <div className="bs-pres-drawer__summary-row">
-        <span className="bs-pres-drawer__math">
-          <strong>How this score is calculated:</strong> +{scorecard.advances} advance points minus{' '}
-          {scorecard.harms} harm points across {scorecard.eraApplicableCount} era areas (max ±
-          {scorecard.maxPoints}) = <strong>{formatSignedScore(scorecard.netIndex)}</strong>
-        </span>
-      </div>
-
-      <ul className="bs-pres-drawer__list">
-        {scoredCells.map((cell) => {
-          const a = cell.assessment!;
-          return (
-            <li key={cell.vector} className="bs-pres-drawer__item">
-              <div className="bs-pres-drawer__item-head">
-                <span className="bs-pres-drawer__vec">
-                  <FontAwesomeIcon
-                    icon={IMPACT_VECTOR_ICONS[cell.vector]}
-                    className="bs-ico bs-ico--copper"
-                    aria-hidden="true"
-                  />
-                  <strong>{cell.label}</strong>
-                </span>
-                <span className={`bs-vec-badge ${stateCssClass(cell.state)}`}>
-                  {SCORE_LABELS[a.score]}
-                </span>
-              </div>
-              <p className="bs-pres-drawer__act">
-                <strong>{a.act}</strong> · {a.year} · {a.role}
-              </p>
-              <p className="bs-pres-drawer__note">{a.note}</p>
-              <a
-                href={a.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bs-pres-drawer__src"
-              >
-                <span>{a.sourceLabel}</span>
-                <FontAwesomeIcon
-                  icon={faArrowUpRightFromSquare}
-                  className="bs-ico"
-                  aria-hidden="true"
-                />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 export function PresidentsGallery({ items }: { readonly items: readonly PresidentGalleryItem[] }) {
   const [view, setView] = useState<ViewMode>('cards');
+  const [lens, setLens] = useState<ScoringLens>('structural');
   const [sort, setSort] = useState<SortMode>('newest');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [query, setQuery] = useState('');
-  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
+  const [inspectedSlug, setInspectedSlug] = useState<string | null>(null);
+  const [focusVector, setFocusVector] = useState<ImpactVectorKey | null>(null);
+
+  const openInspector = (slug: string, vector: ImpactVectorKey | null = null) => {
+    setInspectedSlug(slug);
+    setFocusVector(vector);
+  };
 
   const enslavedTotal = useMemo(
     () =>
@@ -203,24 +153,37 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
       if (sort === 'oldest') {
         return a.entry.position - b.entry.position || a.entry.termStart - b.entry.termStart;
       }
+      const aScore = a.scorecard ? selectScoreView(a.scorecard, lens) : undefined;
+      const bScore = b.scorecard ? selectScoreView(b.scorecard, lens) : undefined;
       if (sort === 'highest_index') {
-        const diff = (b.scorecard?.netIndex ?? -999) - (a.scorecard?.netIndex ?? -999);
-        return diff !== 0 ? diff : (b.scorecard?.advances ?? 0) - (a.scorecard?.advances ?? 0);
+        const diff = (bScore?.netIndex ?? -999) - (aScore?.netIndex ?? -999);
+        return diff !== 0 ? diff : (bScore?.advances ?? 0) - (aScore?.advances ?? 0);
       }
       if (sort === 'lowest_index') {
-        const diff = (a.scorecard?.netIndex ?? 999) - (b.scorecard?.netIndex ?? 999);
-        return diff !== 0 ? diff : (b.scorecard?.harms ?? 0) - (a.scorecard?.harms ?? 0);
+        const diff = (aScore?.netIndex ?? 999) - (bScore?.netIndex ?? 999);
+        return diff !== 0 ? diff : (bScore?.harms ?? 0) - (aScore?.harms ?? 0);
       }
-      const diff = (b.scorecard?.harms ?? 0) - (a.scorecard?.harms ?? 0);
-      return diff !== 0 ? diff : (a.scorecard?.netIndex ?? 0) - (b.scorecard?.netIndex ?? 0);
+      const diff = (bScore?.harms ?? 0) - (aScore?.harms ?? 0);
+      return diff !== 0 ? diff : (aScore?.netIndex ?? 0) - (bScore?.netIndex ?? 0);
     });
 
     return sorted;
-  }, [items, filter, query, sort]);
+  }, [items, filter, query, sort, lens]);
+
+  const inspectedIndex = useMemo(
+    () => (inspectedSlug ? visible.findIndex((i) => i.entry.slug === inspectedSlug) : -1),
+    [visible, inspectedSlug],
+  );
+  const inspectedItem =
+    inspectedIndex >= 0
+      ? visible[inspectedIndex]
+      : inspectedSlug
+        ? items.find((i) => i.entry.slug === inspectedSlug)
+        : undefined;
 
   return (
     <div className="bs-pres-shell">
-      {/* Calm, Plain-English Scoring Explainer */}
+      {/* Scoring Methodology Explainer */}
       <section className="bs-pres-calculus" aria-labelledby="pres-calculus-heading">
         <div className="bs-pres-calculus__head">
           <div>
@@ -236,15 +199,21 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
               How every president is evaluated
             </h2>
           </div>
-          <p className="bs-pres-calculus__pill">Scale: -100 to +100 · Fixed era baseline</p>
+          <p className="bs-pres-calculus__pill">
+            {lens === 'structural'
+              ? 'Structural Weight · Constitutional > Statutory > Executive'
+              : 'Equal Weight · Raw -2 to +2 per era area'}
+          </p>
         </div>
 
         <p className="bs-pres-calculus__copy">
-          Each president is scored across up to <strong>12 documented impact areas</strong> (from
-          voting, courts, and policing to housing, HBCU education, federal funding, and health).
-          Scores always show the <strong>Net Index</strong> alongside un-cancelled{' '}
-          <strong>advances</strong> and <strong>harms</strong>, and personal enslavement is flagged
-          separately so it is never averaged away.
+          Each president is scored across up to <strong>12 documented impact areas</strong>. By
+          default, the <strong>Structural Weight</strong> lens weights constitutional amendments and
+          landmark statutes (2.0x) and core rights domains (1.5x to 1.6x) higher than reversible
+          executive orders (0.75x) or rhetoric (0.4x), so ending slavery or passing the Voting
+          Rights Act is not equated with a single appointment or executive order. Switch to{' '}
+          <strong>Equal Weight</strong> anytime to compare the unweighted tally. Personal
+          enslavement is always flagged outside arithmetic.
         </p>
 
         <div className="bs-pres-legend" role="list" aria-label="Area score scale">
@@ -267,21 +236,34 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
             <span className="bs-vec-pill-num">·</span> No major act
           </span>
           <span role="listitem" className="bs-vec-legend-pill bs-vec-cell--na">
-            <span className="bs-vec-pill-num">—</span> Out of era
+            <span className="bs-vec-pill-num">n/a</span> Out of era
           </span>
         </div>
 
         <details className="bs-pres-calculus__details">
           <summary className="bs-pres-calculus__summary">
-            Read the exact formula, era baselines, and all 12 impact areas
+            Read the exact formula, legal durability tiers, era baselines, and all 12 impact areas
           </summary>
           <div className="bs-pres-calculus__expanded">
             <p className="bs-pres-calculus__formula-plain">
-              <strong>Formula:</strong>{' '}
-              <code>Net Index = round((Advances - Harms) / (2 × E) × 100)</code>, where{' '}
-              <strong>E</strong> is the fixed number of impact areas that existed in that
-              president&apos;s era (preventing short terms from inflating to ±100).
+              <strong>Structural Weight:</strong>{' '}
+              <code>Weighted Points = Score x Domain Weight x Legal Durability Multiplier</code>,
+              normalized against each era&apos;s federal-statute baseline (clamped to -100..+100).{' '}
+              <strong>Equal Weight:</strong> <code>round((Advances - Harms) / (2 x E) x 100)</code>.
             </p>
+
+            <div className="bs-pres-eras-grid">
+              {Object.values(INSTRUMENT_TIERS).map((tier) => (
+                <div key={tier.tier} className="bs-pres-era-box">
+                  <div className="bs-pres-era-box__top">
+                    <strong>{tier.label}</strong>
+                    <span>{tier.multiplier}x</span>
+                  </div>
+                  <p>{tier.description}</p>
+                </div>
+              ))}
+            </div>
+
             <div className="bs-pres-eras-grid">
               {Object.values(PRESIDENTIAL_ERAS).map((era) => (
                 <div key={era.id} className="bs-pres-era-box">
@@ -290,11 +272,12 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     <span>{era.applicableVectors.length} areas</span>
                   </div>
                   <p>
-                    {era.spanLabel} · max ±{era.applicableVectors.length * 2} pts
+                    {era.spanLabel} · max ±{era.applicableVectors.length * 2} raw pts
                   </p>
                 </div>
               ))}
             </div>
+
             <dl className="bs-pres-vec-defs">
               {IMPACT_VECTORS.map((v) => (
                 <div key={v.key} className="bs-pres-vec-def">
@@ -304,7 +287,9 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                       className="bs-ico bs-ico--copper"
                       aria-hidden="true"
                     />
-                    <span>{v.label}</span>
+                    <span>
+                      {v.label} ({VECTOR_DOMAIN_WEIGHTS[v.key]}x)
+                    </span>
                   </dt>
                   <dd>{v.description}</dd>
                 </div>
@@ -314,7 +299,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
         </details>
       </section>
 
-      {/* Refined Controls: Cards/List View Switch, Sort, Search, and 12-Area Filters */}
+      {/* Controls: View Switch (4 views), Weight Lens Switch, Sort, Search, and Area Filters */}
       <div className="bs-pres-controls">
         <div className="bs-pres-controls__top">
           <div className="bs-pres-view-switch" role="group" aria-label="View layout">
@@ -335,6 +320,46 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
             >
               <FontAwesomeIcon icon={faList} className="bs-ico" aria-hidden="true" />
               <span>List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('plot')}
+              aria-pressed={view === 'plot'}
+              className={`bs-pres-view-btn ${view === 'plot' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faChartColumn} className="bs-ico" aria-hidden="true" />
+              <span>Plot</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('matrix')}
+              aria-pressed={view === 'matrix'}
+              className={`bs-pres-view-btn ${view === 'matrix' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faTableCells} className="bs-ico" aria-hidden="true" />
+              <span>Matrix</span>
+            </button>
+          </div>
+
+          <div className="bs-pres-view-switch" role="group" aria-label="Scoring weight lens">
+            <button
+              type="button"
+              onClick={() => setLens('structural')}
+              aria-pressed={lens === 'structural'}
+              className={`bs-pres-view-btn ${lens === 'structural' ? 'bs-pres-view-btn--active' : ''}`}
+              title="Weights constitutional and landmark statutes above reversible executive orders"
+            >
+              <FontAwesomeIcon icon={faSliders} className="bs-ico" aria-hidden="true" />
+              <span>Structural</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLens('equal')}
+              aria-pressed={lens === 'equal'}
+              className={`bs-pres-view-btn ${lens === 'equal' ? 'bs-pres-view-btn--active' : ''}`}
+              title="Unweighted raw -2 to +2 points across applicable era areas"
+            >
+              <span>Equal weight</span>
             </button>
           </div>
 
@@ -364,7 +389,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search president, year, law, or act…"
+              placeholder="Search president, year, law, or act..."
               className="bs-pres-search"
             />
           </label>
@@ -424,13 +449,107 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
         </div>
       </div>
 
-      {/* Results: Empty, List View, or Cards View */}
+      {/* Results: Empty, Plot, Matrix, List, or Cards (all open the non-shifting Inspector Drawer) */}
       {visible.length === 0 ? (
         <p className="bs-prose">No presidents match this filter or search query.</p>
+      ) : view === 'plot' ? (
+        <PresidentsVisualPlot
+          items={visible}
+          lens={lens}
+          selectedSlug={inspectedSlug}
+          onSelect={(slug) => openInspector(slug, null)}
+        />
+      ) : view === 'matrix' ? (
+        <div
+          className="bs-pres-matrix-table-wrap"
+          role="region"
+          aria-label="Presidential 12-area comparison matrix"
+        >
+          <table className="bs-pres-matrix-table">
+            <thead>
+              <tr>
+                <th scope="col" className="bs-pres-matrix-table__sticky">
+                  President
+                </th>
+                <th scope="col">Score</th>
+                {IMPACT_VECTORS.map((v) => (
+                  <th
+                    key={v.key}
+                    scope="col"
+                    title={`${v.label} (${VECTOR_DOMAIN_WEIGHTS[v.key]}x)`}
+                  >
+                    {v.shortLabel}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map(({ entry, scorecard }) => {
+                const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
+                const isSelected = inspectedSlug === entry.slug;
+                return (
+                  <tr
+                    key={entry.slug}
+                    className={isSelected ? 'bs-pres-matrix-table__row--selected' : undefined}
+                  >
+                    <th scope="row" className="bs-pres-matrix-table__sticky">
+                      <button
+                        type="button"
+                        onClick={() => openInspector(entry.slug, null)}
+                        className="bs-pres-matrix-table__name-btn"
+                      >
+                        <strong>{entry.title}</strong>
+                        <span>{entry.eraLabel}</span>
+                      </button>
+                    </th>
+                    <td className="bs-pres-matrix-table__score">
+                      {score ? (
+                        <span className={`bs-pres-score-num--${score.bandTone}`}>
+                          <strong>{formatSignedScore(score.netIndex)}</strong>
+                        </span>
+                      ) : (
+                        'n/a'
+                      )}
+                    </td>
+                    {IMPACT_VECTORS.map((v) => {
+                      const cell = scorecard?.cellsByKey[v.key];
+                      if (!cell) return <td key={v.key}>n/a</td>;
+                      const glyph =
+                        cell.state === 'not_applicable' ? 'n/a' : SCORE_SHORT[cell.state];
+                      const hasAct = Boolean(cell.assessment);
+                      return (
+                        <td key={v.key}>
+                          {hasAct ? (
+                            <button
+                              type="button"
+                              onClick={() => openInspector(entry.slug, v.key)}
+                              className={`bs-pres-matrix-cell-btn ${stateCssClass(cell.state)}`}
+                              title={`${cell.label} (${glyph}): ${cell.assessment!.act} (${cell.assessment!.year})`}
+                            >
+                              {glyph}
+                            </button>
+                          ) : (
+                            <span
+                              className={`bs-pres-matrix-cell-btn bs-pres-matrix-cell-btn--static ${stateCssClass(cell.state)}`}
+                              title={stateAccessibleLabel(cell.label, cell.state)}
+                            >
+                              {glyph}
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : view === 'list' ? (
         <div className="bs-pres-list" role="list" aria-label="Presidents list">
           {visible.map(({ entry, scorecard }) => {
-            const isExpanded = expandedSlug === entry.slug;
+            const isSelected = inspectedSlug === entry.slug;
+            const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
             const isInOfficeEnslaver = scorecard?.enslavementFlag === 'enslaved_in_office';
             const isPriorEnslaver = scorecard?.enslavementFlag === 'enslaved_before_office';
             const scoredCount = scorecard?.documentedCount ?? 0;
@@ -440,7 +559,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                 key={entry.slug}
                 id={`president-${entry.slug}`}
                 role="listitem"
-                className="bs-pres-row"
+                className={`bs-pres-row ${isSelected ? 'bs-pres-row--selected' : ''}`}
               >
                 <div className="bs-pres-row__main">
                   <Link
@@ -505,8 +624,11 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                         {scorecard.cells.map((cell) => {
                           const isNumeric = typeof cell.state === 'number';
                           return (
-                            <span
+                            <button
                               key={cell.vector}
+                              type="button"
+                              disabled={!cell.assessment}
+                              onClick={() => openInspector(entry.slug, cell.vector)}
                               className={`bs-pres-ribbon-pip ${stateCssClass(cell.state)} ${
                                 filter === cell.vector ? 'bs-vec-cell--selected' : ''
                               }`}
@@ -526,26 +648,26 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                                   {SCORE_SHORT[cell.state]}
                                 </span>
                               ) : null}
-                            </span>
+                            </button>
                           );
                         })}
                       </div>
                     ) : null}
                   </div>
 
-                  {scorecard ? (
+                  {score ? (
                     <div className="bs-pres-row__score">
                       <span
-                        className={`bs-pres-row__score-num bs-pres-score-num--${scorecard.bandTone}`}
+                        className={`bs-pres-row__score-num bs-pres-score-num--${score.bandTone}`}
                       >
-                        {formatSignedScore(scorecard.netIndex)}
+                        {formatSignedScore(score.netIndex)}
                       </span>
                       <span className="bs-pres-row__score-split">
-                        <span className="bs-pres-split-adv">+{scorecard.advances}</span>
+                        <span className="bs-pres-split-adv">+{score.advances}</span>
                         {' / '}
-                        <span className="bs-pres-split-harm">-{scorecard.harms}</span>
+                        <span className="bs-pres-split-harm">-{score.harms}</span>
                       </span>
-                      <ScoreBalanceBar scorecard={scorecard} />
+                      <ScoreBalanceBar score={score} />
                     </div>
                   ) : null}
 
@@ -553,16 +675,12 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     {scorecard ? (
                       <button
                         type="button"
-                        onClick={() => setExpandedSlug(isExpanded ? null : entry.slug)}
-                        aria-expanded={isExpanded}
-                        className="bs-pres-card__toggle"
+                        onClick={() => openInspector(entry.slug, null)}
+                        aria-haspopup="dialog"
+                        aria-expanded={isSelected}
+                        className={`bs-pres-card__toggle ${isSelected ? 'bs-pres-card__toggle--active' : ''}`}
                       >
-                        <FontAwesomeIcon
-                          icon={isExpanded ? faChevronUp : faChevronDown}
-                          className="bs-ico"
-                          aria-hidden="true"
-                        />
-                        <span>{isExpanded ? 'Hide' : `Breakdown (${scoredCount})`}</span>
+                        <span>Evidence ({scoredCount})</span>
                       </button>
                     ) : null}
                     <Link href={entry.href} prefetch={false} className="bs-pres-card__dossier-link">
@@ -571,10 +689,6 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     </Link>
                   </div>
                 </div>
-
-                {scorecard && isExpanded ? (
-                  <InlineCalculusDrawer title={entry.title} scorecard={scorecard} />
-                ) : null}
               </article>
             );
           })}
@@ -582,14 +696,18 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
       ) : (
         <div className="bs-pres-grid">
           {visible.map(({ entry, scorecard }) => {
-            const isExpanded = expandedSlug === entry.slug;
+            const isSelected = inspectedSlug === entry.slug;
+            const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
             const isInOfficeEnslaver = scorecard?.enslavementFlag === 'enslaved_in_office';
             const isPriorEnslaver = scorecard?.enslavementFlag === 'enslaved_before_office';
             const scoredCount = scorecard?.documentedCount ?? 0;
 
             return (
-              <article key={entry.slug} id={`president-${entry.slug}`} className="bs-pres-card">
-                {/* Refined Editorial Header */}
+              <article
+                key={entry.slug}
+                id={`president-${entry.slug}`}
+                className={`bs-pres-card ${isSelected ? 'bs-pres-card--selected' : ''}`}
+              >
                 <div className="bs-pres-card__head">
                   <div className="bs-pres-card__identity">
                     <Link
@@ -636,26 +754,27 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     </div>
                   </div>
 
-                  {scorecard ? (
+                  {score ? (
                     <div
-                      className={`bs-pres-score-plate bs-pres-score-plate--${scorecard.bandTone}`}
-                      aria-label={`Net score ${formatSignedScore(scorecard.netIndex)}: plus ${scorecard.advances} advances, minus ${scorecard.harms} harms across ${scorecard.eraApplicableCount} era areas`}
+                      className={`bs-pres-score-plate bs-pres-score-plate--${score.bandTone}`}
+                      aria-label={`${lens === 'structural' ? 'Structural' : 'Equal-weight'} score ${formatSignedScore(score.netIndex)}: plus ${score.advances} advances, minus ${score.harms} harms`}
                     >
-                      <span className="bs-pres-score-plate__eyebrow">Impact score</span>
-                      <span className="bs-pres-score-plate__value">
-                        {formatSignedScore(scorecard.netIndex)}
+                      <span className="bs-pres-score-plate__eyebrow">
+                        {lens === 'structural' ? 'Structural' : 'Equal weight'}
                       </span>
-                      <ScoreBalanceBar scorecard={scorecard} />
+                      <span className="bs-pres-score-plate__value">
+                        {formatSignedScore(score.netIndex)}
+                      </span>
+                      <ScoreBalanceBar score={score} />
                       <span className="bs-pres-score-plate__split">
-                        <span className="bs-pres-split-adv">+{scorecard.advances} adv</span>
+                        <span className="bs-pres-split-adv">+{score.advances} adv</span>
                         <span aria-hidden="true">·</span>
-                        <span className="bs-pres-split-harm">-{scorecard.harms} harm</span>
+                        <span className="bs-pres-split-harm">-{score.harms} harm</span>
                       </span>
                     </div>
                   ) : null}
                 </div>
 
-                {/* Dignified Non-Cancellable Enslavement Notice */}
                 {isInOfficeEnslaver || isPriorEnslaver ? (
                   <div
                     className={`bs-pres-enslave-flag ${
@@ -677,12 +796,10 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                   </div>
                 ) : null}
 
-                {/* Summary */}
                 <div className="bs-pres-card__body">
                   <p className="bs-pres-card__summary">{entry.summary}</p>
                 </div>
 
-                {/* Refined 12-Area Visual Pills */}
                 {scorecard ? (
                   <div className="bs-pres-matrix-wrap">
                     <div
@@ -693,19 +810,38 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                       {scorecard.cells.map((cell) => {
                         const isHighlighted = filter === cell.vector;
                         const glyph =
-                          cell.state === 'not_applicable' ? '—' : SCORE_SHORT[cell.state];
-                        return (
+                          cell.state === 'not_applicable' ? 'n/a' : SCORE_SHORT[cell.state];
+                        const hasAct = Boolean(cell.assessment);
+                        return hasAct ? (
+                          <button
+                            key={cell.vector}
+                            type="button"
+                            role="listitem"
+                            onClick={() => openInspector(entry.slug, cell.vector)}
+                            className={`bs-vec-cell bs-vec-cell--btn ${stateCssClass(cell.state)} ${
+                              isHighlighted ? 'bs-vec-cell--selected' : ''
+                            }`}
+                            title={`${cell.label} (${glyph}): ${cell.assessment!.act} (${cell.assessment!.year})`}
+                            aria-label={`${stateAccessibleLabel(cell.label, cell.state)}. Open evidence.`}
+                          >
+                            <span className="bs-vec-cell__top">
+                              <FontAwesomeIcon
+                                icon={IMPACT_VECTOR_ICONS[cell.vector]}
+                                className="bs-vec-cell__ico"
+                                aria-hidden="true"
+                              />
+                              <span className="bs-vec-cell__score">{glyph}</span>
+                            </span>
+                            <span className="bs-vec-cell__label">{cell.shortLabel}</span>
+                          </button>
+                        ) : (
                           <div
                             key={cell.vector}
                             role="listitem"
                             className={`bs-vec-cell ${stateCssClass(cell.state)} ${
                               isHighlighted ? 'bs-vec-cell--selected' : ''
                             }`}
-                            title={
-                              cell.assessment
-                                ? `${cell.label} (${SCORE_SHORT[cell.state]}): ${cell.assessment.act} (${cell.assessment.year})`
-                                : stateAccessibleLabel(cell.label, cell.state)
-                            }
+                            title={stateAccessibleLabel(cell.label, cell.state)}
                             aria-label={stateAccessibleLabel(cell.label, cell.state)}
                           >
                             <span className="bs-vec-cell__top">
@@ -724,28 +860,16 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                   </div>
                 ) : null}
 
-                {/* Expandable Inline Breakdown & Primary Citations */}
-                {scorecard && isExpanded ? (
-                  <InlineCalculusDrawer title={entry.title} scorecard={scorecard} />
-                ) : null}
-
-                {/* Calm Editorial Footer */}
                 <div className="bs-pres-card__foot">
                   {scorecard ? (
                     <button
                       type="button"
-                      onClick={() => setExpandedSlug(isExpanded ? null : entry.slug)}
-                      aria-expanded={isExpanded}
-                      className="bs-pres-card__toggle"
+                      onClick={() => openInspector(entry.slug, null)}
+                      aria-haspopup="dialog"
+                      aria-expanded={isSelected}
+                      className={`bs-pres-card__toggle ${isSelected ? 'bs-pres-card__toggle--active' : ''}`}
                     >
-                      <FontAwesomeIcon
-                        icon={isExpanded ? faChevronUp : faChevronDown}
-                        className="bs-ico"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {isExpanded ? 'Hide breakdown' : `Score breakdown (${scoredCount})`}
-                      </span>
+                      <span>Inspect evidence ({scoredCount})</span>
                     </button>
                   ) : (
                     <span />
@@ -761,6 +885,35 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
           })}
         </div>
       )}
+
+      {/* Non-Shifting Fixed Slide-Over Evidence Inspector Drawer */}
+      {inspectedItem && inspectedItem.scorecard ? (
+        <PresidentInspectorDrawer
+          entry={inspectedItem.entry}
+          scorecard={inspectedItem.scorecard}
+          lens={lens}
+          onLensChange={setLens}
+          focusVector={focusVector}
+          onClose={() => {
+            setInspectedSlug(null);
+            setFocusVector(null);
+          }}
+          hasPrev={inspectedIndex > 0}
+          hasNext={inspectedIndex >= 0 && inspectedIndex < visible.length - 1}
+          onPrev={() => {
+            if (inspectedIndex > 0) {
+              const prev = visible[inspectedIndex - 1];
+              if (prev) openInspector(prev.entry.slug, null);
+            }
+          }}
+          onNext={() => {
+            if (inspectedIndex >= 0 && inspectedIndex < visible.length - 1) {
+              const next = visible[inspectedIndex + 1];
+              if (next) openInspector(next.entry.slug, null);
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }
