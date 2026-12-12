@@ -188,7 +188,10 @@ export const DEFAULT_ENDPOINT_QUOTA_MATRIX: Record<
     // maxConcurrency 1 -> 2. One in-flight request per caller meant the typeahead lookup a reader
     // had already moved past could deny the search they submitted on top of it. Two lets a
     // superseded lookup drain while the real query runs, and stays below `authenticated` (3).
-    anonymous: policy(8, 0.15, 8, 60_000, 150, 2, 'expensive_read'),
+    // burst 8 -> 20, refill 0.15 -> 0.35/s: matches geocoding's 20-burst headroom so live
+    // typeahead pauses across a normal research session don't trip 429 mid-query, while staying
+    // strictly below `authenticated` (24, 0.5/s, 180/day, 3 concurrent).
+    anonymous: policy(20, 0.35, 20, 60_000, 150, 2, 'expensive_read'),
     authenticated: policy(24, 0.5, 24, 60_000, 180, 3, 'expensive_read'),
     admin: policy(48, 1, 48, 60_000, 500, 5, 'expensive_read'),
     service: policy(120, 2.5, 120, 60_000, 2_000, 10, 'expensive_read'),

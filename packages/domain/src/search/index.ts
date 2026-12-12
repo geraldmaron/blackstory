@@ -5,6 +5,7 @@
  * ranking signal to end users connection strength is an internal ordering key only.
  */
 export * from './types.js';
+export * from './normalize.js';
 export * from './ranking.js';
 export * from './facets.js';
 export * from './explain.js';

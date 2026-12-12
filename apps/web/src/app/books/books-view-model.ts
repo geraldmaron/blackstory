@@ -1,6 +1,7 @@
 /**
  * Pure view-model for the `/books` browse and detail pages. No Next.js runtime dependency.
  */
+import { matchesSearchHaystack } from '@repo/domain';
 import {
   bannedBookReportedStates,
   type BannedBookRecord,
@@ -250,8 +251,9 @@ export function buildBooksBrowseViewModel(
   const searched = snapshot.books.filter((book) => {
     if (author !== 'all' && !book.authors.some((entry) => entry.name === author)) return false;
     if (q) {
-      const haystack = `${book.title} ${formatAuthorNames(book)} ${book.description}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
+      const authors = formatAuthorNames(book);
+      const haystack = `${book.title} ${authors} ${book.description}`;
+      if (!matchesSearchHaystack(q, haystack, `${book.title} ${authors}`)) return false;
     }
     return true;
   });

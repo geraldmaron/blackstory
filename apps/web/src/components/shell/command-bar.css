@@ -225,6 +225,13 @@
   border-top: 0;
 }
 
+/* Final "See all results in Archive" row: subtle copper tint so the full-results action reads cleanly. */
+.ds-bar__search-list li:last-child .ds-typeahead__option .ds-typeahead__primary {
+  color: var(--ds-accent);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+}
+
 .ds-bar__search-list .ds-typeahead__primary {
   flex: 1;
   min-width: 0;

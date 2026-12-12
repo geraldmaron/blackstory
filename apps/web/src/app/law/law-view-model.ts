@@ -1,6 +1,7 @@
 /**
  * Pure view-model for the `/law` browse and detail pages. No Next.js runtime dependency.
  */
+import { matchesSearchHaystack } from '@repo/domain';
 import type { LawStatus } from '@repo/domain/entity-status';
 import { offeredLines } from './law-lines';
 import type { LegalCatalogSource, LegalSnapshotDocument } from '../../lib/legal/public-source';
@@ -294,9 +295,8 @@ export function buildLawBrowseViewModel(
     if (status !== 'all' && item.lawStatus !== status) return false;
     if (line !== 'all' && !lineRows.has(item.id)) return false;
     if (q) {
-      const haystack =
-        `${item.title} ${item.citation ?? ''} ${item.topics.join(' ')}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
+      const haystack = `${item.title} ${item.citation ?? ''} ${item.topics.join(' ')}`;
+      if (!matchesSearchHaystack(q, haystack, item.title)) return false;
     }
     return true;
   });
