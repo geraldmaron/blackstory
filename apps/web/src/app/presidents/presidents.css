@@ -1,0 +1,47 @@
+/**
+ * `/presidents`: what the shared time rail (components/page/time-rail.css) does not already do.
+ * Each term is a bar on the rail, lit while its row is mid-window; each row is preceded by an
+ * empty anchor item the rail links to and that carries the row's scroll timeline.
+ * Spacing uses the shared scale only (4, 8, 12, 16, 24, 32, 48, 72).
+ */
+
+/* The row's anchor: no size, only a place to land and a point the scroll timeline reads. */
+.ds-presidents-anchor {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Clears the fixed header when a term on the rail is followed to its row. */
+  scroll-margin-top: calc(var(--ds-header-h) + var(--ds-space-6));
+}
+
+/* A term: the shared band, lit only while its row's anchor is near the middle of the window. A
+   thin bar, so its hit area is padded out to 44px across the rail. */
+.ds-law-axis__band.ds-presidents-term {
+  display: block;
+  /* a pixel of gap keeps back-to-back terms apart */
+  width: calc(var(--span) - 1px);
+}
+
+.ds-presidents-term::after {
+  content: '';
+  position: absolute;
+  inset: -20px 0;
+}
+
+@supports (animation-timeline: view()) {
+  .ds-law-axis__band.ds-presidents-term {
+    animation-range: cover 35% cover 65%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ds-law-axis__band.ds-presidents-term {
+    width: 5px;
+    height: calc(var(--span) - 1px);
+  }
+
+  .ds-presidents-term::after {
+    inset: 0 -20px;
+  }
+}

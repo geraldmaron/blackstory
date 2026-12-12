@@ -8,15 +8,30 @@
  * Spacing uses the shared scale only.
  */
 
-/* —— the mast: the title, its line, and at most one fact in a sentence ————————————— */
+/* —— the mast: Obsidian architectural opener with patina texture and copper top rule —— */
 .ds-trust-mast {
   padding-block: var(--ds-space-10) var(--ds-space-8);
+  border-bottom: 1px solid rgba(233, 191, 133, 0.16);
+  background-color: var(--ds-reg-ink);
+  background-image:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.88) 0%, rgba(12, 12, 12, 0.96) 100%),
+    url('/brand/textures/obsidian-patina.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: var(--ds-reg-paper);
+  --ds-ink: var(--ds-reg-paper);
+  --ds-ink-muted: rgba(247, 243, 238, 0.72);
+  --ds-accent: var(--ds-reg-sand);
+  --ds-rule: rgba(247, 243, 238, 0.14);
 }
 
 .ds-trust-mast__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--ds-space-5);
+  padding-top: var(--ds-space-5);
+  border-top: 2px solid var(--ds-reg-copper);
 }
 
 .ds-trust-mast .ds-page-header {
@@ -31,17 +46,18 @@
 
 .ds-trust-mast .ds-page-header__title {
   max-width: 18ch;
+  color: var(--ds-reg-paper);
 }
 
 /* The dek is the page's pull line: Newsreader italic, a step under the title. */
 .ds-trust-mast .ds-page-header__dek {
-  max-width: 40ch;
+  max-width: 44ch;
   margin-top: var(--ds-space-4);
   font-family: var(--ds-font-editorial);
   font-size: var(--ds-text-editorial-lede);
   font-style: italic;
-  line-height: 1.4;
-  color: var(--ds-ink);
+  line-height: 1.45;
+  color: rgba(247, 243, 238, 0.86);
 }
 
 .ds-trust-mast__figure {
@@ -49,17 +65,52 @@
   margin: 0;
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-caption);
+  letter-spacing: 0.04em;
   line-height: 1.5;
-  color: var(--ds-ink-muted);
+  color: var(--ds-reg-sand);
 }
 
 .ds-trust-mast__figure > strong {
-  color: var(--ds-ink);
+  color: var(--ds-reg-paper);
   font-weight: 600;
 }
 
 .ds-trust-mast__tools {
   min-width: 0;
+}
+
+/* Seamless Archive Paper Reading Folio beneath the Obsidian opener across all trust/collection pages. */
+.ds-trust-folio {
+  padding-bottom: var(--ds-space-10);
+}
+
+.ds-trust-sheet {
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border: 1px solid var(--ds-reg-rule-paper);
+  border-top: 0;
+  border-radius: 0;
+  background-color: var(--ds-reg-paper);
+  background-image:
+    linear-gradient(180deg, rgba(247, 243, 238, 0.92), rgba(247, 243, 238, 0.96)),
+    url('/brand/textures/archive-paper-fiber.jpg');
+  background-size:
+    auto,
+    420px 420px;
+  color: var(--ds-reg-ink);
+  --ds-canvas: var(--ds-reg-paper);
+  --ds-surface: var(--ds-reg-paper-bright);
+  --ds-surface-sunken: var(--ds-reg-paper-sand);
+  --ds-ink: var(--ds-reg-ink);
+  --ds-ink-muted: var(--ds-reg-muted-stone);
+  --ds-accent: var(--ds-reg-copper-ink);
+  --ds-rule: var(--ds-reg-rule-paper);
+  --ds-border: var(--ds-reg-rule-paper);
+  --ds-border-control: var(--ds-reg-control-paper);
+  --night-text: var(--ds-reg-ink);
+  --night-soft: var(--ds-reg-muted-ink);
+  --night-faint: var(--ds-reg-faint-ink);
+  --night-line: var(--ds-reg-rule-paper);
+  --ds-night-sand: var(--ds-reg-copper-ink);
 }
 
 /* Outranks the page kit's top space for a column with no PageHeader (the header is in the mast). */

@@ -8,10 +8,10 @@ import type { FigureId } from '../../components/data/figures/registry';
 import { METHODOLOGY_SOURCE_LIBRARY_HREF } from '../methodology/methodology-copy';
 
 export const DATA_PAGE_DESCRIPTION =
-  'Census counts of the Black population by decade, how class and conditions compared across race from the 1870s, and published wealth, housing, credit and justice indicators. Every figure names the series behind it and shows the numbers.';
+  'Census counts of the Black population by decade, how class and conditions compared across race from the 1870s, and published wealth, housing, credit, justice, health, work and voting indicators. Every figure names the series behind it and shows the numbers.';
 
 export const DATA_INTRO = {
-  lede: 'Census counts from 1790 to 2020, then wealth, housing and justice as each agency published them.',
+  lede: 'Census counts from 1790 to 2020, then wealth, housing, justice, health, work and the vote as each agency published them.',
 } as const;
 
 /** The sections in order. Each id is an anchor on the page and a deep link. */
@@ -28,7 +28,7 @@ export type DataPageSectionId = (typeof DATA_PAGE_SECTIONS)[number]['id'];
 export const DATA_SECTION_COPY = {
   counted: {
     title: 'Population, 1790 to 2020',
-    lede: 'How many Black Americans each census counted, what share of the country that was, and where the count moved between 2010 and 2020.',
+    lede: 'Each census count of the Black population, its share of the country, and the change from 2010 to 2020.',
   },
   lives: {
     title: 'Lives across the decades',
@@ -36,28 +36,53 @@ export const DATA_SECTION_COPY = {
   },
   gaps: {
     title: 'Measured gaps',
-    lede: 'Wealth, housing and justice as agencies published them. These series don’t line up with the census decades. Each one keeps its own place and period.',
+    lede: 'Wealth, housing, justice, health, work and the vote, as agencies published them. These series don’t line up with the census decades. Each one keeps its own place and period.',
   },
   reading: {
     title: 'How to read these figures',
-    lede: 'Three rules hold for every figure on this page. The full argument for what a number can support is on Methodology.',
+    lede: '',
   },
 } as const;
 
-/** The three groups inside Measured gaps. */
+/** The groups inside Measured gaps. */
 export const DATA_GAP_GROUPS = [
   { id: 'wealth', label: 'Wealth' },
   { id: 'housing', label: 'Housing' },
   { id: 'justice', label: 'Justice' },
+  { id: 'health', label: 'Health' },
+  { id: 'work', label: 'Work and income' },
+  { id: 'education', label: 'Education' },
+  { id: 'vote', label: 'The vote and representation' },
 ] as const;
 
-/** Which registry figures stand under which heading, in reading order. */
+/**
+ * Which registry figures stand under which heading, in reading order. One figure a finding: a pair
+ * of numbers is drawn once, and every series here is the whole country (or says which states).
+ */
 export const DATA_FIGURE_GROUPS = {
-  counted: ['D-01', 'D-02', 'D-03', 'D-04', 'D-05'],
-  wealth: ['D-06', 'D-07', 'D-08', 'D-09'],
-  housing: ['D-10', 'D-11', 'D-12', 'D-13'],
-  justice: ['D-14', 'D-15', 'D-16'],
+  counted: ['D-01', 'D-02', 'D-05'],
+  wealth: ['D-06', 'D-08', 'D-09', 'D-28'],
+  housing: ['D-12', 'D-11'],
+  justice: ['D-14', 'D-17', 'D-26', 'D-18', 'D-16'],
+  health: ['D-19', 'D-20', 'D-27'],
+  work: ['D-21', 'D-22', 'D-23'],
+  education: ['D-29', 'D-30'],
+  vote: ['D-24', 'D-25', 'D-31'],
 } as const satisfies Record<string, readonly FigureId[]>;
+
+/**
+ * Figures no longer drawn on `/data`, and the figure that stands where each stood. Each keeps its
+ * own page and its place on the records it covers (D-10 is Cook County's). Its `/data#` addresses
+ * land on the stand-in.
+ */
+export const DATA_HUB_STAND_INS = {
+  'D-03': 'D-01',
+  'D-04': 'D-01',
+  'D-07': 'D-06',
+  'D-10': 'D-12',
+  'D-13': 'D-12',
+  'D-15': 'D-14',
+} as const satisfies Partial<Record<FigureId, FigureId>>;
 
 /** The anchor each figure had before it had an id. Kept so links made then still land. */
 export const DATA_LEGACY_ANCHORS: Readonly<Partial<Record<FigureId, string>>> = {
@@ -77,6 +102,16 @@ export const DATA_LEGACY_ANCHORS: Readonly<Partial<Record<FigureId, string>>> = 
   'D-16': 'justice-sentences',
 };
 
+/** Every older address that lands on a hub figure: its own, and those of the figures it stands in for. */
+export function hubAnchors(id: FigureId): readonly string[] {
+  const was = (Object.keys(DATA_HUB_STAND_INS) as (keyof typeof DATA_HUB_STAND_INS)[]).filter(
+    (key) => DATA_HUB_STAND_INS[key] === id,
+  );
+  return [DATA_LEGACY_ANCHORS[id], ...was.flatMap((key) => [key, DATA_LEGACY_ANCHORS[key]])].filter(
+    (anchor): anchor is string => anchor !== undefined,
+  );
+}
+
 /** Handoff from Data to the Methodology source-library section. */
 export const DATA_SOURCE_LIBRARY_HANDOFF = {
   href: METHODOLOGY_SOURCE_LIBRARY_HREF,
@@ -87,7 +122,7 @@ export const DATA_SOURCE_LIBRARY_HANDOFF = {
 export const DATA_READING_RULES = [
   {
     title: 'Published, not derived',
-    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported.',
+    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it.',
   },
   {
     title: 'Comparison, never cause',

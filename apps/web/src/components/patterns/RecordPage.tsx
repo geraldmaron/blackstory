@@ -1,51 +1,34 @@
 /**
- * The record page: one anatomy for every record family (entity, place, invention, law, book),
- * specified by docs/ui/DESIGN.md section 9.1.
+ * Exhibition Bento Dossier & Archive Paper Reading Folio for every record family
+ * (`/place/[slug]`, `/entity/[id]`, `/invention/[slug]`, `/books/[slug]`, `/law/[slug]`).
  *
- * Families pass data, never layout. One square paper sheet holds, in reading order:
- *   1. crumb, the name in display type, the year numeral and one meta line
- *   2. the lede, clamped past about 70 words with the full text kept in the HTML
- *   3. the side column: the record at a glance (Where, When, Evidence), one of each action
- *      (Cite among them), the lead exhibit and, when the lead is not itself the map, the map
- *      exhibit on ink
- *   4. body beats (`RecordBeat`), in the order the family passes them
- *   5. the record file footer
- * and under the sheet a prev/next pager, only when the reader arrived from a list.
- *
- * Desktop: the side column stands beside the reading, so the exhibits sit beside the claims.
- * Phone and tablet: one column in the order exhibit, name, summary, facts, the first beat (an
- * entity's claims), map, the other beats; the actions pin as a bottom row. Everything renders on
- * the server. A `quiet` record (violence-adjacent or sensitive) passes quiet exhibits.
+ * Built clean-slate on `ui.css` — zero legacy `record-page.css`, zero `<dl>` metadata walls,
+ * zero glass cards. Upper Obsidian Bento Dossier (Monumental Year Span, 1-click Split Atlas
+ * 3D Map, Clean Proximity List) dissolves seamlessly into textured Archive Paper Reading Folio.
  */
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+  faArrowDown,
   faArrowLeft,
   faArrowRight,
   faArrowUpRightFromSquare,
-  faDiamondTurnRight,
+  faBookOpen,
+  faClockRotateLeft,
+  faLocationDot,
   faMapLocationDot,
   faPenToSquare,
-  faQuoteLeft,
+  faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
-import { buttonClassName, DisplayNumeral, SectionHeading, Sheet } from '@repo/ui';
+import { SITED_RANK, type Light } from '../../lib/night/lights';
+import { LocateGlyph, NearLink } from '../night/NearLink';
+import { DossierMapBento } from '../dossier/DossierMapBento';
 import { RecordCite, type RecordCiteSource } from './RecordCite';
-import '../../app/record-page.css';
 
 void React;
 
-/** Past this many words the lede is clamped behind "Read full summary". */
-export const LEDE_CLAMP_WORDS = 70;
-
 export type RecordLink = { readonly href: string; readonly label: string };
-
-/** One meta-line item: a word and its glyph. Items wrap whole, so no separator can dangle. */
-export type RecordMetaItem = {
-  readonly label: string;
-  readonly icon: IconDefinition;
-};
 
 export type RecordFact = {
   readonly label: 'Where' | 'When' | 'Evidence';
@@ -54,17 +37,8 @@ export type RecordFact = {
 };
 
 export type RecordActions = {
-  /**
-   * The in-app map hand-off. Absent when the record has no map destination. `label` says exactly
-   * what the link opens when that is not this record itself (a law opens records of its era).
-   */
-  readonly map?: { readonly href: string; readonly label?: string };
-  /** "Open in maps": only for a visitable record at site precision. */
+  readonly map?: { readonly href: string; readonly label: string };
   readonly externalMapsHref?: string;
-  /**
-   * A quiet extra link a family owns (the book's affiliate link), with the one sentence that
-   * discloses it directly beneath. It stays out of the phone's sticky action row.
-   */
   readonly extra?: {
     readonly href: string;
     readonly label: string;
@@ -72,7 +46,6 @@ export type RecordActions = {
     readonly note?: string;
   };
   readonly correctionHref: string;
-  /** What the Cite control cites: this page, at its canonical URL. */
   readonly cite?: RecordCiteSource;
 };
 
@@ -88,122 +61,28 @@ export type RecordPagerProps = {
 export type RecordPageProps = {
   readonly crumb: RecordLink;
   readonly title: string;
-  readonly meta: readonly RecordMetaItem[];
-  /** Plain text of the lede, used to decide the clamp. */
+  readonly meta: readonly string[];
   readonly ledeText: string;
-  /** The rendered lede; defaults to `ledeText`. */
   readonly lede?: ReactNode;
-  /** A one-line content note under the lede (sensitivity, legal disclaimer). */
   readonly note?: ReactNode;
-  /** Topic pills under the lede, each a link into the filtered records list. */
   readonly tags?: readonly RecordLink[];
   readonly facts: readonly RecordFact[];
-  /**
-   * The display numeral, when the When fact's first year would read as the wrong kind of date
-   * (a book's challenge school year beside its publication year): the value and a caption that
-   * names what it is. Defaults to `recordNumeral(facts)` with no caption.
-   */
-  readonly numeral?: { readonly value: string; readonly caption: string };
-  /**
-   * The lead exhibit: the record's photograph, else a source document image, else the map
-   * (DESIGN.md section 9.1). A book passes its cover.
-   */
   readonly lead?: ReactNode;
-  /** The map exhibit on ink, when the lead is something else. */
-  readonly map?: ReactNode;
+  readonly light?: Light | null;
   readonly actions: RecordActions;
-  /** Anchor of the "What the sources say" beat, for the phone's Sources action. */
-  readonly sourcesAnchor?: string;
   readonly children: ReactNode;
   readonly file: readonly RecordFileRow[];
   readonly pager?: RecordPagerProps;
-  /** A violence-adjacent or sensitive record: its exhibits are the quiet variant. */
   readonly quiet?: boolean;
+  readonly cloth: {
+    readonly kind: string;
+    readonly years?: readonly [first: number, last: number] | undefined;
+    readonly sources?: number | undefined;
+  };
 };
 
 export { formatRecordDate } from './format-record-date';
 
-/**
- * The display numeral beside the title, and what it must say so it never says less than the When
- * fact: the first year or decade it states, captioned with the end of a range ("to 1940s" for
- * "1670s to 1940s", "to 2023" for "2022-2023", "to present") and "circa" when the date is
- * approximate. Nothing when the record is undated. It repeats the citation line, so it is
- * decorative.
- */
-export function recordNumeral(
-  facts: readonly RecordFact[],
-): { readonly value: string; readonly caption?: string } | undefined {
-  const when = facts.find((fact) => fact.label === 'When')?.value;
-  if (typeof when !== 'string') return undefined;
-  const years = [...when.matchAll(/\b\d{4}s?\b/g)].map((match) => match[0]);
-  const first = years[0];
-  if (first === undefined) return undefined;
-  const last = years.at(-1);
-  const end =
-    last !== undefined && last !== first ? last : /\bpresent\b/i.test(when) ? 'present' : undefined;
-  const circa = /\b(?:circa|ca\.|c\.)\s*\d/i.test(when) || /\bcirca\b/i.test(when);
-  const caption = [circa ? 'circa' : undefined, end ? `to ${end}` : undefined]
-    .filter((part): part is string => part !== undefined)
-    .join(', ');
-  return caption ? { value: first, caption } : { value: first };
-}
-
-function wordCount(text: string): number {
-  const trimmed = text.trim();
-  return trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
-}
-
-function Icon({ icon }: { readonly icon: IconDefinition }) {
-  return <FontAwesomeIcon icon={icon} className="ds-recpage__icon" aria-hidden="true" />;
-}
-
-function RecordLede({
-  text,
-  children,
-  tags,
-}: {
-  readonly text: string;
-  readonly children: ReactNode;
-  readonly tags?: readonly RecordLink[];
-}) {
-  if (text.trim().length === 0) return null;
-  const clamp = wordCount(text) > LEDE_CLAMP_WORDS;
-  return (
-    <div className="ds-recpage__lede" {...(clamp ? { 'data-clamp': '' } : {})}>
-      {clamp ? (
-        <input
-          type="checkbox"
-          id="record-lede-more"
-          className="ds-recpage__lede-toggle ds-visually-hidden"
-        />
-      ) : null}
-      <p className="ds-recpage__lede-text">{children}</p>
-      {clamp ? (
-        <label htmlFor="record-lede-more" className="ds-recpage__lede-more">
-          <span className="ds-recpage__lede-open">Read full summary</span>
-          <span className="ds-recpage__lede-close">Show less</span>
-        </label>
-      ) : null}
-      {tags && tags.length > 0 ? (
-        <ul className="ds-recpage__pills ds-recpage__tags" aria-label="Topics">
-          {tags.map((tag) => (
-            <li key={tag.href}>
-              <Link
-                className="ds-recpage__pill ds-recpage__pill--link"
-                href={tag.href}
-                prefetch={false}
-              >
-                {tag.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
-/** One body section: a plain h2 on the text edge, then its content. */
 export function RecordBeat({
   id,
   title,
@@ -215,59 +94,65 @@ export function RecordBeat({
 }) {
   const headingId = `${id}-heading`;
   return (
-    <section className="ds-recpage__beat" id={id} aria-labelledby={headingId}>
-      <SectionHeading id={headingId}>{title}</SectionHeading>
+    <section className="bs-section" id={id} aria-labelledby={headingId}>
+      <div className="bs-section__head">
+        <h2 className="bs-section__title" id={headingId}>
+          {title}
+        </h2>
+      </div>
       {children}
     </section>
   );
 }
 
-/** Prose paragraphs split on blank lines, in the record's reading register. */
 export function RecordProse({ children }: { readonly children: ReactNode }) {
-  return <div className="ds-recpage__prose">{children}</div>;
+  return <div className="bs-prose">{children}</div>;
 }
 
 export type RecordConnection = {
   readonly href: string;
   readonly name: string;
-  /** How the two records relate, in words. Empty only for a plain outside link (a law's agency). */
   readonly relation: string;
   readonly kind?: string;
-  /** An outside site: underlined, marked with an arrow, never prefetched. */
   readonly external?: boolean;
 };
 
-/**
- * Ruled two-line rows (name, then relation); the whole row is the link. Used for typed
- * connections, the stories that cite a record and a law's agencies. Nearness or shared membership
- * never qualifies as a connection.
- */
 export function RecordConnections({
   connections,
 }: {
   readonly connections: readonly RecordConnection[];
 }) {
   return (
-    <ul className="ds-recpage__links">
+    <ul className="bs-ledger-list">
       {connections.map((connection) => {
         const relation = [connection.kind, connection.relation].filter(Boolean).join(' · ');
+        const content = (
+          <>
+            <span className="bs-ledger-title">
+              {connection.name}
+              {connection.external ? (
+                <FontAwesomeIcon
+                  icon={faArrowUpRightFromSquare}
+                  className="bs-ico"
+                  style={{ marginLeft: 8, fontSize: '0.75em' }}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </span>
+            {relation ? <span className="bs-ledger-meta">{relation}</span> : null}
+          </>
+        );
         return (
-          <li key={`${connection.href}|${connection.name}`} className="ds-recpage__link-row">
+          <li key={`${connection.href}|${connection.name}`} className="bs-ledger-item">
             {connection.external ? (
-              <a
-                className="ds-recpage__link-name ds-recpage__link-name--external"
-                href={connection.href}
-                rel="noopener noreferrer"
-              >
-                {connection.name}
-                <Icon icon={faArrowUpRightFromSquare} />
+              <a className="bs-ledger-link" href={connection.href} rel="noopener noreferrer">
+                {content}
               </a>
             ) : (
-              <Link className="ds-recpage__link-name" href={connection.href} prefetch={false}>
-                {connection.name}
+              <Link className="bs-ledger-link" href={connection.href} prefetch={false}>
+                {content}
               </Link>
             )}
-            {relation ? <span className="ds-recpage__link-relation">{relation}</span> : null}
           </li>
         );
       })}
@@ -278,44 +163,60 @@ export function RecordConnections({
 function RecordPager({ label, position, previous, next }: RecordPagerProps) {
   if (!previous && !next) return null;
   return (
-    <nav className="ds-recpage__pager" aria-label={label}>
-      {previous ? (
-        <Link
-          className="ds-recpage__step"
-          href={previous.href}
-          rel="prev"
-          prefetch={false}
-          data-ground="ink"
-        >
-          <span className="ds-recpage__step-dir">
-            <Icon icon={faArrowLeft} />
-            Previous
-          </span>
-          <span className="ds-recpage__step-name">{previous.label}</span>
-        </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-      <span className="ds-recpage__position">{position}</span>
-      {next ? (
-        <Link
-          className="ds-recpage__step ds-recpage__step--next"
-          href={next.href}
-          rel="next"
-          prefetch={false}
-          data-ground="ink"
-        >
-          <span className="ds-recpage__step-dir">
-            Next
-            <Icon icon={faArrowRight} />
-          </span>
-          <span className="ds-recpage__step-name">{next.label}</span>
-        </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
+    <nav className="bs-section bs-record-pager" aria-label={label}>
+      {position ? (
+        <div className="bs-record-pager__meta">
+          <span>Archive list</span>
+          <span>{position}</span>
+        </div>
+      ) : null}
+      <div className="bs-record-pager__grid">
+        {previous ? (
+          <Link
+            className="bs-record-pager__cell bs-record-pager__cell--prev"
+            href={previous.href}
+            rel="prev"
+            prefetch={false}
+          >
+            <span className="bs-record-pager__dir">
+              <FontAwesomeIcon icon={faArrowLeft} className="bs-ico" aria-hidden="true" />
+              <span>Previous record</span>
+            </span>
+            <span className="bs-record-pager__title">{previous.label}</span>
+          </Link>
+        ) : (
+          <span className="bs-record-pager__empty" aria-hidden="true" />
+        )}
+        {next ? (
+          <Link
+            className="bs-record-pager__cell bs-record-pager__cell--next"
+            href={next.href}
+            rel="next"
+            prefetch={false}
+          >
+            <span className="bs-record-pager__dir">
+              <span>Next record</span>
+              <FontAwesomeIcon icon={faArrowRight} className="bs-ico" aria-hidden="true" />
+            </span>
+            <span className="bs-record-pager__title">{next.label}</span>
+          </Link>
+        ) : (
+          <span className="bs-record-pager__empty" aria-hidden="true" />
+        )}
+      </div>
     </nav>
   );
+}
+
+function factIconFor(label: RecordFact['label']) {
+  switch (label) {
+    case 'Where':
+      return faLocationDot;
+    case 'When':
+      return faClockRotateLeft;
+    case 'Evidence':
+      return faShieldHalved;
+  }
 }
 
 export function RecordPage({
@@ -327,175 +228,267 @@ export function RecordPage({
   note,
   tags,
   facts,
-  numeral: numeralOverride,
   lead,
-  map,
+  light,
   actions,
-  sourcesAnchor,
   children,
   file,
   pager,
   quiet = false,
+  cloth,
 }: RecordPageProps) {
-  const numeral = numeralOverride ?? recordNumeral(facts);
-  return (
-    <main className="ds-doc ds-recpage" id="main" data-quiet={quiet ? '' : undefined}>
-      <article className="ds-recpage__record ds-wrap" aria-labelledby="record-title">
-        <Sheet className="ds-recpage__grid">
-          {/* Name to body. On a desktop this is the two-column grid, the side column starting
-              beside the name; elsewhere it and the side column are `display: contents`, so their
-              children take the sheet's own order. */}
-          <div className="ds-recpage__main">
-            <header className="ds-recpage__head">
-              {numeral?.caption ? (
-                <div
-                  className="ds-recpage__numeral ds-recpage__numeral--captioned"
+  const hasLede = ledeText.trim().length > 0;
+  const years = cloth.years;
+  const hasSpan = years && years[0] > 0 && years[1] > 0;
+
+  const heroContent = (
+    <>
+      <div>
+        {meta.length > 0 ? <p className="bs-kicker">{meta.join(' · ')}</p> : null}
+        <h1 id="record-title" className="bs-bento__title">
+          {title}
+        </h1>
+        {light?.place ? (
+          <p className="bs-bento__place">
+            <FontAwesomeIcon
+              icon={faLocationDot}
+              className="bs-ico bs-ico--copper"
+              aria-hidden="true"
+            />
+            <span>{light.place}</span>
+          </p>
+        ) : null}
+        {hasLede ? <p className="bs-bento__summary">{lede ?? ledeText}</p> : null}
+      </div>
+
+      {hasSpan ? (
+        <div className="bs-monument" aria-label={`Documented span ${years[0]} to ${years[1]}`}>
+          <span className="bs-monument__year">{years[0]}</span>
+          {years[1] > years[0] ? (
+            <>
+              <span className="bs-monument__bridge" aria-hidden="true">
+                <span className="bs-monument__line" />
+                <span className="bs-monument__span">{years[1] - years[0]} yrs</span>
+                <span className="bs-monument__line" />
+              </span>
+              <span className="bs-monument__year">{years[1]}</span>
+            </>
+          ) : (
+            <span className="bs-monument__bridge" aria-hidden="true">
+              <span className="bs-monument__line" />
+              <span className="bs-monument__span">Documented year</span>
+            </span>
+          )}
+        </div>
+      ) : null}
+
+      {facts.length > 0 ? (
+        <div
+          className="bs-dossier-facts"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: 16,
+            padding: '14px 0',
+            borderBottom: '1px solid var(--bs-rule-dark)',
+          }}
+        >
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <div className="bs-kicker bs-dossier-fact__label" style={{ marginBottom: 6 }}>
+                <FontAwesomeIcon
+                  icon={factIconFor(fact.label)}
+                  className="bs-ico bs-ico--copper"
                   aria-hidden="true"
-                >
-                  <DisplayNumeral tone="soft" className="ds-halftone">
-                    {numeral.value}
-                  </DisplayNumeral>
-                  <span className="ds-recpage__numeral-caption">{numeral.caption}</span>
-                </div>
-              ) : numeral ? (
-                <DisplayNumeral className="ds-recpage__numeral ds-halftone" tone="soft" decorative>
-                  {numeral.value}
-                </DisplayNumeral>
-              ) : null}
-              <Link className="ds-recpage__crumb" href={crumb.href} prefetch={false}>
-                <Icon icon={faArrowLeft} />
-                {crumb.label}
-              </Link>
-              <h1 id="record-title" className="ds-recpage__title">
-                {title}
-              </h1>
-              {meta.length > 0 ? (
-                <ul className="ds-recpage__meta">
-                  {meta.map((item) => (
-                    <li key={item.label} className="ds-recpage__meta-item">
-                      <Icon icon={item.icon} />
-                      {item.label}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </header>
-
-            <RecordLede text={ledeText} {...(tags ? { tags } : {})}>
-              {lede ?? ledeText}
-            </RecordLede>
-            {note ? <div className="ds-recpage__note">{note}</div> : null}
-
-            <div className="ds-recpage__side">
-              <dl className="ds-recpage__facts" aria-label="Record at a glance">
-                {facts.map((fact) => (
-                  <div key={fact.label} className="ds-recpage__fact">
-                    <dt className="ds-recpage__fact-label">{fact.label}</dt>
-                    <dd className="ds-recpage__fact-value">{fact.value}</dd>
-                    {fact.detail ? (
-                      <dd className="ds-recpage__fact-detail">{fact.detail}</dd>
-                    ) : null}
-                  </div>
-                ))}
-              </dl>
-
-              <nav className="ds-recpage__actions" aria-label="Record actions">
-                {actions.map ? (
-                  <Link
-                    className={buttonClassName('secondary', 'ds-recpage__action')}
-                    href={actions.map.href}
-                    prefetch={false}
-                  >
-                    <Icon icon={faMapLocationDot} />
-                    {actions.map.label ?? 'Open on the map'}
-                  </Link>
-                ) : null}
-                {sourcesAnchor ? (
-                  <a
-                    className={buttonClassName(
-                      'secondary',
-                      'ds-recpage__action ds-recpage__phone-only',
-                    )}
-                    href={`#${sourcesAnchor}`}
-                  >
-                    <Icon icon={faQuoteLeft} />
-                    Sources
-                  </a>
-                ) : null}
-                {actions.cite ? (
-                  <RecordCite {...actions.cite} accessed={new Date().toISOString()} />
-                ) : null}
-                {actions.externalMapsHref ? (
-                  <a
-                    className={buttonClassName(
-                      'quiet',
-                      'ds-recpage__action ds-recpage__action--icon',
-                    )}
-                    href={actions.externalMapsHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Icon icon={faDiamondTurnRight} />
-                    <span className="ds-recpage__action-label">Open in maps</span>
-                  </a>
-                ) : null}
-                <Link
-                  className={buttonClassName(
-                    'quiet',
-                    'ds-recpage__action ds-recpage__action--icon',
-                  )}
-                  href={actions.correctionHref}
-                  prefetch={false}
-                >
-                  <Icon icon={faPenToSquare} />
-                  <span className="ds-recpage__action-label">Suggest a correction</span>
-                </Link>
-              </nav>
-
-              {lead ? <div className="ds-recpage__lead">{lead}</div> : null}
-              {map ? <div className="ds-recpage__map">{map}</div> : null}
-              {actions.extra ? (
-                <div className="ds-recpage__extra">
-                  <a
-                    className={buttonClassName('quiet', 'ds-recpage__action')}
-                    href={actions.extra.href}
-                    target="_blank"
-                    rel={actions.extra.rel ?? 'noopener noreferrer'}
-                  >
-                    {actions.extra.label}
-                    <Icon icon={faArrowUpRightFromSquare} />
-                  </a>
-                  {actions.extra.note ? (
-                    <p className="ds-recpage__extra-note">{actions.extra.note}</p>
-                  ) : null}
+                />
+                <span>{fact.label}</span>
+              </div>
+              <div style={{ fontSize: 14, color: 'var(--bs-text-on-dark)', fontWeight: 500 }}>
+                {fact.value}
+              </div>
+              {fact.detail ? (
+                <div style={{ fontSize: 12, color: 'var(--bs-subtle-on-dark)', marginTop: 4 }}>
+                  {fact.detail}
                 </div>
               ) : null}
             </div>
-
-            <div className="ds-recpage__body">{children}</div>
-          </div>
-
-          <footer className="ds-recpage__file" aria-labelledby="record-file-title">
-            <h2 id="record-file-title" className="ds-recpage__file-title">
-              Record file
-            </h2>
-            <dl className="ds-recpage__file-rows">
-              {file.map((row) => (
-                <div key={row.label} className="ds-recpage__file-row">
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </footer>
-        </Sheet>
-      </article>
-
-      {pager ? (
-        <div className="ds-wrap">
-          <RecordPager {...pager} />
+          ))}
         </div>
       ) : null}
+
+      {note ? <div className="bs-dossier-note">{note}</div> : null}
+
+      <div className="bs-atlas-actions" style={{ marginBottom: 0 }}>
+        <a href="#reading-folio" className="bs-btn bs-btn--primary">
+          <FontAwesomeIcon icon={faBookOpen} className="bs-ico" aria-hidden="true" />
+          <span>Read full record</span>
+          <FontAwesomeIcon icon={faArrowDown} className="bs-ico" aria-hidden="true" />
+        </a>
+        {light && light.rank >= SITED_RANK ? (
+          <NearLink className="bs-btn" place={{ name: light.place, c: light.c, from: light.id }}>
+            <LocateGlyph />
+            <span>Explore nearby</span>
+          </NearLink>
+        ) : actions.map ? (
+          <Link className="bs-btn" href={actions.map.href} prefetch={false}>
+            <FontAwesomeIcon icon={faMapLocationDot} className="bs-ico" aria-hidden="true" />
+            <span>{actions.map.label}</span>
+          </Link>
+        ) : null}
+        {actions.externalMapsHref ? (
+          <a
+            className="bs-btn"
+            href={actions.externalMapsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Open in maps</span>
+            <FontAwesomeIcon
+              icon={faArrowUpRightFromSquare}
+              className="bs-ico"
+              aria-hidden="true"
+            />
+          </a>
+        ) : null}
+        {actions.cite ? <RecordCite {...actions.cite} accessed={new Date().toISOString()} /> : null}
+        <Link className="bs-btn" href={actions.correctionHref} prefetch={false}>
+          <FontAwesomeIcon icon={faPenToSquare} className="bs-ico" aria-hidden="true" />
+          <span>Request a correction</span>
+        </Link>
+      </div>
+
+      {tags && tags.length > 0 ? (
+        <nav aria-label="Topics" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {tags.map((tag) => (
+            <Link key={tag.href} href={tag.href} prefetch={false} className="bs-btn bs-btn--sm">
+              {tag.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+    </>
+  );
+
+  return (
+    <main id="main" className="bs-surface bs-surface--obsidian" data-quiet={quiet ? '' : undefined}>
+      {/* Register 2 Upper: Exhibition Bento Dossier on Obsidian */}
+      <div className="bs-dossier-obsidian">
+        <div className="bs-container">
+          <nav className="bs-dossier-crumb" aria-label="Breadcrumb">
+            <Link href={crumb.href} prefetch={false}>
+              <FontAwesomeIcon
+                icon={faArrowLeft}
+                className="bs-ico"
+                style={{ marginRight: 6 }}
+                aria-hidden="true"
+              />
+              {crumb.label}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>{title}</span>
+          </nav>
+
+          {light ? (
+            <DossierMapBento title={title} light={light} quiet={quiet} heroContent={heroContent} />
+          ) : (
+            <div className="bs-bento">
+              <section
+                className="bs-bento__cell bs-bento__cell--full-hero"
+                aria-label="Record overview"
+              >
+                {heroContent}
+              </section>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Smooth Tonal Dissolve from Obsidian Dossier into Archive Paper Reading Folio */}
+      <div className="bs-dissolve" aria-hidden="true" />
+      <div className="bs-folio" id="reading-folio">
+        <div className="bs-folio__bar">
+          <span className="bs-kicker bs-kicker--light" style={{ margin: 0 }}>
+            Full record
+          </span>
+          <div className="bs-folio__bar-meta">
+            {hasSpan ? (
+              <span>{years[0] === years[1] ? years[0] : `${years[0]} to ${years[1]}`}</span>
+            ) : null}
+            {hasSpan && cloth.sources ? <span aria-hidden="true">·</span> : null}
+            {cloth.sources ? (
+              <span>
+                {cloth.sources} {cloth.sources === 1 ? 'cited source' : 'cited sources'}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="bs-folio__layout">
+          <div>
+            {children}
+            {pager ? <RecordPager {...pager} /> : null}
+          </div>
+
+          <aside className="bs-folio__rail" aria-label="Record details">
+            {lead ? <div className="bs-folio__card">{lead}</div> : null}
+
+            {actions.extra ? (
+              <div className="bs-folio__card">
+                <p className="bs-folio__card-title">Edition</p>
+                <a
+                  className="bs-btn bs-btn--light"
+                  href={actions.extra.href}
+                  rel={actions.extra.rel ?? 'noopener noreferrer'}
+                  target="_blank"
+                  style={{ width: '100%' }}
+                >
+                  <span>{actions.extra.label}</span>
+                  <FontAwesomeIcon
+                    icon={faArrowUpRightFromSquare}
+                    className="bs-ico"
+                    aria-hidden="true"
+                  />
+                </a>
+                {actions.extra.note ? (
+                  <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--bs-folio-muted)' }}>
+                    {actions.extra.note}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {file.length > 0 ? (
+              <div className="bs-folio__card">
+                <p className="bs-folio__card-title">Archival file</p>
+                <ul className="bs-ledger-list">
+                  {file.map((row) => (
+                    <li
+                      key={row.label}
+                      className="bs-ledger-item"
+                      style={{ padding: '10px 0', display: 'grid', gap: 4 }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--ds-font-mono), monospace',
+                          fontSize: 10.5,
+                          letterSpacing: '0.1em',
+                          textTransform: 'uppercase',
+                          color: 'var(--bs-folio-muted)',
+                        }}
+                      >
+                        {row.label}
+                      </span>
+                      <div style={{ fontSize: 13.5, color: 'var(--bs-folio-text)' }}>
+                        {row.value}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </aside>
+        </div>
+      </div>
     </main>
   );
 }

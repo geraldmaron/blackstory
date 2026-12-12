@@ -33,10 +33,18 @@ describe('DataScreen', () => {
     expect(getByText(/The national census picture, plus published figures/)).toBeTruthy();
   });
 
-  it('says the Census timeline is missing in words, with no stand-in chart', async () => {
-    const { getByText, queryByText } = await render(<DataScreen />);
-    expect(getByText('Census timeline not on this release yet')).toBeTruthy();
-    expect(queryByText('Decade axis')).toBeNull();
+  it('draws the census share figure with its highest, lowest and latest readings', async () => {
+    const { getByText, getAllByText, getByLabelText, queryByText } = await render(<DataScreen />);
+    expect(getByText('Black share of the U.S. population at each census')).toBeTruthy();
+    expect(
+      getByLabelText(
+        'One bar for each census from 1790 to 2020. Highest, 1790: 19.3%. Lowest, 1930: 9.7%. Latest, 2020: 12.4%. Every census is in Numbers.',
+      ),
+    ).toBeTruthy();
+    expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
+    expect(getAllByText(/United States · 1900 to 2024/).length).toBeGreaterThan(0);
+    expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
+    expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
   it('opens every figure in Plain, with Numbers one tap away and its sources as the receipt', async () => {
@@ -52,40 +60,84 @@ describe('DataScreen', () => {
     await fireEvent.press(getAllByLabelText(/^Numbers, View of /)[0]!);
     expect(getAllByTestId('data-figure-numbers')).toHaveLength(1);
     // The table speaks each value with its label.
-    expect(getAllByLabelText(/Black families: \$44,900/).length).toBeGreaterThan(0);
+    // The first figure is the census share; its Numbers view lists every census.
+    expect(getAllByLabelText('1790: 19.3% · 757,208')).toHaveLength(1);
+    expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
 
-  it('renders coverage pulse and juxtaposition callout', async () => {
-    const { getByText } = await render(<DataScreen />);
-    expect(getByText('Population')).toBeTruthy();
-    expect(getByText('Deferred')).toBeTruthy();
-    expect(getByText('Juxtaposition')).toBeTruthy();
+  it('says the caution on comparisons once, with no status of its own data feed', async () => {
+    const { getAllByText, queryByText } = await render(<DataScreen />);
+    expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
+    expect(queryByText(/single cause|prove a cause/)).toBeNull();
+    expect(queryByText(/did not vanish/)).toBeNull();
+    expect(queryByText(/Juxtaposition/)).toBeNull();
+    expect(queryByText(/Phase 1/)).toBeNull();
+    expect(queryByText('Metrics defined')).toBeNull();
+    expect(queryByText(/fixture/i)).toBeNull();
+    expect(queryByText('Deferred')).toBeNull();
+    expect(queryByText('Feed status')).toBeNull();
   });
 
   it('renders fixture wealth values in proportion bars', async () => {
     const { getByText } = await render(<DataScreen />);
-    expect(getByText('$44,900')).toBeTruthy();
-    expect(getByText('$285,000')).toBeTruthy();
+    expect(getByText('$36,420')).toBeTruthy();
+    expect(getByText('$332,120')).toBeTruthy();
   });
 
   it('renders fixture wealth and housing metric titles', async () => {
-    const { getByText } = await render(<DataScreen />);
+    const { getByText, queryByText } = await render(<DataScreen />);
+    // Every figure on this screen is national.
+    expect(queryByText(/Cook County/)).toBeNull();
     expect(getByText('Median family net worth, Black vs White')).toBeTruthy();
-    expect(getByText('Homeownership by householder race, Cook County')).toBeTruthy();
-    expect(getByText('State imprisonment rate, Black vs White adults')).toBeTruthy();
+    expect(getByText('Homeownership by householder race, United States')).toBeTruthy();
+    expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
   });
 
-  it('navigates Explore from the Census empty action', async () => {
+  it('renders the health, work and vote figure titles', async () => {
     const { getByText } = await render(<DataScreen />);
-    fireEvent.press(getByText('Open the Archive map'));
+    for (const title of [
+      'Life expectancy at birth, 1900 to 2024',
+      'Infant mortality, 1915 to 2024',
+      'Unemployment rate, 1972 to 2025',
+      'Poverty rate, 1973 to 2025',
+      'Median household income, 1972 to 2025',
+      'Turnout in presidential elections, 1980 to 2024',
+    ]) {
+      expect(getByText(title)).toBeTruthy();
+    }
+  });
+
+  it('draws the registration figure with a summary label and a Numbers row per state', async () => {
+    const { getByText, getByLabelText, getAllByLabelText } = await render(<DataScreen />);
+    const title = 'Registration before and after the Voting Rights Act, ten Southern states';
+    expect(getByText(title)).toBeTruthy();
+    expect(
+      getByLabelText(/Lowest before the Act: Mississippi, 6\.7% before and 59\.8% after/),
+    ).toBeTruthy();
+    await fireEvent.press(getByLabelText(`Numbers, View of ${title}`));
+    expect(getAllByLabelText('Mississippi: 6.7% before · 59.8% after')).toHaveLength(1);
+  });
+
+  it('navigates to the Archive map from the census section', async () => {
+    const { getByText } = await render(<DataScreen />);
+    await fireEvent.press(getByText('Open the Archive map'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
   });
 
   it('navigates Explore and Methodology from next-step actions', async () => {
     const { getByText } = await render(<DataScreen />);
-    fireEvent.press(getByText('Explore the map'));
+    await fireEvent.press(getByText('Explore the map'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
-    fireEvent.press(getByText('Read methodology'));
+    await fireEvent.press(getByText('Read methodology'));
     expect(mockPush).toHaveBeenCalledWith('/methodology');
+  });
+
+  it('shows a link to each figure section and presses one without error', async () => {
+    const { getByLabelText } = await render(<DataScreen />);
+    for (const name of ['Population', 'Wealth', 'Housing', 'Justice', 'Health', 'Work', 'Voting']) {
+      expect(getByLabelText(`${name} section`)).toBeTruthy();
+    }
+    // The scroll itself is checked on the simulator; jest has no layout to scroll to.
+    await fireEvent.press(getByLabelText('Voting section'));
   });
 });

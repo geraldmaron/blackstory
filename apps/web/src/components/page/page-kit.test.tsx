@@ -239,14 +239,17 @@ describe('page kit · the column', () => {
     );
     assert.match(
       read,
-      /<main class="ds-doc" id="main"><div class="ds-doc__body ds-wrap ds-wrap--read"><div class="ds-doc__column">/,
+      /<main class="bs-surface bs-surface--obsidian" id="main"><div class="bs-folio"><div class="bs-folio__bar"><span class="bs-kicker bs-kicker--light">BlackStory · On the record<\/span><\/div><div class="bs-folio__layout bs-folio__layout--single"><div class="bs-monograph-col">/,
     );
     assert.doesNotMatch(read, /max-width|style=/);
     assert.match(
       renderToStaticMarkup(<PageFrame width="wide">{null}</PageFrame>),
-      /class="ds-doc__body ds-wrap"/,
+      /class="bs-folio__layout bs-folio__layout--wide"/,
     );
-    assert.match(renderToStaticMarkup(<PageFrame>{null}</PageFrame>), /ds-wrap ds-wrap--record/);
+    assert.match(
+      renderToStaticMarkup(<PageFrame>{null}</PageFrame>),
+      /class="bs-folio__layout bs-folio__layout--single"/,
+    );
   });
 
   it('puts the masthead and the apparatus band outside the measure, around the body', () => {
@@ -256,12 +259,10 @@ describe('page kit · the column', () => {
       </PageFrame>,
     );
 
-    // Order is the contract: mast, then the railed body, then the band. The two full-bleed
-    // blocks are siblings of the body rather than children of the column, which is what lets
-    // them run wider than the measure the column is pinned to.
+    // Order is the contract: opener, dissolve, railed folio layout, column, rail, then foot.
     assert.match(
       html,
-      /ds-doc__mast[^]*ds-doc__body ds-wrap ds-wrap--record ds-doc__body--railed[^]*ds-doc__column[^]*ds-doc__rail[^]*ds-doc__foot/,
+      /bs-opener[^]*bs-dissolve[^]*bs-folio__layout[^]*bs-monograph-col[^]*bs-folio__rail[^]*bs-folio__foot/,
     );
   });
 });
@@ -453,22 +454,16 @@ describe('page kit · one public control system', () => {
  */
 
 describe('page kit · every page picks one of the three containers', () => {
+  // Ground-up `.bs-surface` pages (`books`, `law`, `lives`, `presidents`) use standalone layouts.
   const PAGES = [
     'about/page.tsx',
-    'books/(index)/page.tsx',
     'corrections/page.tsx',
-    'data/page.tsx',
     'errata/page.tsx',
     'faq/page.tsx',
-    'law/(index)/page.tsx',
-    'lives/page.tsx',
     'lives/explorer/page.tsx',
     'methodology/page.tsx',
     'privacy/page.tsx',
-    'records/RecordsIndex.tsx',
-    'presidents/(index)/page.tsx',
     'sources/page.tsx',
-    'stories/(index)/page.tsx',
     'submit/page.tsx',
     'support/page.tsx',
     'terms/page.tsx',

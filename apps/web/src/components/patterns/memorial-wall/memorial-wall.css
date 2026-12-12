@@ -10,9 +10,6 @@
 
 .ds-memorial-stage {
   position: relative;
-  /* Start at the true top of the viewport, behind the fixed header from 48rem up. Below that the
-     header is in flow and the clearance token is 0, so the wall starts under it. */
-  margin-top: calc(-1 * var(--ds-island-clearance, 0px));
   height: 140vh;
   height: 140svh;
 }
@@ -24,9 +21,18 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  /* The canvas reads this to draw names in the theme's ink. */
-  color: var(--ds-ink);
-  background: var(--ds-canvas);
+  /* The canvas reads this to draw names in paper-white. */
+  color: var(--ds-fixed-paper);
+  /* The drained night map shows faintly through the wall. */
+  background: color-mix(in srgb, var(--ds-night-ink) 58%, transparent);
+  /* Arriving: the stage drains first (night.css), then the names surface. */
+  animation: ds-memorial-arrive 3.4s ease 0.9s both;
+}
+
+@keyframes ds-memorial-arrive {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Stepping closer: as the visitor scrolls, the wall grows a little and dims while the list rises.
@@ -84,7 +90,8 @@
   font-size: clamp(2.25rem, 1.35rem + 3.4vw, 4.5rem);
   font-weight: 400;
   line-height: 1.15;
-  color: var(--ds-ink);
+  color: var(--ds-fixed-paper);
+  text-shadow: 0 0 2rem var(--ds-night-ink);
   overflow-wrap: anywhere;
 }
 
@@ -94,7 +101,7 @@
   font-size: var(--ds-text-body-sm);
   line-height: 1.4;
   letter-spacing: 0.01em;
-  color: var(--ds-ink-muted);
+  color: var(--night-soft);
 }
 
 .ds-memorial-wall__presence-link {
@@ -188,6 +195,10 @@
 /* Reduced motion: the composed still wall. No scale on scroll; the fades remain, since dimming the
    wall under the arriving list is a cross-fade rather than movement. */
 @media (prefers-reduced-motion: reduce) {
+  .ds-memorial-wall {
+    animation: none;
+  }
+
   .ds-memorial-wall__canvas {
     transform: none;
   }
@@ -198,6 +209,10 @@
     transition: none;
     transform: none;
   }
+}
+
+.ds-memorial-wall[data-held='true'] {
+  animation: none;
 }
 
 .ds-memorial-wall[data-held='true'] .ds-memorial-wall__canvas {

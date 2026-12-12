@@ -465,6 +465,16 @@ test('atlas catalog query is stripped so cache-busting cannot fork the origin', 
   );
 });
 
+test('the lights feed keeps one record id and drops every other parameter', () => {
+  assert.equal(normalizeQueryString('/atlas/lights', { x: '1', utm_source: 'bot' }), '');
+  assert.equal(normalizeQueryString('/atlas/lights', { id: 'ent_a-1', x: '1' }), 'id=ent_a-1');
+  assert.equal(normalizeQueryString('/atlas/lights', { id: 'a b/../c' }), '');
+  assert.equal(
+    needsQueryNormalizationRedirect(new URL('https://example.com/atlas/lights?x=1')),
+    true,
+  );
+});
+
 test('sitemap query is stripped so crawlers cannot fork the origin', () => {
   assert.equal(normalizeQueryString('/sitemap.xml', { x: '1' }), '');
   assert.equal(

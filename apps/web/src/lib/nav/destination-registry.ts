@@ -103,10 +103,9 @@ type WebPresentation = {
 
 const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freeze({
   home: { kind: 'PLACE', crawl: { changeFrequency: 'daily', priority: 1 } },
-  'archive-map': {
-    kind: 'MAP',
-    crawl: { changeFrequency: 'daily', priority: 0.9 },
-  },
+  // Not crawled: `/archive?view=map` is an alias that redirects to `/archive#map`, the same
+  // document as `/archive`, so the sitemap would teach a URL that disowns itself.
+  'archive-map': { kind: 'MAP' },
   stories: {
     kind: 'LONG FORM',
     crawl: { changeFrequency: 'weekly', priority: 0.8 },
@@ -229,7 +228,8 @@ const WEB_ROUTES: Readonly<Record<string, Partial<SemanticDestination> | null>> 
     path: '/archive',
     description: 'Every record: on the map, in a list or along time.',
   },
-  explore: { id: 'archive-map', path: '/archive?view=map', parent: '/archive' },
+  explore: { id: 'archive-map', label: 'Atlas', path: '/archive#map', parent: '/archive' },
+  stories: { label: 'Reading' },
   collections: null,
   presidents: { parent: '/archive' },
   law: { parent: '/archive' },
@@ -262,8 +262,10 @@ const DESTINATIONS: readonly Destination[] = WEB_SEMANTIC.map((semantic) => {
     : { ...semantic, ...presentation, group };
 });
 
-/** The header's and the phone tab bar's four destinations, in order (DESIGN.md 7.6, `Nav`). */
-export const PRIMARY_NAV_IDS = ['archive', 'stories', 'data', 'memorial'] as const;
+/** The header's and the phone tab bar's three destinations, in order: Archive, Reading, Memorial.
+ * Atlas (`/archive#map`) and Archive (`/archive`) are merged into one spatial Archive destination
+ * with a collapsible side drawer. */
+export const PRIMARY_NAV_IDS = ['archive', 'stories', 'memorial'] as const;
 
 export function primaryNavDestinations(): readonly Destination[] {
   return PRIMARY_NAV_IDS.map((id) => {
@@ -363,12 +365,94 @@ export function parentPathFor(pathname: string): string | null {
 }
 
 /**
- * The footer columns, derived rather than authored.
+ * The main menu and the footer columns, derived from one spec.
  *
- * Find (the four axes) leads; the three editorial groups follow. A route
- * joins the footer by having a group, and leaves it by losing one — so `/history` cannot linger
- * after it becomes a redirect.
+ * Each section is a top-level menu item that links to its own main page; `items` is its panel
+ * (empty means a plain link). `own` adds route prefixes that belong to the section without being
+ * a panel link: a record's own page is the Archive's, and the old addresses redirect into it.
+ * Active state and the phone tab bar read `navSectionFor`, so /presidents lights Archive here
+ * and nowhere else needs to know why.
  */
+export type NavLink = {
+  readonly href: string;
+  readonly label: string;
+  readonly icon: DestinationIconId;
+};
+
+export type NavSection = {
+  readonly id: string;
+  readonly label: string;
+  readonly href: string;
+  readonly items: readonly NavLink[];
+  readonly icon: DestinationIconId;
+  /** Every path prefix whose pages (and children) make this section current. */
+  readonly owns: readonly string[];
+};
+
+/** [destination id, label override]. */
+type NavSpec = readonly [string, string?];
+
+const NAV_SECTION_SPEC: readonly {
+  readonly id: string;
+  readonly items: readonly NavSpec[];
+  readonly own?: readonly string[];
+}[] = [
+  {
+    id: 'archive',
+    items: [['archive', 'All records'], ['law'], ['books'], ['data'], ['lives']],
+    own: ['/near', '/explore', '/records', '/entity', '/place', '/invention'],
+  },
+  {
+    id: 'stories',
+    items: [['stories', 'Essays & chapters'], ['presidents'], ['methodology'], ['about']],
+    own: ['/faq', '/sources', '/errata'],
+  },
+  { id: 'memorial', items: [] },
+];
+
+const requireDestination = (id: string): Destination => {
+  const found = DESTINATION_BY_ID.get(id);
+  if (!found) throw new Error(`nav: ${id} is not in the registry`);
+  return found;
+};
+
+const navLink = ([id, label]: NavSpec): NavLink => {
+  const destination = requireDestination(id);
+  return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
+};
+
+const pathOnly = (path: string) => path.split(/[?#]/, 1)[0] ?? path;
+
+export const NAV_SECTIONS: readonly NavSection[] = NAV_SECTION_SPEC.map((spec) => {
+  const main = requireDestination(spec.id);
+  const items = spec.items.map(navLink);
+  // `/archive#map` shares the `/archive` pathname, so Atlas only claims its explicit `own` routes
+  // (`/near`), while Archive owns `/archive` and its record/lens routes.
+  const mainOwns = main.path.includes('#') ? [] : [main.path];
+  return {
+    id: spec.id,
+    label: main.label,
+    href: main.path,
+    items,
+    icon: main.icon,
+    owns: [
+      ...new Set(
+        [...mainOwns, ...items.map((item) => item.href), ...(spec.own ?? [])].map(pathOnly),
+      ),
+    ],
+  };
+});
+
+/** The section a page belongs to: its main page, a panel page, or a child route of either. */
+export function navSectionFor(pathname: string): NavSection | null {
+  const path = normalizeDestinationPath(pathOnly(pathname));
+  return (
+    NAV_SECTIONS.find((section) =>
+      section.owns.some((owned) => path === owned || path.startsWith(`${owned}/`)),
+    ) ?? null
+  );
+}
+
 export type FooterNavItem = {
   readonly href: string;
   readonly label: string;
@@ -380,25 +464,26 @@ export type FooterColumn = {
   readonly items: readonly FooterNavItem[];
 };
 
-function footerItem(destination: Destination): FooterNavItem {
-  return { href: destination.path, label: destination.label, icon: destination.icon };
+function footerItem([id, label]: NavSpec): FooterNavItem {
+  const destination = requireDestination(id);
+  return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
 }
 
+/** Four headed groups. A route joins the footer by being in a spec, so a redirect cannot linger. */
 export function footerColumns(): readonly FooterColumn[] {
-  const column = (title: string, groups: readonly DestinationGroup[]): FooterColumn => ({
+  const column = (title: string, specs: readonly NavSpec[]): FooterColumn => ({
     title,
-    items: groups.flatMap((group) => destinationsInGroup(group)).map(footerItem),
+    items: specs.map(footerItem),
   });
-
-  /* Find stays in the footer and the command bar; browsableDestinations stays editorial. */
   return [
-    {
-      title: 'Find',
-      items: destinationsInGroup('find').map(footerItem),
-    },
-    column(GROUP_HEADINGS.read ?? 'Collections', ['read']),
-    column(GROUP_HEADINGS.check ?? 'How it decides', ['check']),
-    column(GROUP_HEADINGS['take-part'] ?? 'Add to it', ['take-part']),
+    column('Archive', [['archive', 'All records'], ['law'], ['books'], ['presidents']]),
+    column('Reading and Data', [['stories'], ['data'], ['lives'], ['memorial']]),
+    column('About', [['about'], ['faq'], ['methodology'], ['sources'], ['errata']]),
+    column('Take part', [
+      ['submit', 'Submit a lead'],
+      ['corrections', 'Report an error'],
+      ['support'],
+    ]),
   ];
 }
 

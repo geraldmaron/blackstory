@@ -4,7 +4,7 @@
  *
  * SCOPE GUARDRAIL: `StatusHistoryEntry` `statusHistory` is ENTITY-LIFECYCLE status only
  * place/school/organization/institution active|historic|inactive, law
- * in_force|amended|repealed|struck_down|enjoined, movement active|historic. It never stores
+ * in_force|amended|repealed|struck_down|enjoined|expired|superseded|historical, movement active|historic. It never stores
  * area/condition designations (sundown-town, redlining grade, exclusion infrastructure) those
  * remain own time-scoped, evidence-backed layer records, following the same
  * {status, validFrom, validTo, datePrecision, basisClaimIds} *pattern* but living on a distinct
@@ -24,7 +24,16 @@ export const PLACE_LIKE_STATUSES = ['active', 'historic', 'inactive'] as const;
 export type PlaceLikeStatus = (typeof PLACE_LIKE_STATUSES)[number];
 
 /** The exact vocabulary law badges import. */
-export const LAW_STATUSES = ['in_force', 'amended', 'repealed', 'struck_down', 'enjoined'] as const;
+export const LAW_STATUSES = [
+  'in_force',
+  'amended',
+  'repealed',
+  'struck_down',
+  'enjoined',
+  'expired',
+  'superseded',
+  'historical',
+] as const;
 export type LawStatus = (typeof LAW_STATUSES)[number];
 
 /** Movements conclude, they don't pause deliberately no `inactive` value (stress-test

@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>BlackStory prototype · the country at night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+:root{
+  --ink:#05060b; --paper:#F4EFE5; --copper:#d07a32; --sand:#E9BF85;
+  --text:rgba(244,239,229,.96); --soft:rgba(244,239,229,.78); --faint:rgba(244,239,229,.64);
+  --line:rgba(244,239,229,.14);
+  --ui:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Newsreader",ui-serif,"New York",Georgia,serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --bar:4.25rem; --tab:0rem; --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+/* the sky behind the world: cool above, a low ember where the ground would be */
+body{margin:0;color:var(--text);font:400 1rem/1.55 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:radial-gradient(95% 75% at 80% -10%,#17265a 0%,rgba(11,17,42,.65) 40%,transparent 72%),radial-gradient(70% 55% at 12% 112%,rgba(208,122,50,.2),transparent 70%),var(--ink);background-attachment:fixed}
+body.explore{overflow:hidden}
+h1,h2,p,ol,dl{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sand);outline-offset:3px;border-radius:.5rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:40;left:1rem;top:-4rem;padding:.75rem 1rem;background:var(--paper);color:#0a0a0a;border-radius:.75rem}
+.skip:focus{top:1rem}
+
+#stars{position:fixed;left:-6%;top:-6%;width:112%;height:112%;z-index:0;pointer-events:none}
+#map{position:fixed;inset:0;z-index:1;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+body.ready #map{opacity:1}
+body.explore #map{pointer-events:auto}
+#sky{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:var(--sky,0)}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(#000 calc(var(--hz,0px) - 90px),transparent calc(var(--hz,0px) - 6px));mask:linear-gradient(#000 calc(var(--hz,0px) - 90px),transparent calc(var(--hz,0px) - 6px))}
+#sky i{position:absolute;left:0;right:0;top:calc(var(--hz,0px) - 130px);height:330px;background:linear-gradient(180deg,transparent 0,rgba(255,150,90,.08) 22%,rgba(255,172,112,.26) 38.5%,rgba(160,170,235,.24) 40.5%,rgba(52,66,124,.3) 52%,rgba(20,28,60,.16) 74%,transparent 100%)}
+/* air: the edges fall away and a little grain keeps the dark from going flat */
+.air{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 95% at 58% 46%,transparent 52%,rgba(3,4,10,.6) 100%),linear-gradient(180deg,rgba(4,6,16,.55) 0,transparent 17%,transparent 74%,rgba(4,5,11,.5) 100%)}
+.air::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.maplibregl-ctrl{pointer-events:auto}
+.maplibregl-ctrl-bottom-right{z-index:13;bottom:.15rem}
+.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(10,12,20,.85);color:var(--soft)}
+.maplibregl-ctrl-attrib a{color:var(--soft)}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
+
+.glass{background:linear-gradient(180deg,rgba(19,23,38,.8),rgba(8,9,16,.82));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+/* the edge of a panel catches the light of the record it describes */
+.lit{position:relative;box-shadow:0 20px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08),calc(sin(var(--a,90deg))*14px) calc(cos(var(--a,90deg))*-14px) 46px -14px rgba(236,150,84,calc(var(--lit,0)*.85))}
+.lit::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:var(--lit,0);background:conic-gradient(from calc(var(--a,90deg) - 70deg),transparent 0,rgba(255,224,184,.95) 70deg,transparent 140deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn{min-height:2.75rem;padding:0 1.15rem;border-radius:999px;border:1px solid var(--line);background:rgba(244,239,229,.07);color:var(--text);font:500 .95rem/1 var(--ui);display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;text-decoration:none;transition:background .25s,transform .25s var(--ease),box-shadow .3s}
+.btn:hover{background:rgba(244,239,229,.14)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#e08f49,var(--copper));color:#0a0a0a;border-color:transparent;box-shadow:0 0 0 0 rgba(208,122,50,0),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.primary:hover{background:linear-gradient(180deg,#eb9d58,#d8843b);box-shadow:0 6px 28px rgba(208,122,50,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.icon{width:2.75rem;padding:0;justify-content:center}
+.eyebrow{display:flex;align-items:center;gap:.65rem;font:500 .72rem/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sand)}
+.eyebrow::before{content:"";flex:none;width:1.4rem;height:1px;background:var(--copper)}
+
+/* frame: two capsules, so the sky runs to the top edge between them */
+.top{position:fixed;z-index:20;top:.75rem;left:.75rem;right:.75rem;display:flex;justify-content:space-between;gap:.5rem;pointer-events:none}
+.top>*{pointer-events:auto;height:3.5rem;border-radius:1.15rem;display:flex;align-items:center;min-width:0}
+.home{padding:0 1.1rem 0 1rem;gap:.95rem;flex:0 1 auto;overflow:hidden}
+.home a{display:flex;align-items:center;min-height:2.75rem;flex:none}
+.home img{height:1.5rem;width:auto;display:block}
+.where{display:flex;align-items:center;gap:.6rem;min-width:0;padding-left:.95rem;border-left:1px solid var(--line);font:500 .7rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.where svg{flex:none;color:var(--paper);transform:rotate(var(--north,0deg))}
+.where b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.where span{color:var(--faint);font-variant-numeric:tabular-nums}
+.tools{padding:0 .4rem 0 .45rem;gap:.35rem;flex:none}
+.tools nav{display:flex}
+.tools nav a{color:var(--soft);text-decoration:none;padding:.8rem .8rem;border-radius:.75rem;font-size:.95rem;transition:color .2s,background .2s}
+.tools nav a:hover{color:var(--text);background:rgba(244,239,229,.07)}
+
+.rail{position:fixed;z-index:12;right:.35rem;top:50%;transform:translateY(-50%)}
+.rail ol{list-style:none;padding:0;display:flex;flex-direction:column}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;height:2.75rem;min-width:2.75rem;padding-right:.55rem;text-decoration:none;font:500 .68rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.rail a::after{content:"";width:.85rem;height:2px;border-radius:2px;background:rgba(244,239,229,.62);box-shadow:0 0 0 1px rgba(4,5,11,.55);transition:width .45s var(--ease),background .3s,box-shadow .3s}
+.rail a span{opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s var(--ease);padding:.42rem .6rem;border-radius:.55rem;background:rgba(8,9,16,.86);border:1px solid var(--line);white-space:nowrap}
+.rail a:hover span,.rail a:focus-visible span,.rail a[aria-current] span{opacity:1;transform:none}
+.rail a:hover::after{width:1.4rem;background:var(--paper)}
+.rail a[aria-current]::after{width:2rem;background:var(--sand);box-shadow:0 0 14px var(--copper)}
+body.explore .rail{display:none}
+
+/* the country's timeline: lit as far as the year, or only where the chosen record lives */
+.ribbon{position:fixed;z-index:12;right:4.6rem;bottom:1.1rem;width:min(31rem,38vw);padding:.7rem .95rem .45rem;border-radius:1.15rem}
+.ribbon .head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font:500 .68rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:.55rem}
+.ribbon .head b{color:var(--sand);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:2.5rem}
+.bars i{flex:1;height:max(2px,calc(var(--h,0)*100%));border-radius:2px 2px 0 0;background:rgba(244,239,229,.17);transition:background .45s,box-shadow .45s,opacity .45s}
+.bars i.on{background:linear-gradient(180deg,var(--sand),var(--copper))}
+.ribbon.focus .bars i{opacity:.42}
+.ribbon.focus .bars i.era{opacity:1;background:linear-gradient(180deg,#fff0d9,var(--sand));box-shadow:0 0 14px rgba(208,122,50,.75)}
+.bars::after{content:"";position:absolute;left:calc(var(--u,1)*100%);top:-.3rem;bottom:0;width:1px;background:var(--paper);box-shadow:0 0 8px var(--paper);opacity:var(--mark,1)}
+.ribbon.focus{--mark:0}
+.axis{position:relative;height:1.1rem;margin-top:.3rem;font:400 .68rem/1.1rem var(--mono);color:var(--faint);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+
+#tether{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;opacity:0}
+#tether path{fill:none;stroke:rgba(255,226,190,.85);stroke-width:1;stroke-dasharray:1}
+#tether circle{fill:var(--sand)}
+
+main{position:relative;z-index:10;pointer-events:none}
+.scene{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:flex-end;padding:calc(var(--bar) + 1.5rem) clamp(1rem,4.5vw,4.5rem) clamp(1.25rem,7vh,5rem)}
+.card{pointer-events:auto;width:min(27.5rem,100%);opacity:var(--vis,1);transform:translateY(calc((1 - var(--vis,1))*26px));filter:blur(calc((1 - var(--vis,1))*8px))}
+.card.glass{padding:1.45rem 1.6rem 1.3rem;border-radius:1.45rem;max-height:calc(100svh - var(--bar) - 2.5rem);overflow:auto}
+.card.lit{padding:0;overflow:visible;display:flex;flex-direction:column}
+.card.lit>.in{padding:1.45rem 1.6rem 1.3rem;overflow:auto;border-radius:inherit}
+.card.bare{position:relative;width:min(35rem,100%)}
+.card.bare::before{content:"";position:absolute;inset:-3.5rem -4rem;z-index:-1;background:radial-gradient(closest-side,rgba(5,6,11,.8) 30%,rgba(5,6,11,0))}
+h1,h2{text-wrap:balance;font-family:var(--display)}
+h1{font-weight:400;font-size:clamp(2.35rem,1.4rem + 3.4vw,4.5rem);line-height:1.02;letter-spacing:-.022em;margin:.9rem 0 1rem}
+h1 em,h2 em{font-style:italic;color:var(--sand)}
+h2{font-weight:400;font-size:clamp(1.65rem,1.3rem + 1.2vw,2.3rem);line-height:1.08;letter-spacing:-.014em;margin:.6rem 0 .7rem}
+h2.eyebrow{font:500 .72rem/1.35 var(--mono);letter-spacing:.1em;margin:0}
+/* headings arrive a word at a time when their scene does */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.w>span{display:inline-block;transform:translateY(112%);transition:transform .95s var(--ease);transition-delay:calc(var(--i)*55ms + 60ms)}
+.live .w>span{transform:none}
+.scene .eyebrow::before{transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) .1s}
+.scene.live .eyebrow::before{transform:none}
+.scene :is(.lede,.body,.more,.proof,.actions,.delta){opacity:0;transform:translateY(10px);transition:opacity .7s ease .32s,transform .8s var(--ease) .32s}
+.scene.live :is(.lede,.body,.more,.proof,.actions,.delta){opacity:1;transform:none}
+.scene .ev i{transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease) calc(var(--n)*70ms + .7s)}
+.scene.live .ev i{transform:none}
+/* the front page reads before the map or any script arrives, and nothing stays hidden if the map never does */
+#s-hero .w>span{transform:none;animation:rise .9s var(--ease) calc(var(--i)*60ms + 80ms) backwards}
+#s-hero :is(.lede,.actions){opacity:1;transform:none;animation:up .8s var(--ease) .45s backwards}
+#s-hero .eyebrow::before{transform:none}
+@keyframes rise{from{transform:translateY(112%)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+body:not(.ready) .w>span,body:not(.ready) .scene .ev i,body:not(.ready) .scene .eyebrow::before{transform:none}
+body:not(.ready) .scene :is(.lede,.body,.more,.proof,.actions,.delta){opacity:1;transform:none}
+.lede{font-size:1.06rem;color:var(--soft);max-width:30rem}
+.lede [data-n],.lede #count{color:var(--text);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.body{color:var(--soft);font-size:.98rem}
+.body.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.more{background:none;border:0;color:var(--sand);font:500 .9rem var(--ui);padding:.7rem 0;min-height:2.75rem;cursor:pointer}
+.proof{display:grid;gap:.4rem;margin-top:.6rem;padding-top:.85rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--soft)}
+.proof div{display:flex;gap:.6rem;align-items:baseline}
+.proof dt{flex:0 0 5.2rem;font:500 .68rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.proof dd{margin:0}
+.ev{display:inline-flex;gap:2px;margin-right:.55rem;vertical-align:-2px}
+.ev i{width:3px;height:.85rem;border-radius:1px;background:linear-gradient(180deg,var(--sand),var(--copper))}
+.year{font:400 clamp(3.4rem,2rem + 6vw,6.2rem)/.95 var(--display);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.025em;margin:.55rem 0 .5rem}
+.delta{margin-top:.55rem;font:500 .72rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--sand);min-height:1.1rem}
+.cue{position:absolute;left:50%;bottom:1.3rem;transform:translateX(-50%);opacity:var(--vis,1);font:500 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft);text-align:center}
+.cue i{display:block;width:1px;height:2.4rem;margin:.55rem auto 0;background:linear-gradient(var(--sand),transparent);transform-origin:top;animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+body.paused .cue i{animation:none}
+
+#panel{position:fixed;z-index:15;left:.75rem;top:calc(var(--bar) + .75rem);max-height:calc(100vh - var(--bar) - 1.5rem);width:min(25.5rem,calc(100vw - 1.5rem));border-radius:1.45rem;display:flex;flex-direction:column;animation:in .55s var(--ease)}
+#panel[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.panel-body{overflow:auto;padding:1.35rem 1.35rem 1rem;overscroll-behavior:contain}
+.panel-foot{display:flex;gap:.5rem;padding:.75rem 1rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
+.rows{list-style:none;margin:1rem -.5rem 0;padding:0;counter-reset:n}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:.1rem .8rem;width:100%;text-align:left;padding:.75rem .75rem;min-height:3.75rem;border:0;background:none;color:inherit;border-radius:.9rem;cursor:pointer;font:inherit;transition:background .2s}
+.row::before{counter-increment:n;content:counter(n,decimal-leading-zero);grid-row:1/3;align-self:center;font:500 .68rem var(--mono);color:var(--faint)}
+.row:hover{background:rgba(244,239,229,.08)}
+.row b{font-weight:500;grid-column:2}
+.row small{grid-column:2;color:var(--soft);font-size:.85rem}
+.row .d{grid-row:1/3;grid-column:3;align-self:center;color:var(--sand);font:500 .78rem var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:.86rem;color:var(--faint);margin-top:.5rem}
+
+.tabs{position:fixed;z-index:20;left:.5rem;right:.5rem;bottom:max(.5rem,env(safe-area-inset-bottom));height:3.75rem;display:none;grid-template-columns:repeat(4,1fr);border-radius:1.25rem;padding:0 .25rem}
+.tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;min-height:2.75rem;color:var(--soft);text-decoration:none;font:500 .74rem var(--ui);background:none;border:0;cursor:pointer}
+.tabs .on{color:var(--sand)}
+
+.pulse{width:14px;height:14px;position:relative}
+.pulse::before,.pulse::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid var(--sand);opacity:0;animation:ring 2.8s var(--ease) infinite}
+.pulse::after{animation-delay:1.4s}
+.pulse.quiet::before{animation:none;opacity:.55;transform:scale(.8);border-color:var(--paper)}
+.pulse.quiet::after{display:none}
+@keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.me{width:14px;height:14px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px rgba(244,239,229,.22),0 0 26px rgba(244,239,229,.65)}
+body.paused .pulse::before{animation:none;opacity:.55;transform:scale(.8)}
+body.paused .pulse::after{display:none}
+
+/* below 1100 there is no room beside the caption, so the timeline moves up under the header */
+@media (max-width:1100px),(max-height:620px){
+  .rail{display:none}
+  .ribbon{right:.75rem;bottom:auto;top:calc(var(--bar) + .4rem);width:min(24rem,calc(100vw - 1.5rem));padding:.5rem .8rem .4rem}
+  .ribbon .head{margin-bottom:.35rem}
+  .bars{height:1.3rem}
+  .axis,.cue,.where span{display:none}
+  .pin{padding-top:calc(var(--bar) + 5rem)}
+  .card.glass{max-height:calc(100svh - var(--bar) - 6.4rem)}
+  #panel{top:calc(var(--bar) + 4.5rem);max-height:calc(100vh - var(--bar) - 5.25rem)}
+}
+@media (max-width:760px){
+  :root{--tab:4.5rem;--bar:4rem}
+  .tabs{display:grid}
+  .tools nav,.tools #locate{display:none}
+  .ribbon{left:.75rem;width:auto}
+  .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(var(--bar) + 3.6rem)}
+  .pin{padding:calc(var(--bar) + 1rem) .6rem calc(var(--tab) + .5rem)}
+  .card.glass{padding:1.1rem 1.15rem 1rem;max-height:54svh;overflow:auto}
+  .card.lit{padding:0;overflow:visible}
+  .card.lit>.in{padding:1.1rem 1.15rem 1rem}
+  .card.bare{padding:0 .6rem .6rem}
+  .card.bare::before{inset:-2.5rem -1rem -1rem}
+  .body.clamp{-webkit-line-clamp:4}
+  #panel{left:.5rem;right:.5rem;width:auto;top:auto;bottom:calc(var(--tab) + .5rem);max-height:52svh}
+}
+@media (prefers-reduced-motion:reduce){
+  #map{transition:none}
+  .card{transform:none;filter:none}
+  .w>span,.scene .eyebrow::before,.scene .ev i{transform:none;transition:none}
+  #s-hero .w>span,#s-hero :is(.lede,.actions){animation:none}
+  .scene :is(.lede,.body,.more,.proof,.actions,.delta){opacity:1;transform:none;transition:none}
+  .cue i{animation:none}
+  .pulse::before{animation:none;opacity:.55;transform:scale(.8)}
+  .pulse::after{display:none}
+  #panel{animation:none}
+  .btn,.rail a::after,.rail a span,.bars i{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#tour">Skip to the story</a>
+<header class="top">
+  <div class="home glass">
+    <a href="#top" aria-label="BlackStory, back to the top"><img src="lockup-tight-dark.svg" alt="BlackStory" width="86" height="24"></a>
+    <p class="where" aria-hidden="true"><svg id="compass" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-opacity=".4"/><path d="M12 3.5l3.2 8.5H8.8z" fill="#E9BF85"/><path d="M12 20.5L8.8 12h6.4z" fill="currentColor" fill-opacity=".35"/></svg><b id="where-name">United States</b><span id="where-ll"></span></p>
+  </div>
+  <div class="tools glass">
+    <nav aria-label="Primary">
+      <a href="http://localhost:3048/stories">Stories</a>
+      <a href="http://localhost:3048/archive">Archive</a>
+      <a href="http://localhost:3048/data">Data</a>
+      <a href="http://localhost:3048/memorial">Memorial</a>
+    </nav>
+    <button class="btn primary" id="locate" type="button" data-locate><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Near me</button>
+    <button class="btn icon" id="pause" type="button" aria-pressed="false" aria-label="Pause motion">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path id="pause-icon" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Steps in this story"><ol>
+  <li><a href="#top"><span>The country</span></a></li>
+  <li><a href="#s-time"><span>By decade</span></a></li>
+  <li><a href="#s-place"><span>Parrish Street</span></a></li>
+  <li><a href="#s-bank"><span>The bank</span></a></li>
+  <li><a href="#s-church"><span>The church</span></a></li>
+  <li><a href="#s-school"><span>The school</span></a></li>
+  <li><a href="#s-end"><span>Near you</span></a></li>
+</ol></nav>
+
+<main id="tour">
+  <span id="top"></span>
+  <section class="scene" id="s-hero" style="height:125vh" data-in="-1" aria-labelledby="h-hero">
+    <div class="pin"><div class="card bare">
+      <p class="eyebrow">People. Places. Evidence. Context.</p>
+      <h1 id="h-hero"><span class="w"><span style="--i:0">History,</span></span> <span class="w"><span style="--i:1">pinned</span></span> <span class="w"><span style="--i:2">to</span></span> <em class="w"><span style="--i:3">place.</span></em></h1>
+      <p class="lede"><span id="hero-n" data-n>4,969</span> sourced records. Each light on this map is one of them.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-locate><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Near me</button>
+        <a class="btn" href="#s-time">Travel through it <span aria-hidden="true">↓</span></a>
+      </div>
+    </div><p class="cue" aria-hidden="true">Scroll<i></i></p></div>
+  </section>
+
+  <section class="scene" id="s-time" style="height:240vh" aria-labelledby="h-time">
+    <div class="pin"><div class="card glass">
+      <h2 class="eyebrow" id="h-time">The lights come on by decade</h2>
+      <p class="sr">The map lights each record at the decade its history begins, from the 1530s to today.</p>
+      <div aria-hidden="true">
+        <div class="year" id="year">1600</div>
+        <p class="lede"><span id="count">0</span> records on the map by this year</p>
+        <p class="delta" id="delta"></p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene" id="s-place" style="height:260vh" data-in=".42" data-rec="Black Wall Street (Durham)"><div class="pin"></div></section>
+  <section class="scene" id="s-bank" style="height:200vh" data-rec="Mechanics and Farmers Bank"><div class="pin"></div></section>
+  <section class="scene" id="s-church" style="height:200vh" data-rec="St. Joseph's AME Church"><div class="pin"></div></section>
+  <section class="scene" id="s-school" style="height:200vh" data-rec="Hillside Park High School"><div class="pin"></div></section>
+
+  <section class="scene" id="s-end" style="height:160vh" data-in=".2" data-out="2" aria-labelledby="h-end">
+    <div class="pin"><div class="card glass">
+      <p class="eyebrow">Four records out of <span data-n>4,969</span></p>
+      <h2 id="h-end">Now find the ones <em>near you.</em></h2>
+      <p class="body">The map is yours from here. Pick any light, or let it start where you stand.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-locate><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Near me</button>
+        <button class="btn" type="button" id="explore">Explore Durham</button>
+        <a class="btn" href="#top">Back to the top</a>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<aside id="panel" class="glass lit" hidden aria-label="Places on the map">
+  <div class="panel-body" id="panel-body" tabindex="-1"></div>
+  <div class="panel-foot">
+    <button class="btn" type="button" id="back-tour">Back to the story</button>
+  </div>
+</aside>
+
+<div class="ribbon glass" id="ribbon" aria-hidden="true">
+  <div class="head"><span id="rib-label">Records by decade</span><b id="rib-year"></b></div>
+  <div class="bars" id="bars"></div>
+  <div class="axis"><span style="left:0">1600</span><span style="left:14.8%">1800</span><span style="left:51.9%">1900</span><span style="left:88.9%">2000</span></div>
+</div>
+
+<nav class="tabs glass" aria-label="Sections">
+  <button type="button" class="on" data-locate>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Nearby</button>
+  <a href="http://localhost:3048/stories">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h6"/></svg>Stories</a>
+  <a href="http://localhost:3048/archive">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Archive</a>
+  <a href="http://localhost:3048/data">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>More</a>
+</nav>
+<svg id="tether" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="map"></div>
+<div id="sky" aria-hidden="true"><canvas id="stars2"></canvas><i></i></div>
+<div class="air" aria-hidden="true"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script src="maplibre-gl.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COPPER = '#d07a32', SAND = '#E9BF85', PAPER = '#F4EFE5';
+const phone = () => innerWidth <= 760;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let paused = RM, mode = 'tour', ready = false, recs = [], order = [], ys = [], lit = 0, selected = null, orbiting = false, savedY = 0, near = [], cities = [], listState = null;
+
+// ---- the night map ---------------------------------------------------------------------------
+const on = ['boolean', ['feature-state', 'on'], false], located = ['>', ['get', 'p'], 2];
+const r = (a, b) => ['case', on, a, b ?? 0];                       // radius when lit
+const rLoc = (a) => ['case', ['all', on, located], a, 0];          // street level: located records only
+const SRC = 'ofm', NAME = ['coalesce', ['get', 'name_en'], ['get', 'name']];
+const COOL = ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#20263a', 30, '#2d3650', 120, '#475376', 300, '#65739b'];
+const STYLE = {
+  version: 8, projection: { type: 'globe' },
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: {
+    [SRC]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+    dem: { type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], encoding: 'terrarium', tileSize: 512, maxzoom: 11, bounds: [-170, 5, -50, 72], attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' },   // North America only: the far north has no tiles
+  },
+  // night air: indigo overhead, an ember band where city light meets the sky, blue haze over far ground
+  sky: { 'sky-color': '#050919', 'horizon-color': '#7a4630', 'fog-color': '#1a2242', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.32, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 4.5, 0.8, 7, 0] },
+  light: { anchor: 'viewport', color: '#ffe3c2', intensity: 0.62, position: [1.3, 110, 60] },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#0a0c14' } },
+    // the land has a shape: warmer as it rises, with moonlit ridges, until the streets take over
+    { id: 'relief', type: 'color-relief', source: 'dem', maxzoom: 11, paint: { 'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 10.5, 0], 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, '#0a0d17', 150, '#0e111b', 500, '#15161d', 1200, '#211c1f', 2200, '#33282a', 3600, '#4a3a36'] } },
+    { id: 'hills', type: 'hillshade', source: 'dem', maxzoom: 11, paint: { 'hillshade-shadow-color': '#01020a', 'hillshade-highlight-color': 'rgba(150,178,255,.3)', 'hillshade-accent-color': '#04050d', 'hillshade-illumination-direction': 315, 'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.65, 8, 0.5, 10.5, 0] } },
+    { id: 'landcover', type: 'fill', source: SRC, 'source-layer': 'landcover', paint: { 'fill-color': ['match', ['get', 'class'], 'wood', '#0a1814', 'grass', '#0d1716', 'wetland', '#08151c', 'farmland', '#12131a', 'ice', '#1a2130', '#0e1018'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.45, 12, 0.85] } },
+    { id: 'landuse', type: 'fill', source: SRC, 'source-layer': 'landuse', minzoom: 9, paint: { 'fill-color': ['match', ['get', 'class'], ['residential', 'suburb', 'neighbourhood'], '#11141f', ['commercial', 'retail'], '#171a2b', 'industrial', '#131522', ['school', 'university', 'college', 'hospital'], '#161a29', ['cemetery', 'stadium', 'pitch'], '#0e1816', '#10121b'], 'fill-opacity': 0.9 } },
+    { id: 'water', type: 'fill', source: SRC, 'source-layer': 'water', paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 3, '#040817', 12, '#06102a'] } },
+    { id: 'shore', type: 'line', source: SRC, 'source-layer': 'water', paint: { 'line-color': 'rgba(120,160,240,.3)', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 12, 1.4], 'line-blur': ['interpolate', ['linear'], ['zoom'], 3, 1, 12, 4] } },
+    { id: 'park', type: 'fill', source: SRC, 'source-layer': 'park', minzoom: 9, paint: { 'fill-color': '#0c1a17', 'fill-opacity': 0.9 } },
+    { id: 'state', type: 'line', source: SRC, 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': 'rgba(244,239,229,.15)', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 9, 1.2] } },
+    { id: 'country', type: 'line', source: SRC, 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': 'rgba(244,239,229,.3)', 'line-width': 0.9 } },
+    { id: 'road-minor', type: 'line', source: SRC, 'source-layer': 'transportation', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary', 'secondary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': 'rgba(255,222,186,.17)', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.4, 16, 3.5, 18, 10] } },
+    { id: 'road-major-glow', type: 'line', source: SRC, 'source-layer': 'transportation', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]], paint: { 'line-color': 'rgba(208,122,50,.2)', 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 9, 2, 16, 14], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, 2.5, 12, 6, 16, 22] } },
+    { id: 'road-major', type: 'line', source: SRC, 'source-layer': 'transportation', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['zoom'], 6, 'rgba(214,129,73,.26)', 13, 'rgba(232,150,88,.62)'], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 0.4, 12, 1.6, 16, 6, 18, 14] } },
+    { id: 'area', type: 'fill', source: 'area', paint: { 'fill-color': SAND, 'fill-opacity': 0.1 } },
+    { id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': SAND, 'line-opacity': 0.7, 'line-width': 1.2, 'line-dasharray': [2, 3] } },
+    { id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 2.5, 'line-blur': 0.6, 'line-gradient': ['step', ['line-progress'], SAND, 0, 'rgba(0,0,0,0)'] } },
+    { id: 'rec-glow', type: 'circle', source: 'rec', filter: ['==', ['get', 's'], 0], paint: { 'circle-color': COPPER, 'circle-blur': 1, 'circle-opacity': 0.32, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, r(2), 4, r(5), 8, r(12), 11.5, r(22), 13, rLoc(34), 16.5, rLoc(70)] } },
+    { id: 'rec-quiet', type: 'circle', source: 'rec', filter: ['==', ['get', 's'], 1], paint: { 'circle-color': '#b9bec8', 'circle-blur': 1, 'circle-opacity': 0.22, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, r(2), 4, r(4), 8, r(9), 11.5, r(16), 13, rLoc(26), 16.5, rLoc(50)] } },
+    { id: 'building', type: 'fill-extrusion', source: SRC, 'source-layer': 'building', minzoom: 13, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': COOL, 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.3, ['coalesce', ['get', 'render_height'], 6]], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.94 } },
+    { id: 'sel-glow', type: 'circle', source: 'sel', paint: { 'circle-color': ['get', 'color'], 'circle-blur': 1, 'circle-opacity': 0.34, 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 30, 15, 120, 17, 300] } },
+    { id: 'beam', type: 'fill-extrusion', source: 'beam', filter: ['==', ['get', 'halo'], 0], paint: { 'fill-extrusion-color': '#fff0d9', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': false } },
+    { id: 'beam-halo', type: 'fill-extrusion', source: 'beam', filter: ['==', ['get', 'halo'], 1], paint: { 'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.26, 'fill-extrusion-vertical-gradient': false } },
+    { id: 'rec-bloom', type: 'circle', source: 'rec', minzoom: 12.5, filter: ['==', ['get', 's'], 0], paint: { 'circle-color': '#ffb066', 'circle-blur': 1, 'circle-opacity': 0.36, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, rLoc(14), 16.5, rLoc(48)] } },
+    { id: 'rec-core', type: 'circle', source: 'rec', paint: { 'circle-color': ['case', ['==', ['get', 's'], 1], PAPER, '#ffdcb3'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, r(0.7), 4, r(1.3), 8, r(2.2), 11.5, r(3.2), 13, rLoc(4.2), 16.5, rLoc(6.5)] } },
+    { id: 'place-state', type: 'symbol', source: SRC, 'source-layer': 'place', minzoom: 4.4, maxzoom: 7, filter: ['==', ['get', 'class'], 'state'], layout: { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-transform': 'uppercase', 'text-letter-spacing': 0.2, 'text-max-width': 7 }, paint: { 'text-color': 'rgba(244,239,229,.34)', 'text-halo-color': 'rgba(8,9,12,.8)', 'text-halo-width': 1 } },
+    { id: 'place-city', type: 'symbol', source: SRC, 'source-layer': 'place', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'neighbourhood']]], layout: { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10.5, 12, 14], 'text-letter-spacing': 0.05, 'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 20] }, paint: { 'text-color': 'rgba(244,239,229,.6)', 'text-halo-color': 'rgba(8,9,12,.9)', 'text-halo-width': 1.2 } },
+    { id: 'road-name', type: 'symbol', source: SRC, 'source-layer': 'transportation_name', minzoom: 15, layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-letter-spacing': 0.06 }, paint: { 'text-color': 'rgba(244,239,229,.46)', 'text-halo-color': 'rgba(8,9,12,.9)', 'text-halo-width': 1 } },
+    { id: 'rec-label', type: 'symbol', source: 'rec', minzoom: 14, filter: located, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': PAPER, 'text-halo-color': 'rgba(8,9,12,.92)', 'text-halo-width': 1.4 } },
+  ],
+};
+const EMPTY = { type: 'FeatureCollection', features: [] };
+['area', 'beam', 'rec', 'sel'].forEach((id) => { STYLE.sources[id] = { type: 'geojson', data: EMPTY }; });
+STYLE.sources.route = { type: 'geojson', lineMetrics: true, data: EMPTY };
+
+const zc = () => Math.log2((phone() ? 0.95 : 0.6) * innerWidth / 82.5);   // zoom at which the lower 48 fit
+const pad = () => phone() ? { top: 118, bottom: Math.round(innerHeight * 0.44), left: 0, right: 0 } : { left: Math.min(470, Math.round(innerWidth * 0.36)), top: 0, right: 0, bottom: 0 };
+const map = new maplibregl.Map({ container: 'map', style: STYLE, center: [-91, 34.2], zoom: zc() + 0.75, pitch: 44, bearing: -16, maxPitch: 80, attributionControl: { compact: true }, canvasContextAttributes: { antialias: true } });
+const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
+const interactive = (yes) => { HANDLERS.forEach((h) => map[h][yes ? 'enable' : 'disable']()); map.getCanvas().tabIndex = yes ? 0 : -1; };
+interactive(false);
+map.getCanvas().setAttribute('aria-label', 'Map of records. Every place on it is also in the list beside it.');
+const pulseEl = Object.assign(document.createElement('div'), { className: 'pulse' });
+const pulse = new maplibregl.Marker({ element: pulseEl });
+const meMarker = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'me' }) });
+
+// ---- geometry helpers ------------------------------------------------------------------------
+const MI = 3958.8, rad = Math.PI / 180;
+const hav = (a, b) => { const dLat = (b[1] - a[1]) * rad, dLng = (b[0] - a[0]) * rad, h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLng / 2) ** 2; return 2 * MI * Math.asin(Math.sqrt(h)); };
+const disc = (c, meters, props, n = 40) => ({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [c[0] + (meters / 111320 / Math.cos(c[1] * rad)) * Math.cos(a), c[1] + (meters / 110540) * Math.sin(a)]; })] } });
+const fmtMi = (d) => d < 0.1 ? 'under 0.1 mi' : d < 10 ? d.toFixed(1) + ' mi' : Math.round(d) + ' mi';
+const era = (rec) => !rec.d.length ? 'Date not on record' : rec.d.length === 1 ? rec.d[0] : `${rec.d[0]} to ${rec.d[rec.d.length - 1]}`;
+const kind = (rec) => rec.k[0].toUpperCase() + rec.k.slice(1);
+const PLACED = ['Placed at the state.', 'Placed at the county. The exact site is not on the record.', 'Placed at the city. The exact site is not on the record.', 'Placed at the neighborhood, not one address.', 'Pinned to the campus.', 'Pinned to the site.'];
+const AREA_M = [0, 9000, 2500, 380];
+
+// ---- time: lights switch on by the decade each record begins -----------------------------------
+const yearOf = (u) => Math.round(u < 0.15 ? 1600 + (u / 0.15) * 200 : 1800 + ((u - 0.15) / 0.85) * 225);
+function countBy(year) { let lo = 0, hi = ys.length; while (lo < hi) { const m = (lo + hi) >> 1; ys[m] <= year ? lo = m + 1 : hi = m; } return lo; }
+function setYear(year) {
+  const want = countBy(year);
+  while (lit < want) map.setFeatureState({ source: 'rec', id: order[lit++] + 1 }, { on: true });
+  while (lit > want) map.setFeatureState({ source: 'rec', id: order[--lit] + 1 }, { on: false });
+}
+
+// ---- selection: a beam for a known site, a dashed ground area when the record is only that precise
+let beamT0 = 0, beams = [], nearBeams = [];
+function select(rec) {
+  if (selected === rec) return;
+  selected = rec; orbiting = false; focusEra(rec); glow(rec);
+  if (!rec) { pulse.remove(); beams = nearBeams; drawBeams(1); map.getSource('area').setData(EMPTY); return; }
+  pulseEl.classList.toggle('quiet', !!rec.s);
+  pulse.setLngLat(rec.c).addTo(map);
+  const exact = rec.p > 3;
+  beams = (exact ? [{ c: rec.c, h: rec.s ? 55 : 110, color: rec.s ? PAPER : SAND, main: 1 }] : []).concat(nearBeams.filter((b) => b.c !== rec.c));
+  map.getSource('area').setData(exact || !AREA_M[rec.p] ? EMPTY : { type: 'FeatureCollection', features: [disc(rec.c, AREA_M[rec.p], {})] });
+  beamT0 = performance.now(); drawBeams(paused ? 1 : 0);
+}
+const glow = (rec) => map.getSource('sel').setData(rec && rec.p > 3 ? { type: 'Feature', properties: { color: rec.s ? '#aab4cc' : '#ff9a4d' }, geometry: { type: 'Point', coordinates: rec.c } } : EMPTY);
+function drawBeams(k) { map.getSource('beam').setData({ type: 'FeatureCollection', features: beams.flatMap((b) => { const h = b.h * (b.main ? k : 1); return [disc(b.c, 2.6, { h, halo: 0 }, 10), disc(b.c, 7.5, { h, halo: 1, color: b.color }, 16)]; }) }); }
+
+// ---- the frame: timeline, where-you-are readout, tether from a caption to its place ----------
+const B0 = [1600, 1650, 1700, 1750].concat(Array.from({ length: 23 }, (_, i) => 1800 + i * 10));   // half centuries, then decades
+const bucketOf = (y) => y < 1800 ? Math.max(0, Math.floor((y - 1600) / 50)) : Math.min(26, 4 + Math.floor((y - 1800) / 10));
+const ribbon = $('#ribbon'), ribLabel = $('#rib-label'), ribYear = $('#rib-year'), delta = $('#delta');
+const barEls = B0.map(() => $('#bars').appendChild(document.createElement('i')));
+const setText = (el, v) => { if (el.textContent !== String(v)) el.textContent = v; };
+let hist = [], barsOn = -1;
+function ribbonAt(u, year) {
+  ribbon.style.setProperty('--u', clamp(u).toFixed(4));
+  if (!selected) setText(ribYear, u >= 1 ? 'To today' : year);
+  const k = u >= 1 ? 27 : bucketOf(year) + 1;
+  if (k === barsOn) return; barsOn = k;
+  barEls.forEach((el, i) => el.classList.toggle('on', i < k));
+  const b = B0[k - 1];
+  delta.textContent = u >= 1 ? '' : `+${hist[k - 1].toLocaleString('en-US')} ${b < 1800 ? `from ${b} to ${b + 49}` : `in the ${b}s`}`;
+}
+function focusEra(rec) {
+  const ds = (rec ? rec.d : []).map((d) => parseInt(d, 10)).filter((n) => !isNaN(n)).map(bucketOf), set = new Set(ds.length ? Array.from({ length: Math.max(...ds) - Math.min(...ds) + 1 }, (_, i) => Math.min(...ds) + i) : []);
+  ribbon.classList.toggle('focus', set.size > 0);
+  barEls.forEach((el, i) => el.classList.toggle('era', set.has(i)));
+  ribLabel.textContent = set.size ? 'On the record' : 'Records by decade';
+  if (rec) ribYear.textContent = set.size ? era(rec) : 'No date on record';
+}
+const whereName = $('#where-name'), whereLl = $('#where-ll'), compass = $('#compass'), stars = $('#stars');
+function where() {
+  const c = map.getCenter();
+  setText(whereName, mode === 'explore' ? (selected ? selected.j : listState ? listState[0] : 'United States') : activeScene ? activeScene.rec.j : map.getZoom() > 9 && PLACE.rec ? PLACE.rec.j : 'United States');
+  setText(whereLl, `${Math.abs(c.lat).toFixed(2)}°${c.lat < 0 ? 'S' : 'N'} ${Math.abs(c.lng).toFixed(2)}°${c.lng < 0 ? 'W' : 'E'}`);
+}
+const tether = $('#tether'), tPath = $('path', tether), tDot = $('circle', tether);
+function tie(card, rec, vis) {
+  if (!card || !rec || vis < 0.05) { tether.style.opacity = 0; return; }
+  const p = map.project(rec.c), r = card.getBoundingClientRect();
+  const hidden = (p.x > r.left - 14 && p.x < r.right + 14 && p.y > r.top - 14 && p.y < r.bottom + 14) || p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight;
+  const h = card.querySelector('h2').getBoundingClientRect(), a = phone() ? [r.left + 40, r.top] : [r.right, clamp((h.top + h.bottom) / 2, r.top + 24, r.bottom - 24)], b = phone() ? [a[0], a[1] - 24] : [a[0] + 34, a[1]];
+  tPath.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+  tPath.style.strokeDashoffset = RM ? 0 : 1 - vis;
+  tDot.setAttribute('cx', a[0]); tDot.setAttribute('cy', a[1]);
+  tether.style.opacity = hidden ? 0 : vis;
+  card.style.setProperty('--a', (Math.atan2(p.x - (r.left + r.width / 2), (r.top + r.height / 2) - p.y) / rad).toFixed(1) + 'deg');
+  card.style.setProperty('--lit', hidden ? 0 : vis.toFixed(2));
+}
+const sky = $('#sky'), horizon = () => { const p = pad(); return innerHeight / 2 + (p.top - p.bottom) / 2 - Math.tan((90 - map.getPitch()) * rad) * 1.5 * innerHeight * 0.85; };   // where MapLibre draws the horizon
+function drawStars() { [[stars, 1.12], [$('#stars2'), 1]].forEach(starfield); }
+function starfield([cv, k]) {
+  const d = Math.min(devicePixelRatio, 2), w = cv.width = Math.round(innerWidth * k * d), h = cv.height = Math.round(innerHeight * k * d), g = cv.getContext('2d');
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;   // seeded: the same sky on every load
+  for (let i = 0, n = Math.round(innerWidth * innerHeight / 2300); i < n; i++) {
+    const t = rnd(), r = (0.35 + rnd() ** 3 * 1.25) * d;
+    g.fillStyle = t < 0.1 ? '#ffd9b0' : t < 0.26 ? '#bcd0ff' : '#f4efe5'; g.globalAlpha = 0.16 + rnd() ** 2 * 0.78;
+    g.beginPath(); g.arc(rnd() * w, rnd() * h, r, 0, 7); g.fill();
+  }
+}
+const rise = (el) => { let i = 0; [...el.childNodes].forEach((n) => {
+  if (n.nodeType === 1) { n.classList.add('w'); n.innerHTML = `<span style="--i:${i++}">${n.innerHTML}</span>`; return; }
+  const f = document.createDocumentFragment();
+  n.textContent.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const o = document.createElement('span'); o.className = 'w'; o.innerHTML = `<span style="--i:${i++}">${esc(w)}</span>`; f.append(o); });
+  n.replaceWith(f);
+}); };
+const railLinks = $$('.rail a'); let stepNow = -1;
+const step = (i) => { if (i === stepNow) return; stepNow = i; railLinks.forEach((a, j) => { j === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); }); };
+
+// ---- the story: scroll drives the camera, the year and the cards ------------------------------
+const scenes = $$('.scene').map((el) => ({ el, card: $('.card', el), rec: null, inAt: +(el.dataset.in ?? 0), outAt: +(el.dataset.out ?? 0.86) }));
+const [HERO, TIME, PLACE, W1, W2, W3, END] = scenes;
+const pos = (s, f) => s.el.offsetTop + f * (s.el.offsetHeight - innerHeight);
+const along = (stops, y) => { let i = 0; while (i < stops.length - 2 && y > stops[i + 1][0]) i++; const [ya, a] = stops[i], [yb, b] = stops[i + 1]; return [a, b, clamp((y - ya) / (yb - ya || 1))]; };
+let camStops = [], yearStops = [], routeStops = [];
+function layout() {
+  const z = zc(), c = (s) => s.rec ? s.rec.c : [-78.9, 35.99];
+  camStops = [
+    [pos(HERO, 0), [-91, 34.2, z + 0.75, 44, -16]], [pos(HERO, 1), [-90, 35, z + 0.95, 47, -8]],
+    [pos(TIME, 1), [-86.5, 35.8, z + 1.5, 52, 10]],
+    [pos(PLACE, 0.5), [...c(PLACE), 15.2, 78, -28]], [pos(PLACE, 1), [...c(PLACE), 15.7, 66, 18]],
+    [pos(W1, 0.45), [...c(W1), 16.7, 66, 58]], [pos(W1, 1), [...c(W1), 16.9, 66, 84]],
+    [pos(W2, 0.45), [...c(W2), 16.4, 64, 138]], [pos(W2, 1), [...c(W2), 16.6, 64, 164]],
+    [pos(W3, 0.45), [...c(W3), 16.4, 64, 214]], [pos(W3, 1), [...c(W3), 16.6, 64, 240]],
+    [pos(END, 0.7), [-78.9, 35.99, 13, 76, 360]], [pos(END, 1), [-78.9, 35.99, 13, 76, 360]],
+  ];
+  yearStops = [[pos(HERO, 0.55), 1], [pos(HERO, 1), 0], [pos(TIME, 0.06), 0], [pos(TIME, 0.94), 1], [pos(TIME, 1), 1]];
+  const pts = [PLACE, W1, W2, W3].map(c), len = pts.map((p, i) => i ? hav(pts[i - 1], p) : 0), total = len.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0; const f = len.map((l) => (acc += l) / total);
+  routeStops = [[pos(PLACE, 1), 0], [pos(W1, 0.45), f[1]], [pos(W1, 1), f[1]], [pos(W2, 0.45), f[2]], [pos(W2, 1), f[2]], [pos(W3, 0.45), 1], [pos(W3, 1), 1]];
+  if (map.getSource('route') && PLACE.rec) map.getSource('route').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } });
+}
+function camAt(y) {
+  const [a, b, t] = along(camStops, y), e = RM ? +(t >= 0.5) : t * t * (3 - 2 * t), dz = b[2] - a[2];
+  // when diving, the target reaches the center long before the zoom finishes, so the ground does not slide
+  const f = dz > 0.5 ? 1 - (1 - e) * 2 ** (-dz * e) : dz < -0.5 ? e * 2 ** (dz * (1 - e)) : e;
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dz * e, a[3] + (b[3] - a[3]) * e, a[4] + (b[4] - a[4]) * e];
+}
+let cur = null, last = performance.now(), orbit = 0, driftT = 0, introT0 = 0, routeP = -1, activeScene = null, tick = 0;
+const yearEl = $('#year'), countEl = $('#count'), heroN = $('#hero-n');
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let tCard = null, tRec = null, tVis = 0;
+  if (ready && mode === 'tour') {
+    const y = scrollY, tgt = camAt(y), w = sm(8, 12, tgt[2]);
+    if (!paused) { driftT += dt * 1000; orbit += dt * 2.2 * w; }
+    tgt[0] += (1 - w) * 1.4 * Math.sin(driftT / 11000); tgt[4] += (1 - w) * 5 * Math.sin(driftT / 7000) + w * orbit;
+    if (!cur || RM) cur = tgt; else { const k = 1 - Math.exp(-dt / 0.22); for (let i = 0; i < 5; i++) cur[i] += (tgt[i] - cur[i]) * k; }
+    map.jumpTo({ center: [cur[0], cur[1]], zoom: cur[2], pitch: cur[3], bearing: cur[4], padding: pad() });
+    const [ua, ub, ut] = along(yearStops, y), intro = RM ? 1 : clamp((now - introT0) / 2800), u = Math.min(ua + (ub - ua) * ut, intro * intro * (3 - 2 * intro));
+    const year = yearOf(u);
+    setYear(u >= 1 ? 2100 : year);
+    setText(yearEl, year); setText(countEl, lit.toLocaleString('en-US')); setText(heroN, (intro < 1 ? lit : recs.length).toLocaleString('en-US')); ribbonAt(u, year);
+    let active = null, at = 0;
+    scenes.forEach((s, i) => {
+      if (y + innerHeight * 0.5 >= s.el.offsetTop) at = i;
+      const p = (y - s.el.offsetTop) / (s.el.offsetHeight - innerHeight);
+      const vis = p < -0.5 || p > 1.5 ? 0 : (s.inAt < 0 ? 1 : sm(s.inAt, s.inAt + 0.12, p)) * (1 - sm(s.outAt, s.outAt + 0.14, p));
+      if (!s.card) return;
+      s.el.style.setProperty('--vis', vis.toFixed(3)); s.card.style.visibility = vis < 0.02 ? 'hidden' : ''; s.el.classList.toggle('live', vis > 0.08);
+      if (vis > 0.3 && s.rec) { active = s; tVis = vis; }
+    });
+    step(at);
+    if (active !== activeScene) { activeScene = active; select(active ? active.rec : null); }
+    if (active) { tCard = active.card; tRec = active.rec; }
+    const [ra, rb, rt] = along(routeStops, y), rp = y < routeStops[0][0] ? 0 : ra + (rb - ra) * rt;
+    if (Math.abs(rp - routeP) > 0.003) { routeP = rp; map.setPaintProperty('route', 'line-gradient', ['step', ['line-progress'], SAND, clamp(rp, 0.0001, 0.9999), 'rgba(0,0,0,0)']); }
+  } else if (ready) {
+    if (orbiting && !paused) map.setBearing(map.getBearing() + dt * 2);
+    if (selected) { tCard = panel; tRec = selected; tVis = 1; }
+  }
+  if (ready) {
+    tie(tCard, tRec, tVis);
+    const b = map.getBearing();
+    compass.style.setProperty('--north', (-b).toFixed(1) + 'deg');
+    stars.style.transform = `translate3d(${(Math.sin(b * rad) * -3.5).toFixed(2)}%,${(map.getPitch() / 80 * 3).toFixed(2)}%,0)`;
+    sky.style.setProperty('--hz', horizon().toFixed(1) + 'px'); sky.style.setProperty('--sky', sm(9, 12, map.getZoom()).toFixed(2));
+    if (++tick % 6 === 0) where();
+  }
+  if (ready && !paused) map.setPaintProperty('rec-glow', 'circle-opacity', 0.3 + 0.07 * Math.sin(now / 1400));
+  if (beams.length && beamT0) { const k = clamp((now - beamT0) / 900); drawBeams(1 - (1 - k) ** 3); if (k >= 1) beamT0 = 0; }
+  requestAnimationFrame(frame);
+}
+
+function recordCard(rec, s) {
+  s.el.setAttribute('aria-label', rec.n);
+  $('.pin', s.el).innerHTML = `<article class="card glass lit"><div class="in"><p class="eyebrow">${esc(kind(rec))} · ${esc(era(rec))}</p><h2>${esc(rec.n)}</h2>${details(rec, true)}</div></article>`;
+  s.card = $('.card', s.el); rise($('h2', s.card));
+}
+function details(rec, clampText) {
+  return `<p class="body${clampText ? ' clamp' : ''}">${esc(rec.t)}</p>${clampText ? '<button class="more" type="button" aria-expanded="false">Read more</button>' : ''}
+  <dl class="proof"><div><dt>Evidence</dt><dd><span class="ev" aria-hidden="true">${Array.from({ length: Math.min(rec.ev, 14) }, (_, n) => `<i style="--n:${n}"></i>`).join('')}</span>${rec.ev} ${rec.ev === 1 ? 'piece' : 'pieces'} of evidence, ${rec.src} ${rec.src === 1 ? 'source' : 'sources'}</dd></div><div><dt>Place</dt><dd>${PLACED[rec.p]}</dd></div></dl>`;
+}
+
+// ---- explore: the map is yours, with a list that always says the same thing as the lights -----
+const panel = $('#panel'), body = $('#panel-body'), tour = $('#tour'), live = $('#live');
+const say = (t) => { live.textContent = t; };
+function enterExplore() {
+  if (mode === 'explore') return;
+  savedY = scrollY; mode = 'explore'; document.body.classList.add('explore'); tour.hidden = true; panel.hidden = false; interactive(true); select(null);
+  map.setPaintProperty('route', 'line-gradient', ['step', ['line-progress'], SAND, 0.0001, 'rgba(0,0,0,0)']); routeP = -1;
+  ribbonAt(1, 2100); setYear(2100);
+}
+function exitExplore() {
+  nearBeams = [];
+  const c = map.getCenter(); cur = [c.lng, c.lat, map.getZoom(), map.getPitch(), map.getBearing()]; orbit = 0;
+  mode = 'tour'; document.body.classList.remove('explore'); tour.hidden = false; panel.hidden = true; interactive(false); select(null); meMarker.remove(); activeScene = null;
+  layout(); scrollTo(0, savedY);
+}
+function home(message) {
+  body.innerHTML = `<p class="eyebrow">Nearby</p><h2>Find what is <em>near you</em></h2>${message ? `<p class="body">${esc(message)}</p>` : ''}
+  <div class="actions"><button class="btn primary" type="button" data-locate>Use my location</button></div>
+  <p class="note">Your position is not sent to BlackStory. The map does load its tiles for the area in view.</p>
+  <p class="eyebrow" style="margin-top:1.4rem">Or start with a city</p><div class="chips">${cities.map((c, i) => `<button class="btn" type="button" data-city="${i}">${esc(c.name.split(',')[0])}</button>`).join('')}</div>`;
+  body.focus();
+}
+function list(title, note, c) {
+  const sited = recs.filter((x) => x.p > 2).map((rec) => ({ rec, d: hav(c, rec.c) })).sort((a, b) => a.d - b.d).slice(0, 8);
+  const town = sited[0].rec.j, also = sited[0].d < 30 ? recs.filter((x) => x.p <= 2 && x.j === town).slice(0, 8).map((rec) => ({ rec, d: null })) : [];
+  near = sited.concat(also);
+  const row = ({ rec, d }, i) => `<li><button class="row" type="button" data-near="${i}"><b>${esc(rec.n)}</b><small>${esc(kind(rec))} · ${esc(era(rec))}</small><span class="d">${d == null ? '' : fmtMi(d)}</span></button></li>`;
+  body.innerHTML = `<p class="eyebrow">Nearby</p><h2>${esc(title)}</h2><p class="note">${esc(note)}</p><ol class="rows">${sited.map(row).join('')}</ol>
+  ${also.length ? `<p class="eyebrow" style="margin-top:1.2rem">Also on the record in ${esc(town.split(',')[0])}</p><p class="note">These are placed at the city or county, so they carry no distance.</p><ul class="rows">${also.map((n, i) => row(n, i + sited.length)).join('')}</ul>` : ''}
+  <div class="actions"><button class="btn" type="button" data-home>Change place</button></div>`;
+  nearBeams = sited.filter((n) => n.rec.p > 3).map((n) => ({ c: n.rec.c, h: n.rec.s ? 26 : 42, color: n.rec.s ? PAPER : SAND }));
+  selected = undefined; select(null); body.scrollTop = 0; body.focus();
+  const b = new maplibregl.LngLatBounds(c, c); sited.slice(0, 5).forEach((n) => b.extend(n.rec.c));
+  map.fitBounds(b, { padding: phone() ? 48 : 90, pitch: 52, bearing: -14, maxZoom: 15.4, duration: 2600, animate: !paused });
+  say(`${title}. ${sited.length} places listed, nearest first. The nearest is ${sited[0].rec.n}, ${fmtMi(sited[0].d)} away.`);
+}
+function show(i) {
+  const { rec } = near[i], next = near[(i + 1) % near.length];
+  body.innerHTML = `<button class="more" type="button" data-list>← Back to the list</button><p class="eyebrow">${esc(kind(rec))} · ${esc(era(rec))}</p><h2>${esc(rec.n)}</h2>${details(rec, false)}
+  <div class="actions"><button class="btn primary" type="button" data-near="${(i + 1) % near.length}" aria-label="Next place: ${esc(next.rec.n)}">Next place <span aria-hidden="true">→</span></button><a class="btn" href="http://${location.hostname}:3048${esc(rec.h)}">Open the full record</a></div>`;
+  body.scrollTop = 0; body.focus(); select(rec);
+  map.flyTo({ center: rec.c, zoom: [6.5, 9.6, 11.8, 14.8, 16.2, 16.4][rec.p], pitch: 62, bearing: map.getBearing() + 40, padding: pad(), duration: 2800, curve: 1.3, animate: !paused });
+  map.once('moveend', () => { orbiting = selected === rec; });
+  say(`${rec.n}. ${PLACED[rec.p]}`);
+}
+function locate() {
+  enterExplore(); home('Finding you…'); say('Finding you');
+  const fail = () => { home('Location is off for this site. Pick a city, or turn location on in your browser settings.'); say('Location is off. Pick a city instead.'); };
+  if (!isSecureContext) { home('Browsers only share a position with a secure (https) address, and this test address is not one. Pick a city for now.'); return say('Location needs a secure address. Pick a city instead.'); }
+  if (!navigator.geolocation) return fail();
+  navigator.geolocation.getCurrentPosition((p) => {
+    const me = [p.coords.longitude, p.coords.latitude]; meMarker.setLngLat(me).addTo(map);
+    listState = ['Near you', `Accurate to about ${Math.max(10, Math.round(p.coords.accuracy / 10) * 10)} m. Your position is not sent to BlackStory.`, me]; list(...listState);
+  }, fail, { timeout: 8000, maximumAge: 60000 });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.matches('[data-locate]')) locate();
+  else if (t.matches('[data-city]')) { const c = cities[+t.dataset.city]; meMarker.remove(); listState = [c.name, `${c.count} records carry this city's name.`, c.c]; list(...listState); }
+  else if (t.matches('[data-near]')) show(+t.dataset.near);
+  else if (t.matches('[data-list]')) list(...listState);
+  else if (t.matches('[data-home]')) { select(null); home(); }
+  else if (t.id === 'explore') { enterExplore(); listState = ['Durham, North Carolina', 'Nearest to Parrish Street first.', PLACE.rec.c]; list(...listState); }
+  else if (t.id === 'back-tour') exitExplore();
+  else if (t.id === 'pause') { paused = !paused; document.body.classList.toggle('paused', paused); t.setAttribute('aria-pressed', paused); t.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion'); $('#pause-icon').setAttribute('d', paused ? 'M8 5v14l11-7z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'); }
+  else if (t.matches('.more[aria-expanded]')) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); t.previousElementSibling.classList.toggle('clamp', !open); t.textContent = open ? 'Show less' : 'Read more'; }
+  else if (t.matches('a[href^="#"]') && mode === 'tour') { e.preventDefault(); const el = $(t.getAttribute('href')), sc = scenes.find((x) => x.el === el); scrollTo({ top: sc ? pos(sc, Math.max(0, sc.inAt) + 0.2) : 0, behavior: RM || paused ? 'auto' : 'smooth' }); }
+});
+map.on('click', (e) => {
+  if (mode !== 'explore') return;
+  const hit = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['rec-core'] })[0]; if (!hit) return;
+  const rec = recs[hit.properties.i]; listState = [`Near ${rec.n}`, 'Nearest to the place you picked first.', rec.c];
+  near = recs.filter((x) => x.p > 2 || x === rec).map((x) => ({ rec: x, d: hav(rec.c, x.c) })).sort((a, b) => a.d - b.d).slice(0, 8); nearBeams = []; show(0);
+});
+map.on('mousemove', (e) => { if (mode === 'explore') map.getCanvas().style.cursor = map.queryRenderedFeatures(e.point, { layers: ['rec-core'] }).length ? 'pointer' : ''; });
+['mousedown', 'touchstart', 'wheel'].forEach((ev) => map.getCanvas().addEventListener(ev, () => { orbiting = false; }, { passive: true }));
+addEventListener('resize', () => { drawStars(); if (mode === 'tour') layout(); });
+drawStars(); $$('h2:not(.eyebrow)').forEach(rise);
+document.body.classList.toggle('paused', paused);
+if (RM) $('#pause').hidden = true;
+
+// ---- boot: the page reads at once, the world arrives around it --------------------------------
+Promise.all([fetch('points.json').then((x) => x.json()), fetch('records.json').then((x) => x.json()), new Promise((ok) => map.on('load', ok))]).then(([points, records]) => {
+  recs = records;
+  order = points.features.map((f, i) => i).sort((a, b) => points.features[a].properties.y - points.features[b].properties.y);
+  ys = order.map((i) => points.features[i].properties.y);
+  hist = B0.map(() => 0); ys.forEach((y) => { if (y >= 1600) hist[bucketOf(y)]++; });
+  const top = Math.max(...hist); barEls.forEach((el, i) => el.style.setProperty('--h', (hist[i] / top).toFixed(3)));
+  map.getSource('rec').setData(points);
+  $$('[data-n]').forEach((el) => { el.textContent = recs.length.toLocaleString('en-US'); });
+  const byName = new Map(recs.map((x) => [x.n, x]));
+  scenes.forEach((s) => { if (s.el.dataset.rec) { s.rec = byName.get(s.el.dataset.rec); recordCard(s.rec, s); } });
+  const groups = {}; recs.forEach((x) => { if (x.p >= 2) (groups[x.j] ||= []).push(x.c); });
+  const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  cities = Object.entries(groups).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([name, cs]) => ({ name, count: cs.length, c: [mid(cs.map((c) => c[0])), mid(cs.map((c) => c[1]))] }));
+  { const a = $('.maplibregl-ctrl-attrib'); a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }   // credits stay one tap away, behind the i
+  $$('a[href^="http://localhost:3048"]').forEach((a) => { a.href = a.href.replace('localhost', location.hostname); });
+  layout(); introT0 = performance.now(); ready = true; document.body.classList.add('ready');
+  window.__proto = { map, recs, state: () => ({ mode, lit, paused, selected: selected && selected.n }) };
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>

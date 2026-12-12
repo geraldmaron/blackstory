@@ -51,3 +51,36 @@ test('maps an unrecognized error code to unknown_error', async () => {
   const outcome = await requestBrowserLocation(fakeError(99));
   assert.deepEqual(outcome, { ok: false, reason: 'unknown_error' });
 });
+
+test('defaults to standard accuracy and falls back to opposite accuracy on timeout', async () => {
+  const calls: (boolean | undefined)[] = [];
+  const flakyGeo: GeolocationApi = {
+    getCurrentPosition(onSuccess, onError, options) {
+      calls.push(options?.enableHighAccuracy);
+      if (calls.length === 1) {
+        onError({ code: 3, message: 'timeout' });
+        return;
+      }
+      onSuccess({ coords: { latitude: 33.749, longitude: -84.388, accuracy: 45 } });
+    },
+  };
+  const outcome = await requestBrowserLocation(flakyGeo);
+  assert.deepEqual(calls, [false, true]);
+  assert.deepEqual(outcome, {
+    ok: true,
+    position: { lat: 33.749, lng: -84.388, accuracy: 45 },
+  });
+});
+
+test('never retries after permission_denied', async () => {
+  let count = 0;
+  const deniedGeo: GeolocationApi = {
+    getCurrentPosition(_onSuccess, onError) {
+      count += 1;
+      onError({ code: 1, message: 'denied' });
+    },
+  };
+  const outcome = await requestBrowserLocation(deniedGeo);
+  assert.equal(count, 1);
+  assert.deepEqual(outcome, { ok: false, reason: 'permission_denied' });
+});

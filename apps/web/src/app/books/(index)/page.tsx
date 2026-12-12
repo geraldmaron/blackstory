@@ -1,27 +1,25 @@
 /**
- * `/books`: the Archive's books lens. The challenged titles under the Archive's head, with the
- * state tile map as the lens's exhibit and the states by challenge count one switch away. The
- * list is national; a state is where a cited report places a challenge. Its own canonical
- * address (docs/ui/archive-url-contract.md, 10.3).
+ * `/books`: ground-up Visual Book Cover Gallery & State Challenge Filter on Archive Paper.
  */
 import type { Metadata } from 'next';
 import React from 'react';
+import Link from 'next/link';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBook, faMapLocationDot, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { loadBannedBooksListing } from '../../../lib/banned-books/public-source.js';
-import { PageFrame } from '../../../components/page';
-import { ArchiveHead } from '../../archive/ArchiveHead';
-import { Outcome } from '../../records/RecordsIndex';
 import {
   bookStateName,
+  BOOKS_SORT_PRESETS,
+  booksCatalogFacts,
+  buildBooksBrowseHref,
   buildBooksBrowseViewModel,
   type RawBooksBrowseParams,
 } from '../books-view-model';
-import { BooksBrowseSections } from '../BooksBrowseSections';
+import { openLibraryCoverUrl } from '../books-cover';
+import { BookCoverImg } from '../BookCoverImg';
 import { isbnsKnownWithoutCovers } from '../books-cover-availability';
 import { BOOKS_PAGE_DESCRIPTION } from '../books-copy';
-import '../../reading-page.css';
-import '../../archive/lens.css';
-import '../books.css';
 
 void React;
 
@@ -35,46 +33,30 @@ type BooksPageProps = {
   readonly searchParams: Promise<RawBooksBrowseParams>;
 };
 
-function dek(view: ReturnType<typeof buildBooksBrowseViewModel>): string {
-  const states = view.stateCounts.length;
-  const titles =
-    view.totalMatched === view.totalAvailable
-      ? `${view.totalAvailable.toLocaleString('en-US')} titles`
-      : `${view.totalMatched.toLocaleString('en-US')} of ${view.totalAvailable.toLocaleString('en-US')} titles`;
-  // Nothing matched: there is no state to count, so the sentence does not name any.
-  const where =
-    view.state !== 'all'
-      ? ` in ${bookStateName(view.state)}`
-      : states > 0
-        ? ` across ${states} ${states === 1 ? 'state' : 'states'}`
-        : '';
-  return `${titles} challenged in schools and libraries${where}, cited from public reports.`;
-}
-
 export default async function BooksPage({ searchParams }: BooksPageProps) {
   const params = await searchParams;
   const snapshot = await loadBannedBooksListing();
+
   if (snapshot.books.length === 0) {
     return (
-      <PageFrame width="wide" className="ds-books">
-        <div className="ds-lens ds-books-stage">
-          <div className="ds-lens__main">
-            <ArchiveHead title="Banned books" view={null} lens="books" />
-            <Outcome
-              title="The catalog did not load"
-              action={{ href: '/books', label: 'Try again' }}
-            >
-              The titles and their reports are kept, only this page failed to read them.
-            </Outcome>
+      <main id="main" className="bs-surface bs-surface--obsidian">
+        <header className="bs-opener">
+          <div className="bs-opener__inner">
+            <p className="bs-kicker">
+              <FontAwesomeIcon icon={faBook} className="bs-ico bs-ico--copper" aria-hidden="true" />
+              <span>Catalog · Challenged in Schools & Libraries</span>
+            </p>
+            <h1 className="bs-opener__title">Banned books</h1>
+            <p className="bs-opener__lede">
+              The catalog did not load right now. Reload the page to try again.
+            </p>
           </div>
-        </div>
-      </PageFrame>
+        </header>
+      </main>
     );
   }
 
   const built = buildBooksBrowseViewModel(snapshot, params);
-  // A title known to have no cover upstream gets no ISBN, so it renders typeset without a failing
-  // request. Unchecked titles render as usual and are checked in the background.
   const uncovered = isbnsKnownWithoutCovers(
     built.items.map((item) => item.coverIsbn),
     'L',
@@ -85,14 +67,136 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
       item.coverIsbn && uncovered.has(item.coverIsbn) ? { ...item, coverIsbn: undefined } : item,
     ),
   };
+  const facts = booksCatalogFacts(snapshot);
 
   return (
-    <PageFrame width="wide" className="ds-books">
-      {/* The dek states the count in words; no numeral repeats it. */}
-      <BooksBrowseSections
-        view={view}
-        head={<ArchiveHead title="Banned books" dek={dek(view)} view={null} lens="books" />}
-      />
-    </PageFrame>
+    <main id="main" className="bs-surface bs-surface--obsidian">
+      <header className="bs-opener">
+        <div className="bs-opener__inner">
+          <p className="bs-kicker">
+            <FontAwesomeIcon icon={faBook} className="bs-ico bs-ico--copper" aria-hidden="true" />
+            <span>Catalog · Challenged in Schools & Libraries</span>
+          </p>
+          <h1 className="bs-opener__title">Banned books</h1>
+          <p className="bs-opener__lede">
+            Every title here is about Black life and was challenged in a school or public library in
+            a cited public report. Each book carries its district, school year, and source.
+          </p>
+          <div className="bs-opener__meta">
+            <span>{view.totalAvailable.toLocaleString('en-US')} documented titles</span>
+            <span>{view.stateCounts.length} states with cited challenges</span>
+            {facts.topState ? (
+              <span>
+                Most challenges: {facts.topState.name} ({facts.topState.count})
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </header>
+      <div className="bs-dissolve" aria-hidden="true" />
+      <div className="bs-folio">
+        <div className="bs-folio__layout bs-folio__layout--wide">
+          <div>
+            {/* State Challenge Filter Bar */}
+            <section className="bs-section" aria-label="Filter by state and order">
+              <div className="bs-section__head">
+                <h2 className="bs-section__title">
+                  {view.state !== 'all'
+                    ? `Challenged in ${bookStateName(view.state)}`
+                    : 'Visual book gallery'}
+                </h2>
+                <span className="bs-section__meta">
+                  {view.totalMatched.toLocaleString('en-US')} of{' '}
+                  {view.totalAvailable.toLocaleString('en-US')} titles
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+                <Link
+                  href={buildBooksBrowseHref({ ...view, state: 'all' })}
+                  prefetch={false}
+                  className={`bs-btn bs-btn--sm ${view.state === 'all' ? 'bs-btn--primary' : 'bs-btn--light'}`}
+                >
+                  All states
+                </Link>
+                {view.stateCounts.slice(0, 12).map((entry) => {
+                  const active = view.state === entry.code;
+                  return (
+                    <Link
+                      key={entry.code}
+                      href={buildBooksBrowseHref({ ...view, state: entry.code })}
+                      prefetch={false}
+                      className={`bs-btn bs-btn--sm ${active ? 'bs-btn--primary' : 'bs-btn--light'}`}
+                    >
+                      <FontAwesomeIcon
+                        icon={faMapLocationDot}
+                        className="bs-ico"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {entry.name} ({entry.count})
+                      </span>
+                    </Link>
+                  );
+                })}
+                {view.state !== 'all' || view.q || view.author ? (
+                  <Link href="/books" prefetch={false} className="bs-btn bs-btn--sm bs-btn--light">
+                    <FontAwesomeIcon icon={faXmark} className="bs-ico" aria-hidden="true" />
+                    <span>Clear filters</span>
+                  </Link>
+                ) : null}
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 28 }}>
+                {BOOKS_SORT_PRESETS.map((preset) => {
+                  const active = view.sort === preset.sort && view.dir === preset.dir;
+                  return (
+                    <Link
+                      key={`${preset.sort}-${preset.dir}`}
+                      href={buildBooksBrowseHref({
+                        ...view,
+                        sort: preset.sort,
+                        dir: preset.dir,
+                      })}
+                      prefetch={false}
+                      className={`bs-btn bs-btn--sm ${active ? 'bs-btn--primary' : 'bs-btn--light'}`}
+                    >
+                      {preset.label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Visual 2:3 Cover Gallery */}
+              <div className="bs-books-grid">
+                {view.items.map((book) => (
+                  <Link
+                    key={book.id}
+                    href={`/books/${book.slug}`}
+                    prefetch={false}
+                    className="bs-book-card"
+                  >
+                    <div className="bs-book-card__cover">
+                      <BookCoverImg
+                        src={book.coverIsbn ? openLibraryCoverUrl(book.coverIsbn, 'L') : undefined}
+                        title={book.title}
+                        authorNames={book.authorNames}
+                        publishedDate={book.publishedDate}
+                      />
+                    </div>
+                    <h3 className="bs-book-card__title">{book.title}</h3>
+                    <p className="bs-book-card__author">{book.authorNames}</p>
+                    <p className="bs-book-card__meta">
+                      {book.states.length} {book.states.length === 1 ? 'state' : 'states'} ·{' '}
+                      {book.citationCount} {book.citationCount === 1 ? 'source' : 'sources'}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
   );
 }

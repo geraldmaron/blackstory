@@ -323,7 +323,7 @@ export const D02 = defineFigure<TimelineRow>({
 
 /* —— D-03: the count at each census ———————————————————————————————————————————— */
 
-/** 41,341,383 gives "41.3". */
+/** 41,104,200 gives "41.1". */
 function millions(value: number): string {
   return (value / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 });
 }

@@ -28,8 +28,6 @@ import { parentCrumb, PageFrame } from '../../components/page';
 import { ErrataSections } from './ErrataSections';
 import { errataDate } from './errata-headline';
 import { resolveErrataRecordHrefs, type CatalogName } from './errata-records';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './errata.css';
 
 export const metadata: Metadata = buildStaticPageMetadata({
@@ -92,7 +90,7 @@ export default async function ErrataPage({ searchParams }: ErrataPageProps) {
               ? undefined
               : {
                   value: all.length.toLocaleString('en-US'),
-                  label: 'published changes, none of them quiet',
+                  label: 'published changes',
                 }
           }
         >
@@ -111,11 +109,16 @@ export default async function ErrataPage({ searchParams }: ErrataPageProps) {
       <TrustSheet>
         <nav className="ds-errata__kinds" aria-label="Show one kind of change">
           {/* The total is the dek's; the kinds keep their own counts. */}
-          <Chip href="/errata" selected={type === undefined}>
+          <Chip href="/errata" className="ds-errata__kind" selected={type === undefined}>
             All
           </Chip>
           {present.map((kind) => (
-            <Chip key={kind} href={`/errata?type=${kind}`} selected={type === kind}>
+            <Chip
+              key={kind}
+              className="ds-errata__kind"
+              href={`/errata?type=${kind}`}
+              selected={type === kind}
+            >
               {PLURAL[kind] ?? ERRATA_CHANGE_TYPE_LABELS[kind]}{' '}
               {all.filter((entry) => entry.changeType === kind).length}
             </Chip>

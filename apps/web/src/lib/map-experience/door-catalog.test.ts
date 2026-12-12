@@ -19,12 +19,8 @@ const pinRoute = readFileSync(
   fileURLToPath(new URL('../../app/door/pin/[pinId]/route.ts', import.meta.url)),
   'utf8',
 );
-const mapView = readFileSync(
-  fileURLToPath(new URL('../../app/archive/map-view.tsx', import.meta.url)),
-  'utf8',
-);
 const homePage = readFileSync(
-  fileURLToPath(new URL('../../app/page.tsx', import.meta.url)),
+  fileURLToPath(new URL('../../app/(night)/page.tsx', import.meta.url)),
   'utf8',
 );
 const catalogSource = readFileSync(
@@ -53,15 +49,7 @@ test('door redirect table fits Next data cache; full pin plate does not ride uns
   assert.match(catalogSource, /return redirectTable;/);
 });
 
-test('the map view and the pin route share the cached pin plate loader', () => {
-  assert.match(mapView, /loadDoorPinPlate/);
-  assert.doesNotMatch(mapView, /toDoorLinkPins/);
-  // The shell resolves filtered opaque pins against the same cached plate ordering.
-  // The sixth argument is the resolved story collection descriptor.
-  assert.match(
-    mapView,
-    /buildAtlasShell\(\s*params,\s*entities,\s*dataSource,\s*features,\s*collectionCatalog,\s*collection\s*,?\s*\)/,
-  );
+test('the pin route reads the cached pin plate loader', () => {
   assert.doesNotMatch(catalogSource, /return \{ data: listPublicEntities\(\)/);
   assert.match(pinRoute, /resolveDoorPinRedirect/);
   assert.doesNotMatch(pinRoute, /getSharedPublicEntities|buildExploreMapSource/);

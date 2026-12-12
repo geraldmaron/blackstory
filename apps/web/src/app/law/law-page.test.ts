@@ -14,10 +14,10 @@ const detailPageSource = readFileSync(join(here, '[slug]', 'page.tsx'), 'utf8');
 const detailViewSource = readFileSync(join(here, '[slug]', 'LawRecordView.tsx'), 'utf8');
 
 test('law index is the chronology: page header, the register toolbar, no edition chrome', () => {
-  assert.match(indexPageSource, /LawBrowseSections/);
-  assert.match(indexPageSource, /<ArchiveHead/);
-  assert.match(indexPageSource, /<PageFrame width="wide"/);
-  assert.match(indexPageSource, /title="Law"/);
+  assert.match(indexPageSource, /buildLawBrowseViewModel/);
+  assert.match(indexPageSource, /bs-chronology/);
+  assert.match(indexPageSource, /bs-opener/);
+  assert.match(indexPageSource, /bs-folio/);
   assert.match(indexPageSource, /title: 'Law'/);
   assert.doesNotMatch(indexPageSource, /OrientationInstrument|RoomStats|WalkOffRamp|rail=/);
   assert.doesNotMatch(indexPageSource, /how-it-works|LawHubSections|DocumentPlate/);
@@ -37,14 +37,21 @@ test('law index is the chronology: page header, the register toolbar, no edition
 });
 
 /** The params /law writes into its links: every lawBrowseHref key. */
-const LAW_LINK_PARAMS = ['q', 'kind', 'topic', 'status', 'sort'] as const;
+const LAW_LINK_PARAMS = ['q', 'kind', 'topic', 'status', 'line', 'sort'] as const;
 
 test('every param the law index links with is in the edge param allowlist', async () => {
   // A control whose param is missing from the allowlist is stripped by middleware before the
   // page runs, so the filter silently does nothing. `sort` shipped broken exactly that way.
   const { LAW_PAGE_PARAM_ALLOWLIST } = await import('../../lib/runtime-hardening/constants');
   const { lawBrowseHref } = await import('./law-view-model');
-  const href = lawBrowseHref({ q: 'x', kind: 'k', topic: 't', status: 's', sort: 'recent' });
+  const href = lawBrowseHref({
+    q: 'x',
+    kind: 'k',
+    topic: 't',
+    status: 's',
+    line: 'l',
+    sort: 'recent',
+  });
   assert.deepEqual([...new URL(href, 'http://x').searchParams.keys()], [...LAW_LINK_PARAMS]);
   for (const param of LAW_LINK_PARAMS) {
     assert.ok(

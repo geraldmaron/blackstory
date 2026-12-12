@@ -9,9 +9,42 @@
  * its own sheet over it.
  */
 import React from 'react';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowDownWideShort,
+  faCircleCheck,
+  faClockRotateLeft,
+  faFilter,
+  faMapLocationDot,
+  faShapes,
+  faShieldHalved,
+  faSliders,
+  faTags,
+} from '@fortawesome/free-solid-svg-icons';
 import { FilterButton, Segmented, buttonClassName, type SegmentedOption } from '@repo/ui';
 
 void React;
+
+function facetIconFor(key: string): IconDefinition {
+  switch (key) {
+    case 'kind':
+      return faShapes;
+    case 'era':
+      return faClockRotateLeft;
+    case 'state':
+      return faMapLocationDot;
+    case 'topic':
+      return faTags;
+    case 'status':
+      return faCircleCheck;
+    case 'evidence':
+    case 'grade':
+      return faShieldHalved;
+    default:
+      return faFilter;
+  }
+}
 
 export type ToolbarOption = {
   readonly id: string;
@@ -63,33 +96,6 @@ function CheckGlyph() {
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SortGlyph() {
-  return (
-    <svg className="ds-records-toolbar__glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M5 3v10m0 0-2.5-2.5M5 13l2.5-2.5M11 13V3m0 0L8.5 5.5M11 3l2.5 2.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function FiltersGlyph() {
-  return (
-    <svg className="ds-records-toolbar__glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
       />
     </svg>
   );
@@ -202,7 +208,12 @@ export function RecordsToolbar({
               popoverTarget={menuId(menu.key)}
               count={menu.active}
             >
-              {menu.title}
+              <FontAwesomeIcon
+                icon={facetIconFor(menu.key)}
+                className="ds-records-toolbar__fa"
+                aria-hidden="true"
+              />
+              <span>{menu.title}</span>
             </FilterButton>
           ))}
         </div>
@@ -212,8 +223,8 @@ export function RecordsToolbar({
           popoverTarget={SHEET_ID}
           count={activeCount}
         >
-          <FiltersGlyph />
-          Filters
+          <FontAwesomeIcon icon={faSliders} className="ds-records-toolbar__fa" aria-hidden="true" />
+          <span>Filters</span>
         </FilterButton>
 
         <div className="ds-records-toolbar__end">
@@ -224,8 +235,12 @@ export function RecordsToolbar({
               popoverTarget={menuId(sort.key)}
               aria-label={`Sort: ${sort.value}`}
             >
-              <SortGlyph />
-              {sort.value}
+              <FontAwesomeIcon
+                icon={faArrowDownWideShort}
+                className="ds-records-toolbar__fa"
+                aria-hidden="true"
+              />
+              <span>{sort.value}</span>
             </FilterButton>
           )}
           {view === undefined ? null : (

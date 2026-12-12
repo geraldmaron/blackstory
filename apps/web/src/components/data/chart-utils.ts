@@ -3,6 +3,8 @@
  * the public `/data` page — no client chart libraries, only deterministic scales.
  */
 
+import type { DataPageValueUnit } from '@repo/domain/statistics/data-page-series';
+
 export const CHART_WIDTH = 640;
 export const CHART_HEIGHT = 280;
 
@@ -68,6 +70,14 @@ export function formatPer100k(value: number): string {
   return `${value.toLocaleString('en-US')} per 100k`;
 }
 
+export function formatPer1k(value: number): string {
+  return `${value.toLocaleString('en-US')} per 1,000`;
+}
+
+export function formatYears(value: number): string {
+  return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })} years`;
+}
+
 export function formatMonths(value: number): string {
   return `${value.toLocaleString('en-US')} mo.`;
 }
@@ -76,10 +86,7 @@ export function formatRatio(value: number): string {
   return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}×`;
 }
 
-export function formatDataPageValue(
-  value: number,
-  unit: 'usd' | 'percent' | 'per_100k' | 'months' | 'ratio',
-): string {
+export function formatDataPageValue(value: number, unit: DataPageValueUnit): string {
   switch (unit) {
     case 'usd':
       return formatUsd(value);
@@ -87,8 +94,12 @@ export function formatDataPageValue(
       return formatPctValue(value);
     case 'per_100k':
       return formatPer100k(value);
+    case 'per_1k':
+      return formatPer1k(value);
     case 'months':
       return formatMonths(value);
+    case 'years':
+      return formatYears(value);
     case 'ratio':
       return formatRatio(value);
     default:

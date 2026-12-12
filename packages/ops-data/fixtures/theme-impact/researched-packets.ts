@@ -164,10 +164,12 @@ const HMDA_RETRIEVED = '2026-07-22T21:33:11.144Z';
 const HMDA_URL = 'https://ffiec.cfpb.gov/data-browser/';
 const CHAS_RETRIEVED = '2026-07-22T22:41:16.387Z';
 const CHAS_URL = 'https://www.huduser.gov/portal/datasets/cp.html#data_2006-2023';
-const SCF_RETRIEVED = '2026-07-22T21:09:27.026Z';
-const SCF_INDEX_URL = 'https://www.federalreserve.gov/econres/scfindex.htm';
-const SCF_ARTICLE_URL =
-  'https://www.federalreserve.gov/econres/notes/feds-notes/greater-wealth-greater-uncertainty-changes-in-racial-inequality-in-the-survey-of-consumer-finances-accessible-20231018.htm';
+// SCF medians follow the 2026-12-10 store refresh: the Fed's public-data estimates, every year
+// restated in 2025 dollars. The printed 2025 report works from the internal data file and differs
+// slightly ($36,800 and $332,100 for 2025).
+const SCF_RETRIEVED = '2026-12-11T00:59:28.013Z';
+const SCF_MEDIAN_URL =
+  'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv';
 const VERA_RETRIEVED = '2026-07-22T21:03:52.625Z';
 const VERA_URL = 'https://www.vera.org/projects/incarceration-trends';
 const BJS_RETRIEVED = '2026-07-22T21:01:45.256Z';
@@ -478,12 +480,14 @@ const chas = [
 ] as const;
 
 const SCF = [
-  ['black', '1989', 9200, 'b471f437da08ecde5bad5c303f7c60af10775623ee4bc661cdf99a2c248c9882'],
-  ['white', '1989', 164030, '206ccd5bbeae8c3536e25958401d8f38d6deb311b12cb3a053423935fe61f36a'],
-  ['black', '2010', 21800, 'bfc67b33379f5cf40d5b212c932357cb4a1df76613b4774850164415b414d770'],
-  ['white', '2010', 178280, 'f8a3f79bce732ea334e4c3934e8ca31db4079e8c010c86a603a252025b337f31'],
-  ['black', '2022', 44900, 'dba83f29e70701e9cf3a71a0a9a53e4c523734e9b13175ca0f6b60925a0b1896'],
-  ['white', '2022', 285000, 'c0888ae94b6f822d748087894e2949525a81a3bfc90477786ddc2013bb299c99'],
+  ['black', '1989', 10850, 'd5cdc9b98d58051e77fc6fd722673eef54120f3ecbc8e0bfaf66f9fcd441032d'],
+  ['white', '1989', 182123, '894c82063244e2e1d39b024208acb23f4ce3132dfe44146780cc4e3fe24d4d0c'],
+  ['black', '2010', 23766, 'bc279b1e2dd4656dd9942ae7214c3d5330c315eb97b73e110ab9892252b2c79f'],
+  ['white', '2010', 193937, 'ef5fc5c47af31d4310c717b12404f8046a44e068d28e836e4d8a05d985e530c9'],
+  ['black', '2022', 48262, '73ec149a749c321f591ac0e4ab59869648798c8558d6e691d9d99c069e605370'],
+  ['white', '2022', 311143, '9c342310cea205e1885e6cacf4165976f29804e8117e77dfa65c575d2ab51ac5'],
+  ['black', '2025', 36420, '9906b8ea5abd8a2d85faed49931605905fab272351cdba367f9aba163829bd01'],
+  ['white', '2025', 332120, '9a2847d45986e542bf7fd2b5ee538b69e9789cff85009fe64640cf0c56c05730'],
 ] as const;
 
 const scfObservations = SCF.map(([race, period, estimate, contentHash]) =>
@@ -494,10 +498,10 @@ const scfObservations = SCF.map(([race, period, estimate, contentHash]) =>
     unit: 'USD',
     referencePeriod: period,
     source: 'fed-survey-consumer-finances',
-    sourceUrl: period === '2022' ? SCF_INDEX_URL : SCF_ARTICLE_URL,
+    sourceUrl: SCF_MEDIAN_URL,
     retrievedAt: SCF_RETRIEVED,
     contentHash,
-    humanCitation: `Federal Reserve Survey of Consumer Finances, median family net worth for ${race === 'black' ? 'Black' : 'White non-Hispanic'} families, ${period}, in 2022 dollars.`,
+    humanCitation: `Federal Reserve Survey of Consumer Finances, median family net worth for ${race === 'black' ? 'Black' : 'White non-Hispanic'} families, ${period}, in 2025 dollars (interactive chartbook data, public-data estimates).`,
     label: `Median family net worth, ${race === 'black' ? 'Black' : 'White non-Hispanic'} families`,
   }),
 );
@@ -660,7 +664,7 @@ const redliningDerived = [
     humanCitation:
       'Derived from HUD CHAS Table 9 Cook County household cost-burden rates, 2017–2021.',
   }),
-  ...(['1989', '2010', '2022'] as const).map((period) => {
+  ...(['1989', '2010', '2022', '2025'] as const).map((period) => {
     const black = scfObservations.find(
       (row) => row.metricId === 'scf-median-wealth-black-nation' && row.referencePeriod === period,
     )!;
@@ -675,8 +679,8 @@ const redliningDerived = [
       formula: 'Black median family net worth minus White non-Hispanic median family net worth',
       inputObservationIds: [black.observationId, white.observationId],
       label: `Black–White median family net-worth gap, ${period}`,
-      sourceUrl: SCF_ARTICLE_URL,
-      humanCitation: `Derived from Federal Reserve Survey of Consumer Finances medians, ${period}, in 2022 dollars.`,
+      sourceUrl: SCF_MEDIAN_URL,
+      humanCitation: `Derived from Federal Reserve Survey of Consumer Finances medians, ${period}, in 2025 dollars.`,
     });
   }),
 ] as const;
@@ -2096,7 +2100,7 @@ export const RESEARCHED_THEME_IMPACT_PACKETS: readonly ThemeImpactPacket[] = [
     themeId: 'redlining',
     title: 'After credit learned the color line: ownership, denial, burden, wealth',
     summary:
-      "Leave the 1930s sheets on the desk and walk the county forward with a household still seeking ownership. In Cook County, NHGIS tenure shows Black homeownership rising from 37.1% in 1990 to 42.0% in 2000 and 41.2% in 2010, while the White rate stayed about 25 to 27 points higher. When NHGIS ends, the American Community Survey for 2020–2024 continues the same county ownership question on a later catalog; we name that seam instead of pretending the methods are identical. Home Mortgage Disclosure Act county aggregates for 2018 and 2023 still show a Black–White denial-rate gap (18.7 then 16.9 points). HUD CHAS for 2017–2021 shows a 29.5-point cost-burden gap. National Survey of Consumer Finances medians for 1989, 2010, and 2022 sit beside the metro reading for wealth scale, not as a county substitute. The [[ent_law_fair_housing_act_1968|Fair Housing Act of 1968]] banned discrimination in the sale, rental, and financing of housing; the [[ent_law_community_reinvestment_act_1977|Community Reinvestment Act of 1977]] pressed banks to meet credit needs in the communities they serve. Those statutes sit on the timeline as policy context; they do not turn later instrument gaps into automatic proof of one map's causal reach. Sources: IPUMS NHGIS / Census tenure; American Community Survey 2020–2024; FFIEC Home Mortgage Disclosure Act; HUD CHAS; Federal Reserve Survey of Consumer Finances.",
+      "Leave the 1930s sheets on the desk and walk the county forward with a household still seeking ownership. In Cook County, NHGIS tenure shows Black homeownership rising from 37.1% in 1990 to 42.0% in 2000 and 41.2% in 2010, while the White rate stayed about 25 to 27 points higher. When NHGIS ends, the American Community Survey for 2020–2024 continues the same county ownership question on a later catalog; we name that seam instead of pretending the methods are identical. Home Mortgage Disclosure Act county aggregates for 2018 and 2023 still show a Black–White denial-rate gap (18.7 then 16.9 points). HUD CHAS for 2017–2021 shows a 29.5-point cost-burden gap. National medians from the Survey of Consumer Finances for 1989, 2010, 2022, and 2025, all in 2025 dollars, sit beside the metro reading for wealth scale, not as a county substitute. The [[ent_law_fair_housing_act_1968|Fair Housing Act of 1968]] banned discrimination in the sale, rental, and financing of housing; the [[ent_law_community_reinvestment_act_1977|Community Reinvestment Act of 1977]] pressed banks to meet credit needs in the communities they serve. Those statutes sit on the timeline as policy context; they do not turn later instrument gaps into automatic proof of one map's causal reach. Sources: IPUMS NHGIS / Census tenure; American Community Survey 2020–2024; FFIEC Home Mortgage Disclosure Act; HUD CHAS; Federal Reserve Survey of Consumer Finances.",
     policyEras: ['holc_fha', 'fair_housing', 'cra_contemporary'],
     geography: {
       geographyType: 'county',
@@ -2126,7 +2130,7 @@ export const RESEARCHED_THEME_IMPACT_PACKETS: readonly ThemeImpactPacket[] = [
     ],
     status: 'published',
     createdAt: PACKET_CREATED_AT,
-    updatedAt: PACKET_UPDATED_AT,
+    updatedAt: '2026-12-11T02:00:00.000Z',
   }),
   buildThemeImpactPacket({
     id: 'tip_chicago_redlining_q4',

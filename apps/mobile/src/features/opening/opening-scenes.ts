@@ -4,7 +4,7 @@
  *
  * PROVISIONAL, as on the web: the three record picks and the scene sentences are first drafts
  * the owner has not chosen (DESIGN.md section 15, the phase 7 item). They are the web's own
- * values (`apps/web/src/app/front/retelling-picks.ts`, `retelling-copy.ts`); a test holds the
+ * values (`apps/web/src/app/(night)/retelling-picks.ts`, `retelling-copy.ts`); a test holds the
  * two together, so a change there fails here until it is carried over.
  *
  * shortcut: copied, because the app cannot import from the web app. Move the picks and the copy

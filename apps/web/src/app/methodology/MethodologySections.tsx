@@ -12,6 +12,7 @@ import { formatCitation } from '../../lib/citation/format';
 import { MEMORIAL_LINK_NOTE } from '../memorial/memorial-copy';
 import { Prose, FactList, ContentsList, PageSection } from '../../components/page';
 import { TrustBand, TrustFlow, TrustLinks, TrustSheet } from '../../components/trust';
+import { GradeTry } from './GradeTry';
 import { GradeKey, GradeMatrix, PrecisionLadder } from './MethodologyFigures';
 import {
   ADMISSION_GREEN_BOOK_NOTE,
@@ -101,6 +102,7 @@ export function MethodologySections() {
         <PageSection id="evidence-grades" title="What the evidence grades mean">
           <Lead>{GRADES_LEAD}</Lead>
           <GradeKey />
+          <GradeTry />
           <GradeMatrix />
           <PlainList items={GRADE_RULE_NOTES} label="How the grade rule reads its inputs" />
           <p className="ds-trust-note">

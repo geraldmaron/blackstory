@@ -125,6 +125,18 @@ const WATCHED_READS: readonly WatchedRead[] = [
     // Healthy is one pull per name per instance per 30m (the release-scoped cache TTL).
     budgetBytesPerDay: 1 * GB,
   },
+  {
+    label: 'data_page_statistical_observations',
+    description: 'Live statistical observations fallback for /data and /sources indicators',
+    fingerprint:
+      'SELECT metric_id, jurisdiction_id, reference_period, estimate, source, source_url%FROM reference.statistical_observations%WHERE metric_id = ANY%',
+    // Measured 2026-12-12: ~206 bytes/row (~1,419 rows per call ≈ 292 kB).
+    bytesPerRow: 206,
+    // Healthy is one pull per instance per 30m (data-page-indicators single-flight cache TTL);
+    // 1GB/day is ~3,600 pulls, an order of magnitude above healthy and far below the 2026-12
+    // ~50-64GB/day incident.
+    budgetBytesPerDay: 1 * GB,
+  },
 ];
 
 type StatementRow = {

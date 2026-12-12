@@ -16,7 +16,6 @@ export type DecadeFigureProps = {
   readonly decades: readonly {
     readonly decade: number;
     readonly count: number;
-    readonly href: string;
   }[];
   readonly undated: number;
   /** Decades whose rows are on the page being read. */
@@ -69,9 +68,10 @@ export function DecadeFigure({ decades, undated, onPage }: DecadeFigureProps) {
           return (
             <li key={decade} className="ds-decade-figure__slot">
               {item ? (
-                <a
+                // A bar is a mark on a chart, not a control: at this width it could never be a
+                // fair target. "Jump to decade" under the list is the way to a decade.
+                <span
                   className="ds-decade-figure__bar"
-                  href={item.href}
                   title={`${label}: ${n(item.count)} ${records(item.count)}`}
                   aria-current={onPage.has(decade) ? 'true' : undefined}
                   style={{ '--share': item.count / peak } as React.CSSProperties}
@@ -79,7 +79,7 @@ export function DecadeFigure({ decades, undated, onPage }: DecadeFigureProps) {
                   <span className="ds-visually-hidden">
                     {label}, {n(item.count)} {records(item.count)}
                   </span>
-                </a>
+                </span>
               ) : (
                 <span className="ds-visually-hidden">{label}, no records</span>
               )}

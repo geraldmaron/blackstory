@@ -77,9 +77,9 @@ test('previous/next are quiet, labelled, and show the position in the list', () 
   assert.doesNotMatch(render(), /Previous record/);
 });
 
-test('the evidence signal is the grade tag (glyph plus word) and the count, never color alone', () => {
+test('the evidence signal is the grade lights (a lit count plus a word) and the count, never color alone', () => {
   const html = render();
-  assert.match(html, /class="ds-grade-tag ds-grade-tag--high"/);
+  assert.match(html, /class="ds-grade-meter ds-grade-tag--high"/);
   assert.match(html, /6 sources/);
 });
 

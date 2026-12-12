@@ -22,6 +22,7 @@ import {
 } from './books-view-model';
 import { BooksCoverArt } from './BooksCoverArt';
 import { STATE_TILES } from './state-tiles';
+import { tileStep } from './books-steps';
 import { BOOKS_COVER_CREDIT, BOOKS_INDEX_NOTE } from './books-copy';
 
 void React;
@@ -293,7 +294,11 @@ function BookBands({ view }: { readonly view: BooksBrowseViewModel }) {
             </div>
             <div className="ds-books-groups">
               {band.map((group) => (
-                <section key={group.label} aria-label={group.label}>
+                <section
+                  key={group.label}
+                  // A band of one group already carries this name; two landmarks must not share it.
+                  aria-label={band.length > 1 ? group.label : undefined}
+                >
                   {band.length > 1 ? (
                     <h3 className="ds-books-group__label">{group.label}</h3>
                   ) : null}
@@ -312,13 +317,7 @@ function BookBands({ view }: { readonly view: BooksBrowseViewModel }) {
   );
 }
 
-/** Steps for the tile grid, dim ember to paper; none is an outline (books.css). */
-const TILE_STEPS = 4;
-
-/** Square root, so the states behind one outlier still read apart from each other. */
-export function tileStep(count: number, max: number): number {
-  return count <= 0 || max <= 0 ? 0 : Math.ceil(Math.sqrt(count / max) * TILE_STEPS);
-}
+export { tileStep };
 
 /** The legend's ranges, read off `tileStep` itself so the key cannot drift from the tiles. */
 export function tileLegend(max: number): { step: number; from: number; to: number }[] {

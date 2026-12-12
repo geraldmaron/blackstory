@@ -7,7 +7,7 @@
 import type { ManualPlaceSearchFallback, ManualPlaceSearchReason } from './types.js';
 
 const FALLBACK_MESSAGES: Readonly<Record<ManualPlaceSearchReason, string>> = {
-  no_match: 'We could not match that address. Try searching by city, county, or state instead.',
+  no_match: 'No place matches that. Try a city, county or state.',
   geocoder_unavailable:
     'The address lookup service is temporarily unavailable. Search by place instead.',
   geocoder_error: 'Something went wrong looking up that address. Search by place instead.',

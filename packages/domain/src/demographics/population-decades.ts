@@ -48,6 +48,8 @@ export type PopulationDecade =
  *    1790–1990, public domain — the historical lane.
  *  - `census-county-sum`: national total obtained by summing the modern `censusCountyDecades`
  *    county observations (api.census.gov decennial SF1/PL), 2000–2020 — the modern lane.
+ *    The sum is the fifty states and the District of Columbia, the same universe as twps0056.
+ *    Puerto Rico's municipios sit in the county table (state FIPS 72) and are left out of it.
  *
  * The two lanes cover disjoint years (twps0056 ends 1990, county-sum begins 2000), so a
  * merged national timeline never double-counts a decade and never has to reconcile two

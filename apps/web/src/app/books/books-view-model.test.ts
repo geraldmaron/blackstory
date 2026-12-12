@@ -9,6 +9,7 @@ import {
   buildBooksBrowseHref,
   buildBooksBrowseViewModel,
   buildBooksDetailViewModel,
+  booksCatalogFacts,
   buildBooksRelatedItems,
 } from './books-view-model';
 
@@ -228,4 +229,16 @@ test('buildBooksRelatedItems returns same-author titles excluding current', () =
   assert.ok(related.length >= 1);
   assert.ok(related.every((item) => item.slug !== 'the-bluest-eye'));
   assert.ok(related.some((item) => item.authorNames.includes('Toni Morrison')));
+});
+
+test("the caption's facts are read from the catalog, never typed in", () => {
+  const facts = booksCatalogFacts(SNAPSHOT);
+  const whole = buildBooksBrowseViewModel(SNAPSHOT, {});
+  assert.equal(facts.total, SNAPSHOT.books.length);
+  assert.deepEqual(facts.topState, whole.stateCounts[0]);
+  const years = whole.items
+    .map((item) => Number.parseInt(item.publishedDate.slice(0, 4), 10))
+    .filter(Number.isFinite);
+  assert.equal(facts.oldest?.year, Math.min(...years));
+  assert.equal(facts.widest?.states, Math.max(...whole.items.map((item) => item.states.length)));
 });

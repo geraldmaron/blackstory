@@ -8,6 +8,7 @@ const THEME_BOOTSTRAP_SCRIPT_SHA256 = "'sha256-jbBWiw3K0kr4WDpEWxxau3cq3eVyxkH6z
 
 const MAP_TILE_SRC = ['https://demotiles.maplibre.org', 'https://tiles.openfreemap.org'];
 const SATELLITE_TILE_SRC = ['https://basemap.nationalmap.gov'];
+const TERRAIN_TILE_SRC = ['https://tiles.mapterhorn.com'];
 const PUBLIC_MEDIA_IMG_SRC = [
   'https://storage.googleapis.com',
   'https://twykhihqkcldpreuovay.supabase.co',
@@ -42,6 +43,7 @@ const DEFAULT_IMG_SRC = [
   'blob:',
   ...MAP_TILE_SRC,
   ...SATELLITE_TILE_SRC,
+  ...TERRAIN_TILE_SRC,
   ...PUBLIC_MEDIA_IMG_SRC,
   ...ARTICLE_MEDIA_IMG_SRC,
   ...BOOK_COVER_IMG_SRC,
@@ -50,6 +52,7 @@ const DEFAULT_CONNECT_SRC = [
   "'self'",
   ...MAP_TILE_SRC,
   ...SATELLITE_TILE_SRC,
+  ...TERRAIN_TILE_SRC,
   ...VERCEL_ANALYTICS_SRC,
 ];
 const DEFAULT_FONT_SRC = ["'self'", ...MAP_TILE_SRC];

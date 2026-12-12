@@ -12,6 +12,7 @@ import {
 import { assertStaffPermission } from '../auth/staff-permissions';
 import type { ServerAdminIdentity } from '../auth/supabase-server';
 import type { AdminPermission } from '../auth/server-authorization';
+import { EditorialProblem } from './problem';
 import { queryPostgres } from '../lib/canonical-postgres-client';
 import { commitWithAuditPostgres } from '../lib/postgres-commit';
 import {
@@ -324,7 +325,7 @@ export async function reviewStory(
         storyDraftSchema.parse(rowToProjectionAuthoring(row)),
         db,
       );
-      if (blockers.length) throw new Error(blockers.join('\n'));
+      if (blockers.length) throw new EditorialProblem(blockers.join('\n'));
     }
     await db.query(
       'INSERT INTO reference.story_reviews(story_id,revision,reviewer_id,decision,reason) VALUES($1,$2,$3,$4,$5)',

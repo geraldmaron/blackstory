@@ -164,9 +164,9 @@ test('CSP allows blackstory-app and leftover GCS; no other supabase.co host', ()
 });
 
 test('first paint no longer boots the full catalog: `/` is the Door, Explore stays on /explore', () => {
-  // The homepage must use the front page (front/front-page.tsx) and the live catalog cache without
-  // mounting the Explore instrument.
-  const page = readFileSync(join(SRC_ROOT, 'app/page.tsx'), 'utf8');
+  // The homepage must be the night front page (app/(night)/page.tsx) on the live catalog cache,
+  // without mounting the Explore instrument.
+  const page = readFileSync(join(SRC_ROOT, 'app/(night)/page.tsx'), 'utf8');
   const shell = readFileSync(join(SRC_ROOT, 'app/explore/explore-view-model.ts'), 'utf8');
   const catalogRoute = readFileSync(join(SRC_ROOT, 'app/atlas/catalog/route.ts'), 'utf8');
   const catalog = readFileSync(join(SRC_ROOT, 'app/explore/atlas-catalog.ts'), 'utf8');
@@ -175,7 +175,7 @@ test('first paint no longer boots the full catalog: `/` is the Door, Explore sta
   assert.doesNotMatch(page, /getSharedPublicEntities/);
   assert.doesNotMatch(page, /buildAtlasShell/);
   assert.doesNotMatch(page, /AtlasLoader/);
-  assert.match(page, /front\/front-page/);
+  assert.match(page, /loadDoorPinPlate/);
   // Unlocated records remain collection matches; drawable points are only one projection.
   assert.match(shell, /totalMatched: matches\.length/);
   assert.match(catalogRoute, /ATLAS_CATALOG_CACHE_CONTROL/);

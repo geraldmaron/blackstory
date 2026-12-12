@@ -46,7 +46,7 @@ export default async function CorrectionsPage({ searchParams }: CorrectionsPageP
   return (
     <PageFrame
       width="wide"
-      className="ds-trust-doc"
+      className="ds-trust-doc ds-doc--form-first"
       masthead={
         <TrustMast>
           <PageHeader

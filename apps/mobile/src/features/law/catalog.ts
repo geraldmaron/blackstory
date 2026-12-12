@@ -33,7 +33,11 @@ function isKind(value: unknown): value is LawSnapshotKind {
     value === 'federal-regulation' ||
     value === 'constitutional-amendment' ||
     value === 'landmark-case' ||
-    value === 'state-statute'
+    value === 'state-statute' ||
+    value === 'executive-order' ||
+    value === 'state-constitution' ||
+    value === 'territorial-law' ||
+    value === 'historical-proceeding'
   );
 }
 
@@ -43,7 +47,10 @@ function isStatus(value: unknown): value is LawStatus {
     value === 'amended' ||
     value === 'repealed' ||
     value === 'struck_down' ||
-    value === 'enjoined'
+    value === 'enjoined' ||
+    value === 'expired' ||
+    value === 'superseded' ||
+    value === 'historical'
   );
 }
 

@@ -36,7 +36,9 @@ export default defineConfig({
     THEMES.map((theme) => ({
       name: `${vp}-${theme}`,
       metadata: { theme },
-      use: { viewport, colorScheme: theme },
+      // A phone and a tablet are touch devices: `(pointer: coarse)` rules, which carry the 44px
+      // targets, only apply when the browser says so.
+      use: { viewport, colorScheme: theme, hasTouch: vp !== 'desktop' },
     })),
   ),
   webServer: {

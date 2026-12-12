@@ -1,20 +1,20 @@
 /**
- * Pure timing and copy model for the Door cold-open headline subject morph:
- * History → His story → Her story → Your story → Their story → BlackStory. The last step closes
- * the gap and sets the subject in the wordmark's type (owner, 2026-11-16).
- * Letter-slot animation hints and phase resolution live here; HeroHeadlineMorph
- * renders the visual morph and trailer (" happened here.").
+ * Pure timing and copy model for the front page headline's first word:
+ * History → His story → Her story → Their story → Your story → BlackStory. The last step closes
+ * the gap into the name (owner, 2026-11-16; this order and this line, owner, 2026-12-09).
+ * Letter-slot hints and phase resolution live here; `app/(night)/headline-morph.tsx` renders the
+ * change in place, in front of the rest of the brand line (", pinned to place.").
  */
 
 /** Phases of the cold-open subject morph (History → … → BlackStory). */
 export type HeroHeadlinePhaseId =
-  'history' | 'his-story' | 'her-story' | 'your-story' | 'their-story' | 'black-story';
+  'history' | 'his-story' | 'her-story' | 'their-story' | 'your-story' | 'black-story';
 
 export type HeroHeadlinePhase = {
   readonly id: HeroHeadlinePhaseId;
   /** Subject text alone, e.g. "His story" */
   readonly subjectLabel: string;
-  /** Full headline: subject + " happened here." */
+  /** Full headline: subject + ", pinned to place." */
   readonly accessibleLabel: string;
   /** Prefix before the "story" suffix. Empty only for History (no split yet). */
   readonly prefix: string;
@@ -31,7 +31,7 @@ export type HeroHeadlinePhase = {
 };
 
 /** Spoken / accessible suffix after the animated subject. */
-export const HERO_HEADLINE_TRAILER = ' happened here.';
+export const HERO_HEADLINE_TRAILER = ', pinned to place.';
 
 export const HERO_HEADLINE_FINAL_PHASE_ID: HeroHeadlinePhaseId = 'black-story';
 
@@ -64,8 +64,8 @@ export const HERO_HEADLINE_PHASES: readonly HeroHeadlinePhase[] = [
   /** The split (gap + s reveal) is slower than the prefix crossfades so it reads. */
   phase('his-story', 'His', 1500, 2000),
   phase('her-story', 'Her', 1100, 1400),
-  phase('your-story', 'Your', 1100, 1400),
   phase('their-story', 'Their', 1100, 1400),
+  phase('your-story', 'Your', 1100, 1400),
   phase('black-story', 'Black', 1200, Number.POSITIVE_INFINITY),
 ];
 

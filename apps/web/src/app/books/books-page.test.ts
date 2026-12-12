@@ -16,11 +16,11 @@ const detailViewSource = readFileSync(join(here, '[slug]', 'BookRecordView.tsx')
 const copySource = readFileSync(join(here, 'books-copy.ts'), 'utf8');
 
 test('books index is the cover wall under a page header, with no edition chrome', () => {
-  assert.match(indexSource, /BooksBrowseSections/);
-  assert.match(indexSource, /<ArchiveHead/);
+  assert.match(indexSource, /BookCoverImg/);
+  assert.match(indexSource, /buildBooksBrowseViewModel/);
   assert.match(indexSource, /title: 'Banned books'/);
-  // The books lens stands under the Archive's head, with its chip selected.
-  assert.match(indexSource, /lens="books"/);
+  assert.match(indexSource, /bs-opener/);
+  assert.match(indexSource, /bs-folio/);
   for (const gone of [
     'RoomStats',
     'OrientationInstrument',
@@ -105,21 +105,4 @@ test('the When cell is never sharper than the challenge reports', async () => {
     detail: 'Challenge year',
   });
   assert.deepEqual(challengeWhen([]), { label: 'When', value: 'Not dated yet' });
-});
-
-test('the numeral beside a book title says what its year is, so it cannot pass for a date', async () => {
-  const { challengeNumeral } = await import('./[slug]/BookRecordView');
-  assert.deepEqual(challengeNumeral([{ schoolYear: '2022-2023' }]), {
-    value: '2022–23',
-    caption: 'Challenge school year',
-  });
-  assert.deepEqual(challengeNumeral([{ schoolYear: '2023-2024' }, { schoolYear: '2021-2022' }]), {
-    value: '2021–22',
-    caption: 'First challenge on file',
-  });
-  assert.deepEqual(challengeNumeral([{ challengeYear: 2023 }]), {
-    value: '2023',
-    caption: 'Challenge year',
-  });
-  assert.equal(challengeNumeral([]), undefined);
 });

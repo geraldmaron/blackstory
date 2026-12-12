@@ -73,13 +73,10 @@ export function redirectsForNextConfig() {
 
     // `/map` is the front page. `/explore` has no rule here and must never get a permanent one:
     // Chrome caches RSC navigations (`/explore?_rsc=…`), and a prior permanent fold left the map
-    // unreachable (redirect-table.test.ts). Its temporary move to `/archive?view=map` is in the
-    // proxy (`archive-routing.ts`), which can rewrite its query.
+    // unreachable (redirect-table.test.ts). Its temporary move to the Archive's full-screen map
+    // is in the proxy (`archive-routing.ts`), which can rewrite its query. So is `/locate`: a rule
+    // here would run before the proxy and cost the reader a second hop.
     { source: '/map', destination: '/', permanent: true },
-
-    // The retired locate page opens the map's place finder. The locate API is separate and is
-    // unaffected by this page redirect.
-    archiveRule('/locate', '/archive?view=map&find=place', '/explore?find=place'),
 
     // `/library` and `/rooms` are old names for the collections hub, which is now the Archive's
     // lens chips. Temporary like every other rule onto `/archive`.

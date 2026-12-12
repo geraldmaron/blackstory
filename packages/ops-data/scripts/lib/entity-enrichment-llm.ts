@@ -18,9 +18,12 @@ import {
 export const ENTITY_ENRICHMENT_SCHEMA_ID = 'entity_enrichment_draft.v1' as const;
 export const ENTITY_ENRICHMENT_SCHEMA_VERSION = '1' as const;
 
-/** Public-projection bounds this draft must satisfy (packages/schemas/src/public-projections.ts). */
-export const SUMMARY_MIN_CHARS = 400;
-export const SUMMARY_MAX_CHARS = 900;
+/**
+ * Draft summary bounds. Public projection schema accepts 120-5000 chars; 160-1200 avoids
+ * forcing padding on thin archival subjects while still keeping summaries concise.
+ */
+export const SUMMARY_MIN_CHARS = 160;
+export const SUMMARY_MAX_CHARS = 1200;
 
 export type EnrichmentEvidenceInput = {
   readonly id: string;
@@ -104,7 +107,7 @@ export const ENTITY_ENRICHMENT_RESPONSE_SCHEMA = {
       summary: {
         type: 'string',
         description:
-          `${SUMMARY_MIN_CHARS}-${SUMMARY_MAX_CHARS} characters, facts only from supplied evidence. ` +
+          `Target 250-700 characters (hard bounds ${SUMMARY_MIN_CHARS}-${SUMMARY_MAX_CHARS}), facts only from supplied evidence. ` +
           'A shorter summary is only accepted with bestEffort:true and a bestEffortReason stating ' +
           'the evidence sweep was exhausted — never omit the flag to sneak under the floor.',
       },
@@ -126,8 +129,9 @@ export const ENTITY_ENRICHMENT_RESPONSE_SCHEMA = {
       historicalContextCitations: { type: 'array', items: citationSchema },
       topicIds: {
         type: 'array',
+        maxItems: 4,
         items: { type: 'string' },
-        description: 'Only ids from the supplied allowedTopicIds list.',
+        description: 'Pick 2 to 4 most specific ids from the supplied allowedTopicIds list.',
       },
       eraBuckets: {
         type: 'array',
@@ -477,14 +481,22 @@ function checkNoRawRegistryVocabulary(
 }
 
 /**
- * The shared word-level voice gate (@repo/domain/editorial); quotations are exempt there. The
- * self-reference and page-pointer rules are for stories: in a place entry "at this site" is
- * geography, not the website.
+ * The shared word-level voice gate (@repo/domain/editorial); quotations are exempt there.
+ * Self-reference/page-pointer rules are for stories; expanded contractions and em dashes are
+ * handled as non-blocking warnings in preReviewTextCheck so drafts do not quarantine on style
+ * alone while poster clichés and dated source terms remain hard holds.
  */
 function checkNeoVoice(text: string | null, errors: string[], fieldLabel: string): void {
   if (!text) return;
   for (const finding of findProseVoiceIssues(text)) {
-    if (finding.rule === 'self-reference' || finding.rule === 'page-pointer') continue;
+    if (
+      finding.rule === 'self-reference' ||
+      finding.rule === 'page-pointer' ||
+      finding.rule === 'expanded-contraction' ||
+      finding.rule === 'em-dash'
+    ) {
+      continue;
+    }
     errors.push(`${fieldLabel}: ${finding.label}: …${finding.excerpt}…`);
   }
 }

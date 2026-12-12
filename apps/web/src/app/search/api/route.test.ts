@@ -137,9 +137,9 @@ test('a missing request-integrity token is denied (401 request_integrity_require
 
 test('repeated calls exhaust the rate limit and are denied (429)', async () => {
   // Share ONE dependency set (one bucket) across the loop. The anonymous `search` rolling-window
-  // cap is 8; on a fixed clock no tokens refill, so the 9th call in the window must be denied.
+  // cap is 20; on a fixed clock no tokens refill, so the 21st call in the window must be denied.
   const deps = await buildDeps();
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     const ok = await handleSearchRequest(searchRequest('?q=education'), deps);
     assert.equal(ok.status, 200, `call ${i + 1} should be allowed`);
   }

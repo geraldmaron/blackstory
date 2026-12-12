@@ -239,8 +239,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
+  height: 2.75rem; /* a full 44px target */
+  padding: 0 var(--ds-space-3);
   background: var(--ds-surface-raised);
   border: var(--ds-border-width) solid var(--ds-rule);
   border-radius: var(--ds-radius-sm);
@@ -1391,4 +1391,37 @@ a.ds-doc-chip {
   to {
     opacity: 0.45;
   }
+}
+
+/* The Archive's list of what the map shows (ArchiveStage), in place of the paged list. */
+.ds-records-view {
+  margin-top: var(--ds-space-4);
+}
+
+.ds-records-view__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.ds-records-view__count {
+  margin: 0;
+  color: var(--night-soft);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body);
+  font-weight: 400;
+}
+
+.ds-records-view__count strong {
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-title);
+  font-weight: var(--ds-weight-numeral);
+}
+
+.ds-records-view__more {
+  margin: var(--ds-space-2) 0 0;
+  color: var(--night-soft);
+  font-size: var(--ds-text-body-sm);
 }

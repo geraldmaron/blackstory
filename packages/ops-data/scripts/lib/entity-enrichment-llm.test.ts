@@ -64,7 +64,7 @@ test('accepts a well-formed response with an anchored citation', () => {
   }
 });
 
-test('rejects a 156-character summary below the 400-char floor without bestEffort', () => {
+test('rejects a 156-character summary below the 160-char floor without bestEffort', () => {
   const underFloorSummary =
     'John Doe operated a business at this site starting in 1925. The property records a documented local business history and its role in the neighborhood during that period.'.slice(
       0,
@@ -87,9 +87,9 @@ test('rejects a 156-character summary below the 400-char floor without bestEffor
   }
 });
 
-test('rejects a summary over the 900-char ceiling regardless of bestEffort', () => {
-  const overCeilingSummary = LONG_ENOUGH_SUMMARY.repeat(3);
-  assert.ok(overCeilingSummary.length > 900);
+test('rejects a summary over the 1200-char ceiling regardless of bestEffort', () => {
+  const overCeilingSummary = LONG_ENOUGH_SUMMARY.repeat(4);
+  assert.ok(overCeilingSummary.length > 1200);
   const attempt = validateEnrichmentResponse(
     baseSubject(),
     ['business'],
@@ -105,8 +105,8 @@ test('rejects a summary over the 900-char ceiling regardless of bestEffort', () 
   }
 });
 
-test('rejects a 350-char summary with bestEffort:true but no reason', () => {
-  const shortSummary = LONG_ENOUGH_SUMMARY.slice(0, 350);
+test('rejects a 150-char summary with bestEffort:true but no reason', () => {
+  const shortSummary = LONG_ENOUGH_SUMMARY.slice(0, 150);
   const attempt = validateEnrichmentResponse(
     baseSubject(),
     ['business'],
@@ -126,8 +126,8 @@ test('rejects a 350-char summary with bestEffort:true but no reason', () => {
   }
 });
 
-test('accepts a 350-char summary with bestEffort:true and a real reason, and carries it into the draft', () => {
-  const shortSummary = LONG_ENOUGH_SUMMARY.slice(0, 350);
+test('accepts a 150-char summary with bestEffort:true and a real reason, and carries it into the draft', () => {
+  const shortSummary = LONG_ENOUGH_SUMMARY.slice(0, 150);
   const attempt = validateEnrichmentResponse(
     baseSubject(),
     ['business'],
@@ -555,4 +555,21 @@ test('rejects Neo never-list language in entity prose, and leaves quotations alo
     }),
   );
   assert.equal(quoted.validation.ok, true);
+});
+
+test('does not hard-quarantine drafts on expanded contractions or em dashes alone', () => {
+  const summary =
+    'John Doe did not close the shop until 1958 — he operated a business at this site starting in 1925 and served local families and neighborhood merchants for more than three decades.';
+  assert.ok(summary.length >= SUMMARY_MIN_CHARS);
+  const attempt = validateEnrichmentResponse(
+    baseSubject(),
+    ['business'],
+    validResponse({
+      summary,
+      summaryCitations: [
+        { evidenceId: 'ev_1', quote: 'John Doe operated a business at this site starting in 1925' },
+      ],
+    }),
+  );
+  assert.equal(attempt.validation.ok, true);
 });

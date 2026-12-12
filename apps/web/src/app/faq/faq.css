@@ -103,6 +103,57 @@
   min-height: 2.75rem;
 }
 
+/* Find field: server-rendered questions are narrowed by toggling `hidden` (FaqFinder). */
+.ds-faq__item[hidden],
+.ds-doc-section[hidden],
+.ds-doc-toc li[hidden] {
+  display: none;
+}
+
+.ds-faq-find {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-8);
+  max-width: 36rem;
+}
+
+.ds-faq-find__label {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+
+.ds-faq-find__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-ink-muted);
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body);
+}
+
+.ds-faq-find__input:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.ds-faq-find__count {
+  margin: 0;
+  min-height: 1.5em;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  color: var(--ds-ink-muted);
+}
+
+.ds-faq-find__count a {
+  color: var(--ds-accent);
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-faq__chevron {
     transition: none;

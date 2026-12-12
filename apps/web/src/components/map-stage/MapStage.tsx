@@ -1302,6 +1302,12 @@ export function MapStageProvider({
       // The canvas is a Tab stop only where the reader steers it (live), and the plate drops its
       // aria-hidden in that posture: a focus stop inside a hidden subtree announces nothing.
       map.getCanvas().tabIndex = posture === 'live' ? 0 : -1;
+      // The credit's toggle follows the canvas: outside live it sits in the same aria-hidden
+      // plate, where a tab stop is a silent one. The credits are also on /terms.
+      const credit = map
+        .getContainer()
+        .querySelector<HTMLElement>('.maplibregl-ctrl-attrib-button');
+      if (credit) credit.tabIndex = posture === 'live' ? 0 : -1;
       map
         .getCanvas()
         .setAttribute(

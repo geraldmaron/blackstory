@@ -45,6 +45,31 @@ export const BAR_SEARCH_INPUT_ID = 'bar-search';
  */
 const SUGGESTION_PAGE_SIZE = 8;
 
+/**
+ * Client-side bounded suggestion cache: prevents backspacing, refocusing, or repeating a recent
+ * query from spending extra `/search/api` requests or rate-limit tokens.
+ */
+const SUGGESTION_CACHE_MAX = 64;
+const SUGGESTION_CACHE = new Map<string, readonly TypeaheadSuggestion[]>();
+
+function readCachedSuggestions(key: string): readonly TypeaheadSuggestion[] | undefined {
+  const hit = SUGGESTION_CACHE.get(key);
+  if (!hit) return undefined;
+  // Refresh LRU order.
+  SUGGESTION_CACHE.delete(key);
+  SUGGESTION_CACHE.set(key, hit);
+  return hit;
+}
+
+function writeCachedSuggestions(key: string, value: readonly TypeaheadSuggestion[]): void {
+  SUGGESTION_CACHE.delete(key);
+  SUGGESTION_CACHE.set(key, value);
+  if (SUGGESTION_CACHE.size > SUGGESTION_CACHE_MAX) {
+    const oldest = SUGGESTION_CACHE.keys().next().value;
+    if (oldest !== undefined) SUGGESTION_CACHE.delete(oldest);
+  }
+}
+
 export type CommandBarSearchProps = {
   /** Reads as a promise the surface can keep: the count is only shown where it is known. */
   readonly placeholder: string;
@@ -56,6 +81,7 @@ type SearchApiResult = {
   readonly id?: unknown;
   readonly displayName?: unknown;
   readonly kind?: unknown;
+  readonly jurisdictionState?: unknown;
   readonly matchedText?: unknown;
   /**
    * Set server-side only for a law/case result the legal catalog could resolve by exact title
@@ -70,6 +96,14 @@ type SearchApiResult = {
  * The search index keys records as `releaseId:entityId`, and the entity route is keyed by the
  * entity id alone. Standable kinds open Place; people and statutes go to those rooms.
  */
+/** What a suggestion is and where: "place · Virginia". Two Bethel AME churches differ by state. */
+export function secondaryFor(result: SearchApiResult): string | undefined {
+  const parts = [result.kind, result.jurisdictionState].filter(
+    (part): part is string => typeof part === 'string' && part.length > 0,
+  );
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+}
+
 function recordHrefFrom(id: string, kind: string | undefined, displayName: string): string {
   const entityId = id.includes(':') ? id.slice(id.lastIndexOf(':') + 1) : id;
   return instrumentRecordHref({
@@ -99,13 +133,16 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
       const input = document.getElementById(BAR_SEARCH_INPUT_ID);
       if (!(input instanceof HTMLInputElement)) return;
       // Without preventDefault a bare `/` lands in the field it just focused, and the reader's
-      // first real keystroke arrives after a slash they did not type.
+      // first real keystroke arrives after a slash they did not type. Focusing on the next frame
+      // ensures synthetic/keyboard dispatch never inserts `/` into the newly focused input.
       event.preventDefault();
-      input.focus();
-      // Select rather than clear: on the 404 the field already holds the seeded path, and a
-      // reader who wants to replace it types over the selection while one who wants to edit it
-      // presses an arrow key. Clearing would throw away the only guess the surface has.
-      input.select();
+      requestAnimationFrame(() => {
+        input.focus();
+        // Select rather than clear: on the 404 the field already holds the seeded path, and a
+        // reader who wants to replace it types over the selection while one who wants to edit it
+        // presses an arrow key. Clearing would throw away the only guess the surface has.
+        input.select();
+      });
     }
 
     document.addEventListener('keydown', onKeyDown);
@@ -114,6 +151,10 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
 
   const suggestRemote = useCallback(
     async (query: string, signal: AbortSignal): Promise<readonly TypeaheadSuggestion[]> => {
+      const cacheKey = query.trim().toLowerCase();
+      const cached = readCachedSuggestions(cacheKey);
+      if (cached) return cached;
+
       const response = await fetchWithRequestIntegrity(
         `/search/api?q=${encodeURIComponent(query)}&pageSize=${SUGGESTION_PAGE_SIZE}&facets=0`,
         { headers: { accept: 'application/json' }, signal },
@@ -131,16 +172,23 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
         Array.isArray((payload as { results?: unknown }).results)
           ? (payload as { results: readonly SearchApiResult[] }).results
           : [];
+      const totalMatched =
+        typeof payload === 'object' &&
+        payload !== null &&
+        typeof (payload as { totalMatched?: unknown }).totalMatched === 'number'
+          ? (payload as { totalMatched: number }).totalMatched
+          : results.length;
 
-      return results.flatMap((result) => {
+      const mapped: TypeaheadSuggestion[] = results.flatMap((result) => {
         if (typeof result.id !== 'string' || typeof result.displayName !== 'string') {
           return [];
         }
+        const secondary = secondaryFor(result);
         return [
           {
             id: result.id,
             primary: result.displayName,
-            ...(typeof result.kind === 'string' ? { secondary: result.kind } : {}),
+            ...(secondary ? { secondary } : {}),
             href:
               typeof result.href === 'string'
                 ? result.href
@@ -152,6 +200,22 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
           },
         ];
       });
+
+      if (mapped.length > 0 && totalMatched > 0) {
+        const trimmed = query.trim();
+        mapped.push({
+          id: '__search_all__',
+          primary:
+            totalMatched > mapped.length
+              ? `See all ${totalMatched.toLocaleString('en-US')} results for “${trimmed}”`
+              : `View ${totalMatched === 1 ? 'result' : `all ${totalMatched} results`} in Archive`,
+          secondary: 'Enter ↵',
+          href: `/archive?q=${encodeURIComponent(trimmed)}`,
+        });
+      }
+
+      writeCachedSuggestions(cacheKey, mapped);
+      return mapped;
     },
     [],
   );
@@ -171,7 +235,8 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
       role="search"
       aria-label="Site"
       className="ds-bar__search-form"
-      data-ground="paper"
+      data-ground="ink"
+      data-ground-fixed=""
     >
       <TypeaheadCombobox
         /* The seed arrives from a client effect on the 404, after this component has already
@@ -190,6 +255,7 @@ export function CommandBarSearch({ placeholder, query }: CommandBarSearchProps) 
         listLabel="Matching records"
         listClassName="ds-bar__search-list"
         minChars={2}
+        remoteDebounceMs={300}
         suggestRemote={suggestRemote}
       />
     </form>

@@ -18,6 +18,7 @@ import {
   isLawStatus,
   legalStatusDisplay,
 } from '../../components/legal/format';
+import { TimeRail, railPlace, timeRailScale } from '../../components/page';
 import { RecordsToolbar, type ToolbarMenu } from '../records/RecordsToolbar';
 import { Outcome } from '../records/RecordsIndex';
 import type { LegalSnapshotDocument } from '../../lib/legal/public-source';
@@ -79,7 +80,14 @@ const FACETS: readonly {
 ];
 
 function currentParams(view: LawBrowseViewModel): RawLawBrowseParams {
-  return { q: view.q, kind: view.kind, topic: view.topic, status: view.status, sort: view.sort };
+  return {
+    q: view.q,
+    kind: view.kind,
+    topic: view.topic,
+    status: view.status,
+    line: view.line,
+    sort: view.sort,
+  };
 }
 
 function facetMenus(view: LawBrowseViewModel): ToolbarMenu[] {
@@ -128,6 +136,14 @@ function activeFilters(view: LawBrowseViewModel): ActiveFilter[] {
   const q = view.q.trim();
   // The header search lands on /records; a `q` here comes from an older link, and still narrows.
   if (q) active.push({ key: 'q', label: `“${q}”`, href: lawBrowseHref({ ...params, q: '' }) });
+  const line = view.lines.find((entry) => entry.id === view.line);
+  if (line) {
+    active.push({
+      key: 'line',
+      label: line.title,
+      href: lawBrowseHref({ ...params, line: 'all' }),
+    });
+  }
   for (const facet of FACETS) {
     const value = view[facet.key];
     if (value !== 'all') {
@@ -156,6 +172,9 @@ function eraSpan(era: LawEra, items: readonly LegalBrowseItem[]): readonly [numb
   return [era.from, Math.max(...years)];
 }
 
+/** A row's id: what the rail's readout and a click on the rail point at. */
+const rowId = (item: LegalBrowseItem) => `law-${item.id}`;
+
 /** Scroll timeline name for an era's section; its bar on the rail reads the same name. */
 const eraTimeline = (era: LawEra) => `--law-era-${era.id}`;
 
@@ -181,31 +200,20 @@ export function catalogGaps(years: readonly number[]): readonly (readonly [numbe
  * each era that holds entries, and the long stretches the catalog has nothing in yet, named. A
  * picture of where the laws cluster, hidden from assistive tech: the era headings and rows in the
  * sheet carry the same information and are the links. The span and the gaps are the whole
- * catalog's, so a law keeps its place and a filter never invents a silence.
+ * catalog's, so a law keeps its place and a filter never invents a silence. With script it
+ * follows the reader down the list and reads the law under the pointer (TimeRailLive).
  *
  * Each mark carries its position as `--at`; law.css runs the rail down the page from 64rem and
  * across it below.
  */
-function TimeAxis({
-  view,
-  catalog,
-}: {
-  readonly view: LawBrowseViewModel;
-  readonly catalog: readonly LegalSnapshotDocument[];
-}) {
+function TimeAxis({ view }: { readonly view: LawBrowseViewModel }) {
   const dated = view.items.filter(
     (item): item is LegalBrowseItem & { effectiveYear: number } => item.effectiveYear !== undefined,
   );
-  const years = catalog.flatMap((snapshot) =>
-    snapshot.effectiveYear ? [snapshot.effectiveYear] : [],
-  );
+  const years = view.catalogYears;
   if (dated.length === 0 || view.groups.length === 0 || years.length === 0) return null;
-  const from = Math.floor((Math.min(...years) - 1) / 10) * 10;
-  const to = Math.ceil((Math.max(...years) + 1) / 10) * 10;
-  const pct = (span: number) => `${((span / (to - from)) * 100).toFixed(3)}%`;
-  const at = (year: number) => pct(year - from);
-  const ticks: number[] = [];
-  for (let year = Math.ceil(from / 20) * 20; year <= to; year += 20) ticks.push(year);
+  const scale = timeRailScale(Math.min(...years), Math.max(...years));
+  const { from, to } = scale;
   const stack = new Map<number, number>();
   const eras = view.groups.flatMap(({ era, items }) => {
     if (era.id === LAW_UNDATED.id) return [];
@@ -215,66 +223,103 @@ function TimeAxis({
     const end = Math.min((era.to ?? last) + 1, to);
     return [{ era, start, end, count: items.length }];
   });
-  const place = (year: number, span?: number) =>
-    ({ '--at': at(year), ...(span === undefined ? {} : { '--span': pct(span) }) }) as CSSProperties;
+  const place = (year: number, span?: number) => railPlace(scale, year, span);
 
   return (
-    <div className="ds-law-axis" aria-hidden="true">
-      <div className="ds-law-axis__track">
-        {eras.map(({ era, start, end }) => (
+    // Across the page the names cannot sit beside their bars; they read as a key instead.
+    <TimeRail
+      scale={scale}
+      legend={eras.map(({ era }) => ({ key: era.id, label: era.name }))}
+      live={dated.map((item) => ({
+        id: rowId(item),
+        year: item.effectiveYear,
+        at: scale.pct(item.effectiveYear - from),
+        label: item.title,
+      }))}
+    >
+      {eras.map(({ era, start, end }) => (
+        <span
+          key={era.id}
+          className="ds-law-axis__band"
+          style={{ ...place(start, end - start), animationTimeline: eraTimeline(era) }}
+        />
+      ))}
+      {eras.map(({ era, start, count }) => (
+        <span
+          key={era.id}
+          className="ds-law-axis__era"
+          style={{ ...place(start), animationTimeline: eraTimeline(era) }}
+        >
+          {era.name}
+          <span className="ds-law-axis__count">{count}</span>
+        </span>
+      ))}
+      {catalogGaps(years).map(([first, last]) => (
+        <span key={first} className="ds-law-axis__gap" style={place(first, last - first + 1)}>
+          No entries yet, {first} to {last}
+        </span>
+      ))}
+      {dated.map((item, index) => {
+        const level = stack.get(item.effectiveYear) ?? 0;
+        stack.set(item.effectiveYear, level + 1);
+        return (
           <span
-            key={era.id}
-            className="ds-law-axis__band"
-            style={{ ...place(start, end - start), animationTimeline: eraTimeline(era) }}
-          />
-        ))}
-        {eras.map(({ era, start, count }) => (
-          <span key={era.id} className="ds-law-axis__era" style={place(start)}>
-            {era.name}
-            <span className="ds-law-axis__count">{count}</span>
-          </span>
-        ))}
-        {catalogGaps(years).map(([first, last]) => (
-          <span key={first} className="ds-law-axis__gap" style={place(first, last - first + 1)}>
-            No entries yet, {first} to {last}
-          </span>
-        ))}
-        {dated.map((item, index) => {
-          const level = stack.get(item.effectiveYear) ?? 0;
-          stack.set(item.effectiveYear, level + 1);
-          return (
-            <span
-              key={item.id}
-              className="ds-law-axis__mark"
-              style={
-                {
-                  ...place(item.effectiveYear),
-                  '--law-stack': level,
-                  '--law-i': index,
-                } as CSSProperties
-              }
-            />
-          );
-        })}
-        {ticks.map((year) => (
-          <span
-            key={year}
-            className={
-              year % 40 === 0 ? 'ds-law-axis__tick' : 'ds-law-axis__tick ds-law-axis__tick--minor'
+            key={item.id}
+            className="ds-law-axis__mark"
+            style={
+              {
+                ...place(item.effectiveYear),
+                '--law-stack': level,
+                '--law-i': index,
+              } as CSSProperties
             }
-            style={place(year)}
-          >
-            {year}
-          </span>
-        ))}
-      </div>
-      {/* Across the page the names cannot sit beside their bars; they read as a key instead. */}
-      <ul className="ds-law-axis__legend">
-        {eras.map(({ era }) => (
-          <li key={era.id}>{era.name}</li>
+          />
+        );
+      })}
+    </TimeRail>
+  );
+}
+
+/**
+ * Seven curated lines through the chronology. On the whole list they are offered as links; once
+ * one is chosen its title and lede stand in for the general opening, with the way back.
+ */
+function LawLines({ view }: { readonly view: LawBrowseViewModel }) {
+  const params = currentParams(view);
+  const active = view.lines.find((line) => line.id === view.line);
+  if (active) {
+    return (
+      <section className="ds-law-lines" aria-labelledby="law-lines-heading">
+        <h2 className="ds-law-lines__title" id="law-lines-heading">
+          {active.title}
+        </h2>
+        <p className="ds-law-lines__lede">{active.lede}</p>
+        <a className={buttonClassName('quiet')} href={lawBrowseHref({ ...params, line: 'all' })}>
+          All laws
+        </a>
+      </section>
+    );
+  }
+  if (view.isFiltered || view.lines.length === 0) return null;
+  return (
+    <section className="ds-law-lines" aria-labelledby="law-lines-heading">
+      <h2 className="ds-law-lines__title" id="law-lines-heading">
+        Lines through the law
+      </h2>
+      <ul className="ds-law-lines__list">
+        {view.lines.map((line) => (
+          <li key={line.id} className="ds-law-lines__item">
+            <Link className="ds-law-lines__link" href={lawBrowseHref({ ...params, line: line.id })}>
+              {line.title}
+            </Link>
+            <p className="ds-law-lines__lede">{line.lede}</p>
+            <p className="ds-law-lines__count">
+              {line.count.toLocaleString('en-US')} {line.count === 1 ? 'entry' : 'entries'}
+            </p>
+          </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -292,16 +337,17 @@ function LawRow({
   jurisdiction,
 }: {
   readonly item: LegalBrowseItem;
-  readonly jurisdiction: string;
+  /** Absent for a record-backed row: a record does not state the reach of its authority. */
+  readonly jurisdiction: string | undefined;
 }) {
   return (
-    <li className="ds-law-row">
-      <Link className="ds-law-row__link" href={`/law/${item.slug}`}>
+    <li className="ds-law-row" id={rowId(item)}>
+      <Link className="ds-law-row__link" href={item.href}>
         <span className="ds-law-row__year" data-unknown={item.effectiveYear ? undefined : 'true'}>
           {item.effectiveYear ? String(item.effectiveYear) : 'Year unknown'}
         </span>
         <span className="ds-law-row__name">{item.title}</span>
-        <span className="ds-law-row__where">{jurisdiction}</span>
+        {jurisdiction ? <span className="ds-law-row__where">{jurisdiction}</span> : null}
         <span className="ds-law-row__gloss">
           {item.summary ?? 'No plain-language summary yet.'}
         </span>
@@ -314,8 +360,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
   const jurisdictionById = new Map(
     catalog.map((snapshot) => [snapshot.id, jurisdictionLabel(snapshot.jurisdictionId)] as const),
   );
-  const jurisdictionOf = (item: LegalBrowseItem) =>
-    jurisdictionById.get(item.id) ?? 'Unknown jurisdiction';
+  const jurisdictionOf = (item: LegalBrowseItem) => jurisdictionById.get(item.id);
   const active = activeFilters(view);
   const facets = active.filter((filter) => filter.key !== 'q').length;
 
@@ -382,7 +427,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
   const railed =
     view.groups.length > 0 &&
     view.items.some((item) => item.effectiveYear !== undefined) &&
-    catalog.some((snapshot) => snapshot.effectiveYear !== undefined);
+    view.catalogYears.length > 0;
 
   // The rail's bars light as their era's section crosses the window (law.css); the scope lets a
   // bar in one column read a timeline declared in the other.
@@ -396,6 +441,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
     >
       <div className="ds-lens__main">
         {head}
+        <LawLines view={view} />
         <RecordsToolbar
           filters={facetMenus(view)}
           sort={sortMenu(view)}
@@ -424,7 +470,7 @@ export function LawBrowseSections({ view, catalog, head }: LawBrowseSectionsProp
           </div>
         ) : null}
 
-        <TimeAxis view={view} catalog={catalog} />
+        <TimeAxis view={view} />
 
         {body}
 

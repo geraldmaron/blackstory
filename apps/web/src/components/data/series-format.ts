@@ -13,6 +13,8 @@ import { compactNumber, type Tone } from './chart-kit';
  * series set with no Black series (a single ratio line) highlights its only series.
  */
 export function seriesTone(series: DataPageGroupedBarSeries, id: string): Tone {
+  const named = series.series.find((entry) => entry.id === id)?.tone;
+  if (named) return named;
   const hasBlack = series.series.some((def) => /black/i.test(def.label));
   if (!hasBlack) return 'hi';
   const def = series.series.find((entry) => entry.id === id);

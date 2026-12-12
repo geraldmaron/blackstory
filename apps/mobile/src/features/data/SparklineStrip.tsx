@@ -1,11 +1,11 @@
 /**
  * Compact period sparkline for grouped series — dual flat matte columns per
- * period (primary copper graphic, comparison rule). Paired with text rows so
- * values remain readable without color alone.
+ * period (primary copper graphic, comparison rule), with both values printed
+ * under each pair in the order of the bars and the legend.
  */
 import { StyleSheet, View } from 'react-native';
 import { Text, space, useThemeColors } from '@/ui';
-import { formatDataValue } from './format';
+import { formatDataValue, formatStripValue } from './format';
 import type { DataGroupedBarSeries } from './types';
 
 export type SparklineStripProps = {
@@ -48,6 +48,11 @@ export function SparklineStrip({ series }: SparklineStripProps) {
             {comparisonLabel}
           </Text>
         </View>
+        {series.unit === 'years' || series.unit === 'per_1k' ? (
+          <Text variant="caption" colorRole="inkMuted">
+            {series.unit === 'years' ? 'Years' : 'Per 1,000'}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.rail}>
         {series.points.map((point) => {
@@ -88,15 +93,23 @@ export function SparklineStrip({ series }: SparklineStripProps) {
               <Text variant="meta" colorRole="inkMuted" style={styles.periodLabel}>
                 {point.period}
               </Text>
-              <Text
-                variant="caption"
-                style={styles.periodValue}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-              >
-                {isMeasured(primary) ? formatDataValue(primary, series.unit) : 'n/a'}
-              </Text>
+              {[
+                { id: primaryId, value: primary, color: theme.accentGraphic },
+                { id: comparisonId, value: comparison, color: theme.borderControl },
+              ].map((entry) => (
+                <View key={entry.id} style={styles.valueRow}>
+                  <View style={[styles.valueSwatch, { backgroundColor: entry.color }]} />
+                  <Text
+                    variant="caption"
+                    style={styles.periodValue}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    {isMeasured(entry.value) ? formatStripValue(entry.value, series.unit) : 'n/a'}
+                  </Text>
+                </View>
+              ))}
             </View>
           );
         })}
@@ -149,7 +162,17 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     textAlign: 'center',
   },
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  valueSwatch: {
+    width: 6,
+    height: 6,
+  },
   periodValue: {
+    flexShrink: 1,
     textAlign: 'center',
   },
 });

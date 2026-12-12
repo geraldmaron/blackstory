@@ -14,6 +14,7 @@ import type {
   LookupSeriesInput,
 } from './types.js';
 import { getEntityContext, getLawTimeline, getObservations, lookupSeries } from './tools/index.js';
+import { registerResearchOpsTools } from './tools/research-ops.js';
 
 function toolErrorResult(error: unknown): {
   readonly content: [{ readonly type: 'text'; readonly text: string }];
@@ -189,6 +190,7 @@ export function createOperatorMcpServer(reader: IndicatorDbReader): McpServer {
     version: '0.1.0',
   });
   registerIndicatorTools(server, reader);
+  registerResearchOpsTools(server);
   return server;
 }
 

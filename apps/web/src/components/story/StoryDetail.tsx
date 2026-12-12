@@ -1,32 +1,36 @@
 /**
- * The story page, rendered for `/stories/[slug]` and for a collection's own route
- * (`/presidents/[slug]`), chapters and entries alike, on one frame:
- *
- *   masthead on paper: display title, the opening year as a numeral, the dek, then a ruled strip
- *     of facts (years, place or office, sources, byline, Cite); chapters then show their cover
- *     as an exhibit
- *   chapter rail (sticky, beside the column from 64rem; a bar naming the section below that)
- *   the reading column: prose at the content measure, every exhibit breaking it, section years
- *     as numerals, then the numbered sources, then where to read next and the linked records
- *
- * Entries use the same frame with a short masthead: the portrait beside the title.
+ * Ground-up Editorial Monograph layout for `/stories/[slug]` and `/presidents/[slug]`.
+ * Obsidian opener (with native Presidential Vectors on `/presidents/[slug]`) dissolving
+ * seamlessly into textured Archive Paper reading folio with 68ch Newsreader measure,
+ * sticky chapter rail, inline figures, numbered sources, and cited archive records.
  * Emits schema.org Article JSON-LD only.
  */
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowLeft,
+  faBookOpen,
+  faCalendarDay,
+  faLocationDot,
+  faPenToSquare,
+} from '@fortawesome/free-solid-svg-icons';
 import { assertNeverClaimReview } from '@repo/domain';
-import { DisplayNumeral, Notice, PageTitle } from '@repo/ui';
+import { Notice } from '@repo/ui';
 import { FigureEmbed } from '../data/figures/FigureEmbed';
 import { isFigureId } from '../data/figures/figure-ids';
 import { RecordCite } from '../patterns/RecordCite';
-import { PageFrame } from '../page';
+import { PresidentialProfileVectors } from '../presidents/PresidentialProfileVectors';
+import '../presidents/presidents-profile.css';
+import { buildPresidentialEraContext } from '../../lib/presidents/presidential-context';
+import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
+import { formatSignedScore } from '../../lib/presidents/presidential-scoring';
 import { StoryBody } from './StoryBody';
 import { StoryEnd } from './StoryEnd';
 import { StoryFigure } from './StoryFigure';
 import { StoryReferences } from './StoryReferences';
 import { StoryRecords } from './story-records';
-import { StorySpine } from './StorySpine';
-import { firstYear, splitLede } from './story-text';
+import { splitLede } from './story-text';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { extractChapterHeadings } from '../../lib/stories/heading-anchors';
 import { resolveStory, listPublicStoryListItems } from '../../lib/stories/source';
@@ -36,15 +40,9 @@ import { listPublicEntityViewsByIds } from '../../lib/public-data/source';
 import { IMPLICIT_AUTHOR_NAME, storyBylineLines } from '../../lib/stories/byline';
 import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
 import { COLLECTION_ROUTES, storyBasePath, storyHref } from '../../lib/stories/story-routes';
-import './story.css';
 
-/** The route a page was requested on: `/stories`, or a collection's own path. */
 export type StoryRouteBase = string;
 
-/**
- * Metadata for a story at its canonical address. The canonical is always the story's own home,
- * so a crawler that reaches it through the other route still indexes one URL.
- */
 export async function storyMetadata(slug: string) {
   const result = await resolveStory(slug);
   if (!result.story) return { title: 'Story not found' };
@@ -56,7 +54,6 @@ export async function storyMetadata(slug: string) {
   };
 }
 
-/** Slugs whose canonical home is `base`, for a route's `generateStaticParams`. */
 export async function storySlugsUnder(base: StoryRouteBase): Promise<readonly string[]> {
   const { items } = await listPublicStoryListItems();
   return items.filter((item) => storyBasePath(item) === base).map((item) => item.slug);
@@ -88,7 +85,6 @@ function buildStoryJsonLd(story: HydratedStory) {
   return jsonLd;
 }
 
-/** "2026-08-07" as "August 7, 2026". Anything unparseable is shown as stored. */
 function formatDate(iso: string): string {
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   return Number.isNaN(date.getTime())
@@ -101,11 +97,6 @@ function formatDate(iso: string): string {
       });
 }
 
-/**
- * One story page. `base` is the route it was requested on; a story whose home is elsewhere is
- * sent there: a president requested at `/stories/…` 308s to `/presidents/…`, and a chapter
- * requested under a collection route is not found there.
- */
 export async function StoryDetail({
   slug,
   base,
@@ -117,12 +108,16 @@ export async function StoryDetail({
 
   if (result.source === 'unavailable') {
     return (
-      <PageFrame width="read" className="ds-story">
-        <Notice tone="warning" title="This story is unavailable">
-          The live record could not be reached, so this story cannot be shown right now. Reload to
-          try again, or <Link href={base}>go back to the list</Link>.
-        </Notice>
-      </PageFrame>
+      <main id="main" className="bs-surface bs-surface--paper">
+        <div className="bs-folio">
+          <div className="bs-folio__layout bs-folio__layout--single">
+            <Notice tone="warning" title="This story is unavailable">
+              The live record could not be reached, so this story cannot be shown right now. Reload
+              to try again, or <Link href={base}>go back to the list</Link>.
+            </Notice>
+          </div>
+        </div>
+      </main>
     );
   }
 
@@ -135,17 +130,11 @@ export async function StoryDetail({
     notFound();
   }
   const jsonLd = buildStoryJsonLd(story);
-  // No nonce on JSON-LD: CSP script-src governs script execution, and a non-JavaScript <script>
-  // is never executed. Passing one also broke hydration (React does not send the nonce to the
-  // client, so the server's nonce="..." mismatched the client's nonce="").
 
-  // A long-form piece is a "chapter", a short one an "entry"; never "record", which is the
-  // unrelated `/records` archive index.
   const noun = doc.format === 'entry' ? 'entry' : 'chapter';
   const isEntry = noun === 'entry';
   const headings = extractChapterHeadings(story.blocks);
 
-  // One cached read of the release's list items serves next, previous and the other chapters.
   const items = (await listPublicStoryListItems()).items;
   const collection = doc.collection;
   const next = collection ? nextInCollection(items, collection.id, collection.position) : undefined;
@@ -164,12 +153,6 @@ export async function StoryDetail({
     'newest',
   ).slice(0, 2);
 
-  /*
-   * "Records in this <noun>": the story side of the story-cites-record edge (SP-20). The
-   * ids come from `storyCitedEntities`, the same derivation the record side reads in reverse, so
-   * a record that lists this story and a story that lists this record never disagree. Names are
-   * resolved through `listPublicEntityViewsByIds`, which fetches exactly these ids.
-   */
   const linkedRecords = storyCitedEntities(doc);
   const citedRead =
     linkedRecords.size > 0
@@ -183,154 +166,284 @@ export async function StoryDetail({
   const hero = doc.heroImage;
   const hasSources = story.references.length > 0;
 
-  const year = firstYear(doc.eraLabel);
-  const facts = [
-    collection ? (
-      <Link
-        key="collection"
-        className="ds-story-mast__series"
-        href={
-          COLLECTION_ROUTES[collection.id] ??
-          `/stories?collection=${encodeURIComponent(collection.id)}`
-        }
-      >
-        {collection.label}
-      </Link>
-    ) : null,
-    collection?.positionLabel ? <span key="position">{collection.positionLabel}</span> : null,
-  ].filter(Boolean);
+  const isPresident = base === '/presidents';
+  const presidentEntry = isPresident
+    ? (buildPresidentialEraContext([story], 1789, new Date().getFullYear()).entries[0] ?? null)
+    : null;
+  const presidentScorecard = presidentEntry
+    ? getPresidentialScoreBreakdown(presidentEntry.slug)
+    : undefined;
+
+  const backHref = collection
+    ? (COLLECTION_ROUTES[collection.id] ??
+      `/stories?collection=${encodeURIComponent(collection.id)}`)
+    : '/stories';
 
   return (
-    <PageFrame width="wide" className={`ds-story ds-story--${noun}`}>
+    <main id="main" className="bs-surface bs-surface--obsidian">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <article className="ds-story__frame">
-        <header className="ds-story-mast" data-media={hero ? 'photo' : 'none'}>
-          <div className="ds-story-mast__text">
-            {facts.length > 0 ? <p className="ds-story-mast__facts">{facts}</p> : null}
-            {/* An entry's year is its term in the copper band below; a numeral is never set beside
-                a record's name (patterns-living-archive, Type roles). */}
-            <PageTitle className="ds-story-mast__title">{doc.title}</PageTitle>
-            <p className="ds-story-mast__dek">{lede.dek}</p>
-            {lede.rest ? <p className="ds-story-mast__rest">{lede.rest}</p> : null}
-          </div>
-          {year && !isEntry ? (
-            <DisplayNumeral className="ds-story-mast__numeral ds-halftone" tone="soft" decorative>
-              {year}
-            </DisplayNumeral>
-          ) : null}
-          {hero && isEntry ? (
-            <StoryFigure className="ds-story-mast__portrait" image={hero} width={320} eager />
-          ) : null}
-          <dl className="ds-story-mast__band" aria-label={`This ${noun}`}>
-            <div>
-              <dt>{isEntry ? 'Term' : 'Years'}</dt>
-              <dd className="ds-story-mast__years">{doc.eraLabel}</dd>
-            </div>
-            {isEntry ? null : (
-              <div>
-                <dt>Place</dt>
-                <dd>{doc.placeLabel}</dd>
-              </div>
-            )}
-            {hasSources ? (
-              <div>
-                <dt>Sources</dt>
-                <dd>
-                  <a href="#sources">
-                    {story.references.length} {story.references.length === 1 ? 'source' : 'sources'}
-                  </a>
-                </dd>
-              </div>
-            ) : null}
-            <div className="ds-story-mast__byline">
-              <dt>Written</dt>
-              <dd>
-                {storyBylineLines(doc.contributors).map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-                {/* The authorship line (DESIGN.md 9.3). Its wording is the owner's and is not
-                    decided; until it is, the byline stands and this link says where to check it. */}
-                <span>
-                  <Link href="/about#neo">How stories are written and checked</Link>
-                </span>
-                <span>
-                  <time dateTime={doc.publishedAt}>{formatDate(doc.publishedAt)}</time>
-                </span>
-                {doc.updatedAt ? (
+
+      <article>
+        {/* Obsidian Monograph Opener */}
+        <header className="bs-opener">
+          <div className="bs-opener__inner">
+            <nav className="bs-dossier-crumb" aria-label="Breadcrumb">
+              <Link href={backHref} prefetch={false}>
+                <FontAwesomeIcon
+                  icon={faArrowLeft}
+                  className="bs-ico"
+                  style={{ marginRight: 6 }}
+                  aria-hidden="true"
+                />
+                {collection ? collection.label : 'Reading'}
+              </Link>
+              {collection?.positionLabel ? (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <span>{collection.positionLabel}</span>
+                </>
+              ) : null}
+              {!isEntry && doc.placeLabel ? (
+                <>
+                  <span aria-hidden="true">/</span>
                   <span>
-                    Updated <time dateTime={doc.updatedAt}>{formatDate(doc.updatedAt)}</time>
+                    <FontAwesomeIcon
+                      icon={faLocationDot}
+                      className="bs-ico bs-ico--copper"
+                      style={{ marginRight: 5 }}
+                      aria-hidden="true"
+                    />
+                    {doc.placeLabel}
+                  </span>
+                </>
+              ) : null}
+            </nav>
+
+            <div className={hero && isEntry ? 'bs-opener__split' : undefined}>
+              <div>
+                {doc.eraLabel ? (
+                  <p className="bs-kicker">
+                    {!isPresident ? (
+                      <FontAwesomeIcon
+                        icon={faCalendarDay}
+                        className="bs-ico bs-ico--copper"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span>{doc.eraLabel}</span>
+                  </p>
+                ) : null}
+                <h1 className="bs-opener__title">{doc.title}</h1>
+                <p className="bs-opener__lede">{lede.dek}</p>
+                {lede.rest ? <p className="bs-opener__sublede">{lede.rest}</p> : null}
+              </div>
+
+              {hero && isEntry ? (
+                <div className="bs-opener__portrait-frame">
+                  <StoryFigure image={hero} width={240} eager />
+                </div>
+              ) : null}
+            </div>
+
+            {presidentScorecard ? (
+              <div className="bs-pres-opener-strip" aria-label="Presidential impact summary">
+                <div className="bs-pres-opener-strip__score">
+                  <span className="bs-pres-opener-strip__label">Impact score</span>
+                  <strong className="bs-pres-opener-strip__val">
+                    {formatSignedScore(presidentScorecard.netIndex)}
+                  </strong>
+                  <span className="bs-pres-opener-strip__split">
+                    +{presidentScorecard.advances} advances / -{presidentScorecard.harms} harms
+                    across {presidentScorecard.eraApplicableCount} era areas
+                  </span>
+                </div>
+                {presidentScorecard.enslavementFlag === 'enslaved_in_office' ||
+                presidentScorecard.enslavementFlag === 'enslaved_before_office' ? (
+                  <span className="bs-pres-opener-strip__flag">
+                    {presidentScorecard.enslavementFlag === 'enslaved_in_office'
+                      ? 'Enslaved people while in office'
+                      : 'Enslaved people prior to office'}
                   </span>
                 ) : null}
-              </dd>
-            </div>
-            <div className="ds-story-mast__report">
-              <dt className="ds-visually-hidden">Cite and correct</dt>
-              <dd>
-                {/* The page's date is its last revision; the subject's years never enter a citation. */}
+                <a href="#impact-scorecard" className="bs-pres-opener-strip__link">
+                  Inspect 12-area scorecard
+                </a>
+              </div>
+            ) : null}
+
+            <div
+              className="bs-opener__meta"
+              style={{ justifyContent: 'space-between', alignItems: 'center' }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '10px 22px',
+                  alignItems: 'center',
+                }}
+              >
+                {hasSources ? (
+                  <a href="#sources" style={{ color: 'var(--bs-sand)', textDecoration: 'none' }}>
+                    <FontAwesomeIcon
+                      icon={faBookOpen}
+                      className="bs-ico"
+                      style={{ marginRight: 6 }}
+                      aria-hidden="true"
+                    />
+                    {story.references.length}{' '}
+                    {story.references.length === 1 ? 'cited source' : 'cited sources'}
+                  </a>
+                ) : null}
+                {!isPresident ? (
+                  <span>{storyBylineLines(doc.contributors).join(' · ')}</span>
+                ) : null}
+                <span>
+                  Updated{' '}
+                  <time dateTime={doc.updatedAt ?? doc.publishedAt}>
+                    {formatDate(doc.updatedAt ?? doc.publishedAt)}
+                  </time>
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <RecordCite
                   title={doc.title}
                   url={absolutePublicUrl(storyHref(doc))}
                   published={doc.updatedAt ?? doc.publishedAt}
                   accessed={new Date().toISOString()}
                 />
-                <Link href="/corrections">Report an error</Link>
-              </dd>
+                <Link href="/corrections" className="bs-btn">
+                  <FontAwesomeIcon icon={faPenToSquare} className="bs-ico" aria-hidden="true" />
+                  <span>Report an error</span>
+                </Link>
+              </div>
             </div>
-          </dl>
-          {hero && !isEntry ? (
-            <StoryFigure className="ds-story-mast__hero" image={hero} eager />
-          ) : null}
+
+            {hero && !isEntry ? (
+              <div style={{ marginTop: 32, border: '1px solid var(--bs-rule-dark)' }}>
+                <StoryFigure image={hero} eager />
+              </div>
+            ) : null}
+          </div>
         </header>
 
-        <StorySpine headings={headings} {...(hasSources ? { sourcesHref: '#sources' } : {})} />
-
-        <div className="ds-story__main">
-          <StoryBody
-            story={story}
-            numerals
-            renderFigure={({ figureId, writtenAsOf, fallback }) =>
-              isFigureId(figureId) ? (
-                <FigureEmbed
-                  id={figureId}
-                  fallback={fallback}
-                  {...(writtenAsOf ? { writtenAsOf } : {})}
-                />
-              ) : undefined
-            }
-          />
-
-          <div className="ds-story-body">
-            {hasSources ? (
-              <section className="ds-story-sources-block" id="sources">
-                <h2 className="ds-section-heading ds-story-end__heading" id="sources-heading">
-                  Sources
-                </h2>
-                <StoryReferences references={story.references} headingId="sources-heading" />
-              </section>
+        {/* Smooth Tonal Dissolve into Textured Archive Paper Reading Folio */}
+        <div className="bs-dissolve" aria-hidden="true" />
+        <div className="bs-folio">
+          <div className="bs-folio__bar">
+            <span className="bs-kicker bs-kicker--light" style={{ margin: 0 }}>
+              {isPresident ? 'Presidential record & reading folio' : 'Story'}
+            </span>
+            {!isPresident ? (
+              <div className="bs-folio__bar-meta">
+                {doc.eraLabel ? <span>{doc.eraLabel}</span> : null}
+                {doc.eraLabel && hasSources ? <span aria-hidden="true">·</span> : null}
+                {hasSources ? (
+                  <span>
+                    {story.references.length}{' '}
+                    {story.references.length === 1 ? 'cited source' : 'cited sources'}
+                  </span>
+                ) : null}
+              </div>
             ) : null}
+          </div>
 
-            <StoryEnd
-              next={next}
-              previous={previous}
-              collectionLabel={collection?.label}
-              nextPosition={nextIndex >= 0 ? `${nextIndex + 1} of ${members.length}` : undefined}
-              chapters={chapters}
-              records={
-                <StoryRecords
-                  noun={noun}
-                  slug={doc.slug}
-                  linked={linkedRecords}
-                  records={citedRead.data}
-                  source={citedRead.source}
+          <div
+            className={
+              headings.length > 0 || presidentEntry
+                ? 'bs-folio__layout'
+                : 'bs-folio__layout bs-folio__layout--single'
+            }
+          >
+            <div className="bs-folio__main">
+              {presidentEntry ? <PresidentialProfileVectors entry={presidentEntry} /> : null}
+              <div className="bs-prose">
+                <StoryBody
+                  story={story}
+                  numerals
+                  renderFigure={({ figureId, writtenAsOf, fallback }) =>
+                    isFigureId(figureId) ? (
+                      <FigureEmbed
+                        id={figureId}
+                        fallback={fallback}
+                        {...(writtenAsOf ? { writtenAsOf } : {})}
+                      />
+                    ) : undefined
+                  }
                 />
-              }
-            />
+
+                {hasSources ? (
+                  <section className="bs-section" id="sources">
+                    <div className="bs-section__head">
+                      <h2 className="bs-section__title" id="sources-heading">
+                        Sources
+                      </h2>
+                      <span className="bs-section__meta">{story.references.length} references</span>
+                    </div>
+                    <StoryReferences references={story.references} headingId="sources-heading" />
+                  </section>
+                ) : null}
+
+                <div className="bs-section">
+                  <StoryEnd
+                    next={next}
+                    previous={previous}
+                    collectionLabel={collection?.label}
+                    nextPosition={
+                      nextIndex >= 0 ? `${nextIndex + 1} of ${members.length}` : undefined
+                    }
+                    chapters={chapters}
+                    records={
+                      <StoryRecords
+                        noun={noun}
+                        slug={doc.slug}
+                        linked={linkedRecords}
+                        records={citedRead.data}
+                        source={citedRead.source}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            {headings.length > 0 || presidentEntry ? (
+              <aside className="bs-folio__rail" aria-label="Contents">
+                <div className="bs-folio__card">
+                  <p className="bs-folio__card-title">In this {noun}</p>
+                  <ol className="bs-folio__toc">
+                    {presidentEntry ? (
+                      <li>
+                        <a href="#impact-scorecard" className="bs-folio__toc-link">
+                          12-area impact scorecard
+                        </a>
+                      </li>
+                    ) : null}
+                    {headings.map((heading) => (
+                      <li key={heading.id}>
+                        <a href={`#${heading.id}`} className="bs-folio__toc-link">
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))}
+                    {hasSources ? (
+                      <li className="bs-folio__toc-footer">
+                        <a href="#sources" className="bs-folio__toc-sources">
+                          Sources ({story.references.length})
+                        </a>
+                      </li>
+                    ) : null}
+                  </ol>
+                </div>
+              </aside>
+            ) : null}
           </div>
         </div>
       </article>
-    </PageFrame>
+    </main>
   );
 }

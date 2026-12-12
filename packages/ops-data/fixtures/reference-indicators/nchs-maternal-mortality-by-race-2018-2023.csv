@@ -1,0 +1,11 @@
+# Source: CDC National Center for Health Statistics (NCHS), National Vital Statistics System,
+# Health E-Stats: "Maternal Mortality Rates in the United States, 2023" (Table).
+# https://www.cdc.gov/nchs/data/hestat/maternal-mortality/2023/maternal-mortality-rates-2023.htm
+# Rate = maternal deaths per 100,000 live births; single-race non-Hispanic groups.
+year,black_non_hispanic_rate,white_non_hispanic_rate,overall_rate
+2018,37.3,14.9,17.4
+2019,44.0,17.9,20.1
+2020,55.3,19.1,23.8
+2021,69.9,26.6,32.9
+2022,49.5,19.0,22.3
+2023,50.3,14.5,18.6

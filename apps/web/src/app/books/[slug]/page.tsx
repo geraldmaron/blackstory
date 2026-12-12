@@ -3,8 +3,6 @@
  */
 import { notFound } from 'next/navigation';
 import { resolvePublicEntityView } from '../../../lib/public-data/source';
-import { buildExploreMapSource } from '../../../lib/map-experience/build-explore-map-source';
-import { exploreRecordHref } from '../../../lib/map-experience/url-state';
 import { loadBannedBooksListing } from '../../../lib/banned-books/public-source';
 import {
   buildBooksDetailViewModel,
@@ -40,12 +38,7 @@ export async function generateMetadata({ params }: BooksDetailPageProps) {
 async function resolveArchiveRecord(entityId: string): Promise<BookArchiveRecord | undefined> {
   const entity = (await resolvePublicEntityView(entityId)).data;
   if (!entity) return undefined;
-  const pinned = buildExploreMapSource([entity]).featureCollection.features.length > 0;
-  return {
-    href: `/entity/${entity.id}`,
-    name: entity.displayName,
-    ...(pinned ? { mapHref: exploreRecordHref(entity.id) } : {}),
-  };
+  return { href: `/entity/${entity.id}`, name: entity.displayName };
 }
 
 export default async function BooksDetailPage({ params }: BooksDetailPageProps) {

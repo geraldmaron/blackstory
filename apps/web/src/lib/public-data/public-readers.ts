@@ -19,3 +19,5 @@ export const fetchPublicEntityRedirect = postgresReaders.fetchPublicEntityRedire
 export const listPublicSearchIndexDocs = postgresReaders.listPublicSearchIndexDocs;
 export const listPublicLegalSnapshots = postgresReaders.listPublicLegalSnapshots;
 export const fetchMaterializedSnapshot = postgresReaders.fetchMaterializedSnapshot;
+export const listNewestPublicEntityAdditions = postgresReaders.listNewestPublicEntityAdditions;
+export type { PublicEntityAddition } from './postgres-readers';

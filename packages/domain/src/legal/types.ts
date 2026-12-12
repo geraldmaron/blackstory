@@ -20,6 +20,10 @@ export const LEGAL_SNAPSHOT_KINDS = [
   'constitutional-amendment',
   'landmark-case',
   'state-statute',
+  'executive-order',
+  'state-constitution',
+  'territorial-law',
+  'historical-proceeding',
 ] as const;
 export type LegalSnapshotKind = (typeof LEGAL_SNAPSHOT_KINDS)[number];
 

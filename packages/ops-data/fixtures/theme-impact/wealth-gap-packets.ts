@@ -12,6 +12,8 @@ export const WEALTH_GAP_SCOPE = 'nation:us-wealth-gap' as const;
 export const NATION_JURISDICTION = 'nation:US' as const;
 
 const NOW = '2026-07-25T12:00:00.000Z';
+// Revision that follows the 2026-12-10 store refresh (SCF and Census H-5 restated in 2025 dollars).
+const UPDATED = '2026-12-11T02:00:00.000Z';
 
 const DKKS_SOURCE = 'derenoncourt-wealth-of-two-nations';
 const DKKS_URL = 'https://www.elloraderenoncourt.com/us-inequality-data';
@@ -19,9 +21,14 @@ const DKKS_HUMAN =
   'Derenoncourt, Kim, Kuhn & Schularick, "Wealth of Two Nations: The U.S. Racial Wealth Gap, 1860–2020": benchmark-year mean per-capita white-to-Black wealth ratio.';
 
 const SCF_SOURCE = 'fed-survey-consumer-finances';
-const SCF_URL = 'https://www.federalreserve.gov/econres/scfindex.htm';
+// Medians are the Fed's public-data estimates, every year restated in 2025 dollars. The printed
+// 2025 report works from the internal data file and differs slightly ($49,100 and $311,900 for
+// 2022, $36,800 and $332,100 for 2025).
+const SCF_URL =
+  'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv';
+const SCF_RETRIEVED = '2026-12-11T00:59:28.013Z';
 const SCF_HUMAN =
-  'Federal Reserve Board, Survey of Consumer Finances: median household net worth by race/ethnicity.';
+  'Federal Reserve Board, Survey of Consumer Finances, interactive chartbook data (public-data estimates): median family net worth by race/ethnicity, in 2025 dollars.';
 
 const CENSUS_HOMEOWN_SOURCE = 'Census Bureau Historical Census of Housing Tables';
 // The linked Census page reports total 1970 homeownership, not race-specific rates. See the
@@ -34,6 +41,7 @@ const CENSUS_INCOME_URL =
   'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx';
 
 const RETRIEVED = '2026-07-26T00:00:00.000Z';
+const H5_RETRIEVED = '2026-12-11T01:04:49.804Z';
 
 /**
  * Mechanism-spine artifacts: primary-document-backed events the racial-wealth-gap
@@ -367,17 +375,17 @@ const OBS = {
     observationId: 'census-h5-median-hh-income-black-nation:nation:US:1972',
     spineId: 'spine-median-hh-income-black-us',
     metricId: 'census-h5-median-hh-income-black-nation',
-    estimate: 37250,
+    estimate: 38170,
     unit: 'USD',
     referencePeriod: '1972',
-    label: 'Median household income, Black householders (1972, 2024 dollars)',
+    label: 'Median household income, Black householders (1972, 2025 dollars)',
     provenance: {
       source: CENSUS_INCOME_SOURCE,
       sourceUrl: CENSUS_INCOME_URL,
-      retrievedAt: NOW,
-      contentHash: '23170bebf08194faf9ecd7320af877f57d1f0353414f42dea1ec519284685f2b',
+      retrievedAt: H5_RETRIEVED,
+      contentHash: '98fac8c6f3b5969889aca47c2daebe74687cddd6093f6874db8fc960640d33a3',
       humanCitation:
-        'U.S. Census Bureau, Historical Household Income Tables H-5, Black householders, 1972.',
+        'U.S. Census Bureau, Historical Household Income Tables H-5, Black householders, 1972, in 2025 dollars.',
     },
   },
   incomeWhite1972: {
@@ -385,35 +393,35 @@ const OBS = {
     observationId: 'spine:spine-median-hh-income-white-us:1972',
     spineId: 'spine-median-hh-income-white-us',
     metricId: 'census-h5-median-hh-income-white-nation',
-    estimate: 64730,
+    estimate: 66320,
     unit: 'USD',
     referencePeriod: '1972',
-    label: 'Median household income, White householders (1972, 2024 dollars)',
+    label: 'Median household income, White non-Hispanic householders (1972, 2025 dollars)',
     provenance: {
       source: CENSUS_INCOME_SOURCE,
       sourceUrl: CENSUS_INCOME_URL,
-      retrievedAt: NOW,
+      retrievedAt: H5_RETRIEVED,
       // Spine refs carry no canonical content_hash of their own; bind to the
       // underlying source row (census-h5-median-hh-income-white-nh-nation:1972,
-      // estimate 64730), the real content this spliced spine value derives from.
-      contentHash: 'a813fa452ea4b0d5072b6a80e1fe17d05f200a4b60be47a4561f7f4746729ff8',
+      // estimate 66320), the real content this spliced spine value derives from.
+      contentHash: '4fd222fbf78350744dcc7bd1ea33c75037467d47224c6716f534f032ae2c1919',
       humanCitation:
-        'U.S. Census Bureau, Historical Household Income Tables H-5, White householders, 1972 (spine series spine-median-hh-income-white-us; series begins 1972).',
+        'U.S. Census Bureau, Historical Household Income Tables H-5, White non-Hispanic householders, 1972, in 2025 dollars (spine series spine-median-hh-income-white-us; series begins 1972).',
     },
   },
   scfBlack2022: {
     observationId: 'obs:scf-median-wealth-black-nation:nation:US:2022',
     spineId: 'spine-wealth-ratio-median-hh-white-black-us',
     metricId: 'scf-median-wealth-black-nation',
-    estimate: 44900,
+    estimate: 48262,
     unit: 'USD',
     referencePeriod: '2022',
-    label: 'Median household net worth, Black families (2022 SCF)',
+    label: 'Median family net worth, Black families (2022 SCF, 2025 dollars)',
     provenance: {
       source: SCF_SOURCE,
       sourceUrl: SCF_URL,
-      retrievedAt: NOW,
-      contentHash: 'dba83f29e70701e9cf3a71a0a9a53e4c523734e9b13175ca0f6b60925a0b1896',
+      retrievedAt: SCF_RETRIEVED,
+      contentHash: '73ec149a749c321f591ac0e4ab59869648798c8558d6e691d9d99c069e605370',
       humanCitation: `${SCF_HUMAN} Black families, 2022.`,
     },
   },
@@ -421,33 +429,85 @@ const OBS = {
     observationId: 'obs:scf-median-wealth-white-nation:nation:US:2022',
     spineId: 'spine-wealth-ratio-median-hh-white-black-us',
     metricId: 'scf-median-wealth-white-nation',
-    estimate: 285000,
+    estimate: 311143,
     unit: 'USD',
     referencePeriod: '2022',
-    label: 'Median household net worth, White (non-Hispanic) families (2022 SCF)',
+    label: 'Median family net worth, White non-Hispanic families (2022 SCF, 2025 dollars)',
     provenance: {
       source: SCF_SOURCE,
       sourceUrl: SCF_URL,
-      retrievedAt: NOW,
-      contentHash: 'c0888ae94b6f822d748087894e2949525a81a3bfc90477786ddc2013bb299c99',
+      retrievedAt: SCF_RETRIEVED,
+      contentHash: '9c342310cea205e1885e6cacf4165976f29804e8117e77dfa65c575d2ab51ac5',
       humanCitation: `${SCF_HUMAN} White non-Hispanic families, 2022.`,
     },
   },
+  scfBlack2025: {
+    observationId: 'obs:scf-median-wealth-black-nation:nation:US:2025',
+    spineId: 'spine-wealth-ratio-median-hh-white-black-us',
+    metricId: 'scf-median-wealth-black-nation',
+    estimate: 36420,
+    unit: 'USD',
+    referencePeriod: '2025',
+    label: 'Median family net worth, Black families (2025 SCF, 2025 dollars)',
+    provenance: {
+      source: SCF_SOURCE,
+      sourceUrl: SCF_URL,
+      retrievedAt: SCF_RETRIEVED,
+      contentHash: '9906b8ea5abd8a2d85faed49931605905fab272351cdba367f9aba163829bd01',
+      humanCitation: `${SCF_HUMAN} Black families, 2025.`,
+    },
+  },
+  scfWhite2025: {
+    observationId: 'obs:scf-median-wealth-white-nation:nation:US:2025',
+    spineId: 'spine-wealth-ratio-median-hh-white-black-us',
+    metricId: 'scf-median-wealth-white-nation',
+    estimate: 332120,
+    unit: 'USD',
+    referencePeriod: '2025',
+    label: 'Median family net worth, White non-Hispanic families (2025 SCF, 2025 dollars)',
+    provenance: {
+      source: SCF_SOURCE,
+      sourceUrl: SCF_URL,
+      retrievedAt: SCF_RETRIEVED,
+      contentHash: '9a2847d45986e542bf7fd2b5ee538b69e9789cff85009fe64640cf0c56c05730',
+      humanCitation: `${SCF_HUMAN} White non-Hispanic families, 2025.`,
+    },
+  },
+  // The ratio rows are what seed-spine-series-clean.ts derives from the restated medians
+  // (estimate = white / Black, as the store returns it, to 15 significant digits; contentHash =
+  // sha256 of metric|year|white|Black).
   scfRatio2022: {
     observationId: 'obs:scf-wealth-ratio-white-black-nation:nation:US:2022',
     spineId: 'spine-wealth-ratio-median-hh-white-black-us',
     metricId: 'scf-wealth-ratio-white-black-nation',
-    estimate: 6.34743875278396,
+    estimate: 6.4469561974224,
     unit: 'ratio',
     referencePeriod: '2022',
-    label: 'White-to-Black median household wealth ratio (2022 SCF)',
+    label: 'White-to-Black median family wealth ratio (2022 SCF)',
     provenance: {
       source: SCF_SOURCE,
-      sourceUrl:
-        'https://www.federalreserve.gov/econres/notes/feds-notes/greater-wealth-greater-uncertainty-changes-in-racial-inequality-in-the-survey-of-consumer-finances-accessible-20231018.htm',
-      retrievedAt: NOW,
-      contentHash: '0289da9876d532e28c4e7fa87a0a3310c95c7286d0de108b54f197ce6865dc9b',
-      humanCitation: `${SCF_HUMAN} White-to-Black median ratio, 2022.`,
+      sourceUrl: SCF_URL,
+      retrievedAt: UPDATED,
+      contentHash: '71821d2c4172a09eb62a4ce7c4fee0e3e44c9042b1313aa4964d2da8191a4d53',
+      humanCitation:
+        'White-to-Black median family net worth ratio, 2022, computed from the Survey of Consumer Finances medians in 2025 dollars.',
+    },
+  },
+  scfRatio2025: {
+    observationId: 'obs:scf-wealth-ratio-white-black-nation:nation:US:2025',
+    spineId: 'spine-wealth-ratio-median-hh-white-black-us',
+    metricId: 'scf-wealth-ratio-white-black-nation',
+    estimate: 9.11916529379462,
+    unit: 'ratio',
+    referencePeriod: '2025',
+    label: 'White-to-Black median family wealth ratio (2025 SCF)',
+    provenance: {
+      source: SCF_SOURCE,
+      sourceUrl: SCF_URL,
+      retrievedAt: UPDATED,
+      contentHash: '1fd2d943e2e7746ca310a12d117628f1374c618058357042686991e1398075dd',
+      humanCitation:
+        'White-to-Black median family net worth ratio, 2025, computed from the Survey of Consumer Finances medians in 2025 dollars.',
     },
   },
 } as const;
@@ -458,15 +518,15 @@ const SUMMARY = [
   '1921. In [[ent_greenwood_district_001|Greenwood]], thirty-five blocks on the north side of Tulsa, you have built something: banks, theaters, doctors, a grocery you own. Over two days the [[disc_tulsa_race_massacre_q1824714|Tulsa Race Massacre]] burns it to the ground. The national wealth ledger that decade reads about eleven to one. The series is national and the place is Greenwood; the number is not Greenwood’s alone.',
   'The New Deal and the postwar boom build the modern American middle class, largely on federal help that reached Black families weakly. The Social Security Act of 1935 excludes agricultural labor and domestic service, the two jobs that then held most Black workers. The 1944 GI Bill funds college and home loans through local banks and colleges that, in the segregated South, would not serve Black veterans. These are placed beside the gap, not asserted as its single cause.',
   '1968. You are reaching for the ladder everyone says is there. Two years later the census counts about forty-two Black families owning their home for every hundred, against about sixty-five white families, a gap of more than twenty homes in every hundred. When the household-income tape first measures both groups side by side, in 1972, a white family’s median sits close to one and three-quarter times a Black family’s.',
-  '2022. You check your accounts. The Survey of Consumer Finances puts a typical Black family’s net worth at $44,900 against a typical white family’s $285,000, still about six to one. Counted per person rather than per household, the long benchmark series lands near seven to one. Either way the ratio has barely moved in four decades.',
-  'Closing chart: the white-to-Black wealth ratio from 1860 to 2022, drawn as two distinguished segments (the per-capita mean back to 1860 and the household median from 1989), kept apart rather than spliced into one line. The century-long fall halts around 1980 and the post-1980 stall is marked where it flattens.',
+  '2022. You check your accounts. The Survey of Consumer Finances puts a typical Black family’s net worth at $48,262 against a typical white family’s $311,143, both in 2025 dollars, about six and a half to one. Three years later the same survey reads $36,420 against $332,120, about nine to one. Counted per person rather than per household, the long benchmark series ends in 2019 at about six and a half to one. By either count the distance is still more than six to one.',
+  'Closing chart: the white-to-Black wealth ratio from 1860 to 2025, drawn as two distinguished segments (the per-capita mean back to 1860 and the household median from 1989), kept apart rather than spliced into one line. The century-long fall halts around 1980 and the post-1980 stall is marked where it flattens.',
   'Sources: Derenoncourt, Kim, Kuhn & Schularick per-capita wealth ratios; Federal Reserve Survey of Consumer Finances household medians and ratio; U.S. Census historical homeownership and household-income tables. The series sit next to one another across eras. Co-movement is context, not proof that one year’s rule set the next century’s gap.',
 ].join('\n\n');
 
 const METHOD_NOTE = [
   'Two wealth series appear together and are kept visually distinct rather than spliced. The per-capita mean ratio (Derenoncourt, Kim, Kuhn & Schularick; spine-wealth-ratio-white-black-us) runs on benchmark years from 1860 to 2019. The emancipation-era readings (about fifty-six to one in 1860, about twenty-one to one in 1870) sit over a denominator near zero and are benchmark points, not annual figures.',
-  'The household-median ratio (Survey of Consumer Finances; spine-wealth-ratio-median-hh-white-black-us) runs triennially from 1989 to 2022 and measures a different construct (median household net worth, not per-capita mean), so the two segments are never averaged or joined.',
-  'The 1921 figure is the national 1922 benchmark; no Greenwood-specific wealth series exists, so the place is named while the number stays national. Homeownership is the 1970 decennial (nearest to 1968). The white-householder household-income series in this spine begins in 1972, so the income comparison uses 1972 rather than 1968. The per-capita benchmark series ends at 2019, so the most recent per-capita point is 2019, not 2020.',
+  'The household-median ratio (Survey of Consumer Finances; spine-wealth-ratio-median-hh-white-black-us) runs triennially from 1989 to 2025 and measures a different construct (median family net worth, not per-capita mean), so the two segments are never averaged or joined. The Federal Reserve restates every survey year in the newest year’s dollars at each release, so all of these medians are in 2025 dollars. They are the Fed’s public-data estimates, the series behind its interactive chartbook and its public historical tables. The Fed’s own publications work from the internal version of the survey, which the public file alters slightly to protect respondents’ privacy, and they give slightly different medians: a 2023 FEDS Note put 2022 at $44,900 and $285,000 in 2022 dollars, and the printed 2025 report gives $49,100 and $311,900 for 2022 and $36,800 and $332,100 for 2025 in 2025 dollars. The ratio is white median over Black median from the public-data rows: about 6.4 for 2022 and about 9.1 for 2025 (about 6.4 and 9.0 on the printed figures).',
+  'The 1921 figure is the national 1922 benchmark; no Greenwood-specific wealth series exists, so the place is named while the number stays national. Homeownership is the 1970 decennial (nearest to 1968). The white-householder household-income series in this spine begins in 1972, so the income comparison uses 1972 rather than 1968; both incomes are Census Table H-5 medians in 2025 dollars. The per-capita benchmark series ends at 2019, so the most recent per-capita point is 2019, not 2020.',
   'The per-capita benchmark series is read at more than its endpoints: the 1880 (about 19.0), 1890 (about 14.9), and 1900 (about 11.4) benchmarks are shown so the century-long fall reads as a slow, incomplete decline rather than a jump from 1870 to the 1920s. These are the existing DKKS benchmark rows, not new derivations.',
   'Eight primary-document-backed artifacts sit on the packet, each with a checkable T1-T3 source: the Savannah Colloquy minutes (1865, Freedmen and Southern Society Project), Special Field Orders No. 15 (1865, Library of Congress / National Archives), the Freedman’s Savings Bank failure (1874, OCC history; National Archives Prologue), the Tulsa Tribune’s May 31, 1921 front page (Library of Congress; 2001 commission transcription), the Social Security Act’s exclusion of agricultural and domestic labor (1935, SSA full text), the GI Bill’s local administration (1944, Turner & Bound, NBER WP 9044), the Fair Housing Act’s declaration of policy (1968, govinfo), and the 2001 Oklahoma commission report on the Tulsa massacre (Oklahoma Historical Society). They are placed beside the ratio as mechanism context; the packet stance stays juxtaposition, with no causal-claim ids. Where the record itself is disputed (the 1935 exclusion’s motive; the 1921 death toll; the Tribune’s alleged lynching editorial), the dispute is stated rather than resolved. Narrative facts in the companion article follow docs/methodology/chapter-fact-validation.md: two independent fetched sources per fact, or a named primary-record holder attributed in the sentence.',
   'The DKKS convergence-dynamics literature is cited for method context only; nothing in the narrative claims one era’s policy caused a later gap.',
@@ -504,6 +564,9 @@ export const wealthGapPackets = [
       OBS.scfBlack2022,
       OBS.scfWhite2022,
       OBS.scfRatio2022,
+      OBS.scfBlack2025,
+      OBS.scfWhite2025,
+      OBS.scfRatio2025,
     ],
     derived: [],
     artifacts: MECHANISM_ARTIFACTS,
@@ -512,6 +575,6 @@ export const wealthGapPackets = [
     binding_purpose: 'story',
     status: 'review',
     created_at: NOW,
-    updated_at: NOW,
+    updated_at: UPDATED,
   },
 ] as const;

@@ -1,0 +1,124 @@
+# Source: U.S. Census Bureau - CPS ASEC - Table H-5 "Median and Mean Household Income by Race and
+# Hispanic Origin of Householder: 1967 to 2025" - median income in 2025 constant dollars.
+# https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx
+# SHA-256 of xlsx: aa2d2fda0e75ce1fae39ce2e95b7890279c3301b2ae602ef064695a9b3b2624e
+# Census restates every year in the newest year's dollars at each release. Replace the whole series.
+# White NH series only goes back to 1972 in the source table (real gap before that).
+# GENERATED from the table on 2026-12-10 and not typed. Where the table prints a year twice
+# (2013 and 2017 - two processing systems) the row with no footnote is used if there is one
+# and otherwise the first listed - the same rows this fixture has always carried.
+# The Black series is the "Black" rows through 2001 and "Black Alone" from 2002. The White
+# non-Hispanic series is "White - Not Hispanic" through 2001 and "White Alone - Not Hispanic" after.
+Year,Race,MetricId,MedianIncome2025Dollars
+2025,Black Alone,census-h5-median-hh-income-black-nation,59980
+2025,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,96710
+2024,Black Alone,census-h5-median-hh-income-black-nation,57210
+2024,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,94010
+2023,Black Alone,census-h5-median-hh-income-black-nation,59380
+2023,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,93610
+2022,Black Alone,census-h5-median-hh-income-black-nation,57740
+2022,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,88540
+2021,Black Alone,census-h5-median-hh-income-black-nation,56820
+2021,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,91760
+2020,Black Alone,census-h5-median-hh-income-black-nation,56570
+2020,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,92660
+2019,Black Alone,census-h5-median-hh-income-black-nation,56430
+2019,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,94450
+2018,Black Alone,census-h5-median-hh-income-black-nation,52120
+2018,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,89020
+2017,Black Alone,census-h5-median-hh-income-black-nation,51760
+2017,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,87610
+2016,Black Alone,census-h5-median-hh-income-black-nation,51660
+2016,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,85090
+2015,Black Alone,census-h5-median-hh-income-black-nation,48700
+2015,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,83080
+2014,Black Alone,census-h5-median-hh-income-black-nation,46680
+2014,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79470
+2013,Black Alone,census-h5-median-hh-income-black-nation,47250
+2013,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,80690
+2012,Black Alone,census-h5-median-hh-income-black-nation,45110
+2012,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,77180
+2011,Black Alone,census-h5-median-hh-income-black-nation,44470
+2011,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,76460
+2010,Black Alone,census-h5-median-hh-income-black-nation,45710
+2010,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,77480
+2009,Black Alone,census-h5-median-hh-income-black-nation,47000
+2009,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,78550
+2008,Black Alone,census-h5-median-hh-income-black-nation,49150
+2008,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79770
+2007,Black Alone,census-h5-median-hh-income-black-nation,50510
+2007,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,81790
+2006,Black Alone,census-h5-median-hh-income-black-nation,48830
+2006,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,80070
+2005,Black Alone,census-h5-median-hh-income-black-nation,48500
+2005,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79820
+2004,Black Alone,census-h5-median-hh-income-black-nation,48670
+2004,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79100
+2003,Black Alone,census-h5-median-hh-income-black-nation,49140
+2003,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79200
+2002,Black Alone,census-h5-median-hh-income-black-nation,49120
+2002,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79370
+2001,Black Alone,census-h5-median-hh-income-black-nation,50490
+2001,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79340
+2000,Black Alone,census-h5-median-hh-income-black-nation,51980
+2000,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,79930
+1999,Black Alone,census-h5-median-hh-income-black-nation,50580
+1999,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,80030
+1998,Black Alone,census-h5-median-hh-income-black-nation,46900
+1998,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,78510
+1997,Black Alone,census-h5-median-hh-income-black-nation,46970
+1997,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,76090
+1996,Black Alone,census-h5-median-hh-income-black-nation,44980
+1996,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,74290
+1995,Black Alone,census-h5-median-hh-income-black-nation,44020
+1995,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,73090
+1994,Black Alone,census-h5-median-hh-income-black-nation,42310
+1994,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,70690
+1993,Black Alone,census-h5-median-hh-income-black-nation,40170
+1993,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,70270
+1992,Black Alone,census-h5-median-hh-income-black-nation,39520
+1992,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,70150
+1991,Black Alone,census-h5-median-hh-income-black-nation,40640
+1991,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,69840
+1990,Black Alone,census-h5-median-hh-income-black-nation,41820
+1990,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,71540
+1989,Black Alone,census-h5-median-hh-income-black-nation,42460
+1989,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,72940
+1988,Black Alone,census-h5-median-hh-income-black-nation,40220
+1988,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,72490
+1987,Black Alone,census-h5-median-hh-income-black-nation,39840
+1987,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,71720
+1986,Black Alone,census-h5-median-hh-income-black-nation,39630
+1986,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,70350
+1985,Black Alone,census-h5-median-hh-income-black-nation,39580
+1985,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,68030
+1984,Black Alone,census-h5-median-hh-income-black-nation,37210
+1984,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,66670
+1983,Black Alone,census-h5-median-hh-income-black-nation,35770
+1982,Black Alone,census-h5-median-hh-income-black-nation,35880
+1982,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,64380
+1981,Black Alone,census-h5-median-hh-income-black-nation,35960
+1981,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,65010
+1980,Black Alone,census-h5-median-hh-income-black-nation,37500
+1980,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,66240
+1979,Black Alone,census-h5-median-hh-income-black-nation,39190
+1979,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,67700
+1978,Black Alone,census-h5-median-hh-income-black-nation,39850
+1978,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,67560
+1977,Black Alone,census-h5-median-hh-income-black-nation,38100
+1977,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,65850
+1976,Black Alone,census-h5-median-hh-income-black-nation,38060
+1976,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,65310
+1975,Black Alone,census-h5-median-hh-income-black-nation,37720
+1975,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,63300
+1974,Black Alone,census-h5-median-hh-income-black-nation,38410
+1974,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,65140
+1973,Black Alone,census-h5-median-hh-income-black-nation,39280
+1973,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,67320
+1972,Black Alone,census-h5-median-hh-income-black-nation,38170
+1972,White Alone Not Hispanic,census-h5-median-hh-income-white-nh-nation,66320
+1971,Black Alone,census-h5-median-hh-income-black-nation,37060
+1970,Black Alone,census-h5-median-hh-income-black-nation,38350
+1969,Black Alone,census-h5-median-hh-income-black-nation,38440
+1968,Black Alone,census-h5-median-hh-income-black-nation,36000
+1967,Black Alone,census-h5-median-hh-income-black-nation,34050

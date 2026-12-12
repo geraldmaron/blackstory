@@ -719,24 +719,13 @@ test('name_overlap does not block an in-place correction of a row already live u
  * Report content and location blockers before name overlap so the reason identifies the first
  * actionable constraint.
  */
-const shortNrhpTemplateRow = (overrides: Partial<LandscapePublishRow> = {}): LandscapePublishRow =>
-  nrhpRow({
-    id: 'nrhp-black-heritage-100011560',
-    display_name: 'Lincoln School',
-    summary:
-      'Lincoln School is a building in Marceline, Linn County, Missouri listed on the National ' +
-      'Register of Historic Places on March 20, 2025 for its significance in Black heritage and ' +
-      "architecture. The National Park Service's National Register program recognizes it as a " +
-      'documented site of African American historical importance.',
-    canonical_url: 'https://npgallery.nps.gov/AssetDetail/NRIS/100011560',
-    payload: { refnum: '100011560', areaOfSignificance: 'ETHNIC HERITAGE-BLACK' },
-    ...overrides,
-  });
-
 test('a name-overlapping candidate that is also too short reports the length, not the collision', () => {
-  const row = shortNrhpTemplateRow({ name_overlap: true });
+  const row = enrichedRow({
+    name_overlap: true,
+    summary: 'Historically significant schoolhouse founded in 1898 by Black educators.',
+  });
   const length = row.summary!.length;
-  assert.ok(length >= 319 && length <= 392, `fixture must sit in the measured band, got ${length}`);
+  assert.ok(length > 0 && length < 160, `fixture must sit below the 160-char floor, got ${length}`);
 
   const result = gateWithReviewedClaims({
     row,

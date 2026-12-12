@@ -14,6 +14,8 @@ import {
 export const LEGAL_SEED_RELEASE_ID = 'legal-seed-2026-08-03';
 
 const REVIEWED_AT = '2026-08-03';
+// Date the plain-language explainer text was last checked.
+const EXPLAINER_REVIEWED_AT = '2026-12-10';
 const RETRIEVED_AT = '2026-08-03T00:00:00.000Z';
 const CAPTURE_STAMP = '20260803000000';
 
@@ -34,6 +36,7 @@ function explainer(
   rightsToday: LegalPlainLanguageExplainer['rightsToday'],
   primarySources: LegalPlainLanguageExplainer['primarySources'],
   termOfArtLinks?: LegalPlainLanguageExplainer['termOfArtLinks'],
+  now?: { standing?: string; today?: readonly string[] },
 ): LegalPlainLanguageExplainer {
   return {
     whatItSays,
@@ -41,8 +44,10 @@ function explainer(
     whyItMatters,
     rightsToday,
     primarySources,
-    reviewedAt: REVIEWED_AT,
+    reviewedAt: EXPLAINER_REVIEWED_AT,
     ...(termOfArtLinks !== undefined ? { termOfArtLinks } : {}),
+    ...(now?.standing !== undefined ? { standing: now.standing } : {}),
+    ...(now?.today !== undefined ? { today: now.today } : {}),
   };
 }
 
@@ -159,7 +164,7 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
     topics: ['housing'],
     citation: {
       canonicalCitation:
-        'Pub. L. 90-284, tit. VIII, § 801, 82 Stat. 81 (Apr. 11, 1968) (codified as amended at 42 U.S.C. §§ 3601-3631)',
+        'Pub. L. 90-284, tit. VIII, 82 Stat. 81 (Apr. 11, 1968) (codified as amended principally at 42 U.S.C. §§ 3601-3619)',
       licenseTag: 'public-domain',
       archive: archive(
         'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section3604&num=0&edition=prelim',
@@ -187,10 +192,7 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
       licenseTag: 'public-domain',
       // Was pointed at eCFR, which publishes regulations only and has no title-42 part 1983.
       // Section 1983 is statute; the OLRC U.S. Code is its authoritative online text.
-      archive: archive(
-        'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1983&num=0&edition=prelim',
-        '1996-10-19:Pub. L. 104-317',
-      ),
+      archive: archive('https://uscode.house.gov/us/usc/t42/s1983/', '1996-10-19:Pub. L. 104-317'),
     },
     externalIds: [{ source: 'us-code-olrc', externalId: 'title42/section1983' }],
     factId: 'BB-F-000013',
@@ -320,7 +322,7 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
     topics: ['voting'],
     citation: {
       canonicalCitation:
-        'Election Integrity Act of 2021, S.B. 202, 2021-2022 Reg. Sess. (Ga. 2021) (codified as amended in O.C.G.A. tit. 21, ch. 2), effective Mar. 25, 2021',
+        'Election Integrity Act of 2021, S.B. 202, 2021-2022 Reg. Sess. (Ga. 2021) (codified as amended in O.C.G.A. tit. 21, ch. 2), approved Mar. 25, 2021; secs. 21, 23, 25, 27, 28 and 29 effective July 1, 2021',
       licenseTag: 'link-only',
       // Was a placeholder hash against the bill landing page, which renders client-side and
       // carries no bill text. Points at the as-passed engrossment PDF instead.
@@ -360,7 +362,7 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
   {
     snapshotId: 'legal-cra-1964',
     explainer: explainer(
-      'The Civil Rights Act of 1964 (Pub. L. 88-352) bans discrimination based on race, color, religion, sex, or national origin in public accommodations and employment.',
+      'The Civil Rights Act of 1964 (Pub. L. 88-352) bans discrimination in public accommodations based on race, color, religion, or national origin. It bans job discrimination on those grounds and also on the basis of sex.',
       [
         'Title II opened hotels, restaurants, and theaters to all customers regardless of race.',
         'Title VII created the Equal Employment Opportunity Commission to investigate workplace discrimination.',
@@ -370,7 +372,7 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
         'Before 1964, "Whites Only" signs were legal in much of the South. Black travelers could be turned away from motels and diners.',
         'The Act gave federal courts a direct tool to strike down segregation laws that states had kept for decades.',
         "Title VI's funding leverage desegregated Southern hospitals and school districts in a few years — faster than a decade of case-by-case lawsuits after Brown.",
-        'Title VII became the main legal engine of Black economic advancement: in Griggs v. Duke Power Co. (1971) the Supreme Court read it to reach hiring practices that screen out Black applicants in effect, not just by intent.',
+        "In Griggs v. Duke Power Co. (1971), the Supreme Court read Title VII to reach hiring rules that screened out Black workers in effect, not just by intent. Duke Power's diploma and test requirements failed because the company had not shown they were related to doing the jobs.",
       ],
       [
         {
@@ -378,19 +380,19 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           agencyUrl: 'https://www.eeoc.gov/filing-charge-discrimination',
         },
         {
-          label: 'Report housing discrimination (HUD)',
+          label: 'Report housing discrimination to HUD (Fair Housing Act)',
           agencyUrl: 'https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint',
         },
       ],
       [
         {
-          label: 'Congress.gov — Pub. L. 88-352',
           url: 'https://api.congress.gov/v3/law/88/pub/352',
+          label: 'Congress.gov — Pub. L. 88-352',
           licenseTag: 'public-domain',
         },
         {
-          label: 'Statutes at Large — 78 Stat. 241 (GovInfo)',
           url: 'https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf',
+          label: 'Statutes at Large — 78 Stat. 241 (GovInfo)',
           licenseTag: 'public-domain',
         },
       ],
@@ -400,21 +402,30 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/public_accommodation',
         },
       ],
+      {
+        standing:
+          'The Civil Rights Act of 1964 is still in force as amended. Its employment title, Title VII, starts at 42 U.S.C. 2000e, and Section 2000e-2 lists the job practices it makes unlawful.',
+        today: [
+          'On April 17, 2024, in Muldrow v. City of St. Louis, the Supreme Court held that a worker suing over a discriminatory job transfer must show some harm, but not significant harm.',
+          'On June 5, 2025, in Ames v. Ohio Department of Youth Services, the Court held that Title VII does not set a higher bar for plaintiffs who belong to a majority group.',
+          "On June 9, 2026, the Justice Department's Office of Legal Counsel told the EEOC that its Title VII disparate-impact guidelines are unconstitutional. An OLC opinion is legal advice inside the executive branch, and it does not change the law. On December 8, 2026, the EEOC voted 2 to 1 to rescind the selection standards in those guidelines, 29 CFR Part 1607. The rule takes effect 30 days after it is published in the Federal Register.",
+        ],
+      },
     ),
   },
   {
     snapshotId: 'legal-vra-1965',
     explainer: explainer(
-      'The Voting Rights Act of 1965 (Pub. L. 89-110) outlawed literacy tests and required federal oversight of election changes in places with a history of voting discrimination.',
+      'The Voting Rights Act of 1965 (Pub. L. 89-110) suspended literacy tests in the places it covered. There it also required federal approval of election changes. Congress extended the test ban to the whole country in 1970 and removed its end date in 1975.',
       [
         'Section 2 bans any voting practice that denies or limits the right to vote based on race.',
         'Section 5 (preclearance) required covered jurisdictions to get federal approval before changing election rules — until Shelby County v. Holder (2013).',
-        'Section 203 requires bilingual election materials in areas with large language-minority populations.',
+        'Section 203 requires election materials in certain minority languages in places the Census Bureau identifies. The law sets the test, using counts of voting-age citizens with limited English and illiteracy rates.',
       ],
       [
         'Literacy tests were used for decades to block Black voters who had been denied equal education.',
         'The statute opens by declaring its purpose: "To enforce the fifteenth amendment to the Constitution of the United States." Congress passed it 95 years after that Amendment was ratified.',
-        "Section 2 remains the operative tool. In Allen v. Milligan, 599 U.S. 1 (2023), the Court affirmed a ruling that Alabama's congressional map likely violated Section 2, leaving the long-standing Thornburg v. Gingles framework in place.",
+        "In Allen v. Milligan, 599 U.S. 1 (2023), the Court affirmed a ruling that Alabama's congressional map likely violated Section 2.",
       ],
       [
         {
@@ -428,17 +439,26 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'Congress.gov — Pub. L. 89-110',
           url: 'https://api.congress.gov/v3/law/89/pub/110',
+          label: 'Congress.gov — Pub. L. 89-110',
           licenseTag: 'public-domain',
         },
         {
-          label: 'Statutes at Large — 79 Stat. 437 (GovInfo)',
           url: 'https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf',
+          label: 'Statutes at Large — 79 Stat. 437 (GovInfo)',
           licenseTag: 'public-domain',
         },
       ],
       [{ term: 'preclearance', wexUrl: 'https://www.law.cornell.edu/wex/preclearance' }],
+      {
+        standing:
+          'The Voting Rights Act is in force. Shelby County v. Holder (2013) ended automatic preclearance under the Section 4(b) formula, but courts can still order preclearance under Section 3(c). Louisiana v. Callais (April 29, 2026) narrowed Section 2 challenges to district maps.',
+        today: [
+          'In Callais, the Court held that Section 2 reaches a districting map only when the evidence supports a strong inference of intentional discrimination. The state must have drawn its districts to give minority voters less opportunity because of their race.',
+          'The majority said it did not overrule Allen v. Milligan (2023), but it updated the Thornburg v. Gingles test that courts use for these claims.',
+          "On June 2, 2026, the Court stayed a lower-court order and let Alabama use the congressional map that court had blocked. The Court said Alabama was likely to win on the merits. A stay is temporary and is not a final ruling that the map is lawful. On December 7, 2026, the Court set Alabama's appeal, No. 26-117, for its December 11 conference.",
+        ],
+      },
     ),
   },
   {
@@ -453,8 +473,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       [
         'School segregation was the legal backbone of Jim Crow. Brown opened the door to the modern civil-rights movement.',
         'Many districts resisted for years; federal troops were sent to Little Rock Central High School in 1957.',
-        'Resistance ran deep: Prince Edward County, Virginia closed its entire public school system from 1959 to 1964 rather than integrate, leaving Black children without public schooling for five years.',
-        'Real desegregation barely moved until the Civil Rights Act of 1964 let the federal government cut funding to segregated districts; Southern school integration then rose sharply through the 1970s, though many districts have resegregated since.',
+        'Prince Edward County, Virginia, did not reopen its public schools in the fall of 1959 rather than integrate. They were still closed in 1964, when the Supreme Court held that closing them while other Virginia counties kept schools open denied Black students equal protection.',
+        'A decade after Brown, little had changed in the South. In the 1963-64 school year, barely 1 percent of Southern Black children attended a school with any white students. Title VI of the Civil Rights Act of 1964 made school districts that discriminated by race ineligible for federal money. As federal school funding grew, that rule pushed many districts to desegregate.',
+        'In Green v. County School Board (1968), the Court rejected a Virginia "freedom-of-choice" plan that left 85 percent of a county\'s Black students in the all-Black school. By 1968, 32 percent of Southern Black students attended a school with white students. By the 1972-73 school year, the figure was 91 percent.',
       ],
       [
         {
@@ -468,18 +489,18 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'U.S. Reports, 347 U.S. 483 (Library of Congress scan)',
           url: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep347/usrep347483/usrep347483.pdf',
+          label: 'U.S. Reports, 347 U.S. 483 (Library of Congress scan)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'CourtListener — Brown v. Board',
           url: 'https://www.courtlistener.com/opinion/108713/brown-v-board-of-education/',
+          label: 'CourtListener — Brown v. Board',
           licenseTag: 'public-domain',
         },
         {
-          label: 'Oyez case summary (link + attributed quote only)',
           url: 'https://www.oyez.org/cases/1940-1955/347us483',
+          label: 'Oyez case summary (link + attributed quote only)',
           licenseTag: 'link-only',
         },
       ],
@@ -489,6 +510,10 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/equal_protection',
         },
       ],
+      {
+        standing:
+          'Brown v. Board of Education is still good law. It held that in public education, separate schools are "inherently unequal." In 2023, the Supreme Court majority in Students for Fair Admissions described Brown as the case that overturned Plessy "for good."',
+      },
     ),
   },
   {
@@ -496,9 +521,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
     explainer: explainer(
       "Shelby County v. Holder, 570 U.S. 529 (2013), struck down the Voting Rights Act's coverage formula that determined which states needed federal preclearance for election changes.",
       [
-        'The Court held only Section 4(b), the coverage formula, unconstitutional. It wrote that it "issue[d] no holding on §5 itself" — but with no formula, no jurisdiction is covered, so preclearance stopped operating.',
+        'The Court held only Section 4(b), the coverage formula, unconstitutional. It wrote that it "issue[d] no holding on §5 itself." With no formula, no place is covered, so automatic preclearance stopped. Courts can still order preclearance for a state or locality under Section 3(c).',
         'The Court said the formula rested on 40-year-old voting-test data rather than "current conditions."',
-        'Section 2 still bans discriminatory voting practices nationwide, and voters must sue after the fact rather than have changes reviewed in advance.',
+        'Section 2 still bans discriminatory voting practices nationwide. Voters must file a lawsuit to use it, but they can ask a court to block a rule before an election. Since Louisiana v. Callais (April 29, 2026), a challenge to a district map needs evidence that supports a strong inference of intentional racial discrimination.',
         'Congress has not enacted a new coverage formula since the decision.',
       ],
       [
@@ -515,17 +540,24 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'U.S. Reports, 570 U.S. 529 (Library of Congress scan)',
           url: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep570/usrep570529/usrep570529.pdf',
+          label: 'U.S. Reports, 570 U.S. 529 (Library of Congress scan)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'CourtListener — Shelby County',
           url: 'https://www.courtlistener.com/opinion/813086/shelby-county-v-holder/',
+          label: 'CourtListener — Shelby County',
           licenseTag: 'public-domain',
         },
       ],
       [{ term: 'preclearance', wexUrl: 'https://www.law.cornell.edu/wex/preclearance' }],
+      {
+        standing:
+          'Shelby County is still good law. Congress had not passed a new coverage formula as of a June 3, 2026 Congressional Research Service report, so automatic preclearance under Section 5 still had no effect. Courts can still order preclearance in a single case under Section 3(c).',
+        today: [
+          "In Louisiana v. Callais (April 29, 2026), the majority relied on Shelby County's demand for current conditions when it narrowed Section 2.",
+        ],
+      },
     ),
   },
   {
@@ -551,8 +583,8 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
+          url: 'https://uscode.house.gov/us/usc/t42/s1983/',
           label: 'U.S. Code (OLRC) — 42 U.S.C. § 1983',
-          url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1983&num=0&edition=prelim',
           licenseTag: 'public-domain',
         },
       ],
@@ -563,17 +595,26 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/qualified_immunity',
         },
       ],
+      {
+        standing:
+          'Section 1983 is still in force. The current U.S. Code shows its most recent change on October 19, 1996. That change limited court orders against judges for acts taken in their role as judges.',
+        today: [
+          'On March 23, 2026, in Zorn v. Linton, the Supreme Court held that a police officer had qualified immunity from a Section 1983 suit. The Court said earlier case law did not clearly establish that his specific use of force during the arrest was unconstitutional.',
+          "On June 26, 2025, in Medina v. Planned Parenthood South Atlantic, the Court held that Medicaid patients cannot use Section 1983 to enforce the program's any-qualified-provider rule.",
+          'On March 20, 2026, in Olivier v. City of Brandon, the Court let a man convicted under a city rule sue to stop its future enforcement. The Court said Heck v. Humphrey did not bar that suit because he did not seek to undo his conviction. It added that it was not deciding that every convicted person can bring such a suit.',
+        ],
+      },
     ),
   },
   {
     snapshotId: 'legal-fha-1968',
     explainer: explainer(
-      "The Fair Housing Act — Title VIII of Pub. L. 90-284, 82 Stat. 81, signed April 11, 1968 — makes it unlawful to refuse to sell or rent a dwelling, or to set different terms for one, because of a person's race, color, religion, sex, familial status, or national origin (42 U.S.C. § 3604).",
+      'The Fair Housing Act is Title VIII of Pub. L. 90-284, 82 Stat. 81, signed April 11, 1968. It makes it unlawful to refuse to sell or rent a home, or to set different terms, because of race, color, religion, sex, disability, familial status, or national origin.',
       [
         'It reaches more than an outright "no." Section 3604 also bans steering, discriminatory advertising, and telling someone a unit is unavailable when it is not.',
         'It covers the money side too. The Act prohibits discrimination in mortgage lending and in the terms of housing-related loans.',
         'The 1968 text listed race, color, religion, and national origin. Congress added sex in 1974 and added disability and familial status in the Fair Housing Amendments Act of 1988 (Pub. L. 100-430), which also built the modern HUD enforcement process.',
-        'Enforcement runs two ways: an administrative complaint to HUD, or a private lawsuit in federal court.',
+        'A person can file a complaint with HUD or sue in federal or state court. The Justice Department can also sue when it finds a pattern or practice of discrimination.',
       ],
       [
         'Congress passed it one week after Dr. King was assassinated, closing the last major gap the 1964 and 1965 Acts had left open — where people could live.',
@@ -582,9 +623,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
+          note: 'HUD generally requires the complaint within one year of the incident.',
           label: 'File a housing discrimination complaint (HUD)',
           agencyUrl: 'https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint',
-          note: 'HUD generally requires the complaint within one year of the incident.',
         },
         {
           label: 'Report a pattern of housing discrimination (DOJ Civil Rights Division)',
@@ -597,18 +638,18 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'U.S. Code (OLRC) — 42 U.S.C. § 3604',
           url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section3604&num=0&edition=prelim',
+          label: 'U.S. Code (OLRC) — 42 U.S.C. § 3604',
           licenseTag: 'public-domain',
         },
         {
-          label: 'U.S. Code (OLRC) — 42 U.S.C. § 3601 (declaration of policy, amendment history)',
           url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section3601&num=0&edition=prelim',
+          label: 'U.S. Code (OLRC) — 42 U.S.C. § 3601 (declaration of policy, amendment history)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'U.S. Reports, 392 U.S. 409 — Jones v. Alfred H. Mayer Co.',
           url: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep392/usrep392409/usrep392409.pdf',
+          label: 'U.S. Reports, 392 U.S. 409 — Jones v. Alfred H. Mayer Co.',
           licenseTag: 'public-domain',
         },
       ],
@@ -619,6 +660,15 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/restrictive_covenant',
         },
       ],
+      {
+        standing:
+          'The Fair Housing Act is still in force as amended. Its main provisions are at 42 U.S.C. 3601 to 3619; Section 3631 comes from a different title of the 1968 law. Congress expanded it in 1974 and 1988 and changed the exemption for older-persons housing in 1995.',
+        today: [
+          'In Texas Department of Housing and Community Affairs v. Inclusive Communities Project (2015), the Supreme Court held that disparate-impact claims can be brought under the Act.',
+          'On January 14, 2026, HUD proposed removing its disparate-impact rule. On August 10, 2026, it proposed a related change to its Title VI rules for programs that get HUD money. It reopened comments only on topics tied to that new proposal, and comments closed October 9, 2026. As of December 8, 2026, the rule, 24 CFR 100.500, was still in the eCFR.',
+          "An interim rule that took effect April 2, 2025, replaced HUD's 2021 Affirmatively Furthering Fair Housing rule with a general commitment that grantees will take active steps to promote fair housing.",
+        ],
+      },
     ),
   },
   {
@@ -631,14 +681,15 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
         'Section 2 gives Congress power to enforce the Amendment "by appropriate legislation." That power is the constitutional footing for several civil-rights statutes.',
       ],
       [
-        'Emancipation before 1865 rested on the Emancipation Proclamation, a war measure that reached only areas in rebellion. The Amendment made abolition permanent and national.',
-        'Southern states answered the punishment clause with Black Codes and convict leasing, arresting Black men on vagrancy charges and leasing their labor to private companies. The exception written into the Amendment is what made that lawful.',
+        'Before 1865, Congress had ended slavery in the District of Columbia and in the federal territories, both in 1862. The Emancipation Proclamation, a war measure, declared enslaved people free in areas in rebellion. The Amendment made abolition permanent and national.',
+        'After the Civil War, Southern states passed Black Codes that denied Black Americans equal rights. Mississippi made freedpeople prove they had a labor contract or risk arrest for vagrancy. Other states passed vagrancy laws that let officials arrest Black people simply for not having a job.',
+        'In the 1870s and 1880s, prison officials leased prisoners to planters and other businessmen. The vast majority of the leased prisoners were African Americans. This forced labor after a conviction could stand because the Thirteenth Amendment exempted prisoners from its ban on involuntary servitude. Still, the exception did not make every labor scheme lawful. In United States v. Reynolds (1914), the Court held that a convicted man forced to work for a private surety who paid his fine was held in peonage.',
         'In Jones v. Alfred H. Mayer Co., 392 U.S. 409 (1968), the Court read Section 2 broadly, sustaining a Reconstruction-era property statute against private racial discrimination in housing.',
       ],
       [
         {
           label: 'Report human trafficking or forced labor (DOJ)',
-          agencyUrl: 'https://www.justice.gov/humantrafficking/report-trafficking',
+          agencyUrl: 'https://www.justice.gov/actioncenter/report-crime',
         },
         {
           label: 'Report a federal civil-rights violation (DOJ Civil Rights Division)',
@@ -647,13 +698,13 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'National Archives — 13th Amendment (Milestone Documents)',
           url: 'https://www.archives.gov/milestone-documents/13th-amendment',
+          label: 'National Archives — 13th Amendment (Milestone Documents)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'U.S. Reports, 392 U.S. 409 — Jones v. Alfred H. Mayer Co.',
           url: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep392/usrep392409/usrep392409.pdf',
+          label: 'U.S. Reports, 392 U.S. 409 — Jones v. Alfred H. Mayer Co.',
           licenseTag: 'public-domain',
         },
       ],
@@ -663,12 +714,21 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/involuntary_servitude',
         },
       ],
+      {
+        standing:
+          'The Thirteenth Amendment is in force. Its text still allows involuntary servitude as punishment for a crime, but only after the person has been duly convicted.',
+        today: [
+          "Colorado voters removed a similar exception from their state constitution in 2018, and Nebraska voters removed theirs in 2020. Utah voters also changed their provision in 2020. Utah's new text says the slavery ban does not apply to the otherwise lawful administration of the criminal justice system.",
+          "In November 2022, voters in Alabama, Oregon, Tennessee and Vermont approved changes to similar language. Louisiana's measure failed after its own sponsors urged a no vote over unclear wording.",
+          'Nevada voters approved removing the exception in 2024, and California voters rejected Proposition 6 that year.',
+        ],
+      },
     ),
   },
   {
     snapshotId: 'legal-14th-amendment',
     explainer: explainer(
-      'The Fourteenth Amendment, ratified July 9, 1868, makes everyone born or naturalized in the United States a citizen and forbids any State to "deprive any person of life, liberty, or property, without due process of law" or to "deny to any person within its jurisdiction the equal protection of the laws."',
+      'The Fourteenth Amendment, ratified July 9, 1868, makes people born or naturalized in the United States, and subject to its jurisdiction, citizens. It forbids any State to "deprive any person of life, liberty, or property, without due process of law" or to "deny to any person within its jurisdiction the equal protection of the laws."',
       [
         'Its Citizenship Clause overruled Dred Scott, which had held that Black Americans could not be citizens.',
         'Equal protection restricts what States may do, so most challenges to discriminatory state and local laws are brought under this Amendment.',
@@ -676,9 +736,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
         'Section 5 lets Congress enforce the Amendment by legislation, which is the basis for much of modern federal civil-rights law.',
       ],
       [
-        'For nearly a century the Court did not enforce its promise. Plessy v. Ferguson, 163 U.S. 537 (1896), allowed "separate but equal," and state-mandated segregation followed.',
+        'For decades the Court enforced the Amendment unevenly. In Strauder v. West Virginia (1880), it struck down a state law that kept Black men off juries. In Plessy v. Ferguson, 163 U.S. 537 (1896), it upheld a Louisiana law requiring "equal but separate" railway cars.',
         'Brown v. Board of Education, 347 U.S. 483 (1954), rejected that rule for public schools under the Equal Protection Clause.',
-        'The Clause still decides the hardest current cases. Students for Fair Admissions v. Harvard, 600 U.S. 181 (2023), held race-conscious college admissions unconstitutional under the same provision that ended school segregation.',
+        "In Students for Fair Admissions v. Harvard, 600 U.S. 181 (2023), the Court held the University of North Carolina's race-conscious admissions unlawful under the Equal Protection Clause. It judged Harvard's program, under Title VI, by the same standard.",
       ],
       [
         {
@@ -692,13 +752,13 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'National Archives — 14th Amendment (Milestone Documents)',
           url: 'https://www.archives.gov/milestone-documents/14th-amendment',
+          label: 'National Archives — 14th Amendment (Milestone Documents)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'U.S. Reports, 347 U.S. 483 — Brown v. Board of Education',
           url: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep347/usrep347483/usrep347483.pdf',
+          label: 'U.S. Reports, 347 U.S. 483 — Brown v. Board of Education',
           licenseTag: 'public-domain',
         },
       ],
@@ -709,6 +769,15 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
         },
         { term: 'incorporation doctrine', wexUrl: 'https://www.law.cornell.edu/wex/incorporation' },
       ],
+      {
+        standing:
+          'The Fourteenth Amendment is in force. On June 30, 2026, in Trump v. Barbara, the Supreme Court held that children born here to parents who are unlawfully or temporarily present are citizens at birth.',
+        today: [
+          "The Barbara decision affirmed a New Hampshire federal court order that had blocked Executive Order 14160 for a nationwide class of children. Barbara is a different case from Trump v. CASA (June 27, 2025), which held that universal injunctions likely exceed federal courts' power and did not decide whether the order was constitutional.",
+          'On August 6, 2026, the President signed Executive Order 14418, which named other groups of U.S.-born children whose citizenship federal agencies would not recognize. On September 2, 2026, a federal court in Maryland issued a preliminary injunction barring use of that order against a certified class of children. It still let agencies write guidance under the order. On September 8, the government asked that court to dissolve its order or pause it during an appeal.',
+          'On November 25, 2026, a federal court in Washington, D.C., issued a preliminary injunction for its own certified class. It refused to pause that order during an appeal. The government appealed it on December 1, 2026. These are early orders, not final judgments.',
+        ],
+      },
     ),
   },
   {
@@ -722,8 +791,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         'Black men voted in large numbers during Reconstruction and elected hundreds of Black officials across the South.',
-        'After Reconstruction ended, States used poll taxes, literacy tests, grandfather clauses, white primaries, and violence to strip that vote away. None of these named race, so each was defended as race-neutral.',
-        'Enforcement took 95 years. The Voting Rights Act of 1965 opens by stating its purpose: "To enforce the fifteenth amendment to the Constitution of the United States."',
+        'After Reconstruction ended, states used poll taxes, literacy tests, grandfather clauses, white primaries, intimidation, and violence to strip that vote away. Many of these rules did not name race. Grandfather clauses worked by date. Oklahoma excused men from its literacy test if they or their ancestors could vote on January 1, 1866, a date before the Fifteenth Amendment. In Guinn v. United States (1915), the Supreme Court held that the clause disregarded the Fifteenth Amendment.',
+        'Some rules named race outright. A 1923 Texas law said no Black person could vote in a Democratic primary.',
+        'Congress passed its first law to enforce the Amendment on May 31, 1870. Ninety-five years later came the Voting Rights Act of 1965. It opens by stating its purpose: "To enforce the fifteenth amendment to the Constitution of the United States."',
       ],
       [
         {
@@ -737,17 +807,21 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'National Archives — 15th Amendment (Milestone Documents)',
           url: 'https://www.archives.gov/milestone-documents/15th-amendment',
+          label: 'National Archives — 15th Amendment (Milestone Documents)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'Statutes at Large — 79 Stat. 437 (Voting Rights Act of 1965)',
           url: 'https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf',
+          label: 'Statutes at Large — 79 Stat. 437 (Voting Rights Act of 1965)',
           licenseTag: 'public-domain',
         },
       ],
       [{ term: 'poll tax', wexUrl: 'https://www.law.cornell.edu/wex/poll_tax' }],
+      {
+        standing:
+          "The Fifteenth Amendment is in force. In Louisiana v. Callais (April 29, 2026), the Supreme Court said Section 2 of the Voting Rights Act must enforce the Amendment's ban on intentional racial discrimination. The ruling narrowed the test for challenges to district maps.",
+      },
     ),
   },
   {
@@ -767,9 +841,9 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
+          note: 'Filing deadlines are short — commonly 180 or 300 days from the incident.',
           label: 'File an employment discrimination charge (EEOC)',
           agencyUrl: 'https://www.eeoc.gov/filing-charge-discrimination',
-          note: 'Filing deadlines are short — commonly 180 or 300 days from the incident.',
         },
         {
           label: 'Report employment discrimination by a public employer (DOJ)',
@@ -778,13 +852,13 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'eCFR — 29 C.F.R. Part 1604 (current text)',
           url: 'https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XIV/part-1604',
+          label: 'eCFR — 29 C.F.R. Part 1604 (current text)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'Statutes at Large — 78 Stat. 241 (Civil Rights Act of 1964)',
           url: 'https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf',
+          label: 'Statutes at Large — 78 Stat. 241 (Civil Rights Act of 1964)',
           licenseTag: 'public-domain',
         },
       ],
@@ -799,22 +873,31 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           wexUrl: 'https://www.law.cornell.edu/wex/hostile_work_environment',
         },
       ],
+      {
+        standing:
+          'Part 1604 was still in the eCFR on December 8, 2026. The harassment section, 1604.11, was last amended in 1999, and its paragraph (c) is still marked reserved.',
+        today: [
+          'The EEOC has listed in the federal regulatory agenda a plan to rescind the 1979 appendix to Part 1604, which answers questions about the Pregnancy Discrimination Act. As of December 8, 2026, the eCFR still carried that appendix.',
+          'On January 22, 2026, the Commission voted 2 to 1 to rescind its 2024 Enforcement Guidance on Harassment in the Workplace; that vote did not change Section 1604.11.',
+          "Federal workers and job applicants use a different process with a shorter deadline. They generally must contact their agency's EEO counselor within 45 days.",
+        ],
+      },
     ),
   },
   {
     snapshotId: 'legal-ga-sb202',
     explainer: explainer(
-      'Georgia Senate Bill 202, the Election Integrity Act of 2021, effective March 25, 2021, rewrote much of the state election code: absentee ballot rules, drop box limits, advance voting hours, conduct near polling places, and state authority over county election boards.',
+      'Georgia Senate Bill 202, the Election Integrity Act of 2021, was approved March 25, 2021. Most of it took effect that day, and six sections took effect July 1, 2021. It rewrote rules for absentee ballots, drop boxes, advance voting hours, conduct near polling places, and state oversight of county election boards.',
       [
-        "Absentee voting now turns on ID numbers. A registrar compares the Georgia driver's license or state ID number and date of birth written on the ballot envelope against office records, replacing signature match as the primary check.",
-        'Drop boxes were written into law and capped. Each county must have at least one, but additional boxes are limited to the lesser of one per 100,000 active registered voters or the number of advance voting locations; boxes sit inside advance voting locations and are open only during advance voting hours.',
+        "As enacted, SB 202 tied absentee voting to ID numbers instead of signature matching. Voters write their Georgia driver's license or state ID number and birth date on the ballot envelope. A voter without either ID writes the last four digits of a Social Security number. A voter with none of these sends a copy of another accepted form of ID.",
+        "As enacted, each county had to have at least one drop box. Extra boxes were capped at one per 100,000 active registered voters or the number of advance voting sites, whichever was lower. Boxes sat in the registrar's or absentee clerk's office or inside advance voting sites, open only during advance voting hours. During an emergency declared by the Governor, boxes could be placed outside.",
         'The Act bars any person from giving "money or gifts, including, but not limited to, food and drink" to voters within 150 feet of a polling place building, within the polling place, or within 25 feet of any voter in line. Poll officers may still provide self-service water.',
         'It restructured oversight, making the Secretary of State a nonvoting ex officio member of the State Election Board and creating performance reviews and replacement superintendents for county election offices.',
       ],
       [
         'The bill followed the 2020 general election and the January 2021 Senate runoffs, in which Black voters in metro Atlanta turned out at high rates and used absentee and drop-box voting heavily.',
         "The provisions bite unevenly. Drop-box caps tied to population reduced boxes most in the state's largest and most heavily Black counties, and long lines have historically been concentrated in those same precincts.",
-        'The United States sued Georgia over the Act in June 2021; the Department of Justice dismissed that suit in March 2025. Private challenges have continued.',
+        'The United States sued Georgia over the Act in 2021. On March 31, 2025, the Justice Department asked the court to dismiss its claims. The court dismissed them on April 4, 2025. Private challenges continued.',
         'This is a state law, and Georgia is no longer subject to preclearance — after Shelby County v. Holder (2013), changes like these take effect without advance federal review.',
       ],
       [
@@ -833,23 +916,32 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'Georgia General Assembly — S.B. 202 as passed (full text PDF)',
           url: 'https://www.legis.ga.gov/api/legislation/document/20212022/201498',
+          label: 'Georgia General Assembly — S.B. 202 as passed (full text PDF)',
           licenseTag: 'link-only',
         },
         {
-          label: 'Georgia General Assembly — S.B. 202 bill page',
           url: 'https://www.legis.ga.gov/legislation/59827',
+          label: 'Georgia General Assembly — S.B. 202 bill page',
           licenseTag: 'link-only',
         },
       ],
       [{ term: 'absentee ballot', wexUrl: 'https://www.law.cornell.edu/wex/absentee_ballot' }],
+      {
+        standing:
+          "Georgia's SB 202 was still being litigated in federal court as of a June 11, 2026 order. On December 1, 2025, the Eleventh Circuit threw out a 2023 order that had partly blocked the law's ban on giving food or drink to voters in line. On June 11, 2026, the trial court refused a new order, and neither ruling decided whether the ban is constitutional.",
+        today: [
+          'The 2023 order had blocked the ban only inside the 25-foot zone around voters in line. The Eleventh Circuit sent the case back because the trial court had not done the facial-challenge analysis that Moody v. NetChoice (2024) requires.',
+          'On June 11, 2026, the trial court found the voters had not shown that an order against the state officials they sued would protect them from prosecution.',
+          "On August 18, 2023, a federal court preliminarily barred the county election boards named in the case from rejecting absentee ballots over birthdate errors or omissions. State officials and Republican intervenors appealed. The Eleventh Circuit's December 2025 ruling did not decide that appeal, No. 23-13085.",
+        ],
+      },
     ),
   },
   {
     snapshotId: 'legal-sffa-2023',
     explainer: explainer(
-      'Students for Fair Admissions, Inc. v. President and Fellows of Harvard College, 600 U.S. 181 (2023), decided June 29, 2023, held that "Harvard\'s and UNC\'s admissions programs violate the Equal Protection Clause of the Fourteenth Amendment."',
+      "Students for Fair Admissions, Inc. v. President and Fellows of Harvard College, 600 U.S. 181, was decided June 29, 2023. The Court held the race-conscious admissions programs at Harvard and the University of North Carolina unlawful. UNC's program violated the Equal Protection Clause, and Harvard's violated Title VI under the same standard.",
       [
         'The Court gave four reasons: the programs lacked measurable objectives that would justify using race, used race in a negative way, involved racial stereotyping, and had no meaningful end point.',
         'The ruling reached both schools. The Harvard case came up under Title VI of the Civil Rights Act of 1964 and the UNC case under the Equal Protection Clause; the Court decided them together.',
@@ -859,7 +951,7 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       [
         'The decision reversed roughly 45 years of practice permitted under Regents of the University of California v. Bakke (1978) and Grutter v. Bollinger (2003).',
         'It rests on the same Equal Protection Clause as Brown v. Board of Education. The Court invoked Brown directly, treating a rule that once dismantled segregation as one that now bars race-conscious admissions.',
-        'The opinion notes the practical stakes at Harvard, where the record showed race was "a determinative tip for" a significant share of admitted African American and Hispanic applicants.',
+        'At Harvard, the trial court found that race was "a determinative tip for" a significant share of admitted African American and Hispanic applicants.',
         'Military service academies were not before the Court; the majority expressly reserved that question in a footnote.',
       ],
       [
@@ -874,26 +966,31 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          label: 'Supreme Court — slip opinion, No. 20-1199 (PDF)',
           url: 'https://www.supremecourt.gov/opinions/22pdf/20-1199_hgdj.pdf',
+          label: 'Supreme Court — slip opinion, No. 20-1199 (PDF)',
           licenseTag: 'public-domain',
         },
         {
-          label: 'CourtListener — Students for Fair Admissions v. Harvard',
           url: 'https://www.courtlistener.com/opinion/9383451/students-for-fair-admissions-inc-v-president-and-fellows-of-harvard/',
+          label: 'CourtListener — Students for Fair Admissions v. Harvard',
           licenseTag: 'public-domain',
         },
       ],
       [
-        {
-          term: 'strict scrutiny',
-          wexUrl: 'https://www.law.cornell.edu/wex/strict_scrutiny',
-        },
+        { term: 'strict scrutiny', wexUrl: 'https://www.law.cornell.edu/wex/strict_scrutiny' },
         {
           term: 'Equal Protection Clause',
           wexUrl: 'https://www.law.cornell.edu/wex/equal_protection',
         },
       ],
+      {
+        standing:
+          "The Supreme Court has not overruled Students for Fair Admissions, and in 2026 it relied on it again. In Louisiana v. Callais (April 29, 2026), it held that complying with Section 2 of the Voting Rights Act, read correctly, can justify using race in drawing districts. It also held that this did not justify Louisiana's map.",
+        today: [
+          'On October 19, 2026, the Court agreed to hear Association for Education Fairness v. Montgomery County Board of Education (No. 26-12). It limited the case to admissions rules that do not mention race. The question is whether a challenger must show the targeted racial group did worse overall, compared with its share of applicants.',
+          'On June 18, 2026, the Wisconsin Supreme Court struck down a state college grant program for students in certain racial and national-origin groups. It held that the Minority Undergraduate Retention Grant Program violated the Equal Protection Clause.',
+        ],
+      },
     ),
   },
 ];
@@ -933,7 +1030,7 @@ export const SEED_LEGAL_FACTS: readonly FactRecord[] = [
     '42 U.S.C. § 1983 — civil rights statute',
     'ent_seed_law_1983',
     '1871',
-    'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1983&num=0&edition=prelim',
+    'https://uscode.house.gov/us/usc/t42/s1983/',
   ),
   lawFact(
     'BB-F-000014',

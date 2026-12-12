@@ -107,7 +107,11 @@ export function mapObservationRow(row: ObservationRow): LivesObservationInput {
   const numeratorMoe = numberOrNull(row.metadata?.numeratorMoe);
   const denominatorMoe = numberOrNull(row.metadata?.denominatorMoe);
   const populationLabel = row.metadata?.raceLabel;
-  const populationBasis = row.metadata?.raceBasis;
+  // From 2017 NCHS counts only mothers who reported one race, and the reader is told so.
+  const populationBasis =
+    typeof row.metadata?.raceBasis === 'string' && row.metadata.raceClassification === 'single race'
+      ? `${row.metadata.raceBasis}, one race`
+      : row.metadata?.raceBasis;
   return {
     ...(row.id ? { id: row.id } : {}),
     ...(typeof populationLabel === 'string' ? { populationLabel } : {}),

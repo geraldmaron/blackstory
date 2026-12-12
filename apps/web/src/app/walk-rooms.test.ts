@@ -35,11 +35,7 @@ const WALK_COPY = [
 test('each walk room ends without the off-ramp card and does not sell Explore or a missing path', () => {
   for (const relative of WALK_ROOMS) {
     const source = readFileSync(join(here, relative), 'utf8');
-    if (relative === 'memorial/page.tsx') {
-      assert.match(source, /WalkOffRamp/, 'the protected memorial keeps its card');
-    } else {
-      assert.doesNotMatch(source, /WalkOffRamp/, `${relative} must not end on the off-ramp card`);
-    }
+    assert.doesNotMatch(source, /WalkOffRamp/, `${relative} must not end on the off-ramp card`);
     assert.doesNotMatch(
       source,
       /Open the Atlas|ATLAS_INSTRUMENT|href=["'`]\/explore|href: ['"`]\/explore/,

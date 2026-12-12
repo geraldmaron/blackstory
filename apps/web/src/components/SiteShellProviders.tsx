@@ -20,9 +20,11 @@
  */
 
 import { useEffect, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { syncThemeColorMeta } from '@repo/ui';
 import { MapMomentStage } from './map-stage/MapMoment';
 import { MapStageProvider } from './map-stage/MapStage';
+import { NightStage } from './night/NightStage';
 import { OfflineNotice } from './OfflineNotice';
 import { SiteShellFooter } from './SiteShellFooter';
 import { SiteShellHeader } from './SiteShellHeader';
@@ -35,6 +37,19 @@ export type SiteShellProvidersProps = {
 export function SiteShellProviders({ children }: SiteShellProvidersProps) {
   // The browser chrome follows the site's theme, not the OS one the viewport tags are keyed on.
   useEffect(() => syncThemeColorMeta(), []);
+  const pathname = usePathname() || '/';
+  // Standalone design sandbox mounts zero public shell chrome, map stage, or night stage.
+  if (pathname === '/_studio' || pathname.startsWith('/_studio/')) {
+    return <>{children}</>;
+  }
+  // Only the live 3D globe routes mount NightStage; every other surface renders cleanly on its
+  // own Obsidian / Archive Paper / Sacred Memorial register without night.css or dark-ground lock.
+  const globeRoute =
+    pathname === '/' ||
+    pathname === '/near' ||
+    pathname === '/archive' ||
+    pathname === '/explore' ||
+    pathname === '/records';
   return (
     <MapMomentStage>
       <MapStageProvider>
@@ -43,7 +58,9 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
           {/* Straight after the bar: the switches that stop motion come before the content that moves. */}
           <WorldControls />
           <OfflineNotice />
-          <div className="ds-shell-body">{children}</div>
+          <div className="ds-shell-body">
+            {globeRoute ? <NightStage>{children}</NightStage> : children}
+          </div>
           <SiteShellFooter />
         </div>
       </MapStageProvider>

@@ -54,10 +54,16 @@ of a record make that inference defensible. Document those conditions.
 
 ## 3. Refutation and integration
 
-A verifier checks the exact draft against the evidence and the strongest alternative.
-Prefer a researcher who did not draft it for consequential claims. If only self-review
-ran, say so and carry unresolved high-risk claims to separate review; a fresh prompt
-alone is not an independent check. Delegation is not automatic authorization for a fan-out.
+A verifier checks the exact draft against the evidence and the strongest alternative. For
+consequential claims the verifier is a session that did not draft the text: a person,
+another agent, a session on a different model, or a fresh-context session of the same
+model. It counts as independent review only when it starts without the drafter's
+conversation, receives the draft and the evidence map but not the drafter's reasoning,
+opens the sources itself for the claims it certifies, and records its model, its session
+and the exact revision it read. A session that only re-reads the drafter's notes is
+independent of the drafter, not of the evidence; record it as a context check. If only
+self-review ran, say so and carry unresolved high-risk claims to a qualifying review.
+Delegation is not automatic authorization for a fan-out.
 
 Do not merely check that each reference exists. Read every factual clause, including
 numbers and context not present in structured claims. Check each title, summary, caption,

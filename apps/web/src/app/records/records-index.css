@@ -19,8 +19,14 @@ body:has(.ds-records) .ds-reading-progress {
   --records-bar-h: 68px;
 }
 
-/* —— the list: one paper sheet, square, no bands, no shadow (DESIGN.md 7.4) ———————— */
-.ds-records-paper.ds-sheet {
+/* The list's size, for the full-screen map's panel alone (night.css): the page's head says it
+   everywhere else. */
+.ds-records__count {
+  display: none;
+}
+
+/* —— the list: rows on the night page's ink, ruled, no card —————————————————————————— */
+.ds-records-paper {
   margin-top: var(--ds-space-6);
   padding-block: var(--ds-space-2);
 }
@@ -42,7 +48,8 @@ body:has(.ds-records) .ds-reading-progress {
 
 .ds-record__link {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  /* 7.5rem: the kind chip on a photograph holds its longest word ("Black epicenter") whole. */
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   grid-template-areas:
     'mark name decade'
     'mark place place'
@@ -327,16 +334,6 @@ body:has(.ds-records) .ds-reading-progress {
   font-variant-numeric: tabular-nums;
 }
 
-/* A decade bar in the timeline's figure can be 3px tall, so its link takes the whole height of
-   its own column (the slot is the positioned box): at least 24px tall, and as wide as the gap to
-   its neighbors allows without overlapping them. The bar is drawn as before. It sits here, not
-   in records-chronology.css with the bar's other rules, beside the jump that is its equivalent. */
-.ds-decade-figure__bar::before {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
 .ds-records-jump {
   display: flex;
   gap: var(--ds-space-2);
@@ -384,14 +381,10 @@ body:has(.ds-records) .ds-reading-progress {
 
 /* —— phone ————————————————————————————————————————————————————————————————— */
 @media (max-width: 47.9375rem) {
-  .ds-records-paper {
-    margin-inline: calc(var(--ds-gutter) * -1);
-  }
-
   /* The mark and the name share the first lines; the summary and the evidence foot take the
      card's full width under them. */
   .ds-record__link {
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
     grid-template-areas:
       'mark name decade'
       'mark place place'
@@ -408,6 +401,28 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-record__kind-icon {
     width: 1.25rem;
     height: 1.25rem;
+  }
+
+  /* A phone tile is 80px: "Organization" just fits and "Black epicenter" takes two lines. */
+  .ds-record__kind-word {
+    text-align: center;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  /* Over a photograph there is no room for the word beside the glyph; it stays for screen
+     readers, as on the timeline's row. */
+  .ds-thumb > .ds-record__kind .ds-record__kind-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-thumb > .ds-record__kind {
+    padding: var(--ds-space-1);
   }
 
   .ds-record__decade {
@@ -432,5 +447,375 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-records-jump__field,
   .ds-records-jump__select {
     width: 100%;
+  }
+}
+
+/* The list keeps the caption's left edge. */
+.ds-records .ds-night-doc__sheet {
+  padding-inline: var(--night-edge);
+}
+
+/* The head and the list are one pane; it only becomes a box where the map is pinned above it. */
+.ds-records__pane {
+  display: contents;
+}
+
+/*
+ * —— list beside the map ————————————————————————————————————————————————————————————————
+ * From 64rem the Archive is two panes: the list in a column on the left, the map pinned in the
+ * rest of the window for the whole page. A row and its light are on screen together, which is
+ * what the row-to-light link (ArchiveStage) is for. Below 64rem the map stays a band on top.
+ */
+@media (min-width: 64rem) {
+  .ds-night-doc.ds-records {
+    --split: clamp(27rem, 38vw, 34rem);
+    min-height: 100svh;
+  }
+
+  /* The column's ground, one piece from the header to the footer. */
+  .ds-night-doc.ds-records::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--split);
+    border-right: var(--ds-border-width) solid var(--night-line);
+    background: var(--ds-night-ink);
+    pointer-events: auto;
+  }
+
+  /* Full screen gives the column's room back to the map; the filters stay, over it. */
+  .ds-night[data-map='full'] .ds-night-doc.ds-records::before {
+    content: none;
+  }
+
+  .ds-records .ds-night-doc__top,
+  .ds-records .ds-night-doc__sheet {
+    width: var(--split);
+    padding-inline: var(--ds-space-5);
+    background: none;
+  }
+
+  .ds-records .ds-night-doc__top {
+    display: block;
+    min-height: 0;
+    padding-block: var(--ds-space-4) 0;
+  }
+
+  /* The caption is the column's own head here, not a glass card over the map. */
+  .ds-records .ds-night-doc__top .ds-night-card,
+  .ds-records .ds-night-doc__top .ds-night-card.ds-night-glass,
+  .ds-records .ds-night-doc__top .ds-night-card:has(.ds-archive-head > .ds-opening) {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .ds-records .ds-night-doc__top .ds-night-card::before,
+  .ds-records .ds-night-doc__top .ds-night-card::after,
+  .ds-records .ds-night-doc__sheet::before {
+    content: none;
+  }
+
+  /* A compact head: the list is what the column is for. */
+  .ds-records .ds-archive-head .ds-archive-head__title {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-night-tally {
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-night-tally strong {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-opening p.ds-opening__lede {
+    margin-top: var(--ds-space-3);
+    font-size: var(--ds-text-body);
+  }
+
+  /* The filter bar stays with the list: its ground stops at the column's edge. */
+  .ds-records .ds-records-toolbar {
+    background: var(--ds-night-ink);
+    box-shadow: 0 var(--ds-border-width) 0 var(--night-line);
+    clip-path: none;
+    /* Clear of the floating header, which the column runs under. */
+    top: var(--night-bar);
+    padding-top: var(--ds-space-2);
+  }
+
+  /* One paragraph of the opening; the second waits for a window with room for it. */
+  .ds-records .ds-opening > p:not(.ds-opening__lede) {
+    display: none;
+  }
+
+  .ds-records .ds-night-doc__sheet {
+    padding-block: var(--ds-space-4) var(--ds-space-12);
+  }
+
+  /* Six filters do not fit one row of a narrow column, so there the bar scrolls with the list. */
+  @media (max-width: 79.9375rem) {
+    .ds-records .ds-records-toolbar {
+      position: static;
+    }
+  }
+
+  /* Compact-rich row inside the split drawer: 4.5rem mark so titles and places have room to breathe. */
+  .ds-records .ds-record__link {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'mark name decade'
+      'mark place place'
+      'summary summary summary'
+      'foot foot foot';
+    gap: var(--ds-space-1) var(--ds-space-3);
+    padding-block: var(--ds-space-4);
+  }
+
+  .ds-records .ds-record__mark {
+    align-self: start;
+  }
+
+  .ds-records .ds-record__kind-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ds-records .ds-record__kind-word {
+    text-align: center;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .ds-records .ds-record__name {
+    font-size: var(--ds-text-subtitle);
+  }
+
+  .ds-records .ds-record__decade {
+    font-size: var(--ds-text-body);
+  }
+
+  /* The map's own furniture stays with the map pane while the list scrolls. */
+  .ds-records .ds-night-zoom {
+    position: fixed;
+    right: var(--ds-space-5);
+  }
+
+  /* Unified desktop bottom exhibit dock (>= 1024px): stays anchored along the bottom of the map
+     pane so the list remains 100% visible and clickable while the zoomed pin sits centered above. */
+  .ds-records:not([data-drawer-collapsed='true']) .ds-night-pick {
+    position: fixed;
+    top: auto;
+    right: calc(var(--ds-space-5) + 3.5rem);
+    bottom: var(--ds-space-5);
+    left: calc(var(--bs-drawer-w, var(--split)) + var(--ds-space-5));
+    z-index: 30; /* local: bottom exhibit dock over map, clear of drawer and zoom stack */
+    width: auto;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* Desktop with drawer collapsed (#map): dock spans cleanly along the bottom of the full map. */
+  .ds-records[data-drawer-collapsed='true'] .ds-night-pick {
+    position: fixed;
+    top: auto;
+    right: calc(var(--ds-space-5) + 3.5rem);
+    bottom: var(--ds-space-5);
+    left: var(--ds-space-5);
+    z-index: 30; /* local: bottom exhibit dock over full map, clear of zoom stack */
+    width: auto;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* While inspecting a single entity, recede the archive-wide decade ribbon so the dock has
+     uncontested room at every desktop width (1024px through ultrawide). */
+  .ds-night:has(main.ds-records[data-inspecting='true']) .ds-night-ribbon {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Highlight the selected list row so the list, map pin, and bottom dock read as one unit. */
+  .ds-records [data-record-id][data-selected='true'] {
+    background: color-mix(in srgb, var(--bs-copper) 14%, var(--bs-ink-elev)) !important;
+    box-shadow: inset 3px 0 0 var(--bs-copper);
+  }
+
+  .ds-night:has(.ds-records) .ds-night-ribbon {
+    position: fixed;
+    top: auto;
+    right: var(--ds-space-5);
+    bottom: var(--ds-space-5);
+    transform: none;
+  }
+
+  /* The map's credits sit at the foot of the map pane, clear of the timeline. */
+  .ds-night:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: calc(clamp(27rem, 38vw, 34rem) + var(--ds-space-2));
+  }
+}
+
+/*
+ * —— list under the map ————————————————————————————————————————————————————————————————
+ * Below 64rem, on a window tall enough for both, the map keeps the top of the window and the
+ * page scrolls under it: a row and its light are on screen together here too. The page is the
+ * one scroller (no box inside it), so the address bar folds and the footer follows the list.
+ */
+@media (max-width: 63.9375rem) and (min-height: 34rem) {
+  .ds-night:has(.ds-records) {
+    --map-win: 38svh;
+  }
+
+  html:has(.ds-night:not([data-map='full']) .ds-records) {
+    /* --map-win: a row scrolled or tabbed to stops under the map, not behind it. */
+    scroll-padding-top: calc(38svh + var(--ds-space-4));
+  }
+
+  .ds-night-doc.ds-records {
+    padding-top: var(--map-win);
+  }
+
+  /* No layer of its own, so the map can stand over the list and the map's buttons over it. */
+  .ds-night:not([data-map='full']) .ds-night-doc.ds-records {
+    z-index: auto;
+  }
+
+  /* Full screen keeps the page one window tall: the light's card is set from its foot. */
+  .ds-night[data-map='full'] .ds-night-doc.ds-records {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+  }
+
+  .ds-night:not([data-map='full'], [data-night='unavailable']):has(.ds-records) .ds-night__map {
+    z-index: 12; /* local: night stage layer: over the list, under the map's buttons and the header */
+    /* Only its window: below it the list takes the taps. */
+    clip-path: inset(0 0 calc(100% - var(--map-win)) 0);
+    background: var(--ds-night-ink);
+  }
+
+  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-zoom {
+    position: fixed;
+    z-index: 13; /* local: night stage layer: over the pinned map, under the header */
+  }
+
+  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-ribbon {
+    z-index: 13; /* local: night stage layer: on the pinned map's foot */
+  }
+
+  .ds-records__pane {
+    display: block;
+    min-height: calc(100svh - var(--map-win));
+    padding-bottom: var(--night-tab, 0px);
+    border-top: var(--ds-border-width) solid var(--night-line);
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+    background: var(--ds-night-ink);
+    pointer-events: auto;
+  }
+
+  .ds-night[data-map='full'] .ds-records__pane {
+    display: contents;
+    /* Its children inherit this: the emptied title block must not take the map's presses. */
+    pointer-events: none;
+  }
+
+  .ds-records .ds-night-doc__top {
+    display: block;
+    min-height: 0;
+    padding: var(--ds-space-3) var(--ds-space-4) 0;
+  }
+
+  .ds-records .ds-night-doc__top .ds-night-card,
+  .ds-records .ds-night-doc__top .ds-night-card.ds-night-glass {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .ds-records .ds-night-doc__top .ds-night-card::before,
+  .ds-records .ds-night-doc__top .ds-night-card::after,
+  .ds-records .ds-night-doc__sheet::before {
+    content: none;
+  }
+
+  .ds-records .ds-archive-head .ds-archive-head__title,
+  .ds-records .ds-night-tally strong {
+    font-size: var(--ds-text-title);
+  }
+
+  .ds-records .ds-night-tally {
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-opening > p:not(.ds-opening__lede) {
+    display: none;
+  }
+
+  .ds-records .ds-opening p.ds-opening__lede {
+    margin-top: var(--ds-space-3);
+    font-size: var(--ds-text-body);
+  }
+
+  .ds-records .ds-night-doc__sheet {
+    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-10);
+    background: none;
+  }
+
+  .ds-records .ds-records-toolbar {
+    position: static;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+  }
+
+  /* The map's furniture, inside its window: buttons under the header, the timeline at the foot. */
+  .ds-records .ds-night-zoom {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+  }
+
+  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-ribbon {
+    position: fixed;
+    top: var(--map-win);
+    right: var(--ds-space-3);
+    left: var(--ds-space-3);
+    width: auto;
+    transform: translateY(calc(-100% - var(--ds-space-2)));
+  }
+
+  .ds-night:has(.ds-records) .maplibregl-ctrl-bottom-right {
+    top: calc(var(--night-bar) + var(--ds-space-2));
+    bottom: auto;
+  }
+}
+
+/* Hide the mobile "Full map" floating pill while the bottom-sheet Inspector is open so it
+   never overlaps the Inspector's action bar. */
+.ds-records[data-inspecting='true'] .bs-drawer-mobile-fab {
+  display: none;
+}
+
+/* —— what the map shows ——————————————————————————————————————————————————————————————————
+   Once the reader moves the map, the list is what is in view (ArchiveStage), and the paged
+   list waits behind "Whole list". */
+.ds-records[data-inview] .ds-records__all {
+  display: none;
+}
+
+/* The map's own timeline already draws the decades (and filters by them); the Timeline view's
+   figure is for a page without the map, or a window too short for the map's timeline. */
+@media (min-height: 26.0625rem) {
+  .ds-night[data-night='ready'] .ds-records .ds-decade-figure {
+    display: none;
   }
 }

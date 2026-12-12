@@ -11,7 +11,12 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FIGURE_IDS } from '../../components/data/figures/figure-ids';
-import { DATA_FIGURE_GROUPS, DATA_LEGACY_ANCHORS } from './data-copy';
+import {
+  DATA_FIGURE_GROUPS,
+  DATA_HUB_STAND_INS,
+  DATA_LEGACY_ANCHORS,
+  hubAnchors,
+} from './data-copy';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sectionsSource = readFileSync(join(here, 'DataSections.tsx'), 'utf8');
@@ -21,12 +26,17 @@ const chartsCss = readFileSync(join(dataDir, 'data-charts.css'), 'utf8');
 const figureCss = readFileSync(join(dataDir, 'figures', 'figure.css'), 'utf8');
 const pageCss = readFileSync(join(here, 'data-page.css'), 'utf8');
 
-test('all sixteen figures stay on the page, each placed once under a heading', () => {
-  // Figures are an owner decision; the count is sixteen (phase 6a, owner brief 2026-11-23).
-  const placed = Object.values(DATA_FIGURE_GROUPS).flat();
-  assert.equal(FIGURE_IDS.length, 16);
-  assert.deepEqual([...placed].sort(), [...FIGURE_IDS].sort());
+test('every registry figure is on the page once or has a stand-in there', () => {
+  // Which figures the hub draws is an owner decision. 2026-12-10: a pair of numbers is drawn once
+  // and no single-county series stands on the national page, so six figures left the hub. They
+  // keep their ids, their own pages and their record embeds.
+  const placed: readonly string[] = Object.values(DATA_FIGURE_GROUPS).flat();
+  const moved = Object.keys(DATA_HUB_STAND_INS);
+  assert.equal(FIGURE_IDS.length, 31);
+  assert.deepEqual([...placed, ...moved].sort(), [...FIGURE_IDS].sort());
   assert.equal(new Set(placed).size, placed.length);
+  for (const standIn of Object.values(DATA_HUB_STAND_INS)) assert.ok(placed.includes(standIn));
+  for (const id of ['D-10', 'D-13']) assert.ok(moved.includes(id), `${id} is one county's series`);
   // The page draws nothing of its own: one `Figure` call renders every id.
   assert.equal((sectionsSource.match(/<Figure\b/g) ?? []).length, 1);
   assert.doesNotMatch(sectionsSource, /Chart\b|DataChartFrame|FigureFoot/);
@@ -38,7 +48,19 @@ test('an address a figure had before it had an id still lands on it', () => {
   const kept = Object.values(DATA_LEGACY_ANCHORS);
   assert.equal(kept.length, 14);
   assert.equal(new Set(kept).size, 14);
-  assert.match(sectionsSource, /id=\{DATA_LEGACY_ANCHORS\[id\]\}/);
+  assert.match(
+    sectionsSource,
+    /hubAnchors\(id\)\.map\(\(anchor\) => \(\s*<span key=\{anchor\} id=\{anchor\}/,
+  );
+  // D-15 left the hub; its addresses land on the figure that states the same two rates.
+  assert.deepEqual(hubAnchors('D-14'), ['justice-ratio-sight', 'D-15', 'justice-imprisonment']);
+  // Every address a figure ever had is on the page exactly once.
+  const all = Object.values(DATA_FIGURE_GROUPS)
+    .flat()
+    .flatMap((id) => hubAnchors(id));
+  assert.equal(new Set(all).size, all.length);
+  for (const anchor of [...kept, ...Object.keys(DATA_HUB_STAND_INS)])
+    assert.ok(all.includes(anchor));
 });
 
 test('the figure renders the anatomy in order: finding, plotted line, switch, drawing, receipt', () => {
@@ -96,9 +118,11 @@ test('copper is not a series color in any figure', () => {
   for (const rule of seriesRules) assert.doesNotMatch(rule, /accent/);
 });
 
-test('no count is set in display type and no section is a color band', () => {
+test('no section is a color band and the page styles read night tokens, not paper ones', () => {
   assert.doesNotMatch(sectionsSource, /DisplayNumeral|BandArt|data-ground/);
   assert.doesNotMatch(pageCss, /ds-data-band|text-display/);
+  assert.doesNotMatch(pageCss, /var\(--ds-(ink|ink-muted|canvas|surface[a-z-]*)\)/);
+  assert.doesNotMatch(pageCss, /#[0-9a-f]{3,8}\b/i);
   for (const rule of chartsCss
     .split('}')
     .filter((rule) => /ds-ratio__value|ds-delta__value/.test(rule))) {
@@ -106,15 +130,33 @@ test('no count is set in display type and no section is a color band', () => {
   }
 });
 
-test('each section states its as-of date once, in its head', () => {
+test("figure charts read the timeline's bar colors, hairlines and mono labels on ink", () => {
+  assert.match(pageCss, /--fig-hi:\s*var\(--ds-night-ember\)/);
+  assert.match(pageCss, /--fig-mid:\s*var\(--ds-night-sand\)/);
+  assert.match(pageCss, /--fig-lo:\s*var\(--ds-night-light\)/);
+  assert.match(pageCss, /--fig-grid:\s*var\(--night-line\)/);
+  assert.match(pageCss, /\.ds-end-label[\s\S]*?font-family:\s*var\(--ds-font-mono\)/);
+});
+
+test('each section states its as-of date once, in its head, and only a stored build date', () => {
   assert.match(
     sectionsSource,
-    /<Section id="counted" meta=\{`Census figures as of \$\{populationAsOf\}`\}>/,
+    /<Section id="counted" meta=\{`Census counts through \$\{populationThrough\}`\}>/,
   );
   assert.match(
     sectionsSource,
-    /<Section id="gaps" meta=\{`Indicators as of \$\{indicatorsAsOf\}`\}>/,
+    /indicatorsAsOf \? \{ meta: `Indicators as of \$\{indicatorsAsOf\}` \} : \{\}/,
   );
+  assert.doesNotMatch(sectionsSource, /notes=/);
+  // The time rows were read is not a version of the data and is never printed as one.
+  const loader = readFileSync(join(here, 'load-data-page-model.ts'), 'utf8');
+  assert.match(
+    loader,
+    /indicators\.builtAt \? \{ indicatorsAsOf: formatAsOf\(indicators\.builtAt\) \} : \{\}/,
+  );
+  assert.doesNotMatch(loader, /indicators\.generatedAt/);
+  const indicators = readFileSync(join(dataDir, 'figures', 'indicators.tsx'), 'utf8');
+  assert.doesNotMatch(indicators, /bundle\.generatedAt/);
 });
 
 test('the page ends on its figures, with no off-ramp card and no fabricated Explore handoff', () => {

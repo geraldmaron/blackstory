@@ -160,6 +160,41 @@ export async function listPublicLegalSnapshots(): Promise<readonly unknown[]> {
   return rows.map((row) => row.payload);
 }
 
+export type PublicEntityAddition = {
+  readonly entityId: string;
+  readonly addedAt: string;
+  /** Added within the seven days before the read. */
+  readonly inWeek: boolean;
+};
+
+type AdditionRow = {
+  readonly entity_id: string;
+  readonly created_at: Date | string;
+  readonly in_week: boolean;
+};
+
+/**
+ * The records that entered the live release in the seven days up to its newest one. `created_at`
+ * is the day a record was first published: the publisher's upsert rewrites only `projection`.
+ */
+export async function listNewestPublicEntityAdditions(): Promise<readonly PublicEntityAddition[]> {
+  const rows = await queryPostgres<AdditionRow>(
+    `WITH live AS (
+       SELECT entity_id, created_at
+       FROM published.release_entities
+       WHERE release_id = (SELECT release_id FROM published.active_release WHERE id = 'active')
+     )
+     SELECT entity_id, created_at, created_at >= now() - interval '7 days' AS in_week
+     FROM live
+     WHERE created_at >= (SELECT max(created_at) FROM live) - interval '7 days'`,
+  );
+  return rows.map((row) => ({
+    entityId: row.entity_id,
+    addedAt: toIsoTimestamp(row.created_at),
+    inWeek: row.in_week,
+  }));
+}
+
 /** Reads one materialized `publicMeta` snapshot migrated into `published.materialized_snapshots`. */
 export async function fetchMaterializedSnapshot(name: string): Promise<unknown | undefined> {
   const rows = await queryPostgres<MaterializedSnapshotRow>(

@@ -1,20 +1,17 @@
 /**
- * Stories index at `/stories`: authored pieces with an argument, from era-spanning chapters to
- * single-subject features. Collections of uniform entries (the presidents) are not listed here;
- * they live at their own path.
- *
- * Bare `/stories` is a front on paper: the chapters, newest first and set large, each with its
- * cover as an exhibit when that cover is safe on a front page (`lib/stories/cover-safety.ts`) and
- * as text when it is not, then everything else as one ruled list under one toolbar. Any choice
- * in the toolbar (format, sort) or a narrowing that arrives by link (collection, era, tag, place,
- * an old `q`) turns the page into the flat list of what matches. Every control is a link, so a
- * view is bookmarkable and works with JavaScript off.
+ * Stories index at `/stories`: ground-up Archive Paper Monograph index.
+ * Obsidian editorial opener dissolving into textured Archive Paper chapter gallery & ruled ledger.
  */
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowRight, faBookOpen, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { Notice } from '@repo/ui';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { listPublicStoryListItems } from '../../../lib/stories/source';
-import { listedOnStories } from '../../../lib/stories/story-routes';
-import { Chip, Notice, PageTitle, buttonClassName } from '@repo/ui';
+import { listedOnStories, storyHref } from '../../../lib/stories/story-routes';
+import { frontSafeCover } from '../../../lib/stories/cover-safety';
 import {
   buildStoriesFront,
   filterItems,
@@ -28,9 +25,8 @@ import {
   STORY_SORT_KEYS,
   STORY_SORT_LABELS,
 } from '../stories-index';
-import { PageFrame } from '../../../components/page';
-import { ChapterCover, StoriesToolbar, StoryRow } from '../StoriesIndexParts';
-import '../stories.css';
+
+void React;
 
 export const metadata: Metadata = buildStaticPageMetadata({
   path: '/stories',
@@ -43,6 +39,114 @@ type StoriesPageProps = {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+type StoryListItem = Awaited<ReturnType<typeof listPublicStoryListItems>>['items'][number];
+
+function ChapterCard({
+  item,
+  lead = false,
+}: {
+  readonly item: StoryListItem;
+  readonly lead?: boolean;
+}) {
+  const safeCover = frontSafeCover(item);
+  const showCover = Boolean(safeCover);
+  return (
+    <Link
+      href={storyHref(item)}
+      prefetch={false}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: lead && showCover ? 'minmax(0, 1.1fr) minmax(0, 1fr)' : '1fr',
+        gap: 24,
+        background: 'var(--bs-folio-surface)',
+        border: '1px solid var(--bs-folio-rule-strong)',
+        borderTop: lead ? '3px solid var(--bs-copper)' : '1px solid var(--bs-folio-rule-strong)',
+        padding: lead ? 28 : 22,
+        textDecoration: 'none',
+        color: 'inherit',
+        gridColumn: lead ? '1 / -1' : undefined,
+      }}
+    >
+      {showCover && item.heroImage ? (
+        <div
+          style={{
+            aspectRatio: lead ? '16 / 10' : '16 / 9',
+            overflow: 'hidden',
+            background: 'var(--bs-ink)',
+            border: '1px solid var(--bs-folio-rule)',
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */}
+          <img
+            src={item.heroImage.url}
+            alt={item.heroImage.alt || item.title}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        </div>
+      ) : null}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 14,
+        }}
+      >
+        <div>
+          <p className="bs-kicker bs-kicker--light" style={{ marginBottom: 8 }}>
+            <span>{item.eraLabel || 'Chapter'}</span>
+            {item.placeLabel ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{item.placeLabel}</span>
+              </>
+            ) : null}
+          </p>
+          <h2
+            style={{
+              margin: '0 0 10px',
+              fontFamily: 'var(--ds-font-display), system-ui, sans-serif',
+              fontSize: lead ? 'clamp(1.65rem, 2.8vw, 2.35rem)' : '1.35rem',
+              fontWeight: 700,
+              lineHeight: 1.12,
+              letterSpacing: '-0.02em',
+              color: 'var(--bs-folio-text)',
+            }}
+          >
+            {item.title}
+          </h2>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: 'var(--ds-font-editorial), Georgia, serif',
+              fontSize: lead ? 17.5 : 15.5,
+              lineHeight: 1.55,
+              color: 'var(--bs-folio-muted)',
+            }}
+          >
+            {item.summary}
+          </p>
+        </div>
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontFamily: 'var(--ds-font-mono), monospace',
+            fontSize: 11.5,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: 'var(--bs-folio-accent)',
+          }}
+        >
+          <span>Read chapter</span>
+          <FontAwesomeIcon icon={faArrowRight} className="bs-ico" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export default async function StoriesIndexPage({ searchParams }: StoriesPageProps) {
   const query = parseStoriesQuery(await searchParams);
   const all = await listPublicStoryListItems();
@@ -54,7 +158,6 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
   const front = source === 'live' && showsFront(query) ? buildStoriesFront(filtered) : undefined;
   const pager = paginateStories(front ? front.rest : filtered, query);
 
-  // A collection arrives from a story's masthead by its id; echo it by the label readers saw.
   const collectionLabel =
     items.find((item) => item.collection?.id === query.collection)?.collection?.label ??
     query.collection.replace(/[-_]+/g, ' ');
@@ -77,96 +180,174 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
     current: query.sort === key,
   }));
 
-  const toolbar = source === 'live' && items.length > 0 ? <StoriesToolbar sort={sort} /> : null;
-
-  // The list's own head: what the list below holds, with its count as a sentence.
-  const listed = front ? front.rest.length : filtered.length;
-  const listTitle = front ? 'More stories' : 'Stories';
-  const countLine = `${listed.toLocaleString('en-US')} ${listed === 1 ? 'story' : 'stories'}`;
-
   return (
-    <PageFrame width="wide" className="ds-stories">
-      <PageTitle className="ds-stories-title">Stories</PageTitle>
+    <main id="main" className="bs-surface bs-surface--obsidian">
+      <header className="bs-opener">
+        <div className="bs-opener__inner">
+          <p className="bs-kicker">
+            <FontAwesomeIcon
+              icon={faBookOpen}
+              className="bs-ico bs-ico--copper"
+              aria-hidden="true"
+            />
+            <span>Reading · Essays & Chapters</span>
+          </p>
+          <h1 className="bs-opener__title">Stories</h1>
+          <p className="bs-opener__lede">
+            A record can tell you a school stood on a corner from 1921 to 1967. It takes a story to
+            explain why it closed, or who decided. Every chapter here is written from the archive
+            with its sources cited inline.
+          </p>
+          <div className="bs-opener__meta">
+            <span>{items.length} published pieces</span>
+            <span>
+              <Link
+                href="/presidents"
+                style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}
+              >
+                Presidents series
+              </Link>
+            </span>
+          </div>
+        </div>
+      </header>
+      <div className="bs-dissolve" aria-hidden="true" />
+      <div className="bs-folio">
+        <div className="bs-folio__layout bs-folio__layout--wide">
+          <div>
+            {front?.lead ? (
+              <section className="bs-section" aria-label="Featured chapters">
+                <div className="bs-section__head">
+                  <h2 className="bs-section__title">Featured chapters</h2>
+                  <span className="bs-section__meta">Longform stories</span>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                    gap: 20,
+                  }}
+                >
+                  <ChapterCard item={front.lead} lead />
+                  {front.covers.map((item) => (
+                    <ChapterCard key={item.slug} item={item} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-      {front?.lead ? (
-        <section className="ds-stories-covers" aria-label="Chapters">
-          <ChapterCover item={front.lead} lead />
-          {front.covers.map((item) => (
-            <ChapterCover key={item.slug} item={item} />
-          ))}
-        </section>
-      ) : null}
+            {front && pager.rows.length === 0 ? null : (
+              <section className="bs-section" aria-label="All stories">
+                <div className="bs-section__head">
+                  <h2 className="bs-section__title">{front ? 'More stories' : 'All stories'}</h2>
+                  {source === 'live' && items.length > 0 ? (
+                    <nav
+                      aria-label="Sort stories"
+                      style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}
+                    >
+                      {sort.map((option) => (
+                        <Link
+                          key={option.key}
+                          href={option.href}
+                          prefetch={false}
+                          className={`bs-btn bs-btn--sm ${option.current ? 'bs-btn--primary' : 'bs-btn--light'}`}
+                          aria-current={option.current ? 'true' : undefined}
+                        >
+                          {option.label}
+                        </Link>
+                      ))}
+                    </nav>
+                  ) : null}
+                </div>
 
-      {front && pager.rows.length === 0 ? null : (
-        <section
-          className="ds-stories-browse"
-          data-first={front ? undefined : 'true'}
-          aria-labelledby="stories-list-title"
-        >
-          <header className="ds-stories-head">
-            <h2 className="ds-stories-head__title" id="stories-list-title">
-              {listTitle}
-            </h2>
-            {source === 'unavailable' ? null : <p className="ds-stories-head__dek">{countLine}</p>}
-          </header>
-          {toolbar}
-          {echoes.length > 0 ? (
-            <div className="ds-stories-echoes">
-              {echoes.map((echo) => (
-                <Chip key={echo.key} href={echo.href} removable label={echo.label}>
-                  {echo.label}
-                </Chip>
-              ))}
-              {hasActiveNarrowing(query) ? (
-                <a className="ds-stories-echoes__clear" href="/stories">
-                  Clear all
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="ds-stories-paper">
-            {notice.body.length > 0 ? (
-              <div className="ds-stories-notice">
-                <Notice tone={source === 'unavailable' ? 'warning' : 'note'} title={notice.title}>
-                  {notice.body}
-                </Notice>
-                {source === 'live' && items.length > 0 ? (
-                  <a className={buttonClassName('primary')} href="/stories">
-                    Show all stories
-                  </a>
+                {echoes.length > 0 ? (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+                    {echoes.map((echo) => (
+                      <Link
+                        key={echo.key}
+                        href={echo.href}
+                        className="bs-btn bs-btn--sm bs-btn--light"
+                      >
+                        <span>{echo.label}</span>
+                        <FontAwesomeIcon icon={faXmark} className="bs-ico" aria-hidden="true" />
+                      </Link>
+                    ))}
+                    {hasActiveNarrowing(query) ? (
+                      <Link href="/stories" className="bs-btn bs-btn--sm bs-btn--primary">
+                        Clear all
+                      </Link>
+                    ) : null}
+                  </div>
                 ) : null}
-              </div>
-            ) : (
-              <ul className="ds-stories-list">
-                {pager.rows.map((item) => (
-                  <StoryRow key={item.slug} item={item} />
-                ))}
-              </ul>
+
+                {notice.body.length > 0 ? (
+                  <Notice tone={source === 'unavailable' ? 'warning' : 'note'} title={notice.title}>
+                    <p>{notice.body}</p>
+                    {source === 'live' && hasActiveNarrowing(query) ? (
+                      <p style={{ marginTop: 12 }}>
+                        <Link className="bs-btn bs-btn--primary" href="/stories">
+                          Show every story
+                        </Link>
+                      </p>
+                    ) : null}
+                  </Notice>
+                ) : (
+                  <>
+                    <ul className="bs-ledger-list">
+                      {pager.rows.map((item) => (
+                        <li key={item.slug} className="bs-ledger-item">
+                          <Link href={storyHref(item)} prefetch={false} className="bs-ledger-link">
+                            <span className="bs-ledger-title">{item.title}</span>
+                            <span className="bs-ledger-meta">
+                              {[item.eraLabel, item.placeLabel].filter(Boolean).join(' · ')}
+                            </span>
+                            <p className="bs-ledger-summary">{item.summary}</p>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {pager.pageCount > 1 ? (
+                      <nav
+                        aria-label="Stories pagination"
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          marginTop: 28,
+                          gap: 12,
+                        }}
+                      >
+                        {pager.previousHref ? (
+                          <Link
+                            className="bs-btn bs-btn--light"
+                            href={pager.previousHref}
+                            rel="prev"
+                          >
+                            Previous
+                          </Link>
+                        ) : (
+                          <span />
+                        )}
+                        <span className="bs-section__meta">
+                          Page {pager.page} of {pager.pageCount}
+                        </span>
+                        {pager.nextHref ? (
+                          <Link className="bs-btn bs-btn--light" href={pager.nextHref} rel="next">
+                            Next
+                          </Link>
+                        ) : (
+                          <span />
+                        )}
+                      </nav>
+                    ) : null}
+                  </>
+                )}
+              </section>
             )}
           </div>
-
-          {pager.pageCount > 1 ? (
-            <nav className="ds-stories-pager" aria-label="Stories pages">
-              {pager.previousHref === undefined ? (
-                <span />
-              ) : (
-                <a className={buttonClassName('secondary')} href={pager.previousHref} rel="prev">
-                  Previous
-                </a>
-              )}
-              <span className="ds-stories-pager__at">{`Page ${pager.page} of ${pager.pageCount}`}</span>
-              {pager.nextHref === undefined ? (
-                <span />
-              ) : (
-                <a className={buttonClassName('secondary')} href={pager.nextHref} rel="next">
-                  Next
-                </a>
-              )}
-            </nav>
-          ) : null}
-        </section>
-      )}
-    </PageFrame>
+        </div>
+      </div>
+    </main>
   );
 }

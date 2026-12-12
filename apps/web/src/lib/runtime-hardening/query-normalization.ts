@@ -97,6 +97,7 @@ export function isPublicRecordPath(pathname: string): boolean {
 export function getAllowedQueryParamsForPath(pathname: string): readonly string[] {
   const path = normalizePathname(pathname);
   if (path === '/atlas/catalog') return ['v'];
+  if (path === '/atlas/lights') return ['id'];
   if (path === '/stories/mosaic-credits') return ['page'];
   if (path === '/search') {
     return SEARCH_PAGE_PARAM_ALLOWLIST;
@@ -172,6 +173,11 @@ export function normalizeQueryString(
   if (path === '/atlas/catalog') {
     const version = firstString(bag.v);
     return version === '3' || version === '4' ? `v=${version}` : '';
+  }
+  if (path === '/atlas/lights') {
+    // One record's id, in the catalog's own alphabet, or nothing.
+    const id = firstString(bag.id);
+    return id && /^[\w-]{1,200}$/.test(id) ? `id=${id}` : '';
   }
 
   if (path === ARCHIVE_PATH) return normalizeArchiveQuery(bag);

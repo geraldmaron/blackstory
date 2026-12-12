@@ -78,7 +78,15 @@ export type ExplorePageParam = Exclude<ExploreUrlParamKey, ExploreViewportPolicy
  * `sort` joined the contract with the catalog card redesign — it backs the Sort select, and
  * omitting it here silently dropped the reader's ordering at the edge.
  */
-export const LAW_PAGE_PARAM_ALLOWLIST = ['q', 'kind', 'topic', 'status', 'sort', 'page'] as const;
+export const LAW_PAGE_PARAM_ALLOWLIST = [
+  'q',
+  'kind',
+  'topic',
+  'status',
+  'line',
+  'sort',
+  'page',
+] as const;
 
 export type LawPageParam = (typeof LAW_PAGE_PARAM_ALLOWLIST)[number];
 

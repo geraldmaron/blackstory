@@ -615,8 +615,9 @@ details[open] > summary > .lives-caret {
 }
 
 /* Narrow: each era is a row on a horizontal scale, its values on one line under it. Five eras
-   as columns need about 9rem each to hold a labelled mark ("Hispanic 43%"), so rows start there. */
-@container (max-width: 46rem) {
+   as columns need 10rem each to hold a labelled mark ("Hispanic 43%") clear of the next column's
+   rule, so rows start there. */
+@container (max-width: 50rem) {
   .lives-scrub__row {
     grid-auto-flow: row;
   }

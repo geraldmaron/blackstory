@@ -55,9 +55,9 @@ const CENSUS: readonly (readonly [number, number, number, number?, number?])[] =
   [1970, 203211926, 22580289],
   [1980, 226545805, 26495025],
   [1990, 248709873, 29986060],
-  [2000, 285230516, 34961123],
-  [2010, 312471327, 39390817],
-  [2020, 334735155, 41332911],
+  [2000, 281421906, 34658190],
+  [2010, 308745538, 38929319],
+  [2020, 331449281, 41104200],
 ];
 
 const ROWS = CENSUS.map(
@@ -262,7 +262,7 @@ test('stacked fields: a census with no split is an empty column that says "no da
 test('headlines state the finding from the rows', () => {
   assert.equal(
     D01.fromRows({ rows: ROWS, sources: SOURCES }).headline,
-    'The Black share of the country peaked at 19.3% in 1790, fell to 9.7% by 1930, and stood at 12.3% in 2020',
+    'The Black share of the country peaked at 19.3% in 1790, fell to 9.7% by 1930, and stood at 12.4% in 2020',
   );
   assert.equal(
     D02.fromRows({ rows: ROWS.slice(0, 8), sources: SOURCES }).headline,

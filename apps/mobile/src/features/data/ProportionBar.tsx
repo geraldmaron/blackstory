@@ -1,6 +1,6 @@
 /**
  * Flat matte proportion bar for race-pair juxtaposition. Primary series uses
- * copper graphic; comparison uses rule fill. Values stay in accessible text;
+ * copper graphic; comparison uses the control-border gray. Values stay in accessible text;
  * color is never the only signal.
  */
 import { StyleSheet, View } from 'react-native';
@@ -63,7 +63,8 @@ export function ProportionBar({ rows, accessibilityLabel }: ProportionBarProps) 
                   styles.fill,
                   {
                     width: `${widthPct}%`,
-                    backgroundColor: row.accent ? theme.accentGraphic : theme.border,
+                    // borderControl, as in SparklineStrip: `border` all but vanishes on the dark track.
+                    backgroundColor: row.accent ? theme.accentGraphic : theme.borderControl,
                   },
                 ]}
               />

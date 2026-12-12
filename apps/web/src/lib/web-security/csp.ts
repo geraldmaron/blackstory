@@ -56,6 +56,15 @@ const MAP_TILE_SRC = ['https://demotiles.maplibre.org', 'https://tiles.openfreem
  */
 const SATELLITE_TILE_SRC = ['https://basemap.nationalmap.gov'];
 
+/**
+ * Open terrain tiles for the night map's relief at country scale (components/night/night-style.ts,
+ * `NIGHT_TERRAIN_HOST`). A second outside tile host: it is asked only for zoom 11 and below, so it
+ * learns the region in view, never the street. Whether to keep, proxy or self-host it is an open
+ * owner decision (docs/ui/redesign-2026-12.md section 12); the privacy page must name it before
+ * release. Kept out of `font-src` like the imagery host.
+ */
+const TERRAIN_TILE_SRC = ['https://tiles.mapterhorn.com'];
+
 /** Public entity/media objects (GCS dual-serve + Supabase Storage public-media). */
 const PUBLIC_MEDIA_IMG_SRC = [
   'https://storage.googleapis.com',
@@ -110,6 +119,7 @@ const DEFAULT_IMG_SRC = [
   'blob:',
   ...MAP_TILE_SRC,
   ...SATELLITE_TILE_SRC,
+  ...TERRAIN_TILE_SRC,
   ...PUBLIC_MEDIA_IMG_SRC,
   ...ARTICLE_MEDIA_IMG_SRC,
   ...BOOK_COVER_IMG_SRC,
@@ -124,6 +134,7 @@ const DEFAULT_CONNECT_SRC = [
   "'self'",
   ...MAP_TILE_SRC,
   ...SATELLITE_TILE_SRC,
+  ...TERRAIN_TILE_SRC,
   ...VERCEL_ANALYTICS_SRC,
 ];
 const DEFAULT_FONT_SRC = ["'self'", ...MAP_TILE_SRC];

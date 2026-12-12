@@ -31,6 +31,10 @@ export type LegalPlainLanguageExplainer = {
   readonly whatItMeans: readonly string[];
   /** Historical context tied to Black American experience. */
   readonly whyItMatters: readonly string[];
+  /** One sentence: where it stands now, naming the part, what changed it, and when. */
+  readonly standing?: string;
+  /** Where the law stands now, and where it is still used or argued. */
+  readonly today?: readonly string[];
   /** Bullets linking official complaint channels never paraphrasing ACLU. */
   readonly rightsToday: readonly LegalRightsBullet[];
   readonly primarySources: readonly LegalPrimarySourceLink[];
@@ -57,6 +61,14 @@ export function assertLegalPlainLanguageExplainerValid(
   }
   if (!isNonEmpty(explainer.reviewedAt)) {
     throw new Error('LegalPlainLanguageExplainer.reviewedAt must be non-empty');
+  }
+  if (explainer.standing !== undefined && !isNonEmpty(explainer.standing)) {
+    throw new Error('LegalPlainLanguageExplainer.standing must be non-empty when present');
+  }
+  for (const paragraph of explainer.today ?? []) {
+    if (!isNonEmpty(paragraph)) {
+      throw new Error('LegalPlainLanguageExplainer.today paragraphs must be non-empty');
+    }
   }
   for (const bullet of explainer.rightsToday) {
     if (!isNonEmpty(bullet.label) || !isNonEmpty(bullet.agencyUrl)) {

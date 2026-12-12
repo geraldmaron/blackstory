@@ -29,20 +29,23 @@ const ROWS: readonly (readonly [from: string, to: string])[] = [
   ['/records?selected=rec_1&place=state-ga', '/archive?selected=rec_1&place=state-ga'],
   ['/records?seed=c&page=2', '/archive?seed=c&page=2'],
   ['/records?zz=1&utm_source=mail&kind=people', '/archive?kind=people'],
-  ['/explore', '/archive?view=map'],
-  ['/explore?state=GA', '/archive?view=map&state=GA'],
+  // The map is the Archive's own stage: the list's narrowing, with the map open full screen.
+  ['/explore', '/archive#map'],
+  ['/explore?state=GA', '/archive?state=GA#map'],
   [
     '/explore?theme=education&floor=b&sort=name',
-    '/archive?view=map&sort=name&topic=education&evidence=B',
+    '/archive?topic=education&evidence=B&sort=name#map',
   ],
-  ['/explore?selected=rec_1&lat=33.7&lng=-84.4&zoom=9', '/archive?view=map&selected=rec_1'],
-  ['/explore?place=county-13121&sat=1', '/archive?view=map&place=county-13121&sat=1'],
-  ['/explore?find=place', '/archive?view=map&find=place'],
+  ['/explore?selected=rec_1&lat=33.7&lng=-84.4&zoom=9', '/archive?selected=rec_1#map'],
+  // Map-only keys (`sat`, `decade`, `lines`) are retired, not translated.
+  ['/explore?place=county-13121&sat=1', '/archive?place=county-13121#map'],
+  ['/explore?find=place', '/archive#map-find'],
   [
     '/explore?q=church&kind=schools&periodStart=1880',
-    '/archive?view=map&q=church&kind=schools&periodStart=1880',
+    '/archive?q=church&kind=schools&periodStart=1880#map',
   ],
-  ['/explore?utm_source=x&junk=1', '/archive?view=map'],
+  ['/explore?utm_source=x&junk=1', '/archive#map'],
+  ['/locate', '/archive#map-find'],
   ['/search', '/archive'],
   ['/search?q=tulsa', '/archive?q=tulsa'],
   ['/search?q=tulsa&kind=all&era=1920s&offset=40', '/archive?q=tulsa&era=1920s'],
@@ -107,6 +110,21 @@ test('switched off, the 4a addresses are left to answer for themselves', () => {
   }
   // Its page is deleted; the Archive's lens chips replaced it either way.
   assert.equal(legacyArchiveRedirect(at('/collections'), false), '/archive');
+  // `/locate` has no page of its own: switched off it goes where it went in 4a.
+  assert.equal(legacyArchiveRedirect(at('/locate'), false), '/explore?find=place');
+});
+
+test('view=map on /archive is the same list with its map full screen, in one hop', () => {
+  assert.equal(archiveLensRedirect(at('/archive?view=map')), '/archive#map');
+  assert.equal(
+    archiveLensRedirect(at('/archive?view=map&state=AL&decade=1960s')),
+    '/archive?state=AL#map',
+  );
+  assert.equal(archiveLensRedirect(at('/archive?view=MAP&find=place')), '/archive#map-find');
+  assert.equal(archiveLensRedirect(at('/archive?view=timeline')), null);
+  const target = at(archiveLensRedirect(at('/archive?view=map&theme=education'))!);
+  assert.equal(needsQueryNormalizationRedirect(target), false);
+  assert.equal(archiveLensRedirect(target), null);
 });
 
 test('the switch is on in this phase', () => {

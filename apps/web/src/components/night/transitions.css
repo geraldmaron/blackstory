@@ -1,0 +1,72 @@
+/* Page-to-page cross-fade and smooth in-page scrolling.
+ *
+ * The fade is the View Transitions API, started by React's <ViewTransition> around the page
+ * content (ShellPageTransition.tsx). Only that element is named, and only while a navigation
+ * runs. The header, the phone tab bar and the map layers are deliberately NOT named: a name would
+ * make each a stacking and containing-block boundary. Instead the root snapshot is hidden (old)
+ * and left live (new), so the chrome and the WebGL map keep rendering through the fade and the
+ * root never snapshot-fades the window. Nothing here sets a transform or an opacity on a real
+ * element. */
+
+@keyframes ds-page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ds-page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The unnamed rest of the window: the new state shows live, the old one is not drawn. */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The page content stays where the new page lays it out (no slide from the old scroll offset);
+   old and new only change opacity. */
+::view-transition-group(*) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(.ds-page-out) {
+  animation: 200ms ease-out both ds-page-fade-out;
+}
+
+::view-transition-new(.ds-page-in) {
+  animation: 220ms ease-out both ds-page-fade-in;
+}
+
+/* Reduced motion, or "Hold still" on the night stage (it sets data-still on .ds-night): the swap
+   is instant. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+html:has(.ds-night[data-still])::view-transition-old(*),
+html:has(.ds-night[data-still])::view-transition-new(*) {
+  animation: none;
+}
+
+/* In-page jumps (#hash links, contents lists, time rails) glide. Route changes stay instant
+   because layout.tsx sets data-scroll-behavior="smooth" on <html>, which makes Next set
+   scroll-behavior to auto for the duration of a navigation. Targets already carry their own
+   scroll-margin-top under the floating header, so no scroll-padding is added here. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(:has(.ds-night[data-still])) {
+    scroll-behavior: smooth;
+  }
+}

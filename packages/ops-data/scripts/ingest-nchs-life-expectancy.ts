@@ -1,12 +1,12 @@
 /**
- * NCHS life expectancy at birth by race, national, selected years 1900 to 2021.
+ * NCHS life expectancy at birth by race, national, selected years 1900 to 2024.
  *
  * EVERY VALUE IS TRANSCRIBED FROM A NAMED NCHS PUBLICATION, row by row, in the fixture CSV:
  * - 1900 to 2017: the NCHS open dataset "Death rates and life expectancy at birth"
  *   (https://data.cdc.gov/d/w9j2-ggv5, public domain). The fixture's values were generated from
  *   the dataset's own API response, not typed.
- * - 2018 to 2021: the Results abstract of "United States Life Tables" for each year
- *   (National Vital Statistics Reports 69-12, 70-19, 71-1, 72-12).
+ * - 2018 to 2024: the Results abstract of "United States Life Tables" for each year
+ *   (National Vital Statistics Reports 69-12, 70-19, 71-1, 72-12, 74-2, 74-6, 75-5).
  *
  * WHY THIS HEADER IS BLUNT. Until 2026-09-20 the fixture held values typed from memory and the
  * rows cited a placeholder URL. Eleven of twenty years disagreed with NCHS (Black 1910 was 34.1
@@ -51,7 +51,7 @@ import { normalizePgConnectionString } from './lib/pg-connection.ts';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FIXTURE_PATH = join(
   __dirname,
-  '../fixtures/reference-indicators/nchs-life-expectancy-1900-2021.csv',
+  '../fixtures/reference-indicators/nchs-life-expectancy-1900-2024.csv',
 );
 
 const NCHS_HOMEPAGE_URL = 'https://www.cdc.gov/nchs/nvss/life-expectancy.htm';

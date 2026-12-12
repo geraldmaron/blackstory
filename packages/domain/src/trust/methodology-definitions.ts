@@ -53,7 +53,13 @@ export const ENTITY_STATUS_VOCABULARY: Readonly<
             ? 'The law has been repealed and is no longer in effect.'
             : status === 'struck_down'
               ? 'A court has struck down the law; enforcement status follows the cited ruling.'
-              : 'A court has enjoined enforcement pending further proceedings.',
+              : status === 'enjoined'
+                ? 'A court has enjoined enforcement pending further proceedings.'
+                : status === 'expired'
+                  ? 'The measure lapsed by its own terms or its purpose was carried out.'
+                  : status === 'superseded'
+                    ? 'Later law or rulings took the place of the measure or took away its force.'
+                    : 'A proceeding, or a group of measures with different fates, with no single legal status today.',
   })),
   movement: MOVEMENT_STATUSES.map((status) => ({
     value: status,

@@ -16,9 +16,8 @@ import { PageHeader } from '@repo/ui';
 import { parentCrumb, PageFrame, ContentsList, PageSection } from '../../components/page';
 import { TrustMast, TrustSheet } from '../../components/trust';
 import { FAQ_ENTRIES, FAQ_LEDE, FAQ_SECTIONS, faqEntryId, type FaqLink } from './faq-copy';
+import { FaqFinder } from './FaqFinder';
 import { FaqHashOpener } from './FaqHashOpener';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './faq.css';
 
 void React;
@@ -70,6 +69,7 @@ export default function FaqPage() {
           sections={FAQ_SECTIONS.map((section) => ({ id: section.id, label: section.heading }))}
         />
         <FaqHashOpener />
+        <FaqFinder sections={FAQ_SECTIONS.map((section) => section.id)} />
 
         {FAQ_SECTIONS.map((section) => (
           <PageSection key={section.id} id={section.id} title={section.heading}>

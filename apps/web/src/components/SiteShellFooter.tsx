@@ -12,7 +12,7 @@
 
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import { surfaceClassFor } from '../lib/nav/surface-classes';
+import { isFullWindowPath, isNightPath, surfaceClassFor } from '../lib/nav/surface-classes';
 import { useSurfaceClass } from '../lib/nav/use-surface-class';
 import { SiteFooter } from './SiteFooter';
 
@@ -27,12 +27,13 @@ export function SiteShellFooter() {
 function SiteShellFooterFromPath() {
   const pathname = usePathname() || '/';
   const surface = surfaceClassFor(pathname);
-  if (surface === 'instrument' || surface === null) return null;
-  return <SiteFooter />;
+  if (surface === 'instrument' || surface === null || isFullWindowPath(pathname)) return null;
+  return <SiteFooter night={isNightPath(pathname)} />;
 }
 
 function SiteShellFooterFromSearch() {
+  const pathname = usePathname() || '/';
   const surface = useSurfaceClass();
-  if (surface === 'instrument' || surface === null) return null;
-  return <SiteFooter />;
+  if (surface === 'instrument' || surface === null || isFullWindowPath(pathname)) return null;
+  return <SiteFooter night={isNightPath(pathname)} />;
 }

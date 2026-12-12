@@ -6,9 +6,21 @@ export type LawSnapshotKind =
   | 'federal-regulation'
   | 'constitutional-amendment'
   | 'landmark-case'
-  | 'state-statute';
+  | 'state-statute'
+  | 'executive-order'
+  | 'state-constitution'
+  | 'territorial-law'
+  | 'historical-proceeding';
 
-export type LawStatus = 'in_force' | 'amended' | 'repealed' | 'struck_down' | 'enjoined';
+export type LawStatus =
+  | 'in_force'
+  | 'amended'
+  | 'repealed'
+  | 'struck_down'
+  | 'enjoined'
+  | 'expired'
+  | 'superseded'
+  | 'historical';
 
 export type LawTopic =
   | 'voting'
@@ -39,6 +51,8 @@ export type LawExplainer = {
   readonly whatItSays: string;
   readonly whatItMeans: readonly string[];
   readonly whyItMatters: readonly string[];
+  readonly standing?: string;
+  readonly today?: readonly string[];
   readonly rightsToday: readonly LawRightsLink[];
   readonly primarySources: readonly LawPrimarySource[];
   readonly reviewedAt: string;

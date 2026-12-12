@@ -53,7 +53,7 @@ test('the shipped cohort has no mechanical defects', () => {
 test('a summary outside the publishable band is reported with its length', () => {
   const problems = validateInventionRow(validRow({ summary: 'too short' }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0]!, /summary length 9 outside 400\.\.900/u);
+  assert.match(problems[0]!, /summary length 9 outside 160\.\.1200/u);
 });
 
 test('co_invented on a row naming one person is reported, because a co-inventor was erased', () => {

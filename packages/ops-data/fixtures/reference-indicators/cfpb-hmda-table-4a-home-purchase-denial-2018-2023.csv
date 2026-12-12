@@ -1,0 +1,17 @@
+# Consumer Financial Protection Bureau, Data Point: 2023 Mortgage Market Activity and Trends (December 2024),
+# Table 4A: home purchase loan denial rates by applicant's race and ethnicity (percent), all loan types.
+# Universe as the table's note prints it: closed-end (excluding reverse mortgage) first-lien home-purchase mortgages
+# secured by site-built single-family, principal-residence properties. Published cells only; nothing computed.
+metric_id,reference_period,estimate,race_ethnicity_slice
+cfpb-hmda-denial-rate-black-nation,2018,17.4,black
+cfpb-hmda-denial-rate-white-nh-nation,2018,7.9,white
+cfpb-hmda-denial-rate-black-nation,2019,15.9,black
+cfpb-hmda-denial-rate-white-nh-nation,2019,7.0,white
+cfpb-hmda-denial-rate-black-nation,2020,18.1,black
+cfpb-hmda-denial-rate-white-nh-nation,2020,6.9,white
+cfpb-hmda-denial-rate-black-nation,2021,15.3,black
+cfpb-hmda-denial-rate-white-nh-nation,2021,6.3,white
+cfpb-hmda-denial-rate-black-nation,2022,16.8,black
+cfpb-hmda-denial-rate-white-nh-nation,2022,6.7,white
+cfpb-hmda-denial-rate-black-nation,2023,17.1,black
+cfpb-hmda-denial-rate-white-nh-nation,2023,6.8,white

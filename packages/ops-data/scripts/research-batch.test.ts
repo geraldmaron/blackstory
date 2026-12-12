@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
   eligibleIds,
   firstJson,
   passingEntities,
+  recordStagedReadyIds,
   splitByCachedVerdict,
   standingDecisions,
 } from './research-batch.ts';
@@ -100,4 +104,16 @@ test('a cached verdict is reused only for the same packetHash from the same revi
     todo.map((p) => p.packetId),
     ['b', 'c'],
   );
+});
+
+test('recordStagedReadyIds deduplicates and preserves order across waves', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'research-batch-stage-'));
+  try {
+    const file = join(dir, 'staged-ready-ids.txt');
+    assert.deepEqual(recordStagedReadyIds(file, ['rec-1', 'rec-2']), ['rec-1', 'rec-2']);
+    assert.deepEqual(recordStagedReadyIds(file, ['rec-2', 'rec-3']), ['rec-1', 'rec-2', 'rec-3']);
+    assert.equal(readFileSync(file, 'utf8'), 'rec-1\nrec-2\nrec-3\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
