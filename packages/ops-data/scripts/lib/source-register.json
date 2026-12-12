@@ -1640,6 +1640,25 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "library.gsu.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Georgia State University Atlanta Campus Library",
+      "basis": {
+        "wikidata": "Q5547807",
+        "officialWebsite": "https://library.gsu.edu/",
+        "authorityIds": {
+          "lcnaf": "no95035730",
+          "viaf": "151567815",
+          "isni": "0000000101724746"
+        },
+        "instanceOf": ["Q2085381", "Q856234"]
+      },
+      "reviewedBy": "Burn-down wave 4 session (Claude Fable 5.2, 2026-12-09)",
+      "reviewedAt": "2026-12-09T05:32:35.578Z",
+      "verifiedAt": "2026-12-09T05:32:32.230Z"
+    },
+    {
       "host": "lsc.berkeley.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -2280,6 +2299,25 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "profootballhof.com",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Pro Football Hall of Fame",
+      "basis": {
+        "wikidata": "Q778412",
+        "officialWebsite": "http://www.profootballhof.com",
+        "authorityIds": {
+          "lcnaf": "n50058808",
+          "viaf": "154739403",
+          "isni": "0000000406433931"
+        },
+        "instanceOf": ["Q138844764", "Q17000324"]
+      },
+      "reviewedBy": "Burn-down wave 4 session (Claude Fable 5.2, 2026-12-09)",
+      "reviewedAt": "2026-12-09T05:32:35.578Z",
+      "verifiedAt": "2026-12-09T05:32:32.230Z"
     },
     {
       "host": "rockhall.com",

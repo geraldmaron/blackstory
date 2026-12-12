@@ -13,8 +13,13 @@
  * environment the finder searches with it instead (the operator supplies it with `op run`); the
  * key and the keyed URL are never logged, and without the variable nothing changes.
  *
+ * `--search-results=<jsonl>` gives rows a search that was already run elsewhere, one
+ * `{id, results: [{url, title}]}` per line. Those rows use it and ask no service. The results carry
+ * no snippet, so up to nine are opened in the search's order and judged on the page itself, by the
+ * same gates and judge as any other lead.
+ *
  *   find-source-leads.ts --rows=rows.jsonl --out=/abs/dir [--judge=/abs/cmd] [--judge-slots=2]
- *     [--concurrency=6] [--stop=<epoch seconds>]
+ *     [--concurrency=6] [--stop=<epoch seconds>] [--search-results=/abs/file.jsonl]
  */
 import { spawn } from 'node:child_process';
 import {
@@ -62,6 +67,7 @@ import {
   quotedFacts,
   rankLeads,
   searchQuery,
+  suppliedLeads,
 } from './lib/source-leads.ts';
 import { hostLineageKey, isWikipediaHost } from './lib/tier1-sources.ts';
 
@@ -99,6 +105,10 @@ const OUT = flag('out');
 const JUDGE = flag('judge');
 const WEB_SEARCH = !process.argv.includes('--no-web-search');
 const STOP = Number(flag('stop', 'Infinity'));
+/** Rows whose web search was already run elsewhere: they use these results and ask no service. */
+const SUPPLIED = suppliedLeads(
+  flag('search-results') ? readFileSync(flag('search-results'), 'utf8') : '',
+);
 const USER_AGENT = 'history-source-fetcher/1.0';
 const MAX_OPENS = 12;
 const MIN_FACTS = 2;
@@ -406,6 +416,17 @@ const SEARCHES: readonly {
 const restingUntil = new Map<string, number>();
 async function webLeads(row: Row): Promise<readonly HopCandidate[] | undefined> {
   if (!WEB_SEARCH) return [];
+  const supplied = SUPPLIED.get(row.id);
+  if (supplied) {
+    log({
+      k: 'search',
+      id: row.id,
+      name: 'supplied',
+      n: supplied.length,
+      urls: supplied.map((lead) => lead.url),
+    });
+    return supplied;
+  }
   for (const { name, run } of SEARCHES) {
     if (Date.now() < (restingUntil.get(name) ?? 0)) continue;
     await waitForHost(`https://${name}.search`);
@@ -452,8 +473,12 @@ async function findSources(row: Row): Promise<void> {
     return page;
   };
   const enough = (): boolean => hasEnough(sources.map((source) => source.url));
-  const work = async (leads: readonly HopCandidate[], limit: number): Promise<void> => {
-    const queue = rankLeads(leads, row);
+  const work = async (
+    leads: readonly HopCandidate[],
+    limit: number,
+    searched = false,
+  ): Promise<void> => {
+    const queue = rankLeads(leads, row, searched);
     for (let at = 0; at < queue.length && opens < limit && !enough(); at += 3) {
       await Promise.all(queue.slice(at, at + 3).map((lead) => consider(lead.url)));
     }
@@ -487,7 +512,10 @@ async function findSources(row: Row): Promise<void> {
   if (!enough()) {
     const found = await webLeads(row);
     needsSearch = found === undefined;
-    await work(found ?? [], opens + MAX_SEARCH_OPENS);
+    const supplied = WEB_SEARCH && SUPPLIED.has(row.id);
+    await work(found ?? [], opens + MAX_SEARCH_OPENS, supplied);
+    // A supplied search can miss what a service's snippets would rank first: still short, still owed.
+    if (supplied && !enough()) needsSearch = true;
   }
 
   const agree = enough() && (await sourcesAgree(row, sources));
@@ -498,7 +526,7 @@ async function findSources(row: Row): Promise<void> {
     grade,
     seconds: (Date.now() - started) / 1000,
     opens,
-    /** No search service had room: a later run over the same folder takes this row again. */
+    /** No search service had room, or only a supplied search ran and the row is still short: a later run over the same folder takes this row again. */
     needsSearch,
     sources,
   };

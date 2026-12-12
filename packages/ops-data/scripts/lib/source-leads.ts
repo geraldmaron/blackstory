@@ -101,10 +101,15 @@ const NEVER_A_SOURCE =
 
 const MAX_ONE_WORD_LEADS = 3;
 
-/** Best first: names the subject, then an accepted host, then one page per host before seconds. */
+/**
+ * Best first: names the subject, then an accepted host, then one page per host before seconds.
+ * `searched` leads are a web search's answer with no snippet, so the namesake cut has nothing to read:
+ * they are all kept, the unnamed ones last and in the search's own order.
+ */
 export function rankLeads(
   candidates: readonly HopCandidate[],
   subject: HopSubject,
+  searched = false,
 ): readonly HopCandidate[] {
   const tokens = subjectTokens(subject);
   const seen = new Set<string>();
@@ -124,7 +129,12 @@ export function rankLeads(
       // Lewis in for Lewis Wood and spent the whole budget on them. A few still get a look, last, on
       // accepted hosts: Amelia Boynton's entry is where Samuel Boynton's history is told.
       const weak = nearby < Math.min(2, tokens.length);
-      if (weak && (named === 0 || !isCitableHost(candidate.url) || (weakLeft -= 1) < 0)) return [];
+      if (
+        weak &&
+        !searched &&
+        (named === 0 || !isCitableHost(candidate.url) || (weakLeft -= 1) < 0)
+      )
+        return [];
       const score = named * 3 + nearby + (isCitableHost(candidate.url) ? 4 : 0) - (weak ? 20 : 0);
       return [{ candidate, host, score }];
     })
@@ -173,6 +183,26 @@ export function searchQuery(row: {
   const sentence = /"(.+)"/u.exec(row.note ?? '')?.[1] ?? row.note ?? '';
   const clue = sentence.split(/\s+/u).slice(0, 14).join(' ');
   return [row.displayName, row.city, row.state, clue || 'history'].filter(Boolean).join(' ');
+}
+
+/**
+ * Searches run outside the finder, one `{id, results: [{url, title}]}` per line. Their pages pass the
+ * same gates and judge as a service's answer; only the namesake cut is skipped (see `rankLeads`).
+ */
+export function suppliedLeads(jsonl: string): ReadonlyMap<string, readonly HopCandidate[]> {
+  const byRow = new Map<string, readonly HopCandidate[]>();
+  for (const line of jsonl.split('\n')) {
+    if (line.trim() === '') continue;
+    const { id, results } = JSON.parse(line) as {
+      id: string;
+      results: readonly { url: string; title?: string }[];
+    };
+    byRow.set(
+      id,
+      results.map(({ url, title = '' }) => ({ url, anchorText: title, context: '' })),
+    );
+  }
+  return byRow;
 }
 
 /** Exa's MCP URL; a key, when given, goes in the query string as Exa documents. Never log the result. */

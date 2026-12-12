@@ -14,6 +14,7 @@ import {
   quotedFacts,
   rankLeads,
   searchQuery,
+  suppliedLeads,
 } from './source-leads.ts';
 
 const lead = (url: string, anchorText = '', context = '') => ({ url, anchorText, context });
@@ -149,4 +150,31 @@ test('Exa is searched keyless unless a key is set', () => {
   assert.equal(exaEndpoint(undefined), 'https://mcp.exa.ai/mcp');
   assert.equal(exaEndpoint('  '), 'https://mcp.exa.ai/mcp');
   assert.equal(exaEndpoint('k 1'), 'https://mcp.exa.ai/mcp?exaApiKey=k%201');
+});
+
+test('supplied search results are leads keyed by row, ranked like any other', () => {
+  const byRow = suppliedLeads(
+    [
+      '{"id":"a","results":[{"url":"https://www.nps.gov/people/ida-b-wells.htm","title":"Ida B. Wells"},{"url":"https://example.org/x"}]}',
+      '',
+      '{"id":"b","results":[]}',
+    ].join('\n'),
+  );
+  assert.deepEqual(byRow.get('a'), [
+    lead('https://www.nps.gov/people/ida-b-wells.htm', 'Ida B. Wells'),
+    lead('https://example.org/x'),
+  ]);
+  assert.deepEqual(byRow.get('b'), []);
+  assert.equal(byRow.get('c'), undefined);
+  assert.deepEqual(
+    rankLeads(byRow.get('a') ?? [], { displayName: 'Ida B. Wells' }).map((found) => found.url),
+    ['https://www.nps.gov/people/ida-b-wells.htm'],
+  );
+  // No snippet to read: a searched lead is kept, after the one that names the subject.
+  assert.deepEqual(
+    rankLeads(byRow.get('a') ?? [], { displayName: 'Ida B. Wells' }, true).map(
+      (found) => found.url,
+    ),
+    ['https://www.nps.gov/people/ida-b-wells.htm', 'https://example.org/x'],
+  );
 });
