@@ -164,9 +164,13 @@ async function review(): Promise<void> {
     async (packet) => {
       const output = join(workDir, `text-${packet.entityId}.json`);
       if (existsSync(output)) rmSync(output);
+      // Isolate each codex invocation in an empty per-record directory so untrusted sourceText
+      // cannot instruct the read-only sandbox to inspect sibling packets or cached verdicts.
+      const isolatedDir = join(workDir, 'codex-text', packet.entityId);
+      mkdirSync(isolatedDir, { recursive: true });
       const result = await runCodexExec({
         model,
-        workDir,
+        workDir: isolatedDir,
         schemaPath,
         outputPath: output,
         prompt: buildPublicTextPrompt(packet),

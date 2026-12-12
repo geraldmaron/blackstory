@@ -53,7 +53,21 @@ test('a review needs two known, different providers', () => {
     false,
   );
   assert.equal(assessPublicTextReview(entry, [review({ producerModelFamily: null })]).ok, false);
+  assert.equal(
+    assessPublicTextReview(entry, [
+      review({ producerModelFamily: 'google', reviewerModelFamily: 'openai' }),
+    ]).ok,
+    true,
+  );
+  assert.equal(
+    assessPublicTextReview(entry, [
+      review({ producerModelFamily: 'gemini-2.5-flash', reviewerModelFamily: 'google' }),
+    ]).ok,
+    false,
+  );
   assert.equal(providerOf('gpt-6.1-sol'), 'openai');
+  assert.equal(providerOf('google'), 'google');
+  assert.equal(providerOf('gemini-2.5-flash'), 'google');
   assert.equal(providerOf('mystery'), null);
 });
 

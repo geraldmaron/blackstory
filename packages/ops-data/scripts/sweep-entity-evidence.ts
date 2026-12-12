@@ -40,7 +40,7 @@ import {
 } from './lib/evidence-collectors/reference-hops.ts';
 import { hostLineageKey, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
 import { wikipediaPageAnchored } from './lib/wikipedia-anchor.ts';
-import { safeFetchPage } from './lib/safe-fetch.ts';
+import { safeFetchBytes, safeFetchPage } from './lib/safe-fetch.ts';
 import { collectNcesNavigatorEvidence } from './lib/evidence-collectors/nces-navigator.ts';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -192,20 +192,7 @@ function evidenceId(entityId: string, collector: string, sourceUrl: string): str
  */
 class SkipReason extends Error {}
 
-async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => {
-    controller.abort();
-  }, ms);
-  try {
-    return await fetch(url, {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'BlackStory-research/1.0 (evidence sweep; repo-n7p6.3)' },
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const SWEEP_USER_AGENT = 'BlackStory-research/1.0 (evidence sweep)';
 
 /**
  * NRHP nomination form. Quarantines rather than captures when the OCR is too damaged to trust
@@ -221,16 +208,19 @@ async function collectNomination(row: CandidateRow): Promise<EvidenceRow | null>
   }
 
   const url = nominationTextUrl(refnum);
-  const response = await fetchWithTimeout(url, 90_000);
-  if (!response.ok) throw new SkipReason(`NPGallery HTTP ${response.status}`);
-  const contentType = response.headers.get('content-type') ?? '';
-  if (!contentType.includes('pdf')) {
+  const fetched = await safeFetchBytes(url, {
+    allowedContentTypes: ['application/pdf'],
+    maxBytes: 64 * 1024 * 1024,
+    maxDurationMs: 90_000,
+    userAgent: SWEEP_USER_AGENT,
+  });
+  if (!fetched.ok) {
     // NPGallery answers 200 with a placeholder image for refnums it has no document for, so
-    // content-type is the real "does this form exist" test, not the status code.
-    throw new SkipReason(`NPGallery served ${contentType || 'unknown type'}, not a PDF`);
+    // content_type_not_allowed is the real "does this form exist" signal.
+    throw new SkipReason(`NPGallery safe-fetch declined (${fetched.reason})`);
   }
 
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  const bytes = fetched.bytes;
   const doc = await getDocumentProxy(bytes);
   const { text } = await extractText(doc, { mergePages: true });
   if (text.trim().length === 0) {

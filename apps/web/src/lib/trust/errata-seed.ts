@@ -284,6 +284,62 @@ const EDITORIAL_ERRATA: readonly ErrataEntry[] = [
   },
 ];
 
+export const PUBLIC_ERRATA_SNAPSHOT_NAME = 'public-errata-corrections-v1';
+
+const VALID_CHANGE_TYPES = new Set<ErrataChangeType>([
+  'correction',
+  'clarification',
+  'update',
+  'editors_note',
+]);
+
+export function parseLiveErrataEntries(payload: unknown): readonly ErrataEntry[] {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return [];
+  const rawEntries = (payload as { entries?: unknown }).entries;
+  if (!Array.isArray(rawEntries)) return [];
+  const parsed: ErrataEntry[] = [];
+  for (const item of rawEntries) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    if (
+      typeof record.id !== 'string' ||
+      typeof record.timestamp !== 'string' ||
+      typeof record.headline !== 'string' ||
+      typeof record.summary !== 'string' ||
+      typeof record.changeType !== 'string' ||
+      !VALID_CHANGE_TYPES.has(record.changeType as ErrataChangeType)
+    ) {
+      continue;
+    }
+    const affectedRecords = Array.isArray(record.affectedRecords)
+      ? record.affectedRecords.filter(
+          (v): v is string => typeof v === 'string' && v.trim().length > 0,
+        )
+      : undefined;
+    parsed.push({
+      id: record.id,
+      timestamp: record.timestamp,
+      changeType: record.changeType as ErrataChangeType,
+      headline: record.headline,
+      summary: record.summary,
+      ...(typeof record.affectedUrl === 'string' ? { affectedUrl: record.affectedUrl } : {}),
+      ...(affectedRecords && affectedRecords.length > 0 ? { affectedRecords } : {}),
+    });
+  }
+  return parsed;
+}
+
+export function mergeErrataEntries(
+  seed: readonly ErrataEntry[],
+  live: readonly ErrataEntry[],
+): readonly ErrataEntry[] {
+  const byId = new Map<string, ErrataEntry>();
+  for (const entry of [...live, ...seed]) {
+    if (!byId.has(entry.id)) byId.set(entry.id, entry);
+  }
+  return [...byId.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+}
+
 export const ERRATA_SEED: readonly ErrataEntry[] = [...EDITORIAL_ERRATA].sort((a, b) =>
   b.timestamp.localeCompare(a.timestamp),
 );

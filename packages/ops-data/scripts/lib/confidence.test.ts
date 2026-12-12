@@ -95,10 +95,20 @@ test('the classifier consults the source register, and consults it first', () =>
   }
 });
 
-test('classifySourceForConfidence keeps gov and wikipedia behavior', () => {
+test('classifySourceForConfidence keeps gov and wikipedia behavior and rejects arbitrary news-hint hosts', () => {
   assert.equal(classifySourceForConfidence(NPS_GOV), 'government_record');
+  assert.equal(
+    classifySourceForConfidence('https://www.dos.state.ny.us/history'),
+    'government_record',
+  );
+  assert.equal(
+    classifySourceForConfidence('https://www.nationalarchives.gov.uk/records'),
+    'government_record',
+  );
   assert.equal(classifySourceForConfidence(WIKIPEDIA), 'reputable_secondary');
   assert.equal(classifySourceForConfidence('https://example.com/article'), 'unknown');
+  assert.equal(classifySourceForConfidence('https://fakenews.example/article'), 'unknown');
+  assert.equal(classifySourceForConfidence('https://goodtimesblog.example/post'), 'unknown');
 });
 
 test('a US patent document grades government_record and high on any mirror, uspto.gov included', () => {

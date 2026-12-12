@@ -215,6 +215,31 @@ test('an assessed entry needs two vendors, two register votes and independent ev
     entryFromAssessments({ ...base, assessments: [assessment(), government] }).ok,
     false,
   );
+  // A subdomain cannot cite its own parent or sibling domain as independent third-party evidence.
+  const parentSelfCite = {
+    ...sol,
+    evidence: [{ url: 'https://example.org/about', quote: 'Our digital archive' }],
+  };
+  assert.equal(
+    entryFromAssessments({
+      ...base,
+      host: 'archive.example.org',
+      assessments: [assessment(), parentSelfCite],
+    }).ok,
+    false,
+  );
+  const siblingSelfCite = {
+    ...sol,
+    evidence: [{ url: 'https://news.example.org/about', quote: 'Our sister site' }],
+  };
+  assert.equal(
+    entryFromAssessments({
+      ...base,
+      host: 'archive.example.org',
+      assessments: [assessment(), siblingSelfCite],
+    }).ok,
+    false,
+  );
 });
 
 test('an assessed entry takes the lower of the two classes', () => {

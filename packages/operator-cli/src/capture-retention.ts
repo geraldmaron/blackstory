@@ -114,6 +114,28 @@ export async function sweepCaptureRetention(pool: ExecutionPool, input: Retentio
         );
       }
     const sourceUrls = rows.map((row) => String(row.source_url));
+    let disposedEntityEvidence = 0;
+    if (input.commit && sourceUrls.length > 0) {
+      const hasEntityEvidence = (
+        await db.query(`SELECT to_regclass('research.entity_evidence') IS NOT NULL AS present`)
+      ).rows[0]?.present;
+      if (hasEntityEvidence) {
+        const cleared = await db.query(
+          `UPDATE research.entity_evidence
+           SET content_text = NULL,
+               char_count = 0,
+               status = 'superseded',
+               provenance = provenance || jsonb_build_object(
+                 'retentionDisposedAt', clock_timestamp(),
+                 'retentionDisposedBy', $2::text
+               )
+           WHERE source_url = ANY($1::text[]) AND content_text IS NOT NULL
+           RETURNING id`,
+          [sourceUrls, input.actor],
+        );
+        disposedEntityEvidence = cleared.rows.length;
+      }
+    }
     const payloads = await db.query(
       `SELECT id,run_id,activity_id FROM research.artifacts
        WHERE payload_disposed_at IS NULL AND (retention_until<=clock_timestamp() OR retention_source_urls && $1::text[])
@@ -184,6 +206,7 @@ export async function sweepCaptureRetention(pool: ExecutionPool, input: Retentio
       committed: input.commit,
       selectedOrigins: rows.length,
       deletedPassages,
+      disposedEntityEvidence,
       disposedResearchPayloads,
       disposedManagementProposals: input.commit ? Number(management.rows[0]?.count ?? 0) : 0,
       selectedManagementProposals: Number(management.rows[0]?.count ?? 0),

@@ -38,6 +38,7 @@
  *     evidence sort last, because a fifth document from an agency already quoted adds far less
  *     than a first document from an independent one.
  */
+import { lookupSourceRegisterByUrl } from '../source-register.ts';
 import {
   hostLineageKey,
   isReputableSecondaryHost,
@@ -416,7 +417,8 @@ export function planReferenceHops(input: HopPlanInput): HopPlan {
 
     const tier: HopTier | null = isTier1Host(candidate.url)
       ? 'tier1'
-      : isReputableSecondaryHost(candidate.url)
+      : isReputableSecondaryHost(candidate.url) ||
+          lookupSourceRegisterByUrl(candidate.url) !== undefined
         ? 'tier2'
         : null;
     if (tier === null) {

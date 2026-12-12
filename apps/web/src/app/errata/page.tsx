@@ -16,7 +16,13 @@ import {
   TrustMast,
   TrustSheet,
 } from '../../components/trust/index';
-import { listErrataEntries } from '../../lib/trust/errata-seed';
+import {
+  PUBLIC_ERRATA_SNAPSHOT_NAME,
+  listErrataEntries,
+  mergeErrataEntries,
+  parseLiveErrataEntries,
+} from '../../lib/trust/errata-seed';
+import { fetchMaterializedSnapshot } from '../../lib/public-data/materialized-snapshots';
 import { TRUST_PATHS } from '../../lib/trust/site-identity';
 import {
   ERRATA_CHANGE_TYPES,
@@ -59,7 +65,10 @@ export default async function ErrataPage({ searchParams }: ErrataPageProps) {
   const query = await searchParams;
   const type =
     typeof query.type === 'string' && isErrataChangeType(query.type) ? query.type : undefined;
-  const all = listErrataEntries();
+  const livePayload = await fetchMaterializedSnapshot(PUBLIC_ERRATA_SNAPSHOT_NAME).catch(
+    () => undefined,
+  );
+  const all = mergeErrataEntries(listErrataEntries(), parseLiveErrataEntries(livePayload));
   const entries = type === undefined ? all : all.filter((entry) => entry.changeType === type);
 
   // A catalog outage leaves the log readable, only without record links.

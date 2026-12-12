@@ -140,9 +140,11 @@ async function runSol(): Promise<void> {
     async (host) => {
       const outputPath = join(workDir, `${host}.json`);
       if (existsSync(outputPath)) rmSync(outputPath);
+      const isolatedDir = join(workDir, 'hosts', host.replace(/[^A-Za-z0-9.-]/gu, '_'));
+      mkdirSync(isolatedDir, { recursive: true });
       const result = await runCodexExec({
         model,
-        workDir,
+        workDir: isolatedDir,
         schemaPath,
         outputPath,
         prompt: assessmentBrief(host),

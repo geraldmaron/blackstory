@@ -43,11 +43,12 @@ export function publicTextHash(entry: PublicTextEntry): string {
     .digest('hex');
 }
 
-/** Model family strings vary (`claude-sonnet-5`, `openai`), so independence compares providers. */
-export function providerOf(modelFamily: string | null): 'anthropic' | 'openai' | null {
+/** Model family strings vary (`claude-sonnet-5`, `gemini-2.5-flash`, `openai`), so independence compares providers. */
+export function providerOf(modelFamily: string | null): 'anthropic' | 'openai' | 'google' | null {
   if (!modelFamily) return null;
   if (/^(anthropic|claude)/iu.test(modelFamily)) return 'anthropic';
   if (/^(openai|gpt-|o\d)/iu.test(modelFamily)) return 'openai';
+  if (/^(google|gemini)/iu.test(modelFamily)) return 'google';
   return null;
 }
 
