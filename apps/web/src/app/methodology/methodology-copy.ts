@@ -70,11 +70,11 @@ export const METHODOLOGY_PUBLISH_RULES = [
   },
   {
     title: 'Sources that disagree stay disagreeing',
-    body: 'When two sources conflict, the record says so and names both readings. Neither one gets quietly dropped so the page can sound settled.',
+    body: 'When two sources conflict, the record says so and names both readings. Neither reading gets dropped to make the page look settled.',
   },
   {
     title: 'A fix never erases what it fixed',
-    body: 'A fix gets added to a record, and the earlier wording stays readable. A withdrawn record keeps its address too, so an old link doesn’t quietly go dead.',
+    body: 'A fix gets added to a record, and the earlier wording stays readable. A withdrawn record keeps its address too, so an old link does not go dead without explanation.',
   },
   {
     title: 'Living people aren’t put on the map at home',
@@ -208,7 +208,10 @@ export const RECORD_ANATOMY_STEPS = [
 export const CATALOG_VIEWS = [
   { title: 'Records', body: 'The whole archive as a list, filtered and sorted.' },
   { title: 'Map', body: 'The same records, drawn at the precision each one carries.' },
-  { title: 'Record page', body: 'One record in full: claims, citations, grade and history.' },
+  {
+    title: 'Record page',
+    body: 'A single record in full, with its claims, citations, grade, and history.',
+  },
 ] as const;
 
 /* —— Lives across the decades ——————————————————————————————————————————————— */

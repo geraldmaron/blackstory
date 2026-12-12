@@ -43,31 +43,58 @@ function FaqLinkRow({ link }: { readonly link: FaqLink }) {
 }
 
 export default function FaqPage() {
+  const rail = (
+    <div className="ds-faq-rail">
+      <p className="ds-faq-rail__label">Topics</p>
+      <ContentsList
+        sections={FAQ_SECTIONS.map((section) => ({ id: section.id, label: section.heading }))}
+      />
+      <div className="ds-faq-rail__card">
+        <p className="ds-faq-rail__card-title">Still looking for an answer?</p>
+        <p className="ds-faq-rail__card-body">
+          Send a question directly, report an error on a record, or submit a historical lead.
+        </p>
+        <ul className="ds-faq-rail__links">
+          <li>
+            <Link href="/support">Ask a question</Link>
+          </li>
+          <li>
+            <Link href="/corrections">Request a correction</Link>
+          </li>
+          <li>
+            <Link href="/submit">Submit a lead</Link>
+          </li>
+          <li>
+            <Link href="/methodology">Read the methodology</Link>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+
   return (
     <PageFrame
       width="wide"
-      className="ds-trust-doc"
+      className="ds-trust-doc ds-faq-room"
+      rail={rail}
       masthead={
         <TrustMast
           numeral={{
             value: String(FAQ_ENTRIES.length),
-            label: 'questions, each with its own address',
+            label: `questions across ${FAQ_SECTIONS.length} topics`,
           }}
         >
           <PageHeader
             display
             crumb={parentCrumb('/faq')}
             linkAs={Link}
-            title="The questions people actually ask"
+            title="Questions about BlackStory"
             dek={FAQ_LEDE}
           />
         </TrustMast>
       }
     >
       <TrustSheet>
-        <ContentsList
-          sections={FAQ_SECTIONS.map((section) => ({ id: section.id, label: section.heading }))}
-        />
         <FaqHashOpener />
         <FaqFinder sections={FAQ_SECTIONS.map((section) => section.id)} />
 
@@ -114,7 +141,7 @@ export default function FaqPage() {
         ))}
 
         <p className="ds-trust-foot">
-          A question that isn’t here? <Link href="/support">Ask it directly</Link>.
+          Didn’t find what you needed? <Link href="/support">Ask directly</Link>.
         </p>
       </TrustSheet>
     </PageFrame>

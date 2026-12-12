@@ -6,7 +6,6 @@
  * placeholder this page used to carry is replaced by a real figure: published records by state.
  */
 import React from 'react';
-import { MakerCredit } from '../../components/MakerCredit';
 import { cardTitleFor, destinationsInGroup } from '../../lib/nav/destination-registry';
 import {
   ABOUT_CONTRIBUTE,
@@ -27,7 +26,7 @@ void React;
 
 const ABOUT_JUMP = [
   { id: 'origin', label: 'Why this exists' },
-  { id: 'stance', label: 'How I mean this' },
+  { id: 'stance', label: 'How I approach this' },
   { id: 'pillars', label: 'What records stand on' },
   { id: 'neo', label: 'How writing is made' },
   { id: 'refusals', label: 'What it won’t do' },
@@ -86,8 +85,8 @@ export function AboutSections({ states }: AboutSectionsProps) {
 
         <PageSection id="pillars" title="What every record stands on">
           <p className="ds-trust-lead">
-            Four rules travel with every record, enforced where the record is built, so you can
-            check each one on any record page instead of taking it on faith.
+            Every record follows four rules built into the archive, so you can verify them on any
+            record page.
           </p>
           {states === undefined || states.counts.length === 0 ? null : (
             <RecordsByState states={states.counts} totalRecords={states.total} />
@@ -204,10 +203,6 @@ export function AboutSections({ states }: AboutSectionsProps) {
             ]}
           />
         </PageSection>
-
-        <div className="ds-about-page__foot">
-          <MakerCredit variant="inline" />
-        </div>
       </TrustSheet>
     </>
   );

@@ -6923,23 +6923,25 @@ main.ds-records {
   color: var(--ds-accent);
 }
 
-/* —— Trust & Utility Pages (/about, /methodology, /sources): TOC, facts, TrustLinks —— */
+/* —— Trust & Utility Pages (/about, /faq, /methodology, /sources): TOC, bands, flow, links —— */
 .ds-doc-toc {
-  margin: 0 0 var(--ds-space-6);
+  margin: 0 0 var(--ds-space-8);
   padding: var(--ds-space-3) 0;
   border-top: 1px solid var(--ds-border);
   border-bottom: 1px solid var(--ds-border);
 }
 
+.bs-prose .ds-doc-toc__list,
 .ds-doc-toc__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-2) var(--ds-space-5);
+  gap: var(--ds-space-1) var(--ds-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.bs-prose .ds-doc-toc__link,
 .ds-doc-toc__link {
   display: inline-flex;
   align-items: center;
@@ -6951,35 +6953,279 @@ main.ds-records {
   text-transform: uppercase;
   color: var(--ds-ink-muted);
   text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
+.bs-prose .ds-doc-toc__link:hover,
+.bs-prose .ds-doc-toc__link[aria-current='location'],
 .ds-doc-toc__link:hover,
 .ds-doc-toc__link[aria-current='location'] {
   color: var(--ds-accent);
+  border-bottom-color: var(--bs-copper);
+  text-decoration: none;
 }
 
+/* When ContentsList sits in the sticky right rail, stack vertically with a subtle left rule. */
+.bs-folio__rail .ds-doc-toc {
+  margin: 0;
+  padding: 0 0 var(--ds-space-5);
+  border-top: 0;
+  border-bottom: 1px solid var(--bs-folio-rule);
+}
+
+.bs-folio__rail .ds-doc-toc__list {
+  flex-direction: column;
+  gap: 0;
+}
+
+.bs-folio__rail .ds-doc-toc__link {
+  width: 100%;
+  min-height: 2.5rem;
+  padding-left: var(--ds-space-3);
+  border-bottom: 0;
+  border-left: 2px solid var(--bs-folio-rule);
+}
+
+.bs-folio__rail .ds-doc-toc__link:hover,
+.bs-folio__rail .ds-doc-toc__link[aria-current='location'] {
+  border-left-color: var(--bs-copper);
+  color: var(--bs-folio-text);
+}
+
+.ds-trust-lead {
+  max-width: 60ch;
+  margin: 0 0 var(--ds-space-5);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-subtitle);
+  font-weight: 500;
+  line-height: 1.52;
+  color: var(--ds-ink);
+}
+
+/* Distinct architectural bands for multi-chapter trust pages (/about, /methodology). */
+.bs-trust-band {
+  margin: var(--ds-space-12) 0;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border: 1px solid var(--bs-folio-rule);
+}
+
+.bs-trust-band .ds-doc-section > .ds-section-heading,
+.bs-trust-band h2 {
+  margin-top: 0;
+}
+
+.bs-trust-band--ink {
+  background: var(--bs-ink);
+  border-color: var(--bs-rule-dark-strong);
+  border-top: 3px solid var(--bs-copper);
+  color: var(--bs-text-on-dark);
+  --ds-canvas: var(--bs-ink);
+  --ds-surface: var(--bs-ink-soft);
+  --ds-ink: var(--bs-text-on-dark);
+  --ds-ink-muted: var(--bs-muted-on-dark);
+  --ds-accent: var(--bs-sand);
+  --ds-accent-graphic: var(--bs-copper);
+  --ds-border: var(--bs-rule-dark);
+  --ds-border-strong: var(--bs-rule-dark-strong);
+  --ds-rule: var(--bs-rule-dark);
+  --bs-folio-text: var(--bs-text-on-dark);
+  --bs-folio-muted: var(--bs-muted-on-dark);
+  --bs-folio-rule: var(--bs-rule-dark);
+  --bs-folio-accent: var(--bs-sand);
+}
+
+.bs-trust-band--ink p,
+.bs-trust-band--ink h2,
+.bs-trust-band--ink h3 {
+  color: var(--bs-text-on-dark);
+}
+
+.bs-trust-band--ink .ds-doc-prose p {
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-trust-band--sand {
+  background: var(--bs-paper-warm);
+  border-color: var(--bs-paper-rule-strong);
+}
+
+.bs-prose .ds-doc-facts,
+.bs-prose .ds-trust-list,
 .ds-doc-facts,
-.ds-trust-list,
-.ds-trust-flow__steps {
+.ds-trust-list {
   display: grid;
   gap: var(--ds-space-4);
-  margin: var(--ds-space-4) 0;
+  margin: var(--ds-space-5) 0 0;
   padding: var(--ds-space-4) 0 0;
   list-style: none;
   border-top: 1px solid var(--ds-border);
 }
 
 .ds-doc-facts > li,
-.ds-trust-list > li,
-.ds-trust-flow__steps > li {
+.ds-trust-list > li {
   padding-bottom: var(--ds-space-4);
   border-bottom: 1px solid var(--ds-border);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.55;
+  color: var(--ds-ink-muted);
 }
 
+.ds-trust-list > li > strong:first-child {
+  display: block;
+  margin-bottom: var(--ds-space-1);
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-body);
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+/* —— TrustFlow: ordered step pipeline (vertical on mobile, horizontal rail on desktop) —— */
+.ds-trust-flow {
+  margin: var(--ds-space-8) 0;
+  padding: var(--ds-space-6) 0 var(--ds-space-2);
+  border-top: 1px solid var(--ds-border-strong);
+}
+
+.ds-trust-flow__caption {
+  margin: 0 0 var(--ds-space-6);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-accent);
+}
+
+.bs-prose .ds-trust-flow__steps,
+.ds-trust-flow__steps {
+  --flow-node: 12px;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-trust-flow__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--flow-node) minmax(0, 1fr);
+  column-gap: var(--ds-space-4);
+  align-content: start;
+  padding-bottom: var(--ds-space-6);
+}
+
+.ds-trust-flow__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--flow-node) + 6px);
+  bottom: 4px;
+  left: calc(var(--flow-node) / 2 - 1px);
+  width: 2px;
+  background: var(--ds-border-strong);
+}
+
+.ds-trust-flow__node {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: var(--flow-node);
+  height: var(--flow-node);
+  margin-top: var(--ds-space-1);
+  box-sizing: border-box;
+  border: 2px solid var(--ds-ink);
+  background: var(--ds-canvas);
+}
+
+.ds-trust-flow__step:last-child .ds-trust-flow__node {
+  border-color: var(--bs-copper);
+  background: var(--bs-copper);
+}
+
+.ds-trust-flow__n {
+  grid-column: 2;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--bs-copper);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-trust-flow__title {
+  grid-column: 2;
+  margin-top: var(--ds-space-1);
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-subtitle);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ds-ink);
+}
+
+.ds-trust-flow__body {
+  grid-column: 2;
+  margin-top: var(--ds-space-1);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+  color: var(--ds-ink-muted);
+}
+
+.ds-trust-flow__note {
+  max-width: 62ch;
+  margin: var(--ds-space-2) 0 0;
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-border);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+  color: var(--ds-ink-muted);
+}
+
+@media (min-width: 48rem) {
+  .bs-prose .ds-trust-flow__steps,
+  .ds-trust-flow__steps {
+    grid-template-columns: repeat(var(--flow-n, 5), minmax(0, 1fr));
+    column-gap: var(--ds-space-5);
+  }
+
+  .ds-trust-flow__step {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--ds-space-2);
+  }
+
+  .ds-trust-flow__step:not(:last-child)::after {
+    top: calc(var(--ds-space-1) + var(--flow-node) / 2 - 1px);
+    bottom: auto;
+    left: calc(var(--flow-node) + 6px);
+    right: calc(-1 * var(--ds-space-5) + 6px);
+    width: auto;
+    height: 2px;
+  }
+
+  .ds-trust-flow__node {
+    grid-column: 1;
+    grid-row: auto;
+    margin-bottom: var(--ds-space-3);
+  }
+
+  .ds-trust-flow__n,
+  .ds-trust-flow__title,
+  .ds-trust-flow__body {
+    grid-column: 1;
+  }
+}
+
+.bs-prose .ds-trust-links,
 .ds-trust-links {
   margin: var(--ds-space-5) 0 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: 0;
   border-top: 1px solid var(--ds-border-strong);
 }
 
@@ -7027,10 +7273,15 @@ main.ds-records {
   height: 1rem;
   flex-shrink: 0;
   color: var(--ds-accent);
+  transition: transform 150ms ease;
 }
 
 .ds-trust-links__row:hover .ds-trust-links__title {
   color: var(--ds-accent);
+}
+
+.ds-trust-links__row:hover .ds-trust-links__arrow {
+  transform: translateX(3px);
 }
 
 /* —— /books/[slug] & /entity/[id] tables & plain lists —— */
