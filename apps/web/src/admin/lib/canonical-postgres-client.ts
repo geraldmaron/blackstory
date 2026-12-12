@@ -8,6 +8,7 @@
  * which fails on the platform CA chain unless we normalize to `uselibpqcompat=true` and
  * pass `rejectUnauthorized: false`.
  */
+import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
 import {
   POSTGRES_TIMEOUT_DEFAULTS,
@@ -100,8 +101,10 @@ export function getPostgresPool(
     pool = new pg.Pool({
       connectionString: conn.connectionString,
       ...resolvePostgresPoolSettings(environment),
+      allowExitOnIdle: true,
       ...(conn.ssl ? { ssl: conn.ssl } : {}),
     });
+    attachDatabasePool(pool);
     // An idle client erroring out (server restart, pooler eviction) emits on the pool. Without a
     // listener node treats it as an unhandled 'error' event and takes the whole server down.
     pool.on('error', (error) => {

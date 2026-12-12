@@ -2,7 +2,9 @@
 # The database watermark tracks changes to release_entities and search_index.
 # Unchanged content hashes avoid unnecessary uploads and CDN invalidation.
 # Run locally or dispatch after a published write; no scheduler repairs missed updates.
-# Requires HOSTED_DATABASE_URL and Supabase Storage credentials for public-media.
+# Requires HOSTED_DATABASE_URL plus either Cloudflare R2 secrets/vars (R2_ACCOUNT_ID,
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_BASE_URL) or Supabase Storage
+# credentials (SUPABASE_URL + SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY).
 
 name: Publish Release Catalog Artifacts
 
@@ -11,6 +13,14 @@ on:
     inputs:
       force:
         description: 'FORCE=1 — publish even if the watermark is clean and hashes match'
+        type: boolean
+        default: false
+      snapshots_only:
+        description: 'SNAPSHOTS_ONLY=1 — refresh materialized snapshots without uploading JSON blobs'
+        type: boolean
+        default: false
+      repair_media_cache:
+        description: 'APPLY_MEDIA_CACHE_FIX=1 — repair no-cache headers on public-media entity images'
         type: boolean
         default: false
 
@@ -31,6 +41,12 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+      SNAPSHOTS_ONLY: ${{ inputs.snapshots_only && '1' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,14 +71,40 @@ jobs:
             echo "::error::HOSTED_DATABASE_URL secret is not set — this job cannot read published. See this workflow's header comment."
             exit 1
           fi
+          if [ "${SNAPSHOTS_ONLY:-}" = "1" ]; then
+            echo "SNAPSHOTS_ONLY=1 — skipping object-store credential check"
+            exit 0
+          fi
+          has_any_r2=0
+          for var_name in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_PUBLIC_BASE_URL; do
+            if [ -n "${!var_name:-}" ]; then
+              has_any_r2=1
+              break
+            fi
+          done
+          if [ "$has_any_r2" = "1" ]; then
+            missing_r2=()
+            for var_name in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_PUBLIC_BASE_URL; do
+              if [ -z "${!var_name:-}" ]; then
+                missing_r2+=("$var_name")
+              fi
+            done
+            if [ "${#missing_r2[@]}" -gt 0 ]; then
+              echo "::error::Incomplete Cloudflare R2 configuration — missing: ${missing_r2[*]}. Set all 5 R2 settings or unset all to use Supabase Storage."
+              exit 1
+            fi
+            echo "Destination preflight OK: Cloudflare R2 (${R2_BUCKET})"
+            exit 0
+          fi
           if [ -z "${SUPABASE_URL:-}" ]; then
-            echo "::error::SUPABASE_URL secret is not set — this job cannot upload to Storage. See this workflow's header comment."
+            echo "::error::SUPABASE_URL secret is not set — configure either Cloudflare R2 secrets or Supabase Storage secrets."
             exit 1
           fi
           if [ -z "${SUPABASE_SECRET_KEY:-}" ] && [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
-            echo "::error::Neither SUPABASE_SECRET_KEY nor SUPABASE_SERVICE_ROLE_KEY is set — this job cannot upload to Storage. See this workflow's header comment."
+            echo "::error::Neither SUPABASE_SECRET_KEY nor SUPABASE_SERVICE_ROLE_KEY is set — configure either Cloudflare R2 secrets or Supabase Storage secrets."
             exit 1
           fi
+          echo "Destination preflight OK: Supabase Storage"
 
       - name: Publish release catalog artifacts
         env:
@@ -70,3 +112,20 @@ jobs:
         run: |
           node --conditions development --import tsx \
             packages/ops-data/scripts/publish-release-catalog-artifacts.ts
+
+      - name: Refresh dataPageIndicatorSeries materialized snapshot
+        env:
+          DRY_RUN: '0'
+          BUILD_DATA_INDICATORS_APPLY: '1'
+        run: |
+          node --conditions development --import tsx \
+            packages/ops-data/scripts/build-data-page-indicators-snapshot.ts
+
+      - name: Repair no-cache headers on public-media entity images (opt-in)
+        if: ${{ inputs.repair_media_cache }}
+        env:
+          DRY_RUN: '0'
+          APPLY_MEDIA_CACHE_FIX: '1'
+        run: |
+          node --conditions development --import tsx \
+            packages/ops-data/scripts/fix-public-media-cache-control.ts

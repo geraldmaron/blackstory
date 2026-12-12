@@ -4,6 +4,7 @@
  */
 import {
   DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+  DATA_PAGE_METRIC_IDS,
   isDataPageIndicatorBundle,
   mergeDataPageIndicatorBundle,
   type DataPageIndicatorBundle,
@@ -15,8 +16,15 @@ import {
 } from '../public-data/live-catalog-cache';
 import { fetchMaterializedSnapshot } from '../public-data/materialized-snapshots';
 import { queryPostgres, resolvePostgresConnectionString } from '../public-data/postgres-client';
+import {
+  createReleaseScopedCache,
+  type NextCacheLike,
+  type ReleaseMeta,
+} from '../public-data/release-scoped-cache';
+import { getPublicActiveReleaseMeta } from '../public-data/source';
 
 const DATA_PAGE_INDICATORS_TTL_MS = 30 * 60 * 1000;
+const DATA_PAGE_INDICATORS_REVALIDATE_SECONDS = 1_800;
 
 export type DataPageIndicatorBuild = {
   readonly bundle: DataPageIndicatorBundle;
@@ -27,7 +35,14 @@ export type DataPageIndicatorDeps = {
   readonly hasConnection?: () => boolean;
   readonly fetchSnapshot?: (name: string) => Promise<unknown | undefined>;
   readonly queryObservations?: () => Promise<readonly DataPageObservationRow[]>;
+  readonly getReleaseMeta?: () => Promise<ReleaseMeta | undefined>;
+  readonly nextCache?: NextCacheLike;
   readonly now?: () => number;
+};
+
+const FALLBACK_RELEASE_META: ReleaseMeta = {
+  releaseId: 'indicators-live',
+  activatedAt: 'v1',
 };
 
 export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) {
@@ -37,6 +52,19 @@ export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) 
     ...(deps.now ? { now: deps.now } : {}),
   });
   const indicatorBuildSingleFlight = createSingleFlight();
+  // When using production caching (no custom `now` test clock unless `nextCache` is injected),
+  // layer Next's shared data cache (`unstable_cache`) beneath process memory so cold Fluid
+  // instances never repeat the 2,000-row `reference.statistical_observations` scan.
+  const useSharedCache = deps.now === undefined || deps.nextCache !== undefined;
+  const sharedReleaseCache = useSharedCache
+    ? createReleaseScopedCache<DataPageIndicatorBuild>({
+        kind: 'data-page-indicator-build-v1',
+        revalidateSeconds: DATA_PAGE_INDICATORS_REVALIDATE_SECONDS,
+        ...(deps.nextCache
+          ? { deps: { nextCache: deps.nextCache, memory: indicatorBuildCache } }
+          : { deps: { memory: indicatorBuildCache } }),
+      })
+    : undefined;
 
   return {
     async load(): Promise<DataPageIndicatorBuild> {
@@ -47,6 +75,15 @@ export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) 
           bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
           builtAt: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.generatedAt,
         };
+      }
+
+      if (sharedReleaseCache) {
+        const readRelease = deps.getReleaseMeta ?? getPublicActiveReleaseMeta;
+        const release = (await readRelease().catch(() => undefined)) ?? FALLBACK_RELEASE_META;
+        const cached = await sharedReleaseCache.get(release, () =>
+          loadDataPageIndicatorBuildFromPostgres(deps),
+        );
+        if (cached) return cached;
       }
 
       const nowMs = deps.now?.() ?? Date.now();
@@ -63,54 +100,12 @@ export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) 
     },
     clearCache(): void {
       indicatorBuildCache.clear();
+      sharedReleaseCache?.clearMemory();
     },
   };
 }
 
 const defaultLoader = createDataPageIndicatorLoader();
-
-const DATA_PAGE_METRIC_IDS = [
-  'scf-median-wealth-black-nation',
-  'scf-median-wealth-white-nation',
-  'bjs-imprisonment-rate-black-nation',
-  'bjs-imprisonment-rate-white-nation',
-  'bjs-imprisonment-rate-hispanic-nation',
-  'bjs-admissions-share-black-nation',
-  'bjs-jail-rate-black-nation',
-  'bjs-jail-rate-white-nation',
-  'bjs-jail-rate-hispanic-nation',
-  'cfpb-hmda-denial-rate-black-nation',
-  'cfpb-hmda-denial-rate-white-nh-nation',
-  'nchs-life-expectancy-birth-black-nation',
-  'nchs-life-expectancy-birth-white-nation',
-  'nchs-infant-mortality-black-nation',
-  'nchs-infant-mortality-white-nation',
-  'bls-unemployment-rate-black-nation',
-  'bls-unemployment-rate-white-nation',
-  'census-p2-poverty-rate-black-nation',
-  'census-p2-poverty-rate-white-nh-nation',
-  'census-h5-median-hh-income-black-nation',
-  'census-h5-median-hh-income-white-nh-nation',
-  'cps-a1-turnout-black-nation',
-  'cps-a1-turnout-white-nation',
-  'cps-a1-turnout-white-incl-hispanic-nation',
-  'usccr-black-registration-rate-state',
-  'nhgis-homeownership-rate-black-county',
-  'nhgis-homeownership-rate-white-county',
-  'acs-homeownership-rate-black-county',
-  'acs-homeownership-rate-white_nh-county',
-  'hmda-denial-rate-black-county',
-  'hmda-denial-rate-white-county',
-  'ussc-average-sentence-months-crack-nation',
-  'ussc-average-sentence-months-powder-nation',
-  'hud-chas-cost-burden-black-county',
-  'hud-chas-cost-burden-white-county',
-  'dkks-wealth-ratio-white-black-nation',
-  'census-decennial-homeownership-black-nation',
-  'census-decennial-homeownership-white_nh-nation',
-  'acs-homeownership-rate-black-nation',
-  'acs-homeownership-rate-white_nh-nation',
-] as const;
 
 type ObservationQueryRow = {
   readonly metric_id: string;

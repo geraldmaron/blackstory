@@ -14,8 +14,12 @@ export const POSTGRES_TIMEOUT_DEFAULTS = {
   statementTimeoutMillis: 10_000,
   /** Client-side cap, slightly above statement_timeout, for a connection that stops answering. */
   queryTimeoutMillis: 12_000,
-  /** Reap idle connections so a restarted database does not hand back dead sockets. */
-  idleTimeoutMillis: 30_000,
+  /**
+   * Short idle timeout (5s) paired with `@vercel/functions`'s `attachDatabasePool` lets Vercel
+   * Fluid Compute cleanly close idle sockets before suspending a container instead of leaving
+   * half-open sockets on Supavisor (eliminating ECLIENTSOCKETCLOSED / ECHECKOUTFAILED churn).
+   */
+  idleTimeoutMillis: 5_000,
   max: 4,
 } as const;
 

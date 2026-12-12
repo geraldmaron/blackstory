@@ -82,6 +82,23 @@ export function buildEntityPhotoIndex(
 }
 
 /**
+ * Opaque Door pin id → pin photo from a prebuilt entity photo index and ordered Door pin entity
+ * ids. Only `pinIdFor(index)` keys survive into the returned record; real entity ids never leak.
+ */
+export function buildDoorPinPhotoIndexFromMap(
+  photoByEntityId: Readonly<Record<string, PinPhotoView>>,
+  entityIds: readonly string[],
+  pinIdFor: (index: number) => string,
+): Readonly<Record<string, PinPhotoView>> {
+  const index: Record<string, PinPhotoView> = {};
+  entityIds.forEach((entityId, i) => {
+    const photo = Object.hasOwn(photoByEntityId, entityId) ? photoByEntityId[entityId] : undefined;
+    if (photo) index[pinIdFor(i)] = photo;
+  });
+  return index;
+}
+
+/**
  * Opaque Door pin id → pin photo. `features` is the Door pin plate's real-entity-id feature list
  * (`door-catalog.ts`'s `DoorPinPlateCache.features`, index-aligned with `firstPaintPinId`); this
  * joins it against `buildEntityPhotoIndex`'s output without ever placing a real entity id in the
@@ -94,11 +111,9 @@ export function buildDoorPinPhotoIndex(
   features: readonly { readonly properties: { readonly entityId: string } }[],
   pinIdFor: (index: number) => string,
 ): Readonly<Record<string, PinPhotoView>> {
-  const photoByEntityId = buildEntityPhotoIndex(entities);
-  const index: Record<string, PinPhotoView> = {};
-  features.forEach((feature, i) => {
-    const photo = photoByEntityId[feature.properties.entityId];
-    if (photo) index[pinIdFor(i)] = photo;
-  });
-  return index;
+  return buildDoorPinPhotoIndexFromMap(
+    buildEntityPhotoIndex(entities),
+    features.map((feature) => feature.properties.entityId),
+    pinIdFor,
+  );
 }

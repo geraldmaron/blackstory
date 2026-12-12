@@ -12,6 +12,7 @@ import {
   DOOR_CATALOG_REVALIDATE_SECONDS,
   DOOR_PIN_REDIRECT_CACHE_CONTROL,
   doorRedirectTableCacheShapeForTest,
+  drawnRecordHrefsFromRedirectTable,
 } from './door-catalog';
 import { firstPaintPinId, resolveDoorPinTarget } from './first-paint-pins';
 
@@ -94,4 +95,27 @@ test('pin redirect table matches resolveDoorPinTarget for each index', () => {
   const pinId = firstPaintPinId(entityIndex);
   assert.equal(pinRedirects[entityIndex], '/entity/ent_howard_theatre_001');
   assert.equal(resolveDoorPinTarget(pinId, features), pinRedirects[entityIndex]);
+});
+
+test('drawnRecordHrefsFromRedirectTable reproduces every drawn feature href and photo routes avoid full entities.json', () => {
+  const entities = listPublicEntities();
+  const mapSource = buildExploreMapSource(entities);
+  const { table } = doorRedirectTableCacheShapeForTest(entities);
+  const hrefs = drawnRecordHrefsFromRedirectTable(table);
+
+  assert.equal(table.pinEntityIds.length, mapSource.featureCollection.features.length);
+  for (const feature of mapSource.featureCollection.features) {
+    assert.equal(hrefs.get(feature.properties.entityId), feature.properties.href);
+  }
+
+  const atlasPhotosRoute = readFileSync(
+    fileURLToPath(new URL('../../app/atlas/photos/route.ts', import.meta.url)),
+    'utf8',
+  );
+  const doorPhotosRoute = readFileSync(
+    fileURLToPath(new URL('../../app/door/photos/route.ts', import.meta.url)),
+    'utf8',
+  );
+  assert.doesNotMatch(atlasPhotosRoute, /getSharedPublicEntities/);
+  assert.doesNotMatch(doorPhotosRoute, /getSharedPublicEntities|loadDoorPinPlate/);
 });

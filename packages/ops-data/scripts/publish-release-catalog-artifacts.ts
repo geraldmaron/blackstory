@@ -5,10 +5,21 @@
  * must preserve upload success/failure accurately. Runs explicitly; no schedule is installed.
  */
 import pg from 'pg';
-import { mapPostgresSearchIndexRow, type PublicSearchIndexRow } from '@repo/schemas';
+import {
+  mapPostgresSearchIndexRow,
+  type PublicSearchIndexRow,
+  type PublicSearchProjectionDoc,
+} from '@repo/schemas';
 import { sha256Json, type JsonValue } from '@repo/domain';
 import { buildReleaseCatalogArtifacts } from '../src/records/release-artifacts.ts';
+import {
+  ARCHIVE_SUMMARY_SNAPSHOT_NAME,
+  buildArchiveSummarySnapshot,
+  buildPlaceSlugIndexSnapshot,
+  PLACE_SLUG_INDEX_SNAPSHOT_NAME,
+} from './lib/compact-catalog-snapshots.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
+import { resolveR2UploadConfig, uploadArtifactToR2 } from './lib/r2-artifact-upload.ts';
 import { shouldSkipPublish } from './lib/release-catalog-publish-decision.ts';
 import {
   publishArtifactWithRetry,
@@ -18,13 +29,14 @@ import {
 const PUBLIC_MEDIA_BUCKET = process.env.APP_PUBLIC_MEDIA_BUCKET?.trim() || 'public-media';
 
 /**
- * Short browser caching limits stale client copies; longer edge caching reduces repeated
- * Storage reads. Same-release overwrites require verified CDN invalidation because the URL
- * itself is not immutable. Recheck overwrite behavior when changing storage or CDN
- * configuration.
+ * Bounded shared TTL (30m) aligned with `RELEASE_CATALOG_REVALIDATE_SECONDS` in `apps/web`.
+ * Because in-place corrections overwrite the same release URL (`public/releases/{releaseId}/...`),
+ * a 1-year `s-maxage` would leave R2/Cloudflare CDN serving stale bytes after a correction until
+ * manually purged. 30m `s-maxage` + 1h `stale-while-revalidate` absorbs bursts while bounding
+ * same-release correction lag without requiring an external CDN purge credential.
  */
 const PUBLIC_ARTIFACT_CACHE_CONTROL =
-  'max-age=300, s-maxage=31536000, stale-while-revalidate=86400';
+  'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600';
 
 type WatermarkRow = {
   readonly dirty_at: Date | null;
@@ -59,9 +71,25 @@ async function persistSearchIndexHash(client: pg.Client, hash: string): Promise<
   );
 }
 
+async function upsertMaterializedSnapshot(
+  client: pg.Client,
+  name: string,
+  payload: unknown,
+): Promise<number> {
+  const serialized = JSON.stringify(payload);
+  await client.query(
+    `INSERT INTO published.materialized_snapshots (name, payload, updated_at)
+     VALUES ($1, $2::jsonb, now())
+     ON CONFLICT (name) DO UPDATE SET payload = EXCLUDED.payload, updated_at = now()`,
+    [name, serialized],
+  );
+  return Buffer.byteLength(serialized, 'utf8');
+}
+
 async function main(): Promise<void> {
   const dryRun = process.env.DRY_RUN === '1';
   const force = process.env.FORCE === '1';
+  const snapshotsOnly = process.env.SNAPSHOTS_ONLY === '1';
   const rawConnection = requireEnv('DATABASE_URL', 'APP_DATABASE_URL');
   const { connectionString, ssl } = normalizePgConnectionString(rawConnection);
   const client = new pg.Client({ connectionString, ...(ssl ? { ssl } : {}) });
@@ -91,7 +119,7 @@ async function main(): Promise<void> {
     const dirtyAt = watermark.rows[0]?.dirty_at ?? null;
     const publishedAt = watermark.rows[0]?.published_at ?? null;
 
-    if (shouldSkipPublish({ dryRun, force, dirtyAt, publishedAt })) {
+    if (!snapshotsOnly && shouldSkipPublish({ dryRun, force, dirtyAt, publishedAt })) {
       console.log(
         `up to date (dirty_at=${dirtyAt?.toISOString()} <= published_at=${publishedAt?.toISOString()}) — skipping`,
       );
@@ -104,10 +132,6 @@ async function main(): Promise<void> {
     const releaseId = active.rows[0]?.release_id;
     if (!releaseId) throw new Error('no active release found in published.active_release');
 
-    const projections = await client.query<{ projection: JsonValue }>(
-      `SELECT projection FROM published.release_entities WHERE release_id = $1 ORDER BY entity_id`,
-      [releaseId],
-    );
     const searchRows = await client.query<PublicSearchIndexRow>(
       `SELECT id, release_id, entity_id, name, name_lower, aliases, topics, kind, status,
               geohash, related_count, claim_count, facets
@@ -115,17 +139,57 @@ async function main(): Promise<void> {
       [releaseId],
     );
 
+    const parsedSearchDocs: PublicSearchProjectionDoc[] = [];
     const searchDocs: JsonValue[] = [];
     let droppedSearchRows = 0;
     for (const row of searchRows.rows) {
       const mapped = mapPostgresSearchIndexRow(row);
-      if (mapped) searchDocs.push(mapped as unknown as JsonValue);
-      else droppedSearchRows += 1;
+      if (mapped) {
+        parsedSearchDocs.push(mapped);
+        searchDocs.push(mapped as unknown as JsonValue);
+      } else {
+        droppedSearchRows += 1;
+      }
     }
+
+    const generatedAt = new Date().toISOString();
+    const placeSlugIndex = buildPlaceSlugIndexSnapshot({
+      releaseId,
+      generatedAt,
+      searchDocs: parsedSearchDocs,
+    });
+    const archiveSummary = buildArchiveSummarySnapshot({
+      releaseId,
+      generatedAt,
+      searchDocs: parsedSearchDocs,
+    });
+
+    if (snapshotsOnly) {
+      const slugBytes = Buffer.byteLength(JSON.stringify(placeSlugIndex), 'utf8');
+      const summaryBytes = Buffer.byteLength(JSON.stringify(archiveSummary), 'utf8');
+      console.log(
+        `release ${releaseId}: placeSlugIndex=${Object.keys(placeSlugIndex.slugToId).length} slugs ` +
+          `(${(slugBytes / 1024).toFixed(1)}KB), archiveSummary=${archiveSummary.totalAll} records ` +
+          `(${(summaryBytes / 1024).toFixed(1)}KB)`,
+      );
+      if (dryRun) {
+        console.log('DRY_RUN=1 — skipping materialized snapshot upserts');
+        return;
+      }
+      await upsertMaterializedSnapshot(client, PLACE_SLUG_INDEX_SNAPSHOT_NAME, placeSlugIndex);
+      await upsertMaterializedSnapshot(client, ARCHIVE_SUMMARY_SNAPSHOT_NAME, archiveSummary);
+      console.log('updated placeSlugIndex and archiveSummary in published.materialized_snapshots');
+      return;
+    }
+
+    const projections = await client.query<{ projection: JsonValue }>(
+      `SELECT projection FROM published.release_entities WHERE release_id = $1 ORDER BY entity_id`,
+      [releaseId],
+    );
 
     const artifacts = buildReleaseCatalogArtifacts({
       releaseId,
-      generatedAt: new Date().toISOString(),
+      generatedAt,
       projections: projections.rows.map((row) => row.projection),
       searchDocs,
     });
@@ -153,14 +217,27 @@ async function main(): Promise<void> {
     const prevEntitiesHash = watermark.rows[0]?.published_entities_hash ?? null;
     const prevSearchHash = watermark.rows[0]?.published_search_index_hash ?? null;
 
-    const base = requireEnv('SUPABASE_URL').replace(/\/+$/, '');
-    const publicBase = `${base}/storage/v1/object/public/${PUBLIC_MEDIA_BUCKET}`;
-    const uploadConfig = {
-      supabaseUrl: base,
-      secretKey: requireEnv('SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY'),
-      bucket: PUBLIC_MEDIA_BUCKET,
-      cacheControl: PUBLIC_ARTIFACT_CACHE_CONTROL,
-    };
+    const r2Config = resolveR2UploadConfig(process.env, PUBLIC_ARTIFACT_CACHE_CONTROL);
+    let publicBase: string;
+    let uploadArtifact: (objectPath: string, body: string) => Promise<void>;
+    if (r2Config) {
+      publicBase = r2Config.publicBaseUrl;
+      uploadArtifact = (objectPath, body) => uploadArtifactToR2(objectPath, body, r2Config);
+      console.log(`artifact destination: Cloudflare R2 (${r2Config.bucket} -> ${publicBase})`);
+    } else {
+      const base = requireEnv('SUPABASE_URL').replace(/\/+$/, '');
+      publicBase = `${base}/storage/v1/object/public/${PUBLIC_MEDIA_BUCKET}`;
+      const uploadConfig = {
+        supabaseUrl: base,
+        secretKey: requireEnv('SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY'),
+        bucket: PUBLIC_MEDIA_BUCKET,
+        cacheControl: PUBLIC_ARTIFACT_CACHE_CONTROL,
+      };
+      uploadArtifact = (objectPath, body) => uploadArtifactJson(objectPath, body, uploadConfig);
+      console.log(
+        `artifact destination: Supabase Storage (${PUBLIC_MEDIA_BUCKET} -> ${publicBase})`,
+      );
+    }
 
     // Each artifact is retried with backoff and, only on actual success, immediately persists
     // its OWN published-hash column (see lib/release-catalog-publish-upload.ts). A rejection
@@ -177,7 +254,7 @@ async function main(): Promise<void> {
         force,
       },
       {
-        upload: (objectPath, body) => uploadArtifactJson(objectPath, body, uploadConfig),
+        upload: uploadArtifact,
         persistHash: (hash) => persistEntitiesHash(client, hash),
       },
     );
@@ -196,7 +273,7 @@ async function main(): Promise<void> {
         force,
       },
       {
-        upload: (objectPath, body) => uploadArtifactJson(objectPath, body, uploadConfig),
+        upload: uploadArtifact,
         persistHash: (hash) => persistSearchIndexHash(client, hash),
       },
     );
@@ -204,6 +281,21 @@ async function main(): Promise<void> {
       searchResult.uploaded
         ? `uploaded ${publicBase}/${artifacts.searchIndexPath}`
         : `search-index.json unchanged (hash match) — upload skipped`,
+    );
+
+    const slugBytes = await upsertMaterializedSnapshot(
+      client,
+      PLACE_SLUG_INDEX_SNAPSHOT_NAME,
+      placeSlugIndex,
+    );
+    const summaryBytes = await upsertMaterializedSnapshot(
+      client,
+      ARCHIVE_SUMMARY_SNAPSHOT_NAME,
+      archiveSummary,
+    );
+    console.log(
+      `materialized snapshots updated: ${PLACE_SLUG_INDEX_SNAPSHOT_NAME} (${(slugBytes / 1024).toFixed(1)}KB), ` +
+        `${ARCHIVE_SUMMARY_SNAPSHOT_NAME} (${(summaryBytes / 1024).toFixed(1)}KB)`,
     );
 
     // Only reached once BOTH artifacts are confirmed current. Advance published_at to the

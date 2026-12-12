@@ -15,6 +15,9 @@ export const fetchActiveRelease = postgresReaders.fetchActiveRelease;
 export const fetchPublicEntityProjection = postgresReaders.fetchPublicEntityProjection;
 export const listPublicEntityProjections = postgresReaders.listPublicEntityProjections;
 export const fetchPublicEntityProjectionsByIds = postgresReaders.fetchPublicEntityProjectionsByIds;
+export const fetchPublicEntityNeighborProjectionsByIds =
+  postgresReaders.fetchPublicEntityNeighborProjectionsByIds;
+export const listPublicEntityPhotoProjections = postgresReaders.listPublicEntityPhotoProjections;
 export const fetchPublicEntityRedirect = postgresReaders.fetchPublicEntityRedirect;
 export const listPublicSearchIndexDocs = postgresReaders.listPublicSearchIndexDocs;
 export const listPublicLegalSnapshots = postgresReaders.listPublicLegalSnapshots;

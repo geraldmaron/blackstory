@@ -73,6 +73,9 @@ test('publicPoolSettings omits startup statement_timeout on Supavisor port 6543'
   assert.equal('statement_timeout' in txSettings, false);
   assert.equal(txSettings.query_timeout, 12_000);
   assert.equal(txSettings.connectionTimeoutMillis, 5_000);
+  assert.equal(txSettings.idleTimeoutMillis, 5_000);
+  assert.equal(txSettings.max, 5);
+  assert.equal(txSettings.allowExitOnIdle, true);
 });
 
 test('server ETag + If-None-Match yields 304 over the wire', async () => {

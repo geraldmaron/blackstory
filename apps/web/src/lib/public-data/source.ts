@@ -15,14 +15,17 @@
  */
 
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import type { PublicSearchIndexDoc } from '@repo/domain/search';
 import type { PublicEntityView } from '../../data/public-seed';
 import {
   fetchActiveRelease,
+  fetchPublicEntityNeighborProjectionsByIds,
   fetchPublicEntityProjection,
   fetchPublicEntityProjectionsByIds,
   fetchPublicEntityRedirect,
   listNewestPublicEntityAdditions,
+  listPublicEntityPhotoProjections,
   listPublicEntityProjections,
   listPublicSearchIndexDocs,
   parseSearchIndexDoc,
@@ -31,6 +34,12 @@ import {
 } from './public-readers';
 import { isPostgresPublicDataMisconfigured, shouldPreferReleaseArtifacts } from './live-policy';
 import { createActiveReleasePointerMemo } from './active-release-pointer';
+import {
+  createLiveCatalogMemoryCache,
+  createSingleFlight,
+  fitsNextDataCache,
+  estimateJsonCacheBytes,
+} from './live-catalog-cache';
 import { createReleaseScopedCache, type ReleaseMeta } from './release-scoped-cache';
 import {
   hydrateEntityLearningLinks,
@@ -55,8 +64,37 @@ import { fetchReleaseEntitiesListArtifact, fetchReleaseSearchIndexArtifact } fro
  * avoiding a catalog read per request.
  */
 const RELEASE_CATALOG_REVALIDATE_SECONDS = 1_800; // 30m
+const ACTIVE_RELEASE_SHARED_CACHE_SECONDS = 60; // 1m shared pointer cache across Fluid instances
 
-const fetchActiveReleaseMemoized = createActiveReleasePointerMemo(fetchActiveRelease);
+function isMissingNextIncrementalCache(error: unknown): boolean {
+  return error instanceof Error && /incrementalCache missing/i.test(error.message);
+}
+
+/**
+ * Shared cross-instance active-release pointer read beneath the 30s in-process memo.
+ * Cuts ~18k/day cold-instance `published.active_release` point-gets down to ~1/min across the
+ * entire Vercel deployment while bounding release activation lag to ~60–90 seconds.
+ */
+async function fetchActiveReleaseShared() {
+  try {
+    return await unstable_cache(() => fetchActiveRelease(), ['public-active-release-pointer-v1'], {
+      revalidate: ACTIVE_RELEASE_SHARED_CACHE_SECONDS,
+    })();
+  } catch (error) {
+    if (isMissingNextIncrementalCache(error)) {
+      return fetchActiveRelease();
+    }
+    throw error;
+  }
+}
+
+const fetchActiveReleaseMemoized = createActiveReleasePointerMemo(fetchActiveReleaseShared);
+
+const singleEntityMemoryCache = createLiveCatalogMemoryCache<PublicEntityView>({
+  maxEntries: 64,
+  defaultTtlMs: RELEASE_CATALOG_REVALIDATE_SECONDS * 1000,
+});
+const singleEntitySingleFlight = createSingleFlight();
 
 /**
  * Cross-request stores for the public release catalogs (never private/research docs). Memory,
@@ -217,17 +255,62 @@ async function loadLiveEntities(): Promise<readonly PublicEntityView[] | undefin
 
 /**
  * Live single-entity path: point-read the entity and bounded relationship candidates without
- * loading the full release catalog. Entity pages use this path; story/list cards use
- * `listPublicEntityViewsByIds` instead.
+ * loading the full release catalog. Cached in process memory + Next's shared data cache keyed by
+ * `(releaseId, activatedAt, entityId)` so cold Fluid instances do not repeat 2–4 sequential
+ * Postgres queries for popular record pages.
  */
 async function loadLiveEntity(entityId: string): Promise<PublicEntityView | undefined> {
   if (!shouldUseLivePublicProjections()) return undefined;
   const active = await getCachedActiveRelease();
   if (!active) return undefined;
-  return loadEntityNeighborhood(active.releaseId, entityId, {
-    fetchProjection: fetchPublicEntityProjection,
-    fetchProjectionsByIds: fetchPublicEntityProjectionsByIds,
-    warn: (message) => console.warn(message),
+
+  const memKey = `entity:${active.releaseId}:${active.activatedAt}:${entityId}`;
+  const memHit = singleEntityMemoryCache.get(memKey);
+  if (memHit !== undefined) return memHit;
+
+  const loadUncached = () =>
+    loadEntityNeighborhood(active.releaseId, entityId, {
+      fetchProjection: fetchPublicEntityProjection,
+      fetchProjectionsByIds: fetchPublicEntityNeighborProjectionsByIds,
+      warn: (message) => console.warn(message),
+    });
+
+  return singleEntitySingleFlight(memKey, async () => {
+    const raced = singleEntityMemoryCache.get(memKey);
+    if (raced !== undefined) return raced;
+
+    let loaded: PublicEntityView | undefined;
+    try {
+      const fromNext = await unstable_cache(
+        async () => {
+          const result = await loadUncached();
+          if (result === undefined) return null;
+          if (!fitsNextDataCache(estimateJsonCacheBytes(result))) {
+            singleEntityMemoryCache.set(memKey, result);
+            return '__oversized__';
+          }
+          return result;
+        },
+        ['public-entity-neighborhood-v1', active.releaseId, active.activatedAt, entityId],
+        { revalidate: RELEASE_CATALOG_REVALIDATE_SECONDS },
+      )();
+      if (fromNext === '__oversized__') {
+        loaded = singleEntityMemoryCache.get(memKey) ?? (await loadUncached());
+      } else {
+        loaded = fromNext ?? undefined;
+      }
+    } catch (error) {
+      if (isMissingNextIncrementalCache(error)) {
+        loaded = await loadUncached();
+      } else {
+        throw error;
+      }
+    }
+
+    if (loaded !== undefined) {
+      singleEntityMemoryCache.set(memKey, loaded);
+    }
+    return loaded;
   });
 }
 
@@ -331,6 +414,35 @@ export const listPublicEntityViews = cache(async function listPublicEntityViews(
   }
   return { data: live, source: 'live' };
 });
+
+/**
+ * Narrow entity read for pin photo indexes (`/atlas/photos`, `/door/photos`): reuses an
+ * already-warm in-process catalog if present, otherwise queries only rows with `primaryImage`
+ * in Postgres so cold photo requests never download the 20.5 MB `entities.json` blob.
+ */
+export async function listPublicEntityViewsWithPrimaryImage(): Promise<{
+  readonly data: readonly PublicEntityView[];
+  readonly source: PublicReadSource;
+}> {
+  if (isPostgresPublicDataMisconfigured()) {
+    throw new Error(
+      '[public-data] PUBLIC_DATA_SOURCE=postgres requires DATABASE_URL (or APP_DATABASE_URL).',
+    );
+  }
+  if (!shouldUseLivePublicProjections()) {
+    throw new Error('[public-data] live public projections are not enabled');
+  }
+  const active = await getCachedActiveRelease();
+  if (!active) {
+    throw new Error('[public-data] no active release for photo projections');
+  }
+  const warmEntities = liveEntitiesCache.peek(active);
+  if (warmEntities !== undefined) {
+    return { data: warmEntities, source: 'live' };
+  }
+  const projections = await listPublicEntityPhotoProjections(active.releaseId);
+  return { data: thinViewsFromProjections(projections), source: 'live' };
+}
 
 /**
  * Search index: prefer a version-matched release artifact, then Postgres `published.search_index`.

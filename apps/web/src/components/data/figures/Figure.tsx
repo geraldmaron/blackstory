@@ -24,6 +24,7 @@ export async function Figure({
   views,
   path = '/data',
   solo = false,
+  inPlace = false,
   elsewhere,
   headingLevel,
 }: {
@@ -34,6 +35,8 @@ export async function Figure({
   readonly path?: string;
   /** The only figure on its page: its view is the bare `view` value. */
   readonly solo?: boolean;
+  /** Switch views in place with CSS radios instead of emitting `?view=` links. */
+  readonly inPlace?: boolean;
 } & Pick<FigureBodyProps, 'elsewhere' | 'headingLevel'>) {
   const data = await FIGURES[id].load();
   if (!data) return null;
@@ -50,6 +53,7 @@ export async function Figure({
       id={id}
       data={data}
       view={figureViewOf(views, id)}
+      inPlace={inPlace}
       hrefs={
         Object.fromEntries(FIGURE_VIEWS.map((view) => [view, href(view)])) as Record<
           FigureView,

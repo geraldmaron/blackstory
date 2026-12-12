@@ -39,6 +39,13 @@ export const DOOR_PIN_REDIRECT_CACHE_CONTROL =
 
 export type DoorRedirectTableCache = {
   readonly pinRedirects: readonly string[];
+  /** Entity ids index-aligned with `pinRedirects` (stays server-side; never sent to Door HTML). */
+  readonly pinEntityIds: readonly string[];
+  /**
+   * Sparse map of pin indices whose drawn record href differs from `pinRedirects[index]` (for
+   * example, a record kept off Door redirect resolution that still links in the register).
+   */
+  readonly pinHrefOverrides: Readonly<Record<string, string>>;
   readonly releaseId: string;
   readonly generatedAt: string;
   readonly source: PublicReadSource;
@@ -80,9 +87,18 @@ function buildDoorPinPlateCache(
     const pinId = firstPaintPinId(index);
     return resolveDoorPinTarget(pinId, features) ?? '';
   });
+  const pinEntityIds = features.map((feature) => feature.properties.entityId);
+  const pinHrefOverrides: Record<string, string> = {};
+  features.forEach((feature, index) => {
+    if (feature.properties.href !== pinRedirects[index]) {
+      pinHrefOverrides[String(index)] = feature.properties.href;
+    }
+  });
   return {
     pins,
     pinRedirects,
+    pinEntityIds,
+    pinHrefOverrides,
     features,
     densityLevels: buildStateDensityLevels(mapSource.stateAggregates),
     releaseId: mapSource.releaseId,
@@ -94,10 +110,26 @@ function buildDoorPinPlateCache(
 function buildRedirectTableOnly(plate: DoorPinPlateCache): DoorRedirectTableCache {
   return {
     pinRedirects: plate.pinRedirects,
+    pinEntityIds: plate.pinEntityIds,
+    pinHrefOverrides: plate.pinHrefOverrides,
     releaseId: plate.releaseId,
     generatedAt: plate.generatedAt,
     source: plate.source,
   };
+}
+
+export function drawnRecordHrefsFromRedirectTable(
+  table: DoorRedirectTableCache,
+): ReadonlyMap<string, string> {
+  const hrefs = new Map<string, string>();
+  table.pinEntityIds.forEach((entityId, index) => {
+    const key = String(index);
+    const href = Object.hasOwn(table.pinHrefOverrides, key)
+      ? table.pinHrefOverrides[key]!
+      : (table.pinRedirects[index] ?? '');
+    hrefs.set(entityId, href);
+  });
+  return hrefs;
 }
 
 async function loadDoorPinPlateFromEntities(): Promise<DoorPinPlateCache> {
@@ -124,7 +156,7 @@ async function fetchDoorRedirectTableFromNext(): Promise<DoorRedirectTableCache>
       }
       return redirectTable;
     },
-    ['door-pin-redirects-v2'],
+    ['door-pin-redirects-v3'],
     { revalidate: DOOR_CATALOG_REVALIDATE_SECONDS },
   )();
 }
@@ -147,14 +179,17 @@ export const loadDoorPinPlate = cache(fetchDoorPinPlateCache);
  * The address the plate resolved for every record it draws, by record id. The one id-to-href
  * source for any list of records (the register's rows, a record page's prev/next pager): an
  * address guessed from a slim catalog row can be a dead `/place` link.
+ *
+ * Reads the compact `unstable_cache` redirect table (~320 KB) rather than rebuilding the full
+ * 2.3 MB pin plate or downloading 20.5 MB `entities.json` on cold instances.
  */
-export const loadDrawnRecordHrefs = cache(
-  async (): Promise<ReadonlyMap<string, string>> =>
-    new Map(
-      (await loadDoorPinPlate()).features.map(
-        (feature) => [feature.properties.entityId, feature.properties.href] as const,
-      ),
-    ),
+export const loadDrawnRecordHrefs = cache(async (): Promise<ReadonlyMap<string, string>> =>
+  drawnRecordHrefsFromRedirectTable(await fetchDoorRedirectTableFromNext()),
+);
+
+/** Ordered Door pin entity ids from the compact cross-request cache (server-only, for `/door/photos`). */
+export const loadDoorPinEntityIds = cache(
+  async (): Promise<readonly string[]> => (await fetchDoorRedirectTableFromNext()).pinEntityIds,
 );
 
 /** Resolve an opaque `/door/pin/pin-N` id without rebuilding the feature collection. */
