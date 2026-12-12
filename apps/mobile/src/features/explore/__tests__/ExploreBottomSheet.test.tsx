@@ -34,8 +34,8 @@ beforeEach(() => {
 });
 
 describe('ExploreBottomSheet — Pin Pulse detents', () => {
-  it('uses map-first snap points 11% / 34% / 52%', async () => {
-    expect(EXPLORE_SHEET_SNAP_POINTS).toEqual(['11%', '34%', '52%']);
+  it('uses snap points 11% / 45% / 85%', async () => {
+    expect(EXPLORE_SHEET_SNAP_POINTS).toEqual(['11%', '45%', '85%']);
     expect(EXPLORE_SHEET_PEEK_HEIGHT).toBe('11%');
     expect(EXPLORE_SHEET_BOTTOM_INSET).toBe(0);
   });
@@ -65,12 +65,12 @@ describe('ExploreBottomSheet — Pin Pulse detents', () => {
       </ExploreBottomSheet>,
     );
     expect(mockBottomSheetProps[0]?.snapIndex).toBe(2);
-    // Peek is a point height, not a share of the screen (repo-pmi5n); half and full stay
-    // proportional because the map is meant to keep the majority of the surface.
+    // Peek is a point height, not a share of the screen (repo-pmi5n); half frames the inspector
+    // and full gives the list room to browse.
     expect(mockBottomSheetProps[0]?.snapPoints).toEqual([
       EXPLORE_SHEET_PEEK_FALLBACK_PX,
-      '34%',
-      '52%',
+      '45%',
+      '85%',
     ]);
     expect(mockBottomSheetProps[0]?.bottomInset).toBe(0);
     expect(mockBottomSheetProps[0]?.onSnapIndexChange).toBe(onSnapIndexChange);
@@ -84,7 +84,7 @@ describe('ExploreBottomSheet — Pin Pulse detents', () => {
     );
     // 44dp handle + the header the sheet actually shows. Nothing else is visible at peek, so
     // nothing else is reserved — that reserve was the empty band above the tab bar.
-    expect(mockBottomSheetProps[0]?.snapPoints).toEqual([105, '34%', '52%']);
+    expect(mockBottomSheetProps[0]?.snapPoints).toEqual([105, '45%', '85%']);
   });
 
   it('forwards scrollable preview mode and tab bar inset', async () => {

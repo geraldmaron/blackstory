@@ -83,6 +83,7 @@ const RecordRow = memo(function RecordRow({
 }) {
   const theme = useThemeColors();
   const story = exploreStoryMeta(feature);
+  const snippet = feature.properties.oneLineStory?.trim();
   // One line at ordinary text sizes; more once the OS text size makes one line unreadable.
   // See `ui/large-type.ts` — at 3.1x a title in this rail had room for about four characters, so
   // every row rendered as four characters and an ellipsis.
@@ -126,6 +127,11 @@ const RecordRow = memo(function RecordRow({
         {story.caption ? (
           <Text variant="caption" colorRole="inkMuted" numberOfLines={titleLines}>
             {story.caption}
+          </Text>
+        ) : null}
+        {snippet ? (
+          <Text variant="caption" colorRole="ink" numberOfLines={titleLines}>
+            {snippet}
           </Text>
         ) : null}
         {/* The grade in words; the bars beside the row are its glyph. */}

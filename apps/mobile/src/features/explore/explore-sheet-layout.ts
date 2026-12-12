@@ -4,10 +4,11 @@
  */
 import { MIN_TOUCH_TARGET, space } from '@/ui';
 
-/** Peek / half / full as fractions of the sheet container (above the tab bar). Pin Pulse: map owns first glance. */
+/** Peek / half / full as fractions of the sheet container (above the tab bar).
+ *  Peek keeps the map dominant; half frames the Inspector; full gives real list browsing. */
 export const EXPLORE_SHEET_PEEK_FRACTION = 0.11;
-export const EXPLORE_SHEET_HALF_FRACTION = 0.34;
-export const EXPLORE_SHEET_FULL_FRACTION = 0.52;
+export const EXPLORE_SHEET_HALF_FRACTION = 0.45;
+export const EXPLORE_SHEET_FULL_FRACTION = 0.85;
 
 /**
  * Fallback peek height in points, used only until the rail header has measured itself.
