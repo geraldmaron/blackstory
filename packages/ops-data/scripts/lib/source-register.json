@@ -2,6 +2,24 @@
   "version": 1,
   "entries": [
     {
+      "host": "abhmuseum.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "America's Black Holocaust Museum",
+      "basis": {
+        "wikidata": "Q4742513",
+        "officialWebsite": "http://abhmuseum.org/",
+        "authorityIds": {
+          "lcnaf": "no2007107391",
+          "viaf": "144628383"
+        },
+        "instanceOf": ["Q33506"]
+      },
+      "reviewedBy": "Burn-down wave 1 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T07:27:05.650Z",
+      "verifiedAt": "2026-12-12T07:26:22.377Z"
+    },
+    {
       "host": "acs.org",
       "sourceClass": "reputable_secondary",
       "orgType": "learned_society",
@@ -178,6 +196,24 @@
       "verifiedAt": "2026-11-26T03:20:57.695Z"
     },
     {
+      "host": "annapolis.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "cultural_institution",
+      "label": "Historic Annapolis Foundation",
+      "basis": {
+        "wikidata": "Q30258044",
+        "officialWebsite": "http://www.annapolis.org/",
+        "authorityIds": {
+          "ror": "042sm6918",
+          "grid": "grid.446810.f"
+        },
+        "instanceOf": ["Q3152824"]
+      },
+      "reviewedBy": "Burn-down wave 1 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T07:27:05.650Z",
+      "verifiedAt": "2026-12-12T07:26:22.377Z"
+    },
+    {
       "host": "archaeology.org",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -240,6 +276,78 @@
       "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-08T04:54:03.331Z",
       "verifiedAt": "2026-12-08T04:54:03.331Z"
+    },
+    {
+      "host": "archives.lib.ku.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Kenneth Spencer Research Library Archival Collections",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Published by the Kenneth Spencer Research Library, the special collections and university archives repository of the University of Kansas, as the finding-aid portal for the Kansas Collection, Special Collections, University Archives and Wilcox Collection. It is a named university library with staff contact and a feedback and problematic-description route. Independent coverage (a C&RL News article and the Lawrence Journal-World) documents the library and its Kansas Collection.",
+            "evidence": [
+              {
+                "url": "https://crln.acrl.org/index.php/crlnews/article/view/20078/24062",
+                "quote": "The Kansas Collection was begun in the 1890s by the university’s first librarian, Carrie Watson"
+              },
+              {
+                "url": "https://www2.ljworld.com/news/2012/jan/16/lawrence-locale-spencer-research-library-full-hidd/",
+                "quote": "The library's collection is divided into three parts: University Archives, the Kansas Collection and Special Collections."
+              },
+              {
+                "url": "https://www2.ljworld.com/news/2012/jan/16/lawrence-locale-spencer-research-library-full-hidd/",
+                "quote": "Since the 1980s, the library has been working to document the African-American experience in Kansas."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "archive",
+            "reason": "The publisher is Kenneth Spencer Research Library, part of University of Kansas Libraries; the library opened in 1968, although the website’s launch date was not established. Named library leadership and archivists, published descriptive practices, and a feedback and revision process provide institutional accountability. The independent KCAA repository directory recognizes its historical holdings and cataloging activity. Its scope extends beyond university records to Kansas history, manuscripts, rare books, and political collections, making it a research archive rather than primarily institutional promotion.",
+            "evidence": [
+              {
+                "url": "https://archives.lib.ku.edu/repositories/3",
+                "quote": "Parent Institution: University of Kansas"
+              },
+              {
+                "url": "https://spencer.lib.ku.edu/about/history",
+                "quote": "Kenneth Spencer Research Library was dedicated on November 8, 1968, with a speech by C.P. Snow and opened to the public a month later."
+              },
+              {
+                "url": "https://spencer.lib.ku.edu/about",
+                "quote": "Beth M. Whittaker\nAssociate Dean for Distinctive Collections and Director of Spencer Research Library"
+              },
+              {
+                "url": "https://spencer.lib.ku.edu/collections/university-archives",
+                "quote": "Letha Johnson\nUniversity Archivist"
+              },
+              {
+                "url": "https://spencer.lib.ku.edu/collections/problematic-description",
+                "quote": "We welcome feedback from all sources so that we can learn and adjust our practices."
+              },
+              {
+                "url": "https://static1.squarespace.com/static/60e9d28ff46b2d2b9a98562d/t/613d1f785651390e3c441c2c/1631395704632/DIRECTORY_OF_KANSAS_CITY_AREA_REPOSITORIES_2005.pdf",
+                "quote": "All current cataloging records are input into the OCLC data base, and manuscript collections cataloged are reported to the National Union Catalog of Manuscript Collections."
+              },
+              {
+                "url": "https://archives.lib.ku.edu/",
+                "quote": "On this site you can search finding aids that describe archival collections held in the Kansas Collection, Special Collections, University Archives, and the Wilcox Collection"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
     },
     {
       "host": "avery.charleston.edu",
@@ -799,6 +907,70 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "digital.library.ncat.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "NC A&T SU Bluford Library's Aggie Digital Collections and Scholarship",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Digital repository run by F.D. Bluford Library at North Carolina A&T State University, a named university library. It hosts university archives digital collections on the African American experience in the Piedmont Triad, plus campus theses and scholarship deposited by departments. Independent coverage shows the library as a funded digitization operation, though the repository also holds general institutional content, so its archival collections are the citable part.",
+            "evidence": [
+              {
+                "url": "https://ncvoices.com/nc-ats-library-is-one-of-the-63-grantees-of-the-digital-champion-grant/",
+                "quote": "was awarded a $300,000 digital champion grant"
+              },
+              {
+                "url": "https://ncvoices.com/nc-ats-library-is-one-of-the-63-grantees-of-the-digital-champion-grant/",
+                "quote": "NC A&T was among the 63 community service, nonprofit, higher education and regional organizations"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "F.D. Bluford Library manages this institutional repository for North Carolina A&T State University, a public UNC System university founded in 1891; the repository's launch date was not established. Accountability comes from library management, preservation policies, and records identifying authors, dates, provenance, and recommended citations; no repository-wide corrections policy was found. UNC Press independently documents the library's historical publishing work and directs readers to this repository. Although centered on university scholarship and institutional history, it provides research and archival collections rather than primarily promotional material; registration does not imply every deposited work is peer reviewed.",
+            "evidence": [
+              {
+                "url": "https://libguides.library.ncat.edu/c.php?g=938368&p=6762619",
+                "quote": "The repository platform, Digital Commons, is managed by the F.D. Bluford Library and hosted by bePress."
+              },
+              {
+                "url": "https://www.ncat.edu/about/leadership/chancellor/university-relations/media-resources/index.php",
+                "quote": "It is a historically black university, established in 1891."
+              },
+              {
+                "url": "https://www.ncat.edu/installation/history.php",
+                "quote": "In 1971, the N.C. General Assembly brought A&T and 15 other public campuses into the University of North Carolina System"
+              },
+              {
+                "url": "https://dhjhkxawhe8q4.cloudfront.net/unc-wp/wp-content/uploads/2025/03/28151631/UNC-Press-Annual-Report-2024-web.pdf",
+                "quote": "The F. D. Bluford Library reissued four rare books"
+              },
+              {
+                "url": "https://digital.library.ncat.edu/digicoll/",
+                "quote": "These collections feature digitized materials that support research, teaching, and public engagement."
+              },
+              {
+                "url": "https://digital.library.ncat.edu/documents/5472/",
+                "quote": "Dickens, J. H., \"Report of the Secretary-Treasurer NCATA\" (1957). Documents. 5472."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
+    },
+    {
       "host": "dlg.usg.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "library",
@@ -1316,6 +1488,27 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "indianahistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "Indiana Historical Society",
+      "basis": {
+        "wikidata": "Q6023236",
+        "officialWebsite": "https://www.Indianahistory.org",
+        "authorityIds": {
+          "lcnaf": "n79054987",
+          "viaf": "141823885",
+          "isni": "0000000109437995",
+          "ror": "02bpry443",
+          "grid": "grid.431724.7"
+        },
+        "instanceOf": ["Q163740", "Q33506", "Q5774403", "Q7075"]
+      },
+      "reviewedBy": "Burn-down wave 1 orchestrator (Claude Sonnet 5.5, 2026-12-12)",
+      "reviewedAt": "2026-12-12T07:27:05.650Z",
+      "verifiedAt": "2026-12-12T07:26:22.377Z"
+    },
+    {
       "host": "indyencyclopedia.org",
       "sourceClass": "reputable_secondary",
       "orgType": "encyclopedia",
@@ -1780,6 +1973,74 @@
       "verifiedAt": "2026-12-08T04:46:05.814Z"
     },
     {
+      "host": "mississippiencyclopedia.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "encyclopedia",
+      "label": "The Mississippi Encyclopedia",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "Online edition of The Mississippi Encyclopedia, produced by the University of Mississippi's Center for the Study of Southern Culture with the University Press of Mississippi and the Mississippi Humanities Council. It was edited by named senior and associate editors with about thirty subject editors and hundreds of scholar authors, and the center says it updates and corrects entries online. Scholarly reviewers and the university press describe it as a significant scholarly work.",
+            "evidence": [
+              {
+                "url": "https://www.upress.state.ms.us/Books/T/The-Mississippi-Encyclopedia",
+                "quote": "this is a mammoth collaboration in which thirty subject editors suggested topics, over seven hundred scholars wrote entries, and countless individuals made suggestions."
+              },
+              {
+                "url": "https://www.upress.state.ms.us/Books/T/The-Mississippi-Encyclopedia",
+                "quote": "is a significant scholarly statement about where a southern state is—politically, intellectually, and culturally—at the first decades of a new century."
+              },
+              {
+                "url": "https://web20.olemiss.edu/news/wordpress/?p=79261",
+                "quote": "Ownby said the online version allows for updates of the print version, as well as a chance to make any corrections."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "encyclopedia",
+            "reason": "The online encyclopedia is published through a partnership between the University of Mississippi’s Center for the Study of Southern Culture and the Mississippi Humanities Council, which holds the site’s copyright; the project began in 2003, appeared in print through University Press of Mississippi in 2017, and launched online in 2018. Named editors, an advisory board, identified contributors, editorial review, and a corrections submission form establish accountability. Independent library catalog WorldCat records its editors and university-press publication. Its subject is Mississippi’s history and culture, rather than promotion of its publishing organizations, making it suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://mississippiencyclopedia.org/about/",
+                "quote": "a partnership between the Center for the Study of Southern Culture and the Mississippi Humanities Council"
+              },
+              {
+                "url": "https://mississippiencyclopedia.org/advisory-board/",
+                "quote": "Editors\n\nJames G. Thomas, Jr. (University of Mississippi)\n\nTed Ownby (University of Mississippi)"
+              },
+              {
+                "url": "https://mississippiencyclopedia.org/corrections/",
+                "quote": "Suggested Corrections*"
+              },
+              {
+                "url": "https://olemiss.edu/southernstudies/publications/",
+                "quote": "was published in print in 2017 and made available online in 2018."
+              },
+              {
+                "url": "https://search.worldcat.org/title/959610998",
+                "quote": "Summary:An A-to-Z compendium of people, places, and events in Mississippi from prehistoric times to today"
+              },
+              {
+                "url": "https://search.worldcat.org/title/959610998",
+                "quote": "Publisher: University Press of Mississippi, Jackson, 2017"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
+    },
+    {
       "host": "mississippifreepress.org",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -2069,6 +2330,70 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "nkaa.uky.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Notable Kentucky African Americans Database",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Published by University of Kentucky Libraries (Special Collections Research Center), created in 2003 by librarians Reinette Jones and Rob Aken. Entries are credited to named authors and point to sources for further reading, and the site presents itself as a finding aid rather than a final authority. Independent trade coverage and the 2009 RUSA/Gale reference award support its standing as a librarian-built reference.",
+            "evidence": [
+              {
+                "url": "https://www.readex.com/readex-report/patron-grown-reference-tool-notable-kentucky-african-americans-database",
+                "quote": "It was created by librarians Rob Aken and Reinette Jones, both at the University of Kentucky Libraries."
+              },
+              {
+                "url": "https://www.readex.com/readex-report/patron-grown-reference-tool-notable-kentucky-african-americans-database",
+                "quote": "the database provides the titles of sources where additional information may be found"
+              },
+              {
+                "url": "https://uknow.uky.edu/research/uk-database-chronicles-wealth-black-contributions-commonwealth-and-beyond",
+                "quote": "it also won the American Library Association Reference and User Services Association Award in 2009"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Published by University of Kentucky Libraries with co-creator Reinette Jones, NKAA has existed since September 2003 and identifies Jones and the Libraries as copyright holders. Named librarians research and edit its historical reference content; a general corrections policy was not found, although its library-directors collection explicitly invites corrections. The American Library Association independently recognized it with a 2009 reference-services award. Its subject is African American history and biography, rather than promotion of its university owner.",
+            "evidence": [
+              {
+                "url": "https://nkaa.uky.edu/nkaa/about",
+                "quote": "The site went live in September 2003."
+              },
+              {
+                "url": "https://nkaa.uky.edu/nkaa/about",
+                "quote": "Copyright 2003-2026 Reinette Jones & University of Kentucky Libraries."
+              },
+              {
+                "url": "https://uknow.uky.edu/research/uk-database-chronicles-wealth-black-contributions-commonwealth-and-beyond",
+                "quote": "My work involves going through the entire database, editing entries, updating links and providing updated information when available."
+              },
+              {
+                "url": "https://www.ala.org/news/news/pressreleases2009/april2009/rusagalecengagewinner",
+                "quote": "The NKAA Database was selected not only for its role as an important educational tool"
+              },
+              {
+                "url": "https://digitalcommons.wku.edu/kcc/2016_Conference/Day_1/17/",
+                "quote": "NKAA is based solely on the contributions and accomplishments of African Americans in Kentucky and from Kentucky."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
+    },
+    {
       "host": "nvdatabase.swarthmore.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -2188,6 +2513,66 @@
       "reviewedBy": "Burn-down pilot session (Claude, 2026-11-25), Wikidata basis",
       "reviewedAt": "2026-11-26T02:59:08.080Z",
       "verifiedAt": "2026-11-26T02:58:12.722Z"
+    },
+    {
+      "host": "onlineexhibits.library.yale.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Yale University Library Online Exhibitions",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Published by Yale University Library as its portal for digital exhibitions built from the library's collections, running on Omeka S since at least the late 2010s. It is an institutional library publication, with exhibits curated by Yale students, faculty and staff, and the Omeka project's own showcase lists it as an example. Individual exhibits vary in depth and name few editors, so the exhibit-level author and sources should still be checked.",
+            "evidence": [
+              {
+                "url": "https://omeka.org/s/showcase/example/yale.html",
+                "quote": "A portal for stand-alone online exhibitions created by Yale students, faculty and staff"
+              },
+              {
+                "url": "https://onlineexhibits.library.yale.edu/",
+                "quote": "Online exhibitions showcase Yale University Library collections in an organized fashion."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Yale University Library, part of Yale University, publishes this platform; its institutional history reaches back to Yale’s founding in 1701, although the platform’s launch date was not established. Named curators, departmental sponsorship, proposal review, and required annual maintenance provide accountability; no separate public corrections policy was found. The exhibitions interpret historical collections across subjects rather than primarily promote Yale, and the independent Consortium of European Research Libraries recognizes the library’s research standing.",
+            "evidence": [
+              {
+                "url": "https://onlineexhibits.library.yale.edu/s/browse-yul-exhibits/page/home",
+                "quote": "Online exhibitions showcase Yale University Library collections in an organized fashion."
+              },
+              {
+                "url": "https://guides.library.yale.edu/onlineexhibitions/faqs",
+                "quote": "Any problems found during review must be addressed by the curator."
+              },
+              {
+                "url": "https://onlineexhibits.library.yale.edu/s/materialfragility/page/home",
+                "quote": "Curated by Anabelle Gambert-Jouan, Ph.D. Candidate, Yale University"
+              },
+              {
+                "url": "https://www.cerl.org/resources/hpb/content/yale_university_library",
+                "quote": "The Yale University Library is one of the premier research libraries in the world."
+              },
+              {
+                "url": "https://guides.library.yale.edu/c.php?g=296245&p=1974165",
+                "quote": "In 1701 New Haven was designated a co-capital of the colony with Hartford."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
     },
     {
       "host": "pbs.org",
@@ -2880,6 +3265,62 @@
       "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
       "reviewedAt": "2026-12-08T04:44:42.228Z",
       "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
+      "host": "wichitalibrary.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Wichita Public Library",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "The municipal public library of Wichita, Kansas, established in 1876, which runs a Local History Division and Kansas Reference collection in its Burns Historical Research Pavilion. Wichita State University Libraries and the Wichita-Sedgwick County Historical Museum list it as a partner in the Wichita Photo Archives. It is an accountable public institution holding local archival and reference material, though the site itself is largely library services.",
+            "evidence": [
+              {
+                "url": "https://specialcollections.wichita.edu/exhibits/features_projects/digital.html",
+                "quote": "A collaborative effort of WSU Libraries' Department of Special Collections, the Wichita Public Library Local History Division and the Wichita-Sedgwick County Historical Museum that presents nearly 150 images of Wichita dating from the 1860s to the present."
+              },
+              {
+                "url": "https://www.wichitahistory.org/collections/",
+                "quote": "Twelve representatives from the Wichita Public Library, the Wichita-Sedgwick County Historical Museum, and the Wichita State University Libraries’ Department of Special Collections met to discuss the creation of a single Web-based source where researchers could view and study images of Wichita."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Wichita Public Library publishes the site as Wichita’s municipal library, governed by a City Council-appointed board; independent KWCH reporting dates its establishment to February 3, 1876. Accountability comes through its public board, Director of Libraries, and published collection policies, although no website corrections policy or consistent article bylines were established. The site primarily presents library services and collections, including substantive local-history research resources, rather than commercial promotion. Its documented governance, historical collections, and independent recognition support registration as an accountable library publisher.",
+            "evidence": [
+              {
+                "url": "https://www.kwch.com/2026/07/13/wichita-public-library-discusses-services-offerings-it-celebrates-150-years/?outputType=amp",
+                "quote": "The Wichita library was established on Feb. 3 of 1876, nearly six years after Wichita was first incorporated."
+              },
+              {
+                "url": "https://wichitalibrary.org/About/Pages/board-of-directors.aspx/1000",
+                "quote": "The Library Board of Directors is comprised of fourteen members appointed by the Wichita City Council."
+              },
+              {
+                "url": "https://www.wichitalibrary.org/About/Policies/Pages/collection-management.aspx",
+                "quote": "Final responsibility for selection decisions rests with the Director of Libraries and the Library Board of Directors."
+              },
+              {
+                "url": "https://www.wichitalibrary.org/Research/LocalHistory/Pages/local-history.aspx",
+                "quote": "Items in the collection are often the only existing copy and complement other collections such as those at Wichita State University"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-12T07:31:41.765Z",
+      "verifiedAt": "2026-12-12T07:31:41.765Z"
     },
     {
       "host": "wisconsinhistory.org",
