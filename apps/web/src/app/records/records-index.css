@@ -663,67 +663,30 @@ body:has(.ds-records) .ds-reading-progress {
 }
 
 /*
- * —— list under the map ————————————————————————————————————————————————————————————————
- * Below 64rem, on a window tall enough for both, the map keeps the top of the window and the
- * page scrolls under it: a row and its light are on screen together here too. The page is the
- * one scroller (no box inside it), so the address bar folds and the footer follows the list.
+ * —— mobile list / map mode ————————————————————————————————————————————————————————————————
+ * Below 64rem, the list owns the full viewport by default (no pinned mailslot map choking the
+ * screen) and the bottom-center "Map" pill switches to the full-bleed interactive globe.
  */
-@media (max-width: 63.9375rem) and (min-height: 34rem) {
-  .ds-night:has(.ds-records) {
-    --map-win: 38svh;
-  }
-
-  html:has(.ds-night:not([data-map='full']) .ds-records) {
-    /* --map-win: a row scrolled or tabbed to stops under the map, not behind it. */
-    scroll-padding-top: calc(38svh + var(--ds-space-4));
-  }
-
+@media (max-width: 63.9375rem) {
   .ds-night-doc.ds-records {
-    padding-top: var(--map-win);
+    padding-top: 0;
   }
 
-  /* No layer of its own, so the map can stand over the list and the map's buttons over it. */
-  .ds-night:not([data-map='full']) .ds-night-doc.ds-records {
-    z-index: auto;
-  }
-
-  /* Full screen keeps the page one window tall: the light's card is set from its foot. */
-  .ds-night[data-map='full'] .ds-night-doc.ds-records {
-    display: flex;
-    flex-direction: column;
-    height: 100svh;
-  }
-
-  .ds-night:not([data-map='full'], [data-night='unavailable']):has(.ds-records) .ds-night__map {
-    z-index: 12; /* local: night stage layer: over the list, under the map's buttons and the header */
-    /* Only its window: below it the list takes the taps. */
-    clip-path: inset(0 0 calc(100% - var(--map-win)) 0);
-    background: var(--ds-night-ink);
-  }
-
-  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-zoom {
-    position: fixed;
-    z-index: 13; /* local: night stage layer: over the pinned map, under the header */
-  }
-
-  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-ribbon {
-    z-index: 13; /* local: night stage layer: on the pinned map's foot */
+  .ds-night:has(main.ds-records:not([data-drawer-collapsed='true'])) .ds-night__map,
+  .ds-night:has(main.ds-records:not([data-drawer-collapsed='true'])) .ds-night-ribbon {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .ds-records__pane {
     display: block;
-    min-height: calc(100svh - var(--map-win));
-    padding-bottom: var(--night-tab, 0px);
-    border-top: var(--ds-border-width) solid var(--night-line);
-    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+    min-height: 100svh;
+    padding-bottom: calc(
+      var(--bs-bottom-nav-h, var(--ds-space-10)) + env(safe-area-inset-bottom, 0px) +
+        var(--ds-space-12)
+    );
     background: var(--ds-night-ink);
     pointer-events: auto;
-  }
-
-  .ds-night[data-map='full'] .ds-records__pane {
-    display: contents;
-    /* Its children inherit this: the emptied title block must not take the map's presses. */
-    pointer-events: none;
   }
 
   .ds-records .ds-night-doc__top {
@@ -763,8 +726,8 @@ body:has(.ds-records) .ds-reading-progress {
   }
 
   .ds-records .ds-opening p.ds-opening__lede {
-    margin-top: var(--ds-space-3);
-    font-size: var(--ds-text-body);
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body-sm);
   }
 
   .ds-records .ds-night-doc__sheet {
@@ -779,18 +742,10 @@ body:has(.ds-records) .ds-reading-progress {
     clip-path: none;
   }
 
-  /* The map's furniture, inside its window: buttons under the header, the timeline at the foot. */
-  .ds-records .ds-night-zoom {
-    top: calc(var(--night-bar) + var(--ds-space-2));
-  }
-
-  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-ribbon {
-    position: fixed;
-    top: var(--map-win);
-    right: var(--ds-space-3);
-    left: var(--ds-space-3);
-    width: auto;
-    transform: translateY(calc(-100% - var(--ds-space-2)));
+  /* While inspecting a record on mobile map, hide the decade ribbon so the upper map is clear. */
+  .ds-night:has(main.ds-records[data-inspecting='true']) .ds-night-ribbon {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .ds-night:has(.ds-records) .maplibregl-ctrl-bottom-right {

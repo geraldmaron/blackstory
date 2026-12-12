@@ -118,8 +118,17 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
       const light = byId.get(id);
       if (!light) return;
       // Plain click on a list row selects the entity, flies the map to its precision-honest zoom,
-      // and opens the bottom exhibit dock. Cmd/Ctrl/middle-click still opens the full record.
+      // and opens the bottom exhibit dock. On mobile (< 64rem) where the list owns the screen,
+      // reveal the map behind the dock so the pin is unobstructed above the summary sheet.
       event.preventDefault();
+      const main = document.querySelector<HTMLElement>('main.ds-records');
+      if (window.innerWidth < 1024 && main?.dataset.drawerCollapsed !== 'true') {
+        window.dispatchEvent(
+          new CustomEvent('bs-archive-set-drawer', {
+            detail: { collapsed: true, fromListPick: true },
+          }),
+        );
+      }
       engine.onPick?.(light);
     };
     document.addEventListener('pointerover', onEnter);
@@ -197,7 +206,15 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
   useEffect(() => {
     const main = document.querySelector<HTMLElement>('.ds-records');
     main?.toggleAttribute('data-inview', !!view);
-    return () => main?.removeAttribute('data-inview');
+    window.dispatchEvent(
+      new CustomEvent('bs-archive-inview-count', {
+        detail: view ? { n: view.n, town: view.town } : { n: null },
+      }),
+    );
+    return () => {
+      main?.removeAttribute('data-inview');
+      window.dispatchEvent(new CustomEvent('bs-archive-inview-count', { detail: { n: null } }));
+    };
   }, [view]);
 
   return (

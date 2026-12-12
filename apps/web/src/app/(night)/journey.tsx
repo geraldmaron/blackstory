@@ -41,6 +41,9 @@ type Scene = {
   readonly outAt: number;
   top: number;
   height: number;
+  lastVis: string;
+  lastLive: boolean | null;
+  lastPointerNone: boolean | null;
 };
 
 const setText = (el: Element | null, value: string | number) => {
@@ -100,6 +103,9 @@ export function Journey({
         outAt: Number(el.dataset.out ?? 0.86),
         top: 0,
         height: 0,
+        lastVis: '',
+        lastLive: null,
+        lastPointerNone: null,
       }),
     );
     const byId = (id: string) => scenes.find((scene) => scene.el.id === id);
@@ -267,11 +273,23 @@ export function Journey({
             ? 0
             : (scene.inAt < 0 ? 1 : smooth(scene.inAt, scene.inAt + 0.12, p)) *
               (1 - smooth(scene.outAt, scene.outAt + 0.14, p));
-        scene.el.style.setProperty('--vis', vis.toFixed(3));
+        const visStr = vis.toFixed(3);
+        if (visStr !== scene.lastVis) {
+          scene.lastVis = visStr;
+          scene.el.style.setProperty('--vis', visStr);
+        }
         // A caption that has not arrived takes no pointer, but stays in the page for a screen
         // reader and in the tab order: focus brings its scene in (onFocusIn below).
-        if (scene.card) scene.card.style.pointerEvents = vis < 0.02 ? 'none' : '';
-        scene.el.classList.toggle('is-live', vis > 0.08);
+        const pointerNone = vis < 0.02;
+        if (scene.card && pointerNone !== scene.lastPointerNone) {
+          scene.lastPointerNone = pointerNone;
+          scene.card.style.pointerEvents = pointerNone ? 'none' : '';
+        }
+        const live = vis > 0.08;
+        if (live !== scene.lastLive) {
+          scene.lastLive = live;
+          scene.el.classList.toggle('is-live', live);
+        }
         if (vis > 0.3 && scene.light) {
           lead = scene;
           leadVis = vis;
@@ -377,26 +395,36 @@ export function Journey({
       const box = engine.map.getCanvas().getBoundingClientRect();
       return [event.clientX - box.left, event.clientY - box.top];
     };
+    let moveRaf = 0;
+    let pendingEvent: MouseEvent | null = null;
     const onMove = (event: MouseEvent) => {
-      const xy = at(event);
-      const light = xy && engine.lightAt(xy[0], xy[1], 12);
-      const town = xy && !light ? engine.townAt(xy[0], xy[1]) : null;
-      const tip = tipRef.current;
-      document.documentElement.style.cursor = light || town ? 'pointer' : '';
-      if (!tip) return;
-      tip.hidden = !light && !town;
-      const lines = light
-        ? tipLines(light)
-        : town && [
-            `${town.n.toLocaleString('en-US')} ${town.n === 1 ? 'record' : 'records'}`,
-            town.place,
-            'Placed to the town, not to a site',
-          ];
-      if (!lines) return;
-      lines.forEach((line, n) => {
-        tip.children[n]!.textContent = line;
+      pendingEvent = event;
+      if (moveRaf) return;
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0;
+        const ev = pendingEvent;
+        pendingEvent = null;
+        if (!ev) return;
+        const xy = at(ev);
+        const light = xy && engine.lightAt(xy[0], xy[1], 12);
+        const town = xy && !light ? engine.townAt(xy[0], xy[1]) : null;
+        const tip = tipRef.current;
+        document.documentElement.style.cursor = light || town ? 'pointer' : '';
+        if (!tip) return;
+        tip.hidden = !light && !town;
+        const lines = light
+          ? tipLines(light)
+          : town && [
+              `${town.n.toLocaleString('en-US')} ${town.n === 1 ? 'record' : 'records'}`,
+              town.place,
+              'Placed to the town, not to a site',
+            ];
+        if (!lines) return;
+        lines.forEach((line, n) => {
+          tip.children[n]!.textContent = line;
+        });
+        tip.style.transform = `translate(${Math.round(ev.clientX)}px, ${Math.round(ev.clientY)}px)`;
       });
-      tip.style.transform = `translate(${Math.round(event.clientX)}px, ${Math.round(event.clientY)}px)`;
     };
     const onPress = (event: MouseEvent) => {
       const xy = at(event);
@@ -409,6 +437,7 @@ export function Journey({
     window.addEventListener('mousemove', onMove);
     window.addEventListener('click', onPress);
     return () => {
+      if (moveRaf) cancelAnimationFrame(moveRaf);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('click', onPress);
       document.documentElement.style.cursor = '';

@@ -92,8 +92,6 @@ export class NightEngine {
   selected: Light | null = null;
   /** Reduced motion or "Hold still": no drift, no orbit, no shimmer, and every move is a cut. */
   still: boolean;
-  /** A slow turn around the chosen record, until the reader touches the map. */
-  orbiting = false;
   /** The name the header shows when no record is chosen. */
   whereName: () => string = () => 'United States';
   onPick: ((light: Light) => void) | null = null;
@@ -115,6 +113,8 @@ export class NightEngine {
   private readonly bars: HTMLElement[];
   private readonly ribbonLabel: HTMLElement | null;
   private readonly ribbonYear: HTMLElement | null;
+  private readonly horizonEl: HTMLElement | null;
+  private compassEl: HTMLElement | null = null;
   private readonly tetherPath: SVGPathElement | null;
   private readonly tetherDot: SVGCircleElement | null;
   private readonly pulse: Marker;
@@ -131,16 +131,53 @@ export class NightEngine {
   private beamT0 = 0;
   private barsOn = -1;
   private raf = 0;
+  private hoverRaf = 0;
+  private pendingHoverPoint: { readonly x: number; readonly y: number } | null = null;
   private last = performance.now();
   private tick = 0;
   private dead = false;
-  private readonly onResize = () => this.drawStars();
+  private _asleep = false;
+  private _orbiting = false;
+  private lastRibbonU = '';
+  private lastNorth = '';
+  private lastStarsTransform = '';
+  private lastHz = '';
+  private lastSky = '';
+  private lastTieKey = '';
+  private readonly onResize = () => {
+    this.drawStars();
+    this.syncCameraVisuals(true);
+  };
+  private readonly onMapMove = () => {
+    if (!this._asleep && !this.dead) this.syncCameraVisuals(false);
+  };
   /** When the reader last put a hand on the map (performance.now), so a flight can yield to it. */
   touchedAt = 0;
   /** When the stage started: a page that arrives with it cuts to its place instead of flying. */
   readonly born = performance.now();
   /** Nothing of the stage is in view (a document scrolled past it): each frame does no work. */
-  asleep = false;
+  get asleep(): boolean {
+    return this._asleep;
+  }
+  set asleep(value: boolean) {
+    if (this._asleep === value) return;
+    this._asleep = value;
+    if (value) {
+      this.stopLoop();
+    } else {
+      this.syncCameraVisuals(true);
+      this.ensureLoop();
+    }
+  }
+  /** A slow turn around the chosen record, until the reader touches the map. */
+  get orbiting(): boolean {
+    return this._orbiting;
+  }
+  set orbiting(value: boolean) {
+    if (this._orbiting === value) return;
+    this._orbiting = value;
+    if (value) this.ensureLoop();
+  }
   private readonly stopOrbit = () => {
     this.orbiting = false;
     this.touchedAt = performance.now();
@@ -179,6 +216,7 @@ export class NightEngine {
     });
     this.ribbonLabel = els.ribbon.querySelector('[data-ribbon-label]');
     this.ribbonYear = els.ribbon.querySelector('[data-ribbon-year]');
+    this.horizonEl = els.horizonStars.parentElement;
     this.tetherPath = els.tether.querySelector('path');
     this.tetherDot = els.tether.querySelector('circle');
 
@@ -217,18 +255,28 @@ export class NightEngine {
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;
-      const light = this.lightAt(event.point.x, event.point.y);
-      const town = light ? null : this.townAt(event.point.x, event.point.y);
-      map.getCanvas().style.cursor = light || town ? 'pointer' : '';
-      if (light === this.hovered) return;
-      this.hovered = light;
-      this.onHover?.(light, event.point);
+      this.pendingHoverPoint = { x: event.point.x, y: event.point.y };
+      if (this.hoverRaf) return;
+      this.hoverRaf = requestAnimationFrame(() => {
+        this.hoverRaf = 0;
+        const pt = this.pendingHoverPoint;
+        this.pendingHoverPoint = null;
+        if (!pt || this.dead || !this.onPick) return;
+        const light = this.lightAt(pt.x, pt.y);
+        const town = light ? null : this.townAt(pt.x, pt.y);
+        map.getCanvas().style.cursor = light || town ? 'pointer' : '';
+        if (light === this.hovered) return;
+        this.hovered = light;
+        this.onHover?.(light, pt);
+      });
     });
     map.on('mouseout', () => {
+      this.pendingHoverPoint = null;
       if (!this.hovered) return;
       this.hovered = null;
       this.onHover?.(null, { x: 0, y: 0 });
     });
+    map.on('move', this.onMapMove);
     for (const type of ['mousedown', 'touchstart', 'wheel', 'keydown'] as const) {
       map.getCanvas().addEventListener(type, this.stopOrbit, { passive: true });
     }
@@ -236,7 +284,7 @@ export class NightEngine {
 
     this.interactive(false);
     this.drawStars();
-    this.raf = requestAnimationFrame(this.frame);
+    this.syncCameraVisuals(true);
   }
 
   private source(id: string): GeoJSONSource {
@@ -282,6 +330,8 @@ export class NightEngine {
   /** The page's own per-frame work (the journey's camera). One driver at a time. */
   setDriver(driver: ((now: number, dt: number) => void) | null): void {
     this.driver = driver;
+    if (driver) this.ensureLoop();
+    else if (!this.needsLoop()) this.stopLoop();
   }
 
   /** Whether the reader steers the map. Off, the canvas takes no focus and no gesture. */
@@ -314,7 +364,11 @@ export class NightEngine {
 
   /** The timeline lit to `year`; `u` is how far along the scrub is. Returns the bar's own line. */
   ribbonAt(u: number, year: number): string {
-    this.els.ribbon.style.setProperty('--u', clamp(u).toFixed(4));
+    const uStr = clamp(u).toFixed(4);
+    if (uStr !== this.lastRibbonU) {
+      this.lastRibbonU = uStr;
+      this.els.ribbon.style.setProperty('--u', uStr);
+    }
     if (!this.selected && this.ribbonYear) setText(this.ribbonYear, u >= 1 ? 'To today' : year);
     const k = u >= 1 ? BUCKET_STARTS.length : bucketOf(year) + 1;
     if (k !== this.barsOn) {
@@ -415,8 +469,9 @@ export class NightEngine {
     this.source('area').setData(
       meters ? { type: 'FeatureCollection', features: [disc(light.c, meters, {})] } : EMPTY,
     );
-    this.beamT0 = performance.now();
+    this.beamT0 = this.still ? 0 : performance.now();
     this.drawBeams(this.still ? 1 : 0);
+    if (this.beamT0) this.ensureLoop();
   }
 
   /** Short shafts on the known sites in a nearby list, so the list and the map say the same thing. */
@@ -482,13 +537,24 @@ export class NightEngine {
   /** Which caption is about which record. The line between them is drawn each frame. */
   tie(card: HTMLElement | null, light: Light | null, vis: number): void {
     this.tied = { card, light, vis };
+    if (!card || !light || vis < 0.05) {
+      if (this.lastTieKey !== 'off') {
+        this.lastTieKey = 'off';
+        this.els.tether.style.opacity = '0';
+      }
+    } else if (!this.raf) {
+      this.drawTie();
+    }
   }
 
   private drawTie(): void {
     const { card, light, vis } = this.tied;
     const { tether } = this.els;
     if (!card || !light || vis < 0.05 || !this.tetherPath || !this.tetherDot) {
-      tether.style.opacity = '0';
+      if (this.lastTieKey !== 'off') {
+        this.lastTieKey = 'off';
+        tether.style.opacity = '0';
+      }
       return;
     }
     const p = this.map.project([light.c[0], light.c[1]]);
@@ -504,19 +570,25 @@ export class NightEngine {
       ? [r.left + 40, r.top]
       : [r.right, clamp((h.top + h.bottom) / 2, r.top + 24, r.bottom - 24)];
     const b = isPhone() ? [a[0]!, a[1]! - 24] : [a[0]! + 34, a[1]!];
-    const at = (n: number | undefined) => (n ?? 0).toFixed(1);
-    this.tetherPath.setAttribute(
-      'd',
-      `M${at(a[0])} ${at(a[1])}L${at(b[0])} ${at(b[1])}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
-    );
+    const ax = (a[0] ?? 0).toFixed(1);
+    const ay = (a[1] ?? 0).toFixed(1);
+    const bx = (b[0] ?? 0).toFixed(1);
+    const by = (b[1] ?? 0).toFixed(1);
+    const px = p.x.toFixed(1);
+    const py = p.y.toFixed(1);
+    const op = hidden ? '0' : vis.toFixed(2);
+    const key = `${ax},${ay},${bx},${by},${px},${py},${op}`;
+    if (key === this.lastTieKey) return;
+    this.lastTieKey = key;
+    this.tetherPath.setAttribute('d', `M${ax} ${ay}L${bx} ${by}L${px} ${py}`);
     this.tetherPath.style.strokeDashoffset = String(this.still ? 0 : 1 - vis);
-    this.tetherDot.setAttribute('cx', at(a[0]));
-    this.tetherDot.setAttribute('cy', at(a[1]));
-    tether.style.opacity = String(hidden ? 0 : vis);
+    this.tetherDot.setAttribute('cx', ax);
+    this.tetherDot.setAttribute('cy', ay);
+    tether.style.opacity = op;
     // The edge of the caption that faces the record's light catches it.
     const angle = Math.atan2(p.x - (r.left + r.width / 2), r.top + r.height / 2 - p.y) / RAD;
     card.style.setProperty('--a', `${angle.toFixed(1)}deg`);
-    card.style.setProperty('--lit', hidden ? '0' : vis.toFixed(2));
+    card.style.setProperty('--lit', op);
   }
 
   private drawStars(): void {
@@ -545,51 +617,110 @@ export class NightEngine {
     }
   }
 
-  private readonly frame = (now: number): void => {
-    if (this.dead) return;
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
-    if (this.asleep) {
-      this.raf = requestAnimationFrame(this.frame);
-      return;
-    }
-    const { map, els } = this;
-    this.driver?.(now, dt);
-    if (this.orbiting && !this.still) map.setBearing(map.getBearing() + dt * 2);
-    this.drawTie();
-
-    const bearing = map.getBearing();
-    const pad = nightPadding();
-    document.documentElement.style.setProperty('--night-north', `${(-bearing).toFixed(1)}deg`);
-    els.stars.style.transform = `translate3d(${(Math.sin(bearing * RAD) * -3.5).toFixed(2)}%,${((map.getPitch() / 80) * 3).toFixed(2)}%,0)`;
-    els.root.style.setProperty(
-      '--hz',
-      `${horizonY(window.innerHeight, map.getPitch(), Number(pad.top ?? 0), Number(pad.bottom ?? 0)).toFixed(1)}px`,
+  private needsLoop(): boolean {
+    return (
+      !this.dead &&
+      !this._asleep &&
+      (this.driver !== null || (this._orbiting && !this.still) || this.beamT0 !== 0)
     );
-    els.root.style.setProperty('--sky', smooth(9, 12, map.getZoom()).toFixed(2));
-    if ((this.tick += 1) % 6 === 0) {
+  }
+
+  private ensureLoop(): void {
+    if (this.raf || !this.needsLoop()) return;
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private stopLoop(): void {
+    if (!this.raf) return;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
+  /**
+   * Sync leaf-scoped camera visuals (compass needle, starfield parallax, horizon mask, header
+   * readout). Writes only to leaf nodes and skips unchanged values so scrolling never triggers
+   * document-wide style invalidation.
+   */
+  private syncCameraVisuals(forceReadout: boolean): void {
+    const { map, els } = this;
+    const bearing = map.getBearing();
+    const pitch = map.getPitch();
+    const zoom = map.getZoom();
+
+    const north = `${(-bearing).toFixed(1)}deg`;
+    if (north !== this.lastNorth) {
+      this.lastNorth = north;
+      if (!this.compassEl || !this.compassEl.isConnected) {
+        this.compassEl = document.querySelector<HTMLElement>('.ds-night-where');
+      }
+      this.compassEl?.style.setProperty('--night-north', north);
+    }
+
+    const starsTransform = `translate3d(${(Math.sin(bearing * RAD) * -3.5).toFixed(2)}%,${((pitch / 80) * 3).toFixed(2)}%,0)`;
+    if (starsTransform !== this.lastStarsTransform) {
+      this.lastStarsTransform = starsTransform;
+      els.stars.style.transform = starsTransform;
+    }
+
+    if (this.horizonEl) {
+      const sky = smooth(9, 12, zoom).toFixed(2);
+      if (sky !== this.lastSky) {
+        this.lastSky = sky;
+        this.horizonEl.style.setProperty('--sky', sky);
+      }
+      if (sky !== '0.00') {
+        const pad = nightPadding();
+        const hz = `${horizonY(window.innerHeight, pitch, Number(pad.top ?? 0), Number(pad.bottom ?? 0)).toFixed(1)}px`;
+        if (hz !== this.lastHz) {
+          this.lastHz = hz;
+          this.horizonEl.style.setProperty('--hz', hz);
+        }
+      }
+    }
+
+    if (forceReadout || (this.tick += 1) % 6 === 0) {
       const c = map.getCenter();
       nightReadout.set({
         name: this.selected ? this.selected.place : this.whereName(),
         coords: `${Math.abs(c.lat).toFixed(2)}°${c.lat < 0 ? 'S' : 'N'} ${Math.abs(c.lng).toFixed(2)}°${c.lng < 0 ? 'W' : 'E'}`,
       });
     }
-    if (!this.still) {
-      map.setPaintProperty('rec-glow', 'circle-opacity', 0.3 + 0.07 * Math.sin(now / 1400));
+  }
+
+  private readonly frame = (now: number): void => {
+    this.raf = 0;
+    if (this.dead || this._asleep) return;
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+
+    this.driver?.(now, dt);
+    if (this._orbiting && !this.still) {
+      this.map.setBearing(this.map.getBearing() + dt * 2);
     }
+    this.drawTie();
+    this.syncCameraVisuals(false);
+
     if (this.beams.length > 0 && this.beamT0) {
       const k = clamp((now - this.beamT0) / 900);
       this.drawBeams(1 - (1 - k) ** 3);
       if (k >= 1) this.beamT0 = 0;
     }
-    this.raf = requestAnimationFrame(this.frame);
+    if (this.needsLoop()) {
+      this.raf = requestAnimationFrame(this.frame);
+    }
   };
 
   destroy(): void {
     this.dead = true;
-    cancelAnimationFrame(this.raf);
+    this.stopLoop();
+    if (this.hoverRaf) {
+      cancelAnimationFrame(this.hoverRaf);
+      this.hoverRaf = 0;
+    }
+    this.map.off('move', this.onMapMove);
     window.removeEventListener('resize', this.onResize);
-    document.documentElement.style.removeProperty('--night-north');
+    this.compassEl?.style.removeProperty('--night-north');
     nightReadout.set({ name: 'United States', coords: '' });
     this.pulse.remove();
     this.me.remove();

@@ -57,20 +57,12 @@ function inspectPadding(split: boolean) {
       left: Math.min(left, Math.max(0, window.innerWidth - 360)),
     });
   }
-  if (split && window.matchMedia(ABOVE).matches) {
-    if (collapsed) {
-      return safePadding({
-        top: 56,
-        right: 0,
-        left: 0,
-        bottom: Math.min(260, Math.round(window.innerHeight * 0.42)),
-      });
-    }
+  if (split && !window.matchMedia(SPLIT_FROM).matches) {
     return safePadding({
-      top: 60,
+      top: 64,
       right: 0,
       left: 0,
-      bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
+      bottom: Math.min(340, Math.round(window.innerHeight * 0.48)),
     });
   }
   return safePadding({ top: 72, right: 64, bottom: 210, left: 0 });
@@ -122,10 +114,8 @@ export function focusPickedLight(engine: NightEngine, light: Light, split: boole
  */
 /** From this width a list and the map stand side by side (64rem = 1024px, matching records-index.css). */
 const SPLIT_FROM = '(min-width: 64rem)';
-/** Narrower than that, on a window tall enough, the map is pinned above the list instead. */
+/** Narrower than that, on a window tall enough, mobile Archive toggles full-bleed map mode. */
 const ABOVE = '(max-width: 63.9375rem) and (min-height: 34rem)';
-/** The share of the window the map keeps there (`--map-win` in records-index.css). */
-const MAP_WIN = 0.38;
 
 let wide = false;
 
@@ -247,14 +237,7 @@ export function NightHold({
       }
       if (wide && !beside()) return fullPadding();
       if (above() && !wide) {
-        const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
-        if (collapsed) return safePadding({ top: 56, right: 0, left: 0, bottom: 72 });
-        return safePadding({
-          top: 72,
-          right: 0,
-          left: 0,
-          bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
-        });
+        return safePadding({ top: 64, right: 0, left: 0, bottom: 132 });
       }
       const band = top.offsetHeight;
       // Hidden in full screen, where the map has the whole window.
@@ -274,9 +257,20 @@ export function NightHold({
       return safePadding(pad);
     };
 
-    engine.asleep = false;
-    engine.interactive(steer);
-    if (steer && !beside() && !above()) engine.map.cooperativeGestures.enable();
+    // On mobile Archive, List mode owns the full viewport while the map sleeps; Map mode
+    // (`data-drawer-collapsed="true"`) wakes the map full-bleed with direct single-finger gestures.
+    const mobileListHidden = () =>
+      split && !beside() && !wide && doc?.getAttribute('data-drawer-collapsed') !== 'true';
+    const syncInteractive = () => {
+      const hidden = mobileListHidden();
+      engine.asleep = hidden;
+      engine.interactive(steer && !hidden);
+      if (steer && !hidden) {
+        if (beside() || split) engine.map.cooperativeGestures.disable();
+        else engine.map.cooperativeGestures.enable();
+      }
+    };
+    syncInteractive();
     engine.setYear(2100);
     engine.ribbonAt(1, 2100);
     engine.select(light);
@@ -347,12 +341,12 @@ export function NightHold({
     else onArrive();
 
     // The caption's line to its light fades as the page scrolls, and past the band the stage rests.
-    let asleep = false;
+    let asleep = mobileListHidden();
     const onScroll = () => {
       const band = top.offsetHeight;
-      // Pinned above the list (mobile Archive) or beside it (desktop Archive): the map stays
-      // visible in the viewport as the list scrolls, so keep the stage awake.
-      const gone = above() || beside() ? false : window.scrollY > band;
+      // Desktop Archive split keeps the map beside the list; mobile Archive sleeps in List mode
+      // and wakes full-bleed in Map mode.
+      const gone = beside() ? false : split ? mobileListHidden() : window.scrollY > band;
       if (gone !== asleep) {
         asleep = gone;
         engine.asleep = gone;
@@ -362,17 +356,32 @@ export function NightHold({
       engine.tie(card, light, light && shown ? clamp(1 - window.scrollY / (band * 0.45)) : 0);
     };
     onScroll();
+    const onDrawerState = () => {
+      syncInteractive();
+      asleep = mobileListHidden();
+      if (!asleep) {
+        engine.map.resize();
+        if (settled && !doc?.getAttribute('data-inspecting')) {
+          engine.map.easeTo({ padding: padding(), duration: engine.still ? 0 : 320 });
+        }
+      }
+    };
     const onResize = () => {
+      syncInteractive();
       onScroll();
       // Eased, so what was framed stays framed in the room the map now has.
-      if (settled) engine.map.easeTo({ padding: padding(), duration: engine.still ? 0 : 500 });
+      if (settled && !asleep && !doc?.getAttribute('data-inspecting')) {
+        engine.map.easeTo({ padding: padding(), duration: engine.still ? 0 : 500 });
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    window.addEventListener('bs-archive-drawer-state', onDrawerState);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('bs-archive-drawer-state', onDrawerState);
       engine.map.off('moveend', onArrive);
       if (steer) {
         engine.map.cooperativeGestures.disable();
@@ -589,6 +598,7 @@ function HoldSteer({
     engine.onBlank = () => {
       setPicked(null);
       engine.select(own);
+      window.dispatchEvent(new CustomEvent('bs-archive-pick-closed'));
     };
     engine.onTown = (place) => router.push(townHref(place));
     return () => {
@@ -627,6 +637,7 @@ function HoldSteer({
       if (picked) {
         setPicked(null);
         engine.select(own);
+        window.dispatchEvent(new CustomEvent('bs-archive-pick-closed'));
         return;
       }
       // An open filter menu takes Escape first.
@@ -684,15 +695,58 @@ function HoldSteer({
     return () => cancelAnimationFrame(raf);
   }, [engine, full, frame, lights]);
 
+  const pickRef = useRef<HTMLElement | null>(null);
+  const pickDragRef = useRef<{ y: number; t: number; active: boolean } | null>(null);
+
   const close = () => {
     setPicked(null);
     engine.select(own);
+    window.dispatchEvent(new CustomEvent('bs-archive-pick-closed'));
+  };
+
+  const onPickPointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || window.matchMedia(SPLIT_FROM).matches) return;
+    if ((event.target as HTMLElement).closest('button, a')) return;
+    pickDragRef.current = { y: event.clientY, t: performance.now(), active: false };
+  };
+
+  const onPickPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = pickDragRef.current;
+    const sheet = pickRef.current;
+    if (!drag || !sheet) return;
+    const dy = Math.max(0, event.clientY - drag.y);
+    if (!drag.active) {
+      if (dy <= 8) return;
+      drag.active = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      sheet.style.transition = 'none';
+    }
+    sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+  };
+
+  const onPickPointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = pickDragRef.current;
+    const sheet = pickRef.current;
+    pickDragRef.current = null;
+    if (!sheet) return;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (!drag || !drag.active) return;
+    const dy = Math.max(0, event.clientY - drag.y);
+    const speed = dy / Math.max(1, performance.now() - drag.t);
+    if (dy > 64 || speed > 0.45) close();
   };
 
   return (
     <>
       <p className="ds-night-zoom">
-        <button type="button" aria-pressed={full} aria-label="Full screen map" onClick={toggle}>
+        <button
+          type="button"
+          data-fullscreen
+          aria-pressed={full}
+          aria-label="Full screen map"
+          onClick={toggle}
+        >
           <Glyph
             d={
               full
@@ -775,10 +829,20 @@ function HoldSteer({
       <div aria-live="polite">
         {picked ? (
           <aside
+            ref={pickRef}
             className={pickedPhoto ? 'ds-night-pick ds-night-pick--photo' : 'ds-night-pick'}
             aria-label="Record summary"
+            onPointerDown={onPickPointerDown}
+            onPointerMove={onPickPointerMove}
+            onPointerUp={onPickPointerUp}
+            onPointerCancel={onPickPointerUp}
           >
-            <span className="ds-night-pick__grab" aria-hidden="true" />
+            <button
+              type="button"
+              className="ds-night-pick__grab"
+              aria-label="Dismiss record summary"
+              onClick={close}
+            />
             {pickedPhoto ? (
               <figure className="ds-night-pick__photo">
                 {/* eslint-disable-next-line @next/next/no-img-element -- rights-cleared archive thumbnail */}

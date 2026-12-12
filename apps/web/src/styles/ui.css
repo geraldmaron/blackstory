@@ -5255,7 +5255,7 @@ main.ds-records {
   }
 }
 
-/* Mobile & Tablet (< 56rem / 896px): full-bleed map toggle + non-overlapping controls */
+/* Mobile & Tablet (< 64rem / 1024px): clean bottom-center List ↔ Map toggle + full-bleed map */
 @media (max-width: 63.9375rem) {
   .bs-drawer-tab {
     display: none !important;
@@ -5263,17 +5263,17 @@ main.ds-records {
 
   .bs-drawer-mobile-fab {
     position: fixed;
-    top: calc(var(--bs-topbar-h, 56px) + var(--ds-space-3));
-    left: var(--ds-space-3);
+    top: auto;
     right: auto;
-    bottom: auto;
-    transform: none;
-    z-index: 50; /* local: mobile map/list pill sits in open top-left of pinned map */
+    left: 50%;
+    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px);
+    transform: translateX(-50%);
+    z-index: 50; /* local: bottom-center thumb-zone pill toggles List ↔ Map */
     display: inline-flex;
     align-items: center;
     gap: var(--ds-space-2);
-    min-height: 34px;
-    padding: 0 var(--ds-space-3);
+    min-height: 44px;
+    padding: 0 var(--ds-space-4);
     background: var(--bs-copper);
     color: var(--bs-ink);
     border: 1px solid var(--bs-sand);
@@ -5283,23 +5283,38 @@ main.ds-records {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     pointer-events: auto;
   }
 
-  main.ds-records[data-drawer-collapsed='true'] .bs-drawer-mobile-fab {
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    min-height: 44px;
-    padding: 0 calc(var(--ds-space-4) + 2px);
-  }
-
-  /* Hide map zoom controls while scrolling list so they never overlap Archive rows */
+  /* Hide map zoom controls in List mode so they never overlap Archive rows */
   main.ds-records:not([data-drawer-collapsed='true']) .ds-night-zoom {
     display: none !important;
+  }
+
+  /* In mobile Map mode, show clean + / - / N buttons on right edge; hide redundant fullscreen button */
+  main.ds-records[data-drawer-collapsed='true'] .ds-night-zoom {
+    position: fixed;
+    top: auto;
+    right: var(--ds-space-3);
+    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 148px);
+    z-index: 20; /* local: mobile map zoom controls sit over map, below drawer pill and sheet */
+    display: grid;
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .ds-night-zoom [data-zoom] {
+    display: grid;
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .ds-night-zoom [data-fullscreen] {
+    display: none;
+  }
+
+  /* While inspecting a record on mobile map, keep zoom stack clear of the summary sheet */
+  main.ds-records[data-drawer-collapsed='true'][data-inspecting='true'] .ds-night-zoom {
+    top: calc(var(--bs-topbar-h, 56px) + 60px);
+    bottom: auto;
   }
 
   /* Full map mode: unclip the 3D globe to 100% viewport height */
@@ -5308,14 +5323,20 @@ main.ds-records {
   }
 
   .ds-night:has(main.ds-records[data-drawer-collapsed='true']) .ds-night__map {
+    visibility: visible !important;
     clip-path: none !important;
     height: 100svh !important;
     bottom: 0 !important;
   }
 
   .ds-night:has(main.ds-records[data-drawer-collapsed='true']) .ds-night-ribbon {
+    visibility: visible;
+    position: fixed;
     top: auto !important;
-    bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+    right: var(--ds-space-3);
+    left: var(--ds-space-3);
+    width: auto;
+    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 66px) !important;
     transform: none !important;
   }
 
