@@ -5,7 +5,7 @@
  */
 import type { NationalPopulationTimelineRow } from '@repo/domain/statistics/public-data-summaries';
 import { getNationalPopulationTimelineSnapshot } from '../../lib/demographics/public-stats-source';
-import { getDataPageIndicatorBundle } from '../../lib/demographics/data-page-indicators';
+import { getDataPageIndicatorBuild } from '../../lib/demographics/data-page-indicators';
 import { FIGURES, FIGURE_IDS, type FigureId } from '../../components/data/figures/registry';
 
 async function safe<T>(promise: Promise<T | undefined | null>): Promise<T | undefined> {
@@ -17,7 +17,7 @@ async function safe<T>(promise: Promise<T | undefined | null>): Promise<T | unde
   }
 }
 
-function formatAsOf(value: string | undefined): string {
+export function formatAsOf(value: string | undefined): string {
   if (!value) return 'release date not recorded';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -28,14 +28,16 @@ export type DataPageModel = {
   /** The figures with something to draw, in registry order. */
   readonly figures: readonly FigureId[];
   readonly latestCensus: NationalPopulationTimelineRow | undefined;
-  readonly populationAsOf: string;
-  readonly indicatorsAsOf: string;
+  /** The last census year the counts reach ("2020"), not the day the snapshot was written. */
+  readonly populationThrough: string;
+  /** When the indicator series were built, where that is on record. Never the time of this read. */
+  readonly indicatorsAsOf?: string;
 };
 
 export async function loadDataPageModel(): Promise<DataPageModel> {
   const [timeline, indicators, loaded] = await Promise.all([
     safe(getNationalPopulationTimelineSnapshot()),
-    safe(getDataPageIndicatorBundle()),
+    safe(getDataPageIndicatorBuild()),
     Promise.all(FIGURE_IDS.map((id) => FIGURES[id].load())),
   ]);
 
@@ -46,7 +48,7 @@ export async function loadDataPageModel(): Promise<DataPageModel> {
   return {
     figures: FIGURE_IDS.filter((_, index) => loaded[index] !== undefined),
     latestCensus: timeline?.rows.at(-1),
-    populationAsOf: formatAsOf(timeline?.generatedAt),
-    indicatorsAsOf: formatAsOf(indicators.generatedAt),
+    populationThrough: timeline?.rows.at(-1)?.year.toString() ?? 'no census on record',
+    ...(indicators.builtAt ? { indicatorsAsOf: formatAsOf(indicators.builtAt) } : {}),
   };
 }

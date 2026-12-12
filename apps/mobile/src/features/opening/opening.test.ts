@@ -4,11 +4,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as webCopy from '../../../../web/src/app/front/retelling-copy';
+import * as webCopy from '../../../../web/src/app/(night)/retelling-copy';
 import { OPENING_PROVISIONAL, OPENING_SCENES, OPENING_TAGLINE } from './opening-scenes';
 import { lookUpTown, normalizeTown, TOWN_RESULT_LIMIT, type TownTransport } from './town-lookup';
 
-const WEB_FRONT = join(__dirname, '../../../../web/src/app/front');
+const WEB_FRONT = join(__dirname, '../../../../web/src/app/(night)');
 
 describe('opening scenes', () => {
   it('are the six words, in order', () => {

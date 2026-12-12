@@ -9,7 +9,34 @@
 import type { FigureId } from './figure-ids';
 import type { RegisteredFigure } from './figure-spec';
 import { D01, D02, D03, D04, D05 } from './census';
-import { D06, D07, D08, D09, D10, D11, D12, D13, D14, D15, D16 } from './indicators';
+import {
+  D06,
+  D07,
+  D08,
+  D09,
+  D10,
+  D11,
+  D12,
+  D13,
+  D14,
+  D15,
+  D16,
+  D17,
+  D18,
+  D19,
+  D20,
+  D21,
+  D22,
+  D23,
+  D24,
+  D25,
+  D26,
+  D27,
+  D28,
+  D29,
+  D30,
+  D31,
+} from './indicators';
 
 export * from './figure-spec';
 
@@ -30,6 +57,21 @@ export const FIGURES = {
   'D-14': D14,
   'D-15': D15,
   'D-16': D16,
+  'D-17': D17,
+  'D-18': D18,
+  'D-19': D19,
+  'D-20': D20,
+  'D-21': D21,
+  'D-22': D22,
+  'D-23': D23,
+  'D-24': D24,
+  'D-25': D25,
+  'D-26': D26,
+  'D-27': D27,
+  'D-28': D28,
+  'D-29': D29,
+  'D-30': D30,
+  'D-31': D31,
 } as const satisfies Record<FigureId, RegisteredFigure>;
 
 export { FIGURE_IDS, figurePagePath, isFigureId, type FigureId } from './figure-ids';

@@ -6,6 +6,8 @@
  * The projection payload is the same document shape the seed exposes, so callers
  * get one type either way.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cache } from 'react';
 import { getLegalCatalogEntry, listLegalSnapshots } from '../../data/legal-seed';
 import type { SEED_LEGAL_SNAPSHOTS } from '../../data/legal-seed';
@@ -59,21 +61,46 @@ const listReleaseLegalSnapshotsCached = cache(async (): Promise<readonly unknown
   return (await releaseLegalSnapshotsCache.get(release, fetchReleaseLegalSnapshots)) ?? [];
 });
 
+/** Staged entries are read before release: dev-only `.local/legal-preview.json`, read on every call. */
+function readStagedSnapshots(): readonly unknown[] {
+  if (process.env.NODE_ENV !== 'development') return [];
+  try {
+    const staged: unknown = JSON.parse(
+      readFileSync(join(process.cwd(), '.local', 'legal-preview.json'), 'utf8'),
+    );
+    return Array.isArray(staged) ? staged : [];
+  } catch {
+    return []; // missing or malformed: ignored
+  }
+}
+
+/** Valid staged documents replace release snapshots with the same id, or join them. */
+export function mergeStagedSnapshots(
+  release: readonly unknown[],
+  staged: readonly unknown[],
+): readonly LegalSnapshotDocument[] {
+  const stagedDocs = staged.filter(isSnapshotDocument);
+  const stagedIds = new Set(stagedDocs.map((doc) => doc.id));
+  return [
+    ...release.filter(isSnapshotDocument).filter((doc) => !stagedIds.has(doc.id)),
+    ...stagedDocs,
+  ];
+}
+
+function sourceFor(snapshots: readonly LegalSnapshotDocument[]): LegalCatalogSource {
+  const explainers = new Map<string, ExplainerOf>();
+  for (const snapshot of snapshots) {
+    const explainer = (snapshot as { explainer?: ExplainerOf }).explainer;
+    if (explainer) explainers.set(snapshot.id, explainer);
+  }
+  return { snapshots, explainerFor: (snapshotId) => explainers.get(snapshotId) };
+}
+
 export async function loadLegalCatalog(): Promise<LegalCatalogSource> {
   try {
     const payloads = await listReleaseLegalSnapshotsCached();
-    const snapshots = payloads.filter(isSnapshotDocument);
-    if (snapshots.length > 0) {
-      const explainers = new Map<string, ExplainerOf>();
-      for (const snapshot of snapshots) {
-        const explainer = (snapshot as { explainer?: ExplainerOf }).explainer;
-        if (explainer) explainers.set(snapshot.id, explainer);
-      }
-      return {
-        snapshots,
-        explainerFor: (snapshotId) => explainers.get(snapshotId),
-      };
-    }
+    const snapshots = mergeStagedSnapshots(payloads, readStagedSnapshots());
+    if (snapshots.length > 0) return sourceFor(snapshots);
   } catch {
     // Fall back to the curated seed when postgres is unavailable or the payload is invalid.
   }

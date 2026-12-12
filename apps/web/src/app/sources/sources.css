@@ -13,7 +13,8 @@
 }
 
 .ds-sources-table__kinds .ds-sources-table__kind {
-  height: 2.75rem;
+  height: auto;
+  min-height: 2.75rem;
   padding: 0 var(--ds-space-1);
   border: 0;
   border-bottom: 3px solid transparent;
@@ -45,7 +46,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 12px between rows: each 32px chip keeps its own 44px hit area when the group wraps. */
+/* Each chip is a full 44px target (height set above). */
 .ds-sources-table__kinds {
   display: flex;
   flex-wrap: wrap;
@@ -56,6 +57,7 @@
 .ds-sources-table__table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed; /* column widths come from the header, so a long name wraps in its cell */
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
 }
@@ -109,14 +111,16 @@
 }
 
 .ds-sources-table__name {
+  min-width: 0;
   font-weight: 500;
   color: var(--ds-ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* word and dot breaks first; mid-word only when a word cannot fit */
 }
 
 /* One line of type as a 44px target: padding paid back in margin, so the row does not move. */
 .ds-sources-table__name a {
   display: inline-block;
+  min-width: 2.75rem; /* a short host ("in.gov") is still a full target */
   margin-block: calc(var(--ds-space-4) * -1);
   padding-block: var(--ds-space-4);
   color: var(--ds-ink);
@@ -194,4 +198,175 @@
     grid-template-columns: 3rem minmax(0, 1fr);
     column-gap: var(--ds-space-2);
   }
+}
+
+.ds-sources-agencies__wrap {
+  margin-top: var(--ds-space-4);
+  overflow-x: auto;
+}
+
+.ds-sources-agencies {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+}
+
+.ds-sources-agencies th,
+.ds-sources-agencies td {
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-2) 0;
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  vertical-align: top;
+  text-align: left;
+}
+
+.ds-sources-agencies thead th {
+  border-bottom-color: var(--ds-ink-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-ink-muted);
+}
+
+.ds-sources-agencies__name a {
+  display: inline-block;
+  color: var(--ds-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ds-sources-agencies__domain {
+  display: block;
+  margin-top: var(--ds-space-1);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 400;
+  color: var(--ds-ink-muted);
+}
+
+.ds-sources-agencies__count {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-sources-agencies ul.ds-sources-agencies__figs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.ds-sources-agencies ul.ds-sources-agencies__figs > li {
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+}
+
+.ds-sources-agencies__figs a {
+  display: inline-block;
+  padding: 0 var(--ds-space-2);
+  border: var(--ds-border-width) solid var(--ds-rule);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  color: var(--ds-accent);
+  text-decoration: none;
+}
+
+.ds-sources-agencies__figs a:hover {
+  border-color: var(--ds-accent);
+  text-decoration: underline;
+}
+
+.ds-sources-table__search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  margin-bottom: var(--ds-space-4);
+}
+
+.ds-sources-table__search-label {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-ink-muted);
+}
+
+.ds-sources-table__search {
+  flex: 1 1 16rem;
+  max-width: 26rem;
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-border-control);
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+}
+
+.ds-sources-table__surfaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  margin-bottom: var(--ds-space-2);
+  padding-bottom: var(--ds-space-1);
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+}
+
+.ds-sources-table__surfaces .ds-sources-table__kind {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0 var(--ds-space-1);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ds-sources-table__surfaces .ds-sources-table__kind--current {
+  border-bottom-color: var(--ds-accent-graphic);
+  color: var(--ds-ink);
+  font-weight: 650;
+}
+
+.ds-sources-table__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+}
+
+.ds-sources-table__ref-note {
+  padding: 0 var(--ds-space-1);
+  border: var(--ds-border-width) solid var(--ds-rule);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+  font-weight: 400;
+}
+
+.ds-sources-table__surface-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-1);
+}
+
+.ds-sources-table__surface-tag {
+  padding: 0 var(--ds-space-1);
+  border: var(--ds-border-width) solid var(--ds-rule);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 400;
+  color: var(--ds-ink-muted);
 }

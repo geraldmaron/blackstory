@@ -9,6 +9,14 @@
  * `id` ascending so re-running the build never reshuffles equal-rank results.
  */
 import type { SearchableEntityRecord, SearchMatchField } from './types.js';
+import {
+  MIN_COMPACT_IDENTITY_LENGTH,
+  compactSearchText,
+  damerauLevenshtein,
+  matchesWordPrefixTokens,
+  normalizeSearchText,
+  tokenizeSearchText,
+} from './normalize.js';
 
 /**
  * Match tiers (higher = stronger). Kept sparse so the ordering intent is legible; the exact
@@ -32,6 +40,8 @@ const TIER_ALIAS_PREFIX = 60;
 const TIER_ALIAS_SUBSTRING = 50;
 const TIER_TOPIC = 40;
 const TIER_SUMMARY = 30;
+/** Every query token matched across name, aliases, place, topics, kind, and summary combined. */
+const TIER_CROSS_FIELD = 25;
 const TIER_FUZZY = 10;
 /** Empty query = browse-all: every record is included, ordered purely by connection strength. */
 const TIER_BROWSE = 0;
@@ -90,40 +100,42 @@ export function levenshtein(a: string, b: string, max: number): number {
   return prev[b.length]!;
 }
 
-function tokens(value: string): readonly string[] {
-  return value.split(' ').filter((t) => t.length > 0);
-}
-
-/**
- * True when every token of a multi-word query appears somewhere in `target`. Conjunctive, not
- * disjunctive: "calvin shirley" must find both words, so it matches "Dr. Calvin H. Shirley" and
- * not every record that merely mentions a Calvin.
- */
-function matchesAllTokens(query: string, target: string): boolean {
-  const queryTokens = tokens(query);
-  if (queryTokens.length < 2) return false;
-  return queryTokens.every((token) => target.includes(token));
-}
-
 function isFuzzyMatch(query: string, target: string): boolean {
-  if (levenshtein(query, target, MAX_FUZZY_DISTANCE) <= MAX_FUZZY_DISTANCE) return true;
+  const normQuery = normalizeSearchText(query);
+  const normTarget = normalizeSearchText(target);
+  if (normQuery.length < MIN_FUZZY_QUERY_LENGTH || normTarget.length === 0) return false;
+  if (damerauLevenshtein(normQuery, normTarget, MAX_FUZZY_DISTANCE) <= MAX_FUZZY_DISTANCE) {
+    return true;
+  }
   // Also tolerate a typo of a single token within a multi-word target.
-  return tokens(target).some(
-    (token) => levenshtein(query, token, MAX_FUZZY_DISTANCE) <= MAX_FUZZY_DISTANCE,
-  );
+  return normTarget
+    .split(' ')
+    .some(
+      (token) => damerauLevenshtein(normQuery, token, MAX_FUZZY_DISTANCE) <= MAX_FUZZY_DISTANCE,
+    );
 }
 
-function bestAliasMatch(query: string, aliases: readonly string[]): MatchInfo | undefined {
+function bestAliasMatch(
+  query: string,
+  queryTokens: readonly string[],
+  compactQuery: string,
+  aliases: readonly string[],
+): MatchInfo | undefined {
   let best: MatchInfo | undefined;
   for (const alias of aliases) {
+    const normAlias = normalizeSearchText(alias);
     let candidate: MatchInfo | undefined;
-    if (alias === query)
+    if (alias === query || (normAlias.length > 0 && normAlias === normalizeSearchText(query)))
       candidate = { tier: TIER_ALIAS_EXACT, matchedOn: 'alias', matchedText: alias };
-    else if (alias.startsWith(query))
+    else if (alias.startsWith(query) || normAlias.startsWith(normalizeSearchText(query)))
       candidate = { tier: TIER_ALIAS_PREFIX, matchedOn: 'alias', matchedText: alias };
     else if (alias.includes(query))
       candidate = { tier: TIER_ALIAS_SUBSTRING, matchedOn: 'alias', matchedText: alias };
-    else if (matchesAllTokens(query, alias))
+    else if (
+      (queryTokens.length >= 2 && matchesWordPrefixTokens(queryTokens, normAlias)) ||
+      (compactQuery.length >= MIN_COMPACT_IDENTITY_LENGTH &&
+        compactSearchText(normAlias).includes(compactQuery))
+    )
       candidate = { tier: TIER_ALIAS_SUBSTRING, matchedOn: 'alias', matchedText: alias };
     if (candidate && (!best || candidate.tier > best.tier)) best = candidate;
   }
@@ -137,23 +149,64 @@ function bestAliasMatch(query: string, aliases: readonly string[]): MatchInfo | 
  */
 function scoreRecord(query: string, record: SearchableEntityRecord): MatchInfo | undefined {
   const name = record.nameLower;
-  if (name === query)
-    return { tier: TIER_NAME_EXACT, matchedOn: 'displayName', matchedText: record.displayName };
-  if (name.startsWith(query))
-    return { tier: TIER_NAME_PREFIX, matchedOn: 'displayName', matchedText: record.displayName };
-  if (name.includes(query))
-    return { tier: TIER_NAME_SUBSTRING, matchedOn: 'displayName', matchedText: record.displayName };
-  if (matchesAllTokens(query, name))
-    return { tier: TIER_NAME_TOKENS, matchedOn: 'displayName', matchedText: record.displayName };
+  const normQuery = normalizeSearchText(query);
+  const queryTokens = tokenizeSearchText(query);
+  const compactQuery = queryTokens.join('');
+  const normName = normalizeSearchText(name);
 
-  const alias = bestAliasMatch(query, record.aliases);
+  if (name === query || (normQuery.length > 0 && normName === normQuery))
+    return { tier: TIER_NAME_EXACT, matchedOn: 'displayName', matchedText: record.displayName };
+  if (name.startsWith(query) || (normQuery.length > 0 && normName.startsWith(normQuery)))
+    return { tier: TIER_NAME_PREFIX, matchedOn: 'displayName', matchedText: record.displayName };
+  if (name.includes(query) || (normQuery.length > 0 && normName.includes(normQuery)))
+    return { tier: TIER_NAME_SUBSTRING, matchedOn: 'displayName', matchedText: record.displayName };
+  if (
+    (queryTokens.length >= 2 && matchesWordPrefixTokens(queryTokens, normName)) ||
+    (compactQuery.length >= MIN_COMPACT_IDENTITY_LENGTH &&
+      compactSearchText(normName).includes(compactQuery))
+  ) {
+    return { tier: TIER_NAME_TOKENS, matchedOn: 'displayName', matchedText: record.displayName };
+  }
+
+  const alias = bestAliasMatch(query, queryTokens, compactQuery, record.aliases);
   if (alias) return alias;
 
-  const topic = record.topicTags.find((tag) => tag.toLowerCase().includes(query));
+  const topic = record.topicTags.find((tag) => {
+    const lower = tag.toLowerCase();
+    return (
+      lower.includes(query) ||
+      (queryTokens.length > 0 && matchesWordPrefixTokens(queryTokens, normalizeSearchText(lower)))
+    );
+  });
   if (topic) return { tier: TIER_TOPIC, matchedOn: 'topicTags', matchedText: topic };
 
-  if (record.summary && record.summary.toLowerCase().includes(query)) {
-    return { tier: TIER_SUMMARY, matchedOn: 'summary', matchedText: query };
+  if (record.summary) {
+    const summaryLower = record.summary.toLowerCase();
+    if (
+      summaryLower.includes(query) ||
+      (queryTokens.length >= 2 &&
+        matchesWordPrefixTokens(queryTokens, normalizeSearchText(summaryLower)))
+    ) {
+      return { tier: TIER_SUMMARY, matchedOn: 'summary', matchedText: query };
+    }
+  }
+
+  // Cross-field conjunctive word-prefix match across name, aliases, place (`jurisdictionState`),
+  // kind, topics, and summary — handles queries like "tulsa church" or "detroit jazz".
+  if (queryTokens.length > 0) {
+    const combined = normalizeSearchText(
+      [
+        record.displayName,
+        ...record.aliases,
+        record.jurisdictionState ?? '',
+        record.kind,
+        ...record.topicTags,
+        record.summary ?? '',
+      ].join(' '),
+    );
+    if (matchesWordPrefixTokens(queryTokens, combined)) {
+      return { tier: TIER_CROSS_FIELD, matchedOn: 'summary', matchedText: query };
+    }
   }
 
   // Lowest-priority tier: bounded misspelling tolerance, only for sufficiently long queries.

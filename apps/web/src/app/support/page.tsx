@@ -16,7 +16,6 @@ import { parentCrumb, PageFrame, PageSection } from '../../components/page';
 import { TrustLinks, TrustMast, TrustSheet } from '../../components/trust';
 import { SUPPORT_CONTACT } from '../../lib/config/contact';
 import '../utility.css';
-import '../../components/trust/trust.css';
 import './support.css';
 
 void React;

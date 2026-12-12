@@ -20,6 +20,7 @@ const EXPENSIVE_EXACT = new Set([
   '/explore',
   '/records',
   '/atlas/catalog',
+  '/atlas/lights',
   '/sitemap.xml',
 ]);
 const EXPENSIVE_PREFIXES = ['/explore/api', '/search/api', '/locate/api'] as const;

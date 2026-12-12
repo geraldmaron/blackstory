@@ -8,7 +8,9 @@
 import { isPlatformPassthroughQueryKey } from '../runtime-hardening/constants';
 import { buildNormalizedUrl } from '../runtime-hardening/query-normalization';
 import { mapSearchQueryToRecordsHref } from '../search/search-href';
-import { ARCHIVE_PATH } from '../records/records-query';
+import { ARCHIVE_PATH, recordsHref } from '../records/records-query';
+import { recordsQueryFromExplore } from '../discovery/explore-collection';
+import { parseExploreSearchParams } from '../map-experience/url-state';
 import { ARCHIVE_REDIRECTS_ENABLED } from './archive-redirects.mjs';
 import { mapHistoryQueryToRecordsHref } from './history-href';
 
@@ -32,6 +34,24 @@ function canonical(origin: URL, path: string, query: URLSearchParams): string {
   return `${url.pathname}${url.search}`;
 }
 
+/**
+ * The Archive with its map open to the whole window: the list's own narrowing of an old map
+ * address, then `#map` (or `#map-find`, the place field focused, for `?find=place`), which the
+ * map's controls read (`NightHold`). A fragment, because `/archive` drops any key the list does
+ * not own. Map-only keys (`decade`, `sat`, `lines`, camera) are retired, not translated.
+ */
+export function archiveMapHref(params: Readonly<Record<string, string | string[] | undefined>>) {
+  const find = Array.isArray(params.find) ? params.find[0] : params.find;
+  const list = recordsHref(recordsQueryFromExplore(parseExploreSearchParams(params)));
+  return `${list}${find === 'place' ? '#map-find' : '#map'}`;
+}
+
+/** `archiveMapHref`, canonicalized in the same hop and keeping the platform's handshake keys. */
+function mapAt(origin: URL, params: Record<string, string>): string {
+  const [list = '', hash = ''] = archiveMapHref(params).split('#');
+  return `${canonical(origin, ARCHIVE_PATH, queryOf(list))}#${hash}`;
+}
+
 /** The query of an href another module already mapped onto the list's vocabulary. */
 function queryOf(href: string): URLSearchParams {
   return new URLSearchParams(href.split('?')[1] ?? '');
@@ -50,6 +70,8 @@ export function legacyArchiveRedirect(
   if (path === '/collections') return ARCHIVE_PATH;
   // `/story` was the retelling on trial; it is the front page now (docs/ui/DESIGN.md 9.7).
   if (path === '/story') return '/';
+  // The retired locate page opens the map's place finder (the locate API is a separate path).
+  if (path === '/locate') return enabled ? mapAt(url, { find: 'place' }) : '/explore?find=place';
   if (!enabled) return null;
   const query = new URLSearchParams(url.search);
   if (path === '/records') {
@@ -57,10 +79,7 @@ export function legacyArchiveRedirect(
     if (query.get('view') === 'map') query.delete('view');
     return canonical(url, ARCHIVE_PATH, query);
   }
-  if (path === '/explore') {
-    query.set('view', 'map');
-    return canonical(url, ARCHIVE_PATH, query);
-  }
+  if (path === '/explore') return mapAt(url, bagOf(query));
   if (path === '/search') {
     return canonical(url, ARCHIVE_PATH, queryOf(mapSearchQueryToRecordsHref(bagOf(query))));
   }
@@ -78,6 +97,9 @@ export function legacyArchiveRedirect(
  */
 export function archiveLensRedirect(url: URL): string | null {
   if (url.pathname !== ARCHIVE_PATH) return null;
+  // The map is not a second page: `view=map` is the same list with its map full screen.
+  if (url.searchParams.get('view')?.trim().toLowerCase() === 'map')
+    return mapAt(url, bagOf(url.searchParams));
   const lens = url.searchParams.get('lens')?.trim().toLowerCase();
   if (lens === 'law') return canonical(url, '/law', new URLSearchParams(url.search));
   if (lens === 'presidents') return '/presidents';

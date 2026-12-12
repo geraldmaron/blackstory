@@ -16,6 +16,7 @@ import {
 } from '../../../lib/lives/lives-url-state';
 import { parseFigureViews } from '../../../components/data/figures/figure-spec';
 import { absolutePublicUrl } from '../../../lib/seo/metadata-builders';
+import { LivesStage } from '../../../components/lives/LivesStage';
 import { LivesSourceNotice } from '../../../components/lives/LivesSourceNotice';
 import { LivesTimeline } from '../../../components/lives/LivesTimeline';
 import { LivesTimelineStatic } from '../../../components/lives/LivesTimelineStatic';
@@ -51,7 +52,10 @@ export default async function LivesExplorerPage({
   return (
     <PageFrame
       width="wide"
-      className="ds-trust-doc"
+      className="ds-trust-doc ds-lives ds-lives--tables"
+      stage={
+        <LivesStage within=".ds-lives" {...(area.kind === 'region' ? { area: area.slug } : {})} />
+      }
       masthead={
         <TrustMast numeral={livesDecadeNumeral(bundle)}>
           <PageHeader

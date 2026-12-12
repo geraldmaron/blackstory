@@ -11,8 +11,6 @@ import { parentCrumb, PageFrame } from '../../components/page';
 import { TrustMast, TrustSheet } from '../../components/trust';
 import { loadSourceLibrary } from './load-source-library';
 import { SourcesSections, sourcesDek } from './SourcesSections';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './sources.css';
 
 void React;
@@ -33,17 +31,7 @@ export default async function SourcesPage() {
       width="wide"
       className="ds-trust-doc"
       masthead={
-        <TrustMast
-          numeral={
-            library === undefined
-              ? undefined
-              : {
-                  value: library.rows.length.toLocaleString('en-US'),
-                  label: 'publishers the archive cites',
-                  decorative: true,
-                }
-          }
-        >
+        <TrustMast>
           <PageHeader
             display
             crumb={parentCrumb('/sources')}

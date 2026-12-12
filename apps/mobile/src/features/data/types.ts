@@ -5,7 +5,7 @@
  * nothing lints it).
  */
 
-export type DataValueUnit = 'usd' | 'percent' | 'per_100k' | 'months';
+export type DataValueUnit = 'usd' | 'percent' | 'per_100k' | 'months' | 'years' | 'per_1k';
 
 export type DataSourceRef = {
   readonly label: string;
@@ -42,7 +42,7 @@ export type DataGroupedBarPoint = {
   readonly values: Readonly<Record<string, number>>;
 };
 
-/** Period × series values for homeownership, HMDA denial, USSC sentences. */
+/** Period × series values for homeownership and USSC sentences. */
 export type DataGroupedBarSeries = {
   readonly id: string;
   readonly title: string;
@@ -57,24 +57,39 @@ export type DataGroupedBarSeries = {
 export type DataIndicatorBundle = {
   readonly wealthComparison: DataRacePairSeries;
   readonly imprisonmentComparison: DataRacePairSeries;
-  readonly cookHomeownership: DataGroupedBarSeries;
-  readonly hmdaDenialRates: DataGroupedBarSeries;
+  readonly nationalHomeownership: DataGroupedBarSeries;
   readonly federalDrugSentences: DataGroupedBarSeries;
-  readonly costBurdenComparison: DataRacePairSeries;
+  readonly lifeExpectancy: DataGroupedBarSeries;
+  readonly infantMortality: DataGroupedBarSeries;
+  readonly unemploymentRates: DataGroupedBarSeries;
+  readonly povertyRates: DataGroupedBarSeries;
+  readonly medianHouseholdIncome: DataGroupedBarSeries;
+  readonly presidentialTurnout: DataGroupedBarSeries;
+  readonly southernRegistration: DataGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'fixture';
 };
 
-export type Phase1CoverageSummary = {
-  readonly metricCount: number;
-  readonly sampleObservationCount: number;
-  readonly themes: readonly string[];
+/** One decennial census: the Black population counted and the total, states and DC. */
+export type DataCensusRow = {
+  readonly year: number;
+  readonly blackPopulation: number;
+  readonly totalPopulation: number;
 };
 
-/** What the Data screen can show today (no live census timeline API on mobile). */
+export type DataCensusTimeline = {
+  readonly id: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly geographyLabel: string;
+  /** First census counted under the current definition; shares before it are measured differently. */
+  readonly definitionChangeYear: number;
+  readonly rows: readonly DataCensusRow[];
+  readonly sources: readonly DataSourceRef[];
+};
+
+/** What the Data screen shows: bundled figures, no live API on mobile yet. */
 export type DataPageModel = {
   readonly indicators: DataIndicatorBundle;
-  readonly phase1: Phase1CoverageSummary;
-  /** Census national timeline is not served to mobile yet — always degraded for now. */
-  readonly censusTimelineAvailable: false;
+  readonly census: DataCensusTimeline;
 };

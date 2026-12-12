@@ -1,14 +1,12 @@
 /**
- * PageFrame: the page frame every Reading, Record and Utility surface renders inside.
- *
- * Every page sits on one of the three shared containers from `@repo/ui` (read 680, record 964,
- * wide 1152; `.ds-wrap`). A page picks one with `width` and never sets a measure of its own:
- * per-route widths are how three surface classes ended up drawn at a dozen different widths.
+ * Clean-slate Monograph & Utility Frame (`PageFrame`).
+ * Replaces the legacy `ds-night-doc` / `ds-night-glass` / `page-kit.css` wrapper with
+ * our Obsidian Opener (`.bs-opener`) dissolving into Textured Archive Paper (`.bs-folio`).
  */
-
 import React from 'react';
 import type { ReactNode } from 'react';
 import { cx } from '@repo/ui';
+import type { Light } from '../../lib/night/lights';
 
 void React;
 
@@ -17,24 +15,14 @@ export type PageWidth = 'read' | 'record' | 'wide';
 export type PageFrameProps = {
   readonly children: ReactNode;
   readonly className?: string;
-  /** Overrides the `<main>` element id. Skip-link target; defaults to the shell's `main`. */
   readonly id?: string;
-  /**
-   * The container. Trust and utility pages read at `read`, record pages at `record`, indexes,
-   * charts and catalogs at `wide`. The default is `record` because the memorial wall (protected,
-   * see docs/ui/PROTECTED-EXPERIENCES.md) renders a bare `<PageFrame>`.
-   */
   readonly width?: PageWidth;
-  /**
-   * Optional right rail. It renders AFTER the column in the document so the rail's links never
-   * come before the thing they group; the grid places it alongside on wide viewports and below
-   * on narrow.
-   */
   readonly rail?: ReactNode;
-  /** Full-bleed block above the column: the record page's media masthead, the chapter's hero. */
   readonly masthead?: ReactNode;
-  /** Full-bleed block below the column: the apparatus band (bibliography, provenance, gaps). */
   readonly foot?: ReactNode;
+  readonly light?: Light | null;
+  readonly bounds?: readonly [number, number, number, number] | null;
+  readonly stage?: ReactNode;
 };
 
 export function PageFrame({
@@ -46,21 +34,32 @@ export function PageFrame({
   masthead,
   foot,
 }: PageFrameProps) {
+  const layoutClass =
+    rail !== undefined
+      ? 'bs-folio__layout'
+      : width === 'wide'
+        ? 'bs-folio__layout bs-folio__layout--wide'
+        : 'bs-folio__layout bs-folio__layout--single';
+
   return (
-    <main className={cx('ds-doc', className)} id={id}>
-      {masthead === undefined ? null : <div className="ds-doc__mast">{masthead}</div>}
-      <div
-        className={cx(
-          'ds-doc__body',
-          'ds-wrap',
-          width !== 'wide' && `ds-wrap--${width}`,
-          rail !== undefined && 'ds-doc__body--railed',
-        )}
-      >
-        <div className="ds-doc__column">{children}</div>
-        {rail === undefined ? null : <aside className="ds-doc__rail">{rail}</aside>}
+    <main className={cx('bs-surface bs-surface--obsidian', className)} id={id}>
+      {masthead !== undefined ? (
+        <>
+          <header className="bs-opener">{masthead}</header>
+          <div className="bs-dissolve" aria-hidden="true" />
+        </>
+      ) : null}
+
+      <div className="bs-folio">
+        <div className="bs-folio__bar">
+          <span className="bs-kicker bs-kicker--light">BlackStory · On the record</span>
+        </div>
+        <div className={layoutClass}>
+          <div className="bs-monograph-col">{children}</div>
+          {rail !== undefined ? <aside className="bs-folio__rail">{rail}</aside> : null}
+        </div>
+        {foot !== undefined ? <div className="bs-container bs-folio__foot">{foot}</div> : null}
       </div>
-      {foot === undefined ? null : <div className="ds-doc__foot">{foot}</div>}
     </main>
   );
 }

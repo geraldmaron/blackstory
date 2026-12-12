@@ -9,7 +9,6 @@ import { PageHeader } from '@repo/ui';
 import { parentCrumb, PageFrame } from '../../components/page';
 import { TrustMast, TrustSheet } from '../../components/trust';
 import '../utility.css';
-import '../../components/trust/trust.css';
 import { PrivacySections } from './PrivacySections';
 
 export const metadata: Metadata = buildStaticPageMetadata({

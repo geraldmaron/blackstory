@@ -4,14 +4,16 @@
  * enriched or quarantined rows. Default dry-run; ledger writes require DRY_RUN=0 and
  * CONTENT_AUDIT_APPLY=1.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { OPERATIONAL_TAG_RUBRIC_VERSION } from '@repo/domain';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import {
   auditProjection,
   summarizeAudits,
+  type AuditableProjection,
   type EntityContentAudit,
 } from './lib/entity-content-audit.ts';
 
@@ -29,15 +31,74 @@ function flag(name: string, fallback: string): string {
 
 /** 0 means every entity in the active release. */
 const LIMIT = Number.parseInt(flag('limit', '0'), 10);
+/** Optional offline JSON snapshot path (canonical index or projection array); never writes DB. */
+const FROM_SNAPSHOT = flag('from-snapshot', '');
 
 type ReleaseRow = {
   readonly entity_id: string;
   readonly projection: Record<string, unknown> | null;
+  readonly existing_tags?: unknown;
 };
 
+function projectionFromSnapshotItem(item: Record<string, unknown>): AuditableProjection {
+  if (typeof item.kind_detail === 'object' && item.kind_detail !== null) {
+    const kd = item.kind_detail as Record<string, unknown>;
+    const ed = (kd.editorial as Record<string, unknown> | undefined) ?? {};
+    const cls = (kd.classification as Record<string, unknown> | undefined) ?? {};
+    return {
+      id: item.id ?? item.entity_id,
+      kind: item.kind,
+      displayName: item.display_name ?? item.displayName,
+      summary: ed.summary ?? item.summary,
+      historicalContext: ed.historicalContext ?? item.historicalContext,
+      extendedNarrative: ed.extendedNarrative ?? item.extendedNarrative,
+      impactStatement: ed.impactStatement ?? item.impactStatement,
+      researchCoverage: item.researchCoverage ?? item.research_coverage ?? 'partial',
+      claims: item.claims,
+      related: item.related,
+      topicIds: cls.topicIds ?? item.topicIds,
+      eraBuckets: cls.eraBuckets ?? item.eraBuckets,
+      primaryImage: item.primaryImage ?? item.primary_image,
+    };
+  }
+  return item as AuditableProjection;
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
 async function main(): Promise<void> {
+  if (FROM_SNAPSHOT.length > 0) {
+    const raw = JSON.parse(readFileSync(FROM_SNAPSHOT, 'utf8')) as unknown;
+    const list = Array.isArray(raw) ? (raw as Record<string, unknown>[]) : [];
+    const sliced = LIMIT > 0 ? list.slice(0, LIMIT) : list;
+    const audits: EntityContentAudit[] = [];
+    const unauditable: string[] = [];
+    for (const item of sliced) {
+      const proj = projectionFromSnapshotItem(item);
+      const audit = auditProjection(proj);
+      if (audit === null) unauditable.push(String(proj.id ?? '(unknown)'));
+      else audits.push(audit);
+    }
+    const summary = summarizeAudits(audits, sliced.length);
+    console.log(`Offline snapshot: ${FROM_SNAPSHOT}`);
+    console.log(
+      `Audited ${summary.audited} of ${summary.total} (${summary.unauditable} unauditable)`,
+    );
+    console.log(
+      `  meets bar: ${summary.meetsBar}  needs work: ${summary.needsWork}` +
+        `  (${((summary.meetsBar / Math.max(summary.audited, 1)) * 100).toFixed(1)}% passing)`,
+    );
+    console.log('By tier:');
+    for (const row of summary.byTier) console.log(`  ${row.tier.padEnd(22)} ${row.count}`);
+    console.log('Top gaps:');
+    for (const row of summary.byGap) console.log(`  ${row.gap.padEnd(22)} ${row.count}`);
+    return;
+  }
+
   const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error('DATABASE_URL is required');
+  if (!databaseUrl) throw new Error('DATABASE_URL is required (or pass --from-snapshot=<path>)');
 
   const pool = new pg.Pool({ ...normalizePgConnectionString(databaseUrl), max: 4 });
 
@@ -49,10 +110,11 @@ async function main(): Promise<void> {
     if (!releaseId) throw new Error('no active release');
 
     const rows = await pool.query<ReleaseRow>(
-      `SELECT entity_id, projection
-         FROM published.release_entities
-        WHERE release_id = $1
-        ORDER BY entity_id
+      `SELECT re.entity_id, re.projection, ee.notes -> 'tags' AS existing_tags
+         FROM published.release_entities re
+         LEFT JOIN research.entity_enrichment ee ON ee.entity_id = re.entity_id
+        WHERE re.release_id = $1
+        ORDER BY re.entity_id
         ${LIMIT > 0 ? 'LIMIT ' + String(LIMIT) : ''}`,
       [releaseId],
     );
@@ -60,7 +122,10 @@ async function main(): Promise<void> {
     const audits: EntityContentAudit[] = [];
     const unauditable: string[] = [];
     for (const row of rows.rows) {
-      const audit = row.projection === null ? null : auditProjection(row.projection);
+      const audit =
+        row.projection === null
+          ? null
+          : auditProjection(row.projection, { existingTags: asStringArray(row.existing_tags) });
       if (audit === null) unauditable.push(row.entity_id);
       else audits.push(audit);
     }
@@ -77,6 +142,14 @@ async function main(): Promise<void> {
     console.log('Failed checks, ranked by how many records they block:');
     for (const failure of summary.failuresByCheck) {
       console.log(`  ${failure.checkId.padEnd(22)} ${failure.count}`);
+    }
+    console.log('By tier:');
+    for (const row of summary.byTier) {
+      console.log(`  ${row.tier.padEnd(22)} ${row.count}`);
+    }
+    console.log('By gap:');
+    for (const row of summary.byGap) {
+      console.log(`  ${row.gap.padEnd(22)} ${row.count}`);
     }
     console.log('By kind (needs work / meets bar):');
     for (const kind of summary.byKind) {
@@ -95,12 +168,16 @@ async function main(): Promise<void> {
         {
           generatedAt,
           releaseId,
+          rubricVersion: OPERATIONAL_TAG_RUBRIC_VERSION,
           summary,
           unauditable,
           audits: audits.map((audit) => ({
             entityId: audit.entityId,
             kind: audit.kind,
             verdict: audit.verdict,
+            tier: audit.tier,
+            gaps: audit.gaps,
+            tags: audit.tags,
             failedChecks: audit.result.failedCheckIds,
             distinctSourceCount: audit.distinctSourceCount,
           })),
@@ -119,44 +196,53 @@ async function main(): Promise<void> {
     }
 
     const client = await pool.connect();
-    let written = 0;
     try {
       await client.query('BEGIN');
+      const entityIds: string[] = [];
+      const statuses: string[] = [];
+      const notesPayloads: string[] = [];
       for (const audit of audits) {
         const meets = audit.verdict === 'meets_bar';
-        await client.query(
-          `INSERT INTO research.entity_enrichment
-             (entity_id, status, notes, updated_at)
-           VALUES ($1, $2, $3::jsonb, now())
-           ON CONFLICT (entity_id) DO UPDATE SET
-             -- Never downgrade a row a later pass has already enriched or quarantined; this
-             -- audit reports on content, it does not undo another pass's work.
-             status = CASE
-               WHEN research.entity_enrichment.status IN ('enriched', 'quarantined')
-                 THEN research.entity_enrichment.status
-               ELSE EXCLUDED.status
-             END,
-             notes = research.entity_enrichment.notes || EXCLUDED.notes,
-             updated_at = now()`,
-          [
-            audit.entityId,
-            meets ? 'skipped' : 'pending',
-            JSON.stringify({
-              triage: {
-                verdict: audit.verdict,
-                reason: meets ? 'meets-content-expectations' : 'below-content-expectations',
-                specVersion: audit.result.specVersion,
-                failedChecks: audit.result.failedCheckIds,
-                distinctSourceCount: audit.distinctSourceCount,
-                auditedAt: generatedAt,
-              },
-            }),
-          ],
+        entityIds.push(audit.entityId);
+        statuses.push(meets ? 'skipped' : 'pending');
+        notesPayloads.push(
+          JSON.stringify({
+            tags: audit.tags,
+            triage: {
+              verdict: audit.verdict,
+              tier: audit.tier,
+              gaps: audit.gaps,
+              rubricVersion: OPERATIONAL_TAG_RUBRIC_VERSION,
+              reason: meets ? 'meets-content-expectations' : 'below-content-expectations',
+              specVersion: audit.result.specVersion,
+              failedChecks: audit.result.failedCheckIds,
+              distinctSourceCount: audit.distinctSourceCount,
+              auditedAt: generatedAt,
+            },
+          }),
         );
-        written += 1;
       }
+      await client.query(
+        `INSERT INTO research.entity_enrichment
+           (entity_id, status, notes, updated_at)
+         SELECT t.entity_id, t.status, t.notes, now()
+         FROM unnest($1::text[], $2::text[], $3::jsonb[]) AS t(entity_id, status, notes)
+         ON CONFLICT (entity_id) DO UPDATE SET
+           -- Never downgrade a row a later pass has already enriched or quarantined; this
+           -- audit reports on content, it does not undo another pass's work.
+           status = CASE
+             WHEN research.entity_enrichment.status IN ('enriched', 'quarantined')
+               THEN research.entity_enrichment.status
+             ELSE EXCLUDED.status
+           END,
+           notes = research.entity_enrichment.notes || EXCLUDED.notes,
+           updated_at = now()`,
+        [entityIds, statuses, notesPayloads],
+      );
       await client.query('COMMIT');
-      console.log(`Applied: wrote triage verdicts for ${written} entities.`);
+      console.log(
+        `Applied: wrote triage verdicts and operational tags for ${audits.length} entities.`,
+      );
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

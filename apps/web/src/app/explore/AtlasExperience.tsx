@@ -716,6 +716,8 @@ export function AtlasExperience({ initial, embedded = false }: AtlasExperiencePr
         selectById(resolved.entityId);
         return;
       }
+      // This field is given no place suggestions, so it never answers with one.
+      if (resolved.kind === 'area') return;
       const { target } = resolved;
       const { lat, lng, zoom } = target.viewport;
       if (target.preset === 'state' && target.statePostalCode) {

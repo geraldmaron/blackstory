@@ -1,6 +1,6 @@
 /*
  * The phone tab bar (PhoneTabBar.tsx). Shown below 48rem only; from 48rem up the header carries
- * the same four tabs.
+ * the same tabs, and Nearby is the front page's own action.
  *
  * `--ds-tabbar-h` is the one number every bottom-anchored thing on a phone clears: page content,
  * the Explore sheets and their peek, the map controls and the attribution. It is 0 from 48rem
@@ -26,7 +26,7 @@
     left: 0;
     z-index: var(--ds-z-command-bar);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     height: var(--ds-tabbar-h);
     padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
       env(safe-area-inset-left, 0px);

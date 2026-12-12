@@ -50,6 +50,10 @@ export const LAW_KIND_LABELS: Readonly<Record<string, string>> = {
   'constitutional-amendment': 'Constitutional amendment',
   'landmark-case': 'Landmark case',
   'state-statute': 'State law',
+  'executive-order': 'Executive order',
+  'state-constitution': 'State constitution',
+  'territorial-law': 'Territorial law',
+  'historical-proceeding': 'Historical proceeding',
 };
 
 export const LAW_TOPIC_LABELS: Readonly<Record<string, string>> = {
@@ -68,6 +72,9 @@ export const LAW_STATUS_LABELS: Readonly<Record<string, string>> = {
   repealed: 'Repealed',
   struck_down: 'Struck down',
   enjoined: 'Enjoined',
+  expired: 'Expired',
+  superseded: 'Superseded',
+  historical: 'Historical',
 };
 
 export const LAW_JURISDICTION_LABELS: Readonly<Record<string, string>> = {

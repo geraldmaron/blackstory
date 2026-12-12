@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { matchesQuery } from './faq-match';
 import { FAQ_ENTRIES, FAQ_LEDE, FAQ_SECTIONS, faqEntryId } from './faq-copy';
 import { MAKER } from '@repo/config';
 import { destinationFor } from '../../lib/nav/destination-registry';
@@ -18,6 +19,14 @@ import { surfaceClassFor } from '../../lib/nav/surface-classes';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pageSource = readFileSync(join(here, 'page.tsx'), 'utf8');
+
+test('matchesQuery needs every word, ignores case, and matches all on an empty query', () => {
+  const text = 'Do I need an account? No. Reading is open.';
+  assert.equal(matchesQuery(text, ''), true);
+  assert.equal(matchesQuery(text, '   '), true);
+  assert.equal(matchesQuery(text, 'ACCOUNT open'), true);
+  assert.equal(matchesQuery(text, 'account billing'), false);
+});
 
 test('/faq is a registered reading room, not an unclassified route', () => {
   // A classified route with no registry entry fails `destination-registry.test.ts`; an entry with

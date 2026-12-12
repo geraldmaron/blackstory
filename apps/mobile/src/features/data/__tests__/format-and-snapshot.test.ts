@@ -1,12 +1,18 @@
 /**
  * Unit tests for Data formatters and fixture snapshot integrity.
  */
-import { formatCount, formatDataValue } from '../format';
-import {
-  DATA_INDICATOR_FIXTURE_BUNDLE,
-  getDataPageModel,
-  PHASE1_COVERAGE_SUMMARY,
-} from '../indicator-snapshot';
+import { formatCount, formatDataValue, formatStripValue } from '../format';
+import { DATA_INDICATOR_FIXTURE_BUNDLE, getDataPageModel } from '../indicator-snapshot';
+
+describe('formatStripValue', () => {
+  it('drops the unit word for years and per_1k, keeps it for the rest', () => {
+    expect(formatStripValue(74.8, 'years')).toBe('74.8');
+    expect(formatStripValue(98.6, 'per_1k')).toBe('98.6');
+    expect(formatStripValue(10.4, 'percent')).toBe('10.4%');
+    expect(formatStripValue(59_980, 'usd')).toBe('$60k');
+    expect(formatStripValue(96_710, 'usd')).toBe('$96.7k');
+  });
+});
 
 describe('formatDataValue', () => {
   it('formats USD without cents', () => {
@@ -22,6 +28,12 @@ describe('formatDataValue', () => {
     expect(formatDataValue(912, 'per_100k')).toBe('912 per 100k');
     expect(formatDataValue(60, 'months')).toBe('60 mo');
   });
+
+  it('formats years and per-1,000 rates with at most one decimal', () => {
+    expect(formatDataValue(74.8, 'years')).toBe('74.8 years');
+    expect(formatDataValue(10.5, 'per_1k')).toBe('10.5 per 1,000');
+    expect(formatDataValue(195.2, 'per_1k')).toBe('195.2 per 1,000');
+  });
 });
 
 describe('formatCount', () => {
@@ -31,26 +43,57 @@ describe('formatCount', () => {
 });
 
 describe('getDataPageModel', () => {
-  it('serves fixture indicators and marks census timeline unavailable', () => {
+  it('serves fixture indicators and every census from 1790 to 2020', () => {
     const model = getDataPageModel();
-    expect(model.censusTimelineAvailable).toBe(false);
+    expect(model.census.rows.map((row) => row.year)).toEqual(
+      Array.from({ length: 24 }, (_, index) => 1790 + index * 10),
+    );
+    expect(model.census.rows.at(-1)).toEqual({
+      year: 2020,
+      blackPopulation: 41_104_200,
+      totalPopulation: 331_449_281,
+    });
     expect(model.indicators.servedFrom).toBe('fixture');
-    expect(model.indicators.wealthComparison.primary.value).toBe(44_900);
-    expect(model.indicators.wealthComparison.comparison.value).toBe(285_000);
-    expect(model.phase1.metricCount).toBe(PHASE1_COVERAGE_SUMMARY.metricCount);
+    expect(model.indicators.wealthComparison.primary.value).toBe(36_420);
+    expect(model.indicators.wealthComparison.comparison.value).toBe(332_120);
   });
 
   it('keeps grouped series periods and dual series ids', () => {
-    const home = DATA_INDICATOR_FIXTURE_BUNDLE.cookHomeownership;
-    expect(home.points).toHaveLength(3);
-    expect(home.series.map((s) => s.id)).toEqual(['black', 'white']);
-    expect(home.points[0]?.values.black).toBe(37.1);
+    const home = DATA_INDICATOR_FIXTURE_BUNDLE.nationalHomeownership;
+    expect(home.points).toHaveLength(6);
+    expect(home.series.map((s) => s.id)).toEqual(['black', 'white_nh']);
+    expect(home.points[0]?.values.black).toBe(21.3);
   });
 
-  it('lists every Phase 1 theme used on web DataSections Themes strip', () => {
-    expect(PHASE1_COVERAGE_SUMMARY.themes).toEqual(
-      expect.arrayContaining(['demography', 'wealth', 'housing', 'justice']),
-    );
-    expect(PHASE1_COVERAGE_SUMMARY.sampleObservationCount).toBe(0);
+  it('gives each health, work and vote series six points with both values', () => {
+    const b = DATA_INDICATOR_FIXTURE_BUNDLE;
+    const all = [
+      b.lifeExpectancy,
+      b.infantMortality,
+      b.unemploymentRates,
+      b.povertyRates,
+      b.medianHouseholdIncome,
+      b.presidentialTurnout,
+    ];
+    for (const figure of all) {
+      expect(figure.points).toHaveLength(6);
+      expect(figure.series).toHaveLength(2);
+      for (const point of figure.points) {
+        for (const s of figure.series) {
+          expect(typeof point.values[s.id]).toBe('number');
+        }
+      }
+    }
+  });
+
+  it('gives the registration figure ten states, each with both values, sorted by the before value', () => {
+    const { points } = DATA_INDICATOR_FIXTURE_BUNDLE.southernRegistration;
+    expect(points).toHaveLength(10);
+    for (const point of points) {
+      expect(typeof point.values.before).toBe('number');
+      expect(typeof point.values.after).toBe('number');
+    }
+    const before = points.map((point) => point.values.before!);
+    expect(before).toEqual([...before].sort((a, b) => a - b));
   });
 });

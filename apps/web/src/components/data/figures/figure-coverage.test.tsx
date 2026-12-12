@@ -46,7 +46,7 @@ const FACTS: readonly FigureFacts[] = [
   { id: 'D-12', coverage: { level: 'nation' }, themeId: 'redlining' },
   { id: 'D-13', themeId: 'redlining' },
   { id: 'D-14', themeId: 'drug_policy_state' },
-  { id: 'D-15', coverage: { level: 'state', states: ['Maryland'] }, themeId: 'drug_policy_state' },
+  { id: 'D-15', coverage: { level: 'nation' }, themeId: 'drug_policy_state' },
 ];
 
 const ids = (record: Parameters<typeof figuresForRecord>[0]) =>
@@ -85,8 +85,7 @@ test('the fixture series place the registry figures where the coverage rule expe
     level: 'nation',
   });
   assert.deepEqual(await facts('D-15', pairData(BUNDLE.imprisonmentComparison, 'pair')!), {
-    level: 'state',
-    states: ['Maryland'],
+    level: 'nation',
   });
   // The ratio restates its pair figure and is never placed on a record.
   assert.equal(await facts('D-14', pairData(BUNDLE.imprisonmentComparison, 'ratio')!), undefined);
@@ -103,8 +102,8 @@ test('a record gets a figure only where the figure’s rows cover it', () => {
   assert.deepEqual(ids({ id: 'r', state: 'Ohio' }), []);
   // No state at all.
   assert.deepEqual(ids({ id: 'r' }), []);
-  // One state's own series comes before the comparison of states.
-  assert.deepEqual(ids({ id: 'r', state: 'Maryland' }), ['D-15', 'D-05']);
+  // Maryland is in the state comparison; the imprisonment series is national and no longer its own.
+  assert.deepEqual(ids({ id: 'r', state: 'Maryland' }), ['D-05']);
   // A county series needs the county: the state alone is not enough.
   assert.deepEqual(ids({ id: 'r', state: 'Illinois' }), ['D-05']);
   assert.deepEqual(ids({ id: 'r', state: 'Illinois', county: 'DuPage County' }), ['D-05']);
@@ -118,7 +117,7 @@ test('a national series is shown only on a federal law the figure is about', () 
   const fairHousing = { id: 'ent_law_fair_housing_act_1968', nationwide: true };
   assert.deepEqual(ids(fairHousing), ['D-12']);
   assert.equal(figuresForRecord(fairHousing, FACTS)[0]!.scope.label, 'National series');
-  // A federal law no theme lists gets nothing, though eleven national figures exist.
+  // A federal law no theme lists gets nothing, though national figures exist.
   assert.deepEqual(ids({ id: 'ent_law_other', nationwide: true }), []);
   // A place is not a jurisdiction: the same id without one gets nothing.
   assert.deepEqual(ids({ id: 'ent_law_fair_housing_act_1968' }), []);
@@ -138,7 +137,12 @@ test('a quiet record gets only a figure about its subject, in the quiet frame', 
 });
 
 test('the scope label names the geography the rows cover, never the record', () => {
-  const [state, compared] = figuresForRecord({ id: 'r', state: 'Maryland' }, FACTS);
+  // No registry figure is a one-state series any more, so one stands in to keep the scope wording tested.
+  const oneState: FigureFacts = {
+    id: 'D-test',
+    coverage: { level: 'state', states: ['Maryland'] },
+  };
+  const [state, compared] = figuresForRecord({ id: 'r', state: 'Maryland' }, [oneState, ...FACTS]);
   assert.equal(state!.scope.label, 'Statewide context: Maryland');
   assert.match(state!.scope.note, /the state as a whole, not this record/);
   assert.equal(state!.focus, undefined);

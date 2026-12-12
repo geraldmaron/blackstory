@@ -23,7 +23,7 @@ function okViewFor(slug: string): Extract<LawDetailViewModel, { kind: 'ok' }> {
 /** The map action's href and label: the label must name exactly the filter the href applies. */
 function mapAction(html: string): { readonly href: string; readonly label: string } | undefined {
   const match =
-    /<a class="[^"]*" href="(\/archive\?view=map[^"]*)"[^>]*>(?:<svg[^]*?<\/svg>)?([^<]*on the map)<\/a>/.exec(
+    /<a class="[^"]*" href="(\/archive[^"]*)"[^>]*>(?:<svg[^]*?<\/svg>)?<span>([^<]*on the map)<\/span><\/a>/.exec(
       html,
     );
   return match ? { href: match[1]!.replaceAll('&amp;', '&'), label: match[2]! } : undefined;
@@ -65,7 +65,10 @@ test('record dates print in one long format, never as ISO days', () => {
 
 test('the rights rows are outside links, marked as such, the whole row the target', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('fair-housing-act-1968')} />);
-  assert.match(html, /ds-recpage__link-name ds-recpage__link-name--external/);
+  assert.match(
+    html,
+    /<a class="bs-ledger-link" href="https:[^"]+" rel="noopener noreferrer"><span class="bs-ledger-title">[^<]+<svg[^>]*aria-hidden="true"/,
+  );
 });
 
 test('the hand-off refuses a reason string implying causation', async () => {
@@ -77,14 +80,14 @@ test('the hand-off refuses a reason string implying causation', async () => {
   );
 });
 
-test('a law takes the record anatomy: masthead, citation line, numbered sources, record file', () => {
+test('a law takes the record anatomy: caption, facts, numbered sources, record file', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('civil-rights-act-1964')} />);
-  assert.match(html, /<h1 id="record-title" class="ds-recpage__title">/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">Where<\/dt>/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">When<\/dt>/);
-  assert.match(html, /<dt class="ds-recpage__fact-label">Evidence<\/dt>/);
+  assert.match(html, /<h1 id="record-title" class="bs-bento__title">/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>Where<\/span>/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>When<\/span>/);
+  assert.match(html, /class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>Evidence<\/span>/);
   assert.match(html, /<ol class="ds-evidence">/);
-  assert.match(html, /Record file/);
+  assert.match(html, /Archival file/);
   // The disclaimer is a plain line in the rights beat, not a warning box.
   assert.doesNotMatch(html, /ds-notice--warning/);
   // A license tag reads as words, never as the raw token.
@@ -114,4 +117,75 @@ test('prev/next walk the catalog order', () => {
 test('no map plate and no camera move: a law has a jurisdiction, not a location', () => {
   const html = renderToStaticMarkup(<LawRecordView {...okViewFor('civil-rights-act-1964')} />);
   assert.doesNotMatch(html, /ds-record-map|mapmoment|data-moment-open/i);
+});
+
+test('the standing beat shows with a standing sentence or today paragraphs, the disclaimer once', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  // The seed page now carries its own standing and today text; start from a page without them.
+  const { standing: _standing, today: _today, ...base } = view.explainer!;
+  const count = (html: string) => html.split('not legal advice').length - 1;
+  const render = (explainer: NonNullable<typeof view.explainer>, snapshot = view.snapshot) =>
+    renderToStaticMarkup(<LawRecordView {...view} snapshot={snapshot} explainer={explainer} />);
+
+  const plain = render(base);
+  assert.doesNotMatch(plain, /id="today"/);
+  assert.equal(count(plain), 1);
+
+  const standingOnly = render({ ...base, standing: 'Section 3 was amended in 1988.' });
+  assert.match(standingOnly, /id="today"/);
+  assert.match(standingOnly, /Where it stands today/);
+  assert.match(standingOnly, /Section 3 was amended in 1988\./);
+  assert.ok(standingOnly.indexOf('id="today"') > standingOnly.indexOf('id="why"'));
+  assert.ok(standingOnly.indexOf('id="today"') < standingOnly.indexOf('id="rights"'));
+  assert.equal(count(standingOnly), 1);
+
+  const both = render({ ...base, standing: 'Amended in 1988.', today: ['Still enforced today.'] });
+  assert.ok(both.indexOf('Amended in 1988.') < both.indexOf('Still enforced today.'));
+  assert.equal(count(both), 1);
+
+  const noRights = render({ ...base, today: ['Still enforced today.'], rightsToday: [] });
+  assert.doesNotMatch(noRights, /id="rights"/);
+  assert.equal(count(noRights), 1);
+
+  const rightsOnly = render(base);
+  assert.match(rightsOnly, /id="rights"/);
+  assert.equal(count(rightsOnly), 1);
+
+  const neither = render({ ...base, rightsToday: [] });
+  assert.doesNotMatch(neither, /id="rights"/);
+  assert.doesNotMatch(neither, /id="today"/);
+  assert.equal(count(neither), 1);
+  assert.ok(neither.indexOf('not legal advice') > neither.indexOf('id="why"'));
+});
+
+test('a historical proceeding says how it ended, with no status and no effect date', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  const snapshot = {
+    ...view.snapshot,
+    kind: 'historical-proceeding' as const,
+    lawStatus: 'historical' as const,
+  };
+  const html = renderToStaticMarkup(
+    <LawRecordView
+      {...view}
+      snapshot={snapshot}
+      explainer={{ ...view.explainer!, standing: 'He was returned in 1851.', rightsToday: [] }}
+    />,
+  );
+  assert.match(html, /Historical proceeding/);
+  assert.match(html, /How it ended/);
+  assert.doesNotMatch(html, /Where it stands today/);
+  assert.doesNotMatch(html, /Historical<\/|>Historical</);
+  assert.doesNotMatch(html, /Took effect|Decided|Applies (nationwide|statewide)/);
+  assert.equal(html.split('not legal advice').length - 1, 1);
+});
+
+test('a case reads as decided in a federal or state court', () => {
+  const view = okViewFor('fair-housing-act-1968');
+  const html = renderToStaticMarkup(
+    <LawRecordView {...view} snapshot={{ ...view.snapshot, kind: 'landmark-case' }} />,
+  );
+  assert.match(html, /Federal court/);
+  assert.match(html, /Decided/);
+  assert.doesNotMatch(html, /Took effect/);
 });

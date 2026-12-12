@@ -166,13 +166,12 @@ test('the map is a view of /archive; /explore mounts the same view for the rollb
   );
   assert.equal(explorePages.length, 1, '/explore may still render browse');
 
-  const home = readFileSync(join(APP_ROOT, 'page.tsx'), 'utf8');
+  const home = readFileSync(join(APP_ROOT, '(night)/page.tsx'), 'utf8');
   const explore = readFileSync(join(APP_ROOT, 'explore/page.tsx'), 'utf8');
-  assert.match(home, /front\/front-page/);
+  assert.match(home, /loadDoorPinPlate/);
   assert.doesNotMatch(home, /AtlasHome|HomeFirstPaint|wantsAtlasInstrument|atlas=1/);
   const archive = readFileSync(join(APP_ROOT, 'archive/page.tsx'), 'utf8');
-  assert.match(explore, /MapView/);
-  assert.match(archive, /MapView/);
+  assert.doesNotMatch(`${explore}${archive}`, /MapView/);
   assert.match(archive, /ListView/);
   assert.doesNotMatch(`${explore}${archive}`, /DoorHome|initialBrowse/);
   assert.doesNotMatch(explore, /AtlasHome/);
@@ -182,7 +181,7 @@ test('the map is a view of /archive; /explore mounts the same view for the rollb
     false,
     'stale apps/web/src/app/(map)/ route group must not exist',
   );
-  assert.equal(existsSync(join(APP_ROOT, 'page.tsx')), true);
+  assert.equal(existsSync(join(APP_ROOT, '(night)/page.tsx')), true);
   assert.equal(existsSync(join(APP_ROOT, 'explore/api/route.ts')), true);
 });
 

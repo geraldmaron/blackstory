@@ -2,8 +2,8 @@
  * Public site footer: plain, useful navigation on the table's ground (paper in the light theme,
  * ink in the dark one), closing on a hairline rule over the legal row.
  *
- * The lockup and one sentence (the site's AI disclosure) on the left, the destination links in
- * columns under sentence-case headings beside them. No slogan and no card: the page's own display
+ * The lockup and one sentence (the site's AI disclosure) on top, then four groups of destination
+ * links under small text headings (Archive, Stories and Data, About, Take part). No slogan and no card: the page's own display
  * line is the last big thing a reader sees. The legal row carries copyright, the policy pages, the
  * maker credit and staff sign-in.
  */
@@ -18,7 +18,7 @@ import { DestinationIcon } from './patterns/DestinationIcon';
 
 void React;
 
-export function SiteFooter() {
+export function SiteFooter({ night = false }: { readonly night?: boolean } = {}) {
   const year = new Date().getFullYear();
   // Derived from the destination registry, not authored here. The hand-written list is why this
   // footer went on linking `/history` for months after that route became a redirect — every page
@@ -26,7 +26,11 @@ export function SiteFooter() {
   const columns = footerColumns();
 
   return (
-    <footer className="ds-shell-footer" data-ground="ink">
+    <footer
+      className="ds-shell-footer"
+      data-ground="ink"
+      data-ground-fixed={night ? '' : undefined}
+    >
       <div className="ds-shell-footer__inner">
         <div className="ds-shell-footer__top">
           <div className="ds-shell-footer__mast">
@@ -42,10 +46,7 @@ export function SiteFooter() {
                 pages carry no per-record note about it; this line, the FAQ and the methodology
                 say it for every page. */}
             <p className="ds-shell-footer__note">
-              AI helps with the research, drafting and checking here.{' '}
-              <Link href="/methodology#how-a-record-gets-in" prefetch={false}>
-                How a record gets in
-              </Link>
+              AI helps with the research, drafting and checking here.
             </p>
           </div>
 
@@ -61,7 +62,9 @@ export function SiteFooter() {
                       {/* Footer nav mounts on every route; skip the default viewport prefetch
                           so it doesn't compete with whatever the current page actually needs. */}
                       <Link href={item.href} prefetch={false}>
-                        <DestinationIcon id={item.icon} className="ds-shell-footer__icon" />
+                        {item.icon === 'memorial' ? null : (
+                          <DestinationIcon id={item.icon} className="ds-shell-footer__icon" />
+                        )}
                         {item.label}
                       </Link>
                     </li>

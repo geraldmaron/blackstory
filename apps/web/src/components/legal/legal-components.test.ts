@@ -20,6 +20,12 @@ test('legalStatusDisplay reads a status in words', () => {
   assert.equal(legalStatusDisplay('struck_down'), 'Struck down');
 });
 
+test('a landmark case reads its status as a case does', () => {
+  assert.equal(legalStatusDisplay('in_force', 'landmark-case'), 'Still good law');
+  assert.equal(legalStatusDisplay('struck_down', 'landmark-case'), 'Overruled');
+  assert.equal(legalStatusDisplay('struck_down', 'federal-statute'), 'Struck down');
+});
+
 test('isLawStatus validates vocabulary', () => {
   assert.equal(isLawStatus('enjoined'), true);
   assert.equal(isLawStatus('invalid'), false);

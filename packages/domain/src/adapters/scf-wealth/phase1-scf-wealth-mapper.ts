@@ -1,5 +1,5 @@
 /**
- * Maps curated SCF published-table median net worth by race (1989–2022, 2022 dollars)
+ * Maps curated SCF published-table median net worth by race (1989–2025, 2025 dollars)
  * into Phase 1 national wealth observation drafts with full provenance.
  */
 import { assertPublishedStatisticProvenance } from '../../public-numeric-policy.js';
@@ -12,7 +12,7 @@ import {
   PHASE1_SCF_WEALTH_BOUNDARY_VERSION,
   PHASE1_SCF_WEALTH_DATASET_VINTAGE,
   PHASE1_SCF_WEALTH_NATION_JURISDICTION_ID,
-  SCF_FEDS_NOTE_MEDIAN_WEALTH_BY_RACE_URL,
+  SCF_MEDIAN_WEALTH_BY_RACE_TABLE_URL,
 } from './constants.js';
 
 export type Phase1ScfWealthObservationDraft = {
@@ -123,7 +123,7 @@ function buildDraft(input: {
     estimate: input.estimate,
     raceEthnicitySlice: input.raceEthnicitySlice,
     source: metric.externalDataSourceId,
-    sourceUrl: SCF_FEDS_NOTE_MEDIAN_WEALTH_BY_RACE_URL,
+    sourceUrl: SCF_MEDIAN_WEALTH_BY_RACE_TABLE_URL,
     retrievedAt: input.retrievedAt,
     contentHash: contentHash({
       metricId: metric.metricId,

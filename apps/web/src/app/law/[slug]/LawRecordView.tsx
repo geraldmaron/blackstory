@@ -1,5 +1,5 @@
 /**
- * A law entry on the shared record anatomy: masthead, citation line, rail, record file. Its own
+ * A law entry on the shared record anatomy: caption, summary, side column, record file. Its own
  * body (what the law means, why it matters, the rights it gives today) arrives as body beats.
  *
  * A law has a jurisdiction, not a location, so the page carries no map exhibit. The design law
@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { faCircleHalfStroke, faLandmark, faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpRightFromSquare, faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   formatRecordDate,
@@ -20,8 +20,8 @@ import {
   RecordPage,
   RecordProse,
   type RecordFileRow,
-  type RecordMetaItem,
 } from '../../../components/patterns/RecordPage';
+import { RecordAuthoritySeals } from '../../../components/patterns/RecordAuthoritySeals';
 import { EvidenceList, type EvidenceItem } from '../../../components/evidence/EvidenceList';
 import { METHODOLOGY_HOW_RECORD_GETS_IN_HREF } from '../../../components/evidence/editorial-links';
 import { LEGAL_DISCLAIMER_BODY, LEGAL_SECTION_LABELS } from '../../../components/legal/copy';
@@ -76,11 +76,35 @@ function licenseWords(tag: string): string {
 export function LawRecordView({ snapshot, explainer, previous, next }: LawView) {
   const handoff = buildLawRecordsHandoff(snapshot);
   const jurisdiction = jurisdictionLabel(snapshot.jurisdictionId);
+  const hasStanding = Boolean(explainer?.standing) || (explainer?.today?.length ?? 0) > 0;
+  const hasRights = (explainer?.rightsToday.length ?? 0) > 0;
+  const isCase = snapshot.kind === 'landmark-case';
+  const isProceeding = snapshot.kind === 'historical-proceeding';
+  const placeDetail = isProceeding
+    ? undefined
+    : isCase
+      ? snapshot.jurisdictionId === 'us'
+        ? 'Federal court'
+        : 'State court'
+      : snapshot.kind === 'territorial-law'
+        ? 'Applied in the territory'
+        : snapshot.jurisdictionId === 'us'
+          ? 'Applies nationwide'
+          : 'Applies statewide';
+  const yearDetail = isProceeding
+    ? undefined
+    : isCase
+      ? 'Decided'
+      : snapshot.kind === 'executive-order'
+        ? 'Issued'
+        : 'Took effect';
 
-  const meta: RecordMetaItem[] = [
-    { label: humanizeLegalKind(snapshot.kind), icon: faScaleBalanced },
-    { label: jurisdiction, icon: faLandmark },
-    { label: legalStatusDisplay(snapshot.lawStatus), icon: faCircleHalfStroke },
+  const meta = [
+    humanizeLegalKind(snapshot.kind),
+    jurisdiction,
+    ...(snapshot.lawStatus === 'historical'
+      ? []
+      : [legalStatusDisplay(snapshot.lawStatus, snapshot.kind)]),
   ];
 
   const sources: EvidenceItem[] = (
@@ -103,10 +127,39 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
 
   const retrieved = formatRecordDate(snapshot.citation.archive.retrievedAt);
   const reviewed = explainer ? formatRecordDate(explainer.reviewedAt) : undefined;
+  const primaryCitationHref =
+    snapshot.citation.archive.sourceUrl ||
+    snapshot.citation.archive.archivedCaptureUrl ||
+    sources[0]?.source.href;
+
   const file: RecordFileRow[] = [
     {
       label: 'Citation',
-      value: <span className="ds-mono">{snapshot.citation.canonicalCitation}</span>,
+      value: primaryCitationHref ? (
+        <a
+          href={primaryCitationHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ds-mono"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            color: 'var(--bs-folio-accent)',
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px',
+          }}
+        >
+          <span>{snapshot.citation.canonicalCitation}</span>
+          <FontAwesomeIcon
+            icon={faArrowUpRightFromSquare}
+            style={{ width: '0.78em', height: '0.78em', flexShrink: 0 }}
+            aria-hidden="true"
+          />
+        </a>
+      ) : (
+        <span className="ds-mono">{snapshot.citation.canonicalCitation}</span>
+      ),
     },
     ...(reviewed ? [{ label: 'Last reviewed', value: <time>{reviewed}</time> }] : []),
     {
@@ -141,18 +194,25 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
     <RecordPage
       crumb={{ href: '/law', label: 'Law' }}
       title={snapshot.title}
+      cloth={{
+        kind: 'law',
+        years: snapshot.effectiveYear
+          ? [snapshot.effectiveYear, snapshot.effectiveYear]
+          : undefined,
+        sources: sources.length,
+      }}
       meta={meta}
       ledeText={explainer?.whatItSays ?? 'A plain-language explainer for this entry is in review.'}
       facts={[
         {
           label: 'Where',
           value: jurisdiction,
-          detail: snapshot.jurisdictionId === 'us' ? 'Applies nationwide' : 'Applies statewide',
+          ...(placeDetail ? { detail: placeDetail } : {}),
         },
         {
           label: 'When',
           value: snapshot.effectiveYear ? String(snapshot.effectiveYear) : 'Not dated yet',
-          ...(snapshot.effectiveYear ? { detail: 'Took effect' } : {}),
+          ...(snapshot.effectiveYear && yearDetail ? { detail: yearDetail } : {}),
         },
         {
           label: 'Evidence',
@@ -166,9 +226,20 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
               Official text
             </a>
           ),
-          detail: `${sources.length} primary source${sources.length === 1 ? '' : 's'}${
-            retrieved ? `, archived ${retrieved}` : ''
-          }`,
+          detail: (
+            <a
+              href="#sources"
+              style={{
+                color: 'var(--bs-muted-on-dark)',
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+              }}
+            >
+              {`${sources.length} primary source${sources.length === 1 ? '' : 's'}${
+                retrieved ? `, archived ${retrieved}` : ''
+              }`}
+            </a>
+          ),
         },
       ]}
       actions={{
@@ -180,7 +251,6 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
           ...(explainer?.reviewedAt ? { published: explainer.reviewedAt } : {}),
         },
       }}
-      sourcesAnchor="sources"
       file={file}
       pager={{
         label: 'Laws in order',
@@ -219,8 +289,23 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
             </RecordProse>
           </RecordBeat>
 
-          <RecordBeat id="rights" title={LEGAL_SECTION_LABELS.rightsToday}>
-            {explainer.rightsToday.length > 0 ? (
+          {hasStanding ? (
+            <RecordBeat
+              id="today"
+              title={isProceeding ? LEGAL_SECTION_LABELS.outcome : LEGAL_SECTION_LABELS.today}
+            >
+              <RecordProse>
+                {explainer.standing ? <p>{explainer.standing}</p> : null}
+                {explainer.today?.map((paragraph) => (
+                  <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                ))}
+              </RecordProse>
+              {hasRights ? null : <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>}
+            </RecordBeat>
+          ) : null}
+
+          {hasRights ? (
+            <RecordBeat id="rights" title={LEGAL_SECTION_LABELS.rightsToday}>
               <RecordConnections
                 connections={explainer.rightsToday.map((bullet) => ({
                   href: bullet.agencyUrl,
@@ -229,13 +314,16 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
                   external: true,
                 }))}
               />
-            ) : null}
+              <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>
+            </RecordBeat>
+          ) : hasStanding ? null : (
             <p className="ds-recpage__aside">{LEGAL_DISCLAIMER_BODY}</p>
-          </RecordBeat>
+          )}
         </>
       ) : null}
 
       <RecordBeat id="sources" title="What the sources say">
+        <RecordAuthoritySeals items={sources} />
         <EvidenceList items={sources} />
       </RecordBeat>
     </RecordPage>

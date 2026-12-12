@@ -35,6 +35,7 @@ const SURFACE_CLASS_BY_PATH = new Map([
 
 const SURFACE_CLASS_PREFIXES = [
   ['/corrections/status', 'utility'],
+  ['/near', 'door'],
   ['/stories/', 'reading'],
   ['/presidents/', 'reading'],
   ['/lives/', 'reading'],
@@ -53,6 +54,7 @@ const ENDPOINT_ROUTES = new Set([
   '/history',
   '/explore/api',
   '/atlas/catalog',
+  '/atlas/lights',
   '/search/api',
   '/locate/api',
   '/submit/api',

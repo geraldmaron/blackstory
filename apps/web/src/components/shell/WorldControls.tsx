@@ -3,11 +3,11 @@
 /**
  * The reader's "Hold still" switch over the world (design-direction-v11.md §4.1): it stops camera
  * motion. The "Read as documents" switch was removed; documents mode still applies where WebGL is
- * missing (map-libre-lifecycle.ts). On the memorial it stops the wall of names
- * (MemorialWallAtmosphere), and the region is named for that.
+ * missing (map-libre-lifecycle.ts).
  */
 import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import {
   HOLD_STILL_KEY,
   READ_AS_DOCUMENTS_KEY,
@@ -27,7 +27,6 @@ void React;
 export function WorldControls({ inline = false }: { readonly inline?: boolean } = {}) {
   const [still, setStill] = useState(false);
   const [documents, setDocuments] = useState(false);
-  const onMemorial = usePathname() === '/memorial';
   useEffect(() => {
     setStill(holdStill());
     setDocuments(readAsDocuments());
@@ -39,7 +38,7 @@ export function WorldControls({ inline = false }: { readonly inline?: boolean } 
   return (
     <section
       className={inline ? 'ds-world-controls ds-world-controls--inline' : 'ds-world-controls'}
-      aria-label={onMemorial ? 'Memorial wall motion' : 'Map display'}
+      aria-label="Map display"
       data-documents={documents ? '' : undefined}
     >
       {documents ? null : (
@@ -47,12 +46,19 @@ export function WorldControls({ inline = false }: { readonly inline?: boolean } 
           type="button"
           className="ds-world-controls__button"
           aria-pressed={still}
+          aria-label={still ? 'Resume map motion' : 'Hold map still'}
+          title={still ? 'Resume map motion' : 'Hold map still'}
           onClick={() => {
             setWorldPref(HOLD_STILL_KEY, !still);
             setStill(!still);
           }}
         >
-          Hold still
+          <FontAwesomeIcon
+            icon={still ? faPlay : faPause}
+            className="ds-world-controls__ico"
+            aria-hidden="true"
+          />
+          <span className="ds-world-controls__label">Hold still</span>
         </button>
       )}
     </section>

@@ -150,6 +150,10 @@ test('CSP allows the USGS imagery host on both channels the raster basemap uses'
   assert.match(csp, /connect-src[^;]*https:\/\/basemap\.nationalmap\.gov/);
   // Not in font-src: this host serves imagery, and glyphs still come from OpenFreeMap only.
   assert.doesNotMatch(csp, /font-src[^;]*basemap\.nationalmap\.gov/);
+  // The night map's terrain host: the same two directives, and no others.
+  assert.match(csp, /img-src[^;]*https:\/\/tiles\.mapterhorn\.com/);
+  assert.match(csp, /connect-src[^;]*https:\/\/tiles\.mapterhorn\.com/);
+  assert.doesNotMatch(csp, /font-src[^;]*mapterhorn/);
 });
 
 test('global security headers include clickjacking and MIME sniffing protection', () => {

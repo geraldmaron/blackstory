@@ -1,4 +1,12 @@
 /** Shared authoritative Records matching and order, safe for the Explore client. */
+import {
+  MIN_COMPACT_IDENTITY_LENGTH,
+  compactSearchText,
+  matchesSearchHaystack,
+  matchesWordPrefixTokens,
+  normalizeSearchText,
+  tokenizeSearchText,
+} from '@repo/domain';
 import type { RecordsRow } from './build-records-index';
 import type { RecordsQuery, RecordsFilterKey, RecordsSort } from './records-query';
 import type { ConfidenceTier } from '../map-experience/build-explore-map-source';
@@ -54,7 +62,13 @@ export function matchesExcept(
   ) {
     return false;
   }
-  if (query.q.length > 0 && !facts.haystack.includes(query.q.toLowerCase())) return false;
+  if (query.q.length > 0) {
+    const searchable =
+      facts.topicIds.length > 0
+        ? `${facts.haystack} ${facts.row.kind} ${facts.topicIds.join(' ')}`
+        : `${facts.haystack} ${facts.row.kind}`;
+    if (!matchesSearchHaystack(query.q, searchable, facts.row.name)) return false;
+  }
   if (
     skip !== 'kind' &&
     query.kind.length > 0 &&
@@ -190,10 +204,26 @@ export function recordsOrderIsChronological(
 /** Name hits outrank summary and place hits; a whole-name or leading match outranks the rest. */
 function relevanceRank(facts: CollectionFacts, needle: string): number {
   const name = facts.row.name.toLowerCase();
-  if (name === needle) return 0;
-  if (name.startsWith(needle)) return 1;
-  if (` ${name}`.includes(` ${needle}`)) return 2;
-  if (name.includes(needle)) return 3;
+  const normNeedle = normalizeSearchText(needle);
+  const normName = normalizeSearchText(name);
+  if (name === needle || (normNeedle.length > 0 && normName === normNeedle)) return 0;
+  if (name.startsWith(needle) || (normNeedle.length > 0 && normName.startsWith(normNeedle)))
+    return 1;
+  if (
+    ` ${name}`.includes(` ${needle}`) ||
+    (normNeedle.length > 0 && ` ${normName}`.includes(` ${normNeedle}`))
+  )
+    return 2;
+  if (name.includes(needle) || (normNeedle.length > 0 && normName.includes(normNeedle))) return 3;
+  const queryTokens = tokenizeSearchText(needle);
+  if (queryTokens.length >= 2 && matchesWordPrefixTokens(queryTokens, normName)) return 3;
+  const compactQuery = queryTokens.join('');
+  if (
+    compactQuery.length >= MIN_COMPACT_IDENTITY_LENGTH &&
+    compactSearchText(normName).includes(compactQuery)
+  ) {
+    return 3;
+  }
   return 4;
 }
 

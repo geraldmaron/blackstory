@@ -33,11 +33,10 @@ export type SurfaceClass = 'door' | 'instrument' | 'reading' | 'record' | 'utili
  * (`/stories/mosaic-credits` is Utility) can never be swallowed by its parent's prefix rule.
  */
 const SURFACE_CLASS_BY_PATH: ReadonlyMap<string, SurfaceClass> = new Map([
-  // The front page: the retelling over the map plate, then the contents on paper.
+  // The front page: the country at night, then one place (app/(night), redesign-2026-12.md).
   ['/', 'door'],
 
-  // Reading: one scrolling column on paper. The Archive is one too in every view; its map view
-  // hands the plate to the reader itself (`app/archive/ArchiveMap.tsx`).
+  // Reading: one scrolling column. The Archive is one too in both views.
   ['/archive', 'reading'],
   // The Archive's 4a addresses. Their pages stay so that switching the phase 4b redirects off
   // brings them back (`lib/redirects/archive-redirects.mjs`); see `UNLISTED_PATHS`.
@@ -82,6 +81,8 @@ const SURFACE_CLASS_PREFIXES: readonly (readonly [string, SurfaceClass])[] = [
   // `/corrections/appeal` and `/corrections/abuse` are API-only directories. Their forms render
   // inside the receipt status page, so classifying the directory paths would advertise chrome for
   // URLs that return 404.
+  // Nearby shares the front page's night map; off the exact table for the same reason as above.
+  ['/near', 'door'],
   ['/stories/', 'reading'],
   ['/presidents/', 'reading'],
   ['/data/', 'reading'],
@@ -106,6 +107,7 @@ export const ENDPOINT_ROUTES: readonly string[] = [
   '/history',
   '/explore/api',
   '/atlas/catalog',
+  '/atlas/lights',
   '/search/api',
   '/locate/api',
   '/submit/api',
@@ -155,6 +157,17 @@ export function surfaceClassFor(pathname: string, _search?: string): SurfaceClas
   // public class it does not.
   if (path === '/admin' || path.startsWith('/admin/')) return null;
 
+  // Standalone design sandbox (`/ _studio`, escaped as `%5Fstudio` on disk) renders zero public
+  // shell chrome and stays outside the public surface registry.
+  if (
+    path === '/_studio' ||
+    path.startsWith('/_studio/') ||
+    path === '/%5Fstudio' ||
+    path.startsWith('/%5Fstudio/')
+  ) {
+    return null;
+  }
+
   if (ENDPOINT_ROUTE_SET.has(path)) return null;
 
   const exact = SURFACE_CLASS_BY_PATH.get(path);
@@ -175,3 +188,14 @@ const UNLISTED_PATHS = new Set(['/explore', '/records']);
 export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.keys()].filter(
   (path) => !UNLISTED_PATHS.has(path),
 );
+
+/**
+ * The night surfaces (docs/ui/redesign-2026-12.md section 8): the living map is behind the page,
+ * so the header, tab bar and footer stay on ink in both themes and the shell mounts the stage
+ * (`SiteShellProviders`). A surface joins by being named here; when the last one has moved this
+ * is every rendered surface and the list goes.
+ */
+export const isNightPath = (pathname: string): boolean => surfaceClassFor(pathname) !== null;
+
+/** Nearby fills the window and its map takes the gestures, so the document has no foot to scroll to. */
+export const isFullWindowPath = (pathname: string): boolean => pathname === '/near';

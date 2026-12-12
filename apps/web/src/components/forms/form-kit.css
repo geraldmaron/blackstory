@@ -178,13 +178,14 @@
 
 /* —— a checkbox and its sentence ————————————————————————————————————————————— */
 .ds-form-check {
+  position: relative;
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   column-gap: var(--ds-space-3);
   align-items: start;
 }
 
-/* 24px: the smallest box that is still a fair touch target on its own. */
+/* A 24px box; the label's own hit area (below) makes the tap target 44px around it. */
 .ds-form-check input {
   width: 1.5rem;
   height: 1.5rem;
@@ -199,6 +200,16 @@
   line-height: 1.5;
   color: var(--ds-ink);
   cursor: pointer;
+}
+
+/* The label answers a tap anywhere in the 44px square around the box. */
+.ds-form-check label::before {
+  position: absolute;
+  top: -0.625rem;
+  left: -0.625rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  content: '';
 }
 
 .ds-form-check small {

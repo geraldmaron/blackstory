@@ -53,7 +53,7 @@
 | `epa-tri` | health | store | ingested | PD | facility | IL county facility rollups (Cook **12** facilities, 2023) |
 | `epa-superfund-npl` | health | store | optional | PD | facility | Registered; NPL boundaries — no ingest bead yet (EJI/TRI cover Q9 pilot) |
 | `fema-nri` | health | store | registered | PD | tract/county | Hazard risk |
-| `fed-survey-consumer-finances` | wealth | store (national) | ingested | PD | nation | SCF race medians **1989–2022** — never invent county wealth |
+| `fed-survey-consumer-finances` | wealth | store (national) | ingested | PD | nation | SCF race medians **1989–2025**, in 2025 dollars — never invent county wealth |
 | `census-sipp-wealth` | wealth | store (national) + cite | optional | PD | nation | Registered; complements SCF — prefer published briefs for Phase 1 |
 | `census-abs` | labor / wealth | store | registered | PD | county/state | Black-owned employer firms |
 | `census-nesd` | labor / wealth | store | registered | PD | county/state | Black-owned nonemployers |

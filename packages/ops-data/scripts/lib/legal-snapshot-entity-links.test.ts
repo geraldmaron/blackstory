@@ -38,16 +38,16 @@ test('no mapping points at the retired ent_seed_ namespace', () => {
   }
 });
 
-test('42 U.S.C. 1983 resolves to the 1871 act it codifies, not a second record for the same statute', () => {
-  // The snapshot's own citation and the OLRC source credit both trace § 1983 to the act of
-  // Apr. 20, 1871, ch. 22, § 1 — the Ku Klux Klan Act, already published under that name.
-  assert.equal(resolveCanonicalEntityId('42-usc-1983'), 'ent_law_ku_klux_klan_act_1871');
+test('42 U.S.C. 1983 leaves the 1871 act record to the act’s own legal page', () => {
+  // § 1983 codifies the act of Apr. 20, 1871, ch. 22, § 1. The Ku Klux Klan Act page holds that
+  // entity, so a second legal page must not claim it.
+  assert.equal(resolveCanonicalEntityId('42-usc-1983'), null);
 });
 
-test('the remaining blanks are the two that were ruled blank, and no others', () => {
+test('the remaining blanks are the three that were ruled blank, and no others', () => {
   const unlinked = Object.entries(CANONICAL_ENTITY_BY_SLUG)
     .filter(([, entityId]) => entityId === null)
     .map(([slug]) => slug)
     .sort();
-  assert.deepEqual(unlinked, ['georgia-sb202-2021', 'title-vii-cfr-part-1604']);
+  assert.deepEqual(unlinked, ['42-usc-1983', 'georgia-sb202-2021', 'title-vii-cfr-part-1604']);
 });

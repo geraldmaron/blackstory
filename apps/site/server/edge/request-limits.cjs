@@ -16,6 +16,7 @@ const SECURITY_NORMALIZED_EXACT = new Set([
   '/explore',
   '/records',
   '/atlas/catalog',
+  '/atlas/lights',
   '/sitemap.xml',
   '/law',
   '/legal',

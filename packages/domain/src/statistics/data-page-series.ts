@@ -9,7 +9,8 @@ export type DataPageSourceRef = {
   readonly url: string;
 };
 
-export type DataPageValueUnit = 'usd' | 'percent' | 'per_100k' | 'months' | 'ratio';
+export type DataPageValueUnit =
+  'usd' | 'percent' | 'per_100k' | 'per_1k' | 'months' | 'years' | 'ratio' | 'count';
 
 export type DataPageRacePairPoint = {
   readonly label: string;
@@ -37,6 +38,8 @@ export type DataPageGroupedBarSeriesDef = {
   readonly id: string;
   readonly label: string;
   readonly fill: string;
+  /** Overrides the default tone (the Black series is highlighted) when no series is named Black. */
+  readonly tone?: 'hi' | 'lo' | 'mid';
 };
 
 export type DataPageGroupedBarPoint = {
@@ -71,6 +74,30 @@ export type DataPageIndicatorBundle = {
   readonly hmdaDenialRates: DataPageGroupedBarSeries;
   readonly federalDrugSentences: DataPageGroupedBarSeries;
   readonly costBurdenComparison: DataPageRacePairSeries;
+  /**
+   * The series below exist only when built from warehouse rows; the fixture carries none, and a
+   * figure with no series is not drawn.
+   */
+  readonly imprisonmentRatesTrend?: DataPageGroupedBarSeries;
+  readonly jailRatesTrend?: DataPageGroupedBarSeries;
+  readonly prisonAdmissionsShare?: DataPageGroupedBarSeries;
+  readonly lifeExpectancy?: DataPageGroupedBarSeries;
+  readonly infantMortality?: DataPageGroupedBarSeries;
+  readonly unemploymentRates?: DataPageGroupedBarSeries;
+  readonly povertyRates?: DataPageGroupedBarSeries;
+  readonly medianHouseholdIncome?: DataPageGroupedBarSeries;
+  readonly presidentialTurnout?: DataPageGroupedBarSeries;
+  readonly southernRegistration?: DataPageGroupedBarSeries;
+  /** CDC/NCHS maternal deaths per 100,000 live births by race/ethnicity, 2018 to 2023. */
+  readonly maternalMortality?: DataPageGroupedBarSeries;
+  /** USDA Census of Agriculture Black farm operators and Black-producer farms, 1900 to 2022. */
+  readonly blackFarmOperators?: DataPageGroupedBarSeries;
+  /** NCES Digest Table 104.10 high school completion rate (ages 25+), 1940 to 2023. */
+  readonly highSchoolCompletion?: DataPageGroupedBarSeries;
+  /** NCES Digest Table 104.10 bachelor's degree or higher attainment (ages 25+), 1940 to 2023. */
+  readonly bachelorsAttainment?: DataPageGroupedBarSeries;
+  /** U.S. House Historian count of Black Members of Congress by Congress start year, 1869 to 2025. */
+  readonly blackMembersOfCongress?: DataPageGroupedBarSeries;
   readonly generatedAt: string;
   readonly servedFrom: 'postgres' | 'fixture';
 };
@@ -90,9 +117,61 @@ const FEDERAL_RESERVE_SCF = {
   url: 'https://www.federalreserve.gov/econres/scfindex.htm',
 } as const;
 
+// The Fed's file of medians by race, every wave restated in the newest wave's dollars.
+const FEDERAL_RESERVE_SCF_MEDIANS = {
+  label: 'Federal Reserve, Survey of Consumer Finances, medians by race and ethnicity (data file)',
+  url: 'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv',
+} as const;
+
 const BJS_NPS = {
   label: 'Bureau of Justice Statistics, National Prisoner Statistics',
   url: 'https://bjs.ojp.gov/data-collection/nps',
+} as const;
+
+const BJS_PRISONERS_TABLE_6 = {
+  label:
+    'Bureau of Justice Statistics, Prisoners in 2023 – Statistical Tables (NCJ 310197), Table 6',
+  url: 'https://bjs.ojp.gov/document/p23st.zip',
+} as const;
+
+const BJS_JAIL_TABLE_10 = {
+  label: 'Bureau of Justice Statistics, Jail Inmates, 2024 (NCJ 311504), Table 10',
+  url: 'https://bjs.ojp.gov/document/ji24st.zip',
+} as const;
+
+// The edition before, whose 2015 to 2020 cells match Table 10 exactly.
+const BJS_JAIL_2023_TABLE_8 = {
+  label:
+    'Bureau of Justice Statistics, Jail Inmates in 2023 – Statistical Tables (NCJ 309965), Table 8',
+  url: 'https://bjs.ojp.gov/document/ji23st.zip',
+} as const;
+
+// Labeled here because the warehouse rows carry a slug or the agency name alone.
+const CENSUS_POVERTY_TABLE_2 = {
+  label: 'U.S. Census Bureau, Historical Poverty Tables: People, Table 2',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-poverty-people/hstpov2.xlsx',
+} as const;
+
+const CENSUS_INCOME_TABLE_H5 = {
+  label: 'U.S. Census Bureau, Historical Income Tables: Households, Table H-5',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx',
+} as const;
+
+const CENSUS_VOTING_TABLE_A1 = {
+  label: 'U.S. Census Bureau, Voting and Registration Historical Time Series, Table A-1',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx',
+} as const;
+
+// Table A-1 stopped at 2020 when last checked; the 2024 point is read from this table.
+const CENSUS_VOTING_2024_TABLE_4B = {
+  label: 'U.S. Census Bureau, Voting and Registration in the Election of November 2024, Table 4b',
+  url: 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx',
+} as const;
+
+const BJS_ADMISSIONS_1926_86 = {
+  label:
+    'Bureau of Justice Statistics, Race of Prisoners Admitted to State and Federal Institutions, 1926-86 (NCJ 125618)',
+  url: 'https://www.ojp.gov/pdffiles1/nij/125618.pdf',
 } as const;
 
 const NHGIS = {
@@ -130,6 +209,28 @@ const CENSUS_HISTORICAL_HOUSING = {
   url: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
 } as const;
 
+const NCHS_MATERNAL_MORTALITY = {
+  label: 'CDC NCHS, Maternal Mortality Rates in the United States, 2023 (Health E-Stats)',
+  url: 'https://www.cdc.gov/nchs/data/hestat/maternal-mortality/2023/maternal-mortality-rates-2023.htm',
+} as const;
+
+const USDA_CENSUS_AGRICULTURE = {
+  label:
+    'USDA National Agricultural Statistics Service, 2022 Census of Agriculture Highlights: Black Producers',
+  url: 'https://www.nass.usda.gov/Publications/Highlights/2024/Census22_HL_BlackProducers.pdf',
+} as const;
+
+const NCES_DIGEST_104_10 = {
+  label: 'NCES Digest of Education Statistics, Table 104.10 (Census CPS / Decennial)',
+  url: 'https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp',
+} as const;
+
+const HOUSE_HISTORIAN_BAIC = {
+  label:
+    'Office of the Historian, U.S. House of Representatives, Black-American Members by Congress',
+  url: 'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Data/Black-American-Representatives-and-Senators-by-Congress/',
+} as const;
+
 /** Verified against the published reference figures via domain mappers (2026-07-22). */
 export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
   generatedAt: '2026-07-22T00:00:00.000Z',
@@ -138,14 +239,14 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-scf-median-nation',
     title: 'Median family net worth, Black vs White',
     caption:
-      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2022 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context.',
+      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2025 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context. The medians come from the Fed’s public data file. Its printed report for the 2025 survey gives $36,800 and $332,100.',
     geographyLabel: 'United States',
-    referencePeriod: '2022',
-    primary: { label: 'Black families', value: 44_900, unit: 'usd' },
-    comparison: { label: 'White non-Hispanic families', value: 285_000, unit: 'usd' },
+    referencePeriod: '2025',
+    primary: { label: 'Black families', value: 36_420, unit: 'usd' },
+    comparison: { label: 'White non-Hispanic families', value: 332_120, unit: 'usd' },
     ratioLabel: 'White-to-Black wealth ratio',
-    ratioValue: 6.3,
-    sources: [FEDERAL_RESERVE_SCF],
+    ratioValue: 9.1,
+    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
     themeId: 'wealth_gap',
     themeQuestionId: 'Q3',
   },
@@ -153,29 +254,30 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-scf-median-trend-nation',
     title: 'Median family net worth since 1989',
     caption:
-      'Every Survey of Consumer Finances wave, in 2022 dollars. The gap never closes: Black family wealth loses its 1990s and 2000s gains to the Great Recession and only passes its 2007 level after 2019. The Fed cautions that the 1989 Black sample is small, so read that first pair as rough.',
+      'Every Survey of Consumer Finances wave, in 2025 dollars. The gap never closes. Black family wealth loses its 1990s and 2000s gains to the Great Recession, reaches its high in 2022, then falls by about a quarter in 2025 while White family wealth keeps rising. The Fed restates earlier waves at each release, so these are not the dollar figures it printed in 2022. They come from its public data file, which differs slightly from its printed report. It cautions that the 1989 Black sample is small, so read that first pair as rough.',
     geographyLabel: 'United States',
     unit: 'usd',
-    yAxisLabel: 'Median net worth (2022 dollars)',
+    yAxisLabel: 'Median net worth (2025 dollars)',
     series: [
       { id: 'black', label: 'Black families', fill: 'var(--ds-viz-1)' },
       { id: 'white', label: 'White non-Hispanic families', fill: 'var(--ds-viz-2)' },
     ],
     points: [
-      { period: '1989', values: { black: 9_200, white: 164_030 } },
-      { period: '1992', values: { black: 20_510, white: 144_420 } },
-      { period: '1995', values: { black: 21_130, white: 148_330 } },
-      { period: '1998', values: { black: 28_260, white: 174_750 } },
-      { period: '2001', values: { black: 32_450, white: 205_530 } },
-      { period: '2004', values: { black: 32_090, white: 221_470 } },
-      { period: '2007', values: { black: 30_140, white: 245_110 } },
-      { period: '2010', values: { black: 21_800, white: 178_280 } },
-      { period: '2013', values: { black: 16_780, white: 180_680 } },
-      { period: '2016', values: { black: 21_090, white: 210_940 } },
-      { period: '2019', values: { black: 27_970, white: 218_140 } },
-      { period: '2022', values: { black: 44_900, white: 285_000 } },
+      { period: '1989', values: { black: 10_850, white: 182_123 } },
+      { period: '1992', values: { black: 22_448, white: 158_046 } },
+      { period: '1995', values: { black: 23_130, white: 162_669 } },
+      { period: '1998', values: { black: 30_929, white: 191_520 } },
+      { period: '2001', values: { black: 35_359, white: 225_160 } },
+      { period: '2004', values: { black: 35_079, white: 242_408 } },
+      { period: '2007', values: { black: 32_887, white: 268_610 } },
+      { period: '2010', values: { black: 23_766, white: 193_937 } },
+      { period: '2013', values: { black: 18_220, white: 197_661 } },
+      { period: '2016', values: { black: 23_149, white: 230_811 } },
+      { period: '2019', values: { black: 30_573, white: 239_894 } },
+      { period: '2022', values: { black: 48_262, white: 311_143 } },
+      { period: '2025', values: { black: 36_420, white: 332_120 } },
     ],
-    sources: [FEDERAL_RESERVE_SCF],
+    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
     themeId: 'wealth_gap',
     themeQuestionId: 'Q3',
   },
@@ -232,17 +334,17 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     themeQuestionId: 'Q3',
   },
   imprisonmentComparison: {
-    id: 'justice-bjs-imprisonment-md',
-    title: 'State imprisonment rate, Black vs White residents',
+    id: 'justice-bjs-imprisonment-nation',
+    title: 'Imprisonment rate, Black vs White adults',
     caption:
-      'Maryland prisoners under state jurisdiction per 100,000 non-Hispanic Black and White residents, derived from BJS National Prisoner Statistics counts and Census population estimates. Rates are context for policy eras, not proof that any single law caused the gap.',
-    geographyLabel: 'Maryland',
+      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. People held in local jails are not counted.',
+    geographyLabel: 'United States',
     referencePeriod: '2023',
-    primary: { label: 'Black residents', value: 648, unit: 'per_100k' },
-    comparison: { label: 'White residents', value: 119, unit: 'per_100k' },
+    primary: { label: 'Black adults', value: 1_218, unit: 'per_100k' },
+    comparison: { label: 'White adults', value: 231, unit: 'per_100k' },
     ratioLabel: 'Black-to-White rate ratio',
-    ratioValue: 5.4,
-    sources: [BJS_NPS],
+    ratioValue: 5.3,
+    sources: [BJS_PRISONERS_TABLE_6, BJS_NPS],
     themeId: 'drug_policy_state',
     themeQuestionId: 'Q6',
   },
@@ -348,7 +450,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence length in months for federal crack and powder cocaine trafficking offenses (USSC Quick Facts). The 100-to-1 powder-to-crack weight ratio era is history; gaps narrowed but did not vanish overnight.',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack. The Fair Sentencing Act of 2010 cut it to 18-to-1.',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     yAxisLabel: 'Average sentence (months)',
@@ -379,6 +481,281 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     sources: [HUD_CHAS],
     themeId: 'redlining',
     themeQuestionId: 'Q4',
+  },
+  maternalMortality: {
+    id: 'health-nchs-maternal-mortality-nation',
+    title: 'Maternal mortality rate, 2018 to 2023',
+    caption:
+      'Maternal deaths per 100,000 live births during pregnancy or within 42 days of pregnancy, single-race non-Hispanic groups, from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release).',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Deaths per 100,000 live births',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white_nh', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '2018', values: { black: 37.3, white_nh: 14.9 } },
+      { period: '2019', values: { black: 44.0, white_nh: 17.9 } },
+      { period: '2020', values: { black: 55.3, white_nh: 19.1 } },
+      { period: '2021', values: { black: 69.9, white_nh: 26.6 } },
+      { period: '2022', values: { black: 49.5, white_nh: 19.0 } },
+      { period: '2023', values: { black: 50.3, white_nh: 14.5 } },
+    ],
+    sources: [NCHS_MATERNAL_MORTALITY],
+  },
+  blackFarmOperators: {
+    id: 'wealth-usda-black-farm-operators-nation',
+    title: 'Black farm operators and farms, 1900 to 2022',
+    caption:
+      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (a 1974 federal farm definition change lowered small-farm counts from 1978 onward). From 2002 to 2017, USDA expanded demographic counts to multiple operators/producers per farm, and the 2022 point records farms with Black or African American producers alone or in combination.',
+    geographyLabel: 'United States',
+    unit: 'count',
+    yAxisLabel: 'Operators or farms',
+    series: [
+      {
+        id: 'black',
+        label: 'Black operators / Black-producer farms',
+        fill: 'var(--ds-viz-1)',
+        tone: 'hi',
+      },
+    ],
+    points: [
+      { period: '1900', values: { black: 746_717 } },
+      { period: '1910', values: { black: 893_370 } },
+      { period: '1920', values: { black: 925_708 } },
+      { period: '1930', values: { black: 882_850 } },
+      { period: '1940', values: { black: 681_790 } },
+      { period: '1950', values: { black: 559_980 } },
+      { period: '1959', values: { black: 272_541 } },
+      { period: '1969', values: { black: 87_393 } },
+      { period: '1978', values: { black: 37_351 } },
+      { period: '1982', values: { black: 33_250 } },
+      { period: '1997', values: { black: 18_451 } },
+      { period: '2002', values: { black: 37_791 } },
+      { period: '2007', values: { black: 41_024 } },
+      { period: '2012', values: { black: 44_629 } },
+      { period: '2017', values: { black: 45_508 } },
+      { period: '2022', values: { black: 32_700 } },
+    ],
+    sources: [USDA_CENSUS_AGRICULTURE],
+    themeId: 'wealth_gap',
+  },
+  highSchoolCompletion: {
+    id: 'education-nces-high-school-nation',
+    title: 'High school completion (ages 25+), 1940 to 2023',
+    caption:
+      'Percent of adults age 25 and over completing high school or equivalency (NCES Digest Table 104.10 from Census Decennial and CPS data). Through 2002, Black and White categories include persons of Hispanic origin; from 2003 onward, categories exclude Hispanic origin.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Percent of adults 25+',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '1940', values: { black: 7.7, white: 26.1 } },
+      { period: '1950', values: { black: 13.7, white: 36.4 } },
+      { period: '1960', values: { black: 21.7, white: 43.2 } },
+      { period: '1970', values: { black: 36.1, white: 57.4 } },
+      { period: '1975', values: { black: 42.6, white: 65.8 } },
+      { period: '1980', values: { black: 51.4, white: 71.9 } },
+      { period: '1985', values: { black: 59.9, white: 77.5 } },
+      { period: '1986', values: { black: 62.5, white: 78.2 } },
+      { period: '1987', values: { black: 63.6, white: 79.0 } },
+      { period: '1988', values: { black: 63.5, white: 79.8 } },
+      { period: '1989', values: { black: 64.7, white: 80.7 } },
+      { period: '1990', values: { black: 66.2, white: 81.4 } },
+      { period: '1991', values: { black: 66.8, white: 82.4 } },
+      { period: '1992', values: { black: 67.7, white: 83.4 } },
+      { period: '1993', values: { black: 70.5, white: 84.1 } },
+      { period: '1994', values: { black: 73.0, white: 84.9 } },
+      { period: '1995', values: { black: 73.8, white: 85.9 } },
+      { period: '1996', values: { black: 74.6, white: 86.0 } },
+      { period: '1997', values: { black: 75.3, white: 86.3 } },
+      { period: '1998', values: { black: 76.4, white: 87.1 } },
+      { period: '1999', values: { black: 77.4, white: 87.7 } },
+      { period: '2000', values: { black: 78.9, white: 88.4 } },
+      { period: '2001', values: { black: 79.5, white: 88.7 } },
+      { period: '2002', values: { black: 79.2, white: 88.7 } },
+      { period: '2003', values: { black: 80.3, white: 89.4 } },
+      { period: '2004', values: { black: 81.1, white: 90.0 } },
+      { period: '2005', values: { black: 81.4, white: 90.1 } },
+      { period: '2006', values: { black: 81.2, white: 90.5 } },
+      { period: '2007', values: { black: 82.8, white: 90.6 } },
+      { period: '2008', values: { black: 83.3, white: 91.5 } },
+      { period: '2009', values: { black: 84.2, white: 91.6 } },
+      { period: '2010', values: { black: 84.6, white: 92.1 } },
+      { period: '2011', values: { black: 84.8, white: 92.4 } },
+      { period: '2012', values: { black: 85.7, white: 92.5 } },
+      { period: '2013', values: { black: 85.9, white: 92.9 } },
+      { period: '2014', values: { black: 86.7, white: 93.1 } },
+      { period: '2015', values: { black: 87.7, white: 93.3 } },
+      { period: '2016', values: { black: 87.7, white: 93.8 } },
+      { period: '2017', values: { black: 88.1, white: 94.1 } },
+      { period: '2018', values: { black: 88.6, white: 94.3 } },
+      { period: '2019', values: { black: 88.8, white: 94.6 } },
+      { period: '2020', values: { black: 90.0, white: 95.1 } },
+      { period: '2021', values: { black: 90.8, white: 95.1 } },
+      { period: '2022', values: { black: 90.5, white: 95.2 } },
+      { period: '2023', values: { black: 91.3, white: 95.5 } },
+    ],
+    sources: [NCES_DIGEST_104_10],
+  },
+  bachelorsAttainment: {
+    id: 'education-nces-bachelors-nation',
+    title: "Bachelor's degree or higher (ages 25+), 1940 to 2023",
+    caption:
+      "Percent of adults age 25 and over holding a bachelor's degree or higher (NCES Digest Table 104.10). Prior to 1992, Census recorded 4 or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.",
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Percent of adults 25+',
+    series: [
+      { id: 'black', label: 'Black', fill: 'var(--ds-viz-1)' },
+      { id: 'white', label: 'White', fill: 'var(--ds-viz-2)' },
+    ],
+    points: [
+      { period: '1940', values: { black: 1.3, white: 4.9 } },
+      { period: '1950', values: { black: 2.2, white: 6.6 } },
+      { period: '1960', values: { black: 3.5, white: 8.1 } },
+      { period: '1970', values: { black: 6.1, white: 11.6 } },
+      { period: '1975', values: { black: 6.4, white: 14.9 } },
+      { period: '1980', values: { black: 7.9, white: 18.4 } },
+      { period: '1985', values: { black: 11.1, white: 20.8 } },
+      { period: '1986', values: { black: 10.9, white: 20.9 } },
+      { period: '1987', values: { black: 10.8, white: 21.4 } },
+      { period: '1988', values: { black: 11.2, white: 21.8 } },
+      { period: '1989', values: { black: 11.7, white: 22.8 } },
+      { period: '1990', values: { black: 11.3, white: 23.1 } },
+      { period: '1991', values: { black: 11.5, white: 23.3 } },
+      { period: '1992', values: { black: 11.9, white: 23.2 } },
+      { period: '1993', values: { black: 12.2, white: 23.8 } },
+      { period: '1994', values: { black: 12.9, white: 24.3 } },
+      { period: '1995', values: { black: 13.3, white: 25.4 } },
+      { period: '1996', values: { black: 13.8, white: 25.9 } },
+      { period: '1997', values: { black: 13.3, white: 26.2 } },
+      { period: '1998', values: { black: 14.8, white: 26.6 } },
+      { period: '1999', values: { black: 15.5, white: 27.7 } },
+      { period: '2000', values: { black: 16.6, white: 28.1 } },
+      { period: '2001', values: { black: 16.1, white: 28.6 } },
+      { period: '2002', values: { black: 17.2, white: 29.4 } },
+      { period: '2003', values: { black: 17.4, white: 30.0 } },
+      { period: '2004', values: { black: 17.7, white: 30.6 } },
+      { period: '2005', values: { black: 17.6, white: 30.6 } },
+      { period: '2006', values: { black: 18.6, white: 31.0 } },
+      { period: '2007', values: { black: 18.7, white: 31.8 } },
+      { period: '2008', values: { black: 19.7, white: 32.6 } },
+      { period: '2009', values: { black: 19.4, white: 32.9 } },
+      { period: '2010', values: { black: 20.0, white: 33.2 } },
+      { period: '2011', values: { black: 20.2, white: 34.0 } },
+      { period: '2012', values: { black: 21.4, white: 34.5 } },
+      { period: '2013', values: { black: 22.0, white: 35.2 } },
+      { period: '2014', values: { black: 22.8, white: 35.6 } },
+      { period: '2015', values: { black: 22.9, white: 36.2 } },
+      { period: '2016', values: { black: 23.5, white: 37.3 } },
+      { period: '2017', values: { black: 24.3, white: 38.1 } },
+      { period: '2018', values: { black: 25.6, white: 38.8 } },
+      { period: '2019', values: { black: 26.3, white: 40.1 } },
+      { period: '2020', values: { black: 27.9, white: 41.3 } },
+      { period: '2021', values: { black: 28.3, white: 41.9 } },
+      { period: '2022', values: { black: 27.9, white: 41.8 } },
+      { period: '2023', values: { black: 29.0, white: 42.3 } },
+    ],
+    sources: [NCES_DIGEST_104_10],
+  },
+  blackMembersOfCongress: {
+    id: 'vote-house-black-members-congress-nation',
+    title: 'Black Members of Congress by Congress, 1869 to 2025',
+    caption:
+      'Total Black Americans serving in the House and Senate during each two-year Congress (41st through 119th), plotted by Congress start year, from the U.S. House Office of the Historian. Counts include non-voting delegates and partial-term service, and show zero members across the 50th Congress (1887 to 1889) and the 57th through 70th Congresses (1901 to 1929).',
+    geographyLabel: 'United States',
+    unit: 'count',
+    yAxisLabel: 'Members serving',
+    series: [
+      { id: 'total', label: 'Black Members of Congress', fill: 'var(--ds-viz-1)', tone: 'hi' },
+    ],
+    points: [
+      { period: '1869', values: { total: 3 } },
+      { period: '1871', values: { total: 5 } },
+      { period: '1873', values: { total: 7 } },
+      { period: '1875', values: { total: 8 } },
+      { period: '1877', values: { total: 4 } },
+      { period: '1879', values: { total: 1 } },
+      { period: '1881', values: { total: 2 } },
+      { period: '1883', values: { total: 2 } },
+      { period: '1885', values: { total: 2 } },
+      { period: '1887', values: { total: 0 } },
+      { period: '1889', values: { total: 3 } },
+      { period: '1891', values: { total: 1 } },
+      { period: '1893', values: { total: 1 } },
+      { period: '1895', values: { total: 1 } },
+      { period: '1897', values: { total: 1 } },
+      { period: '1899', values: { total: 1 } },
+      { period: '1901', values: { total: 0 } },
+      { period: '1903', values: { total: 0 } },
+      { period: '1905', values: { total: 0 } },
+      { period: '1907', values: { total: 0 } },
+      { period: '1909', values: { total: 0 } },
+      { period: '1911', values: { total: 0 } },
+      { period: '1913', values: { total: 0 } },
+      { period: '1915', values: { total: 0 } },
+      { period: '1917', values: { total: 0 } },
+      { period: '1919', values: { total: 0 } },
+      { period: '1921', values: { total: 0 } },
+      { period: '1923', values: { total: 0 } },
+      { period: '1925', values: { total: 0 } },
+      { period: '1927', values: { total: 0 } },
+      { period: '1929', values: { total: 1 } },
+      { period: '1931', values: { total: 1 } },
+      { period: '1933', values: { total: 1 } },
+      { period: '1935', values: { total: 1 } },
+      { period: '1937', values: { total: 1 } },
+      { period: '1939', values: { total: 1 } },
+      { period: '1941', values: { total: 1 } },
+      { period: '1943', values: { total: 1 } },
+      { period: '1945', values: { total: 2 } },
+      { period: '1947', values: { total: 2 } },
+      { period: '1949', values: { total: 2 } },
+      { period: '1951', values: { total: 2 } },
+      { period: '1953', values: { total: 2 } },
+      { period: '1955', values: { total: 3 } },
+      { period: '1957', values: { total: 4 } },
+      { period: '1959', values: { total: 4 } },
+      { period: '1961', values: { total: 4 } },
+      { period: '1963', values: { total: 5 } },
+      { period: '1965', values: { total: 6 } },
+      { period: '1967', values: { total: 6 } },
+      { period: '1969', values: { total: 11 } },
+      { period: '1971', values: { total: 14 } },
+      { period: '1973', values: { total: 17 } },
+      { period: '1975', values: { total: 18 } },
+      { period: '1977', values: { total: 18 } },
+      { period: '1979', values: { total: 18 } },
+      { period: '1981', values: { total: 19 } },
+      { period: '1983', values: { total: 22 } },
+      { period: '1985', values: { total: 21 } },
+      { period: '1987', values: { total: 23 } },
+      { period: '1989', values: { total: 25 } },
+      { period: '1991', values: { total: 28 } },
+      { period: '1993', values: { total: 41 } },
+      { period: '1995', values: { total: 44 } },
+      { period: '1997', values: { total: 42 } },
+      { period: '1999', values: { total: 39 } },
+      { period: '2001', values: { total: 39 } },
+      { period: '2003', values: { total: 40 } },
+      { period: '2005', values: { total: 43 } },
+      { period: '2007', values: { total: 47 } },
+      { period: '2009', values: { total: 42 } },
+      { period: '2011', values: { total: 45 } },
+      { period: '2013', values: { total: 47 } },
+      { period: '2015', values: { total: 49 } },
+      { period: '2017', values: { total: 53 } },
+      { period: '2019', values: { total: 60 } },
+      { period: '2021', values: { total: 67 } },
+      { period: '2023', values: { total: 68 } },
+      { period: '2025', values: { total: 71 } },
+    ],
+    sources: [HOUSE_HISTORIAN_BAIC],
   },
 };
 
@@ -440,6 +817,93 @@ function observationsByMetric(
     )
     .sort((a, b) => a.referencePeriod.localeCompare(b.referencePeriod));
 }
+
+const NATION = 'nation:US';
+const VIZ = ['var(--ds-viz-1)', 'var(--ds-viz-2)', 'var(--ds-viz-2)'] as const;
+
+type LineDef = { readonly id: string; readonly label: string; readonly metricId: string };
+
+/**
+ * One chart-ready series from national warehouse rows, one line per metric. A line with no rows is
+ * left out, and with fewer than two lines (one, for a single-line spec) there is no figure. A
+ * period one line lacks stays absent from that line's values, never zero. `fillYears` adds an empty
+ * point for every year between the first and last published, so the chart can say where the
+ * source printed nothing.
+ */
+function buildNationalSeries(
+  rows: readonly DataPageObservationRow[],
+  spec: {
+    readonly id: string;
+    readonly title: string;
+    readonly caption: string;
+    readonly geographyLabel: string;
+    readonly unit: DataPageValueUnit;
+    readonly yAxisLabel: string;
+    readonly defs: readonly LineDef[];
+    readonly sources?: readonly DataPageSourceRef[];
+    readonly fillYears?: boolean;
+    readonly themeId?: ThemeImpactThemeId;
+    readonly themeQuestionId?: string;
+  },
+): DataPageGroupedBarSeries | undefined {
+  const lines = spec.defs.map((def, index) => ({
+    def,
+    index,
+    rows: observationsByMetric(rows, def.metricId, NATION),
+  }));
+  const present = lines.filter((line) => line.rows.length > 0);
+  if (present.length < Math.min(2, spec.defs.length)) return undefined;
+  let periods = [
+    ...new Set(present.flatMap((line) => line.rows.map((row) => row.referencePeriod))),
+  ].sort();
+  if (spec.fillYears && periods.every((period) => /^\d{4}$/.test(period))) {
+    const first = Number(periods[0]);
+    const last = Number(periods.at(-1));
+    periods = Array.from({ length: last - first + 1 }, (_, at) => String(first + at));
+  }
+  return {
+    id: spec.id,
+    title: spec.title,
+    caption: spec.caption,
+    geographyLabel: spec.geographyLabel,
+    unit: spec.unit,
+    yAxisLabel: spec.yAxisLabel,
+    series: present.map((line) => ({
+      id: line.def.id,
+      label: line.def.label,
+      fill: VIZ[line.index] ?? VIZ[1],
+    })),
+    points: periods.map((period) => ({
+      period,
+      values: Object.fromEntries(
+        present.flatMap((line) => {
+          const row = line.rows.find((entry) => entry.referencePeriod === period);
+          return row ? [[line.def.id, row.estimate]] : [];
+        }),
+      ),
+    })),
+    sources: mergeSources(
+      spec.sources ?? [],
+      present.flatMap((line) => line.rows).map(sourceFromObservation),
+    ),
+    ...(spec.themeId ? { themeId: spec.themeId } : {}),
+    ...(spec.themeQuestionId ? { themeQuestionId: spec.themeQuestionId } : {}),
+  };
+}
+
+/** The ten Southern states of the Commission's 1968 registration table, by FIPS code. */
+const USCCR_STATES: readonly (readonly [string, string])[] = [
+  ['01', 'Alabama'],
+  ['05', 'Arkansas'],
+  ['12', 'Florida'],
+  ['13', 'Georgia'],
+  ['22', 'Louisiana'],
+  ['28', 'Mississippi'],
+  ['37', 'North Carolina'],
+  ['45', 'South Carolina'],
+  ['47', 'Tennessee'],
+  ['51', 'Virginia'],
+];
 
 /** Overlay live warehouse observations onto the fixture bundle when present. */
 export function mergeDataPageIndicatorBundle(
@@ -522,12 +986,19 @@ export function mergeDataPageIndicatorBundle(
     }
   }
 
+  // BJS 2010 to 2012 rows come from a different table on an all-ages population base; drawn
+  // beside 2013 to 2023 (per 100,000 adults) they would show a false jump, so only 2013 on is used.
+  const bjsRows = rows.filter(
+    (row) =>
+      !row.metricId.startsWith('bjs-imprisonment-rate-') || Number(row.referencePeriod) >= 2013,
+  );
+
   let imprisonment = base.imprisonmentComparison;
   const bjsPair = latestPairedObservations(
-    rows,
-    'imprisonment-rate-black-state',
-    'imprisonment-rate-white-state',
-    'state:24',
+    bjsRows,
+    'bjs-imprisonment-rate-black-nation',
+    'bjs-imprisonment-rate-white-nation',
+    NATION,
   );
   if (bjsPair) {
     const ratioValue =
@@ -685,6 +1156,45 @@ export function mergeDataPageIndicatorBundle(
     };
   }
 
+  // The national CFPB series replaces the Cook County figure when the warehouse holds both groups.
+  const hmdaNation = buildNationalSeries(rows, {
+    id: 'credit-hmda-denial-nation',
+    title: 'Mortgage denial rate by applicant race, United States',
+    caption:
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data. Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Denial rate',
+    defs: [
+      { id: 'black', label: 'Black applicants', metricId: 'cfpb-hmda-denial-rate-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic applicants',
+        metricId: 'cfpb-hmda-denial-rate-white-nh-nation',
+      },
+    ],
+  });
+  if (hmdaNation) {
+    hmdaDenialRates = {
+      ...hmdaDenialRates,
+      ...hmdaNation,
+      // The label is the series' own; the link is the row's, never invented here.
+      sources: [
+        {
+          label:
+            'Consumer Financial Protection Bureau, Mortgage Market Activity and Trends (HMDA data points), Table 4A',
+          url: hmdaNation.sources[0]?.url ?? '',
+        },
+        // The edition before states the 2022 rates in its text (16.8 and 6.7 percent).
+        {
+          label:
+            'Consumer Financial Protection Bureau, Data Point: 2022 Mortgage Market Activity and Trends',
+          url: 'https://files.consumerfinance.gov/f/documents/cfpb_data-point-mortgage-market-activity-trends_report_2023-09.pdf',
+        },
+      ].filter((source) => source.url !== ''),
+    };
+  }
+
   let federalDrugSentences = base.federalDrugSentences;
   const crackSentences = observationsByMetric(
     rows,
@@ -744,8 +1254,213 @@ export function mergeDataPageIndicatorBundle(
     };
   }
 
+  const imprisonmentRatesTrend = buildNationalSeries(bjsRows, {
+    id: 'justice-bjs-imprisonment-trend-nation',
+    title: 'Imprisonment rates, 2013 to 2023',
+    caption:
+      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Hispanic may be of any race. People held in local jails are not counted.',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Prisoners per 100,000 adults',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'bjs-imprisonment-rate-black-nation' },
+      { id: 'white', label: 'White', metricId: 'bjs-imprisonment-rate-white-nation' },
+      { id: 'hispanic', label: 'Hispanic', metricId: 'bjs-imprisonment-rate-hispanic-nation' },
+    ],
+    sources: [BJS_PRISONERS_TABLE_6, BJS_NPS],
+  });
+  const jailRatesTrend = buildNationalSeries(rows, {
+    id: 'justice-bjs-jail-trend-nation',
+    title: 'Jail incarceration rates, 2015 to 2024',
+    caption:
+      'People held in local jails at midyear per 100,000 U.S. residents of all ages in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Most years are survey estimates. Jails are counted apart from prisons, on a different population base, so these rates do not add to the prison rates. 2014 is left out because two editions of the table print it differently.',
+    geographyLabel: 'United States',
+    unit: 'per_100k',
+    yAxisLabel: 'Held in jail per 100,000 residents',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'bjs-jail-rate-black-nation' },
+      { id: 'white', label: 'White', metricId: 'bjs-jail-rate-white-nation' },
+      { id: 'hispanic', label: 'Hispanic', metricId: 'bjs-jail-rate-hispanic-nation' },
+    ],
+    sources: [BJS_JAIL_TABLE_10, BJS_JAIL_2023_TABLE_8],
+  });
+  const prisonAdmissionsShare = buildNationalSeries(rows, {
+    id: 'justice-bjs-admissions-share-nation',
+    title: 'Black share of prison admissions, 1926 to 1986',
+    caption:
+      'Share of people admitted to state and federal prisons during the year who were Black, from Table 2 of the Bureau of Justice Statistics historical report. Admissions in a year, not the population held. The report counts new court commitments where it has them; 1980 to 1982 use a broader count of admissions. The 1970 figure groups Black with other races. Years with no figures by race are left empty.',
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Share of admissions',
+    defs: [
+      {
+        id: 'black',
+        label: 'Black share of admissions',
+        metricId: 'bjs-admissions-share-black-nation',
+      },
+    ],
+    sources: [BJS_ADMISSIONS_1926_86],
+    fillYears: true,
+  });
+  const lifeExpectancy = buildNationalSeries(rows, {
+    id: 'health-nchs-life-expectancy-nation',
+    title: 'Life expectancy at birth, 1900 to 2024',
+    caption:
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black line through 1960 is its figure for everyone who was not White. From 2018 both lines are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. The figure draws one year a decade to 2010 and single years from 2015. The space between two of those years is not itself drawn from data.',
+    geographyLabel: 'United States',
+    unit: 'years',
+    yAxisLabel: 'Years',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'nchs-life-expectancy-birth-black-nation' },
+      { id: 'white', label: 'White', metricId: 'nchs-life-expectancy-birth-white-nation' },
+    ],
+  });
+  const infantMortality = buildNationalSeries(rows, {
+    id: 'health-nchs-infant-mortality-nation',
+    title: 'Infant mortality, 1915 to 2024',
+    caption:
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race.',
+    geographyLabel: 'United States',
+    unit: 'per_1k',
+    yAxisLabel: 'Deaths per 1,000 live births',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'nchs-infant-mortality-black-nation' },
+      { id: 'white', label: 'White', metricId: 'nchs-infant-mortality-white-nation' },
+    ],
+  });
+  // BLS prints the White rate from 1954 and the Black rate from 1972; the figure starts where both do.
+  const unemploymentRates = buildNationalSeries(
+    rows.filter((row) => Number(row.referencePeriod) >= 1972),
+    {
+      id: 'work-bls-unemployment-nation',
+      title: 'Unemployment rate, 1972 to 2025',
+      caption:
+        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown.',
+      geographyLabel: 'United States',
+      unit: 'percent',
+      yAxisLabel: 'Unemployment rate',
+      defs: [
+        { id: 'black', label: 'Black', metricId: 'bls-unemployment-rate-black-nation' },
+        { id: 'white', label: 'White', metricId: 'bls-unemployment-rate-white-nation' },
+      ],
+    },
+  );
+  const povertyRates = buildNationalSeries(rows, {
+    id: 'work-census-poverty-nation',
+    title: 'Poverty rate, 1959 to 2025',
+    caption:
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    geographyLabel: 'United States',
+    unit: 'percent',
+    yAxisLabel: 'Poverty rate',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'census-p2-poverty-rate-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic',
+        metricId: 'census-p2-poverty-rate-white-nh-nation',
+      },
+    ],
+    sources: [CENSUS_POVERTY_TABLE_2],
+  });
+  const medianHouseholdIncome = buildNationalSeries(rows, {
+    id: 'work-census-median-income-nation',
+    title: 'Median household income, 1967 to 2025',
+    caption:
+      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. White non-Hispanic is published from 1972. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    geographyLabel: 'United States',
+    unit: 'usd',
+    yAxisLabel: 'Median household income (2025 dollars)',
+    defs: [
+      { id: 'black', label: 'Black', metricId: 'census-h5-median-hh-income-black-nation' },
+      {
+        id: 'white',
+        label: 'White non-Hispanic',
+        metricId: 'census-h5-median-hh-income-white-nh-nation',
+      },
+    ],
+    sources: [CENSUS_INCOME_TABLE_H5],
+  });
+  // Table A-1 counts voters against all adults and against citizens. Its citizen columns by race
+  // start in 1980; the stored Black rows before that are the all-adults column, a different base.
+  const presidentialTurnout = buildNationalSeries(
+    rows.filter((row) => Number(row.referencePeriod) >= 1980),
+    {
+      id: 'vote-cps-turnout-nation',
+      title: 'Turnout in presidential elections, 1980 to 2024',
+      caption:
+        'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1, with 2024 from the bureau’s tables for that election. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003.',
+      geographyLabel: 'United States',
+      unit: 'percent',
+      yAxisLabel: 'Reported voting',
+      defs: [
+        { id: 'black', label: 'Black', metricId: 'cps-a1-turnout-black-nation' },
+        { id: 'white_nh', label: 'White non-Hispanic', metricId: 'cps-a1-turnout-white-nation' },
+      ],
+      sources: [
+        CENSUS_VOTING_TABLE_A1,
+        // Named only when a row came from it, so a series that stops at 2020 does not cite it.
+        ...(rows.some((row) => row.sourceUrl === CENSUS_VOTING_2024_TABLE_4B.url)
+          ? [CENSUS_VOTING_2024_TABLE_4B]
+          : []),
+      ],
+    },
+  );
+
+  // Two rows a state: the earlier period is before the Voting Rights Act, the later after. A state
+  // without exactly two rows is left out rather than paired by guess.
+  const registrationPairs = USCCR_STATES.flatMap(([fips, name]) => {
+    const pair = observationsByMetric(rows, 'usccr-black-registration-rate-state', `state:${fips}`);
+    return pair.length === 2 ? [{ name, before: pair[0]!, after: pair[1]! }] : [];
+  }).sort((a, b) => a.before.estimate - b.before.estimate);
+  const southernRegistration: DataPageGroupedBarSeries | undefined =
+    registrationPairs.length === 0
+      ? undefined
+      : {
+          id: 'vote-usccr-registration-south',
+          title: 'Registration before and after the Voting Rights Act, ten Southern states',
+          caption:
+            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which is left out here.",
+          geographyLabel: 'Ten Southern states',
+          unit: 'percent',
+          yAxisLabel: 'Registered, percent of voting-age nonwhite population',
+          series: [
+            { id: 'before', label: 'Before the Act', fill: VIZ[1], tone: 'lo' },
+            { id: 'after', label: 'After the Act', fill: VIZ[0], tone: 'hi' },
+          ],
+          points: registrationPairs.map((pair) => ({
+            period: pair.name,
+            values: { before: pair.before.estimate, after: pair.after.estimate },
+          })),
+          sources: [
+            {
+              label: 'U.S. Commission on Civil Rights, Political Participation (1968), pp. 12-13',
+              url: registrationPairs[0]!.before.sourceUrl,
+            },
+            // A second scan of the same report, read cell by cell against the first.
+            {
+              label: 'The same report at the Thurgood Marshall Law Library, University of Maryland',
+              url: 'https://www2.law.umaryland.edu/marshall/usccr/documents/cr12p753.pdf',
+            },
+          ],
+        };
+
+  const optional = {
+    imprisonmentRatesTrend,
+    jailRatesTrend,
+    prisonAdmissionsShare,
+    lifeExpectancy,
+    infantMortality,
+    unemploymentRates,
+    povertyRates,
+    medianHouseholdIncome,
+    presidentialTurnout,
+    southernRegistration,
+  };
+
   return {
     ...base,
+    ...Object.fromEntries(Object.entries(optional).filter(([, series]) => series !== undefined)),
     wealthComparison: wealth,
     ...(wealthTrend !== undefined ? { wealthTrend } : {}),
     ...(wealthRatioLongArc !== undefined ? { wealthRatioLongArc } : {}),

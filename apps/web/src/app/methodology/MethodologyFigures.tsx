@@ -6,15 +6,15 @@
  * out, so the figure cannot drift from the rule it explains.
  */
 import React from 'react';
-import {
-  confidenceTierFromEvidenceInputs,
-  gradeForConfidence,
-  type ConfidenceTier,
-} from '@repo/public-contracts/evidence';
+import type { ConfidenceTier } from '@repo/public-contracts/evidence';
+import { GradeMeter } from '../../components/evidence/EvidenceList';
 import { recordMarkFor } from '../../lib/map-experience/geo-precision';
+import { gradeFor, meterLevelFor } from './grade-rule';
 import { PRECISION_LEVELS, RECORD_GRADE_DEFINITIONS } from './methodology-copy';
 
 void React;
+
+export { gradeFor };
 
 /** The one statement of what each grade means. */
 export function GradeKey() {
@@ -23,7 +23,8 @@ export function GradeKey() {
       {RECORD_GRADE_DEFINITIONS.map((entry) => (
         <div key={entry.grade} className="ds-grade-key__row">
           <dt className="ds-grade-key__grade" data-ungraded={entry.grade.length > 1 || undefined}>
-            {entry.grade}
+            <span className="ds-grade-key__letter">{entry.grade}</span>
+            <GradeMeter level={meterLevelFor(entry.grade)} />
           </dt>
           <dd className="ds-grade-key__meaning">{entry.meaning}</dd>
         </div>
@@ -43,20 +44,6 @@ const COLUMNS = [
   { sources: 1, label: 'One independent source' },
   { sources: 2, label: 'Two or more' },
 ] as const;
-
-/** The grade the published rule gives a record with this strongest claim and this many lineages. */
-export function gradeFor(tier: ConfidenceTier, independentSources: number): string {
-  const keys = Array.from({ length: independentSources }, (_, index) => `source-${index}.org`);
-  return (
-    gradeForConfidence(
-      confidenceTierFromEvidenceInputs({
-        strongestClaimLevel: tier,
-        citedLineageKeys: keys,
-        evidenceLineageKeys: keys,
-      }),
-    ) ?? 'Not graded'
-  );
-}
 
 /** What moves a grade: strongest claim down the side, independent sources across the top. */
 export function GradeMatrix() {
@@ -88,6 +75,7 @@ export function GradeMatrix() {
                 const lifted = column.sources > 1 && grade !== gradeFor(level.tier, 1);
                 return (
                   <td key={column.sources} data-grade={grade}>
+                    <GradeMeter level={meterLevelFor(grade)} small />
                     <span className="ds-grade-matrix__letter">{grade}</span>
                     {lifted ? (
                       <span className="ds-grade-matrix__moved">

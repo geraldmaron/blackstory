@@ -365,3 +365,24 @@ export function storiesNotice(
   }
   return { title: '', body: '' };
 }
+
+export type StoriesFreshness = { readonly week: number; readonly last: string };
+
+/**
+ * Beside the count: how many of these stories were published in the last seven days, and the
+ * date of the newest (`YYYY-MM-DD`). Null when the list is empty. Read from the list items the
+ * page already loads, so the count and its freshness are about the same set.
+ */
+export function storiesFreshness(
+  items: readonly Pick<PublicStoryListItemDoc, 'publishedAt'>[],
+  now: Date,
+): StoriesFreshness | null {
+  const since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  let week = 0;
+  let last = '';
+  for (const { publishedAt } of items) {
+    if (publishedAt >= since) week += 1;
+    if (publishedAt > last) last = publishedAt;
+  }
+  return last ? { week, last } : null;
+}

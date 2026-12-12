@@ -1,15 +1,85 @@
 /**
- * `/data` page layout: a sticky contents list beside the figures on desktop and plain sections on
- * one paper sheet. The figures themselves are drawn by `components/data/figures/figure.css` and
+ * `/data` and `/data/[figure]` on the night stage (components/patterns/RecordPage.tsx and
+ * app/record-page.css are the pattern; docs/ui/redesign-2026-12.md section 8, "Data").
+ *
+ * The caption over the map and the band it stands in are the stage's own pieces
+ * (`.ds-night-doc`, components/night/night.css). This sheet is the page below the map: a sticky
+ * contents list beside the figures on desktop, and the figure chart tokens set to the timeline's
+ * vocabulary. The figures themselves are drawn by `components/data/figures/figure.css` and
  * `components/data/data-charts.css`, which each figure imports.
  *
  * Named data-page.css, not data-edition.css: page-kit.test.tsx forbids new `*-edition.css`
  * files under `app/`.
  */
+@import '../../components/page/page-kit.css';
 
+/* —— the caption ——————————————————————————————————————————————————————— */
+
+/* The page's title is held to the caption, so a long title steps down a role instead of running
+   to six lines over the map. */
+.ds-night .ds-data__title {
+  margin: var(--ds-space-3) 0 var(--ds-space-3);
+  font-size: var(--ds-text-headline);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+}
+
+/* —— charts on ink: the timeline's bars, colors and mono labels ———————————— */
+
+/* Bars come from the timeline's own fills: ember for the series a figure is about, sand for a
+   part of a whole, the lit paper for the comparison. Hairlines are the stage's line. */
+.ds-data {
+  --ds-rule: var(--night-line);
+  --ds-border: var(--night-line);
+  --ds-viz-grid: var(--night-line);
+}
+
+.ds-data :is(.ds-figure, .ds-plot, .ds-hbars) {
+  --fig-hi: var(--ds-night-ember);
+  --fig-mid: var(--ds-night-sand);
+  --fig-lo: var(--ds-night-light);
+  --fig-grid: var(--night-line);
+  --fig-hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ds-fixed-paper) 30%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+  --fig-break: color-mix(in srgb, var(--ds-fixed-paper) 6%, transparent);
+}
+
+/* Axes, units and series names are set the way the timeline sets its axis. */
+.ds-data
+  :is(
+    .ds-plot__unit,
+    .ds-end-label,
+    .ds-tip__label,
+    .ds-diverge__head,
+    .ds-diverge__name,
+    .ds-figure__subtitle
+  ) {
+  color: var(--night-soft);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.04em;
+}
+
+/* A figure's own title is a headline, so it is Outfit like the page's. */
+.ds-data .ds-figure__title {
+  font-weight: var(--ds-weight-headline);
+}
+
+/* A figure on its own page sits in the same 72rem column as the layout. */
+.ds-data-solo {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+/* —— the layout: contents beside the figures ————————————————————————————— */
 .ds-data-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 .ds-data-layout__rail {
@@ -28,15 +98,15 @@
 
   .ds-data-contents {
     position: sticky;
-    top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-8));
-    max-height: calc(100dvh - var(--ds-island-clearance, 56px) - var(--ds-space-12));
+    top: calc(var(--night-bar) + var(--ds-space-8));
+    max-height: calc(100dvh - var(--night-bar) - var(--ds-space-12));
     margin-top: var(--ds-space-12);
     overflow-y: auto;
     scrollbar-width: thin;
   }
 }
 
-/* —— contents list ———————————————————————————————————————————————————————————— */
+/* —— contents list ———————————————————————————————————————————————————————— */
 .ds-data-contents__list,
 .ds-data-contents__figures {
   margin: 0;
@@ -44,18 +114,15 @@
   list-style: none;
 }
 
-.ds-data-contents__list > li + li {
-  margin-top: var(--ds-space-3);
-}
-
-/* Section labels align to the container edge; figure labels indent 12px, and the current bar
-   sits in that indent, outside the text. */
+/* Section labels align to the container edge; figure labels indent, and the current bar sits in
+   that indent, outside the text. */
 .ds-data-contents__section,
 .ds-data-contents__figure {
   position: relative;
-  display: block;
-  padding: var(--ds-space-1) 0;
-  font-family: var(--ds-font-sans);
+  display: flex;
+  align-items: center;
+  /* A full target each; the list scrolls inside its rail when the window is short. */
+  min-height: 2.75rem;
   text-decoration: none;
 }
 
@@ -64,62 +131,51 @@
 }
 
 .ds-data-contents__section {
-  font-size: var(--ds-text-body-sm);
-  font-weight: 600;
-  color: var(--ds-ink);
+  color: var(--night-text);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .ds-data-contents__figure {
+  color: var(--night-soft);
   font-size: var(--ds-text-caption);
   line-height: 1.35;
-  color: var(--ds-ink-muted);
 }
 
 .ds-data-contents__section:hover,
 .ds-data-contents__figure:hover {
-  color: var(--ds-ink);
+  color: var(--ds-night-sand);
 }
 
 .ds-data-contents__figure[aria-current='true'] {
-  color: var(--ds-ink);
+  color: var(--night-text);
   font-weight: 600;
 }
 
-/* The figure in view carries an ink bar at the left edge: weight and a mark, not color alone. */
+/* The figure in view carries a lit bar at the left edge: weight and a mark, not color alone. */
 .ds-data-contents__figure[aria-current='true']::before {
   content: '';
   position: absolute;
   top: var(--ds-space-1);
   bottom: var(--ds-space-1);
   left: 0;
-  border-left: 2px solid var(--ds-ink);
+  border-left: 2px solid var(--ds-night-sand);
 }
 
 .ds-data-contents__section:focus-visible,
 .ds-data-contents__figure:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+  outline: var(--ds-focus-width) solid var(--ds-night-sand);
   outline-offset: 2px;
 }
 
-.ds-data-contents__notes {
-  display: grid;
-  gap: var(--ds-space-1);
-  margin: var(--ds-space-6) 0 0;
-  padding: var(--ds-space-3) 0 0;
-  border-top: var(--ds-border-width) solid var(--ds-rule);
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-  line-height: 1.4;
-  color: var(--ds-ink-muted);
-}
-
-/* —— a section —————————————————————————————————————————————————————————————— */
+/* —— a section —————————————————————————————————————————————————————————— */
 .ds-data-section {
-  scroll-margin-top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-6));
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-6));
 }
 
-/* A section opens on type: a heavy ink rule, then the headline. Depth comes from type and rules,
-   never a colored field on the paper. */
 .ds-data-section + .ds-data-section {
   margin-top: var(--ds-space-18);
 }
@@ -129,34 +185,32 @@
   gap: var(--ds-space-3);
   margin-bottom: var(--ds-space-10);
   padding-top: var(--ds-space-6);
-  border-top: calc(var(--ds-border-width-strong) * 2) solid var(--ds-ink);
+  border-top: 1px solid var(--night-line);
 }
 
-.ds-data-section__head > .ds-section-heading {
+.ds-night .ds-data-section__head > .ds-section-heading {
   max-width: 18ch;
   margin: 0;
   font-size: var(--ds-text-headline);
-  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
 }
 
 .ds-data-section__lede {
   max-width: 52ch;
   margin: 0;
-  font-family: var(--ds-font-editorial);
-  font-size: var(--ds-text-editorial-lede);
-  font-style: italic;
-  line-height: 1.4;
-  color: var(--ds-ink);
+  color: var(--night-soft);
+  font-size: var(--ds-text-body);
+  line-height: 1.5;
 }
 
 .ds-data-section__meta {
   margin: 0;
-  font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-caption);
-  color: var(--ds-ink-muted);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 /* Phone: the first figure starts in the first viewport. The section's dates sit in each figure's
@@ -174,20 +228,21 @@
 
 /* A group inside Measured gaps: Wealth, Housing, Justice. */
 .ds-data-group {
-  scroll-margin-top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-6));
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-6));
 }
 
 .ds-data-group + .ds-data-group {
   margin-top: var(--ds-space-18);
 }
 
-.ds-data-group__title {
+.ds-night .ds-data-group__title {
   margin: 0 0 var(--ds-space-4);
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-subtitle);
-  font-weight: 600;
-  letter-spacing: var(--ds-tracking-title);
-  color: var(--ds-ink);
+  color: var(--ds-night-sand);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 /* The figures of a section, one under the next. */
@@ -199,10 +254,10 @@
 
 /* An address a figure had before it had an id: nothing to see, only somewhere to land. */
 .ds-data-figures__was {
-  scroll-margin-top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-32));
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-32));
 }
 
-/* —— Lives door, rules, empty ———————————————————————————————————————————————— */
+/* —— Lives door, rules, empty ————————————————————————————————————————————— */
 .ds-data-door {
   display: flex;
   flex-wrap: wrap;
@@ -210,7 +265,7 @@
   gap: var(--ds-space-2) var(--ds-space-8);
   margin: calc(-1 * var(--ds-space-4)) 0 0;
   padding-block: var(--ds-space-4);
-  border-block: var(--ds-border-width) solid var(--ds-rule);
+  border-block: 1px solid var(--night-line);
 }
 
 .ds-data-door__link {
@@ -218,12 +273,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--ds-night-sand);
   font-family: var(--ds-font-display);
   font-size: var(--ds-text-title);
-  font-weight: 700;
-  color: var(--ds-ink);
+  font-weight: var(--ds-weight-headline);
   text-decoration: underline;
-  text-decoration-color: var(--ds-accent-graphic);
+  text-decoration-color: var(--ds-night-ember);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
 }
@@ -233,10 +288,8 @@
 }
 
 .ds-data-door__line {
-  font-family: var(--ds-font-editorial);
+  color: var(--night-soft);
   font-size: var(--ds-text-body);
-  font-style: italic;
-  color: var(--ds-ink-muted);
 }
 
 .ds-data-rules {
@@ -255,24 +308,23 @@
 
 .ds-data-rule {
   padding: var(--ds-space-4) 0;
-  border-top: var(--ds-border-width) solid var(--ds-rule);
+  border-top: 1px solid var(--night-line);
 }
 
-.ds-data-rule__title {
+.ds-night .ds-data-rule__title {
   margin: 0 0 var(--ds-space-2);
+  color: var(--night-text);
   font-family: var(--ds-font-display);
   font-size: var(--ds-text-body);
-  font-weight: 600;
-  letter-spacing: var(--ds-tracking-title);
-  color: var(--ds-ink);
+  font-weight: var(--ds-weight-headline);
+  letter-spacing: -0.01em;
 }
 
 .ds-data-rule__body {
   margin: 0;
-  font-family: var(--ds-font-sans);
+  color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   line-height: var(--ds-leading-body);
-  color: var(--ds-ink-muted);
 }
 
 .ds-data-reading__links {
@@ -285,9 +337,8 @@
 .ds-data-empty {
   margin: 0;
   padding: var(--ds-space-4) 0;
-  border-top: var(--ds-border-width) solid var(--ds-rule);
-  font-family: var(--ds-font-sans);
+  border-top: 1px solid var(--night-line);
+  color: var(--night-soft);
   font-size: var(--ds-text-body-sm);
   line-height: var(--ds-leading-body);
-  color: var(--ds-ink-muted);
 }

@@ -1,19 +1,13 @@
 /**
- * `/data`: census counts, a link into Lives, and published indicator series, with a sticky
- * contents list on desktop. Every figure names the series behind it and has its own page at
- * `/data/[figure]`.
- *
- * A bare `/data` paints at the top. `/data#lives` is the Lives section. Legacy `?s=lives` hops once
- * to `/lives`.
+ * `/data`: ground-up Du Bois-inspired Archive Paper data exhibit surface.
  */
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import React from 'react';
 import { permanentRedirect } from 'next/navigation';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCalendarDay, faChartColumn, faDatabase } from '@fortawesome/free-solid-svg-icons';
 import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
-import Link from 'next/link';
-import { PageHeader } from '@repo/ui';
-import { parentCrumb, PageFrame } from '../../components/page';
-import { TrustMast } from '../../components/trust';
 import {
   buildLivesHref,
   parseLivesAreaSlug,
@@ -22,10 +16,10 @@ import {
 } from '../../lib/lives/lives-url-state';
 import { DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-copy';
 import { DataSections } from './DataSections';
+import { loadDataExplorerModel } from './load-data-explorer-model';
 import { loadDataPageModel } from './load-data-page-model';
+import { DataConditionsExplorer } from '../../components/data/DataConditionsExplorer';
 import { parseFigureViews } from '../../components/data/figures/registry';
-import '../reading-page.css';
-import './data-page.css';
 
 void React;
 
@@ -46,47 +40,76 @@ export default async function DataPage({
   readonly searchParams: Promise<RawLivesSearchParams>;
 }) {
   const raw = await searchParams;
-  // Retired hub/deep-link flag. Hash is the web-native section target; do not auto-scroll via JS.
   if ((firstValue(raw.s) ?? '').trim().toLowerCase() === 'lives') {
     permanentRedirect(buildLivesHref(parseLivesAreaSlug(raw), parseLivesSearchParams(raw)));
   }
 
-  const model = await loadDataPageModel();
+  const [model, explorerModel] = await Promise.all([loadDataPageModel(), loadDataExplorerModel()]);
   const latest = model.latestCensus;
 
   return (
-    <PageFrame
-      width="wide"
-      className="ds-trust-doc"
-      masthead={
-        <TrustMast
-          numeral={
-            latest === undefined
-              ? undefined
-              : {
-                  // The count figure D-03's finding states ("41.3 million in 2020"), with the
-                  // census category its table scopes it to. `TrustMast` sets it as a sentence.
-                  value: `${(latest.blackPopulation / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`,
-                  label: `${latest.raceCategoryLabel}, counted in ${latest.decade}`,
-                }
-          }
-        >
-          <PageHeader
-            display
-            crumb={parentCrumb('/data')}
-            linkAs={Link}
-            title="What the numbers show, and what they leave out"
-            dek={DATA_INTRO.lede}
+    <main id="main" className="bs-surface bs-surface--obsidian">
+      <header className="bs-opener bs-opener--compact">
+        <div className="bs-opener__inner">
+          <p className="bs-kicker">
+            <FontAwesomeIcon
+              icon={faChartColumn}
+              className="bs-ico bs-ico--copper"
+              aria-hidden="true"
+            />
+            <span>Indicators · Census & Published Series</span>
+          </p>
+          <h1 className="bs-opener__title">What the numbers show, and what they leave out</h1>
+          <p className="bs-opener__lede">{DATA_INTRO.lede}</p>
+          <div className="bs-opener__meta" aria-label="Published data coverage">
+            {latest ? (
+              <span>
+                <FontAwesomeIcon
+                  icon={faDatabase}
+                  className="bs-ico bs-ico--copper"
+                  style={{ marginRight: 6 }}
+                  aria-hidden="true"
+                />
+                {`${(latest.blackPopulation / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`}{' '}
+                {latest.raceCategoryLabel} ({latest.decade})
+              </span>
+            ) : null}
+            <span>
+              <FontAwesomeIcon
+                icon={faCalendarDay}
+                className="bs-ico bs-ico--sand"
+                style={{ marginRight: 6 }}
+                aria-hidden="true"
+              />
+              Census through {model.populationThrough}
+            </span>
+            {model.indicatorsAsOf ? <span>Series as of {model.indicatorsAsOf}</span> : null}
+            <span>{model.figures.length} published figures</span>
+            <span>
+              <a href="#explorer" style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}>
+                Interactive data studio
+              </a>
+            </span>
+            <span>
+              <Link href="/lives" style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}>
+                Lives across the decades
+              </Link>
+            </span>
+          </div>
+        </div>
+      </header>
+      <div className="bs-dissolve" aria-hidden="true" />
+      <div className="bs-folio">
+        <div className="bs-folio__layout bs-folio__layout--wide">
+          <DataConditionsExplorer model={explorerModel} />
+          <DataSections
+            figures={model.figures}
+            populationThrough={model.populationThrough}
+            {...(model.indicatorsAsOf ? { indicatorsAsOf: model.indicatorsAsOf } : {})}
+            views={parseFigureViews(raw.view)}
           />
-        </TrustMast>
-      }
-    >
-      <DataSections
-        figures={model.figures}
-        populationAsOf={model.populationAsOf}
-        indicatorsAsOf={model.indicatorsAsOf}
-        views={parseFigureViews(raw.view)}
-      />
-    </PageFrame>
+        </div>
+      </div>
+    </main>
   );
 }

@@ -12,6 +12,9 @@ export const LAW_STATUS_LABELS: Readonly<Record<LawStatus, string>> = {
   repealed: 'Repealed',
   struck_down: 'Struck down',
   enjoined: 'Enjoined',
+  expired: 'Expired',
+  superseded: 'Superseded',
+  historical: 'Historical',
 };
 
 export const LAW_STATUS_DESCRIPTIONS: Readonly<Record<LawStatus, string>> = {
@@ -20,6 +23,10 @@ export const LAW_STATUS_DESCRIPTIONS: Readonly<Record<LawStatus, string>> = {
   repealed: 'This provision has been formally removed from the code or overturned by statute.',
   struck_down: 'A court ruled this provision unconstitutional; it is not enforceable.',
   enjoined: 'A court order currently blocks enforcement while litigation continues.',
+  expired: 'This measure lapsed by its own terms or its purpose was carried out.',
+  superseded: 'Later law or rulings took the place of this or took away its force.',
+  historical:
+    'A proceeding, or a group of measures with different fates, with no single legal status today.',
 };
 
 export function isLawStatus(value: string): value is LawStatus {
@@ -40,6 +47,7 @@ export type LawStatusTone = 'neutral' | 'info' | 'warning' | 'error';
 export function lawStatusTone(status: LawStatus): LawStatusTone {
   switch (status) {
     case 'in_force':
+    case 'historical':
       return 'neutral';
     case 'amended':
       return 'info';
@@ -47,6 +55,8 @@ export function lawStatusTone(status: LawStatus): LawStatusTone {
       return 'warning';
     case 'repealed':
     case 'struck_down':
+    case 'expired':
+    case 'superseded':
       return 'error';
     default: {
       const _exhaustive: never = status;

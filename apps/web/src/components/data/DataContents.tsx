@@ -15,14 +15,7 @@ export type ContentsGroup = {
   readonly figures: readonly { readonly id: string; readonly label: string }[];
 };
 
-export function DataContents({
-  groups,
-  notes,
-}: {
-  readonly groups: readonly ContentsGroup[];
-  /** Small print under the list: the as-of dates. */
-  readonly notes: readonly string[];
-}) {
+export function DataContents({ groups }: { readonly groups: readonly ContentsGroup[] }) {
   const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,13 +77,6 @@ export function DataContents({
           </li>
         ))}
       </ol>
-      {notes.length > 0 ? (
-        <p className="ds-data-contents__notes">
-          {notes.map((note) => (
-            <span key={note}>{note}</span>
-          ))}
-        </p>
-      ) : null}
     </nav>
   );
 }

@@ -536,7 +536,7 @@ test('a region never shows a national agency figure as its own', () => {
   assert.match(cell.reason ?? '', /whole country, not for regions/);
 });
 
-test('infant mortality says whose race classified the birth, and stops where the series stops', () => {
+test('infant mortality says whose race classified the birth, and starts where the series starts', () => {
   const black = 'nchs-infant-mortality-black-nation';
   const white = 'nchs-infant-mortality-white-nation';
   const bundle = build({
@@ -546,6 +546,8 @@ test('infant mortality says whose race classified the birth, and stops where the
       nchs(white, '1970', 17.6, 'White', 'race of child'),
       nchs(black, '1980', 22.2, 'Black', 'race of mother'),
       nchs(white, '1980', 10.9, 'White', 'race of mother'),
+      nchs(black, '2020', 10, 'Black', 'race of mother, one race'),
+      nchs(white, '2020', 4.5, 'White', 'race of mother, one race'),
     ],
   });
   assert.equal(
@@ -558,7 +560,11 @@ test('infant mortality says whose race classified the birth, and stops where the
   );
   assert.equal(condition(bundle, 1980, 'infant_mortality').unit, 'per_1000');
   assert.equal(condition(bundle, 1980, 'infant_mortality').gap?.unit, 'per_1000');
-  assert.equal(condition(bundle, 2020, 'infant_mortality').cells.black.state, 'not_measured');
+  assert.equal(
+    condition(bundle, 2020, 'infant_mortality').cells.black.definitionLabel,
+    'Black infants, by race of mother, one race',
+  );
+  assert.equal(condition(bundle, 1910, 'infant_mortality').cells.black.state, 'not_measured');
 });
 
 test('an agency value with no stated population is not publishable', () => {

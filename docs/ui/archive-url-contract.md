@@ -363,3 +363,33 @@ address with a query); `/explore`, `/records` and `/collections` are not.
 **With the switch off** (set to `false`, observed, then set back): see the 4b row in DESIGN.md
 section 13 for what was and was not exercised.
 
+
+## 12. The map folded into the Archive (2026-12-10)
+
+The owner judged the list and the map to be one destination: their intents overlap, and since
+the night stage (`5b08bf8fd`, 2026-12-09) the map stands beside the list at every width with a
+full-screen button. This section replaces every row above that treats `view=map` as a rendered,
+indexable view (10.1's `view` row for `map`, 10.2's two `view=map` rows, 10.4's `/explore` and
+`/locate` rows, and 11's sitemap line).
+
+| Address | Answer | Notes |
+| ------- | ------ | ----- |
+| `/archive?view=map&<filters>` | 307 to `/archive?<filters>#map`, one hop, from the proxy (`archiveLensRedirect`) | The list's narrowing with the map open full screen (`NightHold` reads `#map`). Not crawled, not in the sitemap |
+| `/explore?<filters>` | 307 to `/archive?<filters>#map`, one hop | `theme` and `floor` become `topic` and `evidence` as before |
+| `/locate` | 307 to `/archive#map-find`, one hop, from the proxy | `#map-find` opens the map full screen with the place field focused. Its config rule is gone: Next runs config rules before the proxy, so it cost a second hop |
+| `find=place` on any map address | `#map-find` | |
+| Map-only keys (`sat`, `decade`, `lines`, `tone`, `pop*`, camera) | Dropped | Retired, not translated. `decade` sliced relationship lines, not records, so mapping it to `era` would change the result set |
+| `selected`, `place` | Carried | Return context on the list, as before; the full-screen map does not open the selected record |
+
+The menu and footer no longer list "Map"; the Archive's map button is the way in. The registry
+keeps the `archive-map` destination (parent and back-link lookups) without `crawl`.
+
+With the switch off, `/explore` and `/archive?view=map` land on the list without `#map` (the
+page fallback in `app/archive/page.tsx` and `app/explore/page.tsx`), and `/locate` goes to
+`/explore?find=place` as in 4a. The 4a map view itself no longer exists, so a rollback cannot
+bring it back.
+
+Observed on the dev server 2026-12-10 with a real-GPU browser at 390x844: `#map` opens full
+screen, `/locate` focuses the place field, `view=map&kind=places` keeps the kind. The running
+server still answered `/locate` with its old config rule (config is read at start), so that row
+is checked by unit test until the next restart.

@@ -87,6 +87,7 @@ function toResultView(ranked: RankedRecord, query: string): SearchResultView {
     eraBuckets: record.eraBuckets,
     notabilityLabels: record.notabilityLabels,
     ...(record.sensitivityClass !== undefined ? { sensitivityClass: record.sensitivityClass } : {}),
+    ...(record.jurisdictionState ? { jurisdictionState: record.jurisdictionState } : {}),
   };
 }
 

@@ -105,7 +105,11 @@ test('the citation line states where, when and evidence once, with precision in 
   const school = seed('ent_dunbar_school_001');
   const html = render(school, { point: POINT });
   for (const label of ['Where', 'When', 'Evidence']) {
-    assert.equal(html.split(`<dt class="ds-recpage__fact-label">${label}</dt>`).length, 2);
+    const matches = html.match(
+      new RegExp(`class="bs-kicker bs-dossier-fact__label"[^>]*>[^]*?<span>${label}</span>`),
+    );
+    assert.ok(matches, `${label} fact label present once`);
+    assert.equal(html.split(`<span>${label}</span>`).length, 2);
   }
   // The one wording set every surface prints (geo-precision.ts).
   assert.ok(html.includes(precisionInWords(school.locationPrecision)));
@@ -121,12 +125,11 @@ test('no release id, pipeline token or placeholder plate reaches the page', () =
   assert.doesNotMatch(html, /ds-entity-mark|data-media="mark"/);
 });
 
-test('a long lede is clamped for the eye but kept whole in the HTML', () => {
+test('a long lede is printed whole, with nothing folded away', () => {
   const school = seed('ent_dunbar_school_001');
   const summary = Array.from({ length: 90 }, (_, index) => `word${index}`).join(' ');
   const html = render({ ...school, summary });
-  assert.match(html, /data-clamp=""/);
-  assert.match(html, /Read full summary/);
+  assert.doesNotMatch(html, /data-clamp|Read full summary/);
   assert.ok(html.includes('word89'));
 });
 
@@ -151,7 +154,10 @@ test('the pager appears only when the reader arrived from a list', () => {
     returns: placeDiscoveryReturn(school.id, {}),
   });
   assert.doesNotMatch(direct, /rel="prev"|rel="next"|Back to the list/);
-  assert.match(direct, />Records<\/a>/);
+  assert.match(
+    direct,
+    /<nav class="bs-dossier-crumb" aria-label="Breadcrumb"><a href="\/records">.*?Records<\/a>/s,
+  );
 });
 
 test('a record whose accepted prose documents harm carries the content note in its raw HTML', () => {
@@ -166,7 +172,7 @@ test('a record whose accepted prose documents harm carries the content note in i
       'Maroon communities sheltered people who escaped enslavement for generations.',
   };
   const html = render(harm, { point: POINT });
-  assert.match(html, /class="ds-recpage__note"/);
+  assert.match(html, /class="bs-dossier-note"/);
   assert.match(html, /<strong>Sensitive content\.<\/strong>/);
   // The full disclaimer is in the HTML, behind a disclosure, not a warning box.
   assert.match(html, /presented for its historical and educational value/);
@@ -178,7 +184,7 @@ test('a record whose accepted prose documents harm carries the content note in i
     historicalContext: 'The congregation founded a school and a choir.',
     claims: [],
   };
-  assert.doesNotMatch(render(calm, { point: POINT }), /ds-recpage__note|Sensitive content/);
+  assert.doesNotMatch(render(calm, { point: POINT }), /bs-dossier-note|Sensitive content/);
 });
 
 test('registry topics become pills linking to the records list; a quiet record shows none', () => {
@@ -221,14 +227,13 @@ test('each claim is a numbered statement with its own receipt at a persistent ad
   assert.ok(shown.length > 0, 'claims are addressed by their stored ids');
   assert.doesNotMatch(html, /id="source-\d+"/);
   assert.equal(html.match(/class="ds-receipt ds-evidence__receipt"/g)?.length, shown.length);
-  // The grade is a glyph and words, never a letter.
+  // The grade is a lit count and words, never a letter.
   assert.match(
     html,
-    /ds-receipt__grade"><a href="\/methodology#evidence-grades"[^>]*><span class="ds-grade-tag/,
+    /ds-receipt__grade"><a href="\/methodology#evidence-grades"[^>]*><span class="ds-grade-meter/,
   );
-  // The map is an exhibit on ink with its own address; without a photograph it leads.
-  assert.match(html, new RegExp(`<figure id="${church.id}-(photograph|map)"`));
-  assert.match(html, /data-kind="map"[^>]*>.*?data-ground="ink" data-ground-fixed=""/s);
+  // The stage behind the page is the record's map: the page draws none of its own.
+  assert.doesNotMatch(html, /data-kind="map"|maplibregl|ds-record-map/);
 });
 
 test('the page offers one Cite control for its canonical URL and none on a claim', () => {
@@ -239,15 +244,31 @@ test('the page offers one Cite control for its canonical URL and none on a claim
   for (const style of ['MLA', 'APA', 'Chicago']) assert.ok(html.includes(`Copy ${style}`));
 });
 
-test('a quiet record gets quiet exhibits and a still map', () => {
+test('a quiet record is marked quiet, which holds the stage still and its light plain', () => {
   const church = seed('ent_15th_st_church_001');
   const html = render(
     { ...church, sensitivity: { level: 'sensitive' } as never, primaryImage: undefined } as never,
     { point: POINT },
   );
-  assert.match(html, /class="ds-exhibit ds-exhibit--quiet" data-kind="map"/);
-  assert.match(html, /data-still=""/);
-  assert.doesNotMatch(html, /Use two fingers/);
+  assert.match(html, /<main id="main" class="[^"]*bs-surface[^"]*"[^>]* data-quiet=""/);
+  assert.doesNotMatch(render(church, { point: POINT }), /data-quiet/);
+});
+
+test('only a record with a light on the stage offers its surroundings', () => {
+  const church = seed('ent_15th_st_church_001');
+  const light = {
+    id: church.id,
+    name: church.displayName,
+    href: `/entity/${church.id}`,
+    c: [POINT.lng, POINT.lat] as const,
+    rank: 5,
+  };
+  const lit = render(church, { point: POINT, light: light as never });
+  assert.match(lit, /href="\/near"[^>]*>.*?Explore nearby.*?<\/a>/s);
+  assert.doesNotMatch(lit, /bs-bento__cell--full-hero/);
+  const unlit = render(church);
+  assert.doesNotMatch(unlit, /Explore nearby/);
+  assert.match(unlit, /bs-bento__cell--full-hero/);
 });
 
 test('a disputed value prints both values, each with the source it came from', () => {
@@ -301,4 +322,14 @@ test('a record titled a massacre is quiet even when its topics do not say so', (
     topicTags: ['great-migration'],
   } as PublicEntityView;
   assert.match(render(titled, { point: POINT }), /<main[^>]*data-quiet=""/);
+});
+
+test('a law with a legal page links to it near the top, and one without says nothing', () => {
+  const law = seed('ent_dunbar_school_001');
+  const withPage = render(law, { lawPageHref: '/law/example-act' });
+  assert.match(withPage, /href="\/law\/example-act"/);
+  assert.match(withPage, /Read the law page/);
+  assert.match(withPage, /What it says, what it meant, and where it stands today/);
+  assert.ok(withPage.indexOf('id="law-page"') < withPage.indexOf('id="sources"'));
+  assert.doesNotMatch(render(law), /Read the law page/);
 });

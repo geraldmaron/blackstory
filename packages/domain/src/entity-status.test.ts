@@ -21,7 +21,16 @@ import {
 
 test('kind-specific status vocabularies match the spec exactly', () => {
   assert.deepEqual(PLACE_LIKE_STATUSES, ['active', 'historic', 'inactive']);
-  assert.deepEqual(LAW_STATUSES, ['in_force', 'amended', 'repealed', 'struck_down', 'enjoined']);
+  assert.deepEqual(LAW_STATUSES, [
+    'in_force',
+    'amended',
+    'repealed',
+    'struck_down',
+    'enjoined',
+    'expired',
+    'superseded',
+    'historical',
+  ]);
   // Movements conclude, they don't pause no "inactive".
   assert.deepEqual(MOVEMENT_STATUSES, ['active', 'historic']);
 });

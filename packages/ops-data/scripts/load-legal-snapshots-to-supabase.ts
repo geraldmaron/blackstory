@@ -22,9 +22,21 @@
  *
  *   DRY_RUN=0 LOAD_LEGAL_SNAPSHOTS_APPLY=1 node --conditions development --import tsx \
  *     packages/ops-data/scripts/load-legal-snapshots-to-supabase.ts
+ *
+ * LEGAL_SNAPSHOTS_FILE=<path> loads a reviewed array of snapshot payloads in place of the seed,
+ * so the documents previewed are the documents published; the run prints their combined hash.
+ * LEGAL_SNAPSHOTS_STAGE=1 writes them as `review` rows and skips the release projection.
+ * Staging never touches a row that is already published.
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
+import {
+  assertLegalPlainLanguageExplainerValid,
+  assertLegalSnapshotValid,
+  type LegalCatalogEntry,
+  type LegalSnapshot,
+} from '@repo/domain';
 import {
   LEGAL_SEED_RELEASE_ID,
   listLegalSnapshots,
@@ -40,8 +52,36 @@ function contentHash(payload: unknown): string {
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 }
 
+const reviewedFile = process.env.LEGAL_SNAPSHOTS_FILE?.trim();
+const stageOnly = process.env.LEGAL_SNAPSHOTS_STAGE === '1';
+
+type ReviewedPayload = LegalSnapshot & {
+  readonly explainer?: LegalCatalogEntry['explainer'];
+  readonly canonicalEntityId?: string;
+};
+
+/** A reviewed payload is written as it stands: same keys, same order, same hash. */
+function reviewedRows(path: string) {
+  const payloads = JSON.parse(readFileSync(path, 'utf8')) as readonly ReviewedPayload[];
+  return payloads.map((payload) => {
+    // A published payload carries no externalIds (the seed keeps them); fill it so the rest is checked.
+    assertLegalSnapshotValid({
+      externalIds: [{ source: 'reviewed-file', externalId: payload.id }],
+      ...payload,
+    });
+    if (!payload.explainer) throw new Error(`${payload.slug} has no explainer`);
+    assertLegalPlainLanguageExplainerValid(payload.explainer);
+    return {
+      snapshot: payload as LegalSnapshot,
+      catalog: { explainer: payload.explainer },
+      payload: payload as unknown,
+      canonicalEntityId: payload.canonicalEntityId ?? null,
+    };
+  });
+}
+
 const snapshots = listLegalSnapshots();
-const rows = snapshots.map((snapshot) => {
+const seedRows = snapshots.map((snapshot) => {
   const catalog = getLegalCatalogEntry(snapshot.id);
   // Throws on a slug nobody has ruled on, rather than defaulting it to "no entity" — an
   // unconsidered snapshot would otherwise be indistinguishable from a deliberate blank.
@@ -60,14 +100,16 @@ const rows = snapshots.map((snapshot) => {
     ...(snapshot.effectiveYear ? { effectiveYear: snapshot.effectiveYear } : {}),
     ...(canonicalEntityId ? { canonicalEntityId } : {}),
   };
-  return { snapshot, catalog, payload, canonicalEntityId };
+  return { snapshot, catalog, payload: payload as unknown, canonicalEntityId };
 });
+const rows = reviewedFile ? reviewedRows(reviewedFile) : seedRows;
 
 const linked = rows.filter((row) => row.canonicalEntityId).length;
 const withExplainer = rows.filter((row) => row.catalog?.explainer).length;
 console.log(
-  `Corpus: release ${LEGAL_SEED_RELEASE_ID}, ${rows.length} snapshots, ${linked} entity-linked, ${withExplainer} with explainers`,
+  `Corpus: ${reviewedFile ?? `release ${LEGAL_SEED_RELEASE_ID}`}, ${rows.length} snapshots, ${linked} entity-linked, ${withExplainer} with explainers`,
 );
+console.log(`Combined hash: ${contentHash(rows.map((row) => row.payload))}`);
 for (const row of rows.filter((r) => !r.canonicalEntityId)) {
   console.log(
     `  unlinked (see the ruling in lib/legal-snapshot-entity-links.ts): ${row.snapshot.slug}`,
@@ -119,14 +161,15 @@ try {
       `INSERT INTO reference.legal_snapshots
          (id, slug, title, kind, law_status, jurisdiction_id, topics, citation,
           explainer, fact_id, canonical_entity_id, status, row_updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'published', now())
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now())
        ON CONFLICT (id) DO UPDATE SET
          slug = EXCLUDED.slug, title = EXCLUDED.title, kind = EXCLUDED.kind,
          law_status = EXCLUDED.law_status, jurisdiction_id = EXCLUDED.jurisdiction_id,
          topics = EXCLUDED.topics, citation = EXCLUDED.citation,
          explainer = EXCLUDED.explainer, fact_id = EXCLUDED.fact_id,
          canonical_entity_id = EXCLUDED.canonical_entity_id,
-         status = EXCLUDED.status, row_updated_at = now()`,
+         status = EXCLUDED.status, row_updated_at = now()
+       ${stageOnly ? "WHERE reference.legal_snapshots.status <> 'published'" : ''}`,
       [
         snapshot.id,
         snapshot.slug,
@@ -139,8 +182,10 @@ try {
         catalog?.explainer ? JSON.stringify(catalog.explainer) : null,
         snapshot.factId ?? null,
         canonicalEntityId,
+        stageOnly ? 'review' : 'published',
       ],
     );
+    if (stageOnly) continue;
 
     await client.query(
       `INSERT INTO published.release_legal_snapshots
@@ -163,7 +208,11 @@ try {
   }
 
   await client.query('COMMIT');
-  console.log(`Wrote ${rows.length} legal snapshots and projected them into ${releaseId}.`);
+  console.log(
+    stageOnly
+      ? `Staged ${rows.length} legal snapshots for review; nothing projected.`
+      : `Wrote ${rows.length} legal snapshots and projected them into ${releaseId}.`,
+  );
 } catch (error) {
   await client.query('ROLLBACK');
   await client.end();

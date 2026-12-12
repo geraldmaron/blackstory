@@ -118,9 +118,10 @@ test('every static room routes its head through the builder', () => {
         continue;
       }
       if (item.name !== 'page.tsx') continue;
-      // Explore (`app/page.tsx`) builds `alternates` directly — it must carry no `title`, which
-      // `buildStaticPageMetadata` always sets — so it is excluded the same way `/archive` is.
-      if (dir === appDir) continue;
+      // The front page (`app/(night)/page.tsx`) builds `alternates` directly — it must carry no
+      // `title`, which `buildStaticPageMetadata` always sets — so it is excluded the same way
+      // `/archive` is.
+      if (dir === join(appDir, '(night)')) continue;
       const source = readFileSync(join(dir, item.name), 'utf8');
       if (!/^export const metadata/m.test(source)) continue; // generateMetadata builds its own
       assert.match(

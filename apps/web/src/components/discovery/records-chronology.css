@@ -45,15 +45,6 @@
   background: var(--ds-accent-graphic);
 }
 
-.ds-decade-figure__bar:hover {
-  background: var(--ds-ink);
-}
-
-.ds-decade-figure__bar:focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
-  outline-offset: var(--ds-focus-offset);
-}
-
 .ds-decade-figure__tick {
   position: absolute;
   top: calc(100% + var(--ds-space-1));
@@ -152,6 +143,36 @@
   font-family: var(--ds-font-editorial);
   font-size: var(--ds-text-body);
   font-style: italic;
+}
+
+/* Inside the narrow Archive split drawer, stack each decade header cleanly above its rows so
+   large halftone numerals never collide with record thumbnails. */
+.ds-records .ds-records-timeline {
+  margin-top: var(--ds-space-3);
+}
+
+.ds-records .ds-records-timeline__band {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-2);
+  padding-block: var(--ds-space-4);
+}
+
+.ds-records .ds-records-timeline__mark {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-1) var(--ds-space-3);
+}
+
+.ds-records .ds-records-timeline__year .ds-numeral {
+  font-size: clamp(1.75rem, 2.2vw, 2.25rem);
+}
+
+.ds-records .ds-records-timeline__total {
+  color: var(--ds-ink-muted);
+  font-size: var(--ds-text-caption);
 }
 
 @media (max-width: 47.9375rem) {

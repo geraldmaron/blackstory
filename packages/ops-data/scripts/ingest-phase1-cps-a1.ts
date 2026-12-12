@@ -1,6 +1,8 @@
 /**
  * Loads cited Census CPS A-1 turnout and registration observations. Preserve each year's
  * population definition: White non-Hispanic data is unavailable before 1980 in this table.
+ * A year A-1 does not carry yet is cited to the detailed table it was read from (see
+ * DETAILED_TABLE_SOURCES and the fixture header).
  * Default dry-run; writes require DRY_RUN=0 and INGEST_PHASE1_CPS_A1_APPLY=1. --cps-fixture-csv
  * selects an alternate input.
  */
@@ -18,13 +20,28 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FIXTURE = join(
   __dirname,
-  '../fixtures/reference-indicators/cps-a1-presidential-citizen-turnout-by-race-1964-2020.csv',
+  '../fixtures/reference-indicators/cps-presidential-citizen-turnout-by-race-1964-2024.csv',
 );
 
 const CPS_A1_URL =
   'https://www2.census.gov/programs-surveys/cps/tables/time-series/voting-historical-time-series/a1.xlsx';
 const CPS_A1_RETRIEVED = '2026-07-24T05:02:00.000Z';
 const NATION_JURISDICTION = 'nation:US';
+
+/**
+ * Years read from a single-election detailed table because A-1 stopped short of them. The groups
+ * are the same ones A-1 prints (the fixture header records the 2020 cell-for-cell check).
+ */
+const DETAILED_TABLE_SOURCES: Readonly<
+  Record<string, { sourceUrl: string; retrievedAt: string; sourceTable: string }>
+> = {
+  '2024': {
+    sourceUrl: 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx',
+    retrievedAt: '2026-12-10T00:00:00.000Z',
+    sourceTable:
+      'Census CPS Voting and Registration, November 2024, Table 4b, UNITED STATES rows, citizen percent columns',
+  },
+};
 
 /**
  * Records the actual denominator for every observation. CPS A-1 lacks citizen-population rates
@@ -512,8 +529,21 @@ function fetchCpsA1Observations(options: {
     }
   }
 
+  const cited = observations.map((obs) => {
+    const detailed = DETAILED_TABLE_SOURCES[obs.referencePeriod];
+    if (!detailed) return obs;
+    const { sourceUrl, retrievedAt, sourceTable } = detailed;
+    return {
+      ...obs,
+      sourceUrl,
+      retrievedAt,
+      datasetVintage: retrievedAt.slice(0, 10),
+      metadata: { ...obs.metadata, sourceTable, sourceColumn: null },
+    };
+  });
+
   return {
-    observations,
+    observations: cited,
     series,
     fixturePath,
     sourceUrl: CPS_A1_URL,

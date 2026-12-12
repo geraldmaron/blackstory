@@ -106,12 +106,12 @@ function main() {
   // Read once and reuse the contents. Checking existence with statSync and then reading the same
   // path separately is a time-of-check/time-of-use pair (CodeQL js/file-system-race); a single
   // read that treats ENOENT as "missing" answers both questions without the window.
-  const home = path.join(APP_DIR, 'page.tsx');
+  const home = path.join(APP_DIR, '(night)', 'page.tsx');
   let homeSource;
   try {
     homeSource = readFileSync(home, 'utf8');
   } catch {
-    errors.push('Missing apps/web/src/app/page.tsx (the homepage)');
+    errors.push('Missing apps/web/src/app/(night)/page.tsx (the homepage)');
   }
 
   const exploreApiRoute = path.join(APP_DIR, 'explore', 'api', 'route.ts');
@@ -127,8 +127,8 @@ function main() {
     if (!/await connection\(\)/.test(homeSource)) {
       errors.push(`${homeLabel}: must await connection() before reading the live catalog`);
     }
-    if (!/FrontPage/.test(homeSource)) {
-      errors.push(`${homeLabel}: must mount FrontPage, not the Atlas instrument`);
+    if (!/<Journey/.test(homeSource)) {
+      errors.push(`${homeLabel}: must mount the night Journey, not the Atlas instrument`);
     }
     if (/AtlasHome|HomeFirstPaint|wantsAtlasInstrument/.test(homeSource)) {
       errors.push(`${homeLabel}: must not mount the Atlas instrument`);
@@ -139,8 +139,9 @@ function main() {
     try {
       const exploreSource = readFileSync(explorePages[0], 'utf8');
       assertDynamicAfterImports(exploreSource, relativeAppPath(explorePages[0]));
-      if (!/MapView/.test(exploreSource)) {
-        errors.push(`${relativeAppPath(explorePages[0])}: must mount the archive's MapView`);
+      // The map is the night stage behind the Archive; the old map address opens the list.
+      if (!/redirect\(recordsHref\(/.test(exploreSource)) {
+        errors.push(`${relativeAppPath(explorePages[0])}: must open the archive's list`);
       }
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));

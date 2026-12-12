@@ -23,6 +23,9 @@ export const RENDERABLE_STATUS_TOKENS = [
   'repealed',
   'struck_down',
   'enjoined',
+  'expired',
+  'superseded',
+  'historical',
 ] as const;
 
 export type PublishRegressionFinding = {

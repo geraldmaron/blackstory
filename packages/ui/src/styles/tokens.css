@@ -105,6 +105,105 @@
   --ds-fixed-paper: #f4efe5;
   --ds-fixed-stone: #bdb5a9;
   --ds-fixed-accent: #d07a32;
+
+  /*
+   * The night world (docs/ui/redesign-2026-12.md section 8), unified with the BlackStory mark
+   * (`brand/scripts/brand-geometry.mjs` MARK_COLORS: ink #0C0C0C, paper #F7F3EE, sand #E9BF85,
+   * copper #D68149, mahogany #861701). Warm obsidian grounds replace cold navy so every surface
+   * belongs to the logo; indigo stays strictly on the globe's atmospheric twilight limb.
+   */
+  --ds-night-ink: #0a0908;
+  --ds-night-indigo: #1a243d;
+  --ds-night-mahogany: #861701;
+  --ds-night-glass: #191512;
+  --ds-night-glass-deep: #100e0c;
+  --ds-night-sand: #e9bf85;
+  --ds-night-ember: #d68149;
+  --ds-night-light: #f3d5a5;
+}
+
+/*
+ * Obsidian / Archive Paper / Presidential scorecard register swatches (`apps/web/src/styles/ui.css`,
+ * `presidents-profile.css`, `studio.css`, `trust.css`, `night.css`, `time-rail.css`).
+ */
+:root {
+  --ds-reg-ink: #0c0c0c;
+  --ds-reg-ink-deep: #080706;
+  --ds-reg-ink-night: #0e0c0b;
+  --ds-reg-ink-charcoal: #100e0c;
+  --ds-reg-ink-soft: #131110;
+  --ds-reg-ink-warm: #14110f;
+  --ds-reg-ink-card: #151210;
+  --ds-reg-ink-elev: #1a1614;
+  --ds-reg-ink-hover: #211c19;
+  --ds-reg-ink-ember: #1d1714;
+  --ds-reg-ink-panel: #191513;
+  --ds-reg-ink-bar: #12100e;
+  --ds-reg-ink-row: #171412;
+  --ds-reg-ink-gradient-1: #1c1714;
+  --ds-reg-ink-gradient-2: #241913;
+  --ds-reg-ink-mahogany: #1a0f0c;
+
+  --ds-reg-white: #ffffff;
+  --ds-reg-paper: #f7f3ee;
+  --ds-reg-paper-surface: #fbf8f3;
+  --ds-reg-paper-bright: #fbf8f2;
+  --ds-reg-paper-cream: #faf6f0;
+  --ds-reg-paper-warm: #efe8df;
+  --ds-reg-paper-sand: #efe9de;
+  --ds-reg-paper-stone: #f5efe6;
+  --ds-reg-paper-tint: #f7f3ec;
+  --ds-reg-paper-linen: #f8f5ef;
+  --ds-reg-paper-oat: #f3efe8;
+  --ds-reg-paper-dune: #f2ece3;
+  --ds-reg-paper-clay: #f1ebe2;
+  --ds-reg-paper-silt: #ede6dc;
+
+  --ds-reg-rule-paper: #d7cfc2;
+  --ds-reg-rule-warm: #d9cfc2;
+  --ds-reg-control-paper: #8c8378;
+  --ds-reg-muted-ink: #3a352f;
+  --ds-reg-muted-char: #4a433c;
+  --ds-reg-muted-folio: #4e4740;
+  --ds-reg-muted-stone: #524b43;
+  --ds-reg-muted-slate: #5a524a;
+  --ds-reg-faint-ink: #5e564d;
+  --ds-reg-subtle-folio: #645c53;
+  --ds-reg-subtle-stone: #6e665d;
+  --ds-reg-taupe-mid: #7e6958;
+  --ds-reg-taupe-dark: #4c3d31;
+  --ds-reg-taupe-light: #b9a896;
+
+  --ds-reg-sand: #e9bf85;
+  --ds-reg-sand-light: #f4c694;
+  --ds-reg-copper: #d68149;
+  --ds-reg-copper-ink: #8e4f2a;
+  --ds-reg-copper-deep: #6d3919;
+  --ds-reg-copper-warm: #7a411e;
+  --ds-reg-copper-ochre: #7a4a14;
+  --ds-reg-copper-rust: #9a4722;
+  --ds-reg-copper-umber: #5e2c14;
+  --ds-reg-mahogany: #861701;
+  --ds-reg-mahogany-dark: #6b1301;
+  --ds-reg-mahogany-mid: #791b09;
+
+  --ds-reg-rose-tint: #f9eae6;
+  --ds-reg-rose-pale: #faf1ee;
+  --ds-reg-rose-soft: #fbf1ee;
+  --ds-reg-blush-warm: #f7f0ea;
+  --ds-reg-amber-pale: #faf3ea;
+  --ds-reg-amber-soft: #fbf3e9;
+  --ds-reg-forest: #144b34;
+  --ds-reg-forest-dark: #103d2a;
+  --ds-reg-forest-mid: #184f39;
+  --ds-reg-sage-tint: #ebf4ef;
+  --ds-reg-sage-pale: #f0f6f2;
+  --ds-reg-sage-soft: #f3f8f5;
+
+  --ds-reg-print-ink: #111111;
+  --ds-reg-print-soft: #333333;
+  --ds-reg-print-faint: #555555;
+  --ds-reg-print-line: #bbbbbb;
 }
 
 [data-theme='dark'] [data-ground='paper']:not([data-ground-fixed]),
@@ -157,10 +256,10 @@
   --ds-error-bg: #3a1610;
   --ds-error-border: #d66b54;
 
-  /* Confidence: high → green, medium → olive, low → orange (glyph still required). */
-  --ds-confidence-high-fg: #a9d9b4;
-  --ds-confidence-high-bg: #12301c;
-  --ds-confidence-high-border: #5cad73;
+  /* Confidence: high → archival sage green, medium → olive, low → orange (glyph still required). */
+  --ds-confidence-high-fg: #90c29c;
+  --ds-confidence-high-bg: #152b1c;
+  --ds-confidence-high-border: #529968;
   --ds-confidence-medium-fg: #d4d48e;
   --ds-confidence-medium-bg: #2a2a0e;
   --ds-confidence-medium-border: #c4c04a;

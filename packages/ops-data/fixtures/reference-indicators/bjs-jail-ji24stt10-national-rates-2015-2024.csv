@@ -1,0 +1,38 @@
+# Bureau of Justice Statistics, Jail Inmates, 2024 (NCJ 311504), Table 10 (file ji24stt10.csv, version 9/8/2026).
+# Jail incarceration rates per 100,000 U.S. residents of all ages, last weekday in June.
+# White and Black exclude persons of Hispanic origin. Published cells only; nothing computed.
+# 2019 and 2024 are Census of Jails enumerations; other years are Annual Survey of Jails estimates.
+# 2014 is left out: this edition prints Black 630, White 166, Hispanic 183, and the 2023 edition (ji23stt08.csv,
+# version 4/8/2025) prints 596, 159, 179 against the same total of 234. 2015 to 2020 are identical in both editions;
+# 2021 to 2023 differ by one to three per 100,000 and the newer edition is used.
+metric_id,reference_period,estimate,race_ethnicity_slice
+bjs-jail-rate-black-nation,2015,591,black
+bjs-jail-rate-white-nation,2015,164,white
+bjs-jail-rate-hispanic-nation,2015,171,hispanic
+bjs-jail-rate-black-nation,2016,585,black
+bjs-jail-rate-white-nation,2016,166,white
+bjs-jail-rate-hispanic-nation,2016,182,hispanic
+bjs-jail-rate-black-nation,2017,600,black
+bjs-jail-rate-white-nation,2017,182,white
+bjs-jail-rate-hispanic-nation,2017,181,hispanic
+bjs-jail-rate-black-nation,2018,575,black
+bjs-jail-rate-white-nation,2018,181,white
+bjs-jail-rate-hispanic-nation,2018,178,hispanic
+bjs-jail-rate-black-nation,2019,577,black
+bjs-jail-rate-white-nation,2019,177,white
+bjs-jail-rate-hispanic-nation,2019,170,hispanic
+bjs-jail-rate-black-nation,2020,452,black
+bjs-jail-rate-white-nation,2020,130,white
+bjs-jail-rate-hispanic-nation,2020,129,hispanic
+bjs-jail-rate-black-nation,2021,516,black
+bjs-jail-rate-white-nation,2021,154,white
+bjs-jail-rate-hispanic-nation,2021,141,hispanic
+bjs-jail-rate-black-nation,2022,544,black
+bjs-jail-rate-white-nation,2022,158,white
+bjs-jail-rate-hispanic-nation,2022,142,hispanic
+bjs-jail-rate-black-nation,2023,549,black
+bjs-jail-rate-white-nation,2023,155,white
+bjs-jail-rate-hispanic-nation,2023,141,hispanic
+bjs-jail-rate-black-nation,2024,566,black
+bjs-jail-rate-white-nation,2024,149,white
+bjs-jail-rate-hispanic-nation,2024,141,hispanic

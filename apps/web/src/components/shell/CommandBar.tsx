@@ -1,39 +1,41 @@
 /**
- * The header, on every route: lockup, the four tabs as plain text links, the one search, the
- * theme control.
+ * The header, on every route: lockup, the main menu, and the one search.
  *
  * From 48rem up it is a flush 52px ink bar fixed to the top, its content aligned to the wide
  * container. The search rests as a compact "Search" control at the right and opens in place to the
  * full field on focus, `/` or Cmd-K (command-bar.css). Below 48rem it is an in-flow 48px bar with
- * the lockup, a search button and the theme control; the search button opens the same combobox full screen, and the tabs move to the bottom
- * tab bar (`PhoneTabBar`). There is one search field in the DOM at every width, so there is never
- * a second box to type into.
+ * the lockup, a search button, and a menu button; the search button opens the same combobox full
+ * screen, the menu button opens the menu sheet, and the main destinations move to the bottom tab
+ * bar (`PhoneTabBar`). There is one search field in the DOM at every width, so there is never a
+ * second box to type into.
  *
- * Home is the lockup, not a tab. Map, Records, Stories and More come from `shell-tabs.ts`, which
- * the phone tab bar reads too.
+ * Every BlackStory surface carries its own intentional visual register (Obsidian Atlas, Obsidian
+ * opener dissolving into Archive Paper reading, or Sacred Memorial), so no global light/dark
+ * toggle is needed in the header.
  */
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBars,
+  faBookmark,
+  faKeyboard,
+  faMagnifyingGlass,
+} from '@fortawesome/free-solid-svg-icons';
 import { BRAND_ASSETS } from '@repo/config';
-import { cx, ShellWordmark, Tabs, toggleDocumentTheme, type TabItem } from '@repo/ui';
+import { cx, ShellWordmark } from '@repo/ui';
 import { BAR_SEARCH_INPUT_ID, CommandBarSearch } from './CommandBarSearch';
+import { PhoneMenuSheet } from './PhoneMenuSheet';
 import { PhoneTabBar } from './PhoneTabBar';
-import { DestinationIcon } from '../patterns/DestinationIcon';
-import { SHELL_TABS, currentTabFor } from './shell-tabs';
+import { PrimaryMenu } from './PrimaryMenu';
+import { isNightPath } from '../../lib/nav/surface-classes';
+import { LocateGlyph, NearLink } from '../night/NearLink';
+import { NightWhere } from '../night/NightWhere';
+import { WorldControls } from './WorldControls';
 import './command-bar.css';
-
-/** Tab label with its destination glyph beside the word, matching the phone tab bar. */
-function tabLabel(tab: (typeof SHELL_TABS)[number]) {
-  return (
-    <span className="ds-destination-label">
-      <DestinationIcon id={tab.icon} />
-      {tab.label}
-    </span>
-  );
-}
 
 void React;
 
@@ -59,86 +61,34 @@ export type CommandBarProps = {
 };
 
 function SearchGlyph() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" strokeWidth="1.6" />
-      <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
+  return <FontAwesomeIcon icon={faMagnifyingGlass} className="ds-bar__ico" aria-hidden="true" />;
 }
-
-function ThemeGlyphs() {
-  return (
-    <>
-      {/* Both render; CSS shows the one for the theme on <html> (components.css), so first paint
-          matches the head bootstrap. Moon = switch to dark, sun = switch to light. */}
-      <svg
-        className="ds-theme-toggle__icon ds-theme-toggle__icon--to-dark"
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <svg
-        className="ds-theme-toggle__icon ds-theme-toggle__icon--to-light"
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M10 1.5v2.2M10 16.3v2.2M18.5 10h-2.2M3.7 10H1.5M16 4l-1.6 1.6M5.6 14.4 4 16M16 16l-1.6-1.6M5.6 5.6 4 4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    </>
-  );
-}
-
-/** Follows `<html data-theme>`, whoever sets it (the head script, this button, a caller's own). */
-function subscribeToTheme(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-}
-/** The theme the button will switch to, read the way `toggleDocumentTheme` decides it. */
-const nextTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-/** The server cannot see a stored choice; it names the switch away from the light default. */
-const nextThemeOnServer = () => 'dark' as const;
 
 export function CommandBar({
   query,
   savedCount = 0,
   onOpenSaved,
   onOpenShortcuts,
-  onToggleTheme,
   className,
 }: CommandBarProps) {
   const pathname = usePathname() || '/';
-  // Hydrates as the server's label, then re-renders to the real theme without a mismatch.
-  const switchTo = useSyncExternalStore(subscribeToTheme, nextTheme, nextThemeOnServer);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
+  const menuOpenerRef = useRef<HTMLButtonElement>(null);
 
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
   }, []);
 
-  // A route change (a picked suggestion, a submitted search) ends the phone search sheet.
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  // A route change (a picked suggestion, a submitted search, a menu link) ends either phone sheet.
   useEffect(() => {
     setSearchOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   // The phone sheet is modal: the page behind it goes inert and stops scrolling, Escape closes it.
@@ -165,117 +115,127 @@ export function CommandBar({
     };
   }, [searchOpen, closeSearch]);
 
-  const current = currentTabFor(pathname);
-  const tabs: TabItem[] = SHELL_TABS.map((tab) => ({
-    label: tabLabel(tab),
-    href: tab.href,
-    current: current === tab.id,
-  }));
+  // Globe routes (`/`, `/near`) carry the live 3D globe controls in the top bar.
+  // Non-globe routes keep the solid matte bar with the theme switch visible for Archive Paper.
+  const night = isNightPath(pathname);
+  const globeRoute = pathname === '/' || pathname === '/near';
+  const showHoldStill = globeRoute;
 
   return (
     <>
       <header
         className={cx('ds-bar', className)}
         data-ground="ink"
+        data-ground-fixed=""
+        data-world={night ? 'night' : undefined}
+        data-globe={globeRoute ? 'true' : undefined}
         data-browse-chrome="true"
         data-search-open={searchOpen ? 'true' : undefined}
       >
         <div className="ds-bar__inner">
-          <Link className="ds-bar__brand ds-shell-wordmark" href="/" aria-label="BlackStory, home">
-            <ShellWordmark lockup={BRAND_ASSETS.lockup} />
-          </Link>
-
-          <Tabs className="ds-bar__tabs" label="Main" items={tabs} linkAs={Link} />
-
-          <div
-            className="ds-bar__search-region"
-            role={searchOpen ? 'dialog' : undefined}
-            aria-modal={searchOpen ? 'true' : undefined}
-            aria-label={searchOpen ? 'Search' : undefined}
-          >
-            <CommandBarSearch placeholder="Search" query={query} />
-            <button type="button" className="ds-bar__search-cancel" onClick={closeSearch}>
-              Cancel
-            </button>
+          <div className="ds-bar__group">
+            <Link
+              className="ds-bar__brand ds-shell-wordmark"
+              href="/"
+              aria-label="BlackStory, home"
+            >
+              <ShellWordmark lockup={BRAND_ASSETS.lockup} />
+            </Link>
+            {globeRoute ? <NightWhere /> : null}
           </div>
 
-          <div className="ds-bar__tools">
-            {onOpenSaved ? (
-              <button
-                type="button"
-                className="ds-bar__tool"
-                onClick={onOpenSaved}
-                aria-label={
-                  savedCount === 0 ? 'Saved records' : `Saved records, ${savedCount} saved`
-                }
+          <div className="ds-bar__group ds-bar__group--end">
+            <PrimaryMenu pathname={pathname} />
+
+            <div className="ds-bar__utility">
+              <div
+                className="ds-bar__search-region"
+                role={searchOpen ? 'dialog' : undefined}
+                aria-modal={searchOpen ? 'true' : undefined}
+                aria-label={searchOpen ? 'Search' : undefined}
               >
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 2.6h8a.6.6 0 0 1 .6.6v10.2L8 10.6l-4.6 2.8V3.2a.6.6 0 0 1 .6-.6Z"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {savedCount > 0 ? (
-                  <span className="ds-bar__badge" aria-hidden="true">
-                    {savedCount}
-                  </span>
+                <CommandBarSearch placeholder="Search" query={query} />
+                <button type="button" className="ds-bar__search-cancel" onClick={closeSearch}>
+                  Cancel
+                </button>
+              </div>
+
+              <div className="ds-bar__tools">
+                {globeRoute ? (
+                  <NearLink
+                    className="ds-night-btn is-primary ds-bar__near"
+                    current={pathname === '/near'}
+                  >
+                    <LocateGlyph />
+                    <span>Near me</span>
+                  </NearLink>
                 ) : null}
-              </button>
-            ) : null}
+                {onOpenSaved ? (
+                  <button
+                    type="button"
+                    className="ds-bar__tool"
+                    onClick={onOpenSaved}
+                    aria-label={
+                      savedCount === 0 ? 'Saved records' : `Saved records, ${savedCount} saved`
+                    }
+                  >
+                    <FontAwesomeIcon icon={faBookmark} className="ds-bar__ico" aria-hidden="true" />
+                    {savedCount > 0 ? (
+                      <span className="ds-bar__badge" aria-hidden="true">
+                        {savedCount}
+                      </span>
+                    ) : null}
+                  </button>
+                ) : null}
 
-            {onOpenShortcuts ? (
-              <button
-                type="button"
-                className="ds-bar__tool"
-                onClick={onOpenShortcuts}
-                aria-label="Keyboard shortcuts"
-              >
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect
-                    x="1.4"
-                    y="3.6"
-                    width="13.2"
-                    height="8.8"
-                    rx="1.6"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M4 6.4h.01M6.3 6.4h.01M8.6 6.4h.01M10.9 6.4h.01M4.6 9.4h6.8"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            ) : null}
+                {onOpenShortcuts ? (
+                  <button
+                    type="button"
+                    className="ds-bar__tool"
+                    onClick={onOpenShortcuts}
+                    aria-label="Keyboard shortcuts"
+                  >
+                    <FontAwesomeIcon icon={faKeyboard} className="ds-bar__ico" aria-hidden="true" />
+                  </button>
+                ) : null}
 
-            <button
-              ref={openerRef}
-              type="button"
-              className="ds-bar__tool ds-bar__search-open"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              aria-haspopup="dialog"
-              aria-expanded={searchOpen}
-            >
-              <SearchGlyph />
-            </button>
+                <button
+                  ref={openerRef}
+                  type="button"
+                  className="ds-bar__tool ds-bar__search-open"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Search"
+                  aria-haspopup="dialog"
+                  aria-expanded={searchOpen}
+                >
+                  <SearchGlyph />
+                </button>
 
-            <button
-              type="button"
-              className="ds-bar__tool"
-              onClick={onToggleTheme ?? toggleDocumentTheme}
-              aria-label={`Switch to ${switchTo} theme`}
-            >
-              <ThemeGlyphs />
-            </button>
+                <button
+                  ref={menuOpenerRef}
+                  type="button"
+                  className="ds-bar__tool ds-bar__menu-open"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label="Menu"
+                  aria-haspopup="dialog"
+                  aria-expanded={menuOpen}
+                >
+                  <FontAwesomeIcon icon={faBars} className="ds-bar__ico" aria-hidden="true" />
+                </button>
+
+                {showHoldStill ? <WorldControls inline /> : null}
+              </div>
+            </div>
           </div>
         </div>
       </header>
-      {/* A sibling of the header, not a child, so the header's own stacking never traps it. */}
+      {/* Siblings of the header, not children, so the header's own stacking never traps them. */}
+      <PhoneMenuSheet
+        open={menuOpen}
+        onClose={closeMenu}
+        night={night}
+        returnFocusTo={menuOpenerRef}
+      />
       <PhoneTabBar pathname={pathname} />
     </>
   );

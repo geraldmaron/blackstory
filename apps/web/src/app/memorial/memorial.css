@@ -1,0 +1,399 @@
+/*
+ * Memorial on the night stage, in its quiet state (docs/ui/redesign-2026-12.md section 8). The
+ * caption and the stage are the night document's own (`.ds-night-doc`, components/night/night.css);
+ * this sheet is the page below the map: the held message, the finder and every name.
+ *
+ * Quiet: paper-white and `--night-faint` rules, no ember, no animation anywhere.
+ */
+@import '../../components/page/page-kit.css';
+
+.ds-memorial .ds-night-eyebrow {
+  color: var(--night-soft);
+}
+
+.ds-memorial .ds-night-eyebrow::before {
+  background: var(--night-faint);
+}
+
+.ds-memorial [id] {
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-4));
+}
+
+/* A link to #memorial-names moves focus here; it is not in the tab order, so it needs no ring. */
+#memorial-names:focus {
+  outline: none;
+}
+
+.ds-memorial-index__head {
+  display: grid;
+  gap: var(--ds-space-6);
+  max-width: 46rem;
+  padding-bottom: var(--ds-space-12);
+}
+
+/* The project's own remembrance text, in the headline face at a reading size. */
+.ds-memorial__held {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.ds-memorial__held p {
+  margin: 0;
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: calc(var(--ds-text-title) * 1.2);
+  font-weight: var(--ds-weight-headline);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ds-memorial-index__lede {
+  max-width: 38em;
+  margin: 0;
+  color: var(--night-soft);
+  font-size: var(--ds-text-subtitle);
+  line-height: 1.55;
+}
+
+.ds-memorial-index__content-note {
+  max-width: 38em;
+}
+
+/* The sheet: the finder beside the names. */
+.ds-memorial-index__sheet {
+  display: grid;
+  grid-template-columns: 12.75rem minmax(0, 1fr);
+  gap: var(--ds-space-12);
+}
+
+/* The finder holds still beside the names while the reader scrolls through them. */
+.ds-memorial-index__finder {
+  position: sticky;
+  top: calc(var(--night-bar) + var(--ds-space-8));
+  align-self: start;
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+.ds-memorial-index__find {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.ds-memorial-index__find-label {
+  color: var(--night-text);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+}
+
+.ds-memorial-index__find-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 45%, transparent);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-fixed-paper) 6%, transparent);
+  color: var(--night-text);
+  font-size: var(--ds-text-subtitle);
+}
+
+.ds-memorial-index__find-input:focus-visible,
+.ds-memorial-index__jump-link:focus-visible,
+.ds-memorial-index__name a:focus-visible,
+.ds-memorial__note a:focus-visible {
+  outline: 2px solid var(--ds-fixed-paper);
+  outline-offset: 2px;
+}
+
+/* Reserves its line so a result count appearing never pushes the letters down. */
+.ds-memorial-index__find-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--night-faint);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+}
+
+.ds-memorial-index__jump-list {
+  display: grid;
+  grid-template-columns: repeat(4, 2.75rem);
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-memorial-index__jump-link {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--ds-radius-sm);
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-subtitle);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a.ds-memorial-index__jump-link:hover {
+  box-shadow: inset 0 0 0 1px var(--night-soft);
+}
+
+/* The letter being read: a paper tile in heavier type, so it reads by shape and weight. */
+.ds-memorial-index__jump-link[aria-current='location'] {
+  background: var(--ds-fixed-paper);
+  color: var(--ds-night-ink);
+  font-weight: 700;
+}
+
+.ds-memorial-index__jump-link[aria-disabled='true'] {
+  color: var(--night-faint);
+  opacity: 0.6;
+}
+
+.ds-memorial-index__group {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--ds-space-8);
+  padding-bottom: var(--ds-space-10);
+}
+
+/* A rule between groups, counted from the first one still showing while the list is filtered. */
+.ds-memorial-index__group:not([hidden]) ~ .ds-memorial-index__group {
+  padding-top: var(--ds-space-10);
+  border-top: 1px solid var(--night-faint);
+}
+
+.ds-memorial .ds-memorial-index__group {
+  scroll-margin-top: calc(var(--night-bar) + var(--ds-space-4));
+}
+
+/* The letter stays in view while its names scroll past. */
+.ds-memorial-index__letter {
+  position: sticky;
+  top: calc(var(--night-bar) + var(--ds-space-8));
+  align-self: start;
+  margin: 0;
+  color: var(--night-text);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display-2);
+  font-weight: var(--ds-weight-headline);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.ds-memorial-index__names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 3 15rem;
+  column-gap: var(--ds-space-10);
+}
+
+.ds-memorial-index__entry {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding-block: var(--ds-space-3);
+  break-inside: avoid;
+}
+
+.ds-memorial-index__entry[hidden],
+.ds-memorial-index__group[hidden] {
+  display: none;
+}
+
+.ds-memorial-index__name {
+  color: var(--night-text);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-editorial);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ds-memorial-index__name a {
+  color: var(--night-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.ds-memorial-index__meta {
+  color: var(--night-faint);
+  font-size: var(--ds-text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.ds-memorial-index__empty {
+  max-width: 34em;
+  margin: 0;
+  color: var(--night-text);
+  font-family: var(--ds-font-editorial);
+  font-size: var(--ds-text-editorial);
+  line-height: 1.6;
+}
+
+/* The sheet's colophon: said once, after the last name. */
+.ds-memorial__note {
+  max-width: 44em;
+  margin: var(--ds-space-6) 0 0;
+  color: var(--night-soft);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.6;
+}
+
+.ds-memorial-index__groups > .ds-memorial-index__empty + .ds-memorial__note {
+  padding-top: var(--ds-space-8);
+  border-top: 1px solid var(--night-faint);
+}
+
+.ds-memorial__note a {
+  color: var(--night-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* Provenance is printed under the list, not shown on screen. */
+.ds-memorial__provenance {
+  display: none;
+}
+
+.ds-memorial__related {
+  margin-top: var(--ds-space-16);
+}
+
+/* Phone: the field sits at the top and only the letters stick, as one row that scrolls sideways,
+   so the stuck chrome stays one 44px line. */
+@media (max-width: 47.9375rem) {
+  .ds-memorial-index__sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ds-memorial-index__finder {
+    display: contents;
+  }
+
+  .ds-memorial-index__find {
+    padding-bottom: var(--ds-space-2);
+  }
+
+  .ds-memorial-index__jump {
+    position: sticky;
+    top: var(--night-bar);
+    z-index: 2; /* local: the stuck letter row over the names beneath it */
+    margin-inline: calc(var(--night-gutter) * -1);
+    padding: var(--ds-space-2) var(--night-gutter);
+    border-bottom: 1px solid var(--night-faint);
+    background: var(--ds-night-ink);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .ds-memorial-index__jump::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ds-memorial-index__jump-list {
+    display: flex;
+    gap: var(--ds-space-1);
+  }
+
+  .ds-memorial-index__jump-link {
+    flex: none;
+  }
+
+  .ds-memorial-index__groups {
+    padding-top: var(--ds-space-6);
+  }
+
+  .ds-memorial-index__group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-3);
+    padding-bottom: var(--ds-space-8);
+  }
+
+  .ds-memorial-index__group:not([hidden]) ~ .ds-memorial-index__group {
+    padding-top: var(--ds-space-8);
+  }
+
+  /* Clears the stuck letter row. */
+  .ds-memorial .ds-memorial-index__group {
+    scroll-margin-top: calc(var(--night-bar) + 3.75rem);
+  }
+
+  .ds-memorial-index__letter {
+    position: static;
+  }
+}
+
+/* Print: the list of names with its closing lines; the finder and the links do nothing on paper. */
+@media print {
+  .ds-memorial-index__finder,
+  .ds-memorial__related {
+    display: none;
+  }
+
+  .ds-memorial-index__sheet {
+    display: block;
+  }
+
+  .ds-memorial-index__entry[hidden],
+  .ds-memorial-index__group[hidden] {
+    display: revert;
+  }
+
+  .ds-memorial__provenance {
+    display: block;
+    max-width: 44em;
+    margin: var(--ds-space-4) 0 0;
+    font-size: var(--ds-text-body-sm);
+    line-height: 1.6;
+  }
+}
+
+/* The page keeps the caption's left edge. */
+.ds-memorial .ds-night-doc__sheet {
+  padding-inline: var(--night-edge);
+}
+
+/* ---- the wall as the top of the page ---- */
+
+.ds-night-doc .ds-memorial__top {
+  display: block;
+  z-index: 0; /* local: the list rises over the wall */
+  min-height: 0;
+  padding: 0;
+}
+
+/* The title at the foot of the first screen, like the words on a plinth. */
+.ds-memorial__title {
+  position: absolute;
+  top: calc(100svh - var(--ds-space-12));
+  left: var(--night-edge);
+  right: var(--night-edge);
+  transform: translateY(-100%);
+  pointer-events: none;
+  text-shadow: 0 0 1.5rem var(--ds-night-ink);
+}
+
+.ds-memorial__title h1 {
+  margin: 0;
+  color: var(--ds-fixed-paper);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-display);
+  line-height: 1;
+}
+
+/* The list arrives over the stretch the wall holds still for (memorial-wall.css, 140svh). */
+.ds-memorial .ds-night-doc__sheet {
+  margin-top: -40svh;
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-memorial__title {
+    top: calc(100svh - var(--ds-tabbar-h, 0px) - var(--ds-space-12));
+  }
+}

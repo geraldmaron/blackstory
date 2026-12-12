@@ -5,6 +5,7 @@ import { copyRelease, finalizeEditorialRelease } from '../work/publish-work';
 import { getPostgresPool } from '../lib/canonical-postgres-client';
 import { storyBlockers, editorialWrite, EditorialConflict, type Actor } from './store';
 import { editorialStorage } from './media';
+import { EditorialProblem } from './problem';
 import {
   REFERENCE_COLUMNS,
   rowToProjectionAuthoring,
@@ -98,7 +99,7 @@ export async function publishStory(actor: Actor, id: string, revision: number, r
       throw new Error('The current revision needs approval before publication.');
     const draft = storyDraftSchema.parse(rowToProjectionAuthoring(row));
     const blockers = await storyBlockers(draft, db);
-    if (blockers.length) throw new Error(blockers.join('\n'));
+    if (blockers.length) throw new EditorialProblem(blockers.join('\n'));
     const active = await db.query(
       "SELECT release_id FROM published.active_release WHERE id='active' FOR UPDATE",
     );

@@ -15,8 +15,6 @@ import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
 import { MethodologySections } from './MethodologySections';
 import { parentCrumb, PageFrame } from '../../components/page';
 import { ADMISSION_STEPS, METHODOLOGY_INTRO_LEDE } from './methodology-copy';
-import '../reading-page.css';
-import '../../components/trust/trust.css';
 import './methodology.css';
 
 void React;

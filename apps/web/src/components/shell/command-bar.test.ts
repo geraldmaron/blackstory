@@ -12,20 +12,21 @@ import { SHELL_TABS, currentTabFor } from './shell-tabs';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), 'utf8');
 
-test('the tabs are Archive, Stories, Data and Memorial, in that order, from the registry', () => {
+test('the phone tabs are Archive, Reading and Memorial, in that order, from the registry', () => {
   assert.deepEqual(
     SHELL_TABS.map((tab) => tab.label),
-    ['Archive', 'Stories', 'Data', 'Memorial'],
+    ['Archive', 'Reading', 'Memorial'],
   );
   assert.deepEqual(
     SHELL_TABS.map((tab) => tab.href),
-    ['/archive', '/stories', '/data', '/memorial'],
+    ['/archive', '/stories', '/memorial'],
   );
   assert.match(read('shell-tabs.ts'), /primaryNavDestinations\(\)/);
 });
 
-test('a record and a lens belong to the Archive; a president is a story; Lives is Data', () => {
+test('a record, near, law, books, and data belong to Archive; presidents and trust pages to Reading', () => {
   assert.equal(currentTabFor('/'), null);
+  assert.equal(currentTabFor('/near'), '/archive');
   assert.equal(currentTabFor('/archive'), '/archive');
   assert.equal(currentTabFor('/entity/abc'), '/archive');
   assert.equal(currentTabFor('/place/abc'), '/archive');
@@ -33,22 +34,52 @@ test('a record and a lens belong to the Archive; a president is a story; Lives i
   assert.equal(currentTabFor('/law'), '/archive');
   assert.equal(currentTabFor('/law/fair-housing-act-1968'), '/archive');
   assert.equal(currentTabFor('/books/beloved'), '/archive');
+  assert.equal(currentTabFor('/lives'), '/archive');
+  assert.equal(currentTabFor('/data/D-09'), '/archive');
+  assert.equal(currentTabFor('/lives/explorer'), '/archive');
   assert.equal(currentTabFor('/stories/the-count'), '/stories');
+  assert.equal(currentTabFor('/presidents'), '/stories');
   assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/stories');
-  assert.equal(currentTabFor('/data/D-09'), '/data');
-  assert.equal(currentTabFor('/lives/explorer'), '/data');
+  assert.equal(currentTabFor('/stories/x'), '/stories');
+  assert.equal(currentTabFor('/faq'), '/stories');
+  assert.equal(currentTabFor('/methodology'), '/stories');
   assert.equal(currentTabFor('/memorial'), '/memorial');
-  assert.equal(currentTabFor('/methodology'), null);
+  assert.equal(currentTabFor('/privacy'), null);
 });
 
-test('the header and the tab bar read the same tab set', () => {
-  for (const file of ['CommandBar.tsx', 'PhoneTabBar.tsx']) {
-    const source = read(file);
-    assert.match(source, /SHELL_TABS/);
-    assert.match(source, /currentTabFor/);
+test('the menu, the sheet and the tab bar read the registry, not literal hrefs', () => {
+  assert.match(read('PrimaryMenu.tsx'), /NAV_SECTIONS/);
+  assert.match(read('PhoneMenuSheet.tsx'), /NAV_SECTIONS/);
+  const tabBar = read('PhoneTabBar.tsx');
+  assert.match(tabBar, /SHELL_TABS/);
+  assert.match(tabBar, /currentTabFor/);
+  for (const file of [
+    'CommandBar.tsx',
+    'PrimaryMenu.tsx',
+    'PhoneMenuSheet.tsx',
+    'PhoneTabBar.tsx',
+  ]) {
     // A literal axis href is a second registry waiting to drift from the first.
-    assert.doesNotMatch(source, /href="\/(?:archive|explore|records|stories|data|memorial)"/);
+    assert.doesNotMatch(
+      read(file),
+      /href="\/(?:archive|explore|records|stories|data|memorial|about)"/,
+    );
   }
+});
+
+test('a panel is a disclosure: a real button, a plain list of links, no role=menu', () => {
+  const source = read('PrimaryMenu.tsx');
+  assert.match(source, /<button[\s\S]*aria-expanded=\{open\}[\s\S]*aria-controls=\{panelId\}/);
+  assert.match(source, /<ul id=\{panelId\}/);
+  assert.doesNotMatch(source, /role="menu"|role="menuitem"/);
+  assert.match(source, /'Escape'/);
+  assert.match(read('PhoneMenuSheet.tsx'), /showModal\(\)/);
+  const css = read('command-bar.css');
+  assert.match(css, /\.ds-menu__panel a \{[^}]*min-height:\s*2\.75rem/s);
+  assert.match(
+    css,
+    /prefers-reduced-motion: reduce\) \{\s*\.ds-menu__panel \{\s*transition:\s*none/,
+  );
 });
 
 test('the header has one search field and no floating island, pill track or Rooms menu', () => {
@@ -57,14 +88,14 @@ test('the header has one search field and no floating island, pill track or Room
   assert.equal(source.match(/<CommandBarSearch\b/g)?.length, 1);
   assert.doesNotMatch(source, /onOpenPalette \?/, 'the palette never replaces the search field');
   assert.doesNotMatch(source, /RoomsMenu|RoomsList|ds-bar__modes/);
-  assert.match(source, /<Tabs\b/);
+  assert.match(source, /<PrimaryMenu\b/);
   // Home is the lockup, never a tab.
   assert.match(source, /ds-bar__brand[\s\S]*href="\/"/);
-  // Flush and full bleed: fixed to the top edge on the ink ground (ink in the dark theme, paper in
-  // the light one, by tokens.css), no inset or radius; the search is a paper field on it.
+  // Flush and full bleed: fixed to the top edge on the ink ground, no inset or radius; the search
+  // stays on the fixed ink ground so the typeahead dropdown harmonizes with the Obsidian header.
   assert.match(css, /\.ds-bar \{[^}]*top:\s*0;[^}]*left:\s*0;/s);
   assert.match(source, /className=\{cx\('ds-bar', className\)\}\s*data-ground="ink"/);
-  assert.match(read('CommandBarSearch.tsx'), /data-ground="paper"/);
+  assert.match(read('CommandBarSearch.tsx'), /data-ground="ink"/);
   assert.doesNotMatch(css, /\.ds-bar \{[^}]*border-radius/s);
 });
 

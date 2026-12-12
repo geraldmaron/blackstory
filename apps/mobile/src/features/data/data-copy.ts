@@ -6,7 +6,7 @@
 
 export const DATA_INTRO = {
   kicker: 'Numbers',
-  lede: 'The national census picture, plus published figures on wealth, housing, credit and justice. Every chart names its source.',
+  lede: 'The national census picture, plus published figures on wealth, housing, justice, health, work and voting. Every chart names its source.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
@@ -16,7 +16,7 @@ export const DATA_ORIENTATION_BEATS = [
   },
   {
     kicker: 'Sources visible',
-    body: 'Every figure links to its source. A chart built on sample data says so.',
+    body: 'Every figure links to its source.',
   },
   {
     kicker: 'Gaps are not silence',
@@ -32,37 +32,62 @@ export const DATA_SECTION_COPY = {
     lede: 'The census decades give the national picture. The indicators are published series the archive reads next to its own records.',
   },
   population: {
+    link: 'Population',
     index: '02',
     kicker: 'U.S. Census',
     title: 'Black population over time',
     lede: 'Black Americans counted by the Census each decade, 1790 to 2020.',
   },
   wealth: {
+    link: 'Wealth',
     index: '03',
     kicker: 'Survey of Consumer Finances',
     title: 'Wealth gap at a glance',
-    lede: 'Median family net worth from the Federal Reserve triennial survey. The figures sit side by side and don’t point to a single cause.',
+    lede: 'Median family net worth from the Federal Reserve triennial survey.',
   },
   housing: {
+    link: 'Housing',
     index: '04',
-    kicker: 'NHGIS · HMDA · CHAS',
-    title: 'Housing, credit, and cost burden',
-    lede: 'Cook County homeownership, mortgage denial rates and housing cost burden from HUD’s CHAS data.',
+    kicker: 'U.S. Census',
+    title: 'Who owns their home',
+    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2024.',
   },
   justice: {
+    link: 'Justice',
     index: '05',
     kicker: 'BJS · USSC',
     title: 'Imprisonment and federal drug sentences',
-    lede: 'State imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras and don’t prove a cause.',
+    lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras.',
+  },
+  health: {
+    link: 'Health',
+    index: '06',
+    kicker: 'NCHS',
+    title: 'Life expectancy and infant mortality',
+    lede: 'How long Black and White Americans live, and how many babies die before age one, from the National Center for Health Statistics.',
+  },
+  work: {
+    link: 'Work',
+    index: '07',
+    kicker: 'BLS · U.S. Census',
+    title: 'Work, poverty and income',
+    lede: 'Unemployment from the Bureau of Labor Statistics, and poverty and household income from the Census Bureau.',
+  },
+  vote: {
+    link: 'Voting',
+    index: '08',
+    kicker: 'U.S. Census',
+    title: 'Who voted',
+    lede: 'Turnout in presidential elections from the Census Bureau, and registration in ten Southern states before and after the Voting Rights Act of 1965 from the U.S. Commission on Civil Rights.',
   },
   themes: {
-    index: '06',
-    kicker: 'Phase 1',
-    title: 'Curated indicator coverage',
-    lede: 'These indicators sit next to the documents and policy eras they relate to, with no claim that one caused the other.',
+    index: '09',
+    kicker: 'Themes',
+    title: 'The same numbers in context',
+    lede: 'Themes set these figures next to the documents and policy eras they relate to, such as redlining and drug policy.',
   },
   next: {
-    index: '07',
+    index: '10',
     kicker: 'Next step',
     title: 'Dig into a place',
     lede: 'Open the map for county layers. Methodology sets out how outside statistics are read next to a record.',

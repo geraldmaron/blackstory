@@ -74,7 +74,7 @@ function render(query: Partial<RecordsQuery> = {}, overrides: Partial<RecordsInd
   // The decade jump reads the router; a static render has none mounted.
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={{} as never}>
-      <RecordsIndexPage model={model} />
+      <RecordsIndexPage model={model} stage={null} />
     </AppRouterContext.Provider>,
   );
 }

@@ -62,7 +62,13 @@ test('the space scale is the CSS scale on a 4px rhythm', () => {
 
 test('breakpoints are the grid breakpoints (the set the token lint enforces)', () => {
   assert.deepEqual(breakpoints, { sm: 640, md: 768, lg: 1024, xl: 1280 });
-  assert.deepEqual(grid.breakpoints, { sm: '40rem', md: '48rem', lg: '64rem', xl: '80rem' });
+  assert.deepEqual(grid.breakpoints, {
+    sm: '40rem',
+    md: '48rem',
+    lg: '64rem',
+    max: '72rem',
+    xl: '80rem',
+  });
 });
 
 /**

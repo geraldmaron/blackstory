@@ -215,9 +215,9 @@ export const lightConfidence: ConfidencePalette = {
 
 export const darkConfidence: ConfidencePalette = {
   high: {
-    fg: '#A9D9B4',
-    bg: '#12301C',
-    border: '#5CAD73',
+    fg: '#90C29C',
+    bg: '#152B1C',
+    border: '#529968',
     cue: 'High confidence',
   },
   medium: {

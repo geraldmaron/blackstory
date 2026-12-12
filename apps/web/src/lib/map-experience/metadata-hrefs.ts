@@ -28,6 +28,9 @@ const SEARCH_STATUS_TOKENS = new Set<string>([
   'repealed',
   'struck_down',
   'enjoined',
+  'expired',
+  'superseded',
+  'historical',
 ]);
 
 function buildDefaultExploreHref(extra: Partial<ExploreViewState> = {}): string {

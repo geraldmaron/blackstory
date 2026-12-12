@@ -1,0 +1,428 @@
+/**
+ * The time rail (TimeRail.tsx): a hairline axis with decade ticks and whatever a page places on it.
+ * Used by `/law` and `/presidents`. Class names keep the `ds-law-axis` prefix it was born with.
+ * Spacing uses the shared scale only (4, 8, 12, 16, 24, 32, 48, 72).
+ */
+
+/* —— the time rail ———————————————————————————————————————————————————————————————
+   Every piece is placed by `--at` (and sized by `--span`), a share of the catalog's whole span.
+   Across the page by default; down it from 64rem, where the rail is the stage's first column and
+   holds the window's height while the sheet scrolls beside it. */
+.ds-law-axis {
+  --law-axis-x: 3.25rem;
+  min-width: 0;
+  margin-bottom: var(--ds-space-8);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-law-axis__track {
+  position: relative;
+  height: 5.5rem;
+}
+
+/* The axis itself. */
+.ds-law-axis__track::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 1.75rem;
+  left: 0;
+  height: var(--ds-border-width);
+  background: var(--ds-ink-muted);
+}
+
+.ds-law-axis__band,
+.ds-law-axis__mark,
+.ds-law-axis__tick,
+.ds-law-axis__era,
+.ds-law-axis__gap {
+  position: absolute;
+  left: var(--at);
+}
+
+/* An era that holds entries: a bar on the axis. It rests muted and is copper while its section
+   is in the window. */
+.ds-law-axis__band {
+  bottom: calc(1.75rem - 2px);
+  width: var(--span);
+  height: 5px;
+  border-radius: var(--ds-radius-full);
+  background: var(--law-band-rest, var(--ds-ink-muted));
+}
+
+@supports (animation-timeline: view()) {
+  .ds-law-axis__band {
+    animation: ds-law-era-lit linear both;
+    animation-range: entry 20% exit 80%;
+  }
+}
+
+@keyframes ds-law-era-lit {
+  0%,
+  100% {
+    background: var(--law-band-rest, var(--ds-ink-muted));
+  }
+
+  12%,
+  88% {
+    background: var(--ds-accent-graphic);
+  }
+}
+
+/* One law: a paper stroke at its year. Laws in one year stand side by side. */
+.ds-law-axis__mark {
+  left: calc(var(--at) + var(--law-stack, 0) * 5px);
+  bottom: calc(1.75rem + 6px + var(--law-stack, 0) * 0px);
+  width: 3px;
+  height: 2rem;
+  border-radius: 1px;
+  background: var(--ds-ink);
+}
+
+/* —— a rail that follows the reader (TimeRailLive) ————————————————————————————————
+   Down the page (from 64rem) marks rest dim and light while their rows are in the window, in
+   the decade ribbon's own colors (night.css), under a readout, a cursor and a pointer line.
+   Across the page the rail is above the list and scrolls away, so it stays the still picture. */
+@media (min-width: 64rem) {
+  .ds-law-axis--live .ds-law-axis__mark {
+    background: color-mix(in srgb, var(--ds-ink) 45%, transparent);
+    transition:
+      background 0.45s,
+      box-shadow 0.45s;
+  }
+
+  .ds-law-axis--live .ds-law-axis__mark[data-on] {
+    background: linear-gradient(90deg, var(--ds-night-sand), var(--ds-fixed-accent));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--ds-fixed-accent) 70%, transparent);
+  }
+}
+
+.ds-law-axis__cursor,
+.ds-law-axis__peek,
+.ds-law-axis__now {
+  display: none;
+}
+
+.ds-law-axis__tick {
+  bottom: 0;
+  transform: translateX(-50%);
+  color: var(--ds-ink-muted);
+  line-height: 1;
+}
+
+.ds-law-axis__tick--minor,
+.ds-law-axis__era,
+.ds-law-axis__gap {
+  display: none;
+}
+
+.ds-law-axis__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  margin: var(--ds-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-ink-muted);
+}
+
+@media (min-width: 64rem) {
+  .ds-lens--railed > .ds-lens__main > .ds-law-axis {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    margin-bottom: 0;
+  }
+
+  .ds-law-axis {
+    position: sticky;
+    top: calc(var(--ds-header-h) + var(--ds-space-8));
+    height: calc(100svh - var(--ds-header-h) - var(--ds-space-16));
+    min-height: 24rem;
+  }
+
+  .ds-law-axis__track {
+    height: 100%;
+  }
+
+  .ds-law-axis__track::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: var(--law-axis-x);
+    width: var(--ds-border-width);
+    height: auto;
+  }
+
+  .ds-law-axis__band,
+  .ds-law-axis__mark,
+  .ds-law-axis__tick,
+  .ds-law-axis__era,
+  .ds-law-axis__gap {
+    top: var(--at);
+    bottom: auto;
+    left: auto;
+  }
+
+  .ds-law-axis__band {
+    left: calc(var(--law-axis-x) - 2px);
+    width: 5px;
+    height: var(--span);
+  }
+
+  .ds-law-axis__mark {
+    left: calc(var(--law-axis-x) + var(--ds-space-2) + var(--law-stack, 0) * 1.25rem);
+    width: 1rem;
+    height: 3px;
+    margin: -1px 0 0;
+  }
+
+  /* A live rail's marks are finer, so a year's laws stand clear of the era names beside them
+     and two years in a row read as two lines. */
+  .ds-law-axis--live .ds-law-axis__mark {
+    left: calc(var(--law-axis-x) + var(--ds-space-2) + min(var(--law-stack, 0), 3) * 1.125rem);
+    width: 1rem;
+    height: 2px;
+  }
+
+  /* Architectural Obsidian TimeRail: 0px radius, 2px copper top rule, flat matte ground. */
+  .ds-law-axis--live {
+    --law-axis-x: 2.75rem;
+    --law-axis-now: 7rem;
+    --law-band-rest: color-mix(in srgb, var(--ds-fixed-paper) 22%, transparent);
+    box-sizing: border-box;
+    padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
+    border: var(--ds-border-width) solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
+    border-top: 2px solid var(--ds-night-ember, var(--ds-reg-copper));
+    border-radius: 0;
+    background: var(--ds-reg-ink-night);
+  }
+
+  .ds-law-axis--live .ds-law-axis__track {
+    top: var(--law-axis-now);
+    height: calc(100% - var(--law-axis-now));
+    cursor: pointer;
+  }
+
+  .ds-law-axis__now {
+    position: absolute;
+    top: calc(var(--law-axis-now) * -1);
+    right: 0;
+    left: 0;
+    display: block;
+    margin: 0;
+    font-family: var(--ds-font-display);
+  }
+
+  .ds-law-axis__now-year {
+    display: block;
+    width: fit-content;
+    background: linear-gradient(180deg, var(--ds-night-sand), var(--ds-fixed-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: var(--ds-text-headline);
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Under the pointer the year is paper: a look ahead, not where the reader is. */
+  .ds-law-axis__now[data-peek] .ds-law-axis__now-year {
+    background: none;
+    color: var(--ds-fixed-paper);
+  }
+
+  .ds-law-axis__now-name {
+    display: -webkit-box;
+    margin-top: var(--ds-space-2);
+    overflow: hidden;
+    font-size: var(--ds-text-body-sm);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: var(--ds-tracking-title);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Where the reader is: a line of light across the marks, with a copper bead on the axis. */
+  .ds-law-axis__cursor,
+  .ds-law-axis__peek {
+    position: absolute;
+    top: var(--at);
+    left: calc(var(--law-axis-x) - var(--ds-space-3));
+    display: block;
+    width: 6rem;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .ds-law-axis__cursor[hidden],
+  .ds-law-axis__peek[hidden] {
+    display: none;
+  }
+
+  .ds-law-axis__cursor {
+    background: linear-gradient(90deg, transparent, var(--ds-fixed-paper) 14% 70%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--ds-fixed-paper) 70%, transparent);
+    transition: top 0.35s var(--ds-ease-entrance);
+  }
+
+  .ds-law-axis__cursor::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: calc(var(--ds-space-3) - 4px);
+    width: 9px;
+    height: 9px;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-fixed-accent);
+    box-shadow:
+      0 0 0 2px var(--ds-night-ink),
+      0 0 14px var(--ds-fixed-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-law-axis__cursor::after {
+      animation: ds-law-bead 2.4s ease-in-out infinite;
+    }
+  }
+
+  .ds-law-axis__peek {
+    background: color-mix(in srgb, var(--ds-fixed-paper) 50%, transparent);
+  }
+
+  .ds-law-axis__tick,
+  .ds-law-axis__tick--minor {
+    display: block;
+    left: 0;
+    width: calc(var(--law-axis-x) - var(--ds-space-2));
+    transform: translateY(-50%);
+    text-align: right;
+  }
+
+  /* The era's name stands beside the head of its bar, with how many entries it holds. */
+  .ds-law-axis__era {
+    display: block;
+    left: calc(var(--law-axis-x) + 4.75rem);
+    right: 0;
+    transform: translateY(-0.2em);
+    font-family: var(--ds-font-display);
+    font-size: var(--ds-text-body-sm);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: var(--ds-tracking-title);
+    text-wrap: balance;
+  }
+
+  /* One line an era, its count after its name, so two eras a decade apart do not touch. */
+  .ds-law-axis--live .ds-law-axis__era {
+    left: calc(var(--law-axis-x) + 5.25rem);
+    color: var(--ds-ink-muted);
+    font-size: var(--ds-text-caption);
+    white-space: nowrap;
+  }
+
+  .ds-law-axis--live .ds-law-axis__count {
+    display: inline;
+    margin: 0 0 0 var(--ds-space-2);
+  }
+
+  /* A law whose row is on screen is a heavier stroke as well as a lit one. */
+  .ds-law-axis--live .ds-law-axis__mark[data-on] {
+    height: 3px;
+  }
+
+  .ds-law-axis__count {
+    display: block;
+    margin-top: var(--ds-space-1);
+    color: var(--ds-ink-muted);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-caption);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* A long stretch with nothing in it yet is said, in the middle of the stretch. */
+  .ds-law-axis__gap {
+    display: flex;
+    align-items: center;
+    left: calc(var(--law-axis-x) + var(--ds-space-2));
+    right: 0;
+    height: var(--span);
+    color: var(--ds-ink-muted);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .ds-law-axis__legend {
+    display: none;
+  }
+}
+
+/* The era being read has its name in full ink; the rest wait muted. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) {
+    .ds-law-axis--live .ds-law-axis__era {
+      animation: ds-law-era-named linear both;
+      animation-range: entry 20% exit 80%;
+    }
+  }
+}
+
+@keyframes ds-law-era-named {
+  0%,
+  100% {
+    color: var(--ds-ink-muted);
+  }
+
+  12%,
+  88% {
+    color: var(--ds-ink);
+  }
+}
+
+/* The marks draw in down the rail, once. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .ds-law-axis--live .ds-law-axis__mark {
+    transform-origin: left center;
+    animation: ds-law-mark-in 0.5s var(--ds-ease-entrance) both;
+    animation-delay: calc(var(--law-i, 0) * 8ms);
+  }
+}
+
+/* Without script nothing follows the reader, so the rail is the still picture alone. */
+@media (scripting: none) {
+  .ds-law-axis--live {
+    --law-axis-now: 0rem;
+  }
+
+  .ds-law-axis--live .ds-law-axis__now,
+  .ds-law-axis--live .ds-law-axis__cursor {
+    display: none;
+  }
+}
+
+@keyframes ds-law-bead {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--ds-night-ink),
+      0 0 4px var(--ds-fixed-accent);
+  }
+}
+
+@keyframes ds-law-mark-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-law-axis__cursor {
+    transition: none;
+  }
+}

@@ -411,8 +411,9 @@ mean the draft was written to a shape.
 
 Research → evidence review → draft → prose review → adversarial review → exact final
 revision check → applicable validation → publication. A factual change
-returns to evidence review. Use a separate reviewer for consequential disputed claims;
-self-review must be identified as such. Review is not permission to publish.
+returns to evidence review. Use a separate reviewing session for consequential disputed claims, as the fact protocol
+defines one: a person, another agent, a different model or a fresh-context session that
+meets its conditions. Self-review must be identified as such. Review is not permission to publish.
 
 Reviewers name the defect and the limit of the supported meaning; the writer rewrites
 the paragraph and it's rechecked. A reviewer's replacement sentence pasted into a draft

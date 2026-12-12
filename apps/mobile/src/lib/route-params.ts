@@ -237,6 +237,9 @@ export const FILTER_STATUS_VALUES = [
   'repealed',
   'struck_down',
   'enjoined',
+  'expired',
+  'superseded',
+  'historical',
 ] as const;
 export type FilterStatusValue = (typeof FILTER_STATUS_VALUES)[number];
 
