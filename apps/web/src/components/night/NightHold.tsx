@@ -22,6 +22,7 @@ import {
   eraLabel,
   kindLabel,
   lightBounds,
+  proofLabel,
   tipLines,
   townHref,
   type Light,
@@ -33,19 +34,98 @@ import { useNightStage } from './NightStage';
 
 void React;
 
-/** Street-level zoom never sharper than the record's stored precision. */
-export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.8, 16.2, 16.4];
+/** Street-level zoom never sharper than the record's stored precision (P-03). */
+export const ZOOM_BY_RANK = [6.5, 9.6, 11.8, 14.2, 15.4, 16.0];
+/** Gentle 3D tilt by precision: broad regions stay readable; exact sites reveal street fabric. */
+const PITCH_BY_RANK = [20, 30, 38, 46, 52, 56];
+
+/**
+ * Unobstructed map padding while the bottom entity summary dock is open, so the focused pin/area
+ * lands dead-center in the visible map canvas without competing with either the list or the dock.
+ */
+function inspectPadding(split: boolean) {
+  const doc = document.querySelector<HTMLElement>('.ds-night-doc');
+  const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
+  if (split && window.matchMedia(SPLIT_FROM).matches) {
+    const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
+    const left = collapsed ? 0 : Math.round(list?.getBoundingClientRect().right ?? 0);
+    const availH = Math.max(0, window.innerHeight - 72);
+    return safePadding({
+      top: 72,
+      right: 64,
+      bottom: Math.min(236, Math.round(availH * 0.34)),
+      left: Math.min(left, Math.max(0, window.innerWidth - 360)),
+    });
+  }
+  if (split && window.matchMedia(ABOVE).matches) {
+    if (collapsed) {
+      return safePadding({
+        top: 56,
+        right: 0,
+        left: 0,
+        bottom: Math.min(260, Math.round(window.innerHeight * 0.42)),
+      });
+    }
+    return safePadding({
+      top: 60,
+      right: 0,
+      left: 0,
+      bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
+    });
+  }
+  return safePadding({ top: 72, right: 64, bottom: 210, left: 0 });
+}
+
+/**
+ * Precision-honest camera flight to a picked entity (P-03, P-04).
+ * Uses MapLibre `flyTo` for long/multi-zoom jumps and crisp `easeTo` for nearby hops or quiet
+ * (sensitivity-class) records. Never zooms sharper than `ZOOM_BY_RANK[light.rank]`.
+ */
+export function focusPickedLight(engine: NightEngine, light: Light, split: boolean) {
+  if (engine.gone) return;
+  engine.asleep = false;
+  engine.orbiting = false;
+  const rank = Math.max(0, Math.min(ZOOM_BY_RANK.length - 1, light.rank));
+  const targetZoom = ZOOM_BY_RANK[rank] ?? 11.8;
+  const targetPitch = light.quiet ? 0 : (PITCH_BY_RANK[rank] ?? 38);
+  const pad = inspectPadding(split);
+  const currentCenter = engine.map.getCenter();
+  const currentZoom = engine.map.getZoom();
+  const distance = Math.hypot(currentCenter.lng - light.c[0], currentCenter.lat - light.c[1]);
+  const zoomDelta = Math.abs(currentZoom - targetZoom);
+  const view = {
+    center: [light.c[0], light.c[1]] as [number, number],
+    zoom: targetZoom,
+    pitch: targetPitch,
+    bearing: light.quiet ? 0 : engine.map.getBearing(),
+    padding: pad,
+  };
+  if (engine.still) {
+    engine.map.jumpTo(view);
+    return;
+  }
+  if (light.quiet || (distance <= 1.2 && zoomDelta <= 2.4)) {
+    engine.map.easeTo({ ...view, duration: light.quiet ? 900 : 750 });
+    return;
+  }
+  engine.map.flyTo({
+    ...view,
+    speed: 1.45,
+    curve: 1.25,
+    maxDuration: 1850,
+  });
+}
 
 /**
  * Full screen is one place, the Archive's map, because that is where the filters are. Asked for
  * on another page it opens there with the camera left where the reader had it. Memory only.
  */
-/** From this width a list and the map stand side by side (56rem = 896px, covers 1000x800 laptops). */
-const SPLIT_FROM = '(min-width: 56rem)';
+/** From this width a list and the map stand side by side (64rem = 1024px, matching records-index.css). */
+const SPLIT_FROM = '(min-width: 64rem)';
 /** Narrower than that, on a window tall enough, the map is pinned above the list instead. */
-const ABOVE = '(max-width: 55.9375rem) and (min-height: 34rem)';
+const ABOVE = '(max-width: 63.9375rem) and (min-height: 34rem)';
 /** The share of the window the map keeps there (`--map-win` in records-index.css). */
-const MAP_WIN = 0.44;
+const MAP_WIN = 0.38;
 
 let wide = false;
 
@@ -64,6 +144,17 @@ export function watchBand(mark: Element | null): (() => void) | undefined {
   return () => {
     observer.disconnect();
     root.style.removeProperty('--night-band');
+  };
+}
+
+/** MapLibre rejects negative or NaN edge insets; clamp every edge to a finite non-negative integer. */
+function safePadding(pad: { top: number; right: number; bottom: number; left: number }) {
+  const clean = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
+  return {
+    top: clean(pad.top),
+    right: clean(pad.right),
+    bottom: clean(pad.bottom),
+    left: clean(pad.left),
   };
 }
 
@@ -90,12 +181,12 @@ function fullPadding() {
     column && column.left > window.innerWidth / 2 ? window.innerWidth - column.left + gap : 0;
   const bottom = dock ? window.innerHeight - dock.top + gap : gap;
   // MapLibre needs some window left between its paddings (a phone on its side has little).
-  return {
+  return safePadding({
     top,
     right,
     left: 0,
     bottom: Math.max(0, Math.min(bottom, window.innerHeight - top - 96)),
-  };
+  });
 }
 
 export function NightHold({
@@ -144,21 +235,26 @@ export function NightHold({
       // When the Google Maps-style Archive drawer is collapsed, give the 3D globe 100% of the viewport.
       if (beside()) {
         const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
-        if (collapsed) return { top: 72, right: 0, bottom: 0, left: 0 };
+        if (collapsed) return safePadding({ top: 72, right: 0, bottom: 0, left: 0 });
         const list = doc?.querySelector<HTMLElement>('.ds-night-doc__sheet');
         const left = Math.round(list?.getBoundingClientRect().right ?? 0);
-        return { top: 72, right: 0, bottom: 0, left: Math.min(left, window.innerWidth - 320) };
+        return safePadding({
+          top: 72,
+          right: 0,
+          bottom: 0,
+          left: Math.min(left, Math.max(0, window.innerWidth - 320)),
+        });
       }
       if (wide && !beside()) return fullPadding();
       if (above() && !wide) {
         const collapsed = doc?.getAttribute('data-drawer-collapsed') === 'true';
-        if (collapsed) return { top: 56, right: 0, left: 0, bottom: 72 };
-        return {
+        if (collapsed) return safePadding({ top: 56, right: 0, left: 0, bottom: 72 });
+        return safePadding({
           top: 72,
           right: 0,
           left: 0,
           bottom: Math.round(window.innerHeight * (1 - MAP_WIN)),
-        };
+        });
       }
       const band = top.offsetHeight;
       // Hidden in full screen, where the map has the whole window.
@@ -175,7 +271,7 @@ export function NightHold({
       };
       // MapLibre needs some window left between its paddings.
       pad.bottom = Math.min(pad.bottom, window.innerHeight - pad.top - 96);
-      return pad;
+      return safePadding(pad);
     };
 
     engine.asleep = false;
@@ -254,10 +350,9 @@ export function NightHold({
     let asleep = false;
     const onScroll = () => {
       const band = top.offsetHeight;
-      // Pinned above the list, the map rests only once the page has moved on to the footer.
-      const gone = above()
-        ? window.scrollY > window.innerHeight * 0.6
-        : !beside() && window.scrollY > band;
+      // Pinned above the list (mobile Archive) or beside it (desktop Archive): the map stays
+      // visible in the viewport as the list scrolls, so keep the stage awake.
+      const gone = above() || beside() ? false : window.scrollY > band;
       if (gone !== asleep) {
         asleep = gone;
         engine.asleep = gone;
@@ -374,19 +469,110 @@ function HoldSteer({
     engine.map.rotateTo(by === 0 ? 0 : engine.map.getBearing() + by, { duration: 500 });
   };
   const [picked, setPicked] = useState<Light | null>(null);
+  const [pickedPhoto, setPickedPhoto] = useState<string | null>(null);
+  const [pickedSummary, setPickedSummary] = useState<{
+    readonly id: string;
+    readonly text: string;
+    readonly state: 'loading' | 'ready' | 'empty';
+  } | null>(null);
   const tipRef = useRef<HTMLParagraphElement | null>(null);
+
+  // Mark the archive document and active list row while the summary dock is open.
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('main.ds-records');
+    document
+      .querySelectorAll<HTMLElement>('[data-record-id][data-selected="true"]')
+      .forEach((el) => {
+        delete el.dataset.selected;
+      });
+    if (picked) {
+      if (main) {
+        main.dataset.inspecting = 'true';
+        main.dataset.selectedId = picked.id;
+      }
+      const row = document.querySelector<HTMLElement>(
+        `[data-record-id="${CSS.escape(picked.id)}"]`,
+      );
+      if (row) row.dataset.selected = 'true';
+    } else if (main) {
+      delete main.dataset.inspecting;
+      delete main.dataset.selectedId;
+    }
+    return () => {
+      if (main) {
+        delete main.dataset.inspecting;
+        delete main.dataset.selectedId;
+      }
+      document
+        .querySelectorAll<HTMLElement>('[data-record-id][data-selected="true"]')
+        .forEach((el) => {
+          delete el.dataset.selected;
+        });
+    };
+  }, [picked]);
+
+  // Load the picked record's published summary (and reuse any thumbnail/summary already in the list DOM).
+  useEffect(() => {
+    if (!picked) {
+      setPickedSummary(null);
+      setPickedPhoto(null);
+      return undefined;
+    }
+    const id = picked.id;
+    const rowEl = document.querySelector<HTMLElement>(`[data-record-id="${CSS.escape(id)}"]`);
+    const existingPhoto =
+      rowEl?.querySelector<HTMLImageElement>('img.ds-thumb__img')?.getAttribute('src') ?? null;
+    const existingSummary =
+      rowEl?.querySelector<HTMLElement>('.ds-record__summary')?.textContent?.trim() ?? '';
+    setPickedPhoto(existingPhoto);
+
+    if (existingSummary.length > 0) {
+      setPickedSummary({ id, text: existingSummary, state: 'ready' });
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setPickedSummary({ id, text: '', state: 'loading' });
+    fetch(`/atlas/lights?id=${encodeURIComponent(id)}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error('summary'))))
+      .then((body: { summary?: string }) => {
+        const text = typeof body.summary === 'string' ? body.summary.trim() : '';
+        setPickedSummary({ id, text, state: text.length > 0 ? 'ready' : 'empty' });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setPickedSummary({ id, text: '', state: 'empty' });
+        }
+      });
+    return () => controller.abort();
+  }, [picked]);
+
+  const stepPicked = (direction: -1 | 1) => {
+    if (!picked || !lights || lights.length < 2) return;
+    const idx = lights.findIndex((item) => item.id === picked.id);
+    if (idx < 0) return;
+    const next = lights[(idx + direction + lights.length) % lights.length];
+    if (!next) return;
+    setPicked(next);
+    engine.select(next);
+    focusPickedLight(engine, next, split);
+    document
+      .querySelector(`[data-record-id="${CSS.escape(next.id)}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: engine.still ? 'auto' : 'smooth' });
+  };
 
   useEffect(() => {
     engine.onPick = (light) => {
       if (light.id === own?.id) return;
-      // One card at a time: the pressed light's, never its hover card beside it.
+      // One summary at a time: hide hover tooltip when an entity is selected.
       if (tipRef.current) tipRef.current.hidden = true;
       setPicked(light);
       engine.select(light);
-      // Where the page lists this record, the list comes to its row.
+      focusPickedLight(engine, light, split);
+      // Where the page lists this record, bring its row gently into view without jumping the page.
       document
         .querySelector(`[data-record-id="${CSS.escape(light.id)}"]`)
-        ?.scrollIntoView({ block: 'center', behavior: engine.still ? 'auto' : 'smooth' });
+        ?.scrollIntoView({ block: 'nearest', behavior: engine.still ? 'auto' : 'smooth' });
     };
     // A touch has no hover: a tap is a press, and it gets the card alone.
     const touch = window.matchMedia('(hover: none)');
@@ -400,14 +586,21 @@ function HoldSteer({
       });
       tip.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     };
+    engine.onBlank = () => {
+      setPicked(null);
+      engine.select(own);
+    };
     engine.onTown = (place) => router.push(townHref(place));
     return () => {
       engine.onPick = null;
+      engine.onBlank = null;
       engine.onHover = null;
       engine.onTown = null;
     };
-  }, [engine, own, router]);
+  }, [engine, own, router, split]);
 
+  // Full-screen state effect: must NOT depend on `picked`, otherwise selecting an entity fires a
+  // synthetic `resize` on the next animation frame that cancels `focusPickedLight`'s camera flight.
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.ds-night');
     if (!root) return undefined;
@@ -422,22 +615,28 @@ function HoldSteer({
     }
     // The hold measures the room the map has from the page; it has just changed.
     const raf = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    const onKey = (event: KeyboardEvent) => {
-      // An open filter menu takes Escape first.
-      if (
-        event.key === 'Escape' &&
-        full &&
-        !document.querySelector('.ds-records-toolbar [aria-expanded="true"]')
-      )
-        toggle();
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('keydown', onKey);
       delete root.dataset.map;
     };
   }, [engine, full, split]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (picked) {
+        setPicked(null);
+        engine.select(own);
+        return;
+      }
+      // An open filter menu takes Escape first.
+      if (full && !document.querySelector('.ds-records-toolbar [aria-expanded="true"]')) toggle();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [engine, full, own, picked]);
 
   // Opened without a list beside it, full screen frames what the list holds in the room its
   // controls leave: the band's camera on a phone is the low orbit, with the country at its top.
@@ -575,20 +774,83 @@ function HoldSteer({
       </p>
       <div aria-live="polite">
         {picked ? (
-          <aside className="ds-night-pick ds-night-glass" aria-label="Chosen record">
-            <p className="ds-night-eyebrow">
-              {kindLabel(picked.kind)} · {eraLabel(picked)}
-            </p>
-            <h2>{picked.name}</h2>
-            <p className="ds-night-note">{placedWords(picked)}</p>
-            <p className="ds-night-actions">
-              <Link className="ds-night-btn is-primary" href={picked.href}>
-                Open the record
-              </Link>
-              <button className="ds-night-btn" type="button" onClick={close}>
-                Close
-              </button>
-            </p>
+          <aside
+            className={pickedPhoto ? 'ds-night-pick ds-night-pick--photo' : 'ds-night-pick'}
+            aria-label="Record summary"
+          >
+            <span className="ds-night-pick__grab" aria-hidden="true" />
+            {pickedPhoto ? (
+              <figure className="ds-night-pick__photo">
+                {/* eslint-disable-next-line @next/next/no-img-element -- rights-cleared archive thumbnail */}
+                <img src={pickedPhoto} alt="" decoding="async" />
+              </figure>
+            ) : null}
+            <div className="ds-night-pick__main">
+              <div className="ds-night-pick__top">
+                <p className="ds-night-pick__kicker">
+                  <span>{kindLabel(picked.kind)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{eraLabel(picked)}</span>
+                </p>
+                <div className="ds-night-pick__controls">
+                  {lights && lights.length > 1 ? (
+                    <nav className="ds-night-pick__stepper" aria-label="Step through records">
+                      <button
+                        className="ds-night-pick__step"
+                        type="button"
+                        aria-label="Previous record"
+                        title="Previous record"
+                        onClick={() => stepPicked(-1)}
+                      >
+                        <Glyph d="M15 6l-6 6 6 6" />
+                      </button>
+                      <button
+                        className="ds-night-pick__step"
+                        type="button"
+                        aria-label="Next record"
+                        title="Next record"
+                        onClick={() => stepPicked(1)}
+                      >
+                        <Glyph d="M9 6l6 6-6 6" />
+                      </button>
+                    </nav>
+                  ) : null}
+                  <button
+                    className="ds-night-pick__close"
+                    type="button"
+                    aria-label="Close record summary"
+                    title="Close (Esc)"
+                    onClick={close}
+                  >
+                    <Glyph d="M6 6l12 12M18 6 6 18" />
+                  </button>
+                </div>
+              </div>
+
+              <h2 className="ds-night-pick__name">{picked.name}</h2>
+
+              {pickedSummary?.id === picked.id && pickedSummary.state === 'loading' ? (
+                <p className="ds-night-pick__summary ds-night-pick__summary--loading">
+                  Loading summary…
+                </p>
+              ) : pickedSummary?.id === picked.id && pickedSummary.text ? (
+                <p className="ds-night-pick__summary">{pickedSummary.text}</p>
+              ) : null}
+
+              <div className="ds-night-pick__meta">
+                <p className="ds-night-pick__facts">
+                  {picked.place ? <strong>{picked.place}</strong> : null}
+                  {picked.place ? <span aria-hidden="true">·</span> : null}
+                  <span>{placedWords(picked)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{proofLabel(picked)}</span>
+                </p>
+                <Link className="ds-night-pick__cta" href={picked.href}>
+                  <span>Full record</span>
+                  <Glyph d="M5 12h14M13 6l6 6-6 6" />
+                </Link>
+              </div>
+            </div>
           </aside>
         ) : null}
       </div>

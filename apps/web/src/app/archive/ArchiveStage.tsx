@@ -18,7 +18,15 @@ import Link from 'next/link';
 import { KindMark } from '../../components/night/NightCloth';
 import { PLACE_EVENT } from '../../components/night/NightPlace';
 import { spelled } from '../../lib/night/place-suggest';
-import { eraLabel, kindLabel, lightBounds, type Light } from '../../lib/night/lights';
+import {
+  eraLabel,
+  kindLabel,
+  lightBounds,
+  proofLabel,
+  RANK_PRECISION,
+  type Light,
+} from '../../lib/night/lights';
+import { precisionInWords } from '../../lib/map-experience/geo-precision';
 import { useRouter } from 'next/navigation';
 import { NightHold } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
@@ -88,43 +96,43 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
     const onEnter = (event: Event) => {
       const light = rowLight(event.target);
       if (!light || engine.selected === light) return;
+      // Hover and focus highlight the pin on the map without moving the camera.
+      // Camera movement is always an explicit reader action (pin click or "Show on map").
       engine.select(light);
-      // The row's light, where the reader can see which one it is. Not while the band is off
-      // the window, and never as a flight under "Hold still".
-      if (engine.asleep) return;
-      // Beside the list the map is the reader's own view: a light already in it is picked out
-      // where it is, and the map moves only for one that is out of sight.
-      const at = engine.map.project([light.c[0], light.c[1]]);
-      const box = engine.map.getCanvas().getBoundingClientRect();
-      const left = Number(engine.map.getPadding().left) || 0;
-      if (
-        left > 0 &&
-        at.x > left + 24 &&
-        at.x < box.width - 24 &&
-        at.y > 96 &&
-        at.y < box.height - 24
-      )
-        return;
-      engine.map.easeTo({
-        center: [light.c[0], light.c[1]],
-        zoom: Math.max(engine.map.getZoom(), 6.2),
-        duration: engine.still ? 0 : 900,
-      });
     };
     const onLeave = (event: Event) => {
       if (!rowLight(event.target) || rowLight((event as FocusEvent).relatedTarget)) return;
-      engine.select(null);
+      const selectedId = document.querySelector<HTMLElement>('main.ds-records')?.dataset.selectedId;
+      engine.select((selectedId && byId.get(selectedId)) || null);
       engine.showEra(era);
+    };
+    const onRecordClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const row =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-record-id]')
+          : null;
+      const id = row?.dataset.recordId;
+      if (!id) return;
+      const light = byId.get(id);
+      if (!light) return;
+      // Plain click on a list row selects the entity, flies the map to its precision-honest zoom,
+      // and opens the bottom exhibit dock. Cmd/Ctrl/middle-click still opens the full record.
+      event.preventDefault();
+      engine.onPick?.(light);
     };
     document.addEventListener('pointerover', onEnter);
     document.addEventListener('focusin', onEnter);
     document.addEventListener('pointerout', onLeave);
     document.addEventListener('focusout', onLeave);
+    document.addEventListener('click', onRecordClick);
     return () => {
       document.removeEventListener('pointerover', onEnter);
       document.removeEventListener('focusin', onEnter);
       document.removeEventListener('pointerout', onLeave);
       document.removeEventListener('focusout', onLeave);
+      document.removeEventListener('click', onRecordClick);
       document.removeEventListener('click', onLink);
       engine.decadeInput(null);
       engine.only(null);
@@ -217,7 +225,7 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
               ) : (
                 <ol className="ds-night-rows">
                   {view.shown.map((light) => (
-                    <li key={light.id}>
+                    <li key={light.id} className="ds-night-rows__item">
                       <Link
                         className="ds-night-row"
                         href={light.href}
@@ -225,10 +233,17 @@ export function ArchiveStage({ ids, matched, decadeHrefs, span }: ArchiveStagePr
                         data-record-id={light.id}
                       >
                         <KindMark kind={light.kind} />
-                        <b>{light.name}</b>
+                        <span className="ds-night-row__head">
+                          <b>{light.name}</b>
+                          <span className="ds-night-row__era">{eraLabel(light)}</span>
+                        </span>
                         <small>
-                          {kindLabel(light.kind)} · {light.place} · {eraLabel(light)}
+                          {kindLabel(light.kind)} · {light.place}
                         </small>
+                        <span className="ds-night-row__proof">
+                          {proofLabel(light)} ·{' '}
+                          {precisionInWords(RANK_PRECISION[light.rank] ?? 'city')}
+                        </span>
                       </Link>
                     </li>
                   ))}

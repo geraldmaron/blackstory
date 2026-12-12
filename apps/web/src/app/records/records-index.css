@@ -498,11 +498,12 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-records .ds-night-doc__top {
     display: block;
     min-height: 0;
-    padding-block: calc(var(--night-bar) + var(--ds-space-5)) 0;
+    padding-block: var(--ds-space-4) 0;
   }
 
   /* The caption is the column's own head here, not a glass card over the map. */
   .ds-records .ds-night-doc__top .ds-night-card,
+  .ds-records .ds-night-doc__top .ds-night-card.ds-night-glass,
   .ds-records .ds-night-doc__top .ds-night-card:has(.ds-archive-head > .ds-opening) {
     width: 100%;
     padding: 0;
@@ -563,18 +564,85 @@ body:has(.ds-records) .ds-reading-progress {
     }
   }
 
-  /* The map's own furniture stays with the map pane while the list scrolls. */
-  .ds-records .ds-night-zoom,
-  .ds-records .ds-night-pick {
-    position: fixed;
+  /* Compact-rich row inside the split drawer: 4.5rem mark so titles and places have room to breathe. */
+  .ds-records .ds-record__link {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'mark name decade'
+      'mark place place'
+      'summary summary summary'
+      'foot foot foot';
+    gap: var(--ds-space-1) var(--ds-space-3);
+    padding-block: var(--ds-space-4);
   }
 
+  .ds-records .ds-record__mark {
+    align-self: start;
+  }
+
+  .ds-records .ds-record__kind-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ds-records .ds-record__kind-word {
+    text-align: center;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .ds-records .ds-record__name {
+    font-size: var(--ds-text-subtitle);
+  }
+
+  .ds-records .ds-record__decade {
+    font-size: var(--ds-text-body);
+  }
+
+  /* The map's own furniture stays with the map pane while the list scrolls. */
   .ds-records .ds-night-zoom {
+    position: fixed;
     right: var(--ds-space-5);
   }
 
-  .ds-records .ds-night-pick {
-    right: calc(var(--ds-space-5) + 3.75rem);
+  /* Unified desktop bottom exhibit dock (>= 1024px): stays anchored along the bottom of the map
+     pane so the list remains 100% visible and clickable while the zoomed pin sits centered above. */
+  .ds-records:not([data-drawer-collapsed='true']) .ds-night-pick {
+    position: fixed;
+    top: auto;
+    right: calc(var(--ds-space-5) + 3.5rem);
+    bottom: var(--ds-space-5);
+    left: calc(var(--bs-drawer-w, var(--split)) + var(--ds-space-5));
+    z-index: 30; /* local: bottom exhibit dock over map, clear of drawer and zoom stack */
+    width: auto;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* Desktop with drawer collapsed (#map): dock spans cleanly along the bottom of the full map. */
+  .ds-records[data-drawer-collapsed='true'] .ds-night-pick {
+    position: fixed;
+    top: auto;
+    right: calc(var(--ds-space-5) + 3.5rem);
+    bottom: var(--ds-space-5);
+    left: var(--ds-space-5);
+    z-index: 30; /* local: bottom exhibit dock over full map, clear of zoom stack */
+    width: auto;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* While inspecting a single entity, recede the archive-wide decade ribbon so the dock has
+     uncontested room at every desktop width (1024px through ultrawide). */
+  .ds-night:has(main.ds-records[data-inspecting='true']) .ds-night-ribbon {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Highlight the selected list row so the list, map pin, and bottom dock read as one unit. */
+  .ds-records [data-record-id][data-selected='true'] {
+    background: color-mix(in srgb, var(--bs-copper) 14%, var(--bs-ink-elev)) !important;
+    box-shadow: inset 3px 0 0 var(--bs-copper);
   }
 
   .ds-night:has(.ds-records) .ds-night-ribbon {
@@ -602,12 +670,12 @@ body:has(.ds-records) .ds-reading-progress {
  */
 @media (max-width: 63.9375rem) and (min-height: 34rem) {
   .ds-night:has(.ds-records) {
-    --map-win: 44svh;
+    --map-win: 38svh;
   }
 
   html:has(.ds-night:not([data-map='full']) .ds-records) {
     /* --map-win: a row scrolled or tabbed to stops under the map, not behind it. */
-    scroll-padding-top: calc(44svh + var(--ds-space-4));
+    scroll-padding-top: calc(38svh + var(--ds-space-4));
   }
 
   .ds-night-doc.ds-records {
@@ -633,7 +701,7 @@ body:has(.ds-records) .ds-reading-progress {
     background: var(--ds-night-ink);
   }
 
-  .ds-night:not([data-map='full']):has(.ds-records) :is(.ds-night-zoom, .ds-night-pick) {
+  .ds-night:not([data-map='full']):has(.ds-records) .ds-night-zoom {
     position: fixed;
     z-index: 13; /* local: night stage layer: over the pinned map, under the header */
   }
@@ -661,10 +729,11 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-records .ds-night-doc__top {
     display: block;
     min-height: 0;
-    padding: var(--ds-space-5) var(--ds-space-4) 0;
+    padding: var(--ds-space-3) var(--ds-space-4) 0;
   }
 
-  .ds-records .ds-night-doc__top .ds-night-card {
+  .ds-records .ds-night-doc__top .ds-night-card,
+  .ds-records .ds-night-doc__top .ds-night-card.ds-night-glass {
     width: 100%;
     padding: 0;
     border: 0;
@@ -728,6 +797,12 @@ body:has(.ds-records) .ds-reading-progress {
     top: calc(var(--night-bar) + var(--ds-space-2));
     bottom: auto;
   }
+}
+
+/* Hide the mobile "Full map" floating pill while the bottom-sheet Inspector is open so it
+   never overlaps the Inspector's action bar. */
+.ds-records[data-inspecting='true'] .bs-drawer-mobile-fab {
+  display: none;
 }
 
 /* —— what the map shows ——————————————————————————————————————————————————————————————————

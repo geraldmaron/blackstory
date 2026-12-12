@@ -26,6 +26,8 @@ export type StudioMapCanvasProps = {
   readonly primaryCoords: readonly [number, number];
   readonly nearbySites: readonly StudioNearbySite[];
   readonly activeSiteId: string | null;
+  /** Hovered/focused nearby site: highlights the pin without moving the camera. */
+  readonly hoveredSiteId?: string | null;
   readonly onSelectSite?: (id: string | null) => void;
   readonly preset?: StudioCameraPreset;
   readonly interactive?: boolean;
@@ -99,6 +101,7 @@ export function StudioMapCanvas({
   primaryCoords,
   nearbySites,
   activeSiteId,
+  hoveredSiteId = null,
   onSelectSite,
   preset = 'sanctuary',
   interactive = true,
@@ -260,20 +263,29 @@ export function StudioMapCanvas({
     }
   }, [preset, primaryCoords, activeSiteId]);
 
-  // Sync active nearby site arc + camera choreography
+  // Sync hovered/active pin highlight without moving the camera
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-
     const nearbySrc = map.getSource('studio-nearby') as GeoJSONSource | undefined;
     nearbySrc?.setData({
       type: 'FeatureCollection',
       features: nearbySites.map((site) => ({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [site.coords[0], site.coords[1]] },
-        properties: { id: site.id, name: site.name, active: site.id === activeSiteId },
+        properties: {
+          id: site.id,
+          name: site.name,
+          active: site.id === activeSiteId || site.id === hoveredSiteId,
+        },
       })),
     });
+  }, [activeSiteId, hoveredSiteId, nearbySites]);
+
+  // Sync active nearby site arc + camera choreography (explicit selection only, never hover)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
 
     const arcSrc = map.getSource('studio-arc') as GeoJSONSource | undefined;
     const target = nearbySites.find((site) => site.id === activeSiteId);

@@ -97,6 +97,8 @@ export class NightEngine {
   /** The name the header shows when no record is chosen. */
   whereName: () => string = () => 'United States';
   onPick: ((light: Light) => void) | null = null;
+  /** Empty map clicked (neither a light nor a town): dismisses an open Inspector. */
+  onBlank: (() => void) | null = null;
   /** A town count was pressed: the place its records share. */
   onTown: ((place: string) => void) | null = null;
   /** The light under the pointer, or null once it has left one; `at` is in the map's own pixels. */
@@ -210,7 +212,8 @@ export class NightEngine {
       const light = this.lightAt(event.point.x, event.point.y, 14);
       if (light) return this.onPick(light);
       const town = this.townAt(event.point.x, event.point.y);
-      if (town) this.onTown?.(town.place);
+      if (town) return this.onTown?.(town.place);
+      this.onBlank?.();
     });
     map.on('mousemove', (event) => {
       if (!this.onPick) return;

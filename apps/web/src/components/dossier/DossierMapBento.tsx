@@ -64,6 +64,7 @@ export function DossierMapBento({
   const [fetchedLights, setFetchedLights] = useState<readonly Light[] | null>(null);
   const [mapExpanded, setMapExpanded] = useState(false);
   const [activeSiteId, setActiveSiteId] = useState<string | null>(null);
+  const [hoveredSiteId, setHoveredSiteId] = useState<string | null>(null);
   // Respect P-03 precision: start wider for city/county/state records
   const defaultPreset: StudioCameraPreset =
     light.rank >= 4 ? 'sanctuary' : light.rank >= 2 ? 'district' : 'coast';
@@ -162,6 +163,7 @@ export function DossierMapBento({
               primaryCoords={light.c}
               nearbySites={nearbySites}
               activeSiteId={activeSiteId}
+              hoveredSiteId={hoveredSiteId}
               onSelectSite={(id) => setActiveSiteId((prev) => (prev === id ? null : id))}
               preset={preset}
               interactive={!quiet}
@@ -207,17 +209,18 @@ export function DossierMapBento({
           </div>
 
           {nearbySites.length > 0 ? (
-            <ul className="bs-nearby-list" onMouseLeave={() => setActiveSiteId(null)}>
+            <ul className="bs-nearby-list" onMouseLeave={() => setHoveredSiteId(null)}>
               {nearbySites.map((site) => {
-                const active = activeSiteId === site.id;
+                const active = activeSiteId === site.id || hoveredSiteId === site.id;
                 return (
                   <li key={site.id}>
                     <Link
                       href={site.href}
                       prefetch={false}
                       className={`bs-nearby-row ${active ? 'bs-nearby-row--active' : ''}`}
-                      onMouseEnter={() => setActiveSiteId(site.id)}
-                      onFocus={() => setActiveSiteId(site.id)}
+                      onMouseEnter={() => setHoveredSiteId(site.id)}
+                      onFocus={() => setHoveredSiteId(site.id)}
+                      onBlur={() => setHoveredSiteId(null)}
                     >
                       <span>
                         <span className="bs-nearby-row__name">{site.name}</span>
@@ -277,6 +280,7 @@ export function DossierMapBento({
             primaryCoords={light.c}
             nearbySites={nearbySites}
             activeSiteId={activeSiteId}
+            hoveredSiteId={hoveredSiteId}
             onSelectSite={(id) => setActiveSiteId((prev) => (prev === id ? null : id))}
             preset={preset}
             interactive={!quiet}
@@ -311,16 +315,17 @@ export function DossierMapBento({
           <ul
             className="bs-nearby-list"
             style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}
-            onMouseLeave={() => setActiveSiteId(null)}
+            onMouseLeave={() => setHoveredSiteId(null)}
           >
             {nearbySites.slice(0, 4).map((site) => (
               <li key={site.id}>
                 <Link
                   href={site.href}
                   prefetch={false}
-                  className={`bs-nearby-row ${activeSiteId === site.id ? 'bs-nearby-row--active' : ''}`}
-                  onMouseEnter={() => setActiveSiteId(site.id)}
-                  onFocus={() => setActiveSiteId(site.id)}
+                  className={`bs-nearby-row ${activeSiteId === site.id || hoveredSiteId === site.id ? 'bs-nearby-row--active' : ''}`}
+                  onMouseEnter={() => setHoveredSiteId(site.id)}
+                  onFocus={() => setHoveredSiteId(site.id)}
+                  onBlur={() => setHoveredSiteId(null)}
                 >
                   <span>
                     <span className="bs-nearby-row__name">{site.name}</span>
