@@ -143,3 +143,42 @@ test('cleanExplorerText replaces prose dashes and number ranges cleanly', () => 
   assert.equal(cleanExplorerText('1869–2025 — Federal House'), '1869-2025: Federal House');
   assert.equal(cleanExplorerText('A — B'), 'A: B');
 });
+
+test('buildDataExplorerModel prefers the archive density summary over raw archive rows', async () => {
+  let rawRowsRead = false;
+  const model = await buildDataExplorerModel({
+    loadIndicators: async () => ({ bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE }),
+    loadTimeline: async () => null,
+    loadPresidents: async () => [],
+    loadLegal: async () => seedLegalCatalog(),
+    loadArchiveDensity: async () => ({
+      byDecade: [{ decade: 1960, count: 7 }],
+      countsByState: { MS: 5 },
+    }),
+    loadArchive: async () => {
+      rawRowsRead = true;
+      return { data: [] };
+    },
+    currentYear: 2026,
+  });
+  assert.equal(rawRowsRead, false);
+  assert.deepEqual(model.archiveByDecade, [{ decade: 1960, count: 7 }]);
+  assert.equal(model.states.find((s) => s.code === 'MS')?.archiveCount, 5);
+  assert.equal(model.states.find((s) => s.code === 'IL')?.archiveCount, 0);
+});
+
+test('buildDataExplorerModel shows empty archive counts when the summary read fails', async () => {
+  const model = await buildDataExplorerModel({
+    loadIndicators: async () => ({ bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE }),
+    loadTimeline: async () => null,
+    loadPresidents: async () => [],
+    loadLegal: async () => seedLegalCatalog(),
+    loadArchiveDensity: async () => {
+      throw new Error('catalog unavailable');
+    },
+    currentYear: 2026,
+  });
+  assert.equal(model.archiveByDecade.length, 24);
+  assert.ok(model.archiveByDecade.every((d) => d.count === 0));
+  assert.ok(model.states.every((s) => s.archiveCount === 0));
+});

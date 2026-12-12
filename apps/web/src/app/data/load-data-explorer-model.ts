@@ -25,16 +25,20 @@ import { loadLegalCatalog, type LegalCatalogSource } from '../../lib/legal/publi
 import { buildPresidentialEraContext } from '../../lib/presidents/presidential-context';
 import { PRESIDENTIAL_SCORECARD_MAP } from '../../lib/presidents/presidential-scorecards';
 import { IMPACT_VECTOR_MAP, type ImpactVectorKey } from '../../lib/presidents/presidential-scoring';
-import { loadRecordsCatalog } from '../../lib/records/records-catalog';
 import { resolveStoryCollection } from '../../lib/stories/source';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { termSpans } from '../presidents/(index)/term-spans';
 import type { FigureId } from '../../components/data/figures/figure-ids';
 import { formatDataPageValue } from '../../components/data/chart-utils';
+import {
+  summarizeArchiveDensity,
+  type ArchiveCatalogEntryLike,
+  type ArchiveDensitySummary,
+} from './archive-density';
+import { loadArchiveDensity } from './archive-density-source';
 import type {
   DataExplorerModel,
   ExplorerAnnotation,
-  ExplorerArchiveDecadeBucket,
   ExplorerBreak,
   ExplorerDomain,
   ExplorerLawEvent,
@@ -49,6 +53,7 @@ import type {
   ExplorerTrackSeries,
 } from './explorer-types';
 
+export type { ArchiveCatalogEntryLike, ArchiveDensitySummary } from './archive-density';
 export { EXPLORER_DOMAIN_LABELS } from './explorer-types';
 export type {
   DataExplorerModel,
@@ -414,67 +419,17 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
   ];
 }
 
-export type ArchiveCatalogEntryLike = {
-  readonly jurisdictionState?: string;
-  readonly locationLabel?: string;
-  readonly eraBuckets?: readonly string[];
-};
-
 const STATE_BY_CODE = new Map(US_STATES.map((s) => [s.postalCode.toUpperCase(), s]));
 const STATE_BY_NAME = new Map(US_STATES.map((s) => [s.name.toLowerCase(), s]));
 const STATE_BY_FIPS = new Map(US_STATES.map((s) => [s.fips, s]));
 
-function resolveStateCode(row: ArchiveCatalogEntryLike): string | undefined {
-  const candidates = [row.jurisdictionState, row.locationLabel];
-  for (const raw of candidates) {
-    if (!raw) continue;
-    const trimmed = raw.trim();
-    const upper = trimmed.toUpperCase();
-    if (STATE_BY_CODE.has(upper)) return upper;
-    const byName = STATE_BY_NAME.get(trimmed.toLowerCase());
-    if (byName) return byName.postalCode;
-    const suffixMatch = trimmed.match(/,\s*([A-Z]{2})\b/);
-    if (suffixMatch && STATE_BY_CODE.has(suffixMatch[1]!)) return suffixMatch[1]!;
-    for (const [nameLower, state] of STATE_BY_NAME.entries()) {
-      if (trimmed.toLowerCase().endsWith(nameLower)) return state.postalCode;
-    }
-  }
-  return undefined;
-}
-
-function buildArchiveDecades(
-  rows: readonly ArchiveCatalogEntryLike[],
-): ExplorerArchiveDecadeBucket[] {
-  const counts = new Map<number, number>();
-  for (let decade = 1790; decade <= 2020; decade += 10) counts.set(decade, 0);
-  for (const row of rows) {
-    for (const bucket of row.eraBuckets ?? []) {
-      const m = bucket.match(/^(\d{4})s?$/);
-      if (!m) continue;
-      const decade = Math.floor(Number(m[1]) / 10) * 10;
-      if (decade >= 1790 && decade <= 2020) {
-        counts.set(decade, (counts.get(decade) ?? 0) + 1);
-      }
-    }
-  }
-  return [...counts.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([decade, count]) => ({ decade, count }));
-}
-
 function buildStates(params: {
-  readonly archiveRows: readonly ArchiveCatalogEntryLike[];
+  readonly archiveCounts: Readonly<Record<string, number>>;
   readonly books: BannedBooksListingSnapshot | null;
   readonly shifts2010: readonly StatePopulationChange[];
   readonly shifts2000: readonly StatePopulationChange[];
   readonly southernRegistration: DataPageGroupedBarSeries | undefined;
 }): ExplorerStateRecord[] {
-  const archiveCounts = new Map<string, number>();
-  for (const row of params.archiveRows) {
-    const code = resolveStateCode(row);
-    if (code) archiveCounts.set(code, (archiveCounts.get(code) ?? 0) + 1);
-  }
-
   const bookCounts = new Map<string, number>();
   for (const book of params.books?.books ?? []) {
     const bookStates = new Set<string>();
@@ -512,7 +467,7 @@ function buildStates(params: {
     return {
       code: st.postalCode,
       name: st.name,
-      archiveCount: archiveCounts.get(st.postalCode) ?? 0,
+      archiveCount: params.archiveCounts[st.postalCode] ?? 0,
       bookChallenges: bookCounts.get(st.postalCode) ?? 0,
       ...(m2010 !== undefined ? { shift2010to2020: m2010 } : {}),
       ...(m2000 !== undefined ? { shift2000to2020: m2000 } : {}),
@@ -599,12 +554,31 @@ export type ExplorerReaders = {
   readonly loadTimeline: () => Promise<NationalPopulationTimelineSnapshot | null>;
   readonly loadPresidents: () => Promise<readonly HydratedStory[]>;
   readonly loadLegal: () => Promise<LegalCatalogSource>;
+  /**
+   * Preferred: per-decade and per-state record counts, already summarized (cached per release in
+   * production). Takes precedence over `loadArchive`.
+   */
+  readonly loadArchiveDensity?: () => Promise<ArchiveDensitySummary | undefined>;
+  /** Raw archive rows, summarized here. For tests and callers without a cached summary. */
   readonly loadArchive?: () => Promise<{ readonly data: readonly ArchiveCatalogEntryLike[] }>;
   readonly loadBooks?: () => Promise<BannedBooksListingSnapshot | null>;
   readonly loadStateShifts2010?: () => Promise<readonly StatePopulationChange[]>;
   readonly loadStateShifts2000?: () => Promise<readonly StatePopulationChange[]>;
   readonly currentYear?: number;
 };
+
+async function loadArchiveDensitySafely(readers: ExplorerReaders): Promise<ArchiveDensitySummary> {
+  try {
+    if (readers.loadArchiveDensity) {
+      const summary = await readers.loadArchiveDensity();
+      if (summary) return summary;
+    }
+    if (readers.loadArchive) return summarizeArchiveDensity((await readers.loadArchive()).data);
+  } catch {
+    // The archive views are an enhancement; an unreadable catalog shows empty counts.
+  }
+  return summarizeArchiveDensity([]);
+}
 
 export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<DataExplorerModel> {
   const currentYear = readers.currentYear ?? new Date().getFullYear();
@@ -613,7 +587,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     timelineResult,
     presidentStories,
     legalCatalog,
-    archiveResult,
+    archiveDensity,
     booksResult,
     shifts2010,
     shifts2000,
@@ -622,9 +596,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     readers.loadTimeline().catch(() => null),
     readers.loadPresidents().catch(() => []),
     readers.loadLegal().catch(() => ({ snapshots: [], explainerFor: () => undefined })),
-    readers.loadArchive
-      ? readers.loadArchive().catch(() => ({ data: [] }))
-      : Promise.resolve({ data: [] }),
+    loadArchiveDensitySafely(readers),
     readers.loadBooks ? readers.loadBooks().catch(() => null) : Promise.resolve(null),
     readers.loadStateShifts2010
       ? readers.loadStateShifts2010().catch(() => [])
@@ -762,9 +734,9 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     presidents: buildPresidents(presidentStories, currentYear),
     lawEvents: buildLawEvents(legalCatalog),
     presets: buildPresets(availableIds),
-    archiveByDecade: buildArchiveDecades(archiveResult.data),
+    archiveByDecade: archiveDensity.byDecade,
     states: buildStates({
-      archiveRows: archiveResult.data,
+      archiveCounts: archiveDensity.countsByState,
       books: booksResult,
       shifts2010,
       shifts2000,
@@ -780,7 +752,7 @@ export async function loadDataExplorerModel(): Promise<DataExplorerModel> {
     loadTimeline: getNationalPopulationTimelineSnapshot,
     loadPresidents: () => resolveStoryCollection('presidents'),
     loadLegal: loadLegalCatalog,
-    loadArchive: loadRecordsCatalog,
+    loadArchiveDensity,
     loadBooks: loadBannedBooksListing,
     loadStateShifts2010: () => getStatePopulationChanges('2010', '2020'),
     loadStateShifts2000: () => getStatePopulationChanges('2000', '2020'),
