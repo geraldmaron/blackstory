@@ -2583,6 +2583,9 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 .bs-pres-view-switch {
   display: inline-flex;
   align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 44px;
   padding: calc(var(--ds-space-1) - 1px);
   border-radius: 8px;
   background: var(--ds-reg-paper-silt);
@@ -2593,8 +2596,9 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ds-space-1) + 2px);
-  min-height: 38px;
-  padding: calc(var(--ds-space-1) + 2px) calc(var(--ds-space-3) + 1px);
+  height: 36px;
+  min-height: 36px;
+  padding: 0 calc(var(--ds-space-3) + 1px);
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -2602,6 +2606,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-caption);
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
   transition:
     background 140ms ease,
@@ -4759,15 +4764,17 @@ main.ds-records {
 
   .bs-drawer-mobile-fab {
     position: fixed;
-    left: 50%;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    z-index: 50; /* local: mobile map/list pill sits above drawer pane */
+    top: calc(var(--bs-topbar-h, 56px) + var(--ds-space-3));
+    left: var(--ds-space-3);
+    right: auto;
+    bottom: auto;
+    transform: none;
+    z-index: 50; /* local: mobile map/list pill sits in open top-left of pinned map */
     display: inline-flex;
     align-items: center;
     gap: var(--ds-space-2);
-    min-height: 44px;
-    padding: 0 calc(var(--ds-space-4) + 2px);
+    min-height: 34px;
+    padding: 0 var(--ds-space-3);
     background: var(--bs-copper);
     color: var(--bs-ink);
     border: 1px solid var(--bs-sand);
@@ -4779,6 +4786,16 @@ main.ds-records {
     text-transform: uppercase;
     cursor: pointer;
     pointer-events: auto;
+  }
+
+  main.ds-records[data-drawer-collapsed='true'] .bs-drawer-mobile-fab {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    min-height: 44px;
+    padding: 0 calc(var(--ds-space-4) + 2px);
   }
 
   /* Hide map zoom controls while scrolling list so they never overlap Archive rows */
@@ -4813,7 +4830,7 @@ main.ds-records {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-2);
 }
 
 .ds-records .ds-archive-head > * {
@@ -4823,14 +4840,46 @@ main.ds-records {
 
 .ds-records .ds-archive-head__title {
   margin: 0;
-  font-size: clamp(1.75rem, 2.5vw, 2.3rem) !important;
-  line-height: 1.05;
+  font-size: clamp(1.5rem, 2vw, 1.95rem) !important;
+  line-height: 1.06;
+}
+
+.ds-records .ds-night-tally {
+  margin-top: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+
+.ds-records .ds-night-tally span {
+  white-space: nowrap;
+}
+
+.ds-records .ds-opening p.ds-opening__lede {
+  margin-top: var(--ds-space-1) !important;
+  font-size: var(--ds-text-body-sm) !important;
+  line-height: 1.45 !important;
 }
 
 .ds-records .ds-archive-head__views {
-  margin: 0 !important;
+  margin: var(--ds-space-1) 0 0 !important;
   width: auto !important;
   align-self: flex-start !important;
+}
+
+/* Match List | Timeline segmented switch to the exact 36px height of drawer chips and filters. */
+.ds-records .ds-archive-head__views .ds-segmented {
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.ds-records .ds-archive-head__views .ds-segmented__option {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 var(--ds-space-3);
+  border-radius: 6px;
+  font-size: var(--ds-text-caption);
 }
 
 .ds-records .ds-archive-head__lenses {
@@ -4839,38 +4888,59 @@ main.ds-records {
   align-items: center;
   align-self: stretch !important;
   gap: calc(var(--ds-space-1) + 2px) !important;
-  margin: 0 !important;
+  margin: var(--ds-space-1) 0 0 !important;
 }
 
 .ds-records .ds-archive-head__lenses .ds-chip {
-  min-height: 34px;
-  padding: 0 calc(var(--ds-space-2) + 2px);
+  height: 36px;
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
   font-size: var(--ds-text-caption);
   white-space: nowrap;
 }
 
-/* Responsive Icon-Equipped Filter Toolbar (horizontal wrap, never vertical staircase, no duplicate Filters button) */
+/* Avoid double icon (check + FontAwesome glyph) on selected collection chip. */
+.ds-records .ds-archive-head__lenses .ds-chip--selected .ds-chip__glyph {
+  display: none;
+}
+
+.ds-records .ds-archive-head__membership {
+  margin-top: var(--ds-space-1);
+  font-size: var(--ds-text-caption);
+}
+
+.ds-records .ds-place__input,
+.ds-records .ds-place__locate {
+  min-height: 38px;
+  height: 38px;
+}
+
+/* Responsive Icon-Equipped Filter Toolbar (horizontal wrap, never vertical staircase, no orphan Sort row) */
 .ds-records-toolbar__inner {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: calc(var(--ds-space-1) + 2px) !important;
 }
 
 .ds-records-toolbar__facets {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: contents !important;
+}
+
+.ds-records-toolbar__end {
+  display: inline-flex;
   align-items: center;
-  gap: calc(var(--ds-space-1) + 2px) !important;
-  flex: 1 1 auto;
+  gap: calc(var(--ds-space-1) + 2px);
+  margin-left: auto;
 }
 
 .ds-records-toolbar__facet {
   display: inline-flex !important;
   align-items: center;
   gap: calc(var(--ds-space-1) + 2px);
-  min-height: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   padding: 0 calc(var(--ds-space-2) + 2px) !important;
   font-size: var(--ds-text-caption) !important;
   border-radius: 6px !important;
@@ -4895,9 +4965,15 @@ main.ds-records {
     display: none !important;
   }
 
-  .ds-records-toolbar__sheet-button {
+  .ds-records-toolbar__inner {
+    justify-content: space-between;
+  }
+
+  .ds-records-toolbar__sheet-button,
+  .ds-records-toolbar__sort {
     display: inline-flex !important;
-    min-height: 44px !important;
+    height: 40px !important;
+    min-height: 40px !important;
   }
 }
 
@@ -4908,12 +4984,13 @@ main.ds-records {
 
 .ds-records .ds-record__link {
   display: grid !important;
-  grid-template-columns: 44px minmax(0, 1fr) auto !important;
+  grid-template-columns: 48px minmax(0, 1fr) auto !important;
   grid-template-areas:
     'mark name decade'
-    'mark place foot'
-    'mark summary summary' !important;
-  align-items: center !important;
+    'mark place place'
+    'mark summary summary'
+    'mark foot foot' !important;
+  align-items: start !important;
   gap: calc(var(--ds-space-1) - 1px) var(--ds-space-3) !important;
   padding: var(--ds-space-3) calc(var(--ds-space-3) + 2px) !important;
   text-decoration: none;
@@ -4967,6 +5044,7 @@ main.ds-records {
 
 .ds-records .ds-record__name {
   grid-area: name !important;
+  display: -webkit-box !important;
   font-family: var(--ds-font-display), system-ui, sans-serif !important;
   font-size: var(--ds-text-body-sm) !important;
   font-weight: 650 !important;
@@ -4974,8 +5052,8 @@ main.ds-records {
   color: var(--bs-text-on-dark) !important;
   text-decoration: none !important;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .ds-records .ds-record__decade {
@@ -5014,12 +5092,13 @@ main.ds-records {
 .ds-records .ds-record__foot {
   grid-area: foot !important;
   display: inline-flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   gap: var(--ds-space-2) !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 2px 0 0 !important;
   border-top: 0 !important;
-  justify-self: end;
+  justify-self: start;
 }
 
 .ds-records .ds-record__foot .ds-grade-meter {
@@ -5342,6 +5421,7 @@ main.ds-records {
 .bs-dx__lenses {
   display: inline-grid;
   grid-template-columns: repeat(3, minmax(0, auto));
+  box-sizing: border-box;
   border: 1px solid var(--ds-border-strong);
   background: var(--ds-surface);
 }
@@ -5359,7 +5439,7 @@ main.ds-records {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: 2.625rem;
   padding: var(--ds-space-1) var(--ds-space-4);
   border: 0;
   border-right: 1px solid var(--ds-border);
@@ -5598,12 +5678,13 @@ main.ds-records {
 
 .bs-dx-segmented {
   display: inline-flex;
+  box-sizing: border-box;
   border: 1px solid var(--ds-border-control);
   background: var(--ds-surface);
 }
 
 .bs-dx-seg {
-  min-height: 2.75rem;
+  min-height: 2.625rem;
   padding: var(--ds-space-1) var(--ds-space-3);
   border: 0;
   border-right: 1px solid var(--ds-border);

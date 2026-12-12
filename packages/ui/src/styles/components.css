@@ -645,9 +645,11 @@ span.ds-tabs__tab {
 .ds-segmented {
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px;
   max-width: 100%;
-  padding: 2px;
+  box-sizing: border-box;
+  padding: calc(var(--ds-space-1) - 1px);
   border: var(--ds-border-width) solid var(--ds-border-control);
   border-radius: var(--ds-radius-sm);
 }
@@ -657,14 +659,15 @@ span.ds-tabs__tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: 2.5rem;
+  min-height: 2.25rem;
   padding: 0 var(--ds-space-3);
-  border-radius: 6px;
+  border-radius: 5px;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1;
   text-decoration: none;
   cursor: pointer;
 }
