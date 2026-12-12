@@ -62,6 +62,22 @@ order, its controls and its stop rules.
 6. **The orchestrator never edits record text.** Corrections come from a fresh agent given the finding
    and the evidence. `--drafter-actor` names the model that wrote the final text.
 
+### Added after wave 1 (5 of 28 admitted rows live, 18%)
+
+7. **Register hosts before drafting, then filter the prompt.** Assess and register every host the
+   sweep captured before `session-enrich-prepare.ts` runs, and strip evidence from unregistered hosts
+   and Wikipedia out of the prompt itself, not only the brief. Wave 1 lost a whole pass to this.
+8. **Whole-evidence copy check before staging.** Run the `session-enrich-apply.ts` dry run (not only
+   `--check-only`) before `research-batch.ts`. `--check-only` passed a draft that the apply step then
+   quarantined for 18% copied text.
+9. **Few safe facts.** Tell drafters that years, counts, amounts, "first", causes and role titles taken
+   from one encyclopedia entry are what the web check contradicts. A shorter summary of facts two
+   sources share beats a longer one. When the web check's finding is a contested date, one
+   correction pass, then hold.
+10. **Drop thin rows early.** A row whose only capturable sources are a bare NRHP metadata page or a
+    citation page drops before drafting (`hold:thin-evidence`). In wave 1 these cost passes and would
+    have ended as 300-character entries.
+
 Rejected from the review: binding the web-check cache to cited URLs. The check searches pages outside
 the cited ones, and a correction changes the text, which reruns it anyway.
 
@@ -80,7 +96,9 @@ parallel and the ChatGPT plan's limit is the bottleneck). Name the model on ever
 
 ## Stop rules
 
-- A cohort where fewer than 1 in 4 admitted rows go live stops; report it.
+- A cohort where fewer than 1 in 4 admitted rows go live stops; report it. Cohort A hit this in
+  wave 1 (18%) before controls 7 to 10 existed; the owner chose one re-pilot (wave 2, ids 41 to 80).
+  If wave 2 is also under 1 in 4, cohort A stops for good.
 - Any confirmed error in a live record: containment (control 5) before anything else.
 - The free Exa allowance (about 150 searches a day) runs out: use subagent web search into
   `find-source-leads.ts --search-results`, never paste results into `leadUrls`.
