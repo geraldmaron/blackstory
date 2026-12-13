@@ -191,6 +191,74 @@
       "verifiedAt": "2026-11-26T04:40:45.530Z"
     },
     {
+      "host": "almanac.upenn.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Pennsylvania Almanac",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Pennsylvania's journal of record, founded in 1954, funded by the President's office and reporting editorially to an advisory board with faculty and staff representatives, with a stated corrections practice. It is about Penn itself, but it records rather than promotes; cite it for Penn events, appointments, obituaries and policy.",
+            "evidence": [
+              {
+                "url": "https://www.thedp.com/article/2020/10/penn-almanac-marguerite-miller-retirement",
+                "quote": "Almanac is Penn's weekly journal of record, opinion, and news for University faculty and staff."
+              },
+              {
+                "url": "https://almanac.upenn.edu/about-almanac",
+                "quote": "The publication is funded by the University's Office of the President but reports editorially to an Almanac Advisory Board"
+              },
+              {
+                "url": "https://almanac.upenn.edu/archive/publicationPolicies.html",
+                "quote": "corrections are run in print, and the online versions are corrected with a notation to that effect."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Almanac is the University of Pennsylvania’s official journal, founded in 1954 and funded by its Office of the President. It has named editorial staff, an advisory board, right-of-reply safeguards, and an explicit corrections policy, although its editor and associate editor positions are currently vacant. Associated Press reporting published by WHYY uses it as a source for university notices. Its coverage centers on Penn, including institutional announcements and honors, but its governance coverage, opinion forum, and editorial accountability support registration as an institutional primary source.",
+            "evidence": [
+              {
+                "url": "https://almanac.upenn.edu/about-almanac",
+                "quote": "Founded as a four-page monthly in 1954"
+              },
+              {
+                "url": "https://almanac.upenn.edu/about-almanac/guidelines",
+                "quote": "It is budgeted by the Office of the President and reports editorially to the Almanac Advisory Board described below."
+              },
+              {
+                "url": "https://almanac.upenn.edu/about-almanac/contact",
+                "quote": "Editor\n\nVacant position\n\nAssociate Editor\n\nVacant position\n\nWeb Editor\n\nAlisha George, alishamg@upenn.edu\n\nEditorial Assistant\n\nJackson Betz, betzj@upenn.edu"
+              },
+              {
+                "url": "https://almanac.upenn.edu/about-almanac/publication-policies",
+                "quote": "corrections are run in print, and the online versions are corrected with a notation to that effect."
+              },
+              {
+                "url": "https://guides.library.upenn.edu/c.php?g=475429&p=3254462",
+                "quote": "Penn's official weekly journal of record, with searchable fulltext, 1954-present."
+              },
+              {
+                "url": "https://whyy.org/articles/amy-wax-1-year-suspension-university-of-pennsylvania/",
+                "quote": "The university said in a notice posted in its almanac last week that a faculty hearing board concluded"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "amsterdamnews.com",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -412,6 +480,70 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-12T07:31:41.765Z",
       "verifiedAt": "2026-12-12T07:31:41.765Z"
+    },
+    {
+      "host": "askjan.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "research_institute",
+      "label": "Job Accommodation Network (JAN)",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "research_institute",
+            "reason": "A workplace accommodation information and consulting service funded by the U.S. Department of Labor's Office of Disability Employment Policy, developed with West Virginia University, and listed by NIH and a Case Western Reserve center. It is accountable through its federal cooperative agreement, though no editors or corrections policy were found; its authority is limited to disability employment and accommodation, not general history.",
+            "evidence": [
+              {
+                "url": "https://askjan.org/about-us/index.cfm",
+                "quote": "JAN is fully funded by the U.S. Department of Labor’s Office of Disability Employment Policy"
+              },
+              {
+                "url": "https://www.nidcd.nih.gov/directory/job-accommodation-network-jan",
+                "quote": "JAN is an information and consulting service that provides users with individualized solutions for workplace accommodations."
+              },
+              {
+                "url": "https://case.edu/socialwork/centerforebp/resources/job-accommodation-network",
+                "quote": "Its development has been achieved through the collaborative efforts of ODEP, West Virginia University, and private industry throughout North America."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "JAN is a university-operated technical assistance publisher, established in 1983, run through West Virginia University’s Center for Disability Inclusion and funded by the U.S. Department of Labor. Its institutional responsibility, consultant-produced guidance, stated updating practice, and independent recognition support accountability, although I found no formal corrections policy or named editorial board on the pages examined. The site primarily publishes substantive workplace accommodation and disability employment guidance, rather than promoting its operator, making it a credible specialist source within that scope.",
+            "evidence": [
+              {
+                "url": "https://enews.wvu.edu/articles/2022/04/12/center-for-disability-inclusion-receives-12-4-million-to-continue-operation-of-job-accommodation-network",
+                "quote": "The College of Education and Human Services is pleased to announce its Center for Disability Inclusion has been awarded funding to continue operation of the Job Accommodation Network, known as JAN."
+              },
+              {
+                "url": "https://askjan.org/about-us/index.cfm",
+                "quote": "JAN is fully funded by the U.S. Department of Labor’s Office of Disability Employment Policy"
+              },
+              {
+                "url": "https://www.army.mil/article/13204/network_provides_answers_to_disabled_employees",
+                "quote": "Established in 1983, JAN represents the most comprehensive resource for job accommodations available."
+              },
+              {
+                "url": "https://rarediseases.org/organizations/job-accommodation-network/",
+                "quote": "JAN also provides information regarding the Americans with Disabilities Act (ADA) and other relevant disability/employment legislation."
+              },
+              {
+                "url": "https://askjan.org/publications/employers/employers-guide.cfm",
+                "quote": "As new information is available or new issues develop, the Guide will be updated to reflect the changes."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "avery.charleston.edu",
@@ -641,6 +773,78 @@
       "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
+      "host": "bostonglobe.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "The Boston Globe",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "A daily newspaper published since 1872, owned by John W. Henry, with a long record of original reporting including multiple Pulitzer Prizes. University libraries hold and document it, and outside commentary shows its editors answering for disclosure practice.",
+            "evidence": [
+              {
+                "url": "https://globe.library.northeastern.edu/history-of-the-boston-globe/",
+                "quote": "For more than a century, the Boston Globe has been Boston’s newspaper of record and the largest paper in New England."
+              },
+              {
+                "url": "https://tischlibrary.tufts.edu/what-we-have/databases/boston-globe-historical-newspapers",
+                "quote": "Searchable full-text and full-image issues of the Boston Globe (1872-1984)."
+              },
+              {
+                "url": "https://www.wgbh.org/news/commentary/2014-05-21/will-the-boston-globe-tighten-its-john-henry-disclosure-policy",
+                "quote": "“Our disclosure policy would apply to the stories that you mention,” McGrory replied by email"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The Boston Globe is published by Boston Globe Media, owned by John W. Henry, and has existed since 1872. Its named newsroom leadership, standards editor, and published corrections demonstrate editorial accountability. Northeastern University documents its history, and the Pulitzer Prizes independently recognize its reporting; the site primarily reports public news rather than promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://www.bostonglobemedia.com/about/",
+                "quote": "Our flagship publication, The Boston Globe, is a 27-time Pulitzer Prize-winning news organization"
+              },
+              {
+                "url": "https://globe.library.northeastern.edu/history-of-globe-ownership/",
+                "quote": "The Boston Globe was founded in 1872 by a group of Boston businessmen led by Eben Jordan, co-founder of the Jordan Marsh department store."
+              },
+              {
+                "url": "https://globe.library.northeastern.edu/history-of-globe-ownership/",
+                "quote": "In 2013, the New York Times Company sold the Globe for $70 million to Boston-based businessman and investor John W. Henry, who is also the principal owner of the Boston Red Sox."
+              },
+              {
+                "url": "https://www.bostonglobe.com/about/staff-list/",
+                "quote": "Managing Editor for Operations and Standards Cristina Silva"
+              },
+              {
+                "url": "https://www.bostonglobe.com/news/nation/2019/01/14/for-record/hg49PxE6SNEtBroKYCcRNL/story.html",
+                "quote": "The Globe welcomes information about errors that call for corrections."
+              },
+              {
+                "url": "https://www.bostonglobe.com/contact/",
+                "quote": "The Globe is organized into reporting teams, each led by an editor."
+              },
+              {
+                "url": "https://www.pulitzer.org/prize-winners-by-year/2025",
+                "quote": "The Boston Globe, with contributions from the Organized Crime and Corruption Reporting Project"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "btpm.org",
       "sourceClass": "reputable_secondary",
       "orgType": "public_broadcaster",
@@ -724,6 +928,54 @@
       "reviewedBy": "Burn-down pilot session (Claude, 2026-11-25), Wikidata basis",
       "reviewedAt": "2026-11-26T02:59:08.080Z",
       "verifiedAt": "2026-11-26T02:58:12.722Z"
+    },
+    {
+      "host": "cambridge.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Cambridge University Press",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The publishing house of the University of Cambridge, printing continuously since 1584, governed by a body of senior academics and publishing peer-reviewed books and journals. The site refused automated fetches, so the evidence is from independent sources.",
+            "evidence": [
+              {
+                "url": "https://www.guinnessworldrecords.com/world-records/67257-oldest-publisher",
+                "quote": "Cambridge University Press has a continuous history of printing and publishing since 1584."
+              },
+              {
+                "url": "https://www.publishersweekly.com/pw/by-topic/industry-news/publisher-news/article/74551-global-publishing-leaders-2017-cambridge-university-press.html",
+                "quote": "50,000 peer-reviewed academic research and professional-development titles"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Cambridge.org publishes Cambridge University Press’s scholarly output within Cambridge University Press & Assessment, part of the University of Cambridge; the Press was founded in 1534. Its journals have editorial governance and explicit correction and retraction policies, while the independent Association of University Presses lists it as a member. Its broad academic publishing program serves research and education rather than mainly describing or promoting its owner, making it an accountable publisher suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://aupresses.org/membership/our-members/cambridge-university-press/",
+                "quote": "Cambridge University Press is the world’s oldest publisher, founded in 1534. It is an integral part of CUP&A and the University of Cambridge."
+              },
+              {
+                "url": "https://www.cambridge.org/core/services/publishing-ethics/corrections-retractions-and-removals-journals",
+                "quote": "Where articles are not seriously flawed but contain an editorially significant error or omission, the journal will issue a corrigendum or erratum."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "cbsnews.com",
@@ -1114,6 +1366,74 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "detroithistorical.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "Detroit Historical Society",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "historical_society",
+            "reason": "A nonprofit historical society founded in 1921 that manages the Detroit Historical Museum and the Dossin Great Lakes Museum and publishes the Encyclopedia of Detroit. University library guides point researchers to it and local television covers its programs.",
+            "evidence": [
+              {
+                "url": "https://guides.lib.umich.edu/c.php?g=283069&p=1885992",
+                "quote": "Created and managed by the Detroit Historical Society, this encyclopedia offers a rich listing of Detroit subjects."
+              },
+              {
+                "url": "https://guides.lib.wayne.edu/c.php?g=174783&p=1152483",
+                "quote": "Search this useful encyclopedia from the Detroit Historical Society to find information on Detroit sites, famous people, and historical events."
+              },
+              {
+                "url": "https://www.detroithistorical.org/about-us",
+                "quote": "Since its establishment in 1921, the Society has been committed to preserving the region’s history"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "historical_society",
+            "reason": "Detroit Historical Society publishes the site as an independent nonprofit founded in 1921, governed by named trustees; the City of Detroit owns the museum buildings and artifacts it operates. Named curatorial staff provide institutional accountability, although I found no explicit corrections policy or named encyclopedia editor. Its encyclopedia, collections, and educational resources cover regional history beyond organizational promotion, and independent Axios reporting confirms its museum operations and cultural standing.",
+            "evidence": [
+              {
+                "url": "https://www.detroithistorical.org/about-us",
+                "quote": "Since its establishment in 1921, the Society has been committed to preserving the region’s history"
+              },
+              {
+                "url": "https://www.detroithistorical.org/visitor-policies",
+                "quote": "The Detroit Historical Society is an independent, non-profit organization"
+              },
+              {
+                "url": "https://www.detroithistorical.org/visitor-policies",
+                "quote": "The buildings and artifacts are owned by the City of Detroit."
+              },
+              {
+                "url": "https://www.detroithistorical.org/contact",
+                "quote": "Jeremy Dimick, Director of Collections & Curatorial"
+              },
+              {
+                "url": "https://www.detroithistorical.org/learn/online-research/encyclopedia-of-detroit",
+                "quote": "The Detroit Historical Society's Encyclopedia of Detroit is a comprehensive online resource on the city's history, people, places, and events."
+              },
+              {
+                "url": "https://www.axios.com/local/detroit/2026/08/19/wright-historical-museums-millage",
+                "quote": "The Wright Museum of African American History and Detroit Historical Society are major anchors of the city's cultural district."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "digital.library.ncat.edu",
@@ -2229,6 +2549,62 @@
       "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
+      "host": "kcblackhistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "Kansas City Black History",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "A joint project of the Kansas City Public Library, the Black Archives of Mid-America and the Local Investment Commission, publishing biographies and essays since 2010 and online since 2022. Independent reporting says the library and archive staff do most of the research and writing, and the project received an AASLH Award of Excellence.",
+            "evidence": [
+              {
+                "url": "https://www.kcur.org/news/2022-06-27/after-winning-national-praise-the-kansas-city-black-history-project-looks-to-expand-its-reach",
+                "quote": "In June, the American Association for State and Local History recognized the Kansas City Black History project with its annual Award of Excellence"
+              },
+              {
+                "url": "https://www.kcur.org/news/2022-06-27/after-winning-national-praise-the-kansas-city-black-history-project-looks-to-expand-its-reach",
+                "quote": "along with the Black Archives of Mid-America in Kansas City, are responsible for most of the research and writing that goes into the project"
+              },
+              {
+                "url": "https://kcblackhistory.org/about",
+                "quote": "Since 2010, the Local Investment Commission, Kansas City Public Library, and Black Archives of Mid-America have created annual booklets, posters, and calendars celebrating Black history in Kansas City."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Kansas City Black History is jointly published by the Kansas City Public Library, Black Archives of Mid-America, and Local Investment Commission, whose collaboration began in 2010; independent coverage documents the expanded website in February 2022. KCUR identifies library special-collections manager Jeremy Drouin and the library/archive teams responsible for research and writing, providing institutional accountability, although I found no formal corrections policy or editorial masthead. Independent reporting also documents the project's American Association for State and Local History Award of Excellence. Its focus is community history and educational resources rather than promotion of its publishing partners.",
+            "evidence": [
+              {
+                "url": "https://www.kcblackhistory.org/about",
+                "quote": "Since 2010, the Local Investment Commission, Kansas City Public Library, and Black Archives of Mid-America have created annual booklets, posters, and calendars"
+              },
+              {
+                "url": "https://www.thepitchkc.com/kc-public-library-expands-its-black-history-website-with-local-heroes-and-more/",
+                "quote": "An updated KC Black History website has been unveiled by the Kansas City Public Library in partnership with the Local Investment Commission (LINC)"
+              },
+              {
+                "url": "https://www.kcur.org/news/2022-06-27/after-winning-national-praise-the-kansas-city-black-history-project-looks-to-expand-its-reach",
+                "quote": "Drouin’s team at the library, along with the Black Archives of Mid-America in Kansas City, are responsible for most of the research and writing"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "kinginstitute.stanford.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "research_institute",
@@ -2393,6 +2769,74 @@
       "reviewedBy": "Burn-down wave 4 session (Claude Fable 5.2, 2026-12-09)",
       "reviewedAt": "2026-12-09T05:32:35.578Z",
       "verifiedAt": "2026-12-09T05:32:32.230Z"
+    },
+    {
+      "host": "live5news.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Live 5 News (WCSC)",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The news site of WCSC-TV, a Charleston station on air since 1953 and owned by Gray Television since 2019, with a named news director and reporting staff. Its journalism has independent recognition including a Peabody Award for Hurricane Hugo coverage; no published corrections policy was found.",
+            "evidence": [
+              {
+                "url": "https://peabodyawards.com/award-profile/hurricane-hugo-aftermath/",
+                "quote": "WCSC-TV engineers got the station back on the air by noon and the station began emergency coverage that saved lives"
+              },
+              {
+                "url": "https://www.scencyclopedia.org/sce/entries/television/",
+                "quote": "WCSC-TV made its debut June 19, 1953."
+              },
+              {
+                "url": "https://www.live5news.com/2023/06/19/live-5-wcsc-celebrates-70th-anniversary/",
+                "quote": "Since January of 2019, the station has been owned by Gray Television."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Live5news.com is published by Charleston television station WCSC-TV, operating since June 19, 1953 and owned by Gray Television since 2019. Named newsroom managers, reporters, bylines and public newsroom contacts provide editorial accountability, although a formal corrections policy was not established in this review. Its main purpose is reporting local and regional news rather than promoting its owner, and the South Carolina Broadcasters Association independently recognized it as Television Station of the Year.",
+            "evidence": [
+              {
+                "url": "https://www.live5news.com/2023/06/19/live-5-wcsc-celebrates-70th-anniversary/",
+                "quote": "Since January of 2019, the station has been owned by Gray Television."
+              },
+              {
+                "url": "https://www.live5news.com/2023/06/19/live-5-wcsc-celebrates-70th-anniversary/",
+                "quote": "It was on June 19, 1953"
+              },
+              {
+                "url": "https://www.live5news.com/about-us/",
+                "quote": "News Director: Jennifer Martin - jennifer.martin@live5news.com"
+              },
+              {
+                "url": "https://www.live5news.com/about-us/",
+                "quote": "Digital Content Manager: Josh Carter - josh.carter@live5news.com"
+              },
+              {
+                "url": "https://scba.net/wp-content/uploads/2025/08/2025-STAR-Awards-Final-Version-w-entries.pdf",
+                "quote": "Television Station of the Year\nMerit Award WIS-TV, WIS 10\nCredits: Robby Thomas\nSTAR Award WCSC-TV, Live 5 News\nCredits: Live 5 News Team"
+              },
+              {
+                "url": "https://www.live5news.com/",
+                "quote": "Former Interfor sawmill site in Summerville could become mixed-use development"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "lsc.berkeley.edu",
@@ -3023,6 +3467,74 @@
       "verifiedAt": "2026-12-12T07:31:41.765Z"
     },
     {
+      "host": "northeastnews.net",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Northeast News",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "A Kansas City community newspaper dating to 1932, with a named publisher and staff, now published as a 501(c)(3) by the Northeast Kansas City Chamber of Commerce's Historic Northeast Media. The Missouri Press Association, the Reynolds Journalism Institute, Kansas City PBS and KSHB treat it as a working newsroom. The site refused automated fetches, so its masthead and any corrections practice were not checked, and chamber ownership is a possible interest on neighborhood business matters.",
+            "evidence": [
+              {
+                "url": "https://mopress.com/stories/chamber-helps-northeast-news-look-toward-100th-anniversary,39821",
+                "quote": "Now published biweekly as a 501(c)(3) by the chamber’s Historic Northeast Media, Inc., the paper has gone from a precarious financial situation to breaking even."
+              },
+              {
+                "url": "https://flatlandkc.org/?p=122649",
+                "quote": "has served the northeast section of Kansas City since 1932 and distributes about 10,000 copies weekly."
+              },
+              {
+                "url": "https://rjionline.org/news/2-kansas-city-area-news-outlets-show-different-paths-toward-nonprofit-sustainability/",
+                "quote": "Michael Bushnell, publisher of the 90-plus-year-old Northeast News of Kansas City, walked several groups through the intricacies of securing nonprofit designation."
+              },
+              {
+                "url": "https://www.kshb.com/news/local-news/northeast-news-grabs-national-headlines",
+                "quote": "The Northeast News has been a Kansas City fixture since 1932, with a circulation of 9,000 delivered newspapers."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Founded in 1932, Northeast News is a Kansas City community newspaper owned and published by Historic Northeast Media Inc., which acquired it in May 2022. It has a named managing editor, reporter bylines, a published editorial independence policy, and evidence of publicly correcting errors. The University of Missouri’s Reynolds Journalism Institute independently documents its longstanding newspaper operation and nonprofit transition. Its principal output is local reporting on government, education, housing, and neighborhood affairs, rather than promotion of its owner.",
+            "evidence": [
+              {
+                "url": "https://northeastnews.net/pages/our-story/",
+                "quote": "In May of 2022, The Northeast News was purchased by Historic Northeast Media Inc., officially transitioning to a nonprofit journalism entity."
+              },
+              {
+                "url": "https://rjionline.org/news/2-kansas-city-area-news-outlets-show-different-paths-toward-nonprofit-sustainability/",
+                "quote": "The Northeast News, which traces its beginning in an historic Kansas City neighborhood nestled near the Missouri River to 1932"
+              },
+              {
+                "url": "https://northeastnews.net/pages/housing-gateway-program-assists-homeless-during-phase-one/",
+                "quote": "Dorri Partain\nManaging Editor"
+              },
+              {
+                "url": "https://northeastnews.net/pages/correction-1026-print-edition-of-northeast-news/",
+                "quote": "The audit involved the Kansas City Fire Department, not the Kansas City Police Department. We apologize for the error."
+              },
+              {
+                "url": "https://northeastnews.net/pages/",
+                "quote": "Nearly One Year Later, Food Not Bombs Remains Resilient Despite January Arrests"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "nvdatabase.swarthmore.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -3204,6 +3716,74 @@
       "verifiedAt": "2026-12-12T07:31:41.765Z"
     },
     {
+      "host": "openstax.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "OpenStax",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "A nonprofit education initiative of Rice University that publishes peer-reviewed open textbooks, with an errata process reviewed by subject experts. An Iowa State University library-affiliated page reports wide use at US colleges. These are introductory textbooks, so they are tertiary sources.",
+            "evidence": [
+              {
+                "url": "https://openstax.org/about",
+                "quote": "OpenStax is a nonprofit education initiative of Rice University. We make free, peer-reviewed materials that millions of students use"
+              },
+              {
+                "url": "https://help.openstax.org/s/article/Errata-correction-process",
+                "quote": "All suggested corrections (errata) submitted by our users are sent to subject matter experts for review."
+              },
+              {
+                "url": "https://www.oer.iastate.edu/news/2019/more-half-all-us-colleges-and-universities-use-openstax-textbooks",
+                "quote": "This year, 56 percent of all colleges and universities in the United States are using free textbooks from OpenStax in at least one course."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "OpenStax is Rice University’s nonprofit educational publishing initiative, originating as Connexions in 1999 and becoming OpenStax in 2012. It publishes educational textbooks rather than primarily promoting its owner, with named academic authors, editors, reviewers, and a public corrections process. The University of Delaware library independently identifies its peer-review process, supporting registration as an accountable university publisher.",
+            "evidence": [
+              {
+                "url": "https://openstax.org/about",
+                "quote": "OpenStax is a nonprofit education initiative of Rice University."
+              },
+              {
+                "url": "https://openstax.org/about",
+                "quote": "1999. OpenStax began as Connexions"
+              },
+              {
+                "url": "https://openstax.org/about",
+                "quote": "2012. That project became OpenStax."
+              },
+              {
+                "url": "https://openstax.org/books/us-history/pages/preface",
+                "quote": "Sylvie Waskiewicz, Lead Editor"
+              },
+              {
+                "url": "https://help.openstax.org/s/article/Errata-correction-process",
+                "quote": "All suggested corrections (errata) submitted by our users are sent to subject matter experts for review to maintain our editorial and peer-review standards."
+              },
+              {
+                "url": "https://guides.lib.udel.edu/OER/opentextbooks",
+                "quote": "The texts are created through a peer review process and often include ancillary content."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "pbs.org",
       "sourceClass": "reputable_secondary",
       "orgType": "public_broadcaster",
@@ -3336,6 +3916,70 @@
       "reviewedBy": "Burn-down wave 4 session (Claude Fable 5.2, 2026-12-09)",
       "reviewedAt": "2026-12-09T05:32:35.578Z",
       "verifiedAt": "2026-12-09T05:32:32.230Z"
+    },
+    {
+      "host": "researchguides.rosemont.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Gertrude Kistler Memorial Library, Rosemont College",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Research guides published by the library of Rosemont College, a private Catholic college founded in 1921, with a named librarian byline and update dates. The guides mostly point to other sources, so cite the underlying work where possible. Rosemont has agreed to merge into Villanova University, so these URLs may not last.",
+            "evidence": [
+              {
+                "url": "https://researchguides.rosemont.edu/racialjustice",
+                "quote": "Chelsea Frank, MLIS Director of the Gertrude Kistler Memorial Library"
+              },
+              {
+                "url": "https://www.villanova.edu/university/media/press-releases/2025/merger-agreement.html",
+                "quote": "Founded in 1921 by the Society of the Holy Child Jesus, Rosemont College is a private, Catholic liberal arts institution located in the heart of Pennsylvania’s Main Line."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "Rosemont College’s Kistler Library publishes this librarian-created research-guide service; the private nonprofit college was founded in 1921 and remains independently operated pending its Villanova merger. Named librarians, update timestamps, and problem-reporting contacts provide institutional accountability, although no formal corrections policy was found. MSCHE independently confirms the college’s accredited status; the guides support academic research across subjects rather than primarily promoting their owner.",
+            "evidence": [
+              {
+                "url": "https://researchguides.rosemont.edu/faculty",
+                "quote": "Kistler librarians have created research guides for many classes and subject areas."
+              },
+              {
+                "url": "https://researchguides.rosemont.edu/faculty",
+                "quote": "Report a problem (reference@rosemont.edu)"
+              },
+              {
+                "url": "https://researchguides.rosemont.edu/",
+                "quote": "Your Friendly Librarians\n\nChelsea Frank\n\nEllen Buchanan"
+              },
+              {
+                "url": "https://www.msche.org/institution/0553/",
+                "quote": "Control: Private (Non-Profit)\nPhase: Accredited\nStatus: Accreditation Reaffirmed\nAccreditation Granted: 1930"
+              },
+              {
+                "url": "https://www.villanova.edu/university/media/press-releases/2025/merger-agreement.html",
+                "quote": "Founded in 1921 by the Society of the Holy Child Jesus, Rosemont College is a private, Catholic liberal arts institution"
+              },
+              {
+                "url": "https://www.villanova.edu/university/agreement-faq.html",
+                "quote": "While both institutions are currently operating independently, a phased transition will begin May 31, 2027"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "rockhall.com",
@@ -3734,6 +4378,70 @@
       "verifiedAt": "2026-12-08T16:28:52.788Z"
     },
     {
+      "host": "southcarolinapublicradio.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "public_broadcaster",
+      "label": "South Carolina Public Radio",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "The statewide public radio network run with South Carolina ETV, an NPR member broadcaster with named reporters and a news operation. The Post and Courier covers it and the Public Media Journalists Association has honored its reporting.",
+            "evidence": [
+              {
+                "url": "https://www.postandcourier.com/columbia/sc-public-radio-airs-its-first-black-woman-morning-show-host/article_03f440ca-c1ab-11ed-97c7-7309b6b03e71.html",
+                "quote": "Thelisha Eaddy, a broadcast journalist and host of \"Morning Edition\" on South Carolina Public Radio, is the first Black female host of the show in its 50-year history in the state."
+              },
+              {
+                "url": "https://www.pmja.org/news/2023-award-winners",
+                "quote": "Second Place - South Carolina Public Radio - “diSConnected: 'I am because you are.' Ubuntu, deep listening, and connection Upstate”"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "South Carolina Public Radio is published as part of South Carolina ETV, the state’s educational broadcasting agency; the radio service began in 1972. It has named reporters, a managing editor, and a news director, independently corroborated by the Public Media Journalists Association, while the South Carolina Broadcasters Association recognizes its reporting with awards. Its site primarily publishes news, cultural programming, and history rather than promoting its owner, making it an accountable publisher suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://www.southcarolinapublicradio.org/about-south-carolina-public-radio",
+                "quote": "1972 as the \"South Carolina Educational Radio Network,\" a part of South Carolina ETV, the state's educational television agency."
+              },
+              {
+                "url": "https://www.southcarolinapublicradio.org/people/scott-morgan",
+                "quote": "Scott Morgan\n\nManaging Editor"
+              },
+              {
+                "url": "https://www.pmja.org/medium-staff-directory/south-carolina-public-radio-638067187006962443",
+                "quote": "Susan O'Cain Digital Content Editor & Reporter"
+              },
+              {
+                "url": "https://www.pmja.org/medium-staff-directory/south-carolina-public-radio-638067187006962443",
+                "quote": "Darryl Huger News Director"
+              },
+              {
+                "url": "https://scba.net/wp-content/uploads/2023/08/2023-STAR-Awards-Recipients-1.pdf",
+                "quote": "STAR AWARD Victoria Hansen, SC Public Radio"
+              },
+              {
+                "url": "https://www.southcarolinapublicradio.org/",
+                "quote": "At 25, South Carolina's African American History Monument remains ‘a living teaching model’"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "southernchanges.digitalscholarship.emory.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "archive",
@@ -4023,6 +4731,66 @@
       "verifiedAt": "2026-12-08T04:44:08.786Z"
     },
     {
+      "host": "virginiahistory.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "historical_society",
+      "label": "Virginia Museum of History & Culture",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "historical_society",
+            "reason": "The site of the Virginia Museum of History & Culture, owned and operated by the Virginia Historical Society, a private non-profit founded in 1831 with a museum and research collection. VCU Libraries and Richmond Magazine describe it independently of the site.",
+            "evidence": [
+              {
+                "url": "https://www.library.vcu.edu/about/news/2019-news/with-broadsides-and-badges-virginia-museum-of-history--culture-joins-vcu-libraries-image-portal.html",
+                "quote": "This private, non-profit organization, founded in 1831, is the oldest cultural organization in Virginia and one of the oldest and most distinguished history organizations in the nation."
+              },
+              {
+                "url": "https://richmondmagazine.com/arts-entertainment/virginia-museum-of-history-and-culture/",
+                "quote": "Established in 1831 by 28 men who sought to discover, procure and preserve the natural, civil and literary history of the state, the Virginia Historical Society will now be known as the Virginia Museum of History & Culture."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The publisher is the Virginia Museum of History & Culture, owned and operated by the Virginia Historical Society, a private nonprofit established in 1831. Named leadership, trustee governance, and professional research services provide institutional accountability, although I did not establish a sitewide corrections practice. Its historical interpretation, collections, and research resources extend well beyond institutional promotion. Independent Axios reporting confirms its substantive role in history and civics education.",
+            "evidence": [
+              {
+                "url": "https://virginiahistory.org/sites/default/files/Commonwealth%20History%20Fund%20Program%20Guidelines_FY2024%20Grant%20Cycle.pdf",
+                "quote": "Society—a private, non-profit organization established in 1831."
+              },
+              {
+                "url": "https://virginiahistory.org/about-us",
+                "quote": "The Virginia Museum of History & Culture is governed by a distinguished, statewide Board of Trustees and led by President & CEO Jamie O. Bosket."
+              },
+              {
+                "url": "https://virginiahistory.org/research/research-library",
+                "quote": "Our library holds a comprehensive collection of manuscripts and published materials documenting Virginia's history and culture"
+              },
+              {
+                "url": "https://virginiahistory.org/learn/topics-time-periods",
+                "quote": "The timeline brings together digitized primary sources from our collection and the Library of Congress"
+              },
+              {
+                "url": "https://www.axios.com/local/richmond/2023/06/27/virginia-museum-history-john-marshall-center-civics",
+                "quote": "Through the new civics center, teachers can download lesson plans, book classroom speakers, field trips and virtual programs."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
+    },
+    {
       "host": "washingtoninformer.com",
       "sourceClass": "news_reportage",
       "orgType": "news_publisher",
@@ -4120,6 +4888,70 @@
       "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
       "reviewedAt": "2026-12-08T04:44:42.228Z",
       "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
+      "host": "wichita.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Wichita State University",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:claude-sonnet-5-5",
+            "family": "anthropic",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "An accredited public university, listed by the Carnegie Classifications as a Research 2 institution; its libraries and news office publish bylined, dated material. University news is institutional communication, so weigh pages about the university's own record with that in mind.",
+            "evidence": [
+              {
+                "url": "https://carnegieclassifications.acenet.edu/?p=14870",
+                "quote": "Research 2: High Research Spending and Doctorate Production"
+              },
+              {
+                "url": "https://www.wichita.edu/academics/academic_affairs/hlc/index.php",
+                "quote": "Wichita State is accredited by the Higher Learning Commission of the North Central Association of Colleges and Schools"
+              },
+              {
+                "url": "https://www.wichita.edu/about/wsunews/news/2022/02-feb/dockum_11.php",
+                "quote": "Students took a lead role in Dockum lunch counter sit-in in summer of 1958 By Paul Suellentrop"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Wichita State University publishes wichita.edu; founded in 1895, it is a public university controlled by the Kansas Board of Regents. Named communications staff, including a publications editor, provide accountability, although no general corrections policy was established from the pages reviewed. Carnegie’s independent directory recognizes it as a public research university. Much of its central website concerns and promotes the university itself, so institutional news requires that context, but its accountable university status supports registration.",
+            "evidence": [
+              {
+                "url": "https://www.wichita.edu/administration/president/presidential_search/candidates/about_wsu.php",
+                "quote": "Founded in 1895, Wichita State University is one of six state universities governed by the Kansas Board of Regents."
+              },
+              {
+                "url": "https://www.wichita.edu/administration/generalcounsel/legal-establishment-governance.php",
+                "quote": "WSU is a separate state agency and is controlled by, operated, and managed under the supervision of the Kansas Board of Regents."
+              },
+              {
+                "url": "https://www.wichita.edu/services/strategic_communications/contact_sc.php",
+                "quote": "Caelin Bragg\n\nPublications Editor"
+              },
+              {
+                "url": "https://www.wichita.edu/about/wsunews-releases/index.php",
+                "quote": "from announcing major news to promoting upcoming events, all with an eye on the mission and vision of Wichita State."
+              },
+              {
+                "url": "https://carnegieclassifications.acenet.edu/institutions/page/6/?research2025%5B0%5D=2",
+                "quote": "Wichita State University\n\nWichita, KS\n\nPublic\n\nInstitutional Classification: Professions-focused Undergraduate/Graduate-Doctorate Medium\n\nStudent Access and Earnings Classification: Higher Access, Medium Earnings\n\nResearch Activity Designation: Research 2: High Research Spending and Doctorate Production"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-13T02:46:19.839Z",
+      "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
       "host": "wichitalibrary.org",
