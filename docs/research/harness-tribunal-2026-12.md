@@ -3,7 +3,8 @@
 A three-seat review of the wave pipeline after two burn-down waves put 15 of 80 candidate rows live.
 Seats: Anthropic Fable 5.2 (lead, adjudicator), OpenAI gpt-6.2-astra, Google gemini-4-neon-medium.
 Two rounds: independent review, then cross-examination with seven disputes to rule on. The lead
-read every code line cited below before accepting a claim about it. Nothing here is built yet.
+read every code line cited below before accepting a claim about it. Build steps 1 to 5 are built
+on branch `harness-tribunal-fixes`; see "What is built" at the end.
 
 Paths are relative to `packages/ops-data/scripts/` unless they start with `packages/` or `docs/`.
 
@@ -29,7 +30,7 @@ and the existing kernel profile is the right place to put them.
 | 9 | Every captured page reaches the drafting prompt | `lib/entity-enrichment-fetch.ts:188-193` | Drafts cite hosts the claim review then refuses |
 | 10 | `--check-only` validates less than apply does | `lib/session-enrichment-batch.ts:78-90` against `session-enrich-apply.ts:116-120` | A draft passes the self-check and is quarantined at apply |
 | 11 | The living-person review reads evidence of any status | `burndown-wave.ts:458-461` | A quarantined page can approve a living person's record |
-| 12 | The place check runs before the place is settled | `sweep-entity-evidence.ts:259-263`, runbook stage order | 10 pages from accepted hosts were quarantined |
+| 12 | The place check asks every subject to match the row's state and locality | `lib/evidence-collectors/subject-identity.ts:515`, `:677` | Pages about a battalion, a bank, a book and a national association were quarantined because they do not name the state the row is pinned in (corrected after a row-by-row look; the first reading, that the place was not yet known, was wrong) |
 | 13 | Four fact checkers with live search share one work dir | `lib/web-fact-check.ts:160-177`; the text review isolates each record, `session-public-text-review.ts:167-170` | A hostile page could steer a checker to read a sibling's verdict |
 
 Reported and not verified by the lead: the corrector prompt wording at `lib/web-fact-check.ts:99,134`
@@ -161,3 +162,29 @@ bypassed, and stop the wave when the sample turns up a material error.
 - The 10 quarantined pages and the 15 city-level pins need a one-by-one look; neither count
   justifies a weaker identity check or sharper coordinates.
 - Wall time has no per-stage breakdown; separate queue waits from active review before forecasting.
+
+## What is built (2026-12-13, branch `harness-tribunal-fixes`)
+
+Steps 1 to 5, each checked against data from the waves already run. Nothing is merged or deployed,
+and wave 3 ran on the old code.
+
+| Step | Built | Replay on real data |
+| --- | --- | --- |
+| 1 | Findings sorted into holds and notes; a finding on the name holds at any severity; a finding with no quote voids the review; verdicts filed under name, text, claims and rule-set version; the latest usable verdict stands, pass or hold; one empty directory per checker call | Four live records rechecked with the real reviewer: the wrong name surfaced as a name finding, the 1908 date surfaced as disputed, and three of the four were held. Two known low findings did not come back on this draw |
+| 2 | `--step=web-apply` files verdicts in the ledger; the publisher requires a pass on file (`web_fact_check_required`); a republish is exempt from text review and the web check only while the live name and prose are unchanged | A direct publisher dry run on wave 3's two staged records, which had a cached pass and nothing in the ledger, skipped both |
+| 3 | A later lineage row voids an approval only when it records a real lineage finding, not another record's page on the same host | In production, 534 approved claims on 96 records were void under the old rule and none under the new one. All 1,303 lineage rows are of the kind the old rule miscounted |
+| 4 | Drafters see only captures on citable hosts; `--check-only` runs the apply validation and needs a read-only database; the living-person review refuses evidence that is not captured | Wave 1's 27 prompts rebuilt: 32 of 88 pages dropped (14 Wikipedia, 18 unregistered hosts), no subject left empty |
+| 5 | One contested-fact rule in `lib/contested-fact-rule.ts`, quoted by drafting, text review and the web check, including the official-record clause | A test asserts all three prompts carry it. The re-score of the 76 findings has not been run |
+
+Not built in step 4: the place rule (defect 12). The row-by-row look shows it is a rule about what
+kind of subject needs a place match, which belongs with step 6.
+
+Open after this build:
+
+- The integration tests for the ledger queries need a local database with the current schema. The
+  one on this machine is older, so the lineage change was checked against production with a
+  read-only query and guarded by a unit test on the query text.
+- An unregistered host that is in fact a good source (a magazine, a university guide) is now
+  invisible to the drafter until its host is assessed, so host assessment has to finish first.
+- Any lane that republishes a live record with changed prose now needs a text review and a web
+  check on file. Republishing unchanged prose is not affected.

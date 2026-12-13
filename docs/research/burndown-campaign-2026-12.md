@@ -93,8 +93,9 @@ order, its controls and its stop rules.
 14. **Parallel early work.** Assess hosts and sweep evidence in parallel (three sweep processes) from
     the start; serial sweeping ran about 3 minutes a row.
 
-Rejected from the review: binding the web-check cache to cited URLs. The check searches pages outside
-the cited ones, and a correction changes the text, which reruns it anyway.
+Reversed by the tribunal (`harness-tribunal-2026-12.md`): the web-check verdict is now filed under
+the record's name, text and claims with their citations, so a renamed record or a changed citation
+is checked again.
 
 ## Workers
 

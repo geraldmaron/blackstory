@@ -38,13 +38,22 @@ Writes are dry-run until the script's own apply variable is set.
 | 8 | Self-check (per batch, read-only database) | `session-enrich-apply.ts --check-only --answers-file=answers.jsonl` | answers, stored evidence (whole text, real restrictedAddress; the apply validation) | stdout: one line per failing entry, then `OK` or `N to fix`; exit 1 on failures | any entry fails; the agent fixes and reruns |
 | 9 | Apply | `SESSION_ENRICH_MODEL_ID=<model> session-enrich-apply.ts --answers-file=answers.jsonl` (dry run), then `DRY_RUN=0 ENRICH_ENTITIES_LLM_APPLY=1` | answers, stored evidence (whole text) | enrichment ledger | quarantined by the same validator against the whole evidence |
 | 10 | Stage on candidates | `apply-enrichment-to-landscape.ts --entity-ids=a,b` (`DRY_RUN=0 APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY=1`) | ledger drafts | landscape candidates | summary out of bounds without `bestEffort` |
-| 11 | Review and publish | `research-batch.ts --ids=a,b --work-dir=<outside repo> --drafter-actor=<model> --drafter-family=anthropic [--preservation-decisions=<file>] [--max=50] [--apply] [--correct]` (admin login) | candidates, evidence | claim-review ledger, `web-check.jsonl`, published records, catalog republish | `preReviewTextCheck`, a blocked or rejected claim, a missing verdict, a text-review change request, a web-check finding (high or medium, with a quote from a page outside the record's own sources), a publisher gate. Holds that record alone |
+| 11 | Review and publish | `research-batch.ts --ids=a,b --work-dir=<outside repo> --drafter-actor=<model> --drafter-family=anthropic [--preservation-decisions=<file>] [--max=50] [--apply] [--correct]` (admin login) | candidates, evidence | claim-review ledger, `web-check.jsonl`, published records, catalog republish | `preReviewTextCheck`, a blocked or rejected claim, a missing verdict, a text-review change request, a web-check finding (high or medium, or any finding on the record's name, with a quote from a page outside the record's own sources), an unconfirmed statement, a publisher gate. Holds that record alone. Low findings are printed as `note` lines and kept in the run log |
 | 12 | Live-page check | `burndown-wave.ts live-check --file=answers.jsonl --published=ids.json` | the live site | a pass or fail list | the page does not carry the whole summary just published. After a correction the edge cache can serve the old page for up to an hour unless the Cloudflare zone is purged |
 
 Notes:
 - A record held at the web check prints each finding with the outside source's quote and URL. Hand
   that to a correcting agent (rule 2), rerun stages 9 to 11 for that record alone and keep the
-  work dir. The fix is to drop the detail, attribute it, or give both accounts, not to pick a side.
+  work dir. The fix is to drop the detail or state the disagreement with each value and its
+  source, not to pick a side or name one source for one value
+  (`lib/contested-fact-rule.ts`, the wording all three gates quote).
+- A usable web-check verdict stands for the exact name, text and claims it covered, pass or hold. A
+  held record is not sent again until it changes. Only a failed review (no verdict, no page opened,
+  a finding with no quote) is repeated.
+- Stage 11 files each web-check verdict in the research ledger (`--step=web-apply`). The publisher
+  reads the ledger and refuses a new record, or a republish that changes the live name or prose,
+  with no pass on file (`web_fact_check_required`). `web-check.jsonl` is a cache and authorizes
+  nothing.
 - `research-batch.ts --ids=... --work-dir=<dir> --drafter-actor=<x> --drafter-family=<y> --web-check-only`
   runs the web check alone on records that are already live and writes nothing to the database.
 - Stage 11 sends claim and source text to OpenAI through Codex. Keep the same `--work-dir` across a
