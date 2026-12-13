@@ -54,7 +54,7 @@ import { preReviewTextCheck } from './lib/pre-review-text-check.ts';
 import type { PublicTextPacket } from './lib/public-text-review.ts';
 import { lookupSourceRegisterByUrl } from './lib/source-register.ts';
 import { isReputableSecondaryHost, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
-import { runWebChecks, webCheckProblems, webCheckTextHash } from './lib/web-fact-check.ts';
+import { runWebChecks, webCheckKey, webCheckOutcome } from './lib/web-fact-check.ts';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPTS, '../../..');
@@ -295,23 +295,34 @@ const jsonlIfPresent = (path: string): Record<string, unknown>[] => {
 /**
  * Check each text-approved record against the open web and return the held ones with why. Every
  * record starts held and a passing verdict clears it, so one that was never checked cannot slip
- * through. Verdicts land in web-check.jsonl one by one, and text that passed there is not re-sent.
+ * through. Verdicts land in web-check.jsonl one by one. The latest usable verdict for the exact
+ * name, text and claims stands, pass or hold: a held record must change before it is sent again,
+ * so a second draw cannot pass what the first one caught. `notes` collects the low findings.
  */
 export async function webCheckHolds(
   approved: readonly string[],
   kindOf: ReadonlyMap<string, string>,
   workDir: string,
+  notes: Record<string, readonly string[]> = {},
 ): Promise<Record<string, readonly string[]>> {
   const held: Record<string, readonly string[]> = Object.fromEntries(
     approved.map((id) => [id, ['the web check did not run for this record']]),
   );
   const file = join(workDir, 'web-check.jsonl');
-  const key = (id: unknown, textHash: unknown): string => `${String(id)} ${String(textHash)}`;
-  const passedBefore = new Set(
-    jsonlIfPresent(file)
-      .filter((line) => webCheckProblems(line.verdict).length === 0)
-      .map((line) => key(line.id, line.textHash)),
-  );
+  const key = (id: unknown, checkKey: unknown): string => `${String(id)} ${String(checkKey)}`;
+  const settle = (id: string, verdict: unknown, from: string): void => {
+    const outcome = webCheckOutcome(verdict);
+    if (outcome.holds.length > 0) held[id] = outcome.holds;
+    else delete held[id];
+    if (outcome.notes.length > 0) notes[id] = outcome.notes;
+    console.log(`${id}: ${outcome.holds.length > 0 ? 'held' : 'passed'}${from}`);
+    for (const note of outcome.notes) console.log(`  note ${note}`);
+  };
+  const standing = new Map<string, unknown>();
+  for (const line of jsonlIfPresent(file)) {
+    if (webCheckOutcome(line.verdict).usable)
+      standing.set(key(line.id, line.checkKey), line.verdict);
+  }
   // The text packets hold the exact text and citations the text review just approved.
   const todo = (jsonl(join(workDir, 'text-packets.jsonl')) as unknown as PublicTextPacket[])
     .filter((packet) => approved.includes(packet.entityId))
@@ -319,22 +330,25 @@ export async function webCheckHolds(
       id: packet.entityId,
       displayName: packet.displayName,
       kind: kindOf.get(packet.entityId) ?? 'unknown',
+      textHash: packet.textHash,
       ...packet.text,
       citedUrls: [...new Set(packet.claims.map((claim) => claim.citationHref))],
     }))
     .filter((record) => {
-      if (!passedBefore.has(key(record.id, webCheckTextHash(record)))) return true;
-      delete held[record.id];
-      console.log(`${record.id}: passed before, text unchanged`);
+      const before = standing.get(key(record.id, webCheckKey(record.textHash)));
+      if (before === undefined) return true;
+      settle(record.id, before, ' before, record unchanged');
       return false;
     });
   await runWebChecks(todo, join(workDir, 'codex'), (record, verdict) => {
-    const line = { id: record.id, textHash: webCheckTextHash(record), verdict: verdict ?? null };
+    const line = {
+      id: record.id,
+      textHash: record.textHash,
+      checkKey: webCheckKey(record.textHash),
+      verdict: verdict ?? null,
+    };
     appendFileSync(file, `${JSON.stringify(line)}\n`);
-    const problems = webCheckProblems(verdict);
-    if (problems.length > 0) held[record.id] = problems;
-    else delete held[record.id];
-    console.log(`${record.id}: ${problems.length > 0 ? 'held' : 'passed'}`);
+    settle(record.id, verdict, '');
   });
   return held;
 }
@@ -441,8 +455,11 @@ async function main(): Promise<void> {
   mkdirSync(join(workDir, 'codex'), { recursive: true });
   const S = 'packages/ops-data/scripts';
   const kindOf = new Map(textRows.map((row) => [row.id, row.kind]));
+  const webCheckNotes: Record<string, readonly string[]> = {};
   const reportWebHolds = (heldAtWebCheck: Record<string, readonly string[]>): void => {
     log.heldAtWebCheck = heldAtWebCheck;
+    // Low findings hold nothing, and every one is on the run log for whoever corrects the record.
+    log.webCheckNotes = webCheckNotes;
     for (const [id, problems] of Object.entries(heldAtWebCheck)) {
       console.log(`Held ${id} at the web check:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
     }
@@ -456,7 +473,7 @@ async function main(): Promise<void> {
       `--work-dir=${workDir}`,
     ]);
     console.log('\n== web fact check (Sol) ==');
-    const heldAtWebCheck = await webCheckHolds(requested, kindOf, workDir);
+    const heldAtWebCheck = await webCheckHolds(requested, kindOf, workDir, webCheckNotes);
     reportWebHolds(heldAtWebCheck);
     const heldCount = Object.keys(heldAtWebCheck).length;
     console.log(
@@ -623,8 +640,13 @@ async function main(): Promise<void> {
   // Both reviews prove the text matches its sources, not that the sources are right, so the open
   // web is checked before anything publishes.
   console.log('\n== web fact check (Sol) ==');
-  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir);
+  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir, webCheckNotes);
   reportWebHolds(heldAtWebCheck);
+  // The publisher reads these verdicts from the ledger; the file in the work directory is a cache.
+  step('web check ledger write', text, ['--step=web-apply', `--work-dir=${workDir}`, ...drafter], {
+    DRY_RUN: '0',
+    PUBLIC_TEXT_REVIEW_APPLY: '1',
+  });
   const checked = approved.filter((id) => heldAtWebCheck[id] === undefined);
   if (checked.length === 0) throw new Error('no record passed the web check; nothing to publish');
 
@@ -653,7 +675,7 @@ async function main(): Promise<void> {
         `Held: ${[...held, ...passing.filter((id) => !eligible.includes(id))].join(', ') || 'none'}.`,
     );
     console.log(
-      'Nothing published to live release or CDN (--stage-only). Run publish-release-entities-incremental.ts at cutover.',
+      'Nothing published to live release or CDN (--stage-only). Run publish-release-entities-incremental.ts at cutover; it rechecks every gate, the web check included.',
     );
     return;
   }

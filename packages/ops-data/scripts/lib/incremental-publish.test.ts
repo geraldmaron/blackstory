@@ -31,6 +31,7 @@ import {
   type LiveLocationInheritance,
 } from './incremental-publish.ts';
 import { publicTextHash } from './public-text-review.ts';
+import { webCheckKey } from './web-fact-check.ts';
 import {
   buildReleaseEntityArtifacts,
   deriveCatalogEntityStatus,
@@ -93,6 +94,14 @@ function reviewedTextFor(row: LandscapePublishRow) {
   ];
 }
 
+function webCheckedFor(row: LandscapePublishRow) {
+  return reviewedTextFor(row).map((review) => ({
+    entityId: review.entityId,
+    checkKey: webCheckKey(review.textHash),
+    decision: 'approve',
+  }));
+}
+
 function gateWithReviewedClaims(input: Parameters<typeof gateLandscapePublishCandidate>[0]) {
   const located = {
     ...input.row,
@@ -103,6 +112,7 @@ function gateWithReviewedClaims(input: Parameters<typeof gateLandscapePublishCan
     ...input,
     reviewedClaims: reviewedClaimsFor(located),
     publicTextReviews: reviewedTextFor(located),
+    webCheckReviews: webCheckedFor(located),
   });
 }
 
@@ -271,6 +281,51 @@ test('a new record whose claims are reviewed still needs a review of its exact p
     publicTextReviews: reviewedTextFor({ ...row, summary: `${row.summary} An earlier draft.` }),
   });
   assert.equal(stale.eligible, false);
+});
+
+test('a new record with reviewed claims and text still needs a web fact check on file', () => {
+  const row = enrichedRow();
+  const input = {
+    row,
+    releaseId: 'rel_seed_001',
+    generatedAt: '2026-07-22T00:00:00.000Z',
+    reviewedClaims: reviewedClaimsFor(row),
+    publicTextReviews: reviewedTextFor(row),
+  };
+  const unchecked = gateLandscapePublishCandidate(input);
+  assert.equal(unchecked.eligible, false);
+  if (!unchecked.eligible) assert.equal(unchecked.reason, 'web_fact_check_required');
+  const held = gateLandscapePublishCandidate({
+    ...input,
+    webCheckReviews: webCheckedFor(row).map((review) => ({ ...review, decision: 'reject' })),
+  });
+  assert.equal(held.eligible, false);
+  assert.ok(
+    gateLandscapePublishCandidate({ ...input, webCheckReviews: webCheckedFor(row) }).eligible,
+  );
+});
+
+test('a republish is exempt from review only while the live name and prose stay as they are', () => {
+  const row = enrichedRow({ exact_in_release: true });
+  const entry = buildReleaseSourceFromLandscape(row)!;
+  const live = [entry.displayName, entry.summary, entry.historicalContext ?? '', ''];
+  const input = {
+    row,
+    releaseId: 'rel_seed_001',
+    generatedAt: '2026-07-22T00:00:00.000Z',
+    reviewedClaims: reviewedClaimsFor(row),
+    allowRepublish: true,
+  };
+  assert.ok(gateLandscapePublishCandidate({ ...input, livePublicText: live }).eligible);
+  // A corrected name is new public text: it gets the text review and the web check.
+  const renamed = gateLandscapePublishCandidate({
+    ...input,
+    livePublicText: ['An Older Name', ...live.slice(1)],
+  });
+  assert.equal(renamed.eligible, false);
+  if (!renamed.eligible) assert.equal(renamed.reason, 'public_text_review_required');
+  // With no live text loaded, nothing shows the republish is unchanged.
+  assert.equal(gateLandscapePublishCandidate(input).eligible, false);
 });
 
 test('buildReleaseSourceFromLandscape anchors an invention with payload.grantDate to a day-precision statusHistory', () => {
@@ -2501,6 +2556,7 @@ test('independent review of every exact claim permits publication and keeps cano
     row,
     reviewedClaims,
     publicTextReviews: reviewedTextFor(row),
+    webCheckReviews: webCheckedFor(row),
     releaseId: 'test',
     generatedAt: '2026-01-01T00:00:00Z',
   });
@@ -2515,6 +2571,7 @@ test('an uncalibrated numeric interval neither blocks nor authorizes independent
     row,
     reviewedClaims: reviewedClaimsFor(row, 0.7),
     publicTextReviews: reviewedTextFor(row),
+    webCheckReviews: webCheckedFor(row),
     releaseId: 'test',
     generatedAt: '2026-01-01T00:00:00Z',
     allowRepublish: true,

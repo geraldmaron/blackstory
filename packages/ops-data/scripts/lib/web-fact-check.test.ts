@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { webCheckProblems, webCheckPrompt, webCheckTextHash } from './web-fact-check.ts';
+import { CONTESTED_FACT_RULE } from './contested-fact-rule.ts';
+import { ENTITY_ENRICHMENT_SYSTEM_PROMPT } from './entity-enrichment-llm.ts';
+import { buildPublicTextPrompt } from './public-text-review.ts';
+import { assessWebCheck, webCheckKey, webCheckOutcome, webCheckPrompt } from './web-fact-check.ts';
 
 const finding = {
+  field: 'text',
   sentence: 'She was born in Macon in 1901.',
   problem: 'Her birth record gives Savannah.',
   severity: 'high',
@@ -10,70 +14,91 @@ const finding = {
   url: 'https://archive.example.org/record/1',
 };
 
-test('a missing or malformed verdict holds the record', () => {
+test('a missing or malformed verdict holds the record and is not a usable review', () => {
   for (const verdict of [undefined, null, 'approve', {}, { pagesOpened: 2 }, { findings: [] }]) {
-    assert.match(webCheckProblems(verdict)[0]!, /no usable verdict/u);
+    const outcome = webCheckOutcome(verdict);
+    assert.equal(outcome.usable, false);
+    assert.match(outcome.holds[0]!, /no usable verdict/u);
   }
 });
 
 test('a review that opened no page is a failed review, not a pass', () => {
-  assert.match(webCheckProblems({ pagesOpened: 0, findings: [] })[0]!, /opened no page/u);
+  const outcome = webCheckOutcome({ pagesOpened: 0, findings: [] });
+  assert.equal(outcome.usable, false);
+  assert.match(outcome.holds[0]!, /opened no page/u);
 });
 
-test('low findings and findings without a quote or a web address never hold', () => {
-  const findings = [
-    { ...finding, severity: 'low' },
+test('a finding with no quote or no web address voids the review instead of passing', () => {
+  for (const bad of [
     { ...finding, severity: 'medium', quote: '  ' },
     { ...finding, url: 'the county archive' },
-  ];
-  assert.deepEqual(webCheckProblems({ pagesOpened: 4, findings }), []);
-  assert.deepEqual(webCheckProblems({ pagesOpened: 1, findings: [] }), []);
+    { ...finding, severity: 'low', quote: '' },
+  ]) {
+    const outcome = webCheckOutcome({ pagesOpened: 4, findings: [bad] });
+    assert.equal(outcome.usable, false);
+    assert.match(outcome.holds[0]!, /no quote or page/u);
+  }
+});
+
+test('a low finding holds nothing and is kept as a note', () => {
+  const outcome = webCheckOutcome({ pagesOpened: 4, findings: [{ ...finding, severity: 'low' }] });
+  assert.deepEqual(outcome.holds, []);
+  assert.equal(outcome.notes.length, 1);
+  assert.match(outcome.notes[0]!, /^low: "She was born in Macon/u);
+  assert.deepEqual(webCheckOutcome({ pagesOpened: 1, findings: [] }), {
+    usable: true,
+    holds: [],
+    notes: [],
+  });
+});
+
+test('a finding on the name holds at any severity', () => {
+  const outcome = webCheckOutcome({
+    pagesOpened: 2,
+    findings: [{ ...finding, field: 'name', severity: 'low', sentence: 'Baptist Education' }],
+  });
+  assert.equal(outcome.holds.length, 1);
+  assert.match(outcome.holds[0]!, /^low \(name\): "Baptist Education"/u);
+  assert.deepEqual(outcome.notes, []);
 });
 
 test('a high or medium finding with a quote and its page holds, and says what to fix', () => {
-  const problems = webCheckProblems({
+  const { holds, notes } = webCheckOutcome({
     pagesOpened: 3,
     findings: [finding, { ...finding, severity: 'medium' }, { ...finding, severity: 'low' }],
   });
-  assert.equal(problems.length, 2);
+  assert.equal(holds.length, 2);
+  assert.equal(notes.length, 1);
   for (const part of [finding.sentence, finding.problem, finding.quote, finding.url]) {
-    assert.ok(problems[0]!.includes(part), part);
+    assert.ok(holds[0]!.includes(part), part);
   }
-  assert.match(problems[0]!, /^high: /u);
-  assert.match(problems[1]!, /^medium: /u);
+  assert.match(holds[0]!, /^high: /u);
+  assert.match(holds[1]!, /^medium: /u);
 });
 
-test('the text hash is stable and changes only with the checked text', () => {
-  const text = { summary: 'A summary.', historicalContext: 'Some context.' };
-  assert.equal(webCheckTextHash(text), webCheckTextHash({ ...text }));
-  assert.equal(
-    webCheckTextHash({ summary: 'A' }),
-    webCheckTextHash({ summary: 'A', historicalContext: '' }),
-  );
-  assert.notEqual(webCheckTextHash(text), webCheckTextHash({ ...text, summary: 'A summary!' }));
-  assert.notEqual(webCheckTextHash(text), webCheckTextHash({ summary: 'A summary.Some context.' }));
-  // The name, kind and citations are not checked text, so changing them re-checks nothing.
-  const record = {
-    id: 'r',
-    displayName: 'N',
-    kind: 'person',
-    citedUrls: ['https://a.example/'],
-    ...text,
-  };
-  assert.equal(webCheckTextHash(record), webCheckTextHash(text));
+test('a statement no outside page confirmed holds the record, by name', () => {
+  const { holds } = webCheckOutcome({
+    pagesOpened: 5,
+    findings: [],
+    couldNotCheck: ['She founded the first Black-owned bank in the county.', '  '],
+  });
+  assert.equal(holds.length, 1);
+  assert.match(holds[0]!, /^unconfirmed: "She founded the first Black-owned bank/u);
 });
 
-test('the brief carries the record, its text and the cited pages to stay off', () => {
+test('the brief carries the name to check, the text and the cited pages to stay off', () => {
   const prompt = webCheckPrompt({
     id: 'r',
     displayName: 'Ada Example',
     kind: 'person',
+    textHash: 'a'.repeat(64),
     summary: 'A summary.',
     historicalContext: 'Some context.',
     citedUrls: ['https://cited.example/page'],
   });
   for (const part of [
-    'Ada Example (person)',
+    'RECORD NAME: Ada Example',
+    'Check the RECORD NAME as well',
     'A summary.\n\nSome context.',
     'https://cited.example/page',
   ]) {
@@ -81,13 +106,39 @@ test('the brief carries the record, its text and the cited pages to stay off', (
   }
 });
 
-test('a statement no outside page confirmed holds the record, by name', () => {
-  const problems = webCheckProblems({
-    pagesOpened: 5,
-    findings: [],
-    couldNotCheck: ['She founded the first Black-owned bank in the county.', '  '],
+test('drafting, text review and the web check quote the same contested-fact rule', () => {
+  const textReview = buildPublicTextPrompt({
+    entityId: 'r',
+    displayName: 'N',
+    textHash: 'b'.repeat(64),
+    text: { summary: 'S.' },
+    claims: [],
+    rejectedFacts: [],
+    sources: [],
   });
-  assert.equal(problems.length, 1);
-  assert.match(problems[0]!, /^unconfirmed: "She founded the first Black-owned bank/u);
-  assert.deepEqual(webCheckProblems({ pagesOpened: 5, findings: [], couldNotCheck: [] }), []);
+  const webCheck = webCheckPrompt({
+    id: 'r',
+    displayName: 'N',
+    kind: 'place',
+    textHash: 'b'.repeat(64),
+    summary: 'S.',
+    citedUrls: [],
+  });
+  const flat = (text: string): string => text.replace(/\s+/gu, ' ');
+  for (const prompt of [ENTITY_ENRICHMENT_SYSTEM_PROMPT, textReview, webCheck]) {
+    assert.ok(flat(prompt).includes(CONTESTED_FACT_RULE));
+  }
+});
+
+test('the publisher accepts only a pass on file for this exact text under the current rules', () => {
+  const textHash = 'c'.repeat(64);
+  const pass = { entityId: 'r', checkKey: webCheckKey(textHash), decision: 'approve' };
+  assert.deepEqual(assessWebCheck('r', textHash, [pass]), { ok: true });
+  assert.equal(assessWebCheck('r', textHash, []).ok, false);
+  assert.equal(assessWebCheck('other', textHash, [pass]).ok, false);
+  assert.equal(assessWebCheck('r', 'd'.repeat(64), [pass]).ok, false);
+  // A pass keyed on the bare text hash was made under an older rule set.
+  assert.equal(assessWebCheck('r', textHash, [{ ...pass, checkKey: textHash }]).ok, false);
+  // A hold on the same text stands even beside a pass: a second draw does not clear it.
+  assert.equal(assessWebCheck('r', textHash, [pass, { ...pass, decision: 'reject' }]).ok, false);
 });

@@ -21,13 +21,13 @@ test('the web check holds findings, failed calls and unchecked records, and skip
   const dir = mkdtempSync(join(tmpdir(), 'web-check-'));
   const bin = mkdtempSync(join(tmpdir(), 'web-check-bin-'));
   const finding =
-    '{"sentence":"s","problem":"p","severity":"high","quote":"q","url":"https://x.example/"}';
+    '{"field":"text","sentence":"s","problem":"p","severity":"high","quote":"q","url":"https://x.example/"}';
   writeFileSync(
     join(bin, 'codex'),
     '#!/bin/sh\nout=""\nwhile [ $# -gt 0 ]; do [ "$1" = "-o" ] && out="$2"; shift; done\n' +
       `prompt=$(cat)\necho call >> "${dir}/calls"\ncase "$prompt" in\n` +
-      `  *"RECORD: Bad"*) echo '{"pagesOpened":2,"findings":[${finding}],"couldNotCheck":[]}' > "$out" ;;\n` +
-      '  *"RECORD: Down"*) exit 1 ;;\n' +
+      `  *"RECORD NAME: Bad"*) echo '{"pagesOpened":2,"findings":[${finding}],"couldNotCheck":[]}' > "$out" ;;\n` +
+      '  *"RECORD NAME: Down"*) exit 1 ;;\n' +
       `  *) echo '{"pagesOpened":2,"findings":[],"couldNotCheck":[]}' > "$out" ;;\nesac\n`,
   );
   chmodSync(join(bin, 'codex'), 0o755);
@@ -35,6 +35,7 @@ test('the web check holds findings, failed calls and unchecked records, and skip
     JSON.stringify({
       entityId,
       displayName,
+      textHash: `hash-${entityId}`,
       text: { summary: `${displayName} summary.` },
       claims: [{ ref: 'C1', object: 'o', citationHref: 'https://cited.example/' }],
     });
@@ -53,10 +54,13 @@ test('the web check holds findings, failed calls and unchecked records, and skip
     assert.match(held.down![0]!, /no usable verdict/u);
     assert.match(held.ghost![0]!, /did not run/u);
     assert.equal(calls(), 3);
-    // Only the record that passed is skipped the second time.
-    assert.deepEqual(Object.keys(await run()).sort(), ['bad', 'down', 'ghost']);
-    assert.equal(calls(), 5);
-    assert.equal(readFileSync(join(dir, 'web-check.jsonl'), 'utf8').trim().split('\n').length, 5);
+    // A usable verdict stands while the record is unchanged, pass or hold, so a held record
+    // cannot be sent again for a luckier draw. Only the failed call is repeated.
+    const again = await run();
+    assert.deepEqual(Object.keys(again).sort(), ['bad', 'down', 'ghost']);
+    assert.match(again.bad![0]!, /^high: "s" p/u);
+    assert.equal(calls(), 4);
+    assert.equal(readFileSync(join(dir, 'web-check.jsonl'), 'utf8').trim().split('\n').length, 4);
   } finally {
     process.env.PATH = previousPath;
   }

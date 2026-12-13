@@ -34,7 +34,12 @@ import {
   confidenceLevelForSource,
   type ReviewedClaimAssessment,
 } from './confidence.ts';
-import { assessPublicTextReview, type PublicTextReview } from './public-text-review.ts';
+import {
+  assessPublicTextReview,
+  publicTextHash,
+  type PublicTextReview,
+} from './public-text-review.ts';
+import { assessWebCheck, type WebCheckReview } from './web-fact-check.ts';
 import { lintPublishStatus, type PublishStatusLintReport } from './publish-status-linter.ts';
 import { searchTopicsFromProjection } from './projection-divergence.ts';
 import { cityStateFromJurisdictionLabel } from './evidence-collectors/subject-identity.ts';
@@ -86,6 +91,7 @@ export type PublishGateSkipReason =
    * No approved review is bound to this exact public text and claim set.
    */
   | 'public_text_review_required'
+  | 'web_fact_check_required'
   /**
    * Republishing would reduce the existing claim set.
    */
@@ -908,6 +914,22 @@ export type LivePublishedRow = {
   readonly projection: Record<string, unknown> | null;
 };
 
+/** The reader-visible name and prose, in one fixed order, for comparing a candidate with live. */
+function publicTextParts(text: {
+  readonly displayName?: unknown;
+  readonly summary?: unknown;
+  readonly historicalContext?: unknown;
+  readonly impactStatement?: unknown;
+}): readonly string[] {
+  return [text.displayName, text.summary, text.historicalContext, text.impactStatement].map(
+    (part) => (typeof part === 'string' ? part : ''),
+  );
+}
+
+export function livePublicText(row: LivePublishedRow): readonly string[] {
+  return publicTextParts({ ...row.projection, summary: row.summary ?? row.projection?.summary });
+}
+
 /**
  * Reconstructs only summary, historicalContext and claims from the live row for the shared
  * depth evaluator.
@@ -1281,6 +1303,12 @@ export function gateLandscapePublishCandidate(input: {
   /** Loaded from the canonical ledger, separately from candidate/model payloads. */
   readonly reviewedClaims?: readonly ReviewedClaimAssessment[];
   readonly publicTextReviews?: readonly PublicTextReview[];
+  readonly webCheckReviews?: readonly WebCheckReview[];
+  /**
+   * The name and prose the live row shows now (`livePublicText`). A republish that leaves them
+   * as they are needs no new review; without it, a republish is treated as changing the text.
+   */
+  readonly livePublicText?: readonly string[];
   /**
    * Public location available for an explicit republish whose candidate lacks coordinates.
    * Omitting it does not invent a location.
@@ -1426,11 +1454,15 @@ export function gateLandscapePublishCandidate(input: {
   }
   entry = { ...entry, claims: assessment.claims };
 
-  // shortcut: live records predate this review, so a republish is exempt. Remove the exemption
-  // once the live catalog has been through it, or an in-place correction stays unreviewed.
-  if (!republishingLiveRow) {
+  // Most live records predate these reviews, so a republish that leaves the live name and prose
+  // as they are is exempt. One that changes a word is a correction, and a correction is reviewed.
+  const textUnchanged =
+    republishingLiveRow &&
+    input.livePublicText !== undefined &&
+    publicTextParts(entry).every((part, index) => part === input.livePublicText?.[index]);
+  if (!textUnchanged) {
     // A listing-tier record whose text is exactly its one verified claim has no prose for a model
-    // to catch; anything else still needs the cross-provider text review.
+    // to catch; anything else still needs the cross-provider text review and the web fact check.
     const restated =
       listingTier &&
       isRestatedListing({
@@ -1446,6 +1478,12 @@ export function gateLandscapePublishCandidate(input: {
       : assessPublicTextReview(entry, input.publicTextReviews ?? []);
     if (!text.ok) {
       return { eligible: false, reason: 'public_text_review_required', detail: text.detail };
+    }
+    const web = restated
+      ? ({ ok: true } as const)
+      : assessWebCheck(entry.id, publicTextHash(entry), input.webCheckReviews ?? []);
+    if (!web.ok) {
+      return { eligible: false, reason: 'web_fact_check_required', detail: web.detail };
     }
   }
 

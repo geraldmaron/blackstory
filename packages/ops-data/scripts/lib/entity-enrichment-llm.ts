@@ -9,6 +9,7 @@ import { isValidTopicId } from '@repo/domain';
 import { findProseVoiceIssues } from '@repo/domain/editorial';
 import { redactStreetAddresses } from './evidence-collectors/redact-address.ts';
 import { findRawRegistryVocabulary } from './nrhp-area-labels.ts';
+import { CONTESTED_FACT_RULE } from './contested-fact-rule.ts';
 import { COPY_SHARE, copiedShare } from './source-leads.ts';
 import {
   stripMarkdownCodeFence,
@@ -178,8 +179,7 @@ export const ENTITY_ENRICHMENT_SYSTEM_PROMPT = [
     'both the sentence and the quote).\n' +
     '- Cut "first", "only", "oldest" and "largest" unless the quote says it in those words, ' +
     'and then attribute it to the source by name.\n' +
-    '- Where two documents disagree on a date, place, number or cause, leave that detail out, ' +
-    'or give both with attribution. Never pick one.\n' +
+    `- ${CONTESTED_FACT_RULE}\n` +
     '- An opinion ("most prominent", "father of") is attributed to whoever holds it, or left ' +
     'out.\n' +
     '- Verbs stay as weak as the source: recruited is not enlisted, fined is not paid, a ' +

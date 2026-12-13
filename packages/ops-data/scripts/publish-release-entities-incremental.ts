@@ -17,6 +17,7 @@ import {
   type ReviewedClaimAssessment,
 } from './lib/confidence.ts';
 import { loadPublicTextReviews, type PublicTextReview } from './lib/public-text-review.ts';
+import { loadWebCheckReviews, type WebCheckReview } from './lib/web-fact-check.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import {
   assessLandscapeDepth,
@@ -28,6 +29,7 @@ import {
   gateLandscapePublishCandidate,
   incrementalPublishProvenancePatch,
   liveLocationFromRow,
+  livePublicText,
   parseCanonicalStatusSnapshot,
   visitOverrideFromCanonicalRow,
   type CanonicalEntityPublishRow,
@@ -523,6 +525,7 @@ function preparePublish(input: {
   readonly fromLandscape: boolean;
   readonly reviewedClaims: readonly ReviewedClaimAssessment[];
   readonly publicTextReviews: readonly PublicTextReview[];
+  readonly webCheckReviews: readonly WebCheckReview[];
   readonly canonicalStatus?: ReturnType<typeof parseCanonicalStatusSnapshot>;
   readonly allowRepublish?: boolean;
   /** A correction may retire Wikipedia-cited live claims when the rebuild adds other sources. */
@@ -554,6 +557,10 @@ function preparePublish(input: {
       ...(liveDepth !== undefined ? { liveDepth } : {}),
       reviewedClaims: input.reviewedClaims,
       publicTextReviews: input.publicTextReviews,
+      webCheckReviews: input.webCheckReviews,
+      ...(input.livePublished !== undefined
+        ? { livePublicText: livePublicText(input.livePublished) }
+        : {}),
       ...(liveLocation !== undefined ? { liveLocation } : {}),
       ...(input.canonicalStatus !== undefined ? { canonicalStatus: input.canonicalStatus } : {}),
       ...(input.visitOverride !== undefined ? { visitOverride: input.visitOverride } : {}),
@@ -725,6 +732,10 @@ async function main(): Promise<void> {
       client,
       sliced.map((item) => item.entityId),
     );
+    const webCheckReviews = await loadWebCheckReviews(
+      client,
+      sliced.map((item) => item.entityId),
+    );
 
     const canonicalRes = await client.query<CanonicalEntityPublishRow>(
       CANONICAL_STATUS_BY_IDS_SQL,
@@ -796,6 +807,7 @@ async function main(): Promise<void> {
         fromLandscape: item.fromLandscape,
         reviewedClaims,
         publicTextReviews,
+        webCheckReviews,
         allowRepublish,
         allowCorrect,
         ...(livePublished !== undefined ? { livePublished } : {}),
