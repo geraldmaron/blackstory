@@ -181,3 +181,43 @@ pin is right on the ground; whether a good record is complete.
 The state table, the receipt schema and validator, the runner that walks the live release, the Neon
 second-seat runner, and the per-kind slots. The tribunal record (both rounds, the test items and
 results) is in `~/.cache/blackstory/waves/campaign-2026-12-12/tribunal-2/`.
+
+## Pilot result (2026-12-13)
+
+Built as `packages/ops-data/scripts/live-gate.ts` (`select`, `check`, `fetch`, `report`) with the
+rules in `lib/live-gate.ts`. It writes nothing to the database. The state table is not built.
+
+The owner stopped the second seat before the live run, so the 180 live records were checked by
+gpt-6.1-sol only. The second seat ran on the 21 canaries.
+
+| Measure | Result |
+| --- | --- |
+| Canaries that had to be held (15) | first seat held 15; second seat held 13, and 2 receipts were unusable |
+| Corrected controls that had to pass (3) | 1 passed, for both seats |
+| Second-seat receipts in the required shape | 0 of 21: the CLI enforces no schema and the model renamed two fields |
+| Live records with a receipt | 180 of 180, none unusable, about 74 seconds each at 4 in parallel |
+| Live records the gate passed | 3 of 180 |
+| Deep records with a factual statement shown wrong by a passage the runner located | 61 of 160 |
+| Deep records flagged on the name alone | 7 of 160 |
+| Records the first seat found nothing wrong with | 17 of 180, of which the runner passed 3 |
+| Quoted passages the runner could confirm | 758 of 1,365; 481 pages could not be fetched, 120 quotes not located |
+
+Stop rule 1 held (every defect canary caught, no wrong name cleared). Stop rule 2 tripped: 44% of
+quotes could not be confirmed by the runner, and no nrhp or inventions record came back clean. Stop
+rule 3 was not measured on live records.
+
+Verdict: the gate finds defects and cannot yet clear a sound record, so it does not run on the full
+catalog as built. The "shown wrong" count is the reviewer's, confirmed only to the extent that the
+quoted passage exists on the page; nobody has adjudicated the 61.
+
+Calibration before a rerun:
+
+1. Page text. A third of pages fail the runner's fetch (PDFs, sites that refuse scripts). Until the
+   runner can read them, an unfetched page should leave the reviewer's verdict standing with a
+   lower-confidence mark, not turn it into a hold.
+2. Names. Invention names are editorial labels, and the verbatim-name rule fails them. Apply the
+   rule to people, places and organizations only.
+3. Slots. `catalog_relevance` was the slot most often missing (14 of 19), and a slot answered by a
+   statement whose page was unfetched counts as hollow. Depth should be judged on what the record
+   says, independent of whether the truth check could fetch its page.
+4. Second seat. If it returns, its output needs a tolerant parser or a schema-enforcing call.
