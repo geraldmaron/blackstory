@@ -4,9 +4,9 @@
  * Unknown provider cost stays null. Default is dry-run; writes require DRY_RUN=0 and
  * ENRICH_ENTITIES_LLM_APPLY=1. Uses the same review sampling as the model-driven importer.
  *
- * Drafter self-check, no database: add --check-only --prompts-file=<session-enrich-prepare output>.
- * Runs the repo's draft validator on each answer, prints one line per failing entry (or OK), and
- * exits 1 on failures.
+ * Drafter self-check, no writes: add --check-only. Needs DATABASE_URL (read-only): it validates
+ * against the same whole stored evidence and restrictedAddress that apply uses, prints one line per
+ * failing entry (or OK), and exits 1 on failures. --prompts-file is no longer needed.
  */
 import { readFileSync } from 'node:fs';
 import {
@@ -90,21 +90,6 @@ async function main(): Promise<void> {
   if (!answersFile) throw new Error('--answers-file=/path/to/answers.jsonl is required');
   const answers = loadAnswers(answersFile);
 
-  if (process.argv.includes('--check-only')) {
-    const promptsFile = flag('prompts-file', '');
-    if (!promptsFile)
-      throw new Error('--check-only requires --prompts-file=/path/to/prompts.jsonl');
-    const prompts = readFileSync(promptsFile, 'utf8')
-      .split('\n')
-      .filter((line) => line.trim().length > 0)
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    const failures = checkSessionAnswers(prompts, answers);
-    for (const line of failures) console.log(line);
-    console.log(failures.length === 0 ? 'OK' : `${failures.length} to fix`);
-    if (failures.length > 0) process.exitCode = 1;
-    return;
-  }
-
   const refusalsFile = flag('refusals-file', '');
   const refusals = refusalsFile.length > 0 ? loadRefusals(refusalsFile) : [];
   assertSessionEnrichmentBatch(answers, refusals);
@@ -123,6 +108,16 @@ async function main(): Promise<void> {
     console.log(
       `Skipping ${skippedNoEvidence.length} answer(s) with no captured evidence: ${skippedNoEvidence.join(', ')}`,
     );
+  }
+
+  if (process.argv.includes('--check-only')) {
+    // Same subjects and validator as the apply below, so a pass here is a pass there. No writes.
+    const failures = checkSessionAnswers(subjectById, answers, ALLOWED_TOPIC_IDS);
+    await pool.end();
+    for (const line of failures) console.log(line);
+    console.log(failures.length === 0 ? 'OK' : `${failures.length} to fix`);
+    if (failures.length > 0) process.exitCode = 1;
+    return;
   }
 
   type Result = {

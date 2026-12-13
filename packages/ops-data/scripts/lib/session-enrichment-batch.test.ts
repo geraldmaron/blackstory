@@ -107,30 +107,19 @@ test('collector rejects simultaneous draft/refusal before emitting artifacts', (
 test('initials, Jr., Sr. and v. do not end a sentence', () => {
   assert.equal(countSentences('W. E. B. Du Bois met Martin Jr. in Brown v. Board. It ended.'), 2);
 });
-test('check mode flags a missing answer, a bad quote and too few citations, with no database', () => {
-  const evidence = [
-    { id: 'e1', sourceTier: 'tier1', title: null, text: 'She founded the school in 1901.' },
-  ];
-  const prompts = [
-    {
-      entityId: 'ok',
-      displayName: 'A',
-      userPrompt: JSON.stringify({ kind: 'place', allowedTopicIds: [], evidence }),
-    },
-    {
-      entityId: 'bad',
-      displayName: 'B',
-      userPrompt: JSON.stringify({ kind: 'place', allowedTopicIds: [], evidence }),
-    },
-    {
-      entityId: 'gone',
-      displayName: 'C',
-      userPrompt: JSON.stringify({ kind: 'place', allowedTopicIds: [], evidence }),
-    },
-  ];
-  const answer = (quote: string) =>
+test('check mode validates against the apply subject: bad quote, copied text, missing evidence', () => {
+  const text = 'She founded the school in 1901.';
+  const subject = (restrictedAddress: boolean) => ({
+    entityId: 'x',
+    displayName: 'A',
+    kind: 'place',
+    lane: '',
+    restrictedAddress,
+    evidence: [{ id: 'e1', sourceTier: 'tier1' as const, title: null, text, readNote: null }],
+  });
+  const answer = (quote: string, summary = 'Founded in 1901.'.padEnd(420, ' x')) =>
     JSON.stringify({
-      summary: 'Founded in 1901.'.padEnd(420, ' x'),
+      summary,
       summaryCitations: [{ evidenceId: 'e1', quote }],
       historicalContext: null,
       historicalContextCitations: [],
@@ -138,11 +127,20 @@ test('check mode flags a missing answer, a bad quote and too few citations, with
       eraBuckets: [],
       keywords: [],
     });
-  const failures = checkSessionAnswers(prompts, [
-    { entityId: 'ok', rawContent: answer('founded the school in 1901') },
-    { entityId: 'bad', rawContent: answer('invented words') },
+  const subjects = new Map([
+    ['ok', { ...subject(false), entityId: 'ok' }],
+    ['bad', { ...subject(false), entityId: 'bad' }],
   ]);
+  const failures = checkSessionAnswers(
+    subjects,
+    [
+      { entityId: 'ok', rawContent: answer('founded the school in 1901') },
+      { entityId: 'bad', rawContent: answer('invented words') },
+      { entityId: 'gone', rawContent: answer('founded the school in 1901') },
+    ],
+    [],
+  );
   assert.equal(failures.length, 2);
   assert.match(failures.join('\n'), /bad .*does not appear verbatim/);
-  assert.match(failures.join('\n'), /gone MISSING/);
+  assert.match(failures.join('\n'), /gone NO CAPTURED EVIDENCE/);
 });

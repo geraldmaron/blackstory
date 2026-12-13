@@ -10,6 +10,7 @@ import {
   MAX_CHARS_PER_TIER1_SOURCE,
   MAX_TOTAL_EVIDENCE_CHARS,
   MIN_CHARS_RESERVED_PER_REMAINING_SOURCE,
+  draftingEvidence,
   selectEvidenceForModel,
   wholeEvidence,
 } from './entity-enrichment-fetch.ts';
@@ -19,6 +20,7 @@ function row(id: string, tier: 'tier1' | 'tier2', length: number) {
     entity_id: 'ent_test',
     id,
     source_tier: tier,
+    source_url: 'https://www.nps.gov/x',
     title: id,
     content_text: 'x'.repeat(length),
     content_hash: `hash_${id}`,
@@ -111,4 +113,14 @@ test('a finished draft is checked against the whole page, not the drafting windo
   const [page] = wholeEvidence([row('long', 'tier2', 60_000), row('empty', 'tier2', 0)]);
   assert.equal(page?.text.length, 60_000);
   assert.equal(wholeEvidence([row('empty', 'tier2', 0)]).length, 0);
+});
+
+test('drafting evidence drops Wikipedia and unrecognized hosts but keeps a citable one', () => {
+  const at = (id: string, url: string) => ({ ...row(id, 'tier2', 500), source_url: url });
+  const ids = draftingEvidence([
+    at('wiki', 'https://en.wikipedia.org/wiki/X'),
+    at('blog', 'https://random-unknown-blog.example/x'),
+    at('gov', 'https://www.nps.gov/x'),
+  ]).map((item) => item.id);
+  assert.deepEqual(ids, ['gov']);
 });

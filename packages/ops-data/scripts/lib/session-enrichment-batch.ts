@@ -45,48 +45,28 @@ export function countSentences(text: string): number {
   return count;
 }
 
-type PromptRow = {
-  readonly entityId?: unknown;
-  readonly displayName?: unknown;
-  readonly userPrompt?: unknown;
-  readonly kind?: unknown;
-  readonly allowedTopicIds?: unknown;
-  readonly evidence?: unknown;
-};
-
 /**
- * Runs the repo's own draft validator on session answers against the prompts they answer, with no
- * database. One string per failing entry; empty when all pass. Adds the one rule the validator
- * lacks: enough summary citations for the sentence count.
+ * Runs the repo's own draft validator on session answers against the subjects apply will use
+ * (whole stored evidence, real restrictedAddress), so a pass here is a pass at apply. One string
+ * per failing entry; empty when all pass. Adds the one rule the validator lacks: enough summary
+ * citations for the sentence count.
  */
 export function checkSessionAnswers(
-  prompts: readonly PromptRow[],
+  subjectById: ReadonlyMap<string, EnrichmentSubject>,
   answers: readonly { readonly entityId: string; readonly rawContent: string }[],
+  allowedTopicIds: readonly string[],
 ): string[] {
-  const answerById = new Map(answers.map((answer) => [answer.entityId, answer.rawContent]));
   const failures: string[] = [];
-  for (const row of prompts) {
-    // session-enrich-prepare.ts rows carry the payload as a JSON string in userPrompt.
-    const body: PromptRow =
-      typeof row.userPrompt === 'string' ? (JSON.parse(row.userPrompt) as PromptRow) : row;
-    const entityId = String(row.entityId ?? body.entityId);
-    const raw = answerById.get(entityId);
-    if (raw === undefined) {
-      failures.push(`${entityId} MISSING`);
+  for (const answer of answers) {
+    const subject = subjectById.get(answer.entityId);
+    if (subject === undefined) {
+      failures.push(`${answer.entityId} NO CAPTURED EVIDENCE`);
       continue;
     }
-    const subject: EnrichmentSubject = {
-      entityId,
-      displayName: String(row.displayName ?? body.displayName ?? entityId),
-      kind: typeof body.kind === 'string' ? body.kind : undefined,
-      lane: '',
-      restrictedAddress: false,
-      evidence: (body.evidence ?? []) as EnrichmentSubject['evidence'],
-    };
     const { validation } = validateEnrichmentResponse(
       subject,
-      (body.allowedTopicIds ?? []) as string[],
-      raw,
+      [...allowedTopicIds],
+      answer.rawContent,
     );
     const errors = validation.ok ? [] : [...validation.errors];
     if (validation.ok) {
@@ -96,7 +76,7 @@ export function checkSessionAnswers(
         errors.push(`${sentences} summary sentences but ${cites} citations`);
       }
     }
-    if (errors.length > 0) failures.push(`${entityId} ${errors.join('; ')}`);
+    if (errors.length > 0) failures.push(`${answer.entityId} ${errors.join('; ')}`);
   }
   return failures;
 }

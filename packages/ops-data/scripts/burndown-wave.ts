@@ -460,6 +460,10 @@ async function livingReview(): Promise<void> {
           [r.ev, id],
         )
       ).rows[0];
+      if (e && e.status !== 'captured') {
+        console.log('REFUSED: evidence is', e.status, 'not captured', id);
+        continue;
+      }
       if (!e || !quoteInText(e.content_text ?? '', r.quote)) {
         console.log('NO QUOTE', id, e?.status);
         continue;

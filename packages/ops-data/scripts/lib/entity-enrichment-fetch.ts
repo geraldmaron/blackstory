@@ -6,6 +6,8 @@ import type pg from 'pg';
 import { createHash } from 'node:crypto';
 import type { EnrichmentSubject } from './entity-enrichment-llm.ts';
 import { type EvidenceExcerpt, excerptForWindow } from './evidence-excerpt.ts';
+import { isCitableHost } from './source-leads.ts';
+import { isWikipediaHost } from './tier1-sources.ts';
 
 /**
  * Per-source cap so one huge page does not crowd out every other source. A source may go past it
@@ -47,6 +49,7 @@ type EvidenceRow = {
   readonly entity_id: string;
   readonly id: string;
   readonly source_tier: 'tier1' | 'tier2' | 'lead';
+  readonly source_url: string;
   readonly title: string | null;
   readonly content_text: string | null;
   readonly content_hash: string | null;
@@ -143,6 +146,16 @@ export function wholeEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['
     }));
 }
 
+/**
+ * What a drafter is shown: only pages on hosts the pipeline accepts as citable, never Wikipedia.
+ * Claim review refuses the rest, so a draft that cites one cannot publish.
+ */
+export function draftingEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['evidence'] {
+  return selectEvidenceForModel(
+    rows.filter((row) => !isWikipediaHost(row.source_url) && isCitableHost(row.source_url)),
+  );
+}
+
 /** Same digest formula used by sweep-entity-evidence.ts, so unchanged evidence compares equally. */
 export function evidenceDigestFor(
   rows: readonly { readonly content_hash: string | null }[],
@@ -173,7 +186,7 @@ export type FetchEnrichmentSubjectsResult = {
 export async function fetchEnrichmentSubjects(
   pool: QueryablePool,
   entityIds: readonly string[],
-  selectEvidence = selectEvidenceForModel,
+  selectEvidence = draftingEvidence,
 ): Promise<FetchEnrichmentSubjectsResult> {
   if (entityIds.length === 0) return { subjects: [], skippedNoEvidence: [] };
 
@@ -186,7 +199,7 @@ export async function fetchEnrichmentSubjects(
   const candidateById = new Map(candidateRows.rows.map((row) => [row.id, row]));
 
   const evidenceRows = await pool.query<EvidenceRow>(
-    `SELECT entity_id, id, source_tier, title, content_text, content_hash
+    `SELECT entity_id, id, source_tier, source_url, title, content_text, content_hash
        FROM research.entity_evidence
       WHERE entity_id = ANY($1::text[]) AND status = 'captured'`,
     [entityIds],
