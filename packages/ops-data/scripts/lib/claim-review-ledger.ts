@@ -650,7 +650,7 @@ export async function recordDecision(
 /**
  * Write one entity's approved claims as a reviewed chain. Caller owns the transaction on a login
  * holding `claim_reviewer` (the admin login), with no role switch. Order matters: the gate drops a review once any
- * assignment or lineage member postdates it, so evidence rows are written before approval.
+ * assignment or lineage finding postdates it, so evidence rows are written before approval.
  */
 export async function writeEntityApprovals(
   db: Query,

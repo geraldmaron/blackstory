@@ -191,10 +191,14 @@ WHERE c.entity_id = ANY($1::text[])
     SELECT 1 FROM canonical.evidence_assignments ea
     WHERE ea.claim_version_id = v.id AND ea.created_at > review.decided_at
   )
+  -- A later lineage finding (a duplicate, a syndicated copy, a shared upstream) changes what the
+  -- review weighed. A later 'root' row does not: claim review writes one for every page it reads on
+  -- the same host, so counting those let a review of one record void another record's approval.
   AND NOT EXISTS (
     SELECT 1 FROM canonical.evidence_assignments ea
     JOIN evidence.lineage_cluster_members member ON member.cluster_id=ea.lineage_cluster_id
     WHERE ea.claim_version_id=v.id AND member.detected_at>review.decided_at
+      AND member.relationship<>'root'
   )
 `;
 
