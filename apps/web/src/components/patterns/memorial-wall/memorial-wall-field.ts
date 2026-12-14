@@ -192,11 +192,22 @@ export function memorialScales(depth: number, width: number, height: number) {
 
 type WallBox = { x: number; y: number; halfWidth: number; halfHeight: number };
 
-/** Measure to the closest edge of the whole rotated name, including long surnames. */
+/**
+ * Fade each whole signature toward the featured text. Measure from its nearest
+ * edge so long surnames cannot reach the lettering. The wider falloff is oval,
+ * letting handwriting return sooner at the corners and around short names.
+ */
 export function memorialClearance(box: WallBox, focus: WallBox, clearance = 0) {
-  const dx = Math.max(0, Math.abs(box.x - focus.x) - box.halfWidth - focus.halfWidth);
-  const dy = Math.max(0, Math.abs(box.y - focus.y) - box.halfHeight - focus.halfHeight);
-  return smooth((Math.hypot(dx, dy) - 14 - clearance) / 52);
+  const x = Math.max(0, Math.abs(box.x - focus.x) - box.halfWidth);
+  const y = Math.max(0, Math.abs(box.y - focus.y) - box.halfHeight);
+  const gap = Math.max(x - focus.halfWidth, y - focus.halfHeight);
+  if (gap <= 0) return 0;
+
+  const radius = Math.hypot(
+    x / (focus.halfWidth + 104 + clearance),
+    y / (focus.halfHeight + 88 + clearance),
+  );
+  return smooth((radius - 0.48) / 0.52) * smooth(gap / 36);
 }
 
 /** Choose already packed, fully visible handwriting near the projected positions.

@@ -327,8 +327,8 @@ export function MemorialWallAtmosphere({
         focus = {
           x: p.left - wallBox.left + p.width / 2,
           y: p.top - wallBox.top + p.height / 2,
-          halfWidth: Math.max(Math.min(width * 0.28, 200), p.width / 2),
-          halfHeight: Math.max(54, p.height / 2),
+          halfWidth: p.width / 2,
+          halfHeight: p.height / 2,
         };
       }
       // The inscription scrolls with the stage while the wall stays put; measure it against the

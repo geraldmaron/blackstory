@@ -144,6 +144,17 @@ test('a surname cannot cross the central name or year even when its midpoint is 
   assert.ok(memorialClearance(nearby, focus) > memorialClearance(nearby, focus, 18));
 });
 
+test('handwriting returns gradually around the corners and closer to short names', () => {
+  const focus = { x: 400, y: 300, halfWidth: 150, halfHeight: 48 };
+  const above = { x: 400, y: 200, halfWidth: 30, halfHeight: 10 };
+  const corner = { ...above, x: 550 };
+  const middle = memorialClearance(above, focus);
+  const side = memorialClearance(corner, focus);
+  assert.ok(0 < middle && middle < side && side < 1);
+  assert.ok(memorialClearance(corner, { ...focus, halfWidth: 70 }) > side);
+  assert.equal(memorialClearance({ ...corner, y: 250 }, focus), 0);
+});
+
 test('the narrow opening keeps two complete names clear of the central text and screen edges', () => {
   const box = { halfW: 54, halfH: 14, size: 21 };
   const names = [
