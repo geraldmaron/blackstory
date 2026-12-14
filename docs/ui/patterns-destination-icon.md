@@ -34,6 +34,14 @@ Import happens from `DestinationIcon.tsx`. The command bar mounts it on every ro
 
 ---
 
+## Public web navigation
+
+The header and phone menu use the same destination groups and small icons. Menu links
+use the regular body-small sans face with a 44px minimum row. Memorial keeps its
+italic editorial label. Under 48rem the sticky header opens one menu with no bottom
+tab bar. From 40rem the two groups sit side by side in the open menu. At 48rem the
+header shows inline links with disclosure panels. Keep the native app tabs separate.
+
 ## Adopters
 
 Command bar Find axes, Rooms menu, site footer, `/rooms` cards, About destination cards, standalone-room jump nav and chapter plates (`RoomSection`, `RoomJump`, `RoomHandoff`), Door archive chips, command palette Go rows, Data reading CTAs.

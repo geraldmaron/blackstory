@@ -1,13 +1,8 @@
 /**
  * The header, on every route: lockup, the main menu, and the one search.
  *
- * From 48rem up it is a flush 52px ink bar fixed to the top, its content aligned to the wide
- * container. The search rests as a compact "Search" control at the right and opens in place to the
- * full field on focus, `/` or Cmd-K (command-bar.css). Below 48rem it is an in-flow 48px bar with
- * the lockup, a search button, and a menu button; the search button opens the same combobox full
- * screen, the menu button opens the menu sheet, and the main destinations move to the bottom tab
- * bar (`PhoneTabBar`). There is one search field in the DOM at every width, so there is never a
- * second box to type into.
+ * Below 48rem the sticky header opens search and the grouped menu full screen.
+ * Wider screens show the same destinations in the header and its disclosures.
  *
  * Every BlackStory surface carries its own intentional visual register (Obsidian Atlas, Obsidian
  * opener dissolving into Archive Paper reading, or Sacred Memorial), so no global light/dark
@@ -29,7 +24,6 @@ import { BRAND_ASSETS } from '@repo/config';
 import { cx, ShellWordmark } from '@repo/ui';
 import { BAR_SEARCH_INPUT_ID, CommandBarSearch } from './CommandBarSearch';
 import { PhoneMenuSheet } from './PhoneMenuSheet';
-import { PhoneTabBar } from './PhoneTabBar';
 import { PrimaryMenu } from './PrimaryMenu';
 import { isNightPath } from '../../lib/nav/surface-classes';
 import { LocateGlyph, NearLink } from '../night/NearLink';
@@ -97,7 +91,7 @@ export function CommandBar({
     // The header's own brand link, tabs and tools sit behind the sheet too; leaving them focusable
     // let Tab walk out of a dialog that declares aria-modal.
     const behind = document.querySelectorAll(
-      '.ds-skip-link, .ds-shell-offline, .ds-world-controls, .ds-shell-body, .ds-shell-footer, .ds-tabbar, .ds-bar__brand, .ds-bar__tabs, .ds-bar__tools',
+      '.ds-skip-link, .ds-shell-offline, .ds-world-controls, .ds-shell-body, .ds-shell-footer, .ds-bar__brand, .ds-bar__tabs, .ds-bar__tools',
     );
     behind.forEach((element) => element.setAttribute('inert', ''));
     document.documentElement.dataset.searchSheet = 'open';
@@ -229,14 +223,12 @@ export function CommandBar({
           </div>
         </div>
       </header>
-      {/* Siblings of the header, not children, so the header's own stacking never traps them. */}
       <PhoneMenuSheet
         open={menuOpen}
         onClose={closeMenu}
         night={night}
         returnFocusTo={menuOpenerRef}
       />
-      <PhoneTabBar pathname={pathname} />
     </>
   );
 }

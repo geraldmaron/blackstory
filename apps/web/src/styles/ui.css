@@ -84,7 +84,7 @@
 }
 
 /* ============================================================================
-   1. ARCHITECTURAL HEADER, MOBILE TAB BAR & FOOTER (SOLID MATTE, ZERO BLUR)
+   1. ARCHITECTURAL HEADER & FOOTER (SOLID MATTE, ZERO BLUR)
    ============================================================================ */
 
 header.ds-bar,
@@ -142,6 +142,7 @@ header.ds-bar[data-world='night'] .ds-bar__group::before {
 header.ds-bar .ds-bar__group--end,
 header.ds-bar[data-world='night'] .ds-bar__group--end {
   flex: 1 1 auto;
+  min-width: 0;
   justify-content: flex-end;
   gap: var(--ds-space-5);
 }
@@ -157,6 +158,7 @@ header.ds-bar .ds-bar__brand {
 
 header.ds-bar .ds-bar__tabs {
   display: flex;
+  flex: none;
   align-items: stretch;
   height: var(--bs-topbar-h);
   margin: 0 auto 0 var(--ds-space-3);
@@ -186,9 +188,9 @@ header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
   padding: 0 var(--ds-space-3);
   min-height: 44px;
   font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: var(--ds-text-caption);
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 400;
+  letter-spacing: normal;
   color: var(--bs-muted-on-dark);
   text-decoration: none;
   background: transparent;
@@ -238,7 +240,6 @@ header.ds-bar .ds-menu__toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -273,6 +274,7 @@ header.ds-bar .ds-menu__panel a:hover {
 
 header.ds-bar .ds-bar__utility {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: calc(var(--ds-space-2) + 2px);
 }
@@ -339,15 +341,9 @@ header.ds-bar .ds-bar__near:hover {
 @media (max-width: 47.9375rem) {
   header.ds-bar,
   header.ds-bar[data-world='night'] {
-    position: relative;
+    position: sticky;
     height: 52px;
     min-height: 52px;
-  }
-
-  header.ds-bar .ds-bar__inner,
-  header.ds-bar[data-world='night'] .ds-bar__inner {
-    padding: 0 calc(var(--ds-space-3) + 2px);
-    gap: calc(var(--ds-space-2) + 2px);
   }
 
   header.ds-bar .ds-bar__tabs {
@@ -357,28 +353,6 @@ header.ds-bar .ds-bar__near:hover {
   header.ds-bar .ds-bar__near span {
     display: none;
   }
-}
-
-/* Solid Matte Mobile Bottom Tab Bar */
-nav.ds-tabbar,
-nav.ds-tabbar[data-world='night'] {
-  background: var(--bs-ink);
-  border-top: 1px solid var(--bs-rule-dark);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-nav.ds-tabbar .ds-tabbar__tab {
-  color: var(--bs-muted-on-dark);
-}
-
-nav.ds-tabbar .ds-tabbar__tab[aria-current='page'] {
-  color: var(--bs-text-on-dark);
-}
-
-nav.ds-tabbar .ds-tabbar__tab--quiet {
-  font-family: var(--ds-font-editorial), Georgia, serif;
-  font-style: italic;
 }
 
 /* Architectural Footer */
@@ -3601,8 +3575,8 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   top: var(--bs-topbar-h);
   left: 0;
   right: 0;
-  bottom: var(--ds-tabbar-h, 0px);
-  z-index: 350; /* local: slide-over inspector sits cleanly below fixed topbar (400) and clears phone tabbar */
+  bottom: 0;
+  z-index: 350; /* local: slide-over inspector sits below the header */
   background: rgba(10, 10, 10, 0.36);
   display: flex;
   justify-content: flex-end;
@@ -3992,9 +3966,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 @media (max-width: 48rem) {
   .bs-pres-inspector-backdrop {
-    top: 0;
-    bottom: var(--ds-tabbar-h, 0px);
-    z-index: 350; /* local: clears fixed phone tabbar at bottom while filling top when mobile header scrolls */
+    top: var(--ds-header-h);
   }
 
   .bs-pres-inspector {
@@ -4285,15 +4257,8 @@ header.ds-bar .ds-menu__item {
   gap: 0;
 }
 
-header.ds-bar .ds-menu__link[data-has-panel] {
-  padding-right: var(--ds-space-1);
-}
-
-header.ds-bar .ds-menu__toggle {
-  position: static;
-  margin-left: 0;
-  width: 26px;
-  flex-shrink: 0;
+header.ds-bar .ds-bar__tabs .ds-menu__link[data-has-panel] {
+  padding-inline-end: var(--ds-space-1);
 }
 
 header.ds-bar .ds-bar__search {
@@ -4553,9 +4518,8 @@ header.ds-bar .ds-bar__search-input::placeholder {
 /* WCAG 2.2 AA Focus Visible, Touch Targets (>=44px on mobile), Multi-Breakpoint Responsive Guards */
 .bs-surface :focus-visible,
 .bs-memorial :focus-visible,
-header.ds-bar :focus-visible,
-footer.ds-shell-footer :focus-visible,
-nav.ds-tabbar :focus-visible {
+header.ds-bar :focus-visible:not(.ds-bar__search-input),
+footer.ds-shell-footer :focus-visible {
   outline: 3px solid var(--bs-copper);
   outline-offset: 2px;
 }
@@ -4565,7 +4529,8 @@ nav.ds-tabbar :focus-visible {
 }
 
 @media (max-width: 64rem) {
-  header.ds-bar .ds-bar__inner {
+  header.ds-bar .ds-bar__inner,
+  header.ds-bar[data-world='night'] .ds-bar__inner {
     padding: 0 calc(var(--ds-space-3) + 2px);
     gap: calc(var(--ds-space-2) + 2px);
   }
@@ -4574,8 +4539,8 @@ nav.ds-tabbar :focus-visible {
     flex-shrink: 0;
   }
 
-  header.ds-bar .ds-bar__group--end {
-    min-width: 0;
+  header.ds-bar .ds-bar__group--end,
+  header.ds-bar[data-world='night'] .ds-bar__group--end {
     gap: var(--ds-space-2);
   }
 
@@ -4583,18 +4548,9 @@ nav.ds-tabbar :focus-visible {
     margin: 0 0 0 var(--ds-space-1);
   }
 
-  header.ds-bar .ds-bar__tabs .ds-destination-icon {
-    display: none;
-  }
-
   header.ds-bar .ds-menu__link,
   header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
     padding: 0 calc(var(--ds-space-1) + 2px);
-    font-size: var(--ds-text-caption);
-  }
-
-  header.ds-bar .ds-menu__toggle {
-    width: 22px;
   }
 
   header.ds-bar .ds-bar__near span {
@@ -4670,10 +4626,6 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
 
 /* 3. Tablet 768px..1024px header clearance (prevents BlackStory / Atlas overlap on `/`) */
 @media (min-width: 48rem) and (max-width: 64rem) {
-  header.ds-bar .ds-bar__search {
-    max-width: 120px;
-  }
-
   header.ds-bar .ds-bar__near {
     padding: 0 calc(var(--ds-space-2) + 2px);
     min-width: 44px;
@@ -5861,6 +5813,12 @@ main.ds-records {
     width: 44px !important;
     height: 44px !important;
   }
+}
+
+header.ds-bar .ds-menu__toggle:focus-visible,
+header.ds-bar .ds-menu__link:focus-visible {
+  outline-offset: calc(-1 * var(--ds-focus-width));
+  outline-width: var(--ds-focus-width);
 }
 
 /* Reduced motion */

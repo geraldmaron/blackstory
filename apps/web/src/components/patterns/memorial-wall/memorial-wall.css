@@ -175,15 +175,15 @@
   color: var(--ds-ink-muted);
 }
 
-/* Phone: the tab bar sits over the foot of the screen, and the header is in flow above. */
+/* Phone: keep the wall cue above the home indicator. */
 @media (max-width: 47.9375rem) {
   .ds-memorial-wall__presence {
     top: 40%;
   }
 
   .ds-memorial-wall__inscription {
-    top: calc(100vh - var(--ds-tabbar-h, 0px) - 4.5rem);
-    top: calc(100svh - var(--ds-tabbar-h, 0px) - 4.5rem);
+    top: calc(100vh - env(safe-area-inset-bottom, 0px) - 4.5rem);
+    top: calc(100svh - env(safe-area-inset-bottom, 0px) - 4.5rem);
   }
 
   .ds-memorial-wall__inscription-text {

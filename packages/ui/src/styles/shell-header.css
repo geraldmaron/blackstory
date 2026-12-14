@@ -2,10 +2,8 @@
  * Shell chrome shared by every surface: the header height and the clearance the fixed header
  * leaves, and the brand wordmark's light/dark lockup and symbol swap.
  *
- * The public header is `.ds-bar` in apps/web's command-bar.css: a flush 52px bar fixed to the top
- * from 48rem up, and an in-flow 48px bar below that. `--ds-island-clearance` is what anything
- * fixed or sticky under the header clears. Below 48rem the header scrolls with the page, so the
- * clearance is 0 there, on every page.
+ * The public header is fixed from 48rem up and sticky below. Both leave
+ * scroll clearance for anchors, focus and the map controls.
  */
 
 :root {
@@ -61,11 +59,4 @@ html {
 
 .ds-shell-wordmark__img--theme-dark {
   display: var(--ds-lockup-on-dark, none);
-}
-
-@media (max-width: 47.9375rem) {
-  :root {
-    --ds-header-h: 48px;
-    --ds-island-clearance: 0px;
-  }
 }

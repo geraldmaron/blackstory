@@ -12,32 +12,25 @@
 
 import React, { useRef } from 'react';
 import { cx } from '@repo/ui';
+import { PHONE_HEADER } from '../../lib/map-experience/chrome-padding';
 import './explore-column.css';
 
 void React;
 
 export type SheetDetent = 'peek' | 'half' | 'full';
 
-/** The phone header above the sheet, and the tab bar under it (tab-bar.css). */
-const PHONE_HEADER = 48;
-const PHONE_TAB_BAR = 56;
 /** Grab strip (44, a full touch target) + header (48) + one list row (104, see
  * RESULTS_ROW_HEIGHT): the count and the top record. explore-column.css and map-controls.css
  * carry the same 196px. */
 export const SHEET_PEEK_HEIGHT = 196;
 
-/** The sheet's own height at a detent, tab bar excluded. Pure, so layout and camera agree. */
+/** The sheet's own height at a detent. Pure, so layout and camera agree. */
 export function sheetHeightFor(detent: SheetDetent, viewportHeight: number): number {
-  const full = Math.max(SHEET_PEEK_HEIGHT, viewportHeight - PHONE_HEADER - PHONE_TAB_BAR - 8);
+  const full = Math.max(SHEET_PEEK_HEIGHT, viewportHeight - PHONE_HEADER - 8);
   if (detent === 'full') return full;
   if (detent === 'half')
     return Math.min(full, Math.max(SHEET_PEEK_HEIGHT, Math.round(viewportHeight * 0.5)));
   return SHEET_PEEK_HEIGHT;
-}
-
-/** How far up the viewport the sheet reaches: its height plus the tab bar under it. */
-export function sheetReachFor(detent: SheetDetent, viewportHeight: number): number {
-  return sheetHeightFor(detent, viewportHeight) + PHONE_TAB_BAR;
 }
 
 const ORDER: readonly SheetDetent[] = ['peek', 'half', 'full'];

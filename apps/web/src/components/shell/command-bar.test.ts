@@ -1,30 +1,27 @@
-/**
- * The header and the phone tab bar: one search, four tabs from the registry, one breakpoint.
- */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { SHELL_TABS, currentTabFor } from './shell-tabs';
+import { NAV_SECTIONS, navSectionFor } from '../../lib/nav/destination-registry';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), 'utf8');
 
-test('the phone tabs are Archive, Reading and Memorial, in that order, from the registry', () => {
+test('the shared menu sections are Archive, Reading and Memorial, in that order, from the registry', () => {
   assert.deepEqual(
-    SHELL_TABS.map((tab) => tab.label),
+    NAV_SECTIONS.map((tab) => tab.label),
     ['Archive', 'Reading', 'Memorial'],
   );
   assert.deepEqual(
-    SHELL_TABS.map((tab) => tab.href),
+    NAV_SECTIONS.map((tab) => tab.href),
     ['/archive', '/stories', '/memorial'],
   );
-  assert.match(read('shell-tabs.ts'), /primaryNavDestinations\(\)/);
 });
 
 test('a record, near, law, books, and data belong to Archive; presidents and trust pages to Reading', () => {
+  const currentTabFor = (path: string) => navSectionFor(path)?.href ?? null;
   assert.equal(currentTabFor('/'), null);
   assert.equal(currentTabFor('/near'), '/archive');
   assert.equal(currentTabFor('/archive'), '/archive');
@@ -47,18 +44,10 @@ test('a record, near, law, books, and data belong to Archive; presidents and tru
   assert.equal(currentTabFor('/privacy'), null);
 });
 
-test('the menu, the sheet and the tab bar read the registry, not literal hrefs', () => {
+test('the menu and the sheet read the registry, not literal hrefs', () => {
   assert.match(read('PrimaryMenu.tsx'), /NAV_SECTIONS/);
   assert.match(read('PhoneMenuSheet.tsx'), /NAV_SECTIONS/);
-  const tabBar = read('PhoneTabBar.tsx');
-  assert.match(tabBar, /SHELL_TABS/);
-  assert.match(tabBar, /currentTabFor/);
-  for (const file of [
-    'CommandBar.tsx',
-    'PrimaryMenu.tsx',
-    'PhoneMenuSheet.tsx',
-    'PhoneTabBar.tsx',
-  ]) {
+  for (const file of ['CommandBar.tsx', 'PrimaryMenu.tsx', 'PhoneMenuSheet.tsx']) {
     // A literal axis href is a second registry waiting to drift from the first.
     assert.doesNotMatch(
       read(file),
@@ -99,32 +88,27 @@ test('the header has one search field and no floating island, pill track or Room
   assert.doesNotMatch(css, /\.ds-bar \{[^}]*border-radius/s);
 });
 
-test('below 48rem the header is in flow and the tab bar takes the tabs; never at 48rem and up', () => {
+test('below 48rem one sticky header keeps the menu and search within reach', () => {
   const css = read('command-bar.css');
-  const tabCss = read('tab-bar.css');
   const phone = css.slice(css.indexOf('@media (max-width: 47.9375rem)'));
-  assert.match(phone, /\.ds-bar \{\s*position:\s*relative/);
+  assert.match(phone, /\.ds-bar \{\s*position:\s*sticky/);
   assert.match(phone, /\.ds-bar__tabs \{\s*display:\s*none/);
   assert.match(
     phone,
     /\.ds-bar\[data-search-open\] \.ds-bar__search-region \{[^}]*position:\s*fixed/s,
   );
-  // The tab bar exists only below the brand's 48rem breakpoint.
-  assert.match(tabCss, /^\.ds-tabbar \{\s*display:\s*none;\s*\}/m);
-  assert.match(tabCss, /@media \(max-width: 47\.9375rem\)/);
-  assert.doesNotMatch(css + tabCss, /819px/);
-  assert.match(tabCss, /--ds-tabbar-h:\s*calc\(56px \+ env\(safe-area-inset-bottom/);
-  assert.match(tabCss, /pointer-events:\s*auto/);
+  assert.match(read('CommandBar.tsx'), /<PhoneMenuSheet\b/);
+  assert.doesNotMatch(read('CommandBar.tsx'), /PhoneTabBar|ds-tabbar/);
+  assert.match(css, /\.ds-menu-sheet__link,\s*\.ds-menu-sheet__solo \{[^}]*min-height:\s*44px/s);
 });
 
-test('the current tab is marked by more than color', () => {
-  const tabCss = read('tab-bar.css');
-  // A heavier label and the copper pin under it: shape and weight, not the hue alone, no fill.
-  assert.match(tabCss, /\.ds-tabbar__tab\[aria-current='page'\] \{[^}]*font-weight:\s*650/s);
+test('the phone and desktop menus share link typography and mark the current page', () => {
+  const css = read('command-bar.css');
   assert.match(
-    tabCss,
-    /\.ds-tabbar__tab\[aria-current='page'\]::after \{[^}]*border-radius:\s*var\(--ds-radius-full\)/s,
+    css,
+    /\.ds-menu__panel a,\s*\.ds-menu-sheet__link,\s*\.ds-menu-sheet__solo \{[^}]*font-size: var\(--ds-text-body-sm\)/s,
   );
-  assert.doesNotMatch(tabCss, /\[aria-current='page'\] \{[^}]*background:/s);
-  assert.match(read('PhoneTabBar.tsx'), /aria-label="Main"/);
+  for (const file of ['PhoneMenuSheet.tsx', 'PrimaryMenu.tsx']) {
+    assert.match(read(file), /aria-current=/);
+  }
 });

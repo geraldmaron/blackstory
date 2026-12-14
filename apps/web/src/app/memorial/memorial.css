@@ -394,6 +394,6 @@ a.ds-memorial-index__jump-link:hover {
 
 @media (max-width: 47.9375rem) {
   .ds-memorial__title {
-    top: calc(100svh - var(--ds-tabbar-h, 0px) - var(--ds-space-12));
+    top: calc(100svh - env(safe-area-inset-bottom, 0px) - var(--ds-space-12));
   }
 }

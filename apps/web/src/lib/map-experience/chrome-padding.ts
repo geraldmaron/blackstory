@@ -3,11 +3,11 @@
  * record or area lands in the map a reader can actually see.
  *
  * Two layouts, one per breakpoint (explore-column.css):
- *  - Wide (768px and up): the 380px column floating 12px in from the left edge, the 56px decade
+ *  - Wide (1024px and up): the 380px column floating 12px in from the left edge, the 56px decade
  *    histogram floating 12px above the bottom edge, the zoom and locate stack bottom-right, and
  *    the header above it all. The map runs under all of it, so the padding is what they cover.
- *  - Phone: the header on top, the bottom sheet at its current (or about to be) height, and the
- *    tab bar under the sheet. The sides take only a slim gutter: the controls sit in the corner
+ *  - Phone: the header on top, the bottom sheet at its current or expected height.
+ *    The sides take only a slim gutter: the controls sit in the corner
  *    above the sheet, never across the middle of the map.
  *
  * MapLibre throws `Map cannot fit within canvas with the given bounds, padding, and/or offset`
@@ -22,8 +22,7 @@ export type ChromeInset = { top: number; right: number; bottom: number; left: nu
 export type ChromeState = {
   readonly viewportWidth: number;
   readonly viewportHeight: number;
-  /** Phone only: the height of the bottom sheet, measured from the viewport's bottom edge
-   * (tab bar included). Ignored on the wide layout. */
+  /** Phone only: the height of the bottom sheet, measured from the viewport's bottom edge. Ignored on the wide layout. */
   readonly sheetHeight?: number;
 };
 
@@ -42,7 +41,7 @@ export const EXPLORE_FLOAT_GUTTER = 12;
 export const EXPLORE_HISTOGRAM_HEIGHT = 56;
 
 const WIDE_HEADER = 56;
-const PHONE_HEADER = 48;
+export const PHONE_HEADER = 52;
 /** Air between the framed thing and the chrome around it. */
 const GAP = 24;
 /** The 44px zoom and locate stack plus its gutter. */

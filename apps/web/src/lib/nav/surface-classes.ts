@@ -191,7 +191,7 @@ export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.key
 
 /**
  * The night surfaces (docs/ui/redesign-2026-12.md section 8): the living map is behind the page,
- * so the header, tab bar and footer stay on ink in both themes and the shell mounts the stage
+ * so the header and footer stay on ink in both themes and the shell mounts the stage
  * (`SiteShellProviders`). A surface joins by being named here; when the last one has moved this
  * is every rendered surface and the list goes.
  */

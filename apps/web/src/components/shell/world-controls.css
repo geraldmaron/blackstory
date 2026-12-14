@@ -79,10 +79,10 @@ body:has(.ds-world-controls--inline) .ds-world-controls:not(.ds-world-controls--
   box-shadow: inset 0 -2px 0 var(--ds-accent-graphic);
 }
 
-/* Phone: clear of the tab bar. */
+/* Phone: clear of the home indicator. */
 @media (max-width: 47.9375rem) {
   .ds-world-controls {
-    bottom: calc(var(--ds-tabbar-h, 4rem) + env(safe-area-inset-bottom, 0px) + var(--ds-space-2));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-2));
   }
 }
 

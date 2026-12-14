@@ -6,11 +6,11 @@
   --chooser-w: min(20rem, 100vw - 1rem);
   --chooser-h: min(18rem, 60svh);
   position: fixed;
-  /* Clear of the phone's tab bar, which would otherwise cover the last rows. */
+  /* Clear of the phone's home indicator, which would otherwise cover the last rows. */
   top: clamp(
     0.5rem,
     var(--at-y) + 0.75rem,
-    100svh - var(--chooser-h) - var(--ds-tabbar-h, 0px) - 0.5rem
+    100svh - var(--chooser-h) - env(safe-area-inset-bottom, 0px) - 0.5rem
   );
   left: clamp(0.5rem, var(--at-x) + 0.75rem, 100vw - var(--chooser-w) - 0.5rem);
   z-index: var(--ds-z-pin-photo-card);

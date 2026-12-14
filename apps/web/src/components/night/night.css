@@ -2,12 +2,12 @@
  * The night world (docs/ui/redesign-2026-12.md section 8): the front page and Nearby.
  *
  * Cool color is the world, warm color is a record. Text sits on glass over 80% ink, never on a
- * dimmed map. The frame (header, tab bar, timeline, step rail) is drawn as instruments over the
+ * dimmed map. The frame (header, timeline, step rail) is drawn as instruments over the
  * map, so the sky runs to the top edge between them.
  *
  * Layers inside `.ds-night`, back to front: sky gradient, stars, the map, the horizon glow, air,
- * the caption's line to its place (9), the page (10), the timeline (12). The header and the phone
- * tab bar live outside it in the shell and are reskinned here by `[data-world='night']`.
+ * the caption's line to its place (9), the page (10), the timeline (12). The header
+ * lives outside it in the shell and is styled here by `[data-world='night']`.
  *
  * The page reads before the map exists: nothing below hides text unless `data-night='ready'`.
  */
@@ -31,8 +31,8 @@
   --night-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The atmospheric header's foot: what a pinned caption and the timeline start under. */
   --night-bar: calc(var(--ds-header-h) + var(--ds-space-2) + env(safe-area-inset-top, 0px));
-  /* The floating phone tab bar's top edge; 0 from 48rem up, where there is none. */
-  --night-tab: 0px;
+  /* Clear the phone home indicator below map controls. */
+  --night-bottom: 0px;
   /* Room under a heading's clipped words for their descenders, relative to the type size. */
   --night-descender: 0.14em;
 }
@@ -241,7 +241,7 @@ html:has(.ds-night-near) {
 
 .ds-night__note {
   position: fixed;
-  bottom: calc(var(--night-tab) + var(--ds-space-3));
+  bottom: calc(var(--night-bottom) + var(--ds-space-3));
   left: var(--ds-space-3);
   z-index: 13; /* local: night stage layer: the unavailable note over the captions and timeline */
   max-width: calc(100% - var(--ds-space-3) * 2);
@@ -1588,14 +1588,6 @@ html:has(.ds-night-near) {
     pointer-events: auto;
   }
 
-  .ds-bar[data-world='night'] .ds-bar__tabs .ds-destination-label svg {
-    display: inline-block;
-    width: 0.85em;
-    height: 0.85em;
-    color: var(--ds-night-ember);
-    opacity: 0.82;
-  }
-
   .ds-bar[data-world='night'] .ds-bar__tabs .ds-menu__link--quiet {
     color: var(--night-faint);
     font-style: italic;
@@ -1881,8 +1873,7 @@ html:has(.ds-night-near) {
   }
 }
 
-/* From 64rem the tabs carry their glyphs again, and at 64rem the row is still 1rem short: the
-   search field at rest gives it. Focused or holding a query it widens as anywhere. */
+/* Give the search a little more room on wider tablets. */
 @media (min-width: 64rem) and (max-width: 71.9375rem) {
   .ds-bar[data-world='night']
     .ds-bar__search-region:not(:focus-within, :has(.ds-bar__search-input:not(:placeholder-shown))) {
@@ -1890,8 +1881,7 @@ html:has(.ds-night-near) {
   }
 }
 
-/* The tabs, search and tools outgrow the row beside the lockup at tablet widths: the tab glyphs
-   go (the words stay), the lockup keeps its size and the tabs sit closer. */
+/* Keep the search and the menu within the tablet header. */
 @media (min-width: 48rem) and (max-width: 63.9375rem) {
   /* At 48rem the row was still 21px over and the motion switch ran off the bar: the gaps and the
      search field at rest give it. */
@@ -1908,23 +1898,15 @@ html:has(.ds-night-near) {
     gap: 0;
   }
 
-  .ds-bar[data-world='night'] .ds-bar__tabs .ds-destination-label svg {
-    display: none;
-  }
-
   .ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
     padding-inline: var(--ds-space-2);
-  }
-
-  .ds-bar[data-world='night'] .ds-bar__tabs .ds-menu__link[data-has-panel] {
-    padding-inline-end: var(--ds-space-5);
   }
 }
 
 @media (max-width: 47.9375rem) {
   .ds-night,
   [data-world='night'] {
-    --night-tab: calc(var(--ds-tabbar-h) + var(--ds-space-2));
+    --night-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-2));
   }
 
   /* Hide location readout on narrow phones so the lockup never crowds or truncates mid-word. */
@@ -1945,33 +1927,6 @@ html:has(.ds-night-near) {
     padding-inline: var(--ds-space-1);
   }
 
-  /* Flush architectural Obsidian bar at the bottom edge, zero floating pill capsule or blur. */
-  .ds-tabbar[data-world='night'] {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
-    padding: 0 var(--ds-space-1) env(safe-area-inset-bottom, 0px);
-    border: 0;
-    border-top: 1px solid color-mix(in srgb, var(--ds-night-sand) 16%, transparent);
-    border-radius: 0;
-    background: var(--ds-reg-ink);
-    box-shadow: none;
-  }
-
-  .ds-tabbar[data-world='night'] .ds-tabbar__tab--quiet {
-    font-family: var(--ds-font-editorial);
-    font-style: italic;
-  }
-
-  .ds-tabbar[data-world='night'] .ds-tabbar__tab {
-    color: var(--night-soft);
-  }
-
-  .ds-tabbar[data-world='night'] .ds-tabbar__tab[aria-current='page'] {
-    color: var(--ds-night-sand);
-  }
-
   .ds-night-ribbon {
     left: var(--ds-space-3);
     width: auto;
@@ -1984,7 +1939,7 @@ html:has(.ds-night-near) {
 
   .ds-night-pin {
     padding: calc(var(--night-bar) + var(--ds-space-4)) var(--ds-space-2)
-      calc(var(--night-tab) + var(--ds-space-2));
+      calc(var(--night-bottom) + var(--ds-space-2));
   }
 
   /* The caption keeps to the lower half, so the place it describes shows above it. */
@@ -2017,7 +1972,7 @@ html:has(.ds-night-near) {
   .ds-night-panel {
     top: auto;
     right: var(--ds-space-2);
-    bottom: calc(var(--night-tab) + var(--ds-space-2));
+    bottom: calc(var(--night-bottom) + var(--ds-space-2));
     left: var(--ds-space-2);
     width: auto;
     max-height: 52svh;
@@ -2378,7 +2333,7 @@ a.ds-night-row {
   }
 
   .ds-night-doc__sheet {
-    padding-bottom: calc(var(--night-tab) + var(--ds-space-12));
+    padding-bottom: calc(var(--night-bottom) + var(--ds-space-12));
   }
 }
 
@@ -3122,7 +3077,7 @@ html:has(.ds-night[data-map='full']) {
 
 /* Below the split, full screen is one instrument: the place field across the top, the filters
    and their chips under it, one column of map buttons down the right edge, and the count docked
-   on the tab bar. The camera frames the room left between them (NightHold's `fullPadding`). */
+   at the foot. The camera frames the room left between them (NightHold's `fullPadding`). */
 @media (max-width: 63.9375rem) {
   .ds-night[data-map='full'] {
     /* The place field's own height (PlaceControl) sets where the second row starts. */
@@ -3161,7 +3116,7 @@ html:has(.ds-night[data-map='full']) {
   .ds-night[data-map='full'] .ds-records .ds-night-pick {
     top: auto;
     right: var(--ds-space-2);
-    bottom: calc(var(--night-tab) + var(--ds-space-2));
+    bottom: calc(var(--night-bottom) + var(--ds-space-2));
     left: var(--ds-space-2);
     z-index: 7; /* local: over the docked count it covers while open */
     width: auto;
@@ -3187,7 +3142,7 @@ html:has(.ds-night[data-map='full']) {
   .ds-night[data-map='full']:has(.ds-records) .maplibregl-ctrl-bottom-right {
     top: auto;
     right: var(--night-gutter);
-    bottom: calc(var(--night-tab) + var(--ds-space-2) + 3.5rem + var(--ds-space-2));
+    bottom: calc(var(--night-bottom) + var(--ds-space-2) + 3.5rem + var(--ds-space-2));
     left: auto;
   }
 }
@@ -3196,9 +3151,8 @@ html:has(.ds-night[data-map='full']) {
    hold, and the way back to the list. From 64rem the list itself is there (above). */
 .ds-night-fulllist {
   position: fixed;
-  /* Docked on the tab bar, its width and height, so the two read as one unit at the foot. */
   right: 0;
-  bottom: var(--night-tab);
+  bottom: var(--night-bottom);
   left: 0;
   z-index: 6; /* local: over the band, under the header */
   display: flex;
@@ -3692,8 +3646,7 @@ body:has(main[data-plain]) .ds-bar[data-world='night'] :is(.ds-night-where, .ds-
     .ds-night-fullbar,
     .ds-night-fulllist,
     .ds-night-place,
-    .ds-bar,
-    .ds-tabbar
+    .ds-bar
   ) {
     display: none !important;
   }

@@ -51,7 +51,6 @@ import { AnnotationOverlay } from '../../components/map-experience/AnnotationOve
 import {
   ExploreColumn,
   sheetHeightFor,
-  sheetReachFor,
   type SheetDetent,
 } from '../../components/map-experience/ExploreColumn';
 import { ExploreFilters } from '../../components/map-experience/ExploreFilters';
@@ -471,8 +470,8 @@ export function AtlasExperience({ initial, embedded = false }: AtlasExperiencePr
     () =>
       phone
         ? {
-            now: sheetReachFor(shownDetent, viewportHeight),
-            selected: sheetReachFor(shownDetent === 'peek' ? 'half' : shownDetent, viewportHeight),
+            now: sheetHeightFor(shownDetent, viewportHeight),
+            selected: sheetHeightFor(shownDetent === 'peek' ? 'half' : shownDetent, viewportHeight),
           }
         : { now: 0, selected: 0 },
     [phone, shownDetent, viewportHeight],
