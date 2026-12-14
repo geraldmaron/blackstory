@@ -11,7 +11,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 web = Path.cwd() / "apps/web"
-out = web / "public/exhibits/atlas"
+out = web / "public/exhibits/atlas-bd1102c9186b"
 out.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

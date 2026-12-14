@@ -4958,7 +4958,8 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   width: var(--ds-space-16);
   margin-left: var(--ds-space-3);
   aspect-ratio: 5 / 4;
-  background: url('/exhibits/atlas/chapters.webp') left center / 1200% 100% no-repeat;
+  object-fit: cover;
+  object-position: left center;
 }
 
 /* The leaf turns once when the reader lands on the shared source. */
@@ -4970,7 +4971,7 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
 
 @keyframes chapter-turn {
   to {
-    background-position-x: 100%;
+    object-position: right center;
   }
 }
 

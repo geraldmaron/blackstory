@@ -1,4 +1,5 @@
 import React from 'react';
+import { ATLAS_MEDIA } from '../../lib/exhibit-media';
 import { recordMarkFor } from '../../lib/map-experience/geo-precision';
 
 void React;
@@ -9,7 +10,7 @@ export function PrecisionDiagram({ precision }: { readonly precision: string }) 
   return (
     // eslint-disable-next-line @next/next/no-img-element -- Local Blender plate paired with a visible text equivalent.
     <img
-      src={`/exhibits/atlas/${mark}.webp`}
+      src={`${ATLAS_MEDIA}/${mark}.webp`}
       width={640}
       height={352}
       loading="lazy"

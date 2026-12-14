@@ -3,12 +3,11 @@
 import React, { useState } from 'react';
 import { cabinetBed as exhibit } from '@repo/public-contracts/cabinet-bed';
 import { ExhibitFrame, Receipt, Segmented } from '@repo/ui';
+import { CABINET_MEDIA as base } from '../../lib/exhibit-media';
 import { useReducedMotion } from '../../lib/motion/use-reduced-motion';
 import './cabinet-bed-exhibit.css';
 
 void React;
-
-const base = '/exhibits/cabinet-bed';
 
 function Steps() {
   return (

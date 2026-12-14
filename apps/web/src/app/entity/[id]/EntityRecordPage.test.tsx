@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ATLAS_MEDIA } from '../../../lib/exhibit-media';
 import {
   getPublicEntity,
   listPublicEntities,
@@ -347,6 +348,7 @@ test('Goode’s invention has a sourced, opt-in diagram before its claims, with 
     /id="how-it-worked".*Modern schematic.*<video[^>]*controls.*US322177A.*id="sources"/s,
   );
   assert.doesNotMatch(html, /autoplay/i);
+  assert.match(html, /<video[^>]+preload="none"/);
   assert.match(html, /<noscript>.*desk\.webp.*opening\.webp.*bed\.webp.*<\/noscript>/s);
   assert.doesNotMatch(render({ ...bed, id: 'unrelated' }), /how-it-worked|cabinet-bed\.mp4/);
   assert.doesNotMatch(render({ ...bed, displayName: 'Massacre' }), /cabinet-bed\.mp4/);
@@ -360,7 +362,7 @@ test('a map key illustrates public precision and stays off quiet and unplaced re
     ['county', 'none'],
   ] as const) {
     const html = render({ ...church, locationPrecision }, { point: POINT });
-    assert.ok(html.includes('/exhibits/atlas/' + mark + '.webp'));
+    assert.ok(html.includes(ATLAS_MEDIA + '/' + mark + '.webp'));
   }
   assert.doesNotMatch(render(church), /location-key/);
   assert.doesNotMatch(render(seed('ent_dunbar_school_001'), { point: POINT }), /location-key/);

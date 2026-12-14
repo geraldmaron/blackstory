@@ -72,19 +72,6 @@ const WATCHED_READS: readonly WatchedRead[] = [
   // Small pointer/policy reads are monitored for excessive call volume even when their byte
   // totals are small.
   {
-    label: 'release_stories_full',
-    description: 'Full article list pull (article index, cites edge, story lead)',
-    // Anchored on the ORDER BY so the by-slug point read (`WHERE articles.slug = $1`) is not
-    // counted as a full pull.
-    fingerprint:
-      'SELECT articles.payload%FROM published.release_stories%ORDER BY articles.published_at%',
-    // 222,633 bytes across 48 rows.
-    bytesPerRow: 4_638,
-    // Healthy is one pull per instance per 30m (the release-scoped cache TTL); 1GB/day is
-    // ~4,700 full pulls, an order of magnitude above that.
-    budgetBytesPerDay: 1 * GB,
-  },
-  {
     label: 'release_theme_impact_packets',
     description: 'Theme-impact packet reads (all shapes: full, by theme, by packet id)',
     fingerprint: 'SELECT packets.payload%FROM published.release_theme_impact_packets%',
@@ -157,6 +144,8 @@ const WATCHED_READS: readonly WatchedRead[] = [
   {
     label: 'release_stories_full',
     description: 'Full published.release_stories list pull (must stay cached, never per-request)',
+    // The web selects stories.payload, the API selects payload. Both order the full list.
+    // Keep one watermark so alternating fingerprints cannot reset the delta on every run.
     fingerprint: 'SELECT%FROM published.release_stories%ORDER BY%',
     bytesPerRow: 4_638,
     budgetBytesPerDay: 512 * 1024 * 1024,
@@ -262,6 +251,9 @@ async function writeWatermark(
 }
 
 async function main(): Promise<void> {
+  if (new Set(WATCHED_READS.map((read) => read.label)).size !== WATCHED_READS.length) {
+    throw new Error('Each public read needs its own egress watermark label.');
+  }
   const raw = requireEnv('DATABASE_URL', 'APP_DATABASE_URL');
   const { connectionString, ssl } = normalizePgConnectionString(raw);
   const client = new pg.Client({ connectionString, ...(ssl ? { ssl } : {}) });
