@@ -262,19 +262,6 @@ const DESTINATIONS: readonly Destination[] = WEB_SEMANTIC.map((semantic) => {
     : { ...semantic, ...presentation, group };
 });
 
-/** The header's and the phone tab bar's three destinations, in order: Archive, Reading, Memorial.
- * Atlas (`/archive#map`) and Archive (`/archive`) are merged into one spatial Archive destination
- * with a collapsible side drawer. */
-export const PRIMARY_NAV_IDS = ['archive', 'stories', 'memorial'] as const;
-
-export function primaryNavDestinations(): readonly Destination[] {
-  return PRIMARY_NAV_IDS.map((id) => {
-    const found = DESTINATIONS.find((destination) => destination.id === id);
-    if (!found) throw new Error(`primaryNavDestinations: ${id} is not in the registry`);
-    return found;
-  });
-}
-
 const DESTINATION_BY_PATH: ReadonlyMap<string, Destination> = new Map(
   DESTINATIONS.map((destination) => [destination.path, destination]),
 );
@@ -370,8 +357,7 @@ export function parentPathFor(pathname: string): string | null {
  * Each section is a top-level menu item that links to its own main page; `items` is its panel
  * (empty means a plain link). `own` adds route prefixes that belong to the section without being
  * a panel link: a record's own page is the Archive's, and the old addresses redirect into it.
- * Active state and the phone tab bar read `navSectionFor`, so /presidents lights Archive here
- * and nowhere else needs to know why.
+ * navSectionFor resolves the current section for nested pages.
  */
 export type NavLink = {
   readonly href: string;

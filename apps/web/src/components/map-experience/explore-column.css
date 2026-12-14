@@ -411,10 +411,13 @@ body:has(.ds-atlas .ds-xcol) {
   .ds-xcol--sheet {
     top: auto;
     right: 0;
-    bottom: var(--ds-tabbar-h);
+    bottom: env(safe-area-inset-bottom, 0px);
     width: auto;
     left: 0;
     height: var(--ds-xcol-sheet-h, var(--ds-xcol-detent-h, 196px));
+    max-height: calc(
+      100dvh - var(--ds-header-h) - env(safe-area-inset-bottom, 0px) - var(--ds-space-2)
+    );
     transition: height var(--ds-duration-base) var(--ds-ease-entrance);
   }
 
@@ -495,7 +498,7 @@ body:has(.ds-atlas .ds-xcol) {
   body:has(.ds-atlas .ds-xcol) {
     --ds-map-attrib-left: var(--ds-space-3);
     /* Above the sheet at its peek; a raised sheet covers it, as it covers the map. */
-    --ds-map-attrib-bottom: calc(var(--ds-tabbar-h) + 196px + var(--ds-space-3));
+    --ds-map-attrib-bottom: calc(env(safe-area-inset-bottom, 0px) + 196px + var(--ds-space-3));
   }
 }
 
@@ -515,7 +518,7 @@ body:has(.ds-atlas .ds-xcol) {
   .ds-xcol--pending {
     top: auto;
     right: 0;
-    bottom: var(--ds-tabbar-h);
+    bottom: env(safe-area-inset-bottom, 0px);
     width: auto;
     height: 196px;
     overflow: hidden;

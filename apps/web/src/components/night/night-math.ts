@@ -2,6 +2,8 @@
  * The night stage's arithmetic, kept pure so it can be tested without a map: the timeline's
  * buckets, distance, the scroll-to-camera path and where the horizon falls on the screen.
  */
+import approach from './durham-approach.json';
+
 const RAD = Math.PI / 180;
 const MILES = 3958.8;
 
@@ -81,22 +83,43 @@ export function along<T>(stops: readonly Stop<T>[], y: number): readonly [T, T, 
   return [a, b, clamp((y - ya) / (yb - ya || 1))];
 }
 
+/** Relative zoom, pitch and bearing from the Blender camera in docs/ui/prototypes/atlas.py.
+ * Sample only the country-to-Durham leg. The live place supplies the landing coordinates. */
+function approachPose(t: number) {
+  const frame = t * (approach.length - 1);
+  const i = Math.min(Math.floor(frame), approach.length - 2);
+  const mix = (axis: number) => {
+    const start = approach[i]![axis]!;
+    return start + (approach[i + 1]![axis]! - start) * (frame - i);
+  };
+  return { zoom: mix(0), pitch: mix(1), bearing: mix(2) };
+}
+
+export const durhamLanding = approachPose(1);
+
 /**
  * The camera at scroll position `y`. On a dive the target reaches the center long before the
  * zoom finishes, so the ground does not slide sideways under the reader. `cut` (reduced motion,
  * "Hold still") steps from one stop to the next at the halfway point.
  */
-export function cameraAt(stops: readonly Stop<Camera>[], y: number, cut: boolean): Camera {
+export function cameraAt(
+  stops: readonly Stop<Camera>[],
+  y: number,
+  cut: boolean,
+  approachFrom?: Camera,
+): Camera {
   const [a, b, t] = along(stops, y);
-  const e = cut ? Number(t >= 0.5) : t * t * (3 - 2 * t);
+  if (cut) return [...(t < 0.5 ? a : b)];
+  const pose = a === approachFrom ? approachPose(t) : null;
+  const e = pose?.zoom ?? t * t * (3 - 2 * t);
   const dz = b[2] - a[2];
   const f = dz > 0.5 ? 1 - (1 - e) * 2 ** (-dz * e) : dz < -0.5 ? e * 2 ** (dz * (1 - e)) : e;
   return [
     a[0] + (b[0] - a[0]) * f,
     a[1] + (b[1] - a[1]) * f,
     a[2] + dz * e,
-    a[3] + (b[3] - a[3]) * e,
-    a[4] + (b[4] - a[4]) * e,
+    pose?.pitch ?? a[3] + (b[3] - a[3]) * e,
+    pose?.bearing ?? a[4] + (b[4] - a[4]) * e,
   ];
 }
 

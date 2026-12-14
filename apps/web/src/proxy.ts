@@ -5,6 +5,7 @@
  * explicit content hash.
  */
 
+import { EXHIBIT_MEDIA } from './lib/exhibit-media';
 import { adminFramingHeaders } from './lib/web-security/admin-framing';
 import { type NextRequest, NextResponse } from 'next/server';
 import { adminAuthGate } from './admin/admin-auth-gate';
@@ -65,6 +66,7 @@ export function isPublicDocumentCacheable(request: NextRequest): boolean {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   if (isUncacheableDiscoveryDocument(request)) return false;
   const pathname = request.nextUrl.pathname;
+  if (pathname.startsWith('/exhibits/')) return false;
   if (pathname.startsWith('/corrections/status')) return false;
   if (pathname === '/design-system' || pathname.startsWith('/design-system/')) return false;
   if (pathname === '/_studio' || pathname.startsWith('/_studio/')) return false;
@@ -100,6 +102,18 @@ function applyPublicDocumentCdnCache(request: NextRequest, response: NextRespons
   if (isUncacheableRedirect || isUncacheableDiscoveryDocument(request)) {
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('Vercel-CDN-Cache-Control', 'no-store');
+    return response;
+  }
+  // Only the checked, versioned files can be immutable. A maintenance response, redirect
+  // or failed request must never acquire the asset lifetime.
+  if (
+    response.status === 200 &&
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    !request.nextUrl.search &&
+    EXHIBIT_MEDIA.has(request.nextUrl.pathname)
+  ) {
+    response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    response.headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=31536000');
     return response;
   }
   if (!isPublicDocumentCacheable(request)) return response;
@@ -269,6 +283,7 @@ const SECURITY_NORMALIZED_EXACT = new Set([
 
 /** Prefix forms of the `:path*` segments in the original matcher. */
 const SECURITY_NORMALIZED_PREFIXES = [
+  '/exhibits/',
   '/place/',
   '/invention/',
   '/entity/',

@@ -10,6 +10,9 @@ import {
   MEMORIAL_NAME_HOLD_MIN_S,
   MEMORIAL_NAME_RISE_S,
   MEMORIAL_WALL_LAYERS,
+  memorialClearance,
+  memorialOpening,
+  memorialScales,
   memorialNameAlpha,
   memorialNameStillAlpha,
   memorialWallSlot,
@@ -112,4 +115,53 @@ test('every layer is fully legible at its peak: 4.5:1 ink on canvas in both them
       assert.ok(ratio >= 4.5, `layer ${layer.id} peaks at ${ratio.toFixed(2)}:1`);
     }
   }
+});
+
+test('the Blender approach starts flat and brings the nearer hands closer without crossing the packing gap', () => {
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 820],
+    [3440, 1440],
+  ] as const) {
+    let previous = memorialScales(0, w, h);
+    assert.deepEqual(previous, [1, 1, 1]);
+    for (let step = 1; step <= 100; step++) {
+      const scales = memorialScales(step / 100, w, h);
+      assert.ok(scales.every((v, i) => v > previous[i]!));
+      assert.ok(scales[0]! < scales[1]! && scales[1]! < scales[2]!);
+      assert.ok((scales[2]! - scales[0]!) * Math.max(w, h) * 0.6 < 10);
+      previous = scales;
+    }
+  }
+});
+
+test('a surname cannot cross the central name or year even when its midpoint is outside', () => {
+  const focus = { x: 400, y: 300, halfWidth: 130, halfHeight: 60 };
+  const long = { x: 620, y: 358, halfWidth: 116, halfHeight: 18 };
+  assert.equal(memorialClearance(long, focus), 0);
+  assert.equal(memorialClearance({ ...long, y: 480 }, focus), 1);
+  const nearby = { ...long, y: 410 };
+  assert.ok(memorialClearance(nearby, focus) > memorialClearance(nearby, focus, 18));
+});
+
+test('handwriting returns gradually around the corners and closer to short names', () => {
+  const focus = { x: 400, y: 300, halfWidth: 150, halfHeight: 48 };
+  const above = { x: 400, y: 200, halfWidth: 30, halfHeight: 10 };
+  const corner = { ...above, x: 550 };
+  const middle = memorialClearance(above, focus);
+  const side = memorialClearance(corner, focus);
+  assert.ok(0 < middle && middle < side && side < 1);
+  assert.ok(memorialClearance(corner, { ...focus, halfWidth: 70 }) > side);
+  assert.equal(memorialClearance({ ...corner, y: 250 }, focus), 0);
+});
+
+test('the narrow opening keeps two complete names clear of the central text and screen edges', () => {
+  const box = { halfW: 54, halfH: 14, size: 21 };
+  const names = [
+    { ...box, x: 105, y0: 150 },
+    { ...box, x: 282, y0: 600 },
+    { ...box, x: 198, y0: 340 },
+    { ...box, x: 16, y0: 600 },
+  ];
+  assert.deepEqual([...memorialOpening(names, 390, 844)], [0, 1]);
 });

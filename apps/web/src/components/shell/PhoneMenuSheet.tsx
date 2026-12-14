@@ -9,7 +9,7 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { BRAND_ASSETS } from '@repo/config';
 import { ShellWordmark } from '@repo/ui';
 import { NAV_SECTIONS } from '../../lib/nav/destination-registry';
@@ -38,6 +38,7 @@ export function PhoneMenuSheet({
     const dialog = ref.current;
     if (!dialog || !open) return;
     dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>('.ds-menu-sheet__close')?.focus();
     document.documentElement.dataset.menuSheet = 'open';
     // Past the phone width the sheet is hidden by CSS but would still hold the page modal.
     const wide = window.matchMedia('(min-width: 48rem)');
@@ -67,6 +68,7 @@ export function PhoneMenuSheet({
       <div className="ds-menu-sheet__inner">
         <header className="ds-menu-sheet__head">
           <Link
+            prefetch={false}
             href="/"
             className="ds-menu-sheet__brand ds-shell-wordmark"
             aria-label="BlackStory, home"
@@ -89,6 +91,7 @@ export function PhoneMenuSheet({
             section.items.length === 0 ? (
               <div key={section.id} className="ds-menu-sheet__solo-wrap">
                 <Link
+                  prefetch={false}
                   className={
                     section.id === 'memorial'
                       ? 'ds-menu-sheet__solo ds-menu-sheet__solo--quiet'
@@ -98,12 +101,7 @@ export function PhoneMenuSheet({
                   aria-current={pathname === section.href ? 'page' : undefined}
                   onClick={onClose}
                 >
-                  <span className="ds-menu-sheet__label">{section.label}</span>
-                  <FontAwesomeIcon
-                    icon={faChevronRight}
-                    className="ds-menu-sheet__chev"
-                    aria-hidden="true"
-                  />
+                  {section.label}
                 </Link>
               </div>
             ) : (
@@ -122,20 +120,14 @@ export function PhoneMenuSheet({
                     return (
                       <li key={link.href}>
                         <Link
+                          prefetch={false}
                           className="ds-menu-sheet__link"
                           href={link.href}
                           aria-current={active ? 'page' : undefined}
                           onClick={onClose}
                         >
-                          <span className="ds-menu-sheet__ico" aria-hidden="true">
-                            <DestinationIcon id={link.icon} />
-                          </span>
-                          <span className="ds-menu-sheet__label">{link.label}</span>
-                          <FontAwesomeIcon
-                            icon={faChevronRight}
-                            className="ds-menu-sheet__chev"
-                            aria-hidden="true"
-                          />
+                          <DestinationIcon id={link.icon} />
+                          {link.label}
                         </Link>
                       </li>
                     );
@@ -148,13 +140,13 @@ export function PhoneMenuSheet({
 
         <footer className="ds-menu-sheet__foot">
           <div className="ds-menu-sheet__util">
-            <Link href="/sources" onClick={onClose}>
+            <Link prefetch={false} href="/sources" onClick={onClose}>
               Sources
             </Link>
-            <Link href="/corrections" onClick={onClose}>
+            <Link prefetch={false} href="/corrections" onClick={onClose}>
               Corrections
             </Link>
-            <Link href="/submit" onClick={onClose}>
+            <Link prefetch={false} href="/submit" onClick={onClose}>
               Submit a lead
             </Link>
           </div>

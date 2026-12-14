@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { EntityDetailScreen } from '../EntityDetailScreen';
 import { normalizeEntity } from '../normalize';
 import type { EntityDetailState } from '../useEntityDetail';
@@ -316,5 +316,42 @@ describe('EntityDetailScreen: phone order and receipts', () => {
     );
     expect(queryByTestId('entity-photograph')).toBeNull();
     expect(getAllByTestId('entity-map-section')).toHaveLength(1);
+  });
+});
+
+describe('Goode cabinet bed exhibit', () => {
+  it('lets a reader switch from the film to the three illustrated steps, including offline', async () => {
+    const raw = { ...minimalEntityFixture('invention'), id: 'inv_goode_cabinet_bed' };
+    const screen = await render(
+      <EntityDetailScreen state={readyState(raw, true)} isOnline={false} />,
+    );
+    expect(screen.getByText('How it worked')).toBeTruthy();
+    expect(screen.getByLabelText('Goode’s desk unfolding into a bed')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Steps, Cabinet bed view'));
+    expect(screen.queryByLabelText('Goode’s desk unfolding into a bed')).toBeNull();
+    expect(screen.getAllByTestId('expo-image')).toHaveLength(3);
+    expect(screen.getByText(/US patent 322,177/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Animation, Cabinet bed view'));
+    expect(screen.getByLabelText('Goode’s desk unfolding into a bed')).toBeTruthy();
+  });
+
+  it('shows the stills without a player when Reduce Motion is enabled', async () => {
+    await jest.mocked(AccessibilityInfo.isReduceMotionEnabled).withImplementation(
+      async () => true,
+      async () => {
+        const raw = { ...minimalEntityFixture('invention'), id: 'inv_goode_cabinet_bed' };
+        const screen = await render(<EntityDetailScreen state={readyState(raw)} />);
+        expect(await screen.findByText(/The ends swing outward/)).toBeTruthy();
+        expect(screen.queryByLabelText('Goode’s desk unfolding into a bed')).toBeNull();
+        expect(screen.queryByLabelText('Animation, Cabinet bed view')).toBeNull();
+      },
+    );
+  });
+
+  it('keeps the model off other invention records', async () => {
+    const screen = await render(
+      <EntityDetailScreen state={readyState(minimalEntityFixture('invention'))} />,
+    );
+    expect(screen.queryByTestId('cabinet-bed-exhibit')).toBeNull();
   });
 });

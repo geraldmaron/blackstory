@@ -87,12 +87,9 @@ body {
   }
 }
 
-/* Keyboard focus must not come to rest under the phone tab bar (WCAG 2.4.11). */
 @media (max-width: 47.9375rem) {
   html {
-    scroll-padding-bottom: calc(
-      var(--ds-tabbar-h, 4rem) + env(safe-area-inset-bottom, 0px) + var(--ds-space-4)
-    );
+    scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-4));
   }
 }
 
@@ -145,10 +142,6 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   align-content: start;
   justify-items: start;
   gap: var(--ds-space-4);
-}
-
-.ds-shell-footer__brand {
-  --ds-lockup-size: 3.5rem;
 }
 
 .ds-shell-footer__note {
@@ -1185,7 +1178,7 @@ html:not([data-world-on])
   }
 }
 
-/* The header lockup is 24px of ink; its link is the bar's full height on every pointer. */
+/* Keep the home link a full touch target on every pointer. */
 .ds-bar__brand {
   min-height: 44px;
 }
@@ -1510,7 +1503,7 @@ pointer, because its hit circle is no longer under it; the pseudo-element pads i
   }
 }
 
-/* On the full-bleed plate (home, explore) the legend clears the tab bar, the explore sheet and
+/* On the full-bleed plate (home, explore) the legend clears the safe area, the explore sheet and
    the attribution chip's row: it sits one 44px row above whichever of them is higher. */
 .ds-map-stage .ds-place-legend {
   /* A page that sizes its own map window (home on a phone) names the legend's place directly. */
@@ -1518,8 +1511,8 @@ pointer, because its hit circle is no longer under it; the pseudo-element pads i
   bottom: var(
     --ds-map-legend-bottom,
     calc(
-      max(var(--ds-map-attrib-bottom, 0px), var(--ds-tabbar-h, 0px)) + var(--ds-space-3) + 44px +
-        var(--ds-space-2)
+      max(var(--ds-map-attrib-bottom, 0px), env(safe-area-inset-bottom, 0px)) + var(--ds-space-3) +
+        44px + var(--ds-space-2)
     )
   );
 }
@@ -1593,7 +1586,6 @@ pointer, because its hit circle is no longer under it; the pseudo-element pads i
  */
 @media print {
   .ds-bar,
-  .ds-tabbar,
   .ds-world-controls,
   .ds-skip-link,
   .ds-doc-toc {

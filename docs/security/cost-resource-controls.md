@@ -480,6 +480,20 @@ Operator dashboard checklist to pair with this deploy:
   and `fix-public-media-cache-control.ts` (with apply flags), and switch Auth DB connection
   allocation to percentage mode.
 
+### Public exhibit media
+
+The handwritten wall and Durham camera use local data in the web bundle. Shared document
+links use the existing release story cache, disable prefetch and use fragments for navigation.
+Map diagrams and the chapter strip load lazily. The Cabinet Bed movie uses native playback
+controls and no preload. Mobile bundles its own local copy.
+
+The proxy gives only the known public files under the two versioned exhibit folders a one-year
+immutable lifetime. Each folder suffix is the first 12 hex characters of SHA-256 over its
+sorted filenames and file bytes. When replacing artwork, change the directory and the matching
+constant in `apps/web/src/lib/exhibit-media.ts` together. Keep the atlas export path in sync.
+The proxy tests verify the digests. Check that production server traces exclude the static
+files, and check a repeat visit in a warm browser. A local build cannot establish CDN hit rates.
+
 ### WebSocket upgrade requests are refused in the proxy (2026-12-04)
 
 The site has no WebSocket endpoint. Vercel Functions accept WebSocket upgrades, so a request with

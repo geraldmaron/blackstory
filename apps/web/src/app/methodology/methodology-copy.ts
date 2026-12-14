@@ -287,20 +287,22 @@ export const PRECISION_LEAD =
 export const PRECISION_CONTEXT =
   'Place organizes this archive. It is also the field most likely to expose a living person at their front door, so it carries the strictest bounds on the site.';
 
-/**
- * The precision steps a public point can take, coarsest first. `precision` is the stored value the
- * figure passes to `recordMarkFor`, so the glyph each row draws is the map's own mark.
- */
 export const PRECISION_LEVELS = [
-  { level: 'State', precision: 'state', drawn: 'Counted in a statewide tag, no point' },
-  { level: 'County', precision: 'county', drawn: 'Counted in a county tag, no point' },
+  {
+    level: 'State or county',
+    precision: 'county',
+    drawn: 'Counted in the jurisdiction, with no point on the map.',
+  },
   {
     level: 'City, neighborhood or campus',
     precision: 'campus',
-    drawn: 'A hollow ring, never a dot',
+    drawn: 'A hollow ring, never a dot. Its center does not identify a building.',
   },
-  { level: 'Institution or site', precision: 'institution', drawn: 'A solid dot at the site' },
-  { level: 'Private residence', precision: null, drawn: 'Never drawn for a living person' },
+  {
+    level: 'Institution or site',
+    precision: 'institution',
+    drawn: 'A solid dot marks the documented site.',
+  },
 ] as const;
 
 export const DIGNITY_RULES = [

@@ -6,7 +6,7 @@ import {
   matchesWordPrefixTokens,
   normalizeSearchText,
   tokenizeSearchText,
-} from '@repo/domain';
+} from '@repo/domain/search';
 import type { RecordsRow } from './build-records-index';
 import type { RecordsQuery, RecordsFilterKey, RecordsSort } from './records-query';
 import type { ConfidenceTier } from '../map-experience/build-explore-map-source';

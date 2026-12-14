@@ -2,7 +2,7 @@
  *
  * The fade is the View Transitions API, started by React's <ViewTransition> around the page
  * content (ShellPageTransition.tsx). Only that element is named, and only while a navigation
- * runs. The header, the phone tab bar and the map layers are deliberately NOT named: a name would
+ * runs. The header and the map layers are deliberately NOT named: a name would
  * make each a stacking and containing-block boundary. Instead the root snapshot is hidden (old)
  * and left live (new), so the chrome and the WebGL map keep rendering through the fade and the
  * root never snapshot-fades the window. Nothing here sets a transform or an opacity on a real

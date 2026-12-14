@@ -9,7 +9,7 @@ test('sheet heights rise peek, half, full, and full stops under the header', () 
   const full = sheetHeightFor('full', 844);
   assert.equal(peek, SHEET_PEEK_HEIGHT);
   assert.ok(peek < half && half < full);
-  assert.ok(full <= 844 - 48 - 56);
+  assert.equal(full, 844 - 52 - 8);
   // A short screen never inverts the order.
   assert.ok(sheetHeightFor('half', 400) >= SHEET_PEEK_HEIGHT);
 });

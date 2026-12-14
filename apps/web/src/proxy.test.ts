@@ -8,6 +8,9 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { ATLAS_MEDIA, CABINET_MEDIA, EXHIBIT_MEDIA } from './lib/exhibit-media';
 import { NextRequest } from 'next/server';
 import { isPublicDocumentCacheable, proxy, PUBLIC_DOCUMENT_CDN_CACHE_CONTROL } from './proxy';
 import { CSP_NONCE_HEADER } from './lib/web-security/constants';
@@ -246,5 +249,46 @@ test('/data/[figure], /presidents, and static pages strip junk query strings via
     const res = await proxy(requestFor(dirty));
     assert.equal(res.status, 308, dirty);
     assert.equal(new URL(res.headers.get('location')!).search, '', dirty);
+  }
+});
+
+test('immutable exhibit URLs reflect the shipped bytes and only cache the known media', async () => {
+  const shipped = new Set<string>();
+  for (const folder of [ATLAS_MEDIA, CABINET_MEDIA]) {
+    const dir = new URL('../public' + folder + '/', import.meta.url);
+    const hash = createHash('sha256');
+    for (const file of readdirSync(dir).sort()) {
+      hash.update(file).update(readFileSync(new URL(file, dir)));
+      const path = folder + '/' + file;
+      shipped.add(path);
+      assert.equal(isPublicDocumentCacheable(requestFor(path)), false);
+      const res = await proxy(requestFor(path));
+      assert.equal(res.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+      assert.equal(res.headers.get('Vercel-CDN-Cache-Control'), 'public, s-maxage=31536000');
+    }
+    const digest = hash.digest('hex').slice(0, 12);
+    assert.ok(
+      folder.endsWith('-' + digest),
+      'Changed media needs a fresh path ending in -' + digest,
+    );
+  }
+  assert.deepEqual(shipped, EXHIBIT_MEDIA);
+});
+
+test('exhibit media never turns unknown files, query variants or rejected requests into immutable responses', async () => {
+  const path = ATLAS_MEDIA + '/dot.webp';
+  const query = await proxy(requestFor(path + '?view=extra'));
+  assert.equal(query.status, 308);
+  assert.equal(query.headers.get('Cache-Control'), 'no-store');
+  assert.equal(query.headers.get('Vercel-CDN-Cache-Control'), 'no-store');
+  const url = requestFor(path).url;
+  for (const request of [
+    requestFor(ATLAS_MEDIA + '/missing.webp'),
+    new NextRequest(url, { method: 'POST' }),
+    new NextRequest(url, { headers: { upgrade: 'websocket' } }),
+  ]) {
+    const response = await proxy(request);
+    assert.doesNotMatch(response.headers.get('Cache-Control') ?? '', /immutable/);
+    assert.equal(response.headers.get('Vercel-CDN-Cache-Control'), null);
   }
 });

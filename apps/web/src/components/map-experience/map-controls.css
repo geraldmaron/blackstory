@@ -168,7 +168,7 @@
 @media (max-width: 63.9375rem) {
   .ds-map-controls {
     right: var(--ds-space-3);
-    bottom: calc(var(--ds-tabbar-h) + var(--ds-space-3));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-3));
     transform: translateY(calc(-1 * var(--ds-xcol-detent-h, 196px)));
   }
 }

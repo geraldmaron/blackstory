@@ -61,10 +61,7 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
           aria-current={current === section.id ? 'page' : undefined}
           data-has-panel={hasPanel ? '' : undefined}
         >
-          <span className="ds-destination-label">
-            {section.id === 'memorial' ? null : <DestinationIcon id={section.icon} />}
-            {section.label}
-          </span>
+          {section.label}
         </Link>
         {hasPanel ? (
           <>
@@ -86,6 +83,7 @@ export function PrimaryMenu({ pathname }: { readonly pathname: string }) {
               {section.items.map((link) => (
                 <li key={link.href}>
                   <Link
+                    prefetch={false}
                     href={link.href}
                     aria-current={pathname === link.href.split('?')[0] ? 'page' : undefined}
                   >

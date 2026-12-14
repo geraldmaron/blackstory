@@ -44,6 +44,11 @@ const nextConfig = {
   // Vercel serves the Next build directly — do not emit `output: 'standalone'`.
   // Constitution JSON is read at runtime via fs (not import); include it in serverless traces.
   outputFileTracingRoot: monorepoRoot,
+  // Public exhibit files are served directly. Broad filesystem traces from data adapters
+  // otherwise include even the Cabinet Bed film in unrelated server functions.
+  outputFileTracingExcludes: {
+    '**': ['./public/exhibits/**/*'],
+  },
   outputFileTracingIncludes: {
     // Globs resolve relative to the app dir (apps/web), so monorepo files need ../../.
     '/*': ['./packages/schemas/constitution/**/*', '../../packages/schemas/constitution/**/*'],

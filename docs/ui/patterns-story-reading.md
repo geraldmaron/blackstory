@@ -62,3 +62,13 @@ historical records), the byline with a link to `/about#neo`, the page's `Cite` c
 `story-exhibit.test.ts`, `story-records.test.tsx`, `StoryBody.test.ts`, `StoryProse.test.ts`,
 `heading-anchors.test.ts` and `public-route-loading.test.tsx`. Rendered checks are recorded in the
 phase 5 row of `DESIGN.md` section 13.
+
+## Shared documents
+
+The chapter contents link to the 1865 Savannah meeting minutes and the 1937 area description
+form when another published chapter uses the same packet and artifact. Each link below the
+document names the destination chapter and section and opens the same document there.
+The original summary, transcript and numbered citations stay in place. The small book
+from [atlas.py](./prototypes/atlas.py) marks arrival with one page turn. Hold still,
+reduced motion and script-free reading keep the book still. An entry or a missing document
+gets no transition.

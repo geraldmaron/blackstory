@@ -2,10 +2,8 @@
  * Shell chrome shared by every surface: the header height and the clearance the fixed header
  * leaves, and the brand wordmark's light/dark lockup and symbol swap.
  *
- * The public header is `.ds-bar` in apps/web's command-bar.css: a flush 52px bar fixed to the top
- * from 48rem up, and an in-flow 48px bar below that. `--ds-island-clearance` is what anything
- * fixed or sticky under the header clears. Below 48rem the header scrolls with the page, so the
- * clearance is 0 there, on every page.
+ * The public header is fixed from 48rem up and sticky below. Both leave
+ * scroll clearance for anchors, focus and the map controls.
  */
 
 :root {
@@ -28,11 +26,12 @@ html {
  * inline ratios fold in the 800/450 aspect, since `--ds-lockup-size` names the height.
  */
 .ds-shell-wordmark {
-  --ds-lockup-size: 4rem;
+  /* One size for the bar, menu and footer. The 16:9 canvas is about 171px wide,
+     with 130 × 36px visible after trimming. Keep it within the fixed phone bar. */
+  --ds-lockup-size: 96px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  /* The cropped artwork is about 27px tall; the link around it is still a 44px target. */
   min-height: 2.75rem;
   overflow: hidden;
   text-decoration: none;
@@ -45,6 +44,7 @@ html {
   width: auto;
   max-width: none;
   height: var(--ds-lockup-size);
+  aspect-ratio: 16 / 9;
   /* The artwork's own empty margins, as shares of its height (brand/tokens/live-lockup.json,
      `lockup.trim`). */
   margin-block: calc(var(--ds-lockup-size) * -0.3017) calc(var(--ds-lockup-size) * -0.3221);
@@ -59,11 +59,4 @@ html {
 
 .ds-shell-wordmark__img--theme-dark {
   display: var(--ds-lockup-on-dark, none);
-}
-
-@media (max-width: 47.9375rem) {
-  :root {
-    --ds-header-h: 48px;
-    --ds-island-clearance: 0px;
-  }
 }

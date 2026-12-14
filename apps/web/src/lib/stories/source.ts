@@ -15,6 +15,7 @@
  * list via `hydrateStory`.
  */
 import { cache } from 'react';
+import { documentLinks, type DocumentLink } from './document-links';
 import {
   publicStoryListItemSchema,
   type PublicStoryListItemDoc,
@@ -78,6 +79,21 @@ export const listPublicStoryListItems = cache(
     }
   },
 );
+
+// Reuse the current release for the destination check without loading a second story's maps or data.
+export async function sharedDocumentLinks(story: HydratedStory) {
+  try {
+    const links = documentLinks(story.doc, await listReleaseStoriesCached());
+    for (const id of links.keys()) {
+      if (!story.blocks.some((block) => block.type === 'primaryDocument' && block.refId === id))
+        links.delete(id);
+    }
+    return links;
+  } catch (error) {
+    logReadFailure('sharedDocumentLinks', error);
+    return new Map<string, DocumentLink>();
+  }
+}
 
 /**
  * One story by slug. Served from the cached release list; the point read is the fallback for
