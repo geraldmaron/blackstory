@@ -16,6 +16,7 @@ import { nightPadding, openingCamera } from '../../components/night/night-engine
 import {
   along,
   cameraAt,
+  durhamLanding,
   clamp,
   miles,
   smooth,
@@ -132,6 +133,7 @@ export function Journey({
     }
 
     let camStops: Stop<Camera>[] = [];
+    let approachFrom: Camera | undefined;
     let yearStops: Stop<number>[] = [];
     let routeStops: Stop<number>[] = [];
     const pos = (scene: Scene, f: number) => scene.top + f * (scene.height - window.innerHeight);
@@ -143,31 +145,33 @@ export function Journey({
       }
       const open = openingCamera();
       const z = open[2] - 0.75;
+      const country: Camera = [-86.5, 35.8, z + 1.5, 52, 10];
+      approachFrom = placeScene?.light ? country : undefined;
       camStops = [
         [pos(hero, 0), open],
         [pos(hero, 1), [-90, 35, z + 0.95, 47, -8]],
-        [pos(time, 1), [-86.5, 35.8, z + 1.5, 52, 10]],
+        [pos(time, 1), country],
       ];
       if (placeScene?.light) {
         const [lng, lat] = placeScene.light.c;
         camStops.push(
-          [pos(placeScene, 0.5), [lng, lat, 15.2, 78, -28]],
-          [pos(placeScene, 1), [lng, lat, 15.7, 66, 18]],
+          [pos(placeScene, 0.5), [lng, lat, 15.2, durhamLanding.pitch, durhamLanding.bearing]],
+          [pos(placeScene, 1), [lng, lat, 15.7, 60, -8]],
         );
       }
       walkScenes.forEach((scene, n) => {
         if (!scene.light) return;
         const [lng, lat] = scene.light.c;
-        const turn = 58 + n * 80;
+        const turn = 8 + n * 24;
         camStops.push(
           [pos(scene, 0.45), [lng, lat, n ? 16.4 : 16.7, n ? 64 : 66, turn]],
-          [pos(scene, 1), [lng, lat, n ? 16.6 : 16.9, n ? 64 : 66, turn + 26]],
+          [pos(scene, 1), [lng, lat, n ? 16.6 : 16.9, n ? 64 : 66, turn + 8]],
         );
       });
       const home = placeScene?.light ?? walkScenes[0]?.light;
       // The last scene pulls back over the town it walked through, or stays over the country.
       const last: Camera = home
-        ? [home.c[0], home.c[1], 13, 76, 360]
+        ? [home.c[0], home.c[1], 13, 52, 0]
         : [-86.5, 35.8, z + 1.5, 52, 10];
       camStops.push([pos(end, 0.7), last], [pos(end, 1), last]);
 
@@ -213,22 +217,19 @@ export function Journey({
       active?.light?.place ??
       (engine.map.getZoom() > 9 && placeScene?.light ? placeScene.light.place : 'United States');
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const driver = (now: number, dt: number) => {
       const y = window.scrollY;
       const still = engine.still;
-      // Reduced motion cuts from stop to stop. "Hold still" freezes where the reader is: the camera
-      // keeps to the scroll position and only the drift and the swing stop.
-      const target = cameraAt(camStops, y, reduce);
-      // Above the towns the country drifts a little; over a place the camera swings around it. A
-      // swing, not a turn that keeps adding up: leaving the place never has a spin to unwind.
-      const near = smooth(8, 12, target[2]);
+      // Read the live preference. Both Hold still and reduced motion skip the flight.
+      const target = cameraAt(camStops, y, still, approachFrom);
+      // Finish the country drift before the street grid comes into view.
+      const near = smooth(5, 8, target[2]);
       if (!still) {
         driftT += dt * 1000;
         orbitT += dt * 1000 * near;
+        target[0] += (1 - near) * 1.4 * Math.sin(driftT / 11000);
+        target[4] += (1 - near) * 5 * Math.sin(driftT / 7000) + near * 6 * Math.sin(orbitT / 9000);
       }
-      target[0] += (1 - near) * 1.4 * Math.sin(driftT / 11000);
-      target[4] += (1 - near) * 5 * Math.sin(driftT / 7000) + near * 26 * Math.sin(orbitT / 9000);
       if (!cur || still) cur = target;
       else {
         const k = 1 - Math.exp(-dt / 0.22);

@@ -9,6 +9,9 @@
  * own data carries, set as numbers rather than left inside sentences.
  */
 import React from 'react';
+import Link from 'next/link';
+import { DocumentTurn } from './document-turn';
+import type { DocumentLink } from '../../lib/stories/document-links';
 import { DisputeBlock } from '../theme-spine/DisputeBlock';
 import { EraTimeline, timelinePoints } from '../theme-spine/EraTimeline';
 import { MapInsetMoment } from '../theme-spine/MapInsetMoment';
@@ -37,6 +40,7 @@ void React;
 
 export type StoryBodyProps = {
   readonly story: HydratedStory;
+  readonly documentLinks?: ReadonlyMap<string, DocumentLink> | undefined;
   /** Set each dated section's year as a copper numeral over its heading (the story page). */
   readonly numerals?: boolean;
   /**
@@ -112,11 +116,13 @@ function Block({
   index,
   refNumberById,
   headingId,
+  documentLink,
   numerals = false,
   renderFigure,
 }: {
   readonly renderFigure?: StoryFigureRenderer;
   readonly block: HydratedStoryBlock;
+  readonly documentLink?: DocumentLink | undefined;
   readonly index: number;
   readonly refNumberById: ReadonlyMap<string, number>;
   /** DOM anchor id for an h2 section heading, so the section spine can jump to it. */
@@ -218,13 +224,26 @@ function Block({
           kind="document"
           basis={block.dateLabel ? `dated ${block.dateLabel}` : 'date not on record'}
           receipt={
-            <p className="ds-story-caption">
-              {block.summary}
-              <StoryCitationMarks numbers={block.sourceNumbers} />
-            </p>
+            <>
+              <p className="ds-story-caption">
+                {block.summary}
+                <StoryCitationMarks numbers={block.sourceNumbers} />
+              </p>
+              {documentLink ? (
+                <Link className="ds-document-link" href={documentLink.href} prefetch={false}>
+                  Follow this document into {documentLink.chapter}
+                  <strong>
+                    {documentLink.heading} <span aria-hidden="true">→</span>
+                  </strong>
+                </Link>
+              ) : null}
+            </>
           }
         >
-          <p className="ds-story-doc__title">{block.title}</p>
+          <p className="ds-story-doc__title">
+            {documentLink ? <DocumentTurn id={'document-' + block.refId} /> : null}
+            {block.title}
+          </p>
           {block.quote ? (
             <blockquote className="ds-story-doc__quote">{block.quote}</blockquote>
           ) : null}
@@ -363,7 +382,12 @@ function Block({
   }
 }
 
-export function StoryBody({ story, numerals = false, renderFigure }: StoryBodyProps) {
+export function StoryBody({
+  story,
+  documentLinks,
+  numerals = false,
+  renderFigure,
+}: StoryBodyProps) {
   const rendered: React.ReactNode[] = [];
   const blocks = story.blocks;
   const headingIdByBlockIndex = new Map(
@@ -387,6 +411,9 @@ export function StoryBody({ story, numerals = false, renderFigure }: StoryBodyPr
       <Block
         key={i}
         block={block}
+        documentLink={
+          block.type === 'primaryDocument' ? documentLinks?.get(block.refId) : undefined
+        }
         index={i}
         refNumberById={story.refNumberById}
         numerals={numerals}

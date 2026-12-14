@@ -8,7 +8,7 @@
 import React from 'react';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 import { GradeMeter } from '../../components/evidence/EvidenceList';
-import { recordMarkFor } from '../../lib/map-experience/geo-precision';
+import { PrecisionDiagram } from '../../components/map-experience/precision-diagram';
 import { gradeFor, meterLevelFor } from './grade-rule';
 import {
   CORRECTION_LOOP_STEPS,
@@ -231,34 +231,25 @@ export function GradeMatrix() {
   );
 }
 
-/** How sharp a point may be, coarsest first, and how each step is drawn. */
+/** How sharp a point may be, coarsest first. The examples use a fictional district. */
 export function PrecisionLadder() {
   return (
     <figure className="ds-precision-ladder">
       <figcaption className="ds-precision-ladder__caption">
-        Where a map point stops narrowing
+        Reading the map symbols · illustrated examples
       </figcaption>
       <ol className="ds-precision-ladder__steps">
-        {PRECISION_LEVELS.map((step, index) => (
-          <li
-            key={step.level}
-            className="ds-precision-ladder__step"
-            data-stop={index === PRECISION_LEVELS.length - 1 || undefined}
-            style={{ '--step': index } as React.CSSProperties}
-          >
-            <span className="ds-precision-ladder__bar" aria-hidden="true">
-              {step.precision && recordMarkFor(step.precision) !== 'none' ? (
-                <span
-                  className="ds-precision-ladder__mark"
-                  data-mark={recordMarkFor(step.precision)}
-                />
-              ) : null}
-            </span>
+        {PRECISION_LEVELS.map((step) => (
+          <li key={step.level} className="ds-precision-ladder__step">
+            <PrecisionDiagram precision={step.precision} />
             <span className="ds-precision-ladder__level">{step.level}</span>
             <span className="ds-precision-ladder__drawn">{step.drawn}</span>
           </li>
         ))}
       </ol>
+      <p className="ds-trust-note">
+        These streets are fictional. The archive never maps a living person’s private residence.
+      </p>
     </figure>
   );
 }

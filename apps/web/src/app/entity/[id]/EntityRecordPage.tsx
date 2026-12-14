@@ -21,6 +21,7 @@ import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
 import { CabinetBedExhibit } from '../../../components/entity/cabinet-bed-exhibit';
 import { Timeline } from '@repo/ui';
 import { containsInternalId, stripInternalIds } from '@repo/public-contracts/narrative-text';
+import { RecordPrecision } from '../../../components/map-experience/precision-diagram';
 import { GradeMeter } from '../../../components/evidence/EvidenceList';
 import type { PublicEntityView, RelatedNeighborView } from '../../../data/public-seed';
 import {
@@ -404,6 +405,14 @@ export function EntityRecordView({
   );
   const updated = formatRecordDate(entity.revision.recordUpdatedAt);
   const file: RecordFileRow[] = [
+    ...(point && !quiet
+      ? [
+          {
+            label: 'Map key · illustrated example',
+            value: <RecordPrecision precision={mapPrecision} />,
+          },
+        ]
+      : []),
     ...(updated ? [{ label: 'Last updated', value: <time>{updated}</time> }] : []),
     ...(inclusion.length > 0
       ? [

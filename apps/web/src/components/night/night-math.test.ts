@@ -6,6 +6,7 @@ import {
   bucketOf,
   bucketWords,
   cameraAt,
+  durhamLanding,
   countBy,
   miles,
   milesLabel,
@@ -61,4 +62,20 @@ test('the camera holds before the first stop, eases between, and cuts when asked
   assert.deepEqual(cameraAt(stops, 140, true), a);
   assert.deepEqual(cameraAt(stops, 160, true), b);
   assert.equal(along(stops, 150)[2], 0.5);
+});
+
+test('Durham approach levels out over town, settles on the live site, and cuts when held', () => {
+  const start: Camera = [-86.5, 35.8, 5, 52, 10];
+  const site: Camera = [-78.9, 36, 15.2, durhamLanding.pitch, durhamLanding.bearing];
+  const stops = [
+    [0, start],
+    [100, site],
+  ] as const;
+  const path = Array.from({ length: 101 }, (_, i) => cameraAt(stops, i, false, start));
+  assert.deepEqual(path[0], start);
+  assert.deepEqual(path[100], site);
+  assert.ok(path[45]![3] < 35 && Math.abs(path[50]![0] - site[0]) < 0.15);
+  assert.ok(path.every((frame, i) => !i || frame[2] > path[i - 1]![2]));
+  assert.deepEqual(cameraAt(stops, 49, true, start), start);
+  assert.deepEqual(cameraAt(stops, 50, true, start), site);
 });

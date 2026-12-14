@@ -33,7 +33,11 @@ import { StoryRecords } from './story-records';
 import { splitLede } from './story-text';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { extractChapterHeadings } from '../../lib/stories/heading-anchors';
-import { resolveStory, listPublicStoryListItems } from '../../lib/stories/source';
+import {
+  resolveStory,
+  listPublicStoryListItems,
+  sharedDocumentLinks,
+} from '../../lib/stories/source';
 import { nextInCollection, prevInCollection, sortItems } from '../../app/stories/stories-index';
 import { storyCitedEntities } from '../../lib/release/build-cites-edge';
 import { listPublicEntityViewsByIds } from '../../lib/public-data/source';
@@ -136,6 +140,7 @@ export async function StoryDetail({
   const headings = extractChapterHeadings(story.blocks);
 
   const items = (await listPublicStoryListItems()).items;
+  const links = !isEntry && base === '/stories' ? await sharedDocumentLinks(story) : undefined;
   const collection = doc.collection;
   const next = collection ? nextInCollection(items, collection.id, collection.position) : undefined;
   const previous = collection
@@ -364,6 +369,7 @@ export async function StoryDetail({
               <div className="bs-prose">
                 <StoryBody
                   story={story}
+                  documentLinks={links}
                   numerals
                   renderFigure={({ figureId, writtenAsOf, fallback }) =>
                     isFigureId(figureId) ? (
@@ -438,6 +444,16 @@ export async function StoryDetail({
                       </li>
                     ) : null}
                   </ol>
+                  {links?.size ? (
+                    <div className="bs-folio__toc-footer">
+                      <p className="bs-folio__card-title">Shared documents</p>
+                      {[...links].map(([id, link]) => (
+                        <a key={id} className="bs-folio__toc-link" href={'#document-' + id}>
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </aside>
             ) : null}

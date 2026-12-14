@@ -186,3 +186,14 @@ Per [`story.md`](./story.md): evidence-before-assertion, sentence case, no em da
 4. Verify reduced motion, keyboard, 44px targets, light + dark.
 5. Add the surface to the adopters table in [`patterns-registry.md`](./archive/patterns-registry.md) and cite this doc in the surface's `design-direction-v6-*.md`.
 6. Mobile: verify on a Release build via `pnpm mobile:ios:verify` (not Metro).
+
+## Durham approach on the web
+
+The scroll distance from the end of By decade to Parrish Street drives the camera. Blender
+samples relative zoom, pitch and bearing in [atlas.py](./prototypes/atlas.py). MapLibre
+keeps the live geography and the release supplies the coordinates. The track runs backwards
+on upward scroll. A missing destination skips its track. Hold still and reduced motion cut
+between stops and remove idle drift. No film or second map canvas is loaded.
+
+From the repository root, regenerate the track and the chapter and map illustrations with
+Blender 5.3.1 using `blender --background --factory-startup --python-exit-code 1 --python docs/ui/prototypes/atlas.py`.

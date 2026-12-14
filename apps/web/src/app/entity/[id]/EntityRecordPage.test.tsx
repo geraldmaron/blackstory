@@ -351,3 +351,17 @@ test('Goode’s invention has a sourced, opt-in diagram before its claims, with 
   assert.doesNotMatch(render({ ...bed, id: 'unrelated' }), /how-it-worked|cabinet-bed\.mp4/);
   assert.doesNotMatch(render({ ...bed, displayName: 'Massacre' }), /cabinet-bed\.mp4/);
 });
+
+test('a map key illustrates public precision and stays off quiet and unplaced records', () => {
+  const church = seed('ent_15th_st_church_001');
+  for (const [locationPrecision, mark] of [
+    ['site', 'dot'],
+    ['city', 'ring'],
+    ['county', 'none'],
+  ] as const) {
+    const html = render({ ...church, locationPrecision }, { point: POINT });
+    assert.ok(html.includes('/exhibits/atlas/' + mark + '.webp'));
+  }
+  assert.doesNotMatch(render(church), /location-key/);
+  assert.doesNotMatch(render(seed('ent_dunbar_school_001'), { point: POINT }), /location-key/);
+});
