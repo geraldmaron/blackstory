@@ -25,6 +25,7 @@ what exists before changing it; do not build a new look from them.
 | Area | Documents |
 | ---- | --------- |
 | Map | [`patterns-map-canvas.md`](./patterns-map-canvas.md), [`patterns-map-entity-encoding.md`](./patterns-map-entity-encoding.md), [`patterns-place-map.md`](./patterns-place-map.md), [`patterns-lens-handoff.md`](./patterns-lens-handoff.md), [`patterns-plate-posture.md`](./patterns-plate-posture.md) (how the one map is covered, framed or live under a page), [`patterns-cinematic-map.md`](./patterns-cinematic-map.md) (the camera) |
+| Memorial | [Handwritten wall and alphabetical list](./patterns-memorial-wall.md) |
 | Records | [`patterns-record-page.md`](./patterns-record-page.md), [`learning-index-entity.md`](./learning-index-entity.md) |
 | Stories, data, lives | [`patterns-story-reading.md`](./patterns-story-reading.md), [`patterns-lives-scene.md`](./patterns-lives-scene.md) |
 | Handoffs and shell | [`patterns-visit-handoff.md`](./patterns-visit-handoff.md), [`patterns-internet-archive-handoff.md`](./patterns-internet-archive-handoff.md), [`patterns-site-footer.md`](./patterns-site-footer.md), [`patterns-destination-icon.md`](./patterns-destination-icon.md), [`official-properties.md`](./official-properties.md) |

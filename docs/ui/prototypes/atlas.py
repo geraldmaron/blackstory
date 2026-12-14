@@ -2,10 +2,13 @@
 
 import json
 import math
+import sys
 from pathlib import Path
 from random import Random
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 web = Path.cwd() / "apps/web"
 out = web / "public/exhibits/atlas"
@@ -15,6 +18,61 @@ scene = bpy.context.scene
 camera = bpy.data.objects.new("Durham approach", bpy.data.cameras.new("Rostrum"))
 scene.collection.objects.link(camera)
 scene.camera = camera
+
+
+# Memorial. Project three planes of handwriting as the reader takes one step
+# closer. Only geometry leaves Blender. The browser measures and places live names.
+def memorial():
+    camera.name = "Memorial approach"
+    camera.data.type = "PERSP"
+    camera.data.lens = 50
+    scene.render.resolution_x, scene.render.resolution_y = 1440, 900
+    for frame, z in [(1, 0), (33, -0.12), (81, -0.4)]:
+        camera.location.z = z
+        camera.keyframe_insert(data_path="location", index=2, frame=frame)
+
+    def project(x, y, z):
+        point = world_to_camera_view(scene, camera, Vector((x, y, -z)))
+        return [round(point.x, 5), round(1 - point.y, 5)]
+
+    planes = (11, 9, 7.5)
+    scene.frame_set(1)
+    # Alternating upper and lower positions. The first pair fits a narrow wall.
+    opening = [
+        project(-1.42, 1.27, 9),
+        project(1.55, -0.91, 9),
+        project(2.2, 0.81, 11),
+        project(-1.94, -0.69, 7.5),
+    ]
+    start = [project(1, 0, z)[0] - 0.5 for z in planes]
+    scale = []
+    for frame in range(1, 82, 5):
+        scene.frame_set(frame)
+        scale.append(
+            [
+                round((project(1, 0, z)[0] - 0.5) / base, 5)
+                for z, base in zip(planes, start)
+            ]
+        )
+    camera.animation_data_clear()
+    camera.location.z = 0
+    camera.name = "Durham approach"
+    path = web / "src/components/patterns/memorial-wall/memorial-approach.json"
+
+    def rows(values):
+        return ",\n".join(
+            "    " + json.dumps([int(n) if n.is_integer() else n for n in row])
+            for row in values
+        )
+
+    path.write_text(
+        '{\n  "opening": [\n' + rows(opening) + '\n  ],\n  "scale": [\n' + rows(scale) + '\n  ]\n}\n'
+    )
+
+
+memorial()
+if "--memorial-only" in sys.argv:
+    sys.exit(0)
 
 # The track is relative to the viewport and release coordinates. Altitude is
 # measured in zoom stops remaining. Pitch and compass bearing are in degrees.

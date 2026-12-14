@@ -14,7 +14,7 @@
  *   them, and rests before the next.
  * - Attention is the only interaction. Where a pointer or finger rests, the wall steadies and the
  *   names under it come up and hold. Pressing a name brings it forward and keeps it there until
- *   the visitor presses elsewhere or presses Escape. Nothing is collected, counted or unlocked.
+ *   release. A tap pins the name until another tap or Escape. Nothing is collected, counted or unlocked.
  * - Scrolling steps closer: the wall holds still, grows slightly and dims, while the inscription
  *   and then the list rise over it.
  *
@@ -55,6 +55,9 @@ import {
   MEMORIAL_PRESENCE_OUT_MS,
   MEMORIAL_WALL_DRIFT_PX_PER_S,
   MEMORIAL_WALL_LAYERS,
+  memorialClearance,
+  memorialOpening,
+  memorialScales,
   memorialNameAlpha,
   memorialNameStillAlpha,
   memorialWallSlot,
@@ -148,6 +151,7 @@ type WallName = {
   slot: MemorialWallSlot;
   still: number;
   threshold: number;
+  opening: boolean;
   wrap: number;
 };
 
@@ -168,6 +172,7 @@ export function MemorialWallAtmosphere({
   const held = Boolean(heldProp);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  const depthRef = useRef(0);
   const wallRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const presenceRef = useRef<HTMLDivElement | null>(null);
@@ -190,16 +195,20 @@ export function MemorialWallAtmosphere({
   const lineCount = messageLines?.length ?? 0;
 
   const pin = useCallback((name: string) => {
-    setPresence((p) => ({ ...p, pinned: name, visible: false }));
+    setPresence((p) => ({ ...p, pinned: name, visible: true }));
   }, []);
   const release = useCallback(() => {
-    setPresence((p) => (p.pinned ? { ...p, pinned: undefined, visible: false } : p));
+    setPresence((p) => (p.pinned ? { ...p, pinned: undefined, visible: true } : p));
   }, []);
 
   // Per-visit starting point into the roll.
   useEffect(() => {
-    if (order.length > 1) {
-      setPresence((p) => ({ ...p, index: Math.floor(Math.random() * order.length) }));
+    if (order.length) {
+      setPresence((p) => ({
+        ...p,
+        visible: true,
+        index: Math.floor(Math.random() * order.length),
+      }));
     }
   }, [order]);
 
@@ -217,13 +226,7 @@ export function MemorialWallAtmosphere({
 
   // One name at a time: in, held, out, then the next. A pressed name stays until released.
   useEffect(() => {
-    if (presence.pinned) {
-      const t = window.setTimeout(
-        () => setPresence((p) => ({ ...p, visible: true })),
-        held ? 0 : 650,
-      );
-      return () => window.clearTimeout(t);
-    }
+    if (presence.pinned) return;
     if (held) {
       setPresence((p) => ({ ...p, visible: true }));
       return;
@@ -242,7 +245,7 @@ export function MemorialWallAtmosphere({
         timer = window.setTimeout(show, 700);
       }, MEMORIAL_PRESENCE_OUT_MS);
     };
-    timer = window.setTimeout(show, 2600);
+    show();
     return () => window.clearTimeout(timer);
   }, [held, paused, presence.pinned]);
 
@@ -255,7 +258,7 @@ export function MemorialWallAtmosphere({
     return () => window.removeEventListener('keydown', onKey);
   }, [presence.pinned, release]);
 
-  // Scrolling steps closer: one custom property, read by CSS for the canvas scale and the fades.
+  // CSS fades the field. The projected positions and the press targets use the same depth.
   useEffect(() => {
     const wall = wallRef.current;
     if (!wall) return;
@@ -264,6 +267,8 @@ export function MemorialWallAtmosphere({
       ticking = false;
       const span = Math.max(1, window.innerHeight * STEP_CLOSER_SHARE);
       const depth = Math.min(1, Math.max(0, window.scrollY / span));
+      depthRef.current = depth;
+      wall.toggleAttribute('data-in-view', depth < 1);
       wall.style.setProperty('--memorial-depth', depth.toFixed(3));
     };
     const onScroll = () => {
@@ -273,7 +278,11 @@ export function MemorialWallAtmosphere({
     };
     apply();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   // The field itself.
@@ -296,11 +305,13 @@ export function MemorialWallAtmosphere({
     let targetNames: string[] = [];
     let travelled = 0;
     let seconds = 0;
-    let buildAt = 0;
-    // Set by a paused draw: names still arriving are shown, and do not arrive again on resume.
-    let revealed = false;
+    let fontsLoaded = false;
+    let elapsed = 0;
+    let clearance = 0;
+    let lastDepth = -1;
+    let scales = memorialScales(0, 1, 1);
     let families: string[] = [];
-    let presenceClear = { cx: 0, cy: 0, rx: 0, ry: 0 };
+    let focus = { x: 0, y: 0, halfWidth: 0, halfHeight: 0 };
     let inscriptionClear = { cx: 0, cy: 0, hw: 0, hh: 0 };
 
     const pointer = { x: 0, y: 0, inside: false, touch: false, lastMove: 0, att: 0 };
@@ -313,11 +324,11 @@ export function MemorialWallAtmosphere({
       const wallBox = wall.getBoundingClientRect();
       const p = presenceRef.current?.getBoundingClientRect();
       if (p && p.width > 0) {
-        presenceClear = {
-          cx: p.left - wallBox.left + p.width / 2,
-          cy: p.top - wallBox.top + p.height / 2,
-          rx: Math.min(wallBox.width * 0.48, p.width / 2 + 40),
-          ry: p.height / 2 + 36,
+        focus = {
+          x: p.left - wallBox.left + p.width / 2,
+          y: p.top - wallBox.top + p.height / 2,
+          halfWidth: Math.max(Math.min(width * 0.28, 200), p.width / 2),
+          halfHeight: Math.max(54, p.height / 2),
         };
       }
       // The inscription scrolls with the stage while the wall stays put; measure it against the
@@ -334,15 +345,8 @@ export function MemorialWallAtmosphere({
       }
     };
 
-    const clearing = (x: number, y: number) => {
-      let k = 1;
-      if (presenceClear.rx > 0) {
-        const e =
-          ((x - presenceClear.cx) / presenceClear.rx) ** 2 +
-          ((y - presenceClear.cy) / presenceClear.ry) ** 2;
-        // Flat and nearly empty under the name, opening out toward the edge of the clearing.
-        if (e < 1) k *= 0.05 + 0.95 * Math.max(0, (e - 0.55) / 0.45);
-      }
+    const clearing = (x: number, y: number, halfWidth: number, halfHeight: number) => {
+      let k = memorialClearance({ x, y, halfWidth, halfHeight }, focus, clearance);
       if (inscriptionClear.hw > 0) {
         const dx = Math.max(0, Math.abs(x - inscriptionClear.cx) - inscriptionClear.hw);
         const dy = Math.max(0, Math.abs(y - inscriptionClear.cy) - inscriptionClear.hh);
@@ -356,7 +360,7 @@ export function MemorialWallAtmosphere({
 
     const build = () => {
       const rng = createRng(hashString(`${seedKey}:${Math.round(width)}`));
-      const narrow = width < 640 ? 0.66 : width < 1024 ? 0.8 : 1;
+      const narrow = width < 640 ? 0.76 : width < 1024 ? 0.86 : 1;
       // Smaller type on a narrow screen fits more names in the same area.
       const areaShare = Math.max(
         0.3,
@@ -425,11 +429,14 @@ export function MemorialWallAtmosphere({
             slot,
             still: memorialNameStillAlpha(slot, rng()),
             threshold: 0,
+            opening: false,
             wrap: 0,
           });
         }
         pool.push(...subset.filter((name) => !used.has(name)));
       }
+      const opening = memorialOpening(placed, width, height);
+      for (const index of opening) placed[index]!.opening = true;
       // Intro order is random across depths, then draw order is grouped by font so the canvas
       // switches fonts a handful of times per frame instead of once per name.
       const intro = shuffled(placed, rng);
@@ -462,10 +469,14 @@ export function MemorialWallAtmosphere({
       }
     };
 
-    const draw = (now: number) => {
+    const draw = () => {
       const span = builtHeight + WRAP_MARGIN * 2;
-      if (pausedRef.current) revealed = true;
-      const density = held || revealed ? 1 : computeMemorialRevealState(now - buildAt).namesDensity;
+      const density = held ? 1 : computeMemorialRevealState(elapsed).namesDensity;
+      const depth = held ? 0 : depthRef.current;
+      if (lastDepth !== depth && (!pausedRef.current || lastDepth < 0)) {
+        scales = memorialScales(depth, width, height);
+        lastDepth = depth;
+      }
       const pinned = pinnedRef.current;
       const radius = Math.max(110, Math.min(200, width * 0.14));
       const att = held ? 0 : pointer.att;
@@ -481,7 +492,13 @@ export function MemorialWallAtmosphere({
 
       for (const item of items) {
         const layer = MEMORIAL_WALL_LAYERS[item.layer]!;
-        const y = held ? item.y0 : wrapDrift(item.y0, travelled, span, WRAP_MARGIN);
+        const scale = scales[item.layer]!;
+        const d = dpr * scale;
+        const x = width / 2 + (item.x - width / 2) * scale;
+        const baseY = held ? item.y0 : wrapDrift(item.y0, travelled, span, WRAP_MARGIN);
+        const y = focus.y + (baseY - focus.y) * scale;
+        const halfWidth = item.halfW * scale;
+        const halfHeight = item.halfH * scale;
         if (!held) {
           const wrap = Math.floor((item.y0 + WRAP_MARGIN - travelled) / span);
           if (wrap !== item.wrap) {
@@ -489,20 +506,26 @@ export function MemorialWallAtmosphere({
             if (item.text !== pinned) swapOnWrap(item);
           }
         }
-        if (y < -item.halfH || y > height + item.halfH) continue;
+        if (y < -halfHeight || y > height + halfHeight) continue;
 
         let alpha = held ? item.still : memorialNameAlpha(item.slot, seconds);
         if (!held) {
           const intro = Math.min(1, Math.max(0, (density - item.threshold) / 0.12));
-          alpha *= intro;
+          // Start with a faint field behind the opening names, even before the first fade.
+          alpha = layer.trace * 0.62 * (1 - intro) + alpha * intro;
+        }
+        // The first few names hold while the rest arrive. The still composition keeps them.
+        if (item.opening) {
+          const lift = held ? 1 : attentionFalloff(Math.max(0, elapsed - 5000), 3200);
+          alpha = Math.max(alpha, layer.peak * lift);
         }
         if (att > 0.001 && pointer.inside) {
-          const f = attentionFalloff(Math.hypot(item.x - pointer.x, y - pointer.y), radius) * att;
+          const f = attentionFalloff(Math.hypot(x - pointer.x, y - pointer.y), radius) * att;
           const lifted = Math.max(alpha, layer.peak);
           alpha += (lifted - alpha) * f;
         }
-        alpha *= clearing(item.x, y);
         if (pinned && item.text === pinned) alpha = Math.max(alpha, 0.92);
+        alpha *= clearing(x, y, halfWidth, halfHeight);
         if (alpha < 0.004) continue;
 
         const font = fontCss(item.size, item.font);
@@ -511,20 +534,13 @@ export function MemorialWallAtmosphere({
           currentFont = font;
         }
         ctx.globalAlpha = alpha;
-        ctx.setTransform(
-          dpr * item.cos,
-          dpr * item.sin,
-          -dpr * item.sin,
-          dpr * item.cos,
-          dpr * item.x,
-          dpr * y,
-        );
+        ctx.setTransform(d * item.cos, d * item.sin, -d * item.sin, d * item.cos, dpr * x, dpr * y);
         ctx.fillText(item.text, 0, 0);
         nextTargets.push({
-          x: item.x,
+          x,
           y,
-          halfWidth: item.halfW,
-          halfHeight: item.halfH,
+          halfWidth,
+          halfHeight,
           layer: item.layer,
           alpha,
         });
@@ -569,7 +585,12 @@ export function MemorialWallAtmosphere({
       const pace = 1 - 0.88 * pointer.att;
       seconds += dt * (1 - 0.6 * pointer.att);
       travelled += MEMORIAL_WALL_DRIFT_PX_PER_S * dt * pace;
-      draw(now);
+      // Let the nearest handwriting recede as the name appears. Its actual bounds
+      // stay protected throughout, including the moment the reader presses a name.
+      const extra = presenceRef.current?.hasAttribute('data-visible') ? 18 : 0;
+      clearance += (extra - clearance) * (1 - Math.exp(-dt / 0.6));
+      elapsed += dt * 1000;
+      draw();
 
       if (!pointer.touch && pointer.inside) {
         const over = hitTestMemorialWall(targets, pointer.x, pointer.y) >= 0;
@@ -586,7 +607,7 @@ export function MemorialWallAtmosphere({
     // Draws the stopped wall again (theme, pressed name, pause), or sets it moving once released.
     const redrawStill = () => {
       if (!held && !pausedRef.current) start();
-      else if (items.length > 0) draw(performance.now());
+      else if (items.length > 0) draw();
     };
 
     const rebuildIfNeeded = () => {
@@ -594,9 +615,10 @@ export function MemorialWallAtmosphere({
       measureClearings();
       const widthChanged = Math.abs(width - builtWidth) > 1;
       const heightChanged = Math.abs(height - builtHeight) > builtHeight * 0.2;
+      lastDepth = -1;
       if (items.length === 0 || widthChanged || heightChanged) build();
       if (held) redrawStill();
-      else draw(performance.now());
+      else draw();
     };
 
     // ---- fonts, then the first build ------------------------------------------------------
@@ -613,7 +635,7 @@ export function MemorialWallAtmosphere({
       : Promise.resolve([]);
     void fontsReady.then(() => {
       if (disposed) return;
-      buildAt = performance.now();
+      fontsLoaded = true;
       rebuildIfNeeded();
       start();
     });
@@ -623,10 +645,16 @@ export function MemorialWallAtmosphere({
     const resizeObserver = new ResizeObserver(() => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        if (families.length > 0 && buildAt > 0) rebuildIfNeeded();
+        if (fontsLoaded) rebuildIfNeeded();
       }, 150);
     });
     resizeObserver.observe(wall);
+    // Re-measure when a different name or its year/place wraps, without repacking the roll.
+    const focusObserver = new ResizeObserver(() => {
+      measureClearings();
+      redrawStill();
+    });
+    if (presenceRef.current) focusObserver.observe(presenceRef.current);
 
     const intersection = new IntersectionObserver((entries) => {
       onScreen = entries.some((entry) => entry.isIntersecting);
@@ -649,7 +677,7 @@ export function MemorialWallAtmosphere({
     // ---- attention -------------------------------------------------------------------------
     const local = (event: PointerEvent | MouseEvent) => {
       const box = canvas.getBoundingClientRect();
-      // The canvas scales as the visitor scrolls; map back into wall coordinates.
+      // The projected hit boxes are in canvas CSS pixels.
       const sx = width / Math.max(1, box.width);
       const sy = height / Math.max(1, box.height);
       return { x: (event.clientX - box.left) * sx, y: (event.clientY - box.top) * sy };
@@ -669,18 +697,33 @@ export function MemorialWallAtmosphere({
         canvas.style.cursor = hitTestMemorialWall(targets, p.x, p.y) >= 0 ? 'pointer' : '';
       }
     };
+    // Keep tap-to-pin, and allow a sustained press to hold just until release.
+    let holdTimer = 0;
+    let longPress = false;
     const onPointerDown = (event: PointerEvent) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      longPress = false;
+      const point = local(event);
+      const name = targetNames[hitTestMemorialWall(targets, point.x, point.y)];
+      if (name)
+        holdTimer = window.setTimeout(() => {
+          longPress = true;
+          pin(name);
+        }, REST_MS);
       if (event.pointerType !== 'touch') return;
-      const p = local(event);
-      Object.assign(pointer, { ...p, inside: true, touch: true, lastMove: 0 });
+      Object.assign(pointer, { ...point, inside: true, touch: true, lastMove: 0 });
     };
     const onPointerEnd = (event: PointerEvent) => {
+      if (!event.isPrimary) return;
+      window.clearTimeout(holdTimer);
+      if (longPress) release();
       if (event.pointerType === 'touch' || event.type === 'pointerleave') {
         pointer.inside = false;
         pointer.touch = false;
       }
     };
     const onClick = (event: MouseEvent) => {
+      if (longPress) return;
       const p = local(event);
       const hit = hitTestMemorialWall(targets, p.x, p.y);
       const name = hit >= 0 ? targetNames[hit] : undefined;
@@ -697,9 +740,11 @@ export function MemorialWallAtmosphere({
 
     return () => {
       disposed = true;
+      window.clearTimeout(holdTimer);
       if (raf) window.cancelAnimationFrame(raf);
       window.clearTimeout(resizeTimer);
       resizeObserver.disconnect();
+      focusObserver.disconnect();
       intersection.disconnect();
       themeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
@@ -724,8 +769,9 @@ export function MemorialWallAtmosphere({
     <div className="ds-memorial-stage" data-held={held ? 'true' : undefined}>
       <div className="ds-memorial-wall" ref={wallRef} data-held={held ? 'true' : undefined}>
         <canvas className="ds-memorial-wall__canvas" ref={canvasRef} aria-hidden="true" />
-        <div className="ds-memorial-wall__presence" ref={presenceRef} aria-hidden="true">
+        <div className="ds-memorial-wall__presence" aria-hidden="true">
           <div
+            ref={presenceRef}
             className="ds-memorial-wall__presence-inner"
             data-visible={presence.visible && presenceName ? 'true' : undefined}
             data-pinned={presence.pinned ? 'true' : undefined}

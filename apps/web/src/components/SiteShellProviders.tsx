@@ -56,7 +56,7 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
         <div className="ds-shell">
           <SiteShellHeader />
           {/* Straight after the bar: the switches that stop motion come before the content that moves. */}
-          <WorldControls />
+          <WorldControls memorial={pathname === '/memorial'} />
           <OfflineNotice />
           <div className="ds-shell-body">
             {globeRoute ? <NightStage>{children}</NightStage> : children}

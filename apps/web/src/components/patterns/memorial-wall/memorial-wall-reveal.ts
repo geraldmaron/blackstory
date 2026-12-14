@@ -1,14 +1,14 @@
 /**
  * "Held in the Wall" reveal timing: pure, time-driven state for the memorial
- * wall's automatic opening sequence. On load the canvas is blank; after a
- * short beat names start fading in sparse and build to full density; while
+ * wall's automatic opening sequence. The first frame holds the opening names over faint
+ * handwriting. After a short beat the other names surface across the field. While
  * that happens a 4-line message assembles from the same handwriting mechanic
  * and, unlike names, holds permanently once shown. Same prefers-reduced-motion
  * "skip choreography, show final state" approach used site-wide: reduced
  * motion resolves everything immediately.
  */
 
-/** Pure canvas, no names, before the sequence begins. */
+/** Hold the composed opening before the rest of the field starts to surface. */
 export const MEMORIAL_REVEAL_BEAT_MS = 1500;
 
 /** Names build from sparse to full density over this span after the beat. */
@@ -18,7 +18,7 @@ export const MEMORIAL_REVEAL_BUILD_MS = 12_000;
 export const MEMORIAL_MESSAGE_LINE_TIMES_MS = [6_000, 10_000, 14_000, 18_000] as const;
 
 export type MemorialRevealState = {
-  /** 0..1 fraction of the capped on-screen subset that should be visible. */
+  /** 0..1 share of the field that has joined the regular fade cycle. */
   readonly namesDensity: number;
   /** One entry per message line; true once that line has appeared (stays true). */
   readonly messageLinesShown: readonly boolean[];

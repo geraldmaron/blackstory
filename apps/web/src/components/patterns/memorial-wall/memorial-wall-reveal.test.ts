@@ -1,5 +1,5 @@
 /**
- * Tests for the "Held in the Wall" reveal state machine: blank beat, sparse
+ * Tests for the "Held in the Wall" reveal state machine: opening beat, sparse
  * to full density build-up, and permanent-hold message line reveal.
  */
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import {
   memorialNameRevealThreshold,
 } from './memorial-wall-reveal';
 
-test('canvas is blank (zero density, no lines) during the initial beat', () => {
+test('the opening composition holds before additional names and lines surface', () => {
   const state = computeMemorialRevealState(0);
   assert.equal(state.namesDensity, 0);
   assert.ok(state.messageLinesShown.every((shown) => shown === false));

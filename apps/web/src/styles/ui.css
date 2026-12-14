@@ -2339,7 +2339,13 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   gap: calc(var(--ds-space-10) + var(--ds-space-1));
 }
 
+/* The finder toggles hidden on both the letter and its individual names. */
+.bs-memorial :is(.bs-memorial-group, .bs-memorial-entry)[hidden] {
+  display: none;
+}
+
 .bs-memorial-group {
+  scroll-margin-top: var(--bs-topbar-h);
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   gap: var(--ds-space-5);

@@ -97,3 +97,31 @@ body:has(.ds-world-controls--inline) .ds-world-controls:not(.ds-world-controls--
     clip-path: inset(50%);
   }
 }
+
+/* P-01: the switch belongs to the shell. Keep it clear of the alphabetical list. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  body:has(.ds-memorial-wall[data-in-view]) .ds-world-controls[data-memorial] {
+    display: flex;
+    z-index: var(--ds-z-annotation);
+  }
+}
+
+.ds-world-controls[data-memorial] .ds-world-controls__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  background: var(--ds-reg-ink-deep);
+  color: var(--ds-reg-paper);
+  border-color: transparent;
+}
+
+.ds-world-controls[data-memorial] .ds-world-controls__button:focus-visible {
+  outline-color: var(--ds-reg-paper);
+}
+
+@media (max-width: 47.9375rem) {
+  .ds-world-controls[data-memorial] {
+    top: calc(var(--bs-topbar-h) + var(--ds-space-1));
+    bottom: auto;
+  }
+}

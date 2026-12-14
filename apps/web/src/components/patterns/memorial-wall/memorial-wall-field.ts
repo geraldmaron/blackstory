@@ -13,6 +13,8 @@
  * - Reduced motion gets a composed still wall, not a frame frozen mid-fade.
  */
 
+import approach from './memorial-approach.json';
+
 export type MemorialWallLayer = {
   readonly id: 'far' | 'mid' | 'near';
   /** Opacity a name rests at between its moments. Never zero. */
@@ -34,25 +36,25 @@ export type MemorialWallLayer = {
 export const MEMORIAL_WALL_LAYERS: readonly MemorialWallLayer[] = [
   {
     id: 'far',
-    trace: 0.05,
+    trace: 0.095,
     peak: 0.62,
-    fontSizeRange: [11, 14],
+    fontSizeRange: [13, 16],
     surfacedShare: 0.07,
     capacity: 120,
   },
   {
     id: 'mid',
-    trace: 0.06,
+    trace: 0.13,
     peak: 0.78,
-    fontSizeRange: [16, 21],
+    fontSizeRange: [18, 23],
     surfacedShare: 0.08,
     capacity: 48,
   },
   {
     id: 'near',
-    trace: 0.07,
+    trace: 0.16,
     peak: 0.95,
-    fontSizeRange: [24, 32],
+    fontSizeRange: [26, 34],
     surfacedShare: 0.09,
     capacity: 20,
   },
@@ -174,4 +176,58 @@ export function hitTestMemorialWall(
     }
   }
   return best;
+}
+
+// Perspective samples from docs/ui/prototypes/atlas.py, in far-to-near order.
+// Limit separation on wide screens to the space between packed names.
+export function memorialScales(depth: number, width: number, height: number) {
+  const frame = Math.max(0, Math.min(1, depth)) * (approach.scale.length - 1);
+  const i = Math.min(Math.floor(frame), approach.scale.length - 2);
+  const travel = Math.min(1, 800 / Math.max(width, height));
+  return approach.scale[i]!.map((start, layer) => {
+    const end = approach.scale[i + 1]![layer]!;
+    return 1 + (start + (end - start) * (frame - i) - 1) * travel;
+  });
+}
+
+type WallBox = { x: number; y: number; halfWidth: number; halfHeight: number };
+
+/** Measure to the closest edge of the whole rotated name, including long surnames. */
+export function memorialClearance(box: WallBox, focus: WallBox, clearance = 0) {
+  const dx = Math.max(0, Math.abs(box.x - focus.x) - box.halfWidth - focus.halfWidth);
+  const dy = Math.max(0, Math.abs(box.y - focus.y) - box.halfHeight - focus.halfHeight);
+  return smooth((Math.hypot(dx, dy) - 14 - clearance) / 52);
+}
+
+/** Choose already packed, fully visible handwriting near the projected positions.
+ * The roll rotates per visit. No person is assigned a preferred position. */
+export function memorialOpening(
+  items: readonly { x: number; y0: number; halfW: number; halfH: number; size: number }[],
+  width: number,
+  height: number,
+) {
+  const chosen = new Set<number>();
+  for (const [u, v] of approach.opening.slice(0, width < 700 ? 2 : 4)) {
+    let best = -1;
+    let score = Infinity;
+    items.forEach(({ x, y0, halfW, halfH, size }, index) => {
+      if (
+        chosen.has(index) ||
+        x - halfW < 6 ||
+        x + halfW > width - 6 ||
+        y0 - halfH < 42 ||
+        y0 + halfH > height - 90 ||
+        Math.abs(y0 - height * 0.42) < 90 + halfH
+      )
+        return;
+      const distance = Math.hypot(x / width - u!, y0 / height - v!);
+      const cost = distance + Math.max(0, (width < 700 ? 18 : 25) - size) * 0.018;
+      if (cost < score) {
+        score = cost;
+        best = index;
+      }
+    });
+    if (best >= 0) chosen.add(best);
+  }
+  return chosen;
 }
