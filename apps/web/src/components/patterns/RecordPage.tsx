@@ -14,12 +14,8 @@ import {
   faArrowLeft,
   faArrowRight,
   faArrowUpRightFromSquare,
-  faBookOpen,
-  faClockRotateLeft,
   faLocationDot,
   faMapLocationDot,
-  faPenToSquare,
-  faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import { SITED_RANK, type Light } from '../../lib/night/lights';
 import { LocateGlyph, NearLink } from '../night/NearLink';
@@ -208,17 +204,6 @@ function RecordPager({ label, position, previous, next }: RecordPagerProps) {
   );
 }
 
-function factIconFor(label: RecordFact['label']) {
-  switch (label) {
-    case 'Where':
-      return faLocationDot;
-    case 'When':
-      return faClockRotateLeft;
-    case 'Evidence':
-      return faShieldHalved;
-  }
-}
-
 export function RecordPage({
   crumb,
   title,
@@ -283,34 +268,14 @@ export function RecordPage({
       ) : null}
 
       {facts.length > 0 ? (
-        <div
-          className="bs-dossier-facts"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-            gap: 16,
-            padding: '14px 0',
-            borderBottom: '1px solid var(--bs-rule-dark)',
-          }}
-        >
+        <div className="bs-dossier-facts">
           {facts.map((fact) => (
             <div key={fact.label}>
-              <div className="bs-kicker bs-dossier-fact__label" style={{ marginBottom: 6 }}>
-                <FontAwesomeIcon
-                  icon={factIconFor(fact.label)}
-                  className="bs-ico bs-ico--copper"
-                  aria-hidden="true"
-                />
+              <div className="bs-kicker bs-dossier-fact__label">
                 <span>{fact.label}</span>
               </div>
-              <div style={{ fontSize: 14, color: 'var(--bs-text-on-dark)', fontWeight: 500 }}>
-                {fact.value}
-              </div>
-              {fact.detail ? (
-                <div style={{ fontSize: 12, color: 'var(--bs-subtle-on-dark)', marginTop: 4 }}>
-                  {fact.detail}
-                </div>
-              ) : null}
+              <div>{fact.value}</div>
+              {fact.detail ? <div className="bs-dossier-fact__detail">{fact.detail}</div> : null}
             </div>
           ))}
         </div>
@@ -318,9 +283,8 @@ export function RecordPage({
 
       {note ? <div className="bs-dossier-note">{note}</div> : null}
 
-      <div className="bs-atlas-actions" style={{ marginBottom: 0 }}>
+      <div className="bs-dossier-actions">
         <a href="#reading-folio" className="bs-btn bs-btn--primary">
-          <FontAwesomeIcon icon={faBookOpen} className="bs-ico" aria-hidden="true" />
           <span>Read full record</span>
           <FontAwesomeIcon icon={faArrowDown} className="bs-ico" aria-hidden="true" />
         </a>
@@ -352,7 +316,6 @@ export function RecordPage({
         ) : null}
         {actions.cite ? <RecordCite {...actions.cite} accessed={new Date().toISOString()} /> : null}
         <Link className="bs-btn" href={actions.correctionHref} prefetch={false}>
-          <FontAwesomeIcon icon={faPenToSquare} className="bs-ico" aria-hidden="true" />
           <span>Request a correction</span>
         </Link>
       </div>

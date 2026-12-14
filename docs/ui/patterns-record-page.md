@@ -26,7 +26,10 @@ One cataloged thing with a place, an era and evidence: an entity, a banned book,
 4. **Name.** Sora.
 5. **Summary.** Source Serif 4, with linked prose.
 6. **Topic tags** as lens handoff links.
-7. **Record anatomy panel** in inline rows, with its precision footnote.
+7. **Record facts and actions.** Keep Where, When and Evidence together, including precision and
+   source counts. On narrow screens, Evidence spans the row below Where and When. Show the grade
+   as a linked phrase with its glyph. Only Read full record gets a filled button. Secondary actions
+   use text links or a disclosure, with 44px targets on touch screens.
 8. **Trust block**, and the sensitivity banner where it applies.
 9. **"Why this appears"**, naming the specific match reason. Never a generic relevance claim.
 10. **Numbered sources**, as hairline rows.

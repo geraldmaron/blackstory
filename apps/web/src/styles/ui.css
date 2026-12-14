@@ -960,16 +960,23 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   min-width: 0;
 }
 
-.bs-bento__cell--hero {
-  grid-column: span 7;
+.bs-bento__cell--hero,
+.bs-bento__cell--full-hero {
   background-color: var(--bs-ink);
   background-image:
     linear-gradient(180deg, rgba(12, 12, 12, 0.84), rgba(12, 12, 12, 0.96)),
     url('/brand/textures/obsidian-patina.jpg');
   background-size: cover;
-  justify-content: space-between;
-  gap: var(--ds-space-6);
-  padding: var(--ds-space-8);
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-8) var(--ds-space-8) var(--ds-space-5);
+}
+
+.bs-bento__cell--hero {
+  grid-column: span 7;
+}
+
+.bs-bento__cell--full-hero {
+  grid-column: span 12;
 }
 
 .bs-bento__cell--map {
@@ -979,15 +986,104 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   min-height: 420px;
 }
 
-.bs-bento__cell--full-hero {
-  grid-column: span 12;
-  background-color: var(--bs-ink);
-  background-image:
-    linear-gradient(180deg, rgba(12, 12, 12, 0.84), rgba(12, 12, 12, 0.96)),
-    url('/brand/textures/obsidian-patina.jpg');
-  background-size: cover;
-  padding: var(--ds-space-8);
-  gap: var(--ds-space-5);
+/* Record facts share one baseline. The grade links to the sources in the folio. */
+.bs-dossier-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-3) var(--ds-space-4);
+  padding-bottom: var(--ds-space-4);
+  border-bottom: 1px solid var(--bs-rule-dark);
+  color: var(--bs-text-on-dark);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.bs-dossier-fact__label {
+  display: block;
+  margin: 0 0 var(--ds-space-1);
+  line-height: 1.4;
+}
+
+.bs-dossier-fact__detail {
+  color: var(--bs-subtle-on-dark);
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+}
+
+.bs-dossier-facts .ds-recpage__grade .ds-grade-meter {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  color: inherit;
+}
+
+.bs-dossier-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+
+.bs-dossier-actions .bs-btn,
+.bs-dossier-actions .ds-cite__toggle {
+  min-height: 2.25rem;
+  padding-inline: var(--ds-space-3);
+  font-size: var(--ds-text-caption);
+}
+
+.bs-dossier-actions .bs-btn:not(.bs-btn--primary),
+.bs-dossier-actions .ds-cite__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bs-muted-on-dark);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.bs-dossier-actions .bs-btn:not(.bs-btn--primary):hover,
+.bs-dossier-actions .ds-cite__toggle:hover,
+.bs-dossier-actions .ds-cite[open] .ds-cite__toggle {
+  color: var(--bs-sand);
+}
+
+@media (max-width: 47.9375rem), (any-pointer: coarse) {
+  .bs-dossier-actions .bs-btn,
+  .bs-dossier-actions .ds-cite__toggle {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 39.9375rem) {
+  .bs-dossier-actions {
+    column-gap: var(--ds-space-2);
+  }
+
+  .bs-dossier-actions .bs-btn--primary {
+    padding-inline: var(--ds-space-2);
+  }
+
+  .bs-dossier-actions .bs-btn--primary .bs-ico {
+    display: none;
+  }
+
+  .bs-dossier-facts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .bs-dossier-facts > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .bs-bento__cell--seals {
@@ -4360,13 +4456,16 @@ header.ds-bar .ds-bar__search-input::placeholder {
 }
 
 /* Ensure Cite disclosure (.ds-cite__toggle & .ds-cite__panel) inside dark Obsidian openers is high-contrast */
-.bs-dossier-obsidian .ds-cite,
+/* Anchor the panel to the row so a trailing Cite control cannot push it off screen. */
+.bs-dossier-actions .ds-cite {
+  position: static;
+}
+
 .bs-opener .ds-cite {
   position: relative;
   display: inline-block;
 }
 
-.bs-dossier-obsidian .ds-cite__toggle,
 .bs-opener .ds-cite__toggle {
   display: inline-flex;
   align-items: center;
@@ -4394,7 +4493,6 @@ header.ds-bar .ds-bar__search-input::placeholder {
   text-transform: uppercase;
 }
 
-.bs-dossier-obsidian .ds-cite__toggle:hover,
 .bs-opener .ds-cite__toggle:hover {
   border-color: var(--bs-copper);
   background: var(--bs-ink-hover);
@@ -4502,6 +4600,11 @@ nav.ds-tabbar :focus-visible {
   .bs-books-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--ds-space-5) calc(var(--ds-space-3) + 2px);
+  }
+
+  .bs-dossier-obsidian .ds-cite__panel {
+    max-height: calc(100dvh - var(--bs-topbar-h) - var(--ds-space-24));
+    overflow-y: auto;
   }
 
   .bs-dossier-obsidian .ds-cite__panel,
@@ -4650,7 +4753,7 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   );
 }
 
-/* 6. Unify Cite button (.ds-cite / .ds-cite__toggle) — zero double border, identical to .bs-btn */
+/* 6. Story openers use a button for Cite. The record header uses a text disclosure. */
 .bs-dossier-obsidian .ds-cite,
 .bs-opener .ds-cite {
   border: 0 !important;
@@ -4659,7 +4762,6 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   background: transparent !important;
 }
 
-.bs-dossier-obsidian .ds-cite__toggle,
 .bs-opener .ds-cite__toggle {
   display: inline-flex;
   align-items: center;
@@ -4693,7 +4795,6 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   content: '';
 }
 
-.bs-dossier-obsidian .ds-cite__toggle:hover,
 .bs-opener .ds-cite__toggle:hover {
   border-color: var(--bs-copper) !important;
   background: var(--bs-ink-hover) !important;
