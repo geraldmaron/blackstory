@@ -147,10 +147,6 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   gap: var(--ds-space-4);
 }
 
-.ds-shell-footer__brand {
-  --ds-lockup-size: 3.5rem;
-}
-
 .ds-shell-footer__note {
   max-width: 34rem;
   margin: 0;
@@ -1185,7 +1181,7 @@ html:not([data-world-on])
   }
 }
 
-/* The header lockup is 24px of ink; its link is the bar's full height on every pointer. */
+/* Keep the home link a full touch target on every pointer. */
 .ds-bar__brand {
   min-height: 44px;
 }

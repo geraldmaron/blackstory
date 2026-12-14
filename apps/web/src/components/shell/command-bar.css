@@ -43,7 +43,6 @@
 }
 
 .ds-bar__brand {
-  --ds-lockup-size: 3.75rem;
   color: var(--ds-ink);
 }
 
@@ -509,7 +508,6 @@
   }
 
   .ds-bar__brand {
-    --ds-lockup-size: 3.5rem;
     margin-right: auto;
   }
 

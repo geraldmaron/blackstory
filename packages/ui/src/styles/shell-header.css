@@ -28,11 +28,12 @@ html {
  * inline ratios fold in the 800/450 aspect, since `--ds-lockup-size` names the height.
  */
 .ds-shell-wordmark {
-  --ds-lockup-size: 4rem;
+  /* One size for the bar, menu and footer. The 16:9 canvas is about 171px wide,
+     with 130 × 36px visible after trimming. Keep it within the fixed phone bar. */
+  --ds-lockup-size: 96px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  /* The cropped artwork is about 27px tall; the link around it is still a 44px target. */
   min-height: 2.75rem;
   overflow: hidden;
   text-decoration: none;
@@ -45,6 +46,7 @@ html {
   width: auto;
   max-width: none;
   height: var(--ds-lockup-size);
+  aspect-ratio: 16 / 9;
   /* The artwork's own empty margins, as shares of its height (brand/tokens/live-lockup.json,
      `lockup.trim`). */
   margin-block: calc(var(--ds-lockup-size) * -0.3017) calc(var(--ds-lockup-size) * -0.3221);

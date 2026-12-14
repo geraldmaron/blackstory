@@ -4670,10 +4670,6 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
 
 /* 3. Tablet 768px..1024px header clearance (prevents BlackStory / Atlas overlap on `/`) */
 @media (min-width: 48rem) and (max-width: 64rem) {
-  header.ds-bar .ds-bar__brand {
-    --ds-lockup-size: 6.5rem;
-  }
-
   header.ds-bar .ds-bar__search {
     max-width: 120px;
   }

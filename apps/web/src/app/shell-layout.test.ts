@@ -86,7 +86,16 @@ describe('instrument shell layout', () => {
   });
 });
 
-describe('shell wordmark theme swap', () => {
+describe('shell wordmark', () => {
+  it('shares one size across the bar, phone menu and footer at every breakpoint', () => {
+    const commandBar = readFileSync(join(here, '../components/shell/command-bar.css'), 'utf8');
+    const ui = readFileSync(join(here, '../styles/ui.css'), 'utf8');
+    assert.match(uiShellHeaderCss, /\.ds-shell-wordmark\s*\{[^}]*--ds-lockup-size:/);
+    for (const css of [shellCss, commandBar, ui]) {
+      assert.doesNotMatch(css, /--ds-lockup-size\s*:/);
+    }
+  });
+
   it('never freezes the wordmark on dark-kit artwork for a surface class', () => {
     assert.doesNotMatch(
       uiShellHeaderCss,
