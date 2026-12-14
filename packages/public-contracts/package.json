@@ -140,7 +140,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }

@@ -27,7 +27,7 @@
     "@repo/security": "workspace:*",
     "@repo/testing": "workspace:*",
     "@repo/typescript-config": "workspace:^",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3"
   }

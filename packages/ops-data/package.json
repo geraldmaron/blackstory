@@ -61,7 +61,7 @@
     "lint": "echo 'lint: use root pnpm lint'"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
+    "@google/genai": "^3.9.0",
     "@repo/data-access": "workspace:*",
     "@repo/domain": "workspace:*",
     "@repo/domain-core": "workspace:*",
@@ -74,7 +74,7 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3"
