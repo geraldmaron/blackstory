@@ -59,8 +59,24 @@ function receipt(change: (r: Receipt) => void = () => {}): Receipt {
   change(r);
   return r;
 }
-const run = (r: unknown) =>
-  validateReceipt({ receipt: r, record, statements, slots, pageText: (url) => pages[url] });
+const run = (r: unknown, over: { record?: GateRecord; pages?: Record<string, string> } = {}) => {
+  const rec = over.record ?? record;
+  const byUrl = over.pages ?? pages;
+  const recSlots = slotsFor(rec.kind, BLACK_HISTORY_RELEVANCE);
+  // A receipt built for the default kind answers its slots; refit it to the kind under test.
+  const base = r as Receipt;
+  const fitted =
+    over.record === undefined
+      ? r
+      : { ...base, slots: recSlots.map((x) => ({ ...base.slots[0]!, slotId: x.id })) };
+  return validateReceipt({
+    receipt: fitted,
+    record: rec,
+    statements: statementsOf(rec),
+    slots: recSlots,
+    pageText: (url) => byUrl[url],
+  });
+};
 
 test('sentences keep abbreviations, initials and quoted sentences whole', () => {
   assert.equal(
@@ -149,23 +165,64 @@ test("the record's own site alone does not support", () => {
   assert.match(out.reasons.join('\n'), /supported only by the record's own source/u);
 });
 
-test('an unfetched page is unresolved, not wrong', () => {
+test('an unfetched-only statement is supported and counted as unconfirmed', () => {
   const out = run(receipt((r) => (r.sources[0]!.url = 'https://gone.example.net/x')));
-  assert.equal(out.truth, 'unresolved');
-  assert.match(out.reasons[0]!, /page could not be fetched/u);
+  assert.equal(out.truth, 'supported');
+  assert.equal(out.unconfirmed, statements.length);
 });
 
-test('the name check needs the exact name in an outside quote', () => {
-  const quote = 'The Dunbar Education Centre opened its doors in 1870.';
-  pages[OUT] = quote;
-  const out = run(receipt((r) => (r.sources[0]!.quote = quote)));
+test('a fetched page that lacks the quote is still unresolved', () => {
+  const out = run(receipt(), { pages: { [OUT]: 'a page about something else entirely' } });
   assert.equal(out.truth, 'unresolved');
-  assert.match(out.reasons.join('\n'), /name: no verified outside passage/u);
-  pages[OUT] = `x ${QUOTE} y`;
+  assert.match(out.reasons.join('\n'), /no verified passage/u);
+});
+
+test('a place name passes from a cited page even when no quote has it', () => {
+  const place = { ...record, kind: 'place' };
+  const quote = 'The school opened its doors in 1870 to local students.';
+  const out = run(
+    receipt((r) => (r.sources[0]!.quote = quote)),
+    {
+      record: place,
+      pages: { [OUT]: quote, 'https://www.own.example.org/a': 'The Dunbar Education Center, 1870' },
+    },
+  );
+  assert.equal(out.truth, 'supported');
+});
+
+test('a place name fails when pages were fetched and none has it', () => {
+  const quote = 'The Dunbar School opened its doors in 1870 to local students.';
+  const out = run(
+    receipt((r) => (r.sources[0]!.quote = quote)),
+    { record: { ...record, kind: 'place' }, pages: { [OUT]: `x ${quote} y` } },
+  );
+  assert.equal(out.truth, 'unresolved');
+  assert.match(out.reasons.join('\n'), /name: not found as written/u);
+});
+
+test('an invention name needs no verbatim match', () => {
+  const invention = { ...record, kind: 'invention' };
+  const quote = 'The device opened its doors in 1870 to local students.';
+  const out = run(
+    receipt((r) => (r.sources[0]!.quote = quote)),
+    { record: invention, pages: { [OUT]: quote } },
+  );
+  assert.equal(out.truth, 'supported');
 });
 
 test('a verified wrong check is wrong', () => {
   assert.equal(run(receipt((r) => (r.checks[1]!.status = 'wrong'))).truth, 'wrong');
+});
+
+test('a low name finding on an invention is only a note', () => {
+  const out = run(
+    receipt((r) =>
+      r.findings.push({ assertionId: 'name', severity: 'low', problem: 'Label.', sourceId: 's1' }),
+    ),
+    { record: { ...record, kind: 'invention' } },
+  );
+  assert.equal(out.truth, 'supported');
+  assert.equal(out.notes.length, 1);
 });
 
 test('findings: unverified high is unresolved, low is only a note', () => {
@@ -182,7 +239,26 @@ test('a missing slot is hollow while truth stays supported', () => {
   assert.deepEqual([out.truth, out.depth], ['supported', 'hollow']);
 });
 
+test('a slot answered by an unresolved statement is not hollow', () => {
+  const out = run(receipt((r) => (r.checks[1]!.status = 'unresolved')));
+  assert.deepEqual([out.truth, out.depth], ['unresolved', 'adequate']);
+});
+
 test('one false eligibility boolean holds the record', () => {
   const out = run(receipt((r) => (r.eligibility.privacyCompliant = false)));
   assert.equal(out.eligibility, 'hold');
+});
+
+test('a proper name on the page passes even when its own quote is not located', () => {
+  const out = run(
+    receipt((r) => {
+      r.sources.push({
+        id: 's2',
+        url: 'https://own.example.org/a',
+        quote: 'Dunbar Education & Ctr.',
+      });
+      r.checks[0]!.sourceIds = ['s2'];
+    }),
+  );
+  assert.equal(out.truth, 'supported');
 });

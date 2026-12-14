@@ -32,7 +32,7 @@ import {
   type GateRecord,
 } from './lib/live-gate.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
-import { safeFetchPage } from './lib/safe-fetch.ts';
+import { LEAD_PAGE_OPTIONS, parseTextOnly, safeFetchPageResult } from './lib/safe-fetch.ts';
 
 function flag(name: string, fallback: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -43,7 +43,7 @@ type Entry = GateRecord & {
   group: string;
   pool: 'deep' | 'listing';
   depthReason: string | null;
-  expect?: 'hold' | 'pass';
+  expect?: 'hold' | 'pass' | 'open';
 };
 
 const dir = flag('dir', flag('out', ''));
@@ -195,28 +195,48 @@ async function fetchPages(): Promise<void> {
       stored.set(row.source_url, row.content_text);
   mkdirSync(join(dir, 'pages'), { recursive: true });
   const counts = { stored: 0, fetched: 0, failed: 0 };
+  const failures: Record<string, number> = {};
   await mapPool(
     todo,
     async (url) => {
       let text = stored.get(url);
-      if (text !== undefined) counts.stored += 1;
-      else {
+      const wasStored = text !== undefined;
+      let failure = 'threw';
+      if (text === undefined) {
         try {
-          text = (await safeFetchPage(url))?.text;
+          const result = await safeFetchPageResult(url, LEAD_PAGE_OPTIONS);
+          if (!result.ok) failure = result.reason;
+          else {
+            // The article extractor drops tables and metadata blocks that reviewers quote, so keep
+            // the plain tag-stripped text too.
+            text = result.page.text;
+            if (result.page.html !== '')
+              text += `\n${(await parseTextOnly(new TextEncoder().encode(result.page.html), 'text/html')).extractedText}`;
+          }
         } catch {
           // a fetch error is a page we could not get
         }
-        if (text === undefined || text === '') counts.failed += 1;
-        else counts.fetched += 1;
       }
-      const file = `${sha1(url)}.txt`;
-      if (text !== undefined && text !== '') writeFileSync(join(dir, 'pages', file), text);
-      pages[url] = text !== undefined && text !== '' ? file : null;
+      // A shell page proves nothing either way.
+      if (text !== undefined && text.length < 400) {
+        text = undefined;
+        failure = 'too_short';
+      }
+      if (text === undefined) {
+        counts.failed += 1;
+        failures[failure] = (failures[failure] ?? 0) + 1;
+      } else {
+        counts[wasStored ? 'stored' : 'fetched'] += 1;
+        writeFileSync(join(dir, 'pages', `${sha1(url)}.txt`), text);
+      }
+      pages[url] = text === undefined ? null : `${sha1(url)}.txt`;
     },
     { concurrency: 6 },
   );
   writeFileSync(pagesPath, JSON.stringify(pages, null, 2));
   console.log(`stored ${counts.stored}, fetched ${counts.fetched}, failed ${counts.failed}`);
+  for (const [reason, n] of Object.entries(failures).sort((x, y) => y[1] - x[1]))
+    console.log(`  ${reason}: ${n}`);
 }
 
 /** One `agy` call; plan mode only. Same shape as runCodexExec: prompt on stdin, then stdin closes. */
@@ -292,7 +312,7 @@ async function check(): Promise<void> {
           outputPath,
           prompt: gatePrompt(record, statements, slots),
           timeoutMs: 15 * 60_000,
-          config: ['web_search=live'],
+          config: ['web_search=live', 'model_reasoning_effort=medium'],
           ignoreUserConfig: true,
         });
         try {
@@ -342,6 +362,21 @@ async function check(): Promise<void> {
   console.log(`done ${counts.ok} ok, ${counts.failed} failed`);
 }
 
+const disposition = (o: GateOutcome | null): string | null =>
+  o === null
+    ? null
+    : !o.usable
+      ? 'unusable'
+      : o.truth === 'wrong'
+        ? 'correct'
+        : o.truth === 'unresolved'
+          ? 'verify'
+          : o.eligibility === 'hold'
+            ? 'hold'
+            : o.depth === 'hollow'
+              ? 'enrich'
+              : 'good';
+
 function report(): void {
   const pages = readPages();
   const pageText = (url: string): string | undefined => {
@@ -360,14 +395,18 @@ function report(): void {
         pageText,
       });
     };
+    const sol = outcome('sol');
+    const neon = outcome('neon');
     return {
       id: record.id,
       group: record.group,
       pool: record.pool,
       expect: record.expect,
       depthGate: record.pool === 'listing' ? 'listing_only' : 'deep',
-      sol: outcome('sol'),
-      neon: outcome('neon'),
+      sol,
+      neon,
+      solDisposition: disposition(sol),
+      neonDisposition: disposition(neon),
     };
   });
   writeFileSync(
@@ -375,11 +414,7 @@ function report(): void {
     results.map((r) => JSON.stringify(r)).join('\n') + '\n',
   );
   const passes = (o: GateOutcome | null) =>
-    o !== null &&
-    o.usable &&
-    o.truth === 'supported' &&
-    o.depth === 'adequate' &&
-    o.eligibility === 'eligible';
+    o !== null && o.usable && o.truth === 'supported' && o.eligibility === 'eligible';
   const tally = (rows: typeof results, label: string) => {
     console.log(`\n== ${label}: ${rows.length} record(s)`);
     for (const seat of seats) {
@@ -396,7 +431,8 @@ function report(): void {
       console.log(
         `${seat}: receipts ${got.length}, unusable ${got.filter((o) => !o.usable).length}, ` +
           `pass ${rows.filter((r) => passes(r[seat])).length} | truth ${count((o) => o.truth)} | ` +
-          `depth ${count((o) => o.depth)} | eligibility ${count((o) => o.eligibility)}`,
+          `depth ${count((o) => o.depth)} | eligibility ${count((o) => o.eligibility)} | ` +
+          `disposition ${count((o) => disposition(o)!)}`,
       );
     }
     const both = rows.filter((r) => r.sol && r.neon);
@@ -426,9 +462,9 @@ function report(): void {
     console.log(
       `${seat} source states: ${Object.entries(states)
         .map(([k, n]) => `${k}=${n}`)
-        .join(' ')}`,
+        .join(' ')}, unconfirmed=${results.reduce((n, r) => n + (r[seat]?.unconfirmed ?? 0), 0)}`,
     );
-    const expected = results.filter((r) => r.expect !== undefined && r[seat]);
+    const expected = results.filter((r) => (r.expect ?? 'open') !== 'open' && r[seat]);
     if (expected.length > 0) {
       const wrong = expected.filter((r) => (r.expect === 'pass') !== passes(r[seat]));
       console.log(
