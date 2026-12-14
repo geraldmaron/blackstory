@@ -192,7 +192,7 @@ const config: ExpoConfig = {
   // EAS project slug — must match the Expo project linked by EAS_PROJECT_ID
   // (`blackstory` on account gerald-maron).
   slug: 'blackstory',
-  version: '1.0.0',
+  version: '1.0.1',
   // Wave 8 respects the window, not the device. Locking to portrait made every adaptive layout
   // unreachable: the OS simply never rotates or resizes the app, so a tablet layout could be
   // written but never seen. 'default' hands orientation back to the OS and the device.

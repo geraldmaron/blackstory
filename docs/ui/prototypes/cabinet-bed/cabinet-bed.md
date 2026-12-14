@@ -2,7 +2,7 @@
 
 [Play the schematic animation](./cabinet-bed.mp4) · [Open the Blender scene](./cabinet-bed.blend) · [Read the original patent drawings](https://patentimages.storage.googleapis.com/0c/d4/20/e3dfe1d0327e7e/US322177.pdf)
 
-This offline prototype accompanies the [Cabinet Bed record](https://blackstory.app/invention/cabinet-bed). It needs editorial review and a reader test before publication.
+The web and mobile apps use this schematic in the **How it worked** section of the [Cabinet Bed record](https://blackstory.app/invention/cabinet-bed). It needs editorial review and a reader test before publication.
 
 ## How it worked
 

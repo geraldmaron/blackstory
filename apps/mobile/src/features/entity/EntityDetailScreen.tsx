@@ -18,6 +18,9 @@ import { CiteButton } from '@/features/cite/CiteButton';
 import { GENERIC_ERROR_COPY, OFFLINE_NO_CACHE_COPY } from './copy';
 import { buildCanonicalEntityUrl, CANONICAL_WEB_ORIGIN } from './share';
 import { CitedInSection } from './sections/CitedInSection';
+import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import { CabinetBedExhibit } from './sections/cabinet-bed-exhibit';
+import { isQuietRecord } from './entity-view-model';
 import { ClaimsSection } from './sections/ClaimsSection';
 import { AnatomySection, RecordMapSection } from './sections/AnatomySection';
 import { IntroSection } from './sections/IntroSection';
@@ -161,6 +164,9 @@ export function EntityDetailScreen({
         }}
       />
       <AnatomySection entity={entity} />
+      {entity.id === cabinetBed.id && entity.kind === 'invention' && !isQuietRecord(entity) ? (
+        <CabinetBedExhibit isOnline={isOnline} />
+      ) : null}
       <ClaimsSection claims={entity.claims} isOnline={isOnline} />
       {entity.primaryImage ? mapSection : null}
 

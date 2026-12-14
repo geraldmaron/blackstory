@@ -15,6 +15,11 @@
       "types": "./dist/errors.d.ts",
       "import": "./dist/errors.js"
     },
+    "./cabinet-bed": {
+      "development": "./src/cabinet-bed.ts",
+      "types": "./dist/cabinet-bed.d.ts",
+      "import": "./dist/cabinet-bed.js"
+    },
     "./destinations": {
       "development": "./src/destinations.ts",
       "types": "./dist/destinations.d.ts",

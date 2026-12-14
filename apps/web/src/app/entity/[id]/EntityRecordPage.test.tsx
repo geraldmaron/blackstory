@@ -333,3 +333,21 @@ test('a law with a legal page links to it near the top, and one without says not
   assert.ok(withPage.indexOf('id="law-page"') < withPage.indexOf('id="sources"'));
   assert.doesNotMatch(render(law), /Read the law page/);
 });
+
+test('Goode’s invention has a sourced, opt-in diagram before its claims, with a static reading path', () => {
+  const bed = {
+    ...seed('ent_15th_st_church_001'),
+    kind: 'invention' as PublicEntityView['kind'],
+    id: 'inv_goode_cabinet_bed',
+    displayName: 'Cabinet Bed',
+  };
+  const html = render(bed);
+  assert.match(
+    html,
+    /id="how-it-worked".*Modern schematic.*<video[^>]*controls.*US322177A.*id="sources"/s,
+  );
+  assert.doesNotMatch(html, /autoplay/i);
+  assert.match(html, /<noscript>.*desk\.webp.*opening\.webp.*bed\.webp.*<\/noscript>/s);
+  assert.doesNotMatch(render({ ...bed, id: 'unrelated' }), /how-it-worked|cabinet-bed\.mp4/);
+  assert.doesNotMatch(render({ ...bed, displayName: 'Massacre' }), /cabinet-bed\.mp4/);
+});

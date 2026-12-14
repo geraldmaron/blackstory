@@ -164,3 +164,17 @@ A pin on a jurisdiction record is a false claim with a coordinate attached. A bo
 | One context       | Exactly one WebGL context exists on a record page, verified in the browser                      |
 | Reverse edge      | "Chapters that cite this record" renders in both sheet postures and on `/entity/[id]`           |
 | Anchors           | No deep anchor is emitted as a query param                                                      |
+
+## Invention diagrams
+
+The Cabinet Bed record has a **How it worked** section after the overview and before claims.
+Web and native use the same record ID, patent link, explanation and captions from
+`@repo/public-contracts/cabinet-bed`. This present-day technical figure is separate from
+historical photographs and claim evidence. The [source notes](./prototypes/cabinet-bed/cabinet-bed.md)
+identify the interpretive details. Keep the patent credit and the schematic qualification visible.
+
+Playback starts only on request. Switching to Steps releases the player. Reduced motion and
+playback failure show the three captioned stills. Quiet records omit this exhibit. The
+same local clip and compressed stills ship in the web public directory and the native bundle
+so a saved mobile record needs no connection for playback. Expo Video supplies native controls
+and seeking, which the image component cannot provide.

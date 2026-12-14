@@ -22,6 +22,8 @@ module.exports = {
     '^@repo/public-contracts/(.+)$': path.join(publicContractsSrc, '$1.ts'),
     // file: linked public-contracts has no nested node_modules in CI; resolve zod from mobile.
     '^zod$': require.resolve('zod'),
+    // Expo Video patches its native player prototype on import, including on non-video records.
+    '^expo-video$': path.join(__dirname, 'test/mocks/expo-video.js'),
     // Reanimated boots a native Worklets runtime on import, which does not exist under Jest.
     '^react-native-reanimated$': path.join(__dirname, 'test/mocks/react-native-reanimated.js'),
     // MapLibre ships untransformed native-component modules, so importing it under Jest throws
