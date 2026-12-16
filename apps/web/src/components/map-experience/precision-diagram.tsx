@@ -29,12 +29,9 @@ const meaning = {
 
 export function RecordPrecision({ precision }: { readonly precision: string }) {
   return (
-    <figure id="location-key" className="bs-location-key">
-      <PrecisionDiagram precision={precision} />
-      <figcaption>
-        {meaning[recordMarkFor(precision)]}{' '}
-        <a href="/methodology#how-a-point-is-drawn">Compare map symbols</a>
-      </figcaption>
-    </figure>
+    <p id="location-key" className="bs-location-key">
+      {meaning[recordMarkFor(precision)]}{' '}
+      <a href="/methodology#how-a-point-is-drawn">Compare map symbols</a>
+    </p>
   );
 }

@@ -174,7 +174,7 @@ metered API. Codex work runs through `codex exec` on the ChatGPT login with stdi
 4. Proposed stop rule, to be confirmed by the owner before the pilot starts: a cohort with fewer than 1 in
    4 kept rows reaching a live page stops and gets reported. This is a judgment call, not a derived
    number.
-5. Scale only cohorts that pass, at no more than 4 concurrent research subagents. Subscription rate
+5. Scale only cohorts that pass. Subscription rate
    limits and the orchestrator's review of each batch are the real ceiling.
 
 **Stop rule confirmed by the owner, 2026-11-25:** fewer than 1 in 4 kept rows live stops the cohort.
@@ -313,8 +313,8 @@ indicators in check.
 - **Orchestrator sessions are cycled too.** One wave per orchestrator session; at the end of a wave
   it writes the wave summary to this doc's run table and the next wave starts in a fresh session.
   A long session (this one included) should hand off rather than keep accumulating.
-- **Concurrency stays low**: at most 4 research or assessment agents at once, so rate limits and the
-  orchestrator's review of each batch keep up.
+- **No fixed worker cap**: concurrency is bounded by subscription rate limits and the orchestrator's
+  review of each batch.
 
 ## Adversarial review record
 

@@ -32,7 +32,7 @@ Phase 1 — Stage Waves 01 & 02 (79 already-validated drafts):
 4. Append updated staging counts to /tmp/blackstory-waves/wave-log.jsonl.
 
 Phase 2 — Run Waves 03 & 04 (next 100 records, 2 waves of 50), then STOP for the 100-record tuning check-in:
-- Per 50-record wave: research_select_wave -> research_enrich_prepare -> research_sweep (only missing rows, <=5 NRHP PDFs/call) + Sonnet web-lead subagents (max 4 parallel, 6-8 clustered rows each) only for rows still lacking a non-Wikipedia source -> Haiku drafting subagents (max 4 parallel, 10-12 rows each; Sonnet only on retry) -> research_enrich_apply -> research_apply_landscape -> research_stage_batch (--stage-only).
+- Per 50-record wave: research_select_wave -> research_enrich_prepare -> research_sweep (only missing rows, <=5 NRHP PDFs/call) + Sonnet web-lead subagents (parallel, 6-8 clustered rows each) only for rows still lacking a non-Wikipedia source -> Haiku drafting subagents (parallel, 10-12 rows each; Sonnet only on retry) -> research_enrich_apply -> research_apply_landscape -> research_stage_batch (--stage-only).
 - Append one JSON summary line per wave to /tmp/blackstory-waves/wave-log.jsonl.
 - Stop after Wave 04 (or immediately if any of the 4 tuning triggers in docs/research/wave-enrichment-loop.md fires) and print a concise summary of metrics and held/rejected rows.
 EOF
@@ -44,7 +44,7 @@ Read docs/research/wave-enrichment-loop.md and /tmp/blackstory-waves/wave-log.js
 Rules:
 - Never read .env files or secrets.
 - Always keep --stage-only on research_stage_batch with workDir="/tmp/blackstory-waves/stage".
-- Per 50-record wave: research_select_wave -> research_enrich_prepare -> research_sweep (only missing rows, <=5 NRHP PDFs/call) + Sonnet web-lead subagents (max 4 parallel, 6-8 clustered rows each) only for rows still lacking a non-Wikipedia source -> Haiku drafting subagents (max 4 parallel, 10-12 rows each; Sonnet only on retry) -> research_enrich_apply -> research_apply_landscape -> research_stage_batch (--stage-only).
+- Per 50-record wave: research_select_wave -> research_enrich_prepare -> research_sweep (only missing rows, <=5 NRHP PDFs/call) + Sonnet web-lead subagents (parallel, 6-8 clustered rows each) only for rows still lacking a non-Wikipedia source -> Haiku drafting subagents (parallel, 10-12 rows each; Sonnet only on retry) -> research_enrich_apply -> research_apply_landscape -> research_stage_batch (--stage-only).
 - Append one JSON summary line per wave to /tmp/blackstory-waves/wave-log.jsonl.
 - Stop after 2 waves (or immediately if any of the 4 tuning triggers fires) and report metrics plus any held/rejected rows.
 EOF

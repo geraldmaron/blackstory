@@ -13,6 +13,7 @@ import { Prose, FactList, ContentsList, PageSection } from '../../components/pag
 import { TrustBand, TrustFlow, TrustLinks, TrustSheet } from '../../components/trust';
 import { GradeTry } from './GradeTry';
 import {
+  CatalogSurfacesDiagram,
   CorrectionLifecycleDiagram,
   GradeKey,
   GradeMatrix,
@@ -172,6 +173,7 @@ export function MethodologySections() {
         <PageSection id="how-it-holds-together" title="How it holds together">
           <Lead>{STRUCTURE_LEAD}</Lead>
           <TrustFlow caption="What one record is made of" steps={RECORD_ANATOMY_STEPS} />
+          <CatalogSurfacesDiagram />
           <dl className="ds-trust-dl ds-trust-dl--split" aria-label="One catalog, three ways in">
             {CATALOG_VIEWS.map((view) => (
               <div key={view.title}>

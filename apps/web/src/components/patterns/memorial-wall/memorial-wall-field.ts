@@ -38,7 +38,7 @@ export const MEMORIAL_WALL_LAYERS: readonly MemorialWallLayer[] = [
     id: 'far',
     trace: 0.095,
     peak: 0.62,
-    fontSizeRange: [13, 16],
+    fontSizeRange: [12, 18],
     surfacedShare: 0.07,
     capacity: 120,
   },
@@ -46,7 +46,7 @@ export const MEMORIAL_WALL_LAYERS: readonly MemorialWallLayer[] = [
     id: 'mid',
     trace: 0.13,
     peak: 0.78,
-    fontSizeRange: [18, 23],
+    fontSizeRange: [17, 25],
     surfacedShare: 0.08,
     capacity: 48,
   },
@@ -54,7 +54,7 @@ export const MEMORIAL_WALL_LAYERS: readonly MemorialWallLayer[] = [
     id: 'near',
     trace: 0.16,
     peak: 0.95,
-    fontSizeRange: [26, 34],
+    fontSizeRange: [25, 36],
     surfacedShare: 0.09,
     capacity: 20,
   },
@@ -179,14 +179,29 @@ export function hitTestMemorialWall(
 }
 
 // Perspective samples from docs/ui/prototypes/atlas.py, in far-to-near order.
+// Portrait screens use the 35mm portrait camera rig; landscape uses 50mm.
 // Limit separation on wide screens to the space between packed names.
 export function memorialScales(depth: number, width: number, height: number) {
-  const frame = Math.max(0, Math.min(1, depth)) * (approach.scale.length - 1);
-  const i = Math.min(Math.floor(frame), approach.scale.length - 2);
+  const table = width < 700 || height > width ? approach.portraitScale : approach.scale;
+  const frame = Math.max(0, Math.min(1, depth)) * (table.length - 1);
+  const i = Math.min(Math.floor(frame), table.length - 2);
   const travel = Math.min(1, 800 / Math.max(width, height));
-  return approach.scale[i]!.map((start, layer) => {
-    const end = approach.scale[i + 1]![layer]!;
+  return table[i]!.map((start, layer) => {
+    const end = table[i + 1]![layer]!;
     return 1 + (start + (end - start) * (frame - i) - 1) * travel;
+  });
+}
+
+// Optical depth-of-field weights from docs/ui/prototypes/atlas.py, in far-to-near order.
+// Shifts focus gently from the mid plane toward the near plane as the reader steps closer.
+export function memorialFocusWeights(depth: number) {
+  const table = approach.focus;
+  const frame = Math.max(0, Math.min(1, depth)) * (table.length - 1);
+  const i = Math.min(Math.floor(frame), table.length - 2);
+  const frac = frame - i;
+  return table[i]!.map((start, layer) => {
+    const end = table[i + 1]![layer]!;
+    return start + (end - start) * frac;
   });
 }
 
@@ -218,7 +233,8 @@ export function memorialOpening(
   height: number,
 ) {
   const chosen = new Set<number>();
-  for (const [u, v] of approach.opening.slice(0, width < 700 ? 2 : 4)) {
+  const anchors = width < 700 || height > width ? approach.portraitOpening : approach.opening;
+  for (const [u, v] of anchors) {
     let best = -1;
     let score = Infinity;
     items.forEach(({ x, y0, halfW, halfH, size }, index) => {

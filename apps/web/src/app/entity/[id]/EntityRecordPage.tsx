@@ -18,7 +18,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import { schematicExhibitForEntity } from '@repo/public-contracts/schematic-exhibits';
 import { CabinetBedExhibit } from '../../../components/entity/cabinet-bed-exhibit';
+import { SchematicExhibit } from '../../../components/entity/schematic-exhibit';
+import { PresidentialProfileVectors } from '../../../components/presidents/PresidentialProfileVectors';
+import '../../../components/presidents/presidents-profile.css';
+import { EXHIBIT_MEDIA_BASE } from '../../../lib/exhibit-media';
+import {
+  buildPresidentialEraContext,
+  type PresidentialContextEntry,
+} from '../../../lib/presidents/presidential-context';
+import { presidentSlugForEntity } from '../../../lib/presidents/presidential-scorecards';
+import { resolveStory } from '../../../lib/stories/source';
 import { Timeline } from '@repo/ui';
 import { containsInternalId, stripInternalIds } from '@repo/public-contracts/narrative-text';
 import { RecordPrecision } from '../../../components/map-experience/precision-diagram';
@@ -214,6 +225,10 @@ export type EntityRecordViewProps = {
   readonly canonicalPath?: string;
   /** The law page for this law or case, when the legal catalog has one. */
   readonly lawPageHref?: string;
+  /** The presidential profile page for a U.S. president person record, when one exists. */
+  readonly presidentPageHref?: string;
+  /** Hydrated presidential scorecard entry rendered inline on a president's entity page. */
+  readonly presidentEntry?: PresidentialContextEntry;
   /** Figures whose data covers the record's county or state (`RecordFigures`), the last beat. */
   readonly figures?: React.ReactNode;
 };
@@ -228,6 +243,8 @@ export function EntityRecordView({
   crossReferences = [],
   canonicalPath,
   lawPageHref,
+  presidentPageHref,
+  presidentEntry,
   figures,
 }: EntityRecordViewProps) {
   const tone = mapToneFromTopics(entity.topicIds ?? entity.topicTags);
@@ -408,7 +425,7 @@ export function EntityRecordView({
     ...(point && !quiet
       ? [
           {
-            label: 'Map key · illustrated example',
+            label: 'Map precision',
             value: <RecordPrecision precision={mapPrecision} />,
           },
         ]
@@ -543,6 +560,22 @@ export function EntityRecordView({
           }
         : {})}
     >
+      {presidentPageHref ? (
+        <RecordBeat id="presidential-profile" title="Presidential profile">
+          <RecordConnections
+            connections={[
+              {
+                href: presidentPageHref,
+                name: 'Read the full presidential profile',
+                relation:
+                  'Term record, 12-area impact scorecard, executive acts, and cited sources',
+              },
+            ]}
+          />
+          {presidentEntry ? <PresidentialProfileVectors entry={presidentEntry} /> : null}
+        </RecordBeat>
+      ) : null}
+
       {lawPageHref ? (
         <RecordBeat id="law-page" title="In plain language">
           <RecordConnections
@@ -562,6 +595,20 @@ export function EntityRecordView({
           <CabinetBedExhibit />
         </RecordBeat>
       ) : null}
+
+      {(() => {
+        const schematic = schematicExhibitForEntity(entity.id);
+        if (!schematic) return null;
+        if (quiet && !schematic.allowOnQuiet) return null;
+        if (schematic.kindFilter && String(entity.kind) !== schematic.kindFilter) return null;
+        const mediaBase = EXHIBIT_MEDIA_BASE[schematic.id];
+        if (!mediaBase) return null;
+        return (
+          <RecordBeat id={schematic.sectionId} title={schematic.title}>
+            <SchematicExhibit exhibit={schematic} mediaBase={mediaBase} />
+          </RecordBeat>
+        );
+      })()}
 
       {evidence.length > 0 ? (
         <RecordBeat id="sources" title="What the sources say">
@@ -635,6 +682,12 @@ export async function EntityRecordPage({
           (snapshot) => canonicalEntityIdOf(snapshot) === entity.id,
         )
       : undefined;
+  const presidentSlug = presidentSlugForEntity(entity);
+  const presidentStoryResult = presidentSlug ? await resolveStory(presidentSlug) : undefined;
+  const presidentEntry = presidentStoryResult?.story
+    ? buildPresidentialEraContext([presidentStoryResult.story], 1789, new Date().getFullYear())
+        .entries[0]
+    : undefined;
   const [crossReferences, cites, { county }] = await Promise.all([
     resolveEntityCrossReferences(entity.id),
     resolveCitesEdgeIndex(),
@@ -661,6 +714,8 @@ export async function EntityRecordPage({
       crossReferences={crossReferences}
       {...(canonicalPath ? { canonicalPath } : {})}
       {...(lawSnapshot ? { lawPageHref: `/law/${lawSnapshot.slug}` } : {})}
+      {...(presidentSlug ? { presidentPageHref: `/presidents/${presidentSlug}` } : {})}
+      {...(presidentEntry ? { presidentEntry } : {})}
       figures={figures}
     />
   );

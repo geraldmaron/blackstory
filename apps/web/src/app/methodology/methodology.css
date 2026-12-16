@@ -299,6 +299,15 @@
   color: var(--ds-ink-muted);
 }
 
+.ds-meth-diagram__hero-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 420;
+  margin-bottom: var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--ds-rule);
+}
+
 /* Five-gate filter */
 .ds-gate-flow {
   display: grid;
@@ -538,6 +547,15 @@
   border: var(--ds-border-width) solid var(--ds-rule);
   background: var(--ds-surface);
   min-width: 0;
+}
+
+.ds-corrob-col__plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 384;
+  margin-bottom: var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--ds-rule);
 }
 
 .ds-corrob-col--counts {

@@ -56,6 +56,7 @@ import {
   MEMORIAL_WALL_DRIFT_PX_PER_S,
   MEMORIAL_WALL_LAYERS,
   memorialClearance,
+  memorialFocusWeights,
   memorialOpening,
   memorialScales,
   memorialNameAlpha,
@@ -310,6 +311,7 @@ export function MemorialWallAtmosphere({
     let clearance = 0;
     let lastDepth = -1;
     let scales = memorialScales(0, 1, 1);
+    let focusWeights = memorialFocusWeights(0);
     let families: string[] = [];
     let focus = { x: 0, y: 0, halfWidth: 0, halfHeight: 0 };
     let inscriptionClear = { cx: 0, cy: 0, hw: 0, hh: 0 };
@@ -392,9 +394,11 @@ export function MemorialWallAtmosphere({
           canvasHeight: span,
           seed: hashString(`${seedKey}:${layer.id}:${Math.round(width)}`),
           fontSizeRange: [Math.round(lo * narrow), Math.round(hi * narrow)],
-          rotationRangeDeg: 9,
-          boxGap: layerIndex === 0 ? 10 : 18,
-          maxAttempts: 80,
+          // Wider natural handwriting tilt breaks up ruled-row / grid regularity
+          // while keeping nearer featured-scale names calmer and easy to read.
+          rotationRangeDeg: layerIndex === 0 ? 22 : layerIndex === 1 ? 18 : 13,
+          boxGap: layerIndex === 0 ? 8 : layerIndex === 1 ? 14 : 20,
+          maxAttempts: 90,
           avoidBoxes: avoid,
           measure,
         }).slice(0, Math.round(layer.capacity * areaShare));
@@ -475,6 +479,7 @@ export function MemorialWallAtmosphere({
       const depth = held ? 0 : depthRef.current;
       if (lastDepth !== depth && (!pausedRef.current || lastDepth < 0)) {
         scales = memorialScales(depth, width, height);
+        focusWeights = memorialFocusWeights(depth);
         lastDepth = depth;
       }
       const pinned = pinnedRef.current;
@@ -524,7 +529,12 @@ export function MemorialWallAtmosphere({
           const lifted = Math.max(alpha, layer.peak);
           alpha += (lifted - alpha) * f;
         }
-        if (pinned && item.text === pinned) alpha = Math.max(alpha, 0.92);
+        if (pinned && item.text === pinned) {
+          alpha = Math.max(alpha, 0.92);
+        } else {
+          // Gently apply Blender's physical depth-of-field focus weight to background layers.
+          alpha *= focusWeights[item.layer] ?? 1;
+        }
         alpha *= clearing(x, y, halfWidth, halfHeight);
         if (alpha < 0.004) continue;
 

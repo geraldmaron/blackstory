@@ -89,7 +89,6 @@ export function buildNightStyle(): StyleSpecification {
         attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>',
       },
       area: { type: 'geojson', data: EMPTY },
-      beam: { type: 'geojson', data: EMPTY },
       rec: { type: 'geojson', data: EMPTY },
       sel: { type: 'geojson', data: EMPTY },
       town: { type: 'geojson', data: EMPTY },
@@ -405,30 +404,6 @@ export function buildNightStyle(): StyleSpecification {
           'circle-blur': 1,
           'circle-opacity': 0.34,
           'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 30, 15, 120, 17, 300],
-        },
-      },
-      {
-        id: 'beam',
-        type: 'fill-extrusion',
-        source: 'beam',
-        filter: ['==', ['get', 'halo'], 0],
-        paint: {
-          'fill-extrusion-color': '#fff0d9',
-          'fill-extrusion-height': ['get', 'h'],
-          'fill-extrusion-opacity': 0.95,
-          'fill-extrusion-vertical-gradient': false,
-        },
-      },
-      {
-        id: 'beam-halo',
-        type: 'fill-extrusion',
-        source: 'beam',
-        filter: ['==', ['get', 'halo'], 1],
-        paint: {
-          'fill-extrusion-color': ['get', 'color'],
-          'fill-extrusion-height': ['get', 'h'],
-          'fill-extrusion-opacity': 0.26,
-          'fill-extrusion-vertical-gradient': false,
         },
       },
       {

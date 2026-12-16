@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ATLAS_MEDIA } from '../../../lib/exhibit-media';
 import {
   getPublicEntity,
   listPublicEntities,
@@ -354,16 +353,61 @@ test('Goode’s invention has a sourced, opt-in diagram before its claims, with 
   assert.doesNotMatch(render({ ...bed, displayName: 'Massacre' }), /cabinet-bed\.mp4/);
 });
 
-test('a map key illustrates public precision and stays off quiet and unplaced records', () => {
+test('a map precision note states public precision in plain words without a fictional diagram and stays off quiet and unplaced records', () => {
   const church = seed('ent_15th_st_church_001');
-  for (const [locationPrecision, mark] of [
-    ['site', 'dot'],
-    ['city', 'ring'],
-    ['county', 'none'],
+  for (const [locationPrecision, phrase] of [
+    ['site', 'The solid dot identifies a documented site.'],
+    ['city', 'The ring identifies an area. Its center does not locate a building.'],
+    ['county', 'The outline represents a whole jurisdiction. No individual site is marked.'],
   ] as const) {
     const html = render({ ...church, locationPrecision }, { point: POINT });
-    assert.ok(html.includes(ATLAS_MEDIA + '/' + mark + '.webp'));
+    assert.ok(html.includes(phrase));
+    assert.ok(html.includes('/methodology#how-a-point-is-drawn'));
+    assert.doesNotMatch(html, /atlas-[a-z0-9]+\/(dot|ring|none)\.webp/);
   }
   assert.doesNotMatch(render(church), /location-key/);
   assert.doesNotMatch(render(seed('ent_dunbar_school_001'), { point: POINT }), /location-key/);
+});
+
+test('the Traffic Signal and Hayti corridor Blender schematics render on their matching records and stay off quiet records', () => {
+  const signal = {
+    ...seed('ent_15th_st_church_001'),
+    id: 'inv_morgan_traffic_signal',
+    kind: 'invention' as PublicEntityView['kind'],
+    displayName: 'Three-Position Traffic Signal',
+  };
+  const signalHtml = render(signal);
+  assert.match(
+    signalHtml,
+    /id="how-it-worked".*Modern schematic.*<video[^>]*controls.*US1475024A.*id="sources"/s,
+  );
+  assert.match(signalHtml, /<video[^>]+preload="none"/);
+  assert.match(signalHtml, /<noscript>.*flow\.webp.*clearance\.webp.*reverse\.webp.*<\/noscript>/s);
+  assert.doesNotMatch(render({ ...signal, displayName: 'Massacre' }), /traffic-signal\.mp4/);
+
+  const hayti = {
+    ...seed('ent_15th_st_church_001'),
+    id: 'ent_hayti_durham_001',
+    displayName: 'Hayti',
+  };
+  const haytiHtml = render(hayti);
+  assert.match(
+    haytiHtml,
+    /id="corridor-schematic".*Illustrative schematic.*district\.webp.*corridor\.webp.*remnant\.webp.*id="sources"/s,
+  );
+  assert.doesNotMatch(haytiHtml, /<video/);
+});
+
+test('a president entity page links to and embeds the presidential profile beat', () => {
+  const obama = {
+    ...seed('ent_15th_st_church_001'),
+    id: 'ent_barack_obama_001',
+    kind: 'person' as PublicEntityView['kind'],
+    displayName: 'Barack Obama',
+  };
+  const html = render(obama, { presidentPageHref: '/presidents/barack-obama' });
+  assert.match(
+    html,
+    /id="presidential-profile".*\/presidents\/barack-obama.*Read the full presidential profile/s,
+  );
 });

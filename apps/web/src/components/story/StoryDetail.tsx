@@ -178,6 +178,10 @@ export async function StoryDetail({
   const presidentScorecard = presidentEntry
     ? getPresidentialScoreBreakdown(presidentEntry.slug)
     : undefined;
+  const presidentEntityId = isPresident ? `ent_${doc.slug.replace(/-/g, '_')}_001` : null;
+  const presidentArchiveRecord = presidentEntityId
+    ? (await listPublicEntityViewsByIds([presidentEntityId])).data[0]
+    : undefined;
 
   const backHref = collection
     ? (COLLECTION_ROUTES[collection.id] ??
@@ -276,6 +280,14 @@ export async function StoryDetail({
                 <a href="#impact-scorecard" className="bs-pres-opener-strip__link">
                   Inspect 12-area scorecard
                 </a>
+                {presidentArchiveRecord ? (
+                  <Link
+                    href={`/entity/${presidentArchiveRecord.id}`}
+                    className="bs-pres-opener-strip__link"
+                  >
+                    Archive record
+                  </Link>
+                ) : null}
               </div>
             ) : null}
 

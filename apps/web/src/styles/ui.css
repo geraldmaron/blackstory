@@ -8155,3 +8155,47 @@ header.ds-bar .ds-menu__link:focus-visible {
     display: block;
   }
 }
+
+/* Trust & methodology definition lists (replaces legacy unimported trust.css rules). */
+.ds-trust-dl {
+  margin: var(--ds-space-5) 0 0;
+  padding: 0;
+  border-top: var(--ds-border-width) solid var(--ds-rule);
+}
+
+.ds-trust-dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-1);
+  padding-block: var(--ds-space-4);
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  align-items: baseline;
+}
+
+.ds-trust-dl dt {
+  margin: 0;
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-body);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ds-ink);
+}
+
+.ds-trust-dl dd {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.55;
+  color: var(--ds-ink-muted);
+}
+
+.ds-trust-dl dd + dd {
+  margin-top: var(--ds-space-1);
+}
+
+@media (min-width: 48rem) {
+  .ds-trust-dl--split > div {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: var(--ds-space-6);
+  }
+}

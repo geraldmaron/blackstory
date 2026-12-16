@@ -1,13 +1,38 @@
 // Static media only. The last segment includes the digest of the sorted names and bytes.
 // proxy.test.ts checks the files and digest before a changed set can reuse an immutable URL.
-export const ATLAS_MEDIA = '/exhibits/atlas-bd1102c9186b';
+export const ATLAS_MEDIA = '/exhibits/atlas-55dddddd67e7';
 export const CABINET_MEDIA = '/exhibits/cabinet-bed-1e40075d65b3';
+export const HAYTI_CORRIDOR_MEDIA = '/exhibits/hayti-corridor-de95dff68c38';
+export const METHODOLOGY_MEDIA = '/exhibits/methodology-ce77e060d738';
+export const TRAFFIC_SIGNAL_MEDIA = '/exhibits/traffic-signal-d3b220e47576';
+
+export const EXHIBIT_MEDIA_BASE: Readonly<Record<string, string>> = {
+  'hayti-corridor': HAYTI_CORRIDOR_MEDIA,
+  'traffic-signal': TRAFFIC_SIGNAL_MEDIA,
+};
 
 export const EXHIBIT_MEDIA = new Set([
-  ...['chapters.webp', 'dot.webp', 'none.webp', 'ring.webp'].map(
-    (file) => ATLAS_MEDIA + '/' + file,
-  ),
+  ...[
+    'chapters.webp',
+    'corrob-echo.webp',
+    'corrob-independent.webp',
+    'dot.webp',
+    'none.webp',
+    'ring.webp',
+  ].map((file) => ATLAS_MEDIA + '/' + file),
   ...['bed.webp', 'cabinet-bed.mp4', 'desk.webp', 'opening.webp'].map(
     (file) => CABINET_MEDIA + '/' + file,
+  ),
+  ...['corridor.webp', 'district.webp', 'remnant.webp'].map(
+    (file) => HAYTI_CORRIDOR_MEDIA + '/' + file,
+  ),
+  ...[
+    'catalog-surfaces.webp',
+    'corrob-echo.webp',
+    'corrob-independent.webp',
+    'verification-gates.webp',
+  ].map((file) => METHODOLOGY_MEDIA + '/' + file),
+  ...['clearance.webp', 'flow.webp', 'reverse.webp', 'traffic-signal.mp4'].map(
+    (file) => TRAFFIC_SIGNAL_MEDIA + '/' + file,
   ),
 ]);

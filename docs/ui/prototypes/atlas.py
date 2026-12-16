@@ -10,63 +10,106 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bs_blender_kit import FlatPlateCanvas, build_emission_inks, format_num_rows, reset_flat_scene
+
 web = Path.cwd() / "apps/web"
-out = web / "public/exhibits/atlas-bd1102c9186b"
+out = web / "public/exhibits/atlas-55dddddd67e7"
 out.mkdir(exist_ok=True, parents=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-camera = bpy.data.objects.new("Durham approach", bpy.data.cameras.new("Rostrum"))
-scene.collection.objects.link(camera)
-scene.camera = camera
+scene, camera = reset_flat_scene(camera_name="Durham approach")
 
 
 # Memorial. Project three planes of handwriting as the reader takes one step
-# closer. Only geometry leaves Blender. The browser measures and places live names.
+# closer, for both desktop landscape (1440x900, 50mm) and mobile portrait
+# (390x844, 35mm), plus physical camera depth-of-field focus weights.
+# Only geometry leaves Blender. The browser measures and places live names.
 def memorial():
-    camera.name = "Memorial approach"
-    camera.data.type = "PERSP"
-    camera.data.lens = 50
-    scene.render.resolution_x, scene.render.resolution_y = 1440, 900
-    for frame, z in [(1, 0), (33, -0.12), (81, -0.4)]:
-        camera.location.z = z
-        camera.keyframe_insert(data_path="location", index=2, frame=frame)
+    planes = (11.0, 9.0, 7.5)
 
     def project(x, y, z):
         point = world_to_camera_view(scene, camera, Vector((x, y, -z)))
         return [round(point.x, 5), round(1 - point.y, 5)]
 
-    planes = (11, 9, 7.5)
-    scene.frame_set(1)
-    # Alternating upper and lower positions. The first pair fits a narrow wall.
-    opening = [
-        project(-1.42, 1.27, 9),
-        project(1.55, -0.91, 9),
-        project(2.2, 0.81, 11),
-        project(-1.94, -0.69, 7.5),
-    ]
-    start = [project(1, 0, z)[0] - 0.5 for z in planes]
-    scale = []
-    for frame in range(1, 82, 5):
-        scene.frame_set(frame)
-        scale.append(
-            [
-                round((project(1, 0, z)[0] - 0.5) / base, 5)
-                for z, base in zip(planes, start)
-            ]
-        )
-    camera.animation_data_clear()
-    camera.location.z = 0
+    def sample_rig(res_x, res_y, lens, keyframes, opening_points):
+        camera.name = "Memorial approach"
+        camera.data.type = "PERSP"
+        camera.data.lens = lens
+        camera.data.dof.use_dof = True
+        camera.data.dof.aperture_fstop = 4.0
+        scene.render.resolution_x, scene.render.resolution_y = res_x, res_y
+        for frame, z, focus_dist in keyframes:
+            camera.location.z = z
+            camera.data.dof.focus_distance = focus_dist
+            camera.keyframe_insert(data_path="location", index=2, frame=frame)
+            camera.data.dof.keyframe_insert(data_path="focus_distance", frame=frame)
+
+        scene.frame_set(1)
+        opening = [project(x, y, z) for (x, y, z) in opening_points]
+        start = [project(1, 0, z)[0] - 0.5 for z in planes]
+        scale = []
+        focus = []
+        for frame in range(1, 82, 5):
+            scene.frame_set(frame)
+            scale.append(
+                [
+                    round((project(1, 0, z)[0] - 0.5) / base, 5)
+                    for z, base in zip(planes, start)
+                ]
+            )
+            fd = camera.data.dof.focus_distance
+            cam_z = camera.location.z
+            # Optical circle-of-confusion weight per plane (1.0 in focus, gently
+            # receding to 0.86 at the furthest out-of-focus plane so text stays legible).
+            row_focus = []
+            for z in planes:
+                plane_dist = z + cam_z
+                coc = abs(plane_dist - fd) / max(1.0, plane_dist)
+                weight = max(0.86, min(1.0, 1.0 - coc * 0.42))
+                row_focus.append(round(weight, 5))
+            focus.append(row_focus)
+        camera.animation_data_clear()
+        camera.data.animation_data_clear()
+        camera.data.dof.use_dof = False
+        camera.location.z = 0
+        return opening, scale, focus
+
+    opening, scale, focus = sample_rig(
+        1440,
+        900,
+        50,
+        [(1, 0.0, 9.2), (33, -0.12, 8.6), (81, -0.40, 7.3)],
+        [
+            (-1.42, 1.27, 9),
+            (1.55, -0.91, 9),
+            (2.2, 0.81, 11),
+            (-1.94, -0.69, 7.5),
+        ],
+    )
+    portrait_opening, portrait_scale, _ = sample_rig(
+        390,
+        844,
+        35,
+        [(1, 0.0, 9.2), (33, -0.10, 8.6), (81, -0.32, 7.4)],
+        [
+            (-0.72, 2.45, 9),
+            (0.76, -1.78, 9),
+        ],
+    )
+
     camera.name = "Durham approach"
     path = web / "src/components/patterns/memorial-wall/memorial-approach.json"
-
-    def rows(values):
-        return ",\n".join(
-            "    " + json.dumps([int(n) if n.is_integer() else n for n in row])
-            for row in values
-        )
-
     path.write_text(
-        '{\n  "opening": [\n' + rows(opening) + '\n  ],\n  "scale": [\n' + rows(scale) + '\n  ]\n}\n'
+        '{\n  "opening": [\n'
+        + format_num_rows(opening)
+        + '\n  ],\n  "portraitOpening": [\n'
+        + format_num_rows(portrait_opening)
+        + '\n  ],\n  "scale": [\n'
+        + format_num_rows(scale)
+        + '\n  ],\n  "portraitScale": [\n'
+        + format_num_rows(portrait_scale)
+        + '\n  ],\n  "focus": [\n'
+        + format_num_rows(focus)
+        + "\n  ]\n}\n"
     )
 
 
@@ -108,99 +151,16 @@ assert all(0 <= a[0] < b[0] <= 1 for a, b in zip(track, track[1:]))
     + "\n]\n"
 )
 camera.animation_data_clear()
-camera.data.type = "ORTHO"
-camera.rotation_euler = (0, 0, 0)
-scene.render.engine = "CYCLES"
-scene.cycles.samples = 12
-scene.cycles.use_denoising = False
-scene.render.film_transparent = True
-scene.render.image_settings.file_format = "WEBP"
-scene.render.image_settings.quality = 92
-scene.view_settings.view_transform = "Standard"
-scene.render.resolution_percentage = 100
-
-# Flat inks. One mesh per plate, stacked in print order under an orthographic camera.
-inks = {}
-for name, rgb in dict(
-    paper="F7F3EE",
-    light="FFFCF6",
-    ink="272520",
-    faint="DCD4C6",
-    stone="B9AE9B",
-    line="746C5E",
-    copper="984824",
-    sand="E9BF85",
-    water="BDD0CC",
-    bank="50716F",
-).items():
-    material = bpy.data.materials.new(name)
-    material.use_nodes = True
-    nodes = material.node_tree.nodes
-    ink = nodes.new("ShaderNodeEmission")
-    ink.inputs[0].default_value = (
-        *[((int(rgb[i : i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (0, 2, 4)],
-        1,
-    )
-    material.node_tree.links.new(ink.outputs[0], nodes.get("Material Output").inputs[0])
-    inks[name] = material
-
-verts, faces, colors = [], [], []
-
-
-def poly(points, color):
-    faces.append(tuple(range(len(verts), len(verts) + len(points))))
-    verts.extend((x, y, len(faces) * 0.002) for x, y in points)
-    colors.append(color)
-
-
-def rect(x, y, w, h, color):
-    poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], color)
-
-
-def line(points, width, color):
-    for (x, y), (u, v) in zip(points, points[1:]):
-        angle = math.atan2(v - y, u - x)
-        a, b = math.cos(angle) * width / 2, math.sin(angle) * width / 2
-        poly(
-            [
-                (x - b - a, y + a - b),
-                (x + b - a, y - a - b),
-                (u + b + a, v - a + b),
-                (u - b + a, v + a + b),
-            ],
-            color,
-        )
-
-
-def circle(x, y, r, color):
-    poly(
-        [
-            (x + r * math.cos(t * math.pi / 48), y + r * math.sin(t * math.pi / 48))
-            for t in range(96)
-        ],
-        color,
-    )
+inks = build_emission_inks()
+canvas = FlatPlateCanvas(scene, camera, inks)
+poly = canvas.poly
+rect = canvas.rect
+line = canvas.line
+circle = canvas.circle
 
 
 def render(name, w, h, scale):
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(verts, [], faces)
-    for mat in inks.values():
-        mesh.materials.append(mat)
-    for face, color in zip(mesh.polygons, colors):
-        face.material_index = list(inks).index(color)
-    obj = bpy.data.objects.new(name, mesh)
-    scene.collection.objects.link(obj)
-    camera.location = (w / 2, h / 2, 50)
-    camera.data.ortho_scale = w
-    scene.render.resolution_x = w * scale
-    scene.render.resolution_y = h * scale
-    scene.render.filepath = str(out / (name + ".webp"))
-    bpy.ops.render.render(write_still=True)
-    bpy.data.objects.remove(obj, do_unlink=True)
-    verts.clear()
-    faces.clear()
-    colors.clear()
+    canvas.render(out / (name + ".webp"), w, h, scale)
 
 
 # One fictional district. The ring has no center mark. The jurisdiction
@@ -317,3 +277,47 @@ for i in range(12):
     poly(page, "light" if t < 0.5 else "faint")
     line(page + [page[0]], 1.1, "ink")
 render("chapters", 80 * 12, 64, 3)
+
+
+def draw_sheet(x, y, w, h, fill, border, accent_bar=None):
+    rect(x, y, w, h, fill)
+    line([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], 1.6, border)
+    if accent_bar:
+        rect(x + 4, y + h - 8, w - 8, 3, accent_bar)
+    for row in range(3):
+        ry = y + h - 16 - row * 8
+        if ry > y + 6:
+            line([(x + 6, ry), (x + w - (12 if row == 2 else 6), ry)], 1.4, "stone")
+
+
+# Methodology: two independent lineages converging on a claim (counts toward corroboration).
+rect(0, 0, 320, 176, "paper")
+draw_sheet(24, 100, 56, 52, "light", "ink", "copper")
+draw_sheet(24, 24, 56, 52, "light", "ink", "bank")
+# Independent traces into distinct review checkpoints, then converging at the claim node.
+line([(80, 126), (146, 126), (196, 88), (242, 88)], 3.2, "copper")
+line([(80, 50), (146, 50), (196, 88), (242, 88)], 3.2, "bank")
+circle(146, 126, 5.5, "light")
+canvas.ring(146, 126, 5.5, 2.2, "copper")
+circle(146, 50, 5.5, "light")
+canvas.ring(146, 50, 5.5, 2.2, "bank")
+circle(258, 88, 20, "light")
+canvas.ring(258, 88, 20, 3.0, "copper")
+circle(258, 88, 9, "copper")
+render("corrob-independent", 320, 176, 2)
+
+# Methodology: one upstream source copied by two secondary pages (single lineage, never counts as two).
+rect(0, 0, 320, 176, "paper")
+draw_sheet(22, 62, 52, 52, "light", "ink", "line")
+# Single source fans out into two derivative pages.
+line([(74, 88), (112, 126), (132, 126)], 2.2, "line")
+line([(74, 88), (112, 50), (132, 50)], 2.2, "line")
+draw_sheet(132, 102, 48, 46, "faint", "line")
+draw_sheet(132, 28, 48, 46, "faint", "line")
+# Derivative lines converge as dashed traces (no independent second root).
+canvas.dashed_line((180, 126), (238, 88), 2.2, "stone", dash=5.5, gap=4.0)
+canvas.dashed_line((180, 50), (238, 88), 2.2, "stone", dash=5.5, gap=4.0)
+circle(258, 88, 20, "faint")
+canvas.ring(258, 88, 20, 2.4, "line")
+circle(258, 88, 7, "stone")
+render("corrob-echo", 320, 176, 2)
