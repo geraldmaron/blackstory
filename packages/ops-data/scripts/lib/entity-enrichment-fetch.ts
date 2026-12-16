@@ -6,8 +6,13 @@ import type pg from 'pg';
 import { createHash } from 'node:crypto';
 import type { EnrichmentSubject } from './entity-enrichment-llm.ts';
 import { type EvidenceExcerpt, excerptForWindow } from './evidence-excerpt.ts';
+import { isCitableHost } from './source-leads.ts';
+import { isWikipediaHost } from './tier1-sources.ts';
 
-/** Per-source cap so one huge nomination form does not crowd out every other source. */
+/**
+ * Per-source cap so one huge page does not crowd out every other source. A source may go past it
+ * when its even share of the remaining budget is larger, which takes nothing from the others.
+ */
 export const MAX_CHARS_PER_SOURCE = 4_000;
 
 /**
@@ -44,6 +49,7 @@ type EvidenceRow = {
   readonly entity_id: string;
   readonly id: string;
   readonly source_tier: 'tier1' | 'tier2' | 'lead';
+  readonly source_url: string;
   readonly title: string | null;
   readonly content_text: string | null;
   readonly content_hash: string | null;
@@ -94,7 +100,9 @@ export function selectEvidenceForModel(
   for (const [index, row] of ordered.entries()) {
     if (budget <= 0) break;
     const perSourceCap =
-      row.source_tier === 'tier1' ? MAX_CHARS_PER_TIER1_SOURCE : MAX_CHARS_PER_SOURCE;
+      row.source_tier === 'tier1'
+        ? MAX_CHARS_PER_TIER1_SOURCE
+        : Math.max(MAX_CHARS_PER_SOURCE, Math.floor(budget / (ordered.length - index)));
     // Keep a slice for each source still queued behind this one, so a long tier-1 document cannot
     // crowd the others out of the bundle entirely.
     // With many sources the reserve can exceed the whole budget, so this source always keeps at
@@ -120,6 +128,32 @@ export function selectEvidenceForModel(
     budget -= text.length;
   }
   return evidence;
+}
+
+/**
+ * Whole stored pages, for checking a finished draft: a verbatim quote is good wherever it sits on
+ * the page, and copied wording counts even when it falls outside the drafter's window.
+ */
+export function wholeEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['evidence'] {
+  return rows
+    .filter((row) => row.content_text !== null && row.content_text.length > 0)
+    .map((row) => ({
+      id: row.id,
+      sourceTier: row.source_tier as 'tier1' | 'tier2',
+      title: row.title,
+      text: row.content_text ?? '',
+      readNote: null,
+    }));
+}
+
+/**
+ * What a drafter is shown: only pages on hosts the pipeline accepts as citable, never Wikipedia.
+ * Claim review refuses the rest, so a draft that cites one cannot publish.
+ */
+export function draftingEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['evidence'] {
+  return selectEvidenceForModel(
+    rows.filter((row) => !isWikipediaHost(row.source_url) && isCitableHost(row.source_url)),
+  );
 }
 
 /** Same digest formula used by sweep-entity-evidence.ts, so unchanged evidence compares equally. */
@@ -152,6 +186,7 @@ export type FetchEnrichmentSubjectsResult = {
 export async function fetchEnrichmentSubjects(
   pool: QueryablePool,
   entityIds: readonly string[],
+  selectEvidence = draftingEvidence,
 ): Promise<FetchEnrichmentSubjectsResult> {
   if (entityIds.length === 0) return { subjects: [], skippedNoEvidence: [] };
 
@@ -164,7 +199,7 @@ export async function fetchEnrichmentSubjects(
   const candidateById = new Map(candidateRows.rows.map((row) => [row.id, row]));
 
   const evidenceRows = await pool.query<EvidenceRow>(
-    `SELECT entity_id, id, source_tier, title, content_text, content_hash
+    `SELECT entity_id, id, source_tier, source_url, title, content_text, content_hash
        FROM research.entity_evidence
       WHERE entity_id = ANY($1::text[]) AND status = 'captured'`,
     [entityIds],
@@ -181,7 +216,7 @@ export async function fetchEnrichmentSubjects(
   for (const entityId of entityIds) {
     const candidate = candidateById.get(entityId);
     const evidenceRowsForEntity = evidenceByEntity.get(entityId) ?? [];
-    const evidence = selectEvidenceForModel(evidenceRowsForEntity);
+    const evidence = selectEvidence(evidenceRowsForEntity);
     if (evidence.length === 0 || candidate === undefined) {
       skippedNoEvidence.push(entityId);
       continue;

@@ -8,11 +8,13 @@ import {
   findUsStateByPostalCode,
   findUsStateForPoint,
   findUsStateFromJurisdictionLabel,
+  livingStatuses,
   normalizeReleaseClaims,
   normalizeReleaseRelated,
   normalizePublicPrecision,
   PUBLIC_PRECISION_TIERS,
   type CanonicalStatusSnapshot,
+  type LivingStatus,
   type PublicVisit,
   type ReleaseBuildContext,
   type ReleaseEntityProjectionFields,
@@ -32,7 +34,12 @@ import {
   confidenceLevelForSource,
   type ReviewedClaimAssessment,
 } from './confidence.ts';
-import { assessPublicTextReview, type PublicTextReview } from './public-text-review.ts';
+import {
+  assessPublicTextReview,
+  publicTextHash,
+  type PublicTextReview,
+} from './public-text-review.ts';
+import { assessWebCheck, type WebCheckReview } from './web-fact-check.ts';
 import { lintPublishStatus, type PublishStatusLintReport } from './publish-status-linter.ts';
 import { searchTopicsFromProjection } from './projection-divergence.ts';
 import { cityStateFromJurisdictionLabel } from './evidence-collectors/subject-identity.ts';
@@ -84,6 +91,7 @@ export type PublishGateSkipReason =
    * No approved review is bound to this exact public text and claim set.
    */
   | 'public_text_review_required'
+  | 'web_fact_check_required'
   /**
    * Republishing would reduce the existing claim set.
    */
@@ -175,8 +183,8 @@ export type SearchIndexUpsertRow = {
   readonly facets: unknown;
 };
 
-function isLivingStatus(value: string): value is 'living' | 'deceased' | 'unknown' {
-  return value === 'living' || value === 'deceased' || value === 'unknown';
+function isLivingStatus(value: unknown): value is LivingStatus {
+  return (livingStatuses() as readonly unknown[]).includes(value);
 }
 
 function buildContext(input: {
@@ -273,12 +281,7 @@ export function parseCanonicalStatusSnapshot(
   const statusHistory = parseStatusHistory(row.status_history);
   const livingRaw = row.living_status?.trim();
   const livingStatus =
-    livingRaw === 'living' ||
-    livingRaw === 'deceased' ||
-    livingRaw === 'unknown' ||
-    livingRaw === 'not_applicable'
-      ? livingRaw
-      : undefined;
+    isLivingStatus(livingRaw) || livingRaw === 'not_applicable' ? livingRaw : undefined;
   if (livingStatus === undefined && statusHistory.length === 0) return undefined;
   return {
     ...(livingStatus !== undefined ? { livingStatus } : {}),
@@ -320,11 +323,7 @@ export function canonicalUpsertParamsFromLandscape(
   entityId: string,
 ): CanonicalEntityUpsertParams {
   const review = asRecord(row.payload.personReview);
-  const reviewLivingRaw = review.livingStatus;
-  const reviewLiving =
-    typeof reviewLivingRaw === 'string' && isLivingStatus(reviewLivingRaw)
-      ? reviewLivingRaw
-      : undefined;
+  const reviewLiving = isLivingStatus(review.livingStatus) ? review.livingStatus : undefined;
   const livingStatus = row.kind === 'person' ? (reviewLiving ?? 'unknown') : 'not_applicable';
   return {
     id: entityId,
@@ -340,8 +339,10 @@ export function canonicalUpsertParamsFromLandscape(
  * recorded on the row: payload.personReview must be an object with approved=true plus
  * approvedBy/approvedAt/basis strings.
  *
- * The gate is the recorded basis, not who typed it. `basis` has to name the evidence that the
- * subject is a deceased historical figure rather than a living private person, and `approvedBy`
+ * The gate is the recorded basis, not who typed it. `basis` has to name the evidence for one of
+ * three cases (owner decision, 2026-12-08): a sourced death (`deceased`), dates that rule out a
+ * living person (`presumed_deceased`), or a living public figure (`living`), whose record carries
+ * public role and city-level place only. A private living person does not qualify. `approvedBy`
  * has to name who stands behind that call. An unreviewed person row still cannot publish, and a
  * bad approval stays attributable after the fact.
  */
@@ -685,12 +686,7 @@ export function buildReleaseSourceFromLandscape(
 
   // Operator-attested living status from the privacy review marker (person rows).
   const review = asRecord(row.payload.personReview);
-  const livingStatus =
-    review.livingStatus === 'deceased' ||
-    review.livingStatus === 'living' ||
-    review.livingStatus === 'unknown'
-      ? review.livingStatus
-      : undefined;
+  const livingStatus = isLivingStatus(review.livingStatus) ? review.livingStatus : undefined;
 
   // A geocode fallback (e.g. reconcile-nrhp-county-locations.ts) records the real precision
   // of its coordinates here so the map renders an honest radius affordance instead of a
@@ -917,6 +913,22 @@ export type LivePublishedRow = {
   readonly claims: unknown;
   readonly projection: Record<string, unknown> | null;
 };
+
+/** The reader-visible name and prose, in one fixed order, for comparing a candidate with live. */
+function publicTextParts(text: {
+  readonly displayName?: unknown;
+  readonly summary?: unknown;
+  readonly historicalContext?: unknown;
+  readonly impactStatement?: unknown;
+}): readonly string[] {
+  return [text.displayName, text.summary, text.historicalContext, text.impactStatement].map(
+    (part) => (typeof part === 'string' ? part : ''),
+  );
+}
+
+export function livePublicText(row: LivePublishedRow): readonly string[] {
+  return publicTextParts({ ...row.projection, summary: row.summary ?? row.projection?.summary });
+}
 
 /**
  * Reconstructs only summary, historicalContext and claims from the live row for the shared
@@ -1291,6 +1303,12 @@ export function gateLandscapePublishCandidate(input: {
   /** Loaded from the canonical ledger, separately from candidate/model payloads. */
   readonly reviewedClaims?: readonly ReviewedClaimAssessment[];
   readonly publicTextReviews?: readonly PublicTextReview[];
+  readonly webCheckReviews?: readonly WebCheckReview[];
+  /**
+   * The name and prose the live row shows now (`livePublicText`). A republish that leaves them
+   * as they are needs no new review; without it, a republish is treated as changing the text.
+   */
+  readonly livePublicText?: readonly string[];
   /**
    * Public location available for an explicit republish whose candidate lacks coordinates.
    * Omitting it does not invent a location.
@@ -1436,11 +1454,15 @@ export function gateLandscapePublishCandidate(input: {
   }
   entry = { ...entry, claims: assessment.claims };
 
-  // shortcut: live records predate this review, so a republish is exempt. Remove the exemption
-  // once the live catalog has been through it, or an in-place correction stays unreviewed.
-  if (!republishingLiveRow) {
+  // Most live records predate these reviews, so a republish that leaves the live name and prose
+  // as they are is exempt. One that changes a word is a correction, and a correction is reviewed.
+  const textUnchanged =
+    republishingLiveRow &&
+    input.livePublicText !== undefined &&
+    publicTextParts(entry).every((part, index) => part === input.livePublicText?.[index]);
+  if (!textUnchanged) {
     // A listing-tier record whose text is exactly its one verified claim has no prose for a model
-    // to catch; anything else still needs the cross-provider text review.
+    // to catch; anything else still needs the cross-provider text review and the web fact check.
     const restated =
       listingTier &&
       isRestatedListing({
@@ -1456,6 +1478,12 @@ export function gateLandscapePublishCandidate(input: {
       : assessPublicTextReview(entry, input.publicTextReviews ?? []);
     if (!text.ok) {
       return { eligible: false, reason: 'public_text_review_required', detail: text.detail };
+    }
+    const web = restated
+      ? ({ ok: true } as const)
+      : assessWebCheck(entry.id, publicTextHash(entry), input.webCheckReviews ?? []);
+    if (!web.ok) {
+      return { eligible: false, reason: 'web_fact_check_required', detail: web.detail };
     }
   }
 

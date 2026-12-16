@@ -1,6 +1,6 @@
 /**
  * Stage Green Book listings as listing-tier records (see listingReviewApproved in
- * lib/incremental-publish.ts). Picks business listings in the thin-coverage states whose source
+ * lib/incremental-publish.ts). Picks business listings in any state whose source
  * entry matches the row exactly and whose coordinates agree with the source, then writes the
  * summary, a single-fact summaryClaims entry and the payload.listingReview marker.
  *
@@ -10,7 +10,7 @@
  *   cd apps/web && set -a && . ./.env.local && set +a && cd - && export DATABASE_SSL=1
  *   node --conditions development --import tsx packages/ops-data/scripts/stage-greenbook-listings.ts \
  *     --source-dir=<dir with geojson/1947.geojson-style copies: 1947.geojson, greenbook_1956.json> \
- *     [--limit=20] [--state-cap=4] [--out=<plan.json>]
+ *     [--limit=20] [--state-cap=4] [--exclude-ids=<file, one id per line>] [--out=<plan.json>]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,20 +21,16 @@ import {
   listingCitation,
   listingFactsFromRow,
   requiresPrimaryScanReview,
+  listingPlaceKey,
   listingQuotes,
   listingSummary,
+  stateCode,
+  stateName,
+  transcriptionDefect,
   type ListingFacts,
 } from './lib/greenbook-registry.ts';
 
 const WRITE = process.env.DRY_RUN === '0';
-const THIN_STATES = new Set([
-  'Michigan',
-  'Illinois',
-  'Pennsylvania',
-  'New Jersey',
-  'Wisconsin',
-  'California',
-]);
 const PLAIN_ADDRESS = /^\d{1,5} [A-Za-z0-9 .'-]+$/u;
 
 function flag(name: string, fallback?: string): string {
@@ -58,6 +54,10 @@ async function main(): Promise<void> {
   const dir = flag('source-dir');
   const limit = Number(flag('limit', '20'));
   const stateCap = Number(flag('state-cap', '4'));
+  const excludeFile = flag('exclude-ids', '');
+  const excluded = new Set(
+    excludeFile ? readFileSync(excludeFile, 'utf8').split(/\s+/u).filter(Boolean) : [],
+  );
   const text: Record<number, string> = {
     1947: readFileSync(join(dir, '1947.geojson'), 'utf8'),
     1956: readFileSync(join(dir, 'greenbook_1956.json'), 'utf8'),
@@ -83,10 +83,20 @@ async function main(): Promise<void> {
         WHERE l.lane = 'greenbook' AND l.status = 'pending' AND l.lat IS NOT NULL
           AND NOT (l.payload ? 'listingReview')
           AND l.provenance->>'sourceCategory' IN ('Hotel', 'Restaurant')
-          AND l.display_name !~ '^(Mrs?\\.|Mr\\.|Dr\\.|Miss)'
+          AND l.display_name !~ '^((Mrs?|Dr|Rev|Prof|Mme)\\.|Miss |([A-Z]\\. ?)+[A-Z][a-z]+$)'
           AND NOT EXISTS (SELECT 1 FROM published.release_entities p
-                           WHERE lower(p.display_name) = lower(l.display_name))
-        ORDER BY md5(l.id)`,
+                           WHERE lower(p.display_name) = lower(l.display_name)
+                             AND abs(p.lat - l.lat) < 0.5 AND abs(p.lng - l.lng) < 0.5)
+        ORDER BY l.provenance->>'editionYear' DESC, md5(l.id)`,
+    );
+    const live = await client.query<Row>(
+      `SELECT id, display_name, lat, lng, provenance FROM research.landscape_candidates
+        WHERE lane = 'greenbook' AND (status = 'accepted' OR payload ? 'listingReview')`,
+    );
+    const places = new Set(
+      live.rows.map((row) =>
+        listingPlaceKey(listingFactsFromRow(row.display_name, row.provenance)),
+      ),
     );
     const picked: {
       id: string;
@@ -107,12 +117,25 @@ async function main(): Promise<void> {
         continue;
       }
       const facts = listingFactsFromRow(row.display_name, p);
-      if (!THIN_STATES.has(facts.state)) {
-        skip('state');
+      if (excluded.has(row.id)) {
+        skip('excluded by review');
+        continue;
+      }
+      if (stateCode(facts.state) === undefined) {
+        skip('no known state');
         continue;
       }
       if ((perState.get(facts.state) ?? 0) >= stateCap) {
         skip('state cap');
+        continue;
+      }
+      const defect = transcriptionDefect(facts);
+      if (defect !== null) {
+        skip(defect);
+        continue;
+      }
+      if (places.has(listingPlaceKey(facts))) {
+        skip('same building as another listing');
         continue;
       }
       // The projection schema floors a summary at 120 characters; nothing pads a short one.
@@ -143,7 +166,7 @@ async function main(): Promise<void> {
           Number(props?.geocoded_confidence) >= 0.9 &&
           String(props?.geocoded_address ?? '')
             .toLowerCase()
-            .includes(facts.city.toLowerCase()) &&
+            .includes(`${facts.city}, ${stateName(facts.state)}`.toLowerCase()) &&
           String(props?.geocoded_address ?? '').startsWith(`${number} `);
         if (!ok) {
           skip('geo mismatch');
@@ -162,6 +185,7 @@ async function main(): Promise<void> {
         }
         geo = 'coordinates equal the source file; not independently geocoded';
       }
+      places.add(listingPlaceKey(facts));
       perState.set(facts.state, (perState.get(facts.state) ?? 0) + 1);
       picked.push({
         id: row.id,
@@ -175,10 +199,10 @@ async function main(): Promise<void> {
 
     const review = {
       approved: true,
-      approvedBy: 'owner (slice decision 2026-11-08, applied by session)',
+      approvedBy: 'owner (nationwide decision 2026-12-07, applied by session)',
       approvedAt: new Date().toISOString(),
       basis:
-        'Hotel or restaurant listing with no personal name and a plain street address, in a thin-coverage state; source entry and coordinates checked against the NYPL file.',
+        'Hotel or restaurant listing with no personal name and a plain street address; source entry, city, state and coordinates checked against the NYPL file.',
     };
     if (WRITE) {
       for (const item of picked) {

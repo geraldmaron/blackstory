@@ -8,6 +8,7 @@ import {
   assessPublicationClaims,
   type ReviewedClaimAssessment,
   confidenceLevelForSource,
+  REVIEWED_CLAIM_ASSESSMENTS_SQL,
 } from './confidence.ts';
 import { setSourceRegisterForTesting, type SourceRegisterFile } from './source-register.ts';
 
@@ -273,4 +274,10 @@ test('ambiguous or malformed assessments remain held', () => {
       false,
     );
   }
+});
+
+test('a page another record cites on the same host does not void an approval', () => {
+  // Claim review files every page it reads as a 'root' member of its publisher's lineage. Before
+  // this filter, 534 approved claims on 96 records were void for that reason alone (2026-12-13).
+  assert.match(REVIEWED_CLAIM_ASSESSMENTS_SQL, /member\.relationship<>'root'/u);
 });

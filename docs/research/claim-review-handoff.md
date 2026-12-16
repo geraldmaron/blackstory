@@ -22,10 +22,13 @@ claims or evidence once its text is approved.
    and a clause with no claim ref is refused even when Sol marks it supported.
 6. Write the text ledger (`DRY_RUN=0 PUBLIC_TEXT_REVIEW_APPLY=1`, admin login, with the real
    `--drafter-actor` and `--drafter-family`).
-7. `publish-release-entities-incremental.ts --ids=<ids>` dry run, then apply, then republish the
+7. Web fact check (`lib/web-fact-check.ts`, run by `research-batch.ts`): Sol checks the approved
+   text against pages that are not the record's own sources. A high or medium finding with a quote
+   holds the record.
+8. `publish-release-entities-incremental.ts --ids=<ids>` dry run, then apply, then republish the
    catalog artifacts.
 
-Steps 2 to 7 run as one command, `packages/ops-data/scripts/research-batch.ts` (dry run by default,
+Steps 2 to 8 run as one command, `packages/ops-data/scripts/research-batch.ts` (dry run by default,
 `--apply` to write). It stops the batch on a blocked claim, a missing verdict or a refusal, holds a
 record with a rejected claim, and checks the `research-campaigns` kill switch before anything.
 Step 1 stays with whoever researched the record.

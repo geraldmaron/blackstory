@@ -3,17 +3,22 @@
  * Reads { entityId, rawContent } JSONL from --answers-file and optional --refusals-file JSON.
  * Unknown provider cost stays null. Default is dry-run; writes require DRY_RUN=0 and
  * ENRICH_ENTITIES_LLM_APPLY=1. Uses the same review sampling as the model-driven importer.
+ *
+ * Drafter self-check, no writes: add --check-only. Needs DATABASE_URL (read-only): it validates
+ * against the same whole stored evidence and restrictedAddress that apply uses, prints one line per
+ * failing entry (or OK), and exits 1 on failures. --prompts-file is no longer needed.
  */
 import { readFileSync } from 'node:fs';
 import {
   assertSessionEnrichmentBatch,
+  checkSessionAnswers,
   canRecordSignificanceRefusal,
 } from './lib/session-enrichment-batch.ts';
 import pg from 'pg';
 import { TOPIC_REGISTRY } from '@repo/domain';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import { validateEnrichmentResponse, type EnrichmentAttempt } from './lib/entity-enrichment-llm.ts';
-import { fetchEnrichmentSubjects } from './lib/entity-enrichment-fetch.ts';
+import { fetchEnrichmentSubjects, wholeEvidence } from './lib/entity-enrichment-fetch.ts';
 import {
   applyEnrichmentResult,
   applyLaneSignificanceRefusal,
@@ -93,15 +98,26 @@ async function main(): Promise<void> {
   if (!databaseUrl) throw new Error('DATABASE_URL is required (source apps/web/.env.local)');
   const pool = new pg.Pool(normalizePgConnectionString(databaseUrl));
 
-  const { subjects, skippedNoEvidence } = await fetchEnrichmentSubjects(pool, [
-    ...answers.map((answer) => answer.entityId),
-    ...refusals.map((refusal) => refusal.entityId),
-  ]);
+  const { subjects, skippedNoEvidence } = await fetchEnrichmentSubjects(
+    pool,
+    [...answers.map((answer) => answer.entityId), ...refusals.map((refusal) => refusal.entityId)],
+    wholeEvidence,
+  );
   const subjectById = new Map(subjects.map((subject) => [subject.entityId, subject]));
   if (skippedNoEvidence.length > 0) {
     console.log(
       `Skipping ${skippedNoEvidence.length} answer(s) with no captured evidence: ${skippedNoEvidence.join(', ')}`,
     );
+  }
+
+  if (process.argv.includes('--check-only')) {
+    // Same subjects and validator as the apply below, so a pass here is a pass there. No writes.
+    const failures = checkSessionAnswers(subjectById, answers, ALLOWED_TOPIC_IDS);
+    await pool.end();
+    for (const line of failures) console.log(line);
+    console.log(failures.length === 0 ? 'OK' : `${failures.length} to fix`);
+    if (failures.length > 0) process.exitCode = 1;
+    return;
   }
 
   type Result = {

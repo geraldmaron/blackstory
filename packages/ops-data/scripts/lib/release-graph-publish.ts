@@ -2,6 +2,7 @@
  * Publish-time graph build + persist to published.release_graph_* from canonical
  * relationships and release entity projections.
  */
+import { isDeepStrictEqual } from 'node:util';
 import type pg from 'pg';
 import {
   auditGraphReleaseArtifact,
@@ -272,6 +273,69 @@ export async function loadReleaseGraphInputs(
   };
 }
 
+type GraphTable = {
+  readonly table: string;
+  readonly key: string;
+  readonly keyType: 'text' | 'int';
+  readonly value: string;
+};
+
+const ADJACENCY_TABLE: GraphTable = {
+  table: 'published.release_graph_adjacency',
+  key: 'entity_id',
+  keyType: 'text',
+  value: 'adjacency',
+};
+const DECADES_TABLE: GraphTable = {
+  table: 'published.release_graph_decades',
+  key: 'decade',
+  keyType: 'int',
+  value: 'payload',
+};
+
+/** Leaves the table holding exactly `next`, sending only the rows that differ from what is stored. */
+async function writeChangedGraphRows(
+  client: pg.PoolClient,
+  { table, key, keyType, value }: GraphTable,
+  releaseId: string,
+  next: ReadonlyMap<string, unknown>,
+): Promise<void> {
+  const stored = await client.query<{ key: string; value: unknown }>(
+    `SELECT ${key}::text AS key, ${value} AS value FROM ${table} WHERE release_id = $1`,
+    [releaseId],
+  );
+  const storedByKey = new Map(stored.rows.map((row) => [row.key, row.value]));
+  const changed = new Map<string, string>();
+  for (const [rowKey, rowValue] of next) {
+    const json = JSON.stringify(rowValue);
+    if (!isDeepStrictEqual(storedByKey.get(rowKey), JSON.parse(json))) changed.set(rowKey, json);
+  }
+
+  const replaced = [...storedByKey.keys()].filter((k) => changed.has(k) || !next.has(k));
+  if (replaced.length > 0) {
+    await client.query(
+      `DELETE FROM ${table} WHERE release_id = $1 AND ${key} = ANY($2::${keyType}[])`,
+      [releaseId, replaced],
+    );
+  }
+
+  // Chunk multi-row inserts to bound statement size while avoiding one network round trip per
+  // graph row.
+  const CHUNK = 200;
+  const rows = [...changed];
+  for (let start = 0; start < rows.length; start += CHUNK) {
+    const params: unknown[] = [releaseId];
+    const tuples = rows.slice(start, start + CHUNK).map(([rowKey, json]) => {
+      params.push(rowKey, json);
+      return `($1, $${params.length - 1}::${keyType}, $${params.length}::jsonb)`;
+    });
+    await client.query(
+      `INSERT INTO ${table} (release_id, ${key}, ${value}) VALUES ${tuples.join(', ')}`,
+      params,
+    );
+  }
+}
+
 /**
  * Replaces the graph in one transaction so readers see either the complete prior graph or the
  * complete new graph. By default this manages that transaction; a caller already holding the
@@ -289,44 +353,33 @@ export async function persistReleaseGraphArtifact(
     // Scope the bulk-rebuild timeout to this transaction; COMMIT or ROLLBACK restores the
     // connection's default.
     await client.query(`SET LOCAL statement_timeout = '15min'`);
-    await client.query(`DELETE FROM published.release_graph_adjacency WHERE release_id = $1`, [
-      releaseId,
+    // The comparison reads before it writes, so two rebuilds of one release must not interleave.
+    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+      `release-graph:${releaseId}`,
     ]);
-    await client.query(`DELETE FROM published.release_graph_decades WHERE release_id = $1`, [
+
+    await writeChangedGraphRows(
+      client,
+      ADJACENCY_TABLE,
       releaseId,
-    ]);
+      new Map(
+        [...artifact.adjacencyByEntityId.values()].map((row) => [
+          row.entityId,
+          serializeGraphAdjacency(row),
+        ]),
+      ),
+    );
+
+    const decades = new Map<string, unknown>();
+    for (const view of artifact.decadeViews) {
+      const decadeInt = decadeStartYearFromLabel(view.decade);
+      if (decadeInt !== undefined) decades.set(String(decadeInt), serializeGraphDecadeView(view));
+    }
+    await writeChangedGraphRows(client, DECADES_TABLE, releaseId, decades);
+
     await client.query(`DELETE FROM published.release_graph_all_time WHERE release_id = $1`, [
       releaseId,
     ]);
-
-    // Chunk multi-row inserts to bound statement size while avoiding one network round trip per
-    // graph row.
-    const adjacencyRows = [...artifact.adjacencyByEntityId.values()];
-    const CHUNK = 200;
-    for (let start = 0; start < adjacencyRows.length; start += CHUNK) {
-      const chunk = adjacencyRows.slice(start, start + CHUNK);
-      const params: unknown[] = [releaseId];
-      const tuples = chunk.map((adjacency) => {
-        params.push(adjacency.entityId, JSON.stringify(serializeGraphAdjacency(adjacency)));
-        return `($1, $${params.length - 1}, $${params.length}::jsonb)`;
-      });
-      await client.query(
-        `INSERT INTO published.release_graph_adjacency (release_id, entity_id, adjacency)
-         VALUES ${tuples.join(', ')}`,
-        params,
-      );
-    }
-
-    for (const view of artifact.decadeViews) {
-      const decadeInt = decadeStartYearFromLabel(view.decade);
-      if (decadeInt === undefined) continue;
-      await client.query(
-        `INSERT INTO published.release_graph_decades (release_id, decade, payload)
-         VALUES ($1, $2, $3::jsonb)`,
-        [releaseId, decadeInt, JSON.stringify(serializeGraphDecadeView(view))],
-      );
-    }
-
     await client.query(
       `INSERT INTO published.release_graph_all_time (release_id, payload)
        VALUES ($1, $2::jsonb)`,
