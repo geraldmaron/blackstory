@@ -427,6 +427,7 @@ async function applyHubMerge(
   readonly releaseEntities: Awaited<ReturnType<typeof rewriteReleaseEntitiesForPair>>;
   readonly searchIndex: Awaited<ReturnType<typeof rewriteSearchIndexForPair>>;
   readonly landscapeCandidates: number;
+  readonly researchLeads: Awaited<ReturnType<typeof rewriteResearchHypothesesAndStubsForPair>>;
 }> {
   const mergeId = mergeLedgerId(pair.absorbedId);
   await client.query(

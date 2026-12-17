@@ -61,13 +61,14 @@ export async function geocodeAddressForProfile(
 
   if (adapter === 'us-census') {
     const client = options.censusClient ?? censusSafeHttpClient;
-    const resolution = await fetchCensusAddressGeocode(client, trimmed);
-    if (resolution.status !== 'resolved' || !resolution.coordinates) return null;
+    const matches = await fetchCensusAddressGeocode({ address: trimmed, client });
+    const best = matches.length === 1 ? matches[0] : undefined;
+    if (!best) return null;
     return {
       adapter: 'us-census',
-      matchedAddress: resolution.matchedAddress ?? trimmed,
-      latitude: resolution.coordinates.lat,
-      longitude: resolution.coordinates.lng,
+      matchedAddress: best.matchedAddress ?? trimmed,
+      latitude: best.lat,
+      longitude: best.lng,
       precision: 'site',
       countryCode: 'US',
     };
