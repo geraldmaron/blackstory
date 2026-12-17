@@ -73,6 +73,12 @@ class ResearchProfile(ContractModel):
     retention: RetentionPolicy
     publication: PublicationPolicy
     stopping: StoppingPolicy
+    languages: list[str] | None = None
+    geocoder: dict[str, Any] | None = None
+    eras: list[dict[str, Any]] | None = None
+    standingCaptureHosts: dict[str, Any] | None = None
+    reviewer: dict[str, Any] | None = None
+    wikidataProperties: list[dict[str, Any]] | None = None
 
 class SourcePolicy(ContractModel):
     schemaVersion: Literal["1.0.0"]

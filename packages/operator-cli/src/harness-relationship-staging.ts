@@ -2,7 +2,7 @@
  * Stage harness spatiotemporal adjudicator output into research.landscape_candidates.
  * LLM tier only — never writes canonical.entity_relationships.
  */
-import type { AdjudicatedRelationship } from '@repo/research-harness';
+import type { AdjudicatedRelationship } from './harness/index.js';
 import { createHash } from 'node:crypto';
 import { assertContract } from '@repo/research-kernel';
 

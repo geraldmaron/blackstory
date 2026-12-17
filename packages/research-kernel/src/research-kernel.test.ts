@@ -8,8 +8,11 @@ import {
   assertSeparateRepairInvocation,
   blackHistoryProfile,
   evaluateStopping,
+  isHostAllowedByProfile,
+  loadResearchProfile,
   parseStructuredModelOutput,
   rankFrontierTasks,
+  validateExecutionPlan,
   type FrontierTask,
   type ModelInvocation,
   type ReviewDecision,
@@ -233,4 +236,97 @@ test('nonfinite frontier values cannot bypass priority and stopping policy', () 
       ]),
     /finite/,
   );
+});
+
+test('loadResearchProfile and standing capture host policy resolve declaratively', () => {
+  const loaded = loadResearchProfile('black-history');
+  assert.equal(loaded.id, 'black-history');
+  assert.equal(isHostAllowedByProfile('https://www.loc.gov/item/123', loaded), true);
+  assert.equal(isHostAllowedByProfile('https://en.wikipedia.org/wiki/Test', loaded), false);
+  assert.equal(isHostAllowedByProfile('https://unknown-blog.example/post', loaded), false);
+});
+
+test('validateExecutionPlan admits benchmarked modes only when explicitly listed', () => {
+  const plan = {
+    schemaVersion: '1.0.0',
+    budgetClass: 'standard',
+    profile: blackHistoryProfile,
+    run: {
+      schemaVersion: '1.0.0',
+      id: 'run-admit-1',
+      caseId: 'case-admit-1',
+      profileId: blackHistoryProfile.id,
+      profileVersion: blackHistoryProfile.version,
+      policyVersion: '1.0.0',
+      mode: 'paid-research',
+      status: 'pending',
+      startedAt: '2026-12-11T00:00:00.000Z',
+      completedAt: null,
+      terminalReason: null,
+      costUsd: 0,
+      counts: {
+        queries: 0,
+        candidateUrls: 0,
+        fullCaptures: 0,
+        relationshipHops: 0,
+        modelCalls: 0,
+      },
+    },
+    questions: [
+      {
+        schemaVersion: '1.0.0',
+        id: 'q-1',
+        caseId: 'case-admit-1',
+        question: 'Verify subject?',
+        priority: 1,
+        status: 'open',
+      },
+    ],
+    needs: [
+      {
+        schemaVersion: '1.0.0',
+        id: 'need-1',
+        questionId: 'q-1',
+        claimClass: 'standard',
+        description: 'Contradiction search',
+        mandatory: true,
+        contradictionSearch: true,
+        status: 'open',
+      },
+    ],
+    tasks: [
+      {
+        evidenceNeedId: 'need-1',
+        dependsOn: [],
+        maxAttempts: 1,
+        maxCostUsdPerAttempt: 0,
+        outputContract: 'ResearchSearchResult',
+        input: {
+          executor: 'builtin',
+          operation: 'search',
+          query: 'test',
+          seeking: 'contradiction',
+          limit: 5,
+        },
+        frontier: {
+          schemaVersion: '1.0.0',
+          id: 'task-1',
+          caseId: 'case-admit-1',
+          taskType: 'contradictionSearch',
+          targetId: null,
+          riskWeight: 1,
+          expectedEntropyReduction: 0.5,
+          sourceNovelty: 0.5,
+          contradictionValue: 0.5,
+          normalizedCost: 1,
+          score: 1.5,
+          hop: 0,
+          status: 'pending',
+        },
+      },
+    ],
+  };
+  assert.throws(() => validateExecutionPlan(plan), /recorded benchmark admission/);
+  const validated = validateExecutionPlan(plan, { admittedModes: new Set(['paid-research']) });
+  assert.equal(validated.run.mode, 'paid-research');
 });

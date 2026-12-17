@@ -84,6 +84,36 @@ export interface ResearchProfile {
   readonly retention: RetentionPolicy;
   readonly publication: PublicationPolicy;
   readonly stopping: StoppingPolicy;
+  readonly languages?: readonly string[];
+  readonly geocoder?: {
+    readonly adapter: 'us-census' | 'nominatim' | 'custom';
+    readonly countryCodes?: readonly string[];
+    readonly endpoint?: string;
+  };
+  readonly eras?: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly startYear: number;
+    readonly endYear: number;
+  }[];
+  readonly standingCaptureHosts?: {
+    readonly allowDomains: readonly string[];
+    readonly denyDomains?: readonly string[];
+    readonly retentionDays?: number;
+  };
+  readonly reviewer?: {
+    readonly actorId: string;
+    readonly modelFamily: string;
+    readonly provider: 'codex' | 'openrouter' | 'anthropic' | 'google' | 'custom';
+    readonly model: string;
+  };
+  readonly wikidataProperties?: readonly {
+    readonly propertyId: string;
+    readonly predicate: string;
+    readonly direction: 'outgoing' | 'incoming';
+    readonly subjectKinds?: readonly string[];
+    readonly note?: string;
+  }[];
 }
 
 export interface SourcePolicy {

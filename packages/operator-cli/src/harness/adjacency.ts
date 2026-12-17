@@ -17,6 +17,9 @@ export type PolicyEraConfig = {
 };
 
 export const GENERIC_TEMPORAL_WINDOWS: readonly PolicyEraConfig[] = [
+  { id: 'pre_1500', startYear: -5000, endYear: 1499 },
+  { id: '16th_century', startYear: 1500, endYear: 1599 },
+  { id: '17th_century', startYear: 1600, endYear: 1699 },
   { id: '18th_century', startYear: 1700, endYear: 1799 },
   { id: '19th_century_early', startYear: 1800, endYear: 1849 },
   { id: '19th_century_late', startYear: 1850, endYear: 1899 },
@@ -25,28 +28,37 @@ export const GENERIC_TEMPORAL_WINDOWS: readonly PolicyEraConfig[] = [
   { id: '21st_century_early', startYear: 2000, endYear: 2049 },
 ];
 
-/** Resolve generic temporal windows for a given year. */
-export function resolveTemporalWindowsForYear(year: number): readonly string[] {
-  return GENERIC_TEMPORAL_WINDOWS.filter((era) => year >= era.startYear && year <= era.endYear).map(
-    (era) => era.id,
-  );
+/** Resolve temporal windows for a given year using profile eras or generic fallback. */
+export function resolveTemporalWindowsForYear(
+  year: number,
+  eras: readonly PolicyEraConfig[] = GENERIC_TEMPORAL_WINDOWS,
+): readonly string[] {
+  return eras.filter((era) => year >= era.startYear && year <= era.endYear).map((era) => era.id);
 }
 
-/** Parses a year from text description. */
+/** Parses a historical year (including pre-1700 and BCE) from text description. */
 export function extractYearFromText(text: string): number | undefined {
-  const match = text.match(/\b(17\d{2}|18\d{2}|19\d{2}|20\d{2})\b/u);
-  return match ? parseInt(match[0], 10) : undefined;
+  const bce = text.match(/\b(\d{1,4})\s*(?:BCE|BC)\b/iu);
+  if (bce?.[1]) return -parseInt(bce[1], 10);
+  const ce = text.match(/\b(1[0-9]{3}|20[0-9]{2})\b/u);
+  return ce?.[1] ? parseInt(ce[1], 10) : undefined;
 }
 
-/** Finds bounded review leads from explicit mentions, shared citations and time/place overlap.
+/**
+ * Finds bounded review leads from explicit mentions, shared citations and time/place overlap.
  * Signals improve recall; none establishes identity or an edge.
  */
 export function findRelationshipCandidates(
   subjects: readonly HarnessRawSubject[],
-  options: { maxDistanceMeters?: number; geohashPrecision?: number } = {},
+  options: {
+    maxDistanceMeters?: number;
+    geohashPrecision?: number;
+    eras?: readonly PolicyEraConfig[];
+  } = {},
 ): readonly RelationshipCandidatePair[] {
   const maxDist = options.maxDistanceMeters ?? 5000;
   const precision = options.geohashPrecision ?? 5;
+  const eras = options.eras ?? GENERIC_TEMPORAL_WINDOWS;
   if (
     !Number.isFinite(maxDist) ||
     maxDist < 0 ||
@@ -60,17 +72,17 @@ export function findRelationshipCandidates(
   for (let i = 0; i < subjects.length; i++) {
     const a = subjects[i];
     if (!a) continue;
-    const yearA = extractYearFromText(a.description) || extractYearFromText(a.title);
-    const erasA = yearA !== undefined ? resolveTemporalWindowsForYear(yearA) : [];
+    const yearA = extractYearFromText(a.description) ?? extractYearFromText(a.title);
+    const erasA = yearA !== undefined ? resolveTemporalWindowsForYear(yearA, eras) : [];
 
     for (let j = i + 1; j < subjects.length; j++) {
       const b = subjects[j];
       if (!b) continue;
-      const yearB = extractYearFromText(b.description) || extractYearFromText(b.title);
-      const erasB = yearB !== undefined ? resolveTemporalWindowsForYear(yearB) : [];
+      if (a.id === b.id) continue;
+      const yearB = extractYearFromText(b.description) ?? extractYearFromText(b.title);
+      const erasB = yearB !== undefined ? resolveTemporalWindowsForYear(yearB, eras) : [];
 
       const sharedEras = erasA.filter((era) => erasB.includes(era));
-      if (a.id === b.id) continue;
       const signals: RelationshipCandidatePair['signals'][number][] = [];
       const mentions = (text: string, name: string): boolean => {
         const normalizedName = name.normalize('NFKC').toLowerCase().trim();
@@ -101,11 +113,8 @@ export function findRelationshipCandidates(
           const hashB = encodeGeohash(b.coordinates.latitude, b.coordinates.longitude, precision);
           let sharedPrefix = '';
           for (let p = 0; p < precision; p++) {
-            if (hashA[p] === hashB[p]) {
-              sharedPrefix += hashA[p];
-            } else {
-              break;
-            }
+            if (hashA[p] === hashB[p]) sharedPrefix += hashA[p];
+            else break;
           }
 
           signals.push('spatiotemporal');
@@ -126,7 +135,6 @@ export function findRelationshipCandidates(
     }
   }
 
-  // Explicit references are examined before the broader co-occurrence signals.
   return overlaps.sort(
     (a, b) =>
       Number(b.signals.includes('cross_reference')) - Number(a.signals.includes('cross_reference')),

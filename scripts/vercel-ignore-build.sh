@@ -66,7 +66,6 @@ SHARED_SKIP=(
   'packages/ops-data/'
   'packages/operator-cli/'
   'packages/operator-mcp/'
-  'packages/research-harness/'
   'packages/research-kernel/'
 )
 

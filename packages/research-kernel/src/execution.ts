@@ -1,8 +1,16 @@
 import { assertContract, type ResearchExecutionPlan, type ResearchTaskSpec } from './contracts.js';
 import { scoreFrontierTask } from './policy.js';
 
+export interface ValidateExecutionPlanOptions {
+  /** Modes with recorded passing benchmark admission for this execution environment. */
+  readonly admittedModes?: ReadonlySet<string>;
+}
+
 /** Validate the complete work graph before creating a run or spending a provider budget. */
-export function validateExecutionPlan(value: unknown): ResearchExecutionPlan {
+export function validateExecutionPlan(
+  value: unknown,
+  options: ValidateExecutionPlanOptions = {},
+): ResearchExecutionPlan {
   const plan = assertContract('ResearchExecutionPlan', value);
   const { run, profile } = plan;
   if (JSON.stringify(plan).length > 1_000_000) throw new Error('Execution plan exceeds 1 MB');
@@ -18,7 +26,8 @@ export function validateExecutionPlan(value: unknown): ResearchExecutionPlan {
   if (!profile.modelPolicies.some((policy) => policy.mode === run.mode)) {
     throw new Error('Run mode is absent from its profile');
   }
-  if (profile.modelPolicies.find((policy) => policy.mode === run.mode)?.requiresBenchmark) {
+  const modePolicy = profile.modelPolicies.find((policy) => policy.mode === run.mode);
+  if (modePolicy?.requiresBenchmark && !options.admittedModes?.has(run.mode)) {
     throw new Error(
       'This mode needs recorded benchmark admission before dispatch; a version label is insufficient',
     );

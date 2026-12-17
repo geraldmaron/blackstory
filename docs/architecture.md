@@ -35,9 +35,8 @@ or in the owning contract. Update existing authoritative prose instead of adding
 | `apps/api-public` | Released public read/search/location API and mobile data boundary |
 | `apps/mobile` | Expo native app, its own npm graph and verification path |
 | `apps/docs` | Public documentation source, exported to GitHub Pages |
-| `packages/research-kernel` | Generic schemas, profiles, validation, priority and stopping rules |
-| `packages/research-harness` | Source adaptation, candidate signals, evidence-attached extraction |
-| `packages/operator-cli` | Explicit research commands, safe retrieval, providers, persistence adapters |
+| `packages/research-kernel` | Generic schemas, profiles (`black-history`, `women-science-brazil`, …), validation, priority and stopping rules |
+| `packages/operator-cli` | Unified research commands, source adaptation/dossier harness (`src/harness/`), tiered validation funnel, pluggable geocoder, safe retrieval, providers, persistence adapters |
 | `packages/operator-mcp` | Read tools and experimental account-owned management clients; hosted/client acceptance remains unproven |
 | `packages/domain-core`, `packages/domain` | Identity, claims, lineage, discovery and publication rules |
 | `packages/data-access`, `packages/ops-data` | Postgres access and operator data workflows |

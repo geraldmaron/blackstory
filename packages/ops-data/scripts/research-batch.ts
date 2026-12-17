@@ -49,6 +49,11 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } fr
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import {
+  isHostAllowedByProfile,
+  loadResearchProfile,
+  type ResearchProfile,
+} from '@repo/research-kernel';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import { preReviewTextCheck } from './lib/pre-review-text-check.ts';
 import type { PublicTextPacket } from './lib/public-text-review.ts';
@@ -59,35 +64,62 @@ import { runWebChecks, webCheckKey, webCheckOutcome } from './lib/web-fact-check
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPTS, '../../..');
 const KILL_SWITCH_ID = 'research-campaigns';
-const REVIEWER = { actorId: 'codex-review:gpt-6.1-sol', family: 'openai' };
+const DEFAULT_REVIEWER = {
+  actorId: 'codex-review:gpt-6.1-sol',
+  family: 'openai',
+  model: 'gpt-6.1-sol',
+};
+
+export function resolveReviewer(profile: ResearchProfile): {
+  readonly actorId: string;
+  readonly family: string;
+  readonly model: string;
+} {
+  if (profile.reviewer) {
+    return {
+      actorId: profile.reviewer.actorId,
+      family: profile.reviewer.modelFamily,
+      model: profile.reviewer.model,
+    };
+  }
+  return DEFAULT_REVIEWER;
+}
 
 /**
- * Standing capture rule (owner, 2026-11-25): a page from a publisher the pipeline recognizes may
- * be kept as a private text copy for one year so review can check claims against it; it is never
- * publicly archived. Wikipedia and unrecognized hosts get no decision, so their claims stay
- * blocked until the owner decides.
+ * Standing capture rule: a page permitted by the active ResearchProfile's standingCaptureHosts
+ * policy (or, for the black-history profile, the legacy source-register / tier-1 allowlist) may be
+ * kept as a private text copy for the profile's retention window so review can check claims against
+ * it; it is never publicly archived. Wikipedia and unrecognized hosts get no decision.
  */
-export function standingDecisions(urls: readonly string[], now: Date): Record<string, unknown>[] {
-  const expires = new Date(now);
-  expires.setUTCFullYear(expires.getUTCFullYear() + 1);
+export function standingDecisions(
+  urls: readonly string[],
+  now: Date,
+  profile?: ResearchProfile,
+): Record<string, unknown>[] {
+  const retentionDays = profile?.standingCaptureHosts?.retentionDays ?? 365;
+  const expires = new Date(now.getTime() + retentionDays * 86_400_000);
+  const useLegacyBlackHistoryHosts = !profile || profile.id === 'black-history';
   return [...new Set(urls)]
-    .filter(
-      (url) =>
-        !isWikipediaHost(url) &&
-        (isTier1Host(url) ||
-          isReputableSecondaryHost(url) ||
-          lookupSourceRegisterByUrl(url) !== undefined),
-    )
+    .filter((url) => {
+      if (isWikipediaHost(url)) return false;
+      if (profile && isHostAllowedByProfile(url, profile)) return true;
+      if (!useLegacyBlackHistoryHosts) return false;
+      return (
+        isTier1Host(url) ||
+        isReputableSecondaryHost(url) ||
+        lookupSourceRegisterByUrl(url) !== undefined
+      );
+    })
     .map((sourceUrl) => ({
       sourceUrl,
       allowTextRetention: true,
       allowArchive: false,
       sensitivity: 'public',
-      reviewedBy: 'standing rule (owner, 2026-11-25)',
+      reviewedBy: `standing rule (${profile?.id ?? 'black-history'})`,
       reviewedAt: now.toISOString(),
       expiresAt: expires.toISOString(),
       basis:
-        'Private evidence copy from a recognized publisher, kept only so claim review can check each claim against its source; never republished or publicly archived.',
+        'Private evidence copy from a profile-recognized publisher, kept only so claim review can check each claim against its source; never republished or publicly archived.',
     }));
 }
 
@@ -401,6 +433,8 @@ async function main(): Promise<void> {
     `--drafter-actor=${flag('drafter-actor')}`,
     `--drafter-family=${flag('drafter-family')}`,
   ];
+  const profile = loadResearchProfile(flag('profile', 'black-history'));
+  const reviewer = resolveReviewer(profile);
   const decisions = flag('preservation-decisions', '');
   if (requested.length === 0 || requested.length > max)
     throw new Error(`${requested.length} ids; this run allows 1 to ${max}`);
@@ -410,6 +444,8 @@ async function main(): Promise<void> {
   const stageOnly = process.argv.includes('--stage-only');
   Object.assign(log, {
     startedAt: new Date().toISOString(),
+    profileId: profile.id,
+    profileVersion: profile.version,
     apply,
     correct,
     stageOnly,
@@ -493,6 +529,7 @@ async function main(): Promise<void> {
     const standing = standingDecisions(
       cited.filter((url) => !decided.has(url)),
       new Date(),
+      profile,
     );
     const undecided = cited.filter(
       (url) => !decided.has(url) && !standing.some((decision) => decision.sourceUrl === url),
@@ -542,7 +579,7 @@ async function main(): Promise<void> {
   const { cached, todo } = splitByCachedVerdict(
     jsonl(packets) as (Record<string, unknown> & { packetHash: string })[],
     jsonlIfPresent(cacheFile),
-    REVIEWER.actorId,
+    reviewer.actorId,
   );
   const fresh = join(workDir, 'verdicts.fresh.jsonl');
   writeFileSync(fresh, '');
@@ -552,14 +589,19 @@ async function main(): Promise<void> {
     try {
       // Not retried: a second run empties `fresh` before the cache below reads it, and pays again.
       step(
-        'claim review (Sol)',
+        `claim review (${reviewer.model})`,
         `${S}/session-claim-review-codex.ts`,
-        [`--packets-file=${todoPackets}`, `--out=${fresh}`, `--work-dir=${join(workDir, 'codex')}`],
+        [
+          `--packets-file=${todoPackets}`,
+          `--out=${fresh}`,
+          `--work-dir=${join(workDir, 'codex')}`,
+          `--model=${reviewer.model}`,
+        ],
         {},
         false,
       );
     } finally {
-      // Cache whatever Sol returned even if the step failed, so a retry does not pay for it again.
+      // Cache whatever the reviewer returned even if the step failed, so a retry does not pay for it again.
       const landed = jsonlIfPresent(fresh);
       if (landed.length > 0) {
         appendFileSync(cacheFile, landed.map((v) => `${JSON.stringify(v)}\n`).join(''));
@@ -575,8 +617,8 @@ async function main(): Promise<void> {
   log.claimVerdictsReused = cached.length;
   const verdictPacketIds = jsonlIfPresent(verdicts).map((verdict) => String(verdict.packetId));
   const reviewerEnv = {
-    CLAIM_REVIEW_REVIEWER_ACTOR_ID: REVIEWER.actorId,
-    CLAIM_REVIEW_REVIEWER_MODEL_FAMILY: REVIEWER.family,
+    CLAIM_REVIEW_REVIEWER_ACTOR_ID: reviewer.actorId,
+    CLAIM_REVIEW_REVIEWER_MODEL_FAMILY: reviewer.family,
   };
   const ledgerArgs = [`--packets-file=${packets}`, `--verdicts-file=${verdicts}`];
   const dry = firstJson(
@@ -623,7 +665,13 @@ async function main(): Promise<void> {
   const text = `${S}/session-public-text-review.ts`;
   step('text packets', text, ['--step=prepare', `--ids-file=${idsFile}`, `--work-dir=${workDir}`]);
   // Not retried: a second run would pay for every record's review again.
-  step('text review (Sol)', text, ['--step=review', `--work-dir=${workDir}`], {}, false);
+  step(
+    `text review (${reviewer.model})`,
+    text,
+    ['--step=review', `--work-dir=${workDir}`, `--model=${reviewer.model}`],
+    {},
+    false,
+  );
   const applyText = ['--step=apply', `--work-dir=${workDir}`, ...drafter];
   const textDry = firstJson(step('text ledger dry run', text, applyText, { DRY_RUN: '1' })) as {
     approved?: string[];

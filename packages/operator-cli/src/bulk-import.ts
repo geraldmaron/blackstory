@@ -25,7 +25,7 @@ import {
   type SourceRegistryStore,
   type SpotCheckVerdict,
 } from '@repo/domain';
-import { parseCsvRows } from '@repo/research-harness';
+import { parseCsvRows } from './harness/index.js';
 import { buildOperatorAuditEvent, buildOperatorOutboxMessage } from './audit.js';
 import {
   buildLeadSubmission,

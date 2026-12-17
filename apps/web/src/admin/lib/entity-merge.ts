@@ -384,6 +384,63 @@ export async function applyEntityMerge(
     );
   }
 
+  // Private research tables referencing canonical entities: repoint hypotheses (only entity-kind
+  // endpoints, skipping self-loops) and resolved entity stubs.
+  const hypRows = await client.query<{
+    id: string;
+    from_node_kind: string;
+    from_node_id: string;
+    to_node_kind: string;
+    to_node_id: string;
+  }>(
+    `SELECT id, from_node_kind, from_node_id, to_node_kind, to_node_id
+       FROM research.relationship_hypotheses
+      WHERE (from_node_kind = 'entity' AND from_node_id = ANY($1::text[]))
+         OR (to_node_kind = 'entity' AND to_node_id = ANY($1::text[]))`,
+    [absorbedIds],
+  );
+  const hypMoved: MovedRow[] = [];
+  const hypLeft: { id: string; reason: string }[] = [];
+  for (const row of hypRows.rows) {
+    const nextFrom =
+      row.from_node_kind === 'entity' && absorbedIds.includes(row.from_node_id)
+        ? survivorId
+        : row.from_node_id;
+    const nextTo =
+      row.to_node_kind === 'entity' && absorbedIds.includes(row.to_node_id)
+        ? survivorId
+        : row.to_node_id;
+    if (row.from_node_kind === row.to_node_kind && nextFrom === nextTo) {
+      hypLeft.push({ id: row.id, reason: 'would become a self-referencing hypothesis' });
+      continue;
+    }
+    await client.query(
+      `UPDATE research.relationship_hypotheses
+          SET from_node_id = $2, to_node_id = $3, updated_at = now()
+        WHERE id = $1`,
+      [row.id, nextFrom, nextTo],
+    );
+    hypMoved.push({ id: row.id, from: { from: row.from_node_id, to: row.to_node_id } });
+  }
+  tables.research_relationship_hypotheses = outcome(hypMoved, hypLeft);
+
+  const stubBefore = await client.query<{ id: string; resolved_entity_id: string }>(
+    `SELECT id, resolved_entity_id FROM research.entity_stubs WHERE resolved_entity_id = ANY($1::text[])`,
+    [absorbedIds],
+  );
+  if (stubBefore.rowCount && stubBefore.rowCount > 0) {
+    await client.query(
+      `UPDATE research.entity_stubs SET resolved_entity_id = $1, updated_at = now() WHERE resolved_entity_id = ANY($2::text[])`,
+      [survivorId, absorbedIds],
+    );
+    tables.research_entity_stubs = outcome(
+      stubBefore.rows.map((row) => ({ id: row.id, from: { entity: row.resolved_entity_id } })),
+      [],
+    );
+  } else {
+    tables.research_entity_stubs = outcome([], []);
+  }
+
   for (const absorbedId of absorbedIds) {
     await client.query(
       `UPDATE canonical.entities
@@ -453,6 +510,26 @@ export async function reverseEntityMerge(
         const result = await client.query(
           `UPDATE canonical.${table} SET entity_id = $2 WHERE entity_id = $1`,
           [record.survivorId, row.from.entity],
+        );
+        restored += result.rowCount ?? 0;
+        continue;
+      }
+
+      if (table === 'research_relationship_hypotheses') {
+        const result = await client.query(
+          `UPDATE research.relationship_hypotheses
+              SET from_node_id = $2, to_node_id = $3, updated_at = now()
+            WHERE id = $1`,
+          [row.id, row.from.from, row.from.to],
+        );
+        restored += result.rowCount ?? 0;
+        continue;
+      }
+
+      if (table === 'research_entity_stubs') {
+        const result = await client.query(
+          `UPDATE research.entity_stubs SET resolved_entity_id = $2, updated_at = now() WHERE id = $1`,
+          [row.id, row.from.entity],
         );
         restored += result.rowCount ?? 0;
         continue;

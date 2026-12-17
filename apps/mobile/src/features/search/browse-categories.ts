@@ -35,3 +35,17 @@ export const BROWSE_CATEGORIES: readonly BrowseCategory[] = ENTITY_KINDS.map((ki
   kind,
   label: LABELS[kind],
 }));
+
+/**
+ * Resolve a display label for any entity kind, including profile-defined kinds from non-BlackStory
+ * research domains, without weakening the exhaustive `LABELS` check on built-in `EntityKind`s.
+ */
+export function labelForEntityKind(
+  kind: string,
+  profileLabels?: Readonly<Record<string, string>>,
+): string {
+  if (profileLabels && profileLabels[kind]) return profileLabels[kind];
+  if (kind in LABELS) return LABELS[kind as EntityKind];
+  const cleaned = kind.replace(/[_-]+/g, ' ').trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : LABELS.other;
+}

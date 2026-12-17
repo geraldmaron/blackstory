@@ -283,6 +283,38 @@ export async function rewriteEventParticipationForPair(
   return { updatedParticipant, updatedEvent, deletedSelfLoops, deletedDuplicates };
 }
 
+async function rewriteResearchHypothesesAndStubsForPair(
+  client: pg.PoolClient,
+  pair: HubMergePair,
+): Promise<{ readonly updatedHypotheses: number; readonly updatedStubs: number }> {
+  const fromRes = await client.query(
+    `UPDATE research.relationship_hypotheses
+        SET from_node_id = $2, updated_at = now()
+      WHERE from_node_kind = 'entity'
+        AND from_node_id = $1
+        AND NOT (to_node_kind = 'entity' AND to_node_id = $2)`,
+    [pair.absorbedId, pair.survivorId],
+  );
+  const toRes = await client.query(
+    `UPDATE research.relationship_hypotheses
+        SET to_node_id = $2, updated_at = now()
+      WHERE to_node_kind = 'entity'
+        AND to_node_id = $1
+        AND NOT (from_node_kind = 'entity' AND from_node_id = $2)`,
+    [pair.absorbedId, pair.survivorId],
+  );
+  const stubRes = await client.query(
+    `UPDATE research.entity_stubs
+        SET resolved_entity_id = $2, updated_at = now()
+      WHERE resolved_entity_id = $1`,
+    [pair.absorbedId, pair.survivorId],
+  );
+  return {
+    updatedHypotheses: (fromRes.rowCount ?? 0) + (toRes.rowCount ?? 0),
+    updatedStubs: stubRes.rowCount ?? 0,
+  };
+}
+
 async function rewriteReleaseEntitiesForPair(
   client: pg.PoolClient,
   pair: HubMergePair,
@@ -395,6 +427,7 @@ async function applyHubMerge(
   readonly releaseEntities: Awaited<ReturnType<typeof rewriteReleaseEntitiesForPair>>;
   readonly searchIndex: Awaited<ReturnType<typeof rewriteSearchIndexForPair>>;
   readonly landscapeCandidates: number;
+  readonly researchLeads: Awaited<ReturnType<typeof rewriteResearchHypothesesAndStubsForPair>>;
 }> {
   const mergeId = mergeLedgerId(pair.absorbedId);
   await client.query(
@@ -413,6 +446,7 @@ async function applyHubMerge(
   const releaseEntities = await rewriteReleaseEntitiesForPair(client, pair);
   const searchIndex = await rewriteSearchIndexForPair(client, pair);
   const landscapeCandidates = await rewriteLandscapeCandidatesForPair(client, pair);
+  const researchLeads = await rewriteResearchHypothesesAndStubsForPair(client, pair);
 
   await client.query(
     `UPDATE canonical.entities
@@ -428,6 +462,7 @@ async function applyHubMerge(
     releaseEntities,
     searchIndex,
     landscapeCandidates,
+    researchLeads,
   };
 }
 

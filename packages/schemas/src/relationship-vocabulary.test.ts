@@ -99,6 +99,20 @@ test('every constraint value parses to itself', () => {
   }
 });
 
+test('black-history research profile predicates stay in parity with RELATIONSHIP_TYPES', () => {
+  const profilePath = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../research-kernel/profiles/black-history.v1.json',
+  );
+  const profile = JSON.parse(readFileSync(profilePath, 'utf8')) as {
+    vocabulary: { relationshipPredicates: string[] };
+  };
+  assert.deepEqual(
+    [...profile.vocabulary.relationshipPredicates].sort(),
+    [...RELATIONSHIP_TYPES].sort(),
+  );
+});
+
 test('an unknown relationship type degrades to other and warns with the value', () => {
   const originalWarn = console.warn;
   const warnings: string[] = [];
