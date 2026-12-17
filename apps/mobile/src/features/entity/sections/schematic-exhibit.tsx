@@ -109,10 +109,7 @@ export function SchematicExhibit({
         }
       >
         {showStepsOnly || mode === 'steps' ? (
-          <View
-            style={styles.steps}
-            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-          >
+          <View style={styles.steps} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
             {exhibit.steps.map(({ id, title, caption }, index) => (
               <View key={id} style={styles.step}>
                 <Text variant="bodyEmphasis">
