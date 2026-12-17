@@ -64,9 +64,11 @@ test('ranking drops unrelated links and Wikipedia, and opens a second host befor
 });
 
 test('a state encyclopedia is asked only about its own state when the state is known', () => {
-  assert.ok(encyclopediaHosts('Georgia').includes('www.georgiaencyclopedia.org'));
-  assert.ok(!encyclopediaHosts('Georgia').includes('encyclopediaofalabama.org'));
-  assert.ok(encyclopediaHosts(undefined).includes('encyclopediaofalabama.org'));
+  const georgiaHosts = new Set(encyclopediaHosts('Georgia'));
+  const allHosts = new Set(encyclopediaHosts(undefined));
+  assert.ok(georgiaHosts.has('www.georgiaencyclopedia.org'));
+  assert.ok(!georgiaHosts.has('encyclopediaofalabama.org'));
+  assert.ok(allHosts.has('encyclopediaofalabama.org'));
 });
 
 test('a late mention stays in the excerpt', () => {

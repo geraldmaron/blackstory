@@ -330,8 +330,14 @@ async function duplicates(): Promise<void> {
       );
     }
     if (namesakes) {
-      const re = new RegExp(namesakes, 'i');
-      for (const r of live.filter((x) => re.test(x.n ?? '')))
+      const terms = namesakes
+        .split('|')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      for (const r of live.filter((x) => {
+        const lower = (x.n ?? '').toLowerCase();
+        return terms.some((t) => lower.includes(t));
+      }))
         console.log('live', r.i, '|', r.n, '|', r.k);
     }
   } finally {

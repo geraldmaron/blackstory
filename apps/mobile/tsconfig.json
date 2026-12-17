@@ -6,6 +6,9 @@
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"],
       "@repo/public-contracts/cabinet-bed": ["../../packages/public-contracts/src/cabinet-bed.ts"],
+      "@repo/public-contracts/schematic-exhibits": [
+        "../../packages/public-contracts/src/schematic-exhibits.ts"
+      ],
       "@repo/public-contracts/version": ["../../packages/public-contracts/src/version.ts"],
       "@repo/public-contracts/errors": ["../../packages/public-contracts/src/errors.ts"],
       "@repo/public-contracts/destinations": [
