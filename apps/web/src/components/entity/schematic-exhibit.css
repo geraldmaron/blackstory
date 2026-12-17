@@ -1,0 +1,84 @@
+/* Responsive Blender schematic exhibits (steps-only or animation + steps) across phone, tablet, and desktop. */
+.bs-schematic {
+  display: grid;
+  gap: var(--ds-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bs-schematic .ds-segmented {
+  justify-self: start;
+}
+
+.bs-schematic video,
+.bs-schematic-steps img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: var(--ds-border-width) solid var(--ds-rule);
+  background: var(--ds-surface-sunken);
+}
+
+.bs-schematic video:focus-visible {
+  outline: 2px solid var(--ds-ink);
+  outline-offset: var(--ds-space-1);
+}
+
+.bs-schematic-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .bs-schematic-steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--ds-space-4);
+  }
+}
+
+.bs-schematic-steps li {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.bs-schematic-steps__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+}
+
+.bs-schematic-steps__num {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+  font-weight: 700;
+  color: var(--ds-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-schematic-steps__title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ds-ink);
+}
+
+.bs-schematic-steps p {
+  margin: 0;
+  color: var(--ds-ink);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+}
+
+@media (scripting: none) {
+  .bs-schematic .ds-segmented,
+  .bs-schematic video {
+    display: none;
+  }
+}

@@ -168,16 +168,18 @@ A pin on a jurisdiction record is a false claim with a coordinate attached. A bo
 | Reverse edge      | "Chapters that cite this record" renders in both sheet postures and on `/entity/[id]`           |
 | Anchors           | No deep anchor is emitted as a query param                                                      |
 
-## Invention diagrams
+## Invention and spatial schematic exhibits
 
-The Cabinet Bed record has a **How it worked** section after the overview and before claims.
-Web and native use the same record ID, patent link, explanation and captions from
-`@repo/public-contracts/cabinet-bed`. This present-day technical figure is separate from
-historical photographs and claim evidence. The [source notes](./prototypes/cabinet-bed/cabinet-bed.md)
-identify the interpretive details. Keep the patent credit and the schematic qualification visible.
+The Cabinet Bed record (`@repo/public-contracts/cabinet-bed`) and additional Blender-rendered
+exhibits (`@repo/public-contracts/schematic-exhibits` — including Garrett A. Morgan’s
+Three-Position Traffic Signal, US patent 1,475,024, and the Hayti / Durham Freeway illustrative
+corridor schematic) render after the overview and before claims. Web and native share the same
+record IDs, citations, explanations, and step captions. Present-day schematics are kept separate
+from historical photographs and claim evidence, with explicit credit and interpretive notes.
 
-Playback starts only on request. Switching to Steps releases the player. Reduced motion and
-playback failure show the three captioned stills. Quiet records omit this exhibit. The
-same local clip and compressed stills ship in the web public directory and the native bundle
-so a saved mobile record needs no connection for playback. Expo Video supplies native controls
-and seeking, which the image component cannot provide.
+All Blender prototype scripts share `docs/ui/prototypes/bs_blender_kit.py` (flat-matte brand inks,
+rostrum/orthographic cameras, and deterministic SHA-256 exhibit folder digests). Playback starts
+only on request (`preload="none"`). Switching to Steps releases the player. Reduced motion and
+playback failure show the three captioned stills in a single-column phone stack or responsive
+multi-column desktop grid. Quiet records omit these exhibits. The same compressed stills and clips
+ship in the web public directory and the native bundle so saved mobile records work offline.

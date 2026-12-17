@@ -11,6 +11,7 @@ import {
   MEMORIAL_NAME_RISE_S,
   MEMORIAL_WALL_LAYERS,
   memorialClearance,
+  memorialFocusWeights,
   memorialOpening,
   memorialScales,
   memorialNameAlpha,
@@ -164,4 +165,15 @@ test('the narrow opening keeps two complete names clear of the central text and 
     { ...box, x: 16, y0: 600 },
   ];
   assert.deepEqual([...memorialOpening(names, 390, 844)], [0, 1]);
+});
+
+test('the Blender optical focus weights shift from mid to near while keeping background readable', () => {
+  const start = memorialFocusWeights(0);
+  const end = memorialFocusWeights(1);
+  assert.equal(start.length, 3);
+  assert.ok(start[1]! > start[0]! && start[1]! > start[2]!, 'opens focused near the mid plane');
+  assert.ok(end[2]! > end[1]! && end[1]! > end[0]!, 'scroll shifts focus to the near plane');
+  for (const w of [...start, ...end]) {
+    assert.ok(w >= 0.85 && w <= 1.0, `focus weight ${w} stays in gentle optical range`);
+  }
 });

@@ -250,6 +250,7 @@ test('a street number in a claim is not a year', () => {
     '1700 N. Arctic Ave',
     '1910 W. 25th Street',
     '1540 Broadway',
+    '1832 Magazine Streets',
   ]) {
     assert.deepEqual(
       resolveEraBucketsFromEvidence({ claims: [listing(address)] }),

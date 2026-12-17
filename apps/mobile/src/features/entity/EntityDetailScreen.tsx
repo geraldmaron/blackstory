@@ -19,7 +19,9 @@ import { GENERIC_ERROR_COPY, OFFLINE_NO_CACHE_COPY } from './copy';
 import { buildCanonicalEntityUrl, CANONICAL_WEB_ORIGIN } from './share';
 import { CitedInSection } from './sections/CitedInSection';
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import { schematicExhibitForEntity } from '@repo/public-contracts/schematic-exhibits';
 import { CabinetBedExhibit } from './sections/cabinet-bed-exhibit';
+import { SchematicExhibit } from './sections/schematic-exhibit';
 import { isQuietRecord } from './entity-view-model';
 import { ClaimsSection } from './sections/ClaimsSection';
 import { AnatomySection, RecordMapSection } from './sections/AnatomySection';
@@ -167,6 +169,13 @@ export function EntityDetailScreen({
       {entity.id === cabinetBed.id && entity.kind === 'invention' && !isQuietRecord(entity) ? (
         <CabinetBedExhibit isOnline={isOnline} />
       ) : null}
+      {(() => {
+        const schematic = schematicExhibitForEntity(entity.id);
+        if (!schematic) return null;
+        if (isQuietRecord(entity) && !schematic.allowOnQuiet) return null;
+        if (schematic.kindFilter && entity.kind !== schematic.kindFilter) return null;
+        return <SchematicExhibit exhibit={schematic} isOnline={isOnline} />;
+      })()}
       <ClaimsSection claims={entity.claims} isOnline={isOnline} />
       {entity.primaryImage ? mapSection : null}
 

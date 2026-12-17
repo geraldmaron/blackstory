@@ -20,6 +20,11 @@
       "types": "./dist/cabinet-bed.d.ts",
       "import": "./dist/cabinet-bed.js"
     },
+    "./schematic-exhibits": {
+      "development": "./src/schematic-exhibits.ts",
+      "types": "./dist/schematic-exhibits.d.ts",
+      "import": "./dist/schematic-exhibits.js"
+    },
     "./destinations": {
       "development": "./src/destinations.ts",
       "types": "./dist/destinations.d.ts",

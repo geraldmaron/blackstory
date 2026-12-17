@@ -5,6 +5,8 @@
  *   --step=review    send each packet to Sol through Codex (DATA LEAVES THIS MACHINE: the record's
  *                    text, claims and captured public source text go to OpenAI; no database access)
  *   --step=apply     validate verdicts and record them; dry run unless DRY_RUN=0 PUBLIC_TEXT_REVIEW_APPLY=1
+ *   --step=web-apply record the web fact check verdicts in <work-dir>/web-check.jsonl, so the
+ *                    publisher can require a pass; same flags and switches as apply
  *
  * Usage (from repo root, after sourcing apps/web/.env.local and exporting DATABASE_SSL=1):
  *   node --conditions development --import tsx packages/ops-data/scripts/session-public-text-review.ts \
@@ -35,6 +37,13 @@ import {
   type PublicTextPacket,
   type PublicTextVerdict,
 } from './lib/public-text-review.ts';
+import {
+  WEB_CHECK_ARTIFACT,
+  WEB_CHECK_MODEL,
+  loadWebCheckReviews,
+  webCheckKey,
+  webCheckOutcome,
+} from './lib/web-fact-check.ts';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 
@@ -287,8 +296,97 @@ async function apply(): Promise<void> {
   });
 }
 
+/**
+ * Files the latest usable web-check verdict for each record's current text in the ledger. A
+ * verdict for text that has since changed, or one already on file, is skipped.
+ */
+async function webApply(): Promise<void> {
+  const write = process.env.DRY_RUN === '0' && process.env.PUBLIC_TEXT_REVIEW_APPLY === '1';
+  const drafter = { actorId: flag('drafter-actor'), modelFamily: flag('drafter-family') };
+  if (!providerOf(drafter.modelFamily) || providerOf(drafter.modelFamily) === 'openai') {
+    throw new Error('Drafter and web checker must be known, different providers');
+  }
+  const latest = new Map<string, { id: string; checkKey: string; verdict: unknown }>();
+  for (const line of readJsonl<{ id: string; checkKey: string; verdict: unknown }>(
+    join(workDir, 'web-check.jsonl'),
+  )) {
+    if (webCheckOutcome(line.verdict).usable) latest.set(line.id, line);
+  }
+  const ids = [...latest.keys()];
+  await withDb(async (client) => {
+    await client.query(write ? 'BEGIN' : 'BEGIN READ ONLY');
+    try {
+      const { packets, rows } = await buildPackets(client, ids, {});
+      const profiles = (
+        await client.query(`SELECT id, version FROM research.research_profiles WHERE active`)
+      ).rows;
+      if (profiles.length !== 1)
+        throw new Error(`Expected one active research profile, found ${profiles.length}`);
+      const onFile = new Set(
+        (await loadWebCheckReviews(client, ids)).map((r) => `${r.entityId} ${r.checkKey}`),
+      );
+      const report = { passed: [] as string[], held: [] as string[], skipped: [] as string[] };
+      for (const line of latest.values()) {
+        const current = packets.find((packet) => packet.entityId === line.id);
+        if (
+          !current ||
+          webCheckKey(current.textHash) !== line.checkKey ||
+          onFile.has(`${line.id} ${line.checkKey}`)
+        ) {
+          report.skipped.push(line.id);
+          continue;
+        }
+        const outcome = webCheckOutcome(line.verdict);
+        const passed = outcome.holds.length === 0;
+        (passed ? report.passed : report.held).push(line.id);
+        if (!write) continue;
+        await recordDecision(client, {
+          first: {
+            row: rows.get(line.id) as never,
+            producer: {
+              actorId: drafter.actorId,
+              actorType: 'model',
+              modelFamily: drafter.modelFamily,
+            },
+          },
+          decision: passed ? 'approve' : 'reject',
+          claimVersionIds: [],
+          findings: [
+            ...outcome.holds.map((finding) => ({ finding, disposition: 'holds' })),
+            ...outcome.notes.map((finding) => ({ finding, disposition: 'noted' })),
+          ],
+          reviewer: { actorId: `codex-web-check:${WEB_CHECK_MODEL}`, modelFamily: 'openai' },
+          profile: { id: String(profiles[0]!.id), version: String(profiles[0]!.version) },
+          artifact: {
+            type: WEB_CHECK_ARTIFACT,
+            schemaId: 'WebFactCheck',
+            contentHash: line.checkKey,
+            extensions: { entityId: line.id, textHash: current.textHash },
+            independenceBasis:
+              `${WEB_CHECK_MODEL} (openai) checked the exact name and public text drafted by ` +
+              `${drafter.actorId} (${drafter.modelFamily}) against pages on the open web outside ` +
+              "the record's own sources.",
+          },
+        });
+      }
+      await client.query(write ? 'COMMIT' : 'ROLLBACK');
+      console.log(JSON.stringify({ mode: write ? 'applied' : 'dry-run', ...report }, null, 2));
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw error;
+    }
+  });
+}
+
 const step = flag('step');
-const done = step === 'prepare' ? prepare() : step === 'apply' ? apply() : review();
+const done =
+  step === 'prepare'
+    ? prepare()
+    : step === 'apply'
+      ? apply()
+      : step === 'web-apply'
+        ? webApply()
+        : review();
 done.catch((error) => {
   console.error(error);
   process.exitCode = 1;

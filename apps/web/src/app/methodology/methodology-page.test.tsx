@@ -23,7 +23,16 @@ import {
   SOURCE_LINEAGE_STAGES,
   SOURCE_PUBLISHER_KINDS,
 } from './methodology-copy';
-import { GradeKey, GradeMatrix, PrecisionLadder, gradeFor } from './MethodologyFigures';
+import {
+  CatalogSurfacesDiagram,
+  GradeKey,
+  GradeMatrix,
+  PrecisionLadder,
+  SourceLadderDiagram,
+  VerificationGateDiagram,
+  gradeFor,
+} from './MethodologyFigures';
+import { METHODOLOGY_MEDIA } from '../../lib/exhibit-media';
 import { GradeTry } from './GradeTry';
 
 void React;
@@ -91,6 +100,20 @@ test("the precision ladder draws the map's own mark for each row, never a dot fo
   );
   assert.match(html, /City, neighborhood or campus/);
   assert.match(html, /A hollow ring, never a dot/);
+});
+
+test('the methodology diagrams render 3D Blender plates across gates, catalog surfaces, and corroboration', () => {
+  const gatesHtml = renderToStaticMarkup(<VerificationGateDiagram />);
+  assert.ok(gatesHtml.includes(`${METHODOLOGY_MEDIA}/verification-gates.webp`));
+
+  const catalogHtml = renderToStaticMarkup(<CatalogSurfacesDiagram />);
+  assert.ok(catalogHtml.includes(`${METHODOLOGY_MEDIA}/catalog-surfaces.webp`));
+
+  const html = renderToStaticMarkup(<SourceLadderDiagram />);
+  assert.ok(html.includes(`${METHODOLOGY_MEDIA}/corrob-independent.webp`));
+  assert.ok(html.includes(`${METHODOLOGY_MEDIA}/corrob-echo.webp`));
+  assert.match(html, /Counts toward corroboration/);
+  assert.match(html, /Discovery lead only/);
 });
 
 test('processes are figures, and the old sketch diagrams are gone', () => {

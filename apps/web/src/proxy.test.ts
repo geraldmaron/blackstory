@@ -10,7 +10,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { ATLAS_MEDIA, CABINET_MEDIA, EXHIBIT_MEDIA } from './lib/exhibit-media';
+import {
+  ATLAS_MEDIA,
+  CABINET_MEDIA,
+  EXHIBIT_MEDIA,
+  HAYTI_CORRIDOR_MEDIA,
+  METHODOLOGY_MEDIA,
+  TRAFFIC_SIGNAL_MEDIA,
+} from './lib/exhibit-media';
 import { NextRequest } from 'next/server';
 import { isPublicDocumentCacheable, proxy, PUBLIC_DOCUMENT_CDN_CACHE_CONTROL } from './proxy';
 import { CSP_NONCE_HEADER } from './lib/web-security/constants';
@@ -254,7 +261,13 @@ test('/data/[figure], /presidents, and static pages strip junk query strings via
 
 test('immutable exhibit URLs reflect the shipped bytes and only cache the known media', async () => {
   const shipped = new Set<string>();
-  for (const folder of [ATLAS_MEDIA, CABINET_MEDIA]) {
+  for (const folder of [
+    ATLAS_MEDIA,
+    CABINET_MEDIA,
+    HAYTI_CORRIDOR_MEDIA,
+    METHODOLOGY_MEDIA,
+    TRAFFIC_SIGNAL_MEDIA,
+  ]) {
     const dir = new URL('../public' + folder + '/', import.meta.url);
     const hash = createHash('sha256');
     for (const file of readdirSync(dir).sort()) {

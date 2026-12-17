@@ -20,6 +20,19 @@ test('codex args keep stdin last and put -c settings after the model', () => {
   assert.equal(args.at(-1), '-');
 });
 
+test('a web-search call can skip the user config, which may remove built-in search', () => {
+  const args = codexExecArgs({
+    model: 'm',
+    workDir: '/w',
+    schemaPath: '/w/s.json',
+    outputPath: '/w/o.json',
+    prompt: 'p',
+    timeoutMs: 1,
+    ignoreUserConfig: true,
+  });
+  assert.deepEqual(args.slice(0, 2), ['exec', '--ignore-user-config']);
+});
+
 test('calls run concurrently and each gets its prompt on stdin', async () => {
   // A stand-in `codex` that waits a second, then writes its stdin to the -o path.
   const dir = mkdtempSync(join(tmpdir(), 'codex-exec-'));

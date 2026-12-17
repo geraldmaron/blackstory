@@ -57,13 +57,6 @@ export type NightEls = {
   readonly ribbon: HTMLElement;
 };
 
-type Beam = {
-  readonly c: LngLat;
-  readonly h: number;
-  readonly color: string;
-  readonly main?: true;
-};
-
 export const isPhone = (): boolean => window.innerWidth <= PHONE_MAX;
 /** The part of the window the caption covers, so the camera centers on what is left. */
 export function nightPadding(): PaddingOptions {
@@ -126,9 +119,6 @@ export class NightEngine {
     light: null,
     vis: 0,
   };
-  private beams: Beam[] = [];
-  private nearBeams: Beam[] = [];
-  private beamT0 = 0;
   private barsOn = -1;
   private raf = 0;
   private hoverRaf = 0;
@@ -447,60 +437,20 @@ export class NightEngine {
     );
     if (!light) {
       this.pulse.remove();
-      this.beams = this.nearBeams;
-      this.drawBeams(1);
       this.source('area').setData(EMPTY);
       return;
     }
     this.pulseEl.classList.toggle('is-quiet', light.quiet);
     this.pulse.setLngLat([light.c[0], light.c[1]]).addTo(this.map);
-    const main: Beam[] = exact
-      ? [
-          {
-            c: light.c,
-            h: light.quiet ? 55 : 110,
-            color: light.quiet ? NIGHT.paper : NIGHT.sand,
-            main: true,
-          },
-        ]
-      : [];
-    this.beams = main.concat(this.nearBeams.filter((beam) => beam.c !== light.c));
     const meters = AREA_METERS[light.rank];
     this.source('area').setData(
       meters ? { type: 'FeatureCollection', features: [disc(light.c, meters, {})] } : EMPTY,
     );
-    this.beamT0 = this.still ? 0 : performance.now();
-    this.drawBeams(this.still ? 1 : 0);
-    if (this.beamT0) this.ensureLoop();
   }
 
-  /** Short shafts on the known sites in a nearby list, so the list and the map say the same thing. */
-  setNear(lights: readonly Light[]): void {
-    if (this.dead) return;
-    this.nearBeams = lights
-      .filter((light) => hasBeam(light.rank))
-      .map((light) => ({
-        c: light.c,
-        h: light.quiet ? 26 : 42,
-        color: light.quiet ? NIGHT.paper : NIGHT.sand,
-      }));
-    if (!this.selected) {
-      this.beams = this.nearBeams;
-      this.drawBeams(1);
-    }
-  }
-
-  private drawBeams(k: number): void {
-    this.source('beam').setData({
-      type: 'FeatureCollection',
-      features: this.beams.flatMap((beam) => {
-        const h = beam.h * (beam.main ? k : 1);
-        return [
-          disc(beam.c, 2.6, { h, halo: 0 }, 10),
-          disc(beam.c, 7.5, { h, halo: 1, color: beam.color }, 16),
-        ];
-      }),
-    });
+  /** Retained as a no-op hook; nearby list sites stay grounded without vertical pillars. */
+  setNear(_lights: readonly Light[]): void {
+    void _lights;
   }
 
   /** "You are here": a paper-white dot no record light resembles. `null` takes it away. */
@@ -618,11 +568,7 @@ export class NightEngine {
   }
 
   private needsLoop(): boolean {
-    return (
-      !this.dead &&
-      !this._asleep &&
-      (this.driver !== null || (this._orbiting && !this.still) || this.beamT0 !== 0)
-    );
+    return !this.dead && !this._asleep && (this.driver !== null || (this._orbiting && !this.still));
   }
 
   private ensureLoop(): void {
@@ -701,11 +647,6 @@ export class NightEngine {
     this.drawTie();
     this.syncCameraVisuals(false);
 
-    if (this.beams.length > 0 && this.beamT0) {
-      const k = clamp((now - this.beamT0) / 900);
-      this.drawBeams(1 - (1 - k) ** 3);
-      if (k >= 1) this.beamT0 = 0;
-    }
     if (this.needsLoop()) {
       this.raf = requestAnimationFrame(this.frame);
     }

@@ -355,3 +355,31 @@ describe('Goode cabinet bed exhibit', () => {
     expect(screen.queryByTestId('cabinet-bed-exhibit')).toBeNull();
   });
 });
+
+describe('Additional Blender schematic exhibits', () => {
+  it('renders Morgan traffic signal film + steps toggle on inv_morgan_traffic_signal', async () => {
+    const raw = { ...minimalEntityFixture('invention'), id: 'inv_morgan_traffic_signal' };
+    const screen = await render(
+      <EntityDetailScreen state={readyState(raw, true)} isOnline={false} />,
+    );
+    expect(screen.getByTestId('traffic-signal-exhibit')).toBeTruthy();
+    expect(
+      screen.getByLabelText(
+        'Morgan’s three-position traffic signal moving through flow, clearance, and reverse',
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Steps, How it worked view'));
+    expect(screen.getAllByTestId('expo-image')).toHaveLength(3);
+    expect(screen.getByText(/US patent 1,475,024/)).toBeTruthy();
+  });
+
+  it('renders Hayti corridor static orthographic steps on ent_hayti_durham_001', async () => {
+    const raw = { ...minimalEntityFixture('place'), id: 'ent_hayti_durham_001' };
+    const screen = await render(
+      <EntityDetailScreen state={readyState(raw, true)} isOnline={false} />,
+    );
+    expect(screen.getByTestId('hayti-corridor-exhibit')).toBeTruthy();
+    expect(screen.getAllByTestId('expo-image')).toHaveLength(3);
+    expect(screen.getByText(/Illustrative orthographic schematic/)).toBeTruthy();
+  });
+});

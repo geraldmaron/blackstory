@@ -9,6 +9,7 @@ import React from 'react';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 import { GradeMeter } from '../../components/evidence/EvidenceList';
 import { PrecisionDiagram } from '../../components/map-experience/precision-diagram';
+import { METHODOLOGY_MEDIA } from '../../lib/exhibit-media';
 import { gradeFor, meterLevelFor } from './grade-rule';
 import {
   CORRECTION_LOOP_STEPS,
@@ -31,6 +32,15 @@ export function VerificationGateDiagram() {
       <figcaption className="ds-meth-diagram__caption">
         Five gates between a draft and a public page. Any failure stops the record at that gate.
       </figcaption>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with gate cards. */}
+      <img
+        className="ds-meth-diagram__hero-plate"
+        src={`${METHODOLOGY_MEDIA}/verification-gates.webp`}
+        width={960}
+        height={420}
+        loading="lazy"
+        alt=""
+      />
       <ol className="ds-gate-flow">
         {VERIFICATION_GATES.map((item) => (
           <li key={item.step} className="ds-gate-card">
@@ -106,6 +116,15 @@ export function SourceLadderDiagram() {
       </ol>
       <div className="ds-corrob-split">
         <div className="ds-corrob-col ds-corrob-col--counts">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible corroboration text. */}
+          <img
+            className="ds-corrob-col__plate"
+            src={`${METHODOLOGY_MEDIA}/corrob-independent.webp`}
+            width={640}
+            height={384}
+            loading="lazy"
+            alt=""
+          />
           <p className="ds-corrob-col__head">Counts toward corroboration</p>
           <ul className="ds-corrob-col__list">
             {SOURCE_CORROBORATION_GROUPS.counts.map((item) => (
@@ -114,6 +133,15 @@ export function SourceLadderDiagram() {
           </ul>
         </div>
         <div className="ds-corrob-col ds-corrob-col--bridge">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible single-lineage text. */}
+          <img
+            className="ds-corrob-col__plate"
+            src={`${METHODOLOGY_MEDIA}/corrob-echo.webp`}
+            width={640}
+            height={384}
+            loading="lazy"
+            alt=""
+          />
           <p className="ds-corrob-col__head">Discovery lead only (never counts toward two)</p>
           <ul className="ds-corrob-col__list">
             {SOURCE_CORROBORATION_GROUPS.discoveryOnly.map((item) => (
@@ -122,6 +150,26 @@ export function SourceLadderDiagram() {
           </ul>
         </div>
       </div>
+    </figure>
+  );
+}
+
+/** 3D isometric Blender diagram showing one released catalog feeding List, Map, and Record page. */
+export function CatalogSurfacesDiagram() {
+  return (
+    <figure className="ds-meth-diagram" aria-label="One released catalog feeding three views">
+      <figcaption className="ds-meth-diagram__caption">
+        One released catalog, three ways in: the Archive list, the Map, and each Record page.
+      </figcaption>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with catalog surface definitions. */}
+      <img
+        className="ds-meth-diagram__hero-plate"
+        src={`${METHODOLOGY_MEDIA}/catalog-surfaces.webp`}
+        width={960}
+        height={420}
+        loading="lazy"
+        alt=""
+      />
     </figure>
   );
 }

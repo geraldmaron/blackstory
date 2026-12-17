@@ -2343,3 +2343,20 @@ export function getPresidentialScoreBreakdown(
   BREAKDOWN_CACHE.set(slug, computed);
   return computed;
 }
+
+/**
+ * Matches a person entity (e.g. `Barack Obama`, `Lyndon B. Johnson`) to its `/presidents/[slug]`
+ * profile when one exists in the presidential scorecard catalog. Never matches non-person records
+ * such as schools, parks, or museums named after a president.
+ */
+export function presidentSlugForEntity(entity: {
+  readonly kind: string;
+  readonly displayName: string;
+}): string | undefined {
+  if (String(entity.kind) !== 'person') return undefined;
+  const slug = entity.displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug in PRESIDENTIAL_SCORECARD_MAP ? slug : undefined;
+}

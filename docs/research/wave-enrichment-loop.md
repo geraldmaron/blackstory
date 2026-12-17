@@ -23,8 +23,8 @@ read `.env` files or secret values.
 | Stage | Model / Tool | Concurrency & Batch Size |
 |---|---|---|
 | Grade, select, prepare, sweep, validate, stage | `blackstory-operator` MCP scripts (`$0`) | 1 call/step (keep NRHP PDF sweeps `<=5` rows/call to stay under 3m MCP timeout) |
-| Draft from captured evidence (~85–90% of rows) | **Haiku** (Claude Code) or **Gemini Flash** (Antigravity) | Max 4 parallel workers, 10–12 rows/worker |
-| Web lead discovery (missing / `gap:bridge-only` / bad capture) | **Sonnet** | Max 4 parallel workers, 6–8 clustered rows/worker (URLs + identity note only; never draft directly) |
+| Draft from captured evidence (~85–90% of rows) | **Haiku** (Claude Code) or **Gemini Flash** (Antigravity) | Parallel workers, 10–12 rows/worker |
+| Web lead discovery (missing / `gap:bridge-only` / bad capture) | **Sonnet** | Parallel workers, 6–8 clustered rows/worker (URLs + identity note only; never draft directly) |
 | Independent claim & public-text review | **Codex `gpt-6.1-sol`** (via `research_stage_batch`) | 4 parallel calls (built-in) |
 | Escalations & 100-record tuning review | **Opus** or **Gemini 4 Neon** | Bounded to held rows & `wave-log.jsonl` |
 
@@ -41,7 +41,7 @@ Run **2 waves (100 records) per orchestrator session**, then stop for a tuning c
    - For rows still missing a non-Wikipedia source, dispatch Sonnet web-lead workers (6–8 clustered rows each) returning `{ [entityId]: string[] }` leads, then re-run `research_sweep({ entityIds, websearchLeadsPath, apply: true })`.
    - Rows that still yield no second citable source after sweep + 1 Sonnet pass get `state:exhausted` (180-day cooldown).
 4. **Draft in parallel (fresh subagents, never resumed):**
-   - Split prompts into up to 4 shards of 10–12 rows.
+   - Split prompts into shards of 10–12 rows.
    - Rules enforced by `validateEnrichmentResponse`: 160–1200 char summary (target 250–650), verbatim quotes never spanning `…`, 2–4 `topicIds` from `allowedTopicIds`, historical names containing `"Negro"`/`"Colored"` wrapped in double quotes, `historicalContext: null` when evidence doesn't support a distinct paragraph, `bestEffort: true` + reason if stored evidence omits the subject or is a wrong-place namesake (hold those out of staging).
 5. **Apply validated drafts:** `research_enrich_apply({ inputPath, apply: true })`
 6. **Stage onto landscape:** `research_apply_landscape({ entityIds: readyIds, apply: true })`

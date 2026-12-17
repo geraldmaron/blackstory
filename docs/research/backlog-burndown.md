@@ -4,6 +4,8 @@ Status: proposed 2026-11-25; one-row proof published the same day. Revised after
 rejected the first draft. Counts are from `research.landscape_candidates`, `research.entity_evidence`,
 `research.entity_enrichment` and `reference.stories` read on that date.
 
+Command order for one wave, with what each stage reads, writes and stops on: [burndown-wave-runbook.md](burndown-wave-runbook.md).
+
 ## Recommendation
 
 Run the backlog as an evidence-first funnel on the tooling that already exists, cheapest step first,
@@ -174,7 +176,7 @@ metered API. Codex work runs through `codex exec` on the ChatGPT login with stdi
 4. Proposed stop rule, to be confirmed by the owner before the pilot starts: a cohort with fewer than 1 in
    4 kept rows reaching a live page stops and gets reported. This is a judgment call, not a derived
    number.
-5. Scale only cohorts that pass, at no more than 4 concurrent research subagents. Subscription rate
+5. Scale only cohorts that pass. Subscription rate
    limits and the orchestrator's review of each batch are the real ceiling.
 
 **Stop rule confirmed by the owner, 2026-11-25:** fewer than 1 in 4 kept rows live stops the cohort.
@@ -219,6 +221,18 @@ row per kind, then the second per kind, and so on, excluding persons and rows wi
 Person rule for the pilot: the owner's 2026-11-10 decision lets a session record approvals, so a person
 whose death is sourced gets `payload.personReview` from the session with that source as its basis. A
 person with no sourced death date is held as living-unknown, not published.
+
+**Person rule from 2026-12-08 (owner decision, replaces the paragraph above).** Every case still needs
+good sources and the independent review.
+
+- **Living public figures may publish** (elected officials, judges, performers, athletes) with
+  `livingStatus: living`. The record covers the public role and a city-level place. It leaves out
+  family, health, other private details and accusations, and it dates roles ("elected in 2021") because
+  "current" goes stale.
+- **Historical figures who could not still be alive may publish** with `livingStatus:
+  presumed_deceased` when sourced dates show it. The text gives no death date.
+- **Private living people stay held**, and anyone whose status is unclear is treated as living. No
+  record gives a home address.
 
 ## Owner decisions this cannot make
 
@@ -313,8 +327,8 @@ indicators in check.
 - **Orchestrator sessions are cycled too.** One wave per orchestrator session; at the end of a wave
   it writes the wave summary to this doc's run table and the next wave starts in a fresh session.
   A long session (this one included) should hand off rather than keep accumulating.
-- **Concurrency stays low**: at most 4 research or assessment agents at once, so rate limits and the
-  orchestrator's review of each batch keep up.
+- **No fixed worker cap**: concurrency is bounded by subscription rate limits and the orchestrator's
+  review of each batch.
 
 ## Adversarial review record
 
@@ -505,3 +519,251 @@ because the measurement showed they would hold correct records.
 | 7. Month without a year | Drafting prompt rule, plus a warning before review. | Fixed |
 | 8. Sentences with no claim | Drafting prompt now asks for one quote per sentence and no padding about what the evidence lacks; the check before review warns on such sentences. A word-overlap hold was tested and dropped: it flagged 9 of 22 records that had passed review. | Mitigated at drafting |
 | 9. Self-published sites | Owner decision. | Open |
+
+## Full burn-down, day 1 (2026-12-07)
+
+Pending went from 4,358 to 901. Every decision except the publishes is in `payload.burndown` (wave
+`2026-12-07`) with its reason and prior status, so it can be reversed.
+
+| Outcome | Rows | What they are |
+|---|---|---|
+| Published | 339 | Green Book hotels and restaurants, each with one claim matched to the NYPL file |
+| Merged | 206 | 126 names and 2 DC sites already live under another record; 78 relationships already live |
+| Dropped | 742 | 665 off-mission names, 76 that aren't a subject, 1 NRHP row |
+| Parked | 2,170 | 2,040 Green Book rows, 77 relationships, 36 duplicate rows, 12 Divine Nine, 5 DC sites |
+| Still pending | 901 | 766 to research, 86 `sundown_*` held as a group, 20 identity checks, 17 relationships needing a source, 12 pilot holds |
+
+The parked Green Book rows are 1,385 listing types outside hotels and restaurants, 301 with no reliable
+location, 295 that need the scan read, 26 duplicates, 18 identity checks and 15 private persons.
+
+**Drop audit.** 2 of 40 randomly sampled drops were wrong, both vague or truncated names. Reading the
+rest of the vague drops and the audit together pulled 53 names back (9 merged, 44 to research). Expect
+some wrong drops to remain.
+
+**Relationships need evidence before they count.** `promote-relationship-candidates.ts` refuses
+heuristic candidates by design. The release graph only takes relationships with attached evidence, and
+2 of the 1,094 published ones have any.
+
+### Fixes
+
+- The listing matcher checks every place field and holds garbled names.
+- A house number before "Streets" or "Avenues" is no longer read as a year.
+- `persistReleaseGraphArtifact` sends only graph rows that changed. Each publish used to resend the
+  whole 1.8 MB graph, and on a connection that corrupts large uploads one batch failed 25 times in a
+  row. After the change the last four batches each went through on the first try.
+- Three names garbled in transcription were corrected with `--republish --correct`: J & J, A & J and
+  Morris' Restaurant.
+
+### Open on live records
+
+- Fixed 2026-12-08: 26 older Green Book records showed a decade read from a house number, and 130
+  listings from 1956 carried the "Negro Motorist" title instead of "The Negro Travelers' Green Book".
+  All but one went through review and `--republish --correct`. Mary Esther's decade and the case name on
+  Euphemia Lofton Haynes (Hobson v. Hansen, not Gardner) were corrected in place with an audit event.
+  `review-greenbook-registry-exact.ts` now looks a renamed listing up by the name in the NYPL file.
+- Changed 2026-12-08 (`ee8780df7`): `--republish --correct` used to empty a renamed record's alias list,
+  dropping its former names from search and the redirect from its old `/place` address. The publisher now
+  keeps them. Tested only against a temporary table that was rolled back, not yet on a live rename.
+
+Next is one measured wave of 50 from the research pool, recording time, quota and records live after
+each correction pass. The stop rule is unchanged.
+
+## Full burn-down, day 2 (2026-12-07 to 12-08): one measured wave
+
+50 rows drawn at random from the 766 in the research pool. 20 went live in 46 minutes.
+
+| Outcome | Rows | Why |
+|---|---|---|
+| Published | 20 | 7 people, 13 places, groups, events and cases |
+| Merged | 7 | Already live under another name; day 1 matching missed them |
+| Held, evidence | 14 | No approved source, or too little in it about the subject |
+| Held, person | 7 | Living, or no captured page states the death |
+| Held, location | 2 | No citable page places the subject |
+
+20 of the 43 rows that weren't duplicates went live, against a stop rule of 1 in 4.
+
+| Step | Finished at | Live so far |
+|---|---|---|
+| Research, capture, source checks | 17 min | 0 |
+| Drafting and validation | 24 min | 0 |
+| Review and publish, first pass | 33 min | 8 of 21 |
+| Correction pass 1 | 40 min | 16 |
+| Correction pass 2 | 43 min | 17 |
+| Correction pass 3 | 46 min | 20 |
+
+Correction passes took the wave from 8 to 20, so they stay. Subagents used about 1.8 million tokens:
+772,000 on research, 398,000 on source checks and 665,000 on drafting. The weekly limit read 22% before
+and 23% after; it is shown in whole points, so one wave costs at most about 2.
+
+### Forecast
+
+716 rows remain in the research pool. At this rate that is 14 or 15 waves and about 11 hours of running
+time, or two working days. At 40%, about 290 more records go live. A sample of 50 is small, so the
+plausible range is about 200 to 390.
+
+### What to change before the next wave
+
+1. **Match the remaining 716 against live records again.** 7 of 50 were already live (Dunbar Creek is
+   Igbo Landing; Ollie's Barbecue is Katzenbach v. McClung). About 100 more may be.
+2. **Quote the limits.** A quote clipped before "built in Atlanta" was rejected as an unlimited "first".
+   Review then refused the fact even with the limit restored, so the live Booker T. Washington High
+   School record doesn't say it was Atlanta's first Black public high school.
+3. **Keep quotes clear of curly apostrophes and links.** The reviewer's capture can put spaces around
+   them, and the ledger then refuses the quote.
+4. **Check name clashes and summary length before review.** The publisher caught one of each after review
+   had already been spent.
+
+Sol had refused all 37 new source sites because a custom provider in the Codex config removed its web
+search. `source-assess.ts` now skips that config, and a review that opened no page counts as failed.
+19 sites passed both reviewers, and 8 more were added on a Wikidata basis.
+
+New `/place` pages can return 404 for about 30 minutes after publishing, because each server keeps its
+list of places that long. Check them after that.
+
+## Full burn-down, days 3 and 4 (2026-12-08): chosen rows
+
+Neither wave was a random draw, so don't compare their rates with day 2's 20 of 50. Day 3 took rows with
+a solid packet from the Corsair plus 14 hand-picked ones. Day 4 took only rows with a packet and skipped
+the Claude research and source-check agents.
+
+| | Day 2 | Day 3 | Day 4 |
+|---|---|---|---|
+| Rows | 50, random | 50, chosen | 38, chosen |
+| Published | 20 | 46 | 30 |
+| Minutes | 46 | 94 | 78 |
+| Subagent tokens | 1.8 million | 1.88 million | 0.98 million |
+| Tokens per published record | 90,000 | 41,000 | 33,000 |
+
+Minutes on days 3 and 4 include retries after dropped connections. Tokens leave out the main session,
+which did more of the work on day 4: it found better sources for 11 of the 38 rows.
+
+| Day 3 group | Rows | Published |
+|---|---|---|
+| Packet only, no Claude research | 15 | 14 |
+| Packet plus Claude research | 21 | 18 |
+| No packet, Claude research | 14 | 14 |
+
+| Not published | Day 3 | Day 4 |
+|---|---|---|
+| Merged into a live record | 0 | 2 |
+| Held, evidence | 3 | 3 |
+| Held, no sourced death | 1 | 3 |
+
+Correction passes mattered again: day 3 went 9, 34, 45, 46 and day 4 went 17, 25, 30.
+
+### The source finder
+
+`find-source-leads.ts` builds the packets on the Corsair. It starts from links the record already has,
+then Wikipedia's references, then the search feeds of edited encyclopedias, and runs one free web search
+last. On 179 unseen rows it covered 151 rows an hour, and about 28% of packets were good after review.
+
+### What the waves taught
+
+1. **A packet can replace the research step, not the judgment.** Its pages can be thin, omit a death or
+   repeat a discredited account, so read them before drafting.
+2. **Every clause needs a quote.** Two records Sol approved were still refused by the text ledger because
+   one clause had no claim behind it.
+3. **Where sources disagree, give both or leave the detail out.** Earl Hines has no birth date in his
+   summary because the only approved page carries two ages at death.
+4. **Publish in threes when the connection drops.** Large uploads from the home network arrive corrupted.
+   Encryption rejects them, so the step fails and can be retried.
+
+### What was left after day 4
+
+763 rows were pending, down from 4,358 on 2026-12-07. 628 are in the research pool: 514 the finder hasn't
+tried, 56 waiting on a web search, and the rest tried without a good packet. The other 135 are the groups
+held on day 1.
+
+At day 4's rate, the 570 rows still to search should give about 120 to 160 more records, in four or five
+waves. The free search allowance sets the pace, two to three days. Researching the whole pool with Claude
+at day 2's rate would reach about 250, for roughly 90,000 tokens each.
+
+## Full burn-down, day 5 (2026-12-08): the rest of the finder's first pass
+
+The finder ran the 570 rows still to search. Both free web search services refused requests that day, so
+the pass used only existing links, Wikipedia references and encyclopedia search feeds. It graded 93
+packets solid, 5 conflicting, 207 partial and 265 empty. 472 rows still need a web search.
+
+The solid packets went through in three waves.
+
+| | Wave 1 | Wave 2 | Wave 3 |
+|---|---|---|---|
+| Drafted | 28 | 21 | 34 |
+| Published | 28 | 21 | 34 |
+| Drafting tokens | 761,648 | 698,366 | 865,344 |
+
+All 83 drafted records were published, at about 28,000 drafting tokens each. That isn't comparable with a
+rate per row tried, because rows with weak evidence, no single place or a live duplicate were held or
+merged before drafting. The main session's tokens aren't counted, and it rewrote most of wave 3's drafts.
+
+### Two person rules the owner approved
+
+1. Living public figures can be published with their public role and a city-level place. Family, health
+   and accusations stay out, and roles carry a date. Private living people stay held.
+2. Historical figures who could not still be alive no longer need a sourced death date. The date is left
+   out when no source gives it.
+
+### What the waves taught
+
+1. **Don't cut a quote short to avoid a curly apostrophe.** This replaces day 2's third rule. Five of wave
+   3's quotes stopped before a possessive, and each was rejected as a different, broader claim. Full quotes
+   with the curly apostrophe passed.
+2. **A rejected fact has to leave the text.** Sol refused the sentence even when a better quote supported
+   it.
+3. **One encyclopedia entry can be wrong.** BlackPast says the 101st Airborne guarded the Little Rock Nine
+   all year. The National Park Service says it left in October.
+4. **Add the city when a church shares its name with live ones.** The publisher refuses an exact match.
+
+669 rows are pending.
+
+## Review of the burn-down, and what it changed (2026-12-08)
+
+A review that evening picked 12 of the day's live records at random and checked each one against
+sources the record doesn't cite. Nine drew findings. The reviews had worked as built, because every
+quote was on the page it cited. The page was wrong, or the summary said more than the page did. A
+living congresswoman had the wrong birthplace, a bishop's election was a year late, and a "first in the
+nation" had no outside support. The first two were copied from BlackPast, the only source for those
+facts.
+
+### What changed
+
+1. **A web fact check runs before publish.** `research-batch.ts` asks Sol to check each approved text
+   against pages that aren't the record's own sources. A high or medium finding with a quote and a URL
+   holds that record. `--web-check-only` runs the same check on live records and writes nothing.
+2. **The wave steps are in the repo.** `burndown-wave.ts` replaces the scripts that were copied into a
+   temp folder for each wave, and [burndown-wave-runbook.md](burndown-wave-runbook.md) gives the order.
+3. **Drafters run the real validator.** `session-enrich-apply.ts --check-only` replaces the Python copy.
+4. **The drafting prompt carries the rules review taught**, so they no longer live in a per-wave brief.
+5. **A dropped connection is retried by the run**, and the publish step falls back to groups of three.
+6. **The finder reads an Exa key** from `EXA_API_KEY` when one is set. The key still has to be created.
+
+### Correcting the nine records
+
+Each fix dropped the detail, attributed it, or narrowed the sentence to what its quote says. None
+picked between two sources that disagree.
+
+The web check was then run on the corrected records. It passed four and held five with new findings,
+each with a quote from an outside page. A sixth hold was for an omission that left the text true, and
+the brief now rates those low. One record called a pastor the youngest chosen for his church,
+and the King Institute's dates show an earlier pastor was younger. Another dated a return to office to
+2000 where the Washington Post has 1999. The rest were years that sources give differently.
+
+Clearing all nine took up to six passes for one record. Three things made it slow.
+
+1. **Each pass found something new.** A record with ten dated facts has ten chances to disagree with
+   some page. Most of the later fixes cut a year from a sentence that stayed true without it.
+2. **The two reviews can pull against each other.** Text review asked for an attributed operating
+   period, and the web check then held the attributed years as disputed. Cutting the years settled it.
+3. **A fresh work dir pays for every review again.** Sol rejected a claim on the rerun that it had
+   passed in the wave. Keep the wave's work dir.
+
+The live check compared only the start of a summary, so it passed pages the edge cache was still
+serving from before a correction. It compares the whole summary now. A corrected page can keep its old
+text for up to an hour unless the Cloudflare zone is purged.
+
+### Not done
+
+- The other research-pool records published before this gate, about 170, haven't been through it. Five
+  of nine held on a sample that had already been corrected once, so expect most to draw a finding.
+- The Green Book records haven't been through it either.
+- 472 rows still wait on a web search, which waits on the Exa key.
