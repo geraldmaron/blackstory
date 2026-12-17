@@ -104,9 +104,15 @@ BEGIN
   EXCEPTION WHEN check_violation THEN NULL;
   END;
 
-  IF has_table_privilege(current_user, 'canonical.entity_relationships', 'INSERT') THEN
+  BEGIN
+    INSERT INTO canonical.entity_relationships (
+      id, from_entity_id, to_entity_id, relationship_type, workflow_status
+    ) VALUES (
+      'rel-br-denied', 'ent-br-1', 'ent-br-2', 'collaborated_with', 'accepted'
+    );
     RAISE EXCEPTION 'research_worker must not insert directly into canonical.entity_relationships';
-  END IF;
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 END $$;
 
 RESET ROLE;
