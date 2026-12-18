@@ -23,5 +23,9 @@ export function storyBylineLines(contributors: readonly StoryContributorDoc[]): 
   if (researchers.length > 0) lines.push(`Research by ${joinNames(researchers)}`);
   const editors = named('editor');
   if (editors.length > 0) lines.push(`Edited by ${joinNames(editors)}`);
+  const factCheckers = named('fact_checker');
+  if (factCheckers.length > 0) lines.push(`Fact-checked by ${joinNames(factCheckers)}`);
+  const visualEditors = named('visual_editor');
+  if (visualEditors.length > 0) lines.push(`Visuals by ${joinNames(visualEditors)}`);
   return lines;
 }

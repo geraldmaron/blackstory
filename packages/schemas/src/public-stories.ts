@@ -112,8 +112,11 @@ const storyParagraphBlockSchema = z.object({
   text: z.string().min(1),
 });
 
-/**
- * A block quotation, optionally attributed. Publication requires reviewed exact
+export const STORY_BLOCK_WIDTHS = ['prose', 'wide', 'full'] as const;
+export const storyBlockWidthSchema = z.enum(STORY_BLOCK_WIDTHS);
+export type StoryBlockWidth = z.infer<typeof storyBlockWidthSchema>;
+
+/** A block quotation, optionally attributed. Publication requires reviewed exact
  * evidence references. `replicationVerified` is retained for compatibility and
  * confers no acceptance authority; see reviewed-anchors.ts in ops-data.
  */
@@ -121,6 +124,7 @@ const storyPullQuoteBlockSchema = z.object({
   type: z.literal('pullquote'),
   text: z.string().min(1).max(600),
   attribution: z.string().min(1).max(240).optional(),
+  width: storyBlockWidthSchema.optional(),
   anchors: z.array(storyAnchorSchema).optional(),
   replicationVerified: z.boolean().optional(),
 });
@@ -194,11 +198,63 @@ const storyDisputeBlockSchema = z.object({
   sideB: z.object({ sourceLabel: z.string().min(1), claim: z.string().min(1) }),
 });
 
-/** An inline image with a caption. */
+/** An inline image with a caption and optional layout width. */
 const storyImageBlockSchema = z.object({
   type: z.literal('image'),
   image: storyImageSchema,
   caption: z.string().min(1).max(400).optional(),
+  width: storyBlockWidthSchema.optional(),
+});
+
+/** Editorial callout (context, content note, or methodology framing). */
+const storyCalloutBlockSchema = z.object({
+  type: z.literal('callout'),
+  tone: z.enum(['note', 'context', 'content_note', 'methodology']).default('note'),
+  title: z.string().min(1).max(160).optional(),
+  text: z.string().min(1).max(2400),
+  width: storyBlockWidthSchema.optional(),
+});
+
+/** Multi-plate archival image gallery (2-up or 3-up) with per-image rights and credits. */
+const storyGalleryBlockSchema = z.object({
+  type: z.literal('gallery'),
+  columns: z.union([z.literal(2), z.literal(3)]).default(2),
+  items: z
+    .array(
+      z.object({
+        image: storyImageSchema,
+        caption: z.string().min(1).max(400).optional(),
+      }),
+    )
+    .min(2)
+    .max(6),
+  caption: z.string().min(1).max(400).optional(),
+  width: storyBlockWidthSchema.optional(),
+});
+
+/** Split media-and-prose layout block (image beside narrative text). */
+const storyMediaTextBlockSchema = z.object({
+  type: z.literal('mediaText'),
+  position: z.enum(['left', 'right']).default('left'),
+  image: storyImageSchema,
+  imageCaption: z.string().min(1).max(400).optional(),
+  heading: z.string().min(1).max(160).optional(),
+  text: z.string().min(1).max(2400),
+  width: storyBlockWidthSchema.optional(),
+});
+
+/** Archival or oral-history audio block with credit, rights, and optional transcript. */
+const storyAudioBlockSchema = z.object({
+  type: z.literal('audio'),
+  url: z.string().url(),
+  title: z.string().min(1).max(240),
+  speaker: z.string().min(1).max(160).optional(),
+  durationLabel: z.string().min(1).max(40).optional(),
+  transcript: z.string().min(1).max(10000).optional(),
+  caption: z.string().max(400).optional(),
+  credit: z.string().min(1).max(240),
+  rightsStatus: storyImageSchema.shape.rightsStatus,
+  objectPath: z.string().min(1).optional(),
 });
 
 /**
@@ -268,6 +324,10 @@ export const storyBodyBlockSchema = z.discriminatedUnion('type', [
   storyTableBlockSchema,
   storyVideoBlockSchema,
   storyDividerBlockSchema,
+  storyCalloutBlockSchema,
+  storyGalleryBlockSchema,
+  storyMediaTextBlockSchema,
+  storyAudioBlockSchema,
 ]);
 export type StoryBodyBlockDoc = z.infer<typeof storyBodyBlockSchema>;
 export type StoryVideoBlockDoc = Extract<StoryBodyBlockDoc, { type: 'video' }>;
@@ -385,7 +445,17 @@ export function storyBlockProseTexts(block: StoryBodyBlockDoc): string[] {
       return [block.caption, ...block.rows.flat()];
     case 'image':
     case 'video':
+    case 'audio':
       return block.caption ? [block.caption] : [];
+    case 'callout':
+      return [block.text];
+    case 'mediaText':
+      return [block.text, ...(block.imageCaption ? [block.imageCaption] : [])];
+    case 'gallery':
+      return [
+        ...(block.caption ? [block.caption] : []),
+        ...block.items.flatMap((item) => (item.caption ? [item.caption] : [])),
+      ];
     default:
       return [];
   }
@@ -412,6 +482,25 @@ export function storyBlockProseTexts(block: StoryBodyBlockDoc): string[] {
 export const storyFormatSchema = z.enum(['chapter', 'entry']);
 export type StoryFormat = z.infer<typeof storyFormatSchema>;
 
+export const STORY_LAYOUTS = [
+  'article',
+  'chapter',
+  'entry',
+  'visual_essay',
+  'dossier',
+  'timeline',
+  'profile',
+] as const;
+export const storyLayoutSchema = z.enum(STORY_LAYOUTS);
+export type StoryLayout = z.infer<typeof storyLayoutSchema>;
+
+export const storyLayoutConfigSchema = z.object({
+  coverPosture: z.enum(['banner', 'split', 'inset', 'none']).optional(),
+  showToc: z.boolean().optional(),
+  accentMode: z.enum(['standard', 'obsidian', 'paper']).optional(),
+});
+export type StoryLayoutConfigDoc = z.infer<typeof storyLayoutConfigSchema>;
+
 /**
  * Membership in an ordered collection (the presidential records, for instance).
  * `position` is the collection's own ordering key — presidency number, not publication
@@ -430,6 +519,15 @@ export const storyCollectionSchema = z.object({
 });
 export type StoryCollectionDoc = z.infer<typeof storyCollectionSchema>;
 
+export const STORY_CONTRIBUTOR_ROLES = [
+  'author',
+  'researcher',
+  'editor',
+  'fact_checker',
+  'visual_editor',
+] as const;
+export type StoryContributorRole = (typeof STORY_CONTRIBUTOR_ROLES)[number];
+
 /** Public credit snapshots contain no authentication or private contact information. */
 export const storyContributorSchema = z.object({
   id: z
@@ -439,12 +537,69 @@ export const storyContributorSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().trim().min(1).max(120),
   kind: z.enum(['person', 'editorial']),
-  roles: z
-    .array(z.enum(['author', 'researcher', 'editor']))
-    .min(1)
-    .max(3),
+  roles: z.array(z.enum(STORY_CONTRIBUTOR_ROLES)).min(1).max(5),
 });
 export type StoryContributorDoc = z.infer<typeof storyContributorSchema>;
+
+export const contributorLinkSchema = z.object({
+  label: z.string().trim().min(1).max(80),
+  url: z.string().url().max(2048),
+});
+export type ContributorLinkDoc = z.infer<typeof contributorLinkSchema>;
+
+/** Released public author/contributor profile projection (no account or private contact fields). */
+export const publicContributorProjectionSchema = z.object({
+  id: storyContributorSchema.shape.id,
+  name: storyContributorSchema.shape.name,
+  kind: storyContributorSchema.shape.kind,
+  displayTitle: z.string().max(160).default(''),
+  shortBio: z.string().max(400).default(''),
+  biography: z.string().max(2000).default(''),
+  location: z.string().max(160).default(''),
+  avatar: storyImageSchema.optional(),
+  links: z.array(contributorLinkSchema).max(12).default([]),
+  expertiseTags: z
+    .array(
+      z.object({
+        slug: z
+          .string()
+          .min(1)
+          .max(100)
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        label: z.string().min(1).max(80),
+      }),
+    )
+    .max(20)
+    .default([]),
+});
+export type PublicContributorProjectionDoc = z.infer<typeof publicContributorProjectionSchema>;
+
+export const TAG_CATEGORIES = [
+  'subject',
+  'era',
+  'theme',
+  'movement',
+  'place_type',
+  'format_lens',
+] as const;
+export const tagCategorySchema = z.enum(TAG_CATEGORIES);
+export type TagCategory = z.infer<typeof tagCategorySchema>;
+
+/** Released public taxonomy tag projection for `/topics/[slug]` and story/entity chips. */
+export const publicTagProjectionSchema = z.object({
+  id: z.string().uuid(),
+  slug: z
+    .string()
+    .min(1)
+    .max(100)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  label: z.string().trim().min(1).max(80),
+  description: z.string().max(1000).default(''),
+  category: tagCategorySchema.default('subject'),
+  aliases: z.array(z.string().trim().min(1).max(80)).max(24).default([]),
+  featured: z.boolean().default(false),
+});
+export type PublicTagProjectionDoc = z.infer<typeof publicTagProjectionSchema>;
 
 export const publicStoryProjectionSchema = z.object({
   id: z.string().min(1),
@@ -454,6 +609,8 @@ export const publicStoryProjectionSchema = z.object({
     .min(1)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   format: storyFormatSchema.default('chapter'),
+  layout: storyLayoutSchema.optional(),
+  layoutConfig: storyLayoutConfigSchema.optional(),
   title: z.string().min(1).max(160),
   summary: z.string().min(1).max(600),
   heroImage: storyImageSchema.optional(),

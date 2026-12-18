@@ -8,7 +8,9 @@ import {
   type StoryDraft,
   type EditorialStory,
   type EditorialContributor,
+  type EditorialContributorInput,
 } from '@repo/schemas';
+import { resolveStoryTagsInTx, syncAssetTagsInTx, writeStoryTagsInTx } from './tags-store';
 import { assertStaffPermission } from '../auth/staff-permissions';
 import type { ServerAdminIdentity } from '../auth/supabase-server';
 import type { AdminPermission } from '../auth/server-authorization';
@@ -45,7 +47,15 @@ export async function editorialWrite<T>(
     ? 'entity'
     : action.startsWith('contributor.')
       ? 'contributor'
-      : 'story';
+      : action.startsWith('tag.')
+        ? 'tag'
+        : action.startsWith('media.')
+          ? 'media'
+          : action.startsWith('source.')
+            ? 'source'
+            : action.startsWith('collection.')
+              ? 'collection'
+              : 'story';
   let value!: T;
   await commitWithAuditPostgres({
     auditEvent: {
@@ -95,20 +105,32 @@ export type ContributorListing = EditorialContributor & {
 export async function listContributors(actorUid?: string): Promise<ContributorListing[]> {
   return [
     ...(await queryPostgres<ContributorListing>(
-      `SELECT c.id,c.name,c.kind,c.biography,
+      `SELECT c.id, c.name, c.kind, c.biography,
+        c.display_title AS "displayTitle",
+        c.short_bio AS "shortBio",
+        c.location,
+        c.avatar_media_id::text AS "avatarMediaId",
+        c.links,
+        c.is_public AS "isPublic",
+        c.archived_at::text AS "archivedAt",
+        COALESCE(
+          (SELECT array_agg(ct.tag_id::text ORDER BY ct.created_at)
+           FROM reference.contributor_tags ct WHERE ct.contributor_id = c.id),
+          '{}'::text[]
+        ) AS "expertiseTagIds",
         (SELECT count(*)::int FROM reference.stories s
           WHERE s.archived_at IS NULL AND jsonb_typeof(s.contributors)='array'
             AND s.contributors @> jsonb_build_array(jsonb_build_object('id',c.id))) AS credited,
         EXISTS(SELECT 1 FROM access_control.contributor_accounts a
           WHERE a.contributor_id=c.id AND a.user_id::text=$1) AS "linkedToMe"
-      FROM reference.contributors c ORDER BY c.name`,
+      FROM reference.contributors c ORDER BY c.archived_at NULLS FIRST, c.name`,
       [actorUid ?? ''],
     )),
   ];
 }
 export async function saveContributor(
   actor: Actor,
-  input: EditorialContributor & { linkToMe?: boolean },
+  input: EditorialContributorInput & { linkToMe?: boolean },
   reason: string,
 ) {
   const parsed = editorialContributorMutationSchema.parse(input);
@@ -120,10 +142,39 @@ export async function saveContributor(
     reason,
     async (db) => {
       await db.query(
-        `INSERT INTO reference.contributors(id,name,kind,biography) VALUES($1,$2,$3,$4)
-      ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,biography=EXCLUDED.biography,updated_at=now()`,
-        [parsed.id, parsed.name, parsed.kind, parsed.biography],
+        `INSERT INTO reference.contributors(
+          id, name, kind, biography, display_title, short_bio, location,
+          avatar_media_id, links, is_public, archived_at
+        ) VALUES($1, $2, $3, $4, $5, $6, $7, $8::uuid, $9::jsonb, $10, $11::timestamptz)
+      ON CONFLICT(id) DO UPDATE SET
+        name = EXCLUDED.name,
+        kind = EXCLUDED.kind,
+        biography = EXCLUDED.biography,
+        display_title = EXCLUDED.display_title,
+        short_bio = EXCLUDED.short_bio,
+        location = EXCLUDED.location,
+        avatar_media_id = EXCLUDED.avatar_media_id,
+        links = EXCLUDED.links,
+        is_public = EXCLUDED.is_public,
+        archived_at = EXCLUDED.archived_at,
+        updated_at = now()`,
+        [
+          parsed.id,
+          parsed.name,
+          parsed.kind,
+          parsed.biography,
+          parsed.displayTitle,
+          parsed.shortBio,
+          parsed.location,
+          parsed.avatarMediaId ?? null,
+          JSON.stringify(parsed.links),
+          parsed.isPublic,
+          parsed.archivedAt ?? null,
+        ],
       );
+      if (input.expertiseTagIds !== undefined) {
+        await syncAssetTagsInTx(db, 'contributor', parsed.id, parsed.expertiseTagIds);
+      }
       if (parsed.linkToMe) {
         if (parsed.kind !== 'person') throw new Error('Only a person can link a staff account.');
         await db.query(
@@ -184,8 +235,13 @@ export async function readStory(slug: string): Promise<EditorialStory | null> {
     ),
   ]);
   const draft = storyDraftSchema.parse(rowToProjectionAuthoring(row));
+  const scheduledPublishAt =
+    row.scheduled_publish_at instanceof Date
+      ? row.scheduled_publish_at.toISOString()
+      : (row.scheduled_publish_at ?? null);
   return {
     archivedAt: row.archived_at,
+    scheduledPublishAt,
     activePublicReleaseId: publicRows[0]?.release_id ?? null,
     publication: publication[0] ?? null,
     blockers: await storyBlockers(draft),
@@ -220,8 +276,8 @@ export async function saveStory(
         'A newer revision was saved. Your edits are preserved; compare the latest version before saving.',
       );
     if (held.rows[0]?.archived_at) throw new Error('Restore this archived story before editing.');
-    const contributors = await db.query<EditorialContributor>(
-      'SELECT id,name,kind,biography FROM reference.contributors WHERE id=ANY($1::text[])',
+    const contributors = await db.query<Pick<EditorialContributor, 'id' | 'name' | 'kind'>>(
+      'SELECT id,name,kind FROM reference.contributors WHERE id=ANY($1::text[])',
       [draft.contributors.map((c) => c.id)],
     );
     if (new Set(draft.contributors.map((c) => c.id)).size !== draft.contributors.length)
@@ -262,12 +318,46 @@ export async function saveStory(
       if (conflict.rows.length)
         throw new Error('Another story already occupies this collection position.');
     }
+    const resolvedTags =
+      draft.tags.length > 0
+        ? await resolveStoryTagsInTx(db, draft.tags)
+        : { tagIds: [], canonicalLabels: [] };
+    draft.tags = [...resolvedTags.canonicalLabels];
     await db.query(UPSERT_SQL, [...upsertParams({ ...draft, status: 'draft' })]);
+    await writeStoryTagsInTx(db, draft.id, resolvedTags.tagIds);
     const saved = await db.query<{ revision: string }>(
       'SELECT revision FROM reference.stories WHERE id=$1',
       [draft.id],
     );
     return { id: draft.id, slug: draft.slug, revision: Number(saved.rows[0]!.revision) };
+  });
+}
+
+/** Set or clear a scheduled publication window without invalidating approval on the current revision. */
+export async function scheduleStoryPublication(
+  actor: Actor,
+  id: string,
+  expectedRevision: number,
+  scheduledPublishAt: string | null,
+  reason: string,
+) {
+  return editorialWrite(actor, 'publication:publish', id, 'story.schedule', reason, async (db) => {
+    const held = await db.query<{ revision: string; archived_at: string | null }>(
+      'SELECT revision, archived_at FROM reference.stories WHERE id=$1 FOR UPDATE',
+      [id],
+    );
+    const row = held.rows[0];
+    if (!row || Number(row.revision) !== expectedRevision) {
+      throw new EditorialConflict('The story changed. Reload before changing its schedule.');
+    }
+    if (row.archived_at) {
+      throw new Error('Restore this archived story before scheduling publication.');
+    }
+    await db.query(
+      'UPDATE reference.stories SET scheduled_publish_at=$2::timestamptz WHERE id=$1',
+      [id, scheduledPublishAt],
+    );
+    return { id, revision: expectedRevision, scheduledPublishAt };
   });
 }
 export async function storyBlockers(draft: StoryDraft, db?: pg.PoolClient): Promise<string[]> {

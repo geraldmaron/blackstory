@@ -209,6 +209,40 @@ export const newBlock = (type: StoryBodyBlockDoc['type']): StoryBodyBlockDoc => 
       image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' },
       caption: '',
     },
+    callout: {
+      type,
+      tone: 'note',
+      title: '',
+      text: '',
+    },
+    gallery: {
+      type,
+      columns: 2,
+      items: [
+        { image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' }, caption: '' },
+        { image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' }, caption: '' },
+      ],
+      caption: '',
+    },
+    mediaText: {
+      type,
+      position: 'left',
+      image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' },
+      imageCaption: '',
+      heading: '',
+      text: '',
+    },
+    audio: {
+      type,
+      url: '',
+      title: '',
+      speaker: '',
+      durationLabel: '',
+      transcript: '',
+      caption: '',
+      credit: '',
+      rightsStatus: 'public_domain',
+    },
   };
   return blocks[type] as StoryBodyBlockDoc;
 };

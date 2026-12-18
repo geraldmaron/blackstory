@@ -138,6 +138,10 @@ export type HydratedStoryTable = {
 };
 
 export type HydratedStoryVideo = Extract<StoryBodyBlockDoc, { type: 'video' }>;
+export type HydratedStoryCallout = Extract<StoryBodyBlockDoc, { type: 'callout' }>;
+export type HydratedStoryGallery = Extract<StoryBodyBlockDoc, { type: 'gallery' }>;
+export type HydratedStoryMediaText = Extract<StoryBodyBlockDoc, { type: 'mediaText' }>;
+export type HydratedStoryAudio = Extract<StoryBodyBlockDoc, { type: 'audio' }>;
 
 export type HydratedStoryDivider = { readonly type: 'divider' };
 
@@ -155,6 +159,10 @@ export type HydratedStoryBlock =
   | HydratedStoryImage
   | HydratedStoryTable
   | HydratedStoryVideo
+  | HydratedStoryCallout
+  | HydratedStoryGallery
+  | HydratedStoryMediaText
+  | HydratedStoryAudio
   | HydratedStoryDivider;
 
 export type HydratedStory = {
@@ -335,6 +343,10 @@ function hydrateBlock(
     case 'paragraph':
     case 'dispute':
     case 'video':
+    case 'callout':
+    case 'gallery':
+    case 'mediaText':
+    case 'audio':
     case 'divider':
       return block;
     case 'table':

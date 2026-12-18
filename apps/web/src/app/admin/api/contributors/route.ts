@@ -1,7 +1,7 @@
 import { authorizeAdminRoute } from '@/admin/auth/request-auth';
 import { editorialError, editorialBody } from '@/admin/editorial/http';
 import { listContributors, saveContributor } from '@/admin/editorial/store';
-import type { EditorialContributor } from '@repo/schemas';
+import type { EditorialContributorInput } from '@repo/schemas';
 export async function GET(request: Request) {
   try {
     await authorizeAdminRoute(request);
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     return Response.json({
       id: await saveContributor(
         a,
-        b.profile as EditorialContributor & { linkToMe?: boolean },
+        b.profile as EditorialContributorInput & { linkToMe?: boolean },
         String(b.reason ?? ''),
       ),
     });

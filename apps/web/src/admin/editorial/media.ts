@@ -71,11 +71,20 @@ export async function uploadEditorialMedia(
       )
         throw new Error('Image storage failed. Please retry.');
       const saved = await db.query<{ id: string }>(
-        `INSERT INTO reference.editorial_media(id,story_id,content_type,object_path,content_hash,byte_length,credit,rights_status,created_by)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(object_path) DO UPDATE SET object_path=EXCLUDED.object_path RETURNING id`,
-        [id, storyId, file.type, path, hash, bytes.length, credit, rights, actor.uid],
+        `INSERT INTO reference.media_assets(id,content_type,object_path,content_hash,byte_length,credit,rights_status,created_by)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT(object_path) DO UPDATE SET object_path=EXCLUDED.object_path
+         RETURNING id`,
+        [id, file.type, path, hash, bytes.length, credit, rights, actor.uid],
       );
-      return image(saved.rows[0]!.id);
+      const assetId = saved.rows[0]!.id;
+      await db.query(
+        `INSERT INTO reference.editorial_media(id,story_id,media_asset_id,content_type,object_path,content_hash,byte_length,credit,rights_status,created_by)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+         ON CONFLICT(object_path) DO UPDATE SET media_asset_id=EXCLUDED.media_asset_id`,
+        [assetId, storyId, assetId, file.type, path, hash, bytes.length, credit, rights, actor.uid],
+      );
+      return image(assetId);
     },
   );
 }

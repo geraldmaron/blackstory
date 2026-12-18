@@ -128,6 +128,36 @@ function toBlock(block: StoryBodyBlockDoc, citeNumber: ReadonlyMap<string, numbe
       return { type: 'webOnly', kind: 'video', caption: block.title };
     case 'divider':
       return { type: 'divider' };
+    case 'callout':
+      return {
+        type: 'quote',
+        runs: runs(block.text),
+        ...(block.title ? { attribution: block.title } : {}),
+      };
+    case 'gallery':
+      return block.items[0]
+        ? {
+            type: 'image',
+            image: toImage(block.items[0].image),
+            ...((block.caption ?? block.items[0].caption)
+              ? { caption: (block.caption ?? block.items[0].caption)! }
+              : {}),
+          }
+        : { type: 'divider' };
+    case 'mediaText':
+      return {
+        type: 'image',
+        image: toImage(block.image),
+        ...((block.imageCaption ?? block.heading)
+          ? { caption: (block.imageCaption ?? block.heading)! }
+          : {}),
+      };
+    case 'audio':
+      return {
+        type: 'webOnly',
+        kind: 'video',
+        caption: block.title,
+      };
   }
 }
 
@@ -173,7 +203,13 @@ export function toStoryV1(doc: PublicStoryProjectionDoc): StoryV1 {
     contributors: doc.contributors.map((contributor) => ({
       name: contributor.name,
       kind: contributor.kind,
-      roles: contributor.roles,
+      roles: [
+        ...new Set(
+          contributor.roles.map((role): 'author' | 'researcher' | 'editor' =>
+            role === 'fact_checker' ? 'researcher' : role === 'visual_editor' ? 'editor' : role,
+          ),
+        ),
+      ],
     })),
   };
 }

@@ -7,9 +7,12 @@ import {
   readStory,
   reviewStory,
   restoreStory,
+  scheduleStoryPublication,
   EditorialConflict,
   saveContributor,
+  listContributors,
 } from './store';
+import { listTags, mergeTags, saveTag, setAssetTags } from './tags-store';
 import { publishStory, rollbackStory } from './publish';
 import { seedActiveRelease } from './release-fixture';
 import { archiveStory, unarchiveStory } from './story-management';
@@ -550,6 +553,178 @@ test(
       assert.equal(doc.heroImage.credit, 'Controlled test image');
       assert.equal(doc.heroImage.url.includes('/public/public-media/'), true);
       assert.deepEqual(Buffer.from(await (await fetch(doc.heroImage.url)).arrayBuffer()), bytes);
+    } finally {
+      await __resetPostgresPoolForTests();
+    }
+  },
+);
+
+test(
+  'phase 1 taxonomy, rich contributor profiles, layouts, scheduling and release projections',
+  { skip: !connection },
+  async () => {
+    const pool = getPostgresPool(),
+      uid = randomUUID(),
+      storyId = `phase1_story_${randomUUID()}`,
+      entityId = `phase1_ent_${randomUUID()}`;
+    const actor = { uid, email: 'phase1-test@example.test', role: 'admin' as const };
+    try {
+      await pool.query(
+        'INSERT INTO auth.users(id,raw_app_meta_data) VALUES($1,\'{"app_role":"admin"}\')',
+        [uid],
+      );
+      await pool.query(
+        "INSERT INTO canonical.entities(id,kind,display_name) VALUES($1,'place','Phase 1 Tagged Place')",
+        [entityId],
+      );
+
+      // 1. Canonical tags + alias resolution + cross-asset merge
+      const primaryTag = await saveTag(
+        actor,
+        {
+          slug: `great-migration-${uid.slice(0, 8)}`,
+          label: 'Great Migration',
+          description: 'Movement of Black families north and west.',
+          category: 'movement',
+          aliases: ['The Great Migration'],
+          featured: true,
+        },
+        'Create canonical movement tag',
+      );
+      const duplicateTag = await saveTag(
+        actor,
+        {
+          slug: `migration-north-${uid.slice(0, 8)}`,
+          label: 'Northern Migration',
+          description: '',
+          category: 'subject',
+          aliases: [],
+          featured: false,
+        },
+        'Create duplicate tag for merge test',
+      );
+      await setAssetTags(actor, 'entity', entityId, [duplicateTag.id], 'Tag entity with duplicate');
+
+      // 2. Rich contributor profile with expertise tags
+      await saveContributor(
+        actor,
+        {
+          id: 'gerald-dagher',
+          name: 'Gerald Dagher',
+          kind: 'person',
+          displayTitle: 'Founder & Editor',
+          shortBio: 'Founder of BlackStory.',
+          biography: 'Expanded biography for Phase 1.',
+          location: 'Atlanta, GA',
+          links: [{ label: 'Site', url: 'https://blackstory.org' }],
+          isPublic: true,
+          expertiseTagIds: [duplicateTag.id],
+          linkToMe: true,
+        },
+        'Update Gerald profile with rich metadata',
+      );
+
+      // 3. Multi-layout story using alias tag ("The Great Migration" resolves to canonical "Great Migration")
+      const draft: StoryDraft = {
+        id: storyId,
+        slug: `phase1-${uid.slice(0, 8)}`,
+        title: 'Phase 1 Visual Essay',
+        summary: 'Verifies layouts, scheduling, canonical tags and rich contributors.',
+        format: 'chapter',
+        layout: 'visual_essay',
+        layoutConfig: { coverPosture: 'split', showToc: false },
+        publishedAt: '2026-12-17',
+        eraLabel: '1916–1970',
+        placeLabel: 'Chicago, Illinois',
+        body: [
+          {
+            type: 'callout',
+            tone: 'context',
+            title: 'Editorial note',
+            text: 'Backed by archival records. [ref:loc]',
+          },
+        ],
+        references: [{ id: 'loc', label: 'Library of Congress', url: 'https://www.loc.gov/' }],
+        tags: ['The Great Migration', 'Northern Migration'],
+        relatedEntityIds: [],
+        contributors: [
+          { id: 'gerald-dagher', name: 'Gerald Dagher', kind: 'person', roles: ['author'] },
+          { id: 'neo', name: 'Neo', kind: 'editorial', roles: ['researcher', 'fact_checker'] },
+        ],
+      };
+
+      const saved = await saveStory(actor, draft, 0, 'Create phase 1 visual essay');
+      assert.equal(saved.revision, 1);
+
+      const loaded = (await readStory(storyId))!;
+      assert.equal(loaded.draft.layout, 'visual_essay');
+      assert.equal(loaded.draft.layoutConfig?.coverPosture, 'split');
+      // Alias resolved to canonical label
+      assert.deepEqual(loaded.draft.tags, ['Great Migration', 'Northern Migration']);
+
+      // Merge duplicateTag -> primaryTag and verify joins + denormalized story tags update atomically
+      await mergeTags(actor, duplicateTag.id, primaryTag.id, 'Consolidate migration tags');
+      const allTags = await listTags();
+      const survivor = allTags.find((t) => t.id === primaryTag.id)!;
+      assert.ok(survivor.aliases.includes('Northern Migration'));
+      assert.equal(survivor.usage.entities >= 1, true);
+      assert.equal(survivor.usage.stories >= 1, true);
+      assert.equal(survivor.usage.contributors >= 1, true);
+
+      const contributors = await listContributors(uid);
+      const gerald = contributors.find((c) => c.id === 'gerald-dagher')!;
+      assert.equal(gerald.displayTitle, 'Founder & Editor');
+      assert.equal(gerald.linkedToMe, true);
+      assert.ok(gerald.expertiseTagIds.includes(primaryTag.id));
+
+      // 4. Approve and schedule publication — scheduling must NOT bump revision or clear approval
+      const afterMerge = (await readStory(storyId))!;
+      await reviewStory(actor, storyId, afterMerge.revision, 'approved', 'Ready for release', {
+        facts: true,
+        rights: true,
+        prose: true,
+      });
+      const scheduledAt = '2027-01-15T14:00:00.000Z';
+      await scheduleStoryPublication(
+        actor,
+        storyId,
+        afterMerge.revision,
+        scheduledAt,
+        'Schedule release window',
+      );
+      const scheduled = (await readStory(storyId))!;
+      assert.equal(scheduled.revision, afterMerge.revision);
+      assert.equal(scheduled.review?.decision, 'approved');
+      assert.ok(scheduled.scheduledPublishAt);
+
+      // 5. Publish story and verify release_contributors, release_tags, release_tag_assignments
+      await seedActiveRelease(pool);
+      const published = await publishStory(
+        actor,
+        storyId,
+        scheduled.revision,
+        'Publish phase 1 story',
+      );
+
+      const relContributors = await pool.query(
+        'SELECT payload FROM published.release_contributors WHERE release_id=$1 AND contributor_id=$2',
+        [published.releaseId, 'gerald-dagher'],
+      );
+      assert.equal(relContributors.rows[0].payload.displayTitle, 'Founder & Editor');
+      assert.equal(relContributors.rows[0].payload.shortBio, 'Founder of BlackStory.');
+
+      const relTags = await pool.query(
+        'SELECT payload FROM published.release_tags WHERE release_id=$1 AND tag_id=$2::uuid',
+        [published.releaseId, primaryTag.id],
+      );
+      assert.equal(relTags.rows[0].payload.label, 'Great Migration');
+
+      const relAssignments = await pool.query(
+        `SELECT asset_type, asset_id FROM published.release_tag_assignments
+         WHERE release_id=$1 AND tag_id=$2::uuid AND asset_type='story' AND asset_id=$3`,
+        [published.releaseId, primaryTag.id, storyId],
+      );
+      assert.equal(relAssignments.rows.length, 1);
     } finally {
       await __resetPostgresPoolForTests();
     }
