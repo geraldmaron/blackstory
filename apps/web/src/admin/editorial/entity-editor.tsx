@@ -1,10 +1,10 @@
 'use client';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { AdminRecordPicker } from '@/components/patterns/admin-record-picker';
-import { useState } from 'react';
-import { Button } from 'baseui/button';
-import { Checkbox } from 'baseui/checkbox';
-import { Notification } from 'baseui/notification';
+
+void React;
+import { AdminButton } from '@repo/ui/admin';
 import { TextField, TextAreaField, ChoiceField } from '../design-system/fields';
 import { useRouter } from 'next/navigation';
 import { RELATIONSHIP_TYPES } from '@repo/schemas/relationship-vocabulary';
@@ -12,7 +12,9 @@ import type { EntityEditorialProposal } from '@repo/schemas';
 import type { readEntityEditorial } from './entities';
 import { useAdminAuth } from '../auth/AdminAuthProvider';
 import { staffRoleHasPermission } from '../auth/staff-permissions';
+
 type Details = NonNullable<Awaited<ReturnType<typeof readEntityEditorial>>>;
+
 export function EntityEditorialEditor({
   entityId,
   details,
@@ -32,6 +34,7 @@ export function EntityEditorialEditor({
   });
   const [reason, setReason] = useState(''),
     [message, setMessage] = useState(''),
+    [messageTone, setMessageTone] = useState<'info' | 'error'>('info'),
     [busy, setBusy] = useState(false),
     [confirmedProposal, setConfirmedProposal] = useState<string | null>(null);
   const [recordNames, setRecordNames] = useState<Record<string, string>>({});
@@ -48,9 +51,11 @@ export function EntityEditorialEditor({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
+      setMessageTone('info');
       setMessage('Saved. The public release is unchanged.');
       router.refresh();
     } catch (error) {
+      setMessageTone('error');
       setMessage(
         error instanceof Error
           ? error.message
@@ -127,9 +132,9 @@ export function EntityEditorialEditor({
                 })
               }
             />
-            <Button
-              kind="tertiary"
-              size="compact"
+            <AdminButton
+              variant="ghost"
+              size="sm"
               disabled={
                 !editable ||
                 busy ||
@@ -149,20 +154,22 @@ export function EntityEditorialEditor({
               }
             >
               Remove evidence
-            </Button>
+            </AdminButton>
           </fieldset>
         ))}
-        <Button
-          kind="secondary"
-          onClick={() =>
-            setProposal({
-              ...proposal,
-              evidence: [...proposal.evidence, { url: '', title: '', excerpt: '' }],
-            })
-          }
-        >
-          Add evidence
-        </Button>
+        <div className="ds-adm-row">
+          <AdminButton
+            variant="secondary"
+            onClick={() =>
+              setProposal({
+                ...proposal,
+                evidence: [...proposal.evidence, { url: '', title: '', excerpt: '' }],
+              })
+            }
+          >
+            Add evidence
+          </AdminButton>
+        </div>
         {proposal.relationships.map((relation, i) => (
           <fieldset key={i}>
             <legend>Proposed historical relationship {i + 1}</legend>
@@ -231,8 +238,8 @@ export function EntityEditorialEditor({
                 })
               }
             />
-            <Button
-              kind="secondary"
+            <AdminButton
+              variant="secondary"
               onClick={() =>
                 setProposal({
                   ...proposal,
@@ -241,31 +248,42 @@ export function EntityEditorialEditor({
               }
             >
               Remove proposed relationship
-            </Button>
+            </AdminButton>
           </fieldset>
         ))}
-        <Button
-          kind="secondary"
-          onClick={() =>
-            setProposal({
-              ...proposal,
-              relationships: [
-                ...proposal.relationships,
-                { targetId: '', predicate: 'related_to', statement: '', evidenceIndex: 0 },
-              ],
-            })
-          }
-        >
-          Propose historical relationship
-        </Button>
-        <Button
-          kind="secondary"
-          onClick={() => void send('/admin/api/editorial/entities/proposals', { proposal, reason })}
-        >
-          Save proposal for review
-        </Button>
+        <div className="ds-adm-row">
+          <AdminButton
+            variant="secondary"
+            onClick={() =>
+              setProposal({
+                ...proposal,
+                relationships: [
+                  ...proposal.relationships,
+                  { targetId: '', predicate: 'related_to', statement: '', evidenceIndex: 0 },
+                ],
+              })
+            }
+          >
+            Propose historical relationship
+          </AdminButton>
+          <AdminButton
+            variant="primary"
+            onClick={() =>
+              void send('/admin/api/editorial/entities/proposals', { proposal, reason })
+            }
+          >
+            Save proposal for review
+          </AdminButton>
+        </div>
       </fieldset>
-      {message && <Notification>{message}</Notification>}
+      {message ? (
+        <p
+          role={messageTone === 'error' ? 'alert' : 'status'}
+          className={messageTone === 'error' ? 'ds-adm-alert ds-adm-alert--error' : 'ds-adm-alert'}
+        >
+          {message}
+        </p>
+      ) : null}
       <h3>Pending and previous proposals</h3>
       {details.proposals.length === 0 ? (
         <p>No editorial proposals.</p>
@@ -295,42 +313,48 @@ export function EntityEditorialEditor({
               ))}
             </ul>
             {reviewer && item.status === 'quarantined' && (
-              <>
-                <Checkbox
-                  checked={confirmedProposal === item.id}
-                  disabled={busy}
-                  onChange={(event) =>
-                    setConfirmedProposal(event.currentTarget.checked ? item.id : null)
-                  }
-                >
-                  I reviewed every statement, source and relationship for accuracy and dignity.
-                </Checkbox>
-                <Button
-                  kind="secondary"
-                  disabled={busy || confirmedProposal !== item.id || !reason.trim()}
-                  onClick={() =>
-                    void send(`/admin/api/editorial/entities/proposals/${item.id}/review`, {
-                      reason,
-                      confirmed: confirmedProposal === item.id,
-                      decision: 'approved',
-                    })
-                  }
-                >
-                  Apply reviewed proposal to canonical
-                </Button>
-                <Button
-                  kind="secondary"
-                  disabled={busy || !reason.trim()}
-                  onClick={() =>
-                    void send(`/admin/api/editorial/entities/proposals/${item.id}/review`, {
-                      reason,
-                      decision: 'rejected',
-                    })
-                  }
-                >
-                  Reject proposal
-                </Button>
-              </>
+              <div className="ds-adm-stack">
+                <label className="ds-adm-check">
+                  <input
+                    type="checkbox"
+                    checked={confirmedProposal === item.id}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setConfirmedProposal(event.currentTarget.checked ? item.id : null)
+                    }
+                  />
+                  <span>
+                    I reviewed every statement, source and relationship for accuracy and dignity.
+                  </span>
+                </label>
+                <div className="ds-adm-row">
+                  <AdminButton
+                    variant="primary"
+                    disabled={busy || confirmedProposal !== item.id || !reason.trim()}
+                    onClick={() =>
+                      void send(`/admin/api/editorial/entities/proposals/${item.id}/review`, {
+                        reason,
+                        confirmed: confirmedProposal === item.id,
+                        decision: 'approved',
+                      })
+                    }
+                  >
+                    Apply reviewed proposal to canonical
+                  </AdminButton>
+                  <AdminButton
+                    variant="danger"
+                    disabled={busy || !reason.trim()}
+                    onClick={() =>
+                      void send(`/admin/api/editorial/entities/proposals/${item.id}/review`, {
+                        reason,
+                        decision: 'rejected',
+                      })
+                    }
+                  >
+                    Reject proposal
+                  </AdminButton>
+                </div>
+              </div>
             )}
           </details>
         ))

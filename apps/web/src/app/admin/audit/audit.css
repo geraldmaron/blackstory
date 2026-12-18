@@ -1,0 +1,65 @@
+/* Audit log desk. Flat matte, tokens only. */
+.audit__time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+}
+
+.audit__action-cell {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+
+.audit__action-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.audit__actor-cell {
+  display: grid;
+  gap: var(--ds-space-1);
+  justify-items: start;
+}
+
+.audit__actor-id {
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+}
+
+.audit__subject-cell {
+  display: grid;
+  gap: var(--ds-space-1);
+  font-size: var(--ds-text-micro);
+}
+
+.audit__subject-link {
+  color: var(--ds-accent);
+  text-decoration: none;
+}
+
+.audit__subject-link:hover {
+  text-decoration: underline;
+}
+
+.audit__reason {
+  line-height: var(--ds-leading-body);
+  color: var(--ds-ink);
+}
+
+.audit__quick-categories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-3);
+}
+
+.audit__quick-label {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-mono);
+  color: var(--ds-ink-subtle);
+}

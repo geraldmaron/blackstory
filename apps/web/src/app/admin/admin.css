@@ -15,139 +15,477 @@ body {
   color: var(--ds-ink, #0a0a0a);
 }
 
-.admin-login,
+.admin-login {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--ds-space-6);
+  background-color: var(--ds-canvas);
+  background-image: var(--ds-texture-paper);
+}
+
+[data-theme='dark'] .admin-login {
+  background-image: none;
+}
+
+.admin-login__stage {
+  width: min(62rem, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  overflow: hidden;
+  background: var(--ds-surface);
+}
+
+@media (min-width: 64rem) {
+  .admin-login__stage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 36rem;
+  }
+}
+
+.admin-login__showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ds-reg-ink);
+  color: var(--ds-reg-paper);
+  overflow: hidden;
+}
+
+.admin-login__showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/brand/textures/obsidian-patina.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.admin-login__showcase::after {
+  content: '';
+  position: absolute;
+  right: -2rem;
+  bottom: -2rem;
+  width: 18rem;
+  height: 18rem;
+  background-image: url('/brand/motifs/contours.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.admin-login__bands {
+  position: relative;
+  z-index: var(--ds-z-content);
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  height: var(--ds-band-w);
+}
+
+.admin-login__band--sand {
+  background: var(--ds-reg-sand);
+}
+
+.admin-login__band--copper {
+  background: var(--ds-reg-copper);
+}
+
+.admin-login__showcase-inner {
+  position: relative;
+  z-index: var(--ds-z-content);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-8);
+}
+
+.admin-login__showcase-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+
+.admin-login__brand {
+  display: block;
+  width: 11.5rem;
+  height: auto;
+  margin: 0 0 var(--ds-space-3);
+}
+
+.admin-login__showcase-kicker {
+  margin: 0;
+  font-family: var(--ds-font-mono), ui-monospace, monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-reg-sand);
+}
+
+.admin-login__showcase-headline {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: var(--ds-text-display-2);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: var(--ds-tracking-display);
+  color: var(--ds-reg-paper);
+}
+
+.admin-login__showcase-sub {
+  margin: 0;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.5;
+  color: var(--ds-fixed-stone);
+}
+
+.admin-login__pillars {
+  list-style: none;
+  margin: 0;
+  padding: var(--ds-space-4) 0 0;
+  border-top: 1px solid var(--ds-reg-ink-hover);
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.admin-login__pillar {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+
+.admin-login__pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--ds-reg-copper-ink);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-reg-ink-elev);
+  color: var(--ds-reg-copper);
+  font-size: var(--ds-text-caption);
+}
+
+.admin-login__pillar-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-login__pillar-copy strong {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  color: var(--ds-reg-paper);
+}
+
+.admin-login__pillar-copy span {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  line-height: 1.45;
+  color: var(--ds-fixed-stone);
+}
+
+.admin-login__showcase-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-reg-ink-hover);
+  font-family: var(--ds-font-mono), ui-monospace, monospace;
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-fixed-stone);
+}
+
+.admin-login__public-link {
+  color: var(--ds-reg-sand);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ds-reg-copper-ink);
+  padding-bottom: 1px;
+  transition:
+    color var(--ds-duration-fast) var(--ds-ease-entrance),
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.admin-login__public-link:hover {
+  color: var(--ds-reg-paper);
+  border-color: var(--ds-reg-copper);
+}
+
+.admin-login__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ds-surface-raised);
+  padding: var(--ds-space-8);
+}
+
+.admin-login__panel--loading {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  min-height: 16rem;
+}
+
+.admin-login__panel-inner {
+  width: min(23rem, 100%);
+}
+
 .admin-home {
   flex: 1;
   display: grid;
   place-items: center;
-  padding: var(--ds-space-6, 1.5rem);
+  padding: var(--ds-space-6);
 }
 
-.admin-login__panel,
 .admin-home__panel {
   width: min(28rem, 100%);
-  background: var(--ds-surface, #fbf8f2);
-  border: 1px solid var(--ds-rule, #d7d0c4);
-  border-radius: var(--ds-radius-md, 16px);
-  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-rule);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-space-8);
 }
 
-.admin-login__brand,
 .admin-home__brand {
   display: block;
   width: min(14rem, 100%);
   height: auto;
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--ds-space-6);
 }
 
 .admin-login__eyebrow,
 .admin-home__eyebrow {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--ds-space-2);
   font-family: var(--ds-font-mono), ui-monospace, monospace;
-  font-size: var(--ds-text-caption);
-  letter-spacing: 0.04em;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ds-ink-subtle, #6d675f);
+  color: var(--ds-accent);
 }
 
 .admin-login__title,
 .admin-home__title {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--ds-space-2);
   font-family: var(--ds-font-display), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  line-height: 1.15;
-  color: var(--ds-ink, #0a0a0a);
+  font-weight: var(--ds-weight-headline);
+  font-size: var(--ds-text-display-2);
+  line-height: var(--ds-leading-title);
+  letter-spacing: var(--ds-tracking-display);
+  color: var(--ds-ink);
 }
 
 .admin-login__lede,
 .admin-home__lede {
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--ds-space-6);
   font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--ds-ink, #0a0a0a);
+  font-size: var(--ds-text-body-sm);
+  line-height: var(--ds-leading-body);
+  color: var(--ds-ink-muted);
 }
 
 .admin-home__status {
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--ds-space-6);
   font-family: var(--ds-font-mono), ui-monospace, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--ds-text-caption);
   line-height: 1.45;
-  color: var(--ds-ink-subtle, #6d675f);
+  color: var(--ds-ink-subtle);
 }
 
 .admin-login__alert {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--ds-rule, #d7d0c4);
-  border-radius: var(--ds-radius-sm, 8px);
-  background: var(--ds-canvas, #f4efe5);
+  margin: 0 0 var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--ds-error-border);
+  border-left-width: 3px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-error-bg);
+  color: var(--ds-error-fg);
   font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: 0.9375rem;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.45;
 }
 
 .admin-login__form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--ds-space-4);
 }
 
 .admin-login__field {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--ds-space-2);
 }
 
 .admin-login__label {
-  font-family: var(--ds-font-sans), sans-serif;
-  font-size: 0.8125rem;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--ds-ink-subtle, #6d675f);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  color: var(--ds-ink);
 }
 
-/* Sign-in is where a phone arrives, and a narrow desktop window reports a fine pointer, so the
-   dense 32px desk rule must not decide here: fields, the show-password toggle and the submit
-   button keep 44px targets whatever the pointer type. */
-.admin-base-shell .admin-login {
-  --adm-h: 44px;
-}
-
-.admin-base-shell .admin-login [data-baseweb='input'],
-.admin-base-shell .admin-login [data-baseweb='button'] {
-  min-height: 44px;
-}
-
-/* The wrapper alone is not the target: BaseUI sizes the native input to its own padding and line
-   height (40px), and only the password field grows past that because of its toggle button. The
-   native email input, which is what a finger lands on, takes the 44px floor itself. */
-.admin-base-shell .admin-login [data-baseweb='base-input'],
-.admin-base-shell .admin-login [data-baseweb='input'] input {
-  min-height: 44px;
+.admin-login__input {
+  width: 100%;
+  min-height: 2.75rem;
   box-sizing: border-box;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-border-control);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.4;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance);
 }
 
-.admin-base-shell .admin-login [data-baseweb='input'] button {
-  min-width: 44px;
-  min-height: 44px;
+.admin-login__input::placeholder {
+  color: var(--ds-ink-subtle);
+  opacity: 0.72;
+}
+
+.admin-login__input:hover:not(:disabled) {
+  border-color: var(--ds-ink);
+  background: var(--ds-surface);
+}
+
+.admin-login__input:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+  border-color: var(--ds-accent);
+  background: var(--ds-surface);
+}
+
+.admin-login__input[aria-invalid='true'] {
+  border-color: var(--ds-error-border);
+}
+
+.admin-login__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-login__password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-login__input--password {
+  padding-right: 3rem;
+}
+
+.admin-login__password-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: var(--ds-ink-subtle);
+  cursor: pointer;
+  transition:
+    color var(--ds-duration-fast) var(--ds-ease-entrance),
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.admin-login__password-toggle:hover:not(:disabled) {
+  color: var(--ds-ink);
+  background: var(--ds-surface-sunken);
+}
+
+.admin-login__password-toggle:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 1px;
 }
 
 /* Reserves one line so the live status appearing never shifts the button. */
 .admin-login__status {
   margin: 0;
   min-height: 1.5em;
-  font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: 0.9375rem;
+  font-family: var(--ds-font-mono), ui-monospace, monospace;
+  font-size: var(--ds-text-caption);
   line-height: 1.5;
-  color: var(--ds-ink-subtle, #6d675f);
+  color: var(--ds-ink-subtle);
 }
 
 .admin-login__actions,
 .admin-home__actions {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--ds-space-2);
+}
+
+.admin-login__submit {
+  width: 100%;
+  min-height: 2.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-5);
+  border: 1px solid var(--ds-primary-bg);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-primary-bg);
+  color: var(--ds-primary-ink);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    transform var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.admin-login__submit:hover:not(:disabled) {
+  background: var(--ds-primary-hover);
+  border-color: var(--ds-primary-hover);
+}
+
+.admin-login__submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.admin-login__submit:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.admin-login__submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-login__submit-icon {
+  font-size: var(--ds-text-caption);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.admin-login__submit:hover:not(:disabled) .admin-login__submit-icon {
+  transform: translateX(2px);
 }
 
 .admin-login__actions .ds-button,

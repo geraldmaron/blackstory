@@ -1,19 +1,41 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AdminBadge, AdminButton, AdminDialog, AdminDrawer } from '@repo/ui/admin';
+import {
+  AdminBadge,
+  AdminButton,
+  AdminDialog,
+  AdminDrawer,
+  type AdminBadgeTone,
+} from '@repo/ui/admin';
 import type { EditorialMediaAsset } from '@repo/schemas';
 import { useAdminAuth } from '../auth/AdminAuthProvider';
 import { staffRoleHasPermission } from '../auth/staff-permissions';
 import { mediaAssetPreviewSrc } from '../components/MediaPickerModal';
 import { TagCombobox } from '../components/TagCombobox';
+import { StatGrid, StatTile } from '../design-system/ui';
 import type { TagListing } from './tags-store';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function rightsTone(status: EditorialMediaAsset['rightsStatus']): AdminBadgeTone {
+  if (status === 'public_domain') return 'success';
+  if (status === 'licensed') return 'accent';
+  return 'warning';
+}
+
+function resolveCopyUrl(asset: EditorialMediaAsset): string {
+  if (asset.publicUrl) return asset.publicUrl;
+  const preview = mediaAssetPreviewSrc(asset);
+  if (typeof window !== 'undefined' && preview.startsWith('/')) {
+    return `${window.location.origin}${preview}`;
+  }
+  return preview;
 }
 
 export function MediaLibraryDesk({
@@ -34,6 +56,37 @@ export function MediaLibraryDesk({
   const [tagFilter, setTagFilter] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [banner, setBanner] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reloadAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      reloadAbortRef.current?.abort();
+    };
+  }, []);
+
+  const copyValue = useCallback(async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 1800);
+    } catch {
+      setBanner('Could not copy URL to clipboard.');
+    }
+  }, []);
+
+  const hasFilters = Boolean(search.trim() || typeFilter !== 'all' || tagFilter);
+
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setTypeFilter('all');
+    setTagFilter('');
+  }, []);
 
   // Selected asset inspector drawer
   const [selected, setSelected] = useState<EditorialMediaAsset | null>(null);
@@ -82,6 +135,20 @@ export function MediaLibraryDesk({
     });
   }, [assets, search, typeFilter, tagFilter]);
 
+  const summaryStats = useMemo(() => {
+    let publicDomain = 0;
+    let restricted = 0;
+    let privateDrafts = 0;
+    let totalBytes = 0;
+    for (const asset of assets) {
+      totalBytes += asset.byteLength;
+      if (asset.rightsStatus === 'public_domain') publicDomain += 1;
+      else restricted += 1;
+      if (!asset.publicUrl) privateDrafts += 1;
+    }
+    return { publicDomain, restricted, privateDrafts, totalBytes };
+  }, [assets]);
+
   function openInspector(asset: EditorialMediaAsset) {
     setSelected(asset);
     setEditTitle(asset.title);
@@ -95,13 +162,21 @@ export function MediaLibraryDesk({
   }
 
   async function reloadAssets() {
-    const token = await getIdToken();
-    const res = await fetch('/admin/api/media?limit=200', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return;
-    const data = (await res.json().catch(() => null)) as { items?: EditorialMediaAsset[] } | null;
-    if (Array.isArray(data?.items)) setAssets(data.items);
+    reloadAbortRef.current?.abort();
+    const controller = new AbortController();
+    reloadAbortRef.current = controller;
+    try {
+      const token = await getIdToken();
+      const res = await fetch('/admin/api/media?limit=200', {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      });
+      if (!res.ok || controller.signal.aborted) return;
+      const data = (await res.json().catch(() => null)) as { items?: EditorialMediaAsset[] } | null;
+      if (!controller.signal.aborted && Array.isArray(data?.items)) setAssets(data.items);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+    }
   }
 
   async function handleUpload() {
@@ -194,6 +269,31 @@ export function MediaLibraryDesk({
 
   return (
     <div className="ds-adm-stack">
+      <StatGrid label="Rights and release breakdown">
+        <StatTile
+          label="Matching filter"
+          value={filtered.length.toLocaleString()}
+          hint={`of ${assets.length.toLocaleString()} loaded assets`}
+        />
+        <StatTile
+          label="Public domain"
+          value={summaryStats.publicDomain.toLocaleString()}
+          hint="cleared for archive reuse"
+        />
+        <StatTile
+          label="Licensed or fair use"
+          value={summaryStats.restricted.toLocaleString()}
+          tone={summaryStats.restricted > 0 ? 'attention' : 'muted'}
+          hint="verify rights before release"
+        />
+        <StatTile
+          label="Private drafts"
+          value={summaryStats.privateDrafts.toLocaleString()}
+          tone={summaryStats.privateDrafts > 0 ? 'default' : 'muted'}
+          hint={`${formatBytes(summaryStats.totalBytes)} total storage`}
+        />
+      </StatGrid>
+
       {banner ? (
         <p className="ds-adm-alert" role="status">
           {banner}
@@ -244,8 +344,16 @@ export function MediaLibraryDesk({
                 </option>
               ))}
             </select>
+            {hasFilters ? (
+              <AdminButton variant="ghost" size="sm" onClick={clearFilters}>
+                Clear search
+              </AdminButton>
+            ) : null}
           </div>
           <div className="ds-adm-row">
+            <span className="ds-mono" style={{ fontSize: 12, color: 'var(--ds-ink-subtle)' }}>
+              {filtered.length} of {assets.length}
+            </span>
             <AdminButton
               size="sm"
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
@@ -280,50 +388,93 @@ export function MediaLibraryDesk({
             <p className="ds-adm-field__hint" style={{ marginBottom: 12 }}>
               No media assets match this filter.
             </p>
-            {canWrite ? (
-              <AdminButton variant="primary" size="sm" onClick={() => setUploadOpen(true)}>
-                Upload first asset
-              </AdminButton>
-            ) : null}
+            <div className="ds-adm-row" style={{ justifyContent: 'center', gap: 8 }}>
+              {hasFilters ? (
+                <AdminButton variant="secondary" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </AdminButton>
+              ) : null}
+              {canWrite ? (
+                <AdminButton variant="primary" size="sm" onClick={() => setUploadOpen(true)}>
+                  Upload first asset
+                </AdminButton>
+              ) : null}
+            </div>
           </div>
         ) : viewMode === 'grid' ? (
           <div style={{ padding: 16 }}>
             <div className="ds-adm-media-grid">
               {filtered.map((asset) => {
                 const isImage = asset.contentType.startsWith('image/');
+                const urlCopyKey = `grid:${asset.id}`;
                 return (
-                  <button
-                    key={asset.id}
-                    type="button"
-                    className="ds-adm-media-card"
-                    onClick={() => openInspector(asset)}
-                  >
-                    <div className="ds-adm-media-card__thumb">
-                      {isImage ? (
-                        /* eslint-disable-next-line @next/next/no-img-element -- authenticated admin preview route */
-                        <img
-                          src={mediaAssetPreviewSrc(asset)}
-                          alt={asset.altText || asset.title || 'Asset preview'}
-                        />
-                      ) : (
-                        <span>{asset.contentType}</span>
-                      )}
-                    </div>
-                    <div className="ds-adm-media-card__meta">
-                      <span className="ds-adm-media-card__title">
-                        {asset.title || asset.altText || 'Untitled asset'}
-                      </span>
-                      <span className="ds-adm-media-card__credit">{asset.credit}</span>
-                      <div className="ds-adm-row" style={{ gap: 6, marginTop: 4 }}>
-                        <AdminBadge tone={asset.publicUrl ? 'success' : 'default'}>
-                          {asset.publicUrl ? 'Released' : 'Private'}
-                        </AdminBadge>
-                        <AdminBadge tone="muted">
-                          {asset.rightsStatus.replaceAll('_', ' ')}
-                        </AdminBadge>
+                  <article key={asset.id} className="ds-adm-media-card">
+                    <button
+                      type="button"
+                      onClick={() => openInspector(asset)}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        flex: 1,
+                        width: '100%',
+                        padding: 0,
+                        border: 0,
+                        background: 'transparent',
+                        color: 'inherit',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <div className="ds-adm-media-card__thumb">
+                        {isImage ? (
+                          /* eslint-disable-next-line @next/next/no-img-element -- authenticated admin preview route */
+                          <img
+                            src={mediaAssetPreviewSrc(asset)}
+                            alt={asset.altText || asset.title || 'Asset preview'}
+                          />
+                        ) : (
+                          <span>{asset.contentType}</span>
+                        )}
                       </div>
+                      <div className="ds-adm-media-card__meta">
+                        <span className="ds-adm-media-card__title">
+                          {asset.title || asset.altText || 'Untitled asset'}
+                        </span>
+                        <span className="ds-adm-media-card__credit">{asset.credit}</span>
+                        <div className="ds-adm-row" style={{ gap: 6, marginTop: 4 }}>
+                          <AdminBadge tone={asset.publicUrl ? 'success' : 'default'}>
+                            {asset.publicUrl ? 'Released' : 'Private'}
+                          </AdminBadge>
+                          <AdminBadge tone={rightsTone(asset.rightsStatus)}>
+                            {asset.rightsStatus.replaceAll('_', ' ')}
+                          </AdminBadge>
+                        </div>
+                      </div>
+                    </button>
+                    <div
+                      className="ds-adm-row"
+                      style={{
+                        justifyContent: 'space-between',
+                        padding: '6px 10px',
+                        borderTop: '1px solid var(--ds-border)',
+                      }}
+                    >
+                      <span
+                        className="ds-mono"
+                        style={{ fontSize: 11, color: 'var(--ds-ink-subtle)' }}
+                      >
+                        {formatBytes(asset.byteLength)}
+                      </span>
+                      <AdminButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void copyValue(urlCopyKey, resolveCopyUrl(asset))}
+                        aria-label={`Copy URL for ${asset.title || asset.id}`}
+                      >
+                        {copiedKey === urlCopyKey ? 'Copied' : 'Copy URL'}
+                      </AdminButton>
                     </div>
-                  </button>
+                  </article>
                 );
               })}
             </div>
@@ -340,47 +491,61 @@ export function MediaLibraryDesk({
                   <th scope="col">Tags</th>
                   <th scope="col">Size</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((asset) => (
-                  <tr
-                    key={asset.id}
-                    className="ds-adm-table__row--interactive"
-                    onClick={() => openInspector(asset)}
-                  >
-                    <td>
-                      <strong>{asset.title || asset.altText || 'Untitled asset'}</strong>
-                      <div
-                        className="ds-mono"
-                        style={{ fontSize: 11.5, color: 'var(--ds-ink-subtle)' }}
-                      >
-                        {asset.id}
-                      </div>
-                    </td>
-                    <td className="ds-mono">{asset.contentType}</td>
-                    <td>{asset.credit}</td>
-                    <td>
-                      <AdminBadge tone="muted">
-                        {asset.rightsStatus.replaceAll('_', ' ')}
-                      </AdminBadge>
-                    </td>
-                    <td>
-                      {asset.tagIds.length > 0
-                        ? asset.tagIds
-                            .map((id) => tagById.get(id)?.label)
-                            .filter(Boolean)
-                            .join(', ')
-                        : 'None'}
-                    </td>
-                    <td className="ds-mono">{formatBytes(asset.byteLength)}</td>
-                    <td>
-                      <AdminBadge tone={asset.publicUrl ? 'success' : 'default'}>
-                        {asset.publicUrl ? 'Released' : 'Private'}
-                      </AdminBadge>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map((asset) => {
+                  const urlCopyKey = `table:${asset.id}`;
+                  return (
+                    <tr
+                      key={asset.id}
+                      className="ds-adm-table__row--interactive"
+                      onClick={() => openInspector(asset)}
+                    >
+                      <td>
+                        <strong>{asset.title || asset.altText || 'Untitled asset'}</strong>
+                        <div
+                          className="ds-mono"
+                          style={{ fontSize: 11.5, color: 'var(--ds-ink-subtle)' }}
+                        >
+                          {asset.id}
+                        </div>
+                      </td>
+                      <td className="ds-mono">{asset.contentType}</td>
+                      <td>{asset.credit}</td>
+                      <td>
+                        <AdminBadge tone={rightsTone(asset.rightsStatus)}>
+                          {asset.rightsStatus.replaceAll('_', ' ')}
+                        </AdminBadge>
+                      </td>
+                      <td>
+                        {asset.tagIds.length > 0
+                          ? asset.tagIds
+                              .map((id) => tagById.get(id)?.label)
+                              .filter(Boolean)
+                              .join(', ')
+                          : 'None'}
+                      </td>
+                      <td className="ds-mono">{formatBytes(asset.byteLength)}</td>
+                      <td>
+                        <AdminBadge tone={asset.publicUrl ? 'success' : 'default'}>
+                          {asset.publicUrl ? 'Released' : 'Private'}
+                        </AdminBadge>
+                      </td>
+                      <td onClick={(event) => event.stopPropagation()}>
+                        <AdminButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void copyValue(urlCopyKey, resolveCopyUrl(asset))}
+                          aria-label={`Copy URL for ${asset.title || asset.id}`}
+                        >
+                          {copiedKey === urlCopyKey ? 'Copied' : 'Copy URL'}
+                        </AdminButton>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -418,12 +583,41 @@ export function MediaLibraryDesk({
               <audio controls src={mediaAssetPreviewSrc(selected)} style={{ width: '100%' }} />
             )}
 
-            <div className="ds-adm-row" style={{ gap: 8 }}>
+            <div className="ds-adm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <AdminBadge tone={selected.publicUrl ? 'success' : 'default'}>
                 {selected.publicUrl ? 'Released' : 'Private draft only'}
               </AdminBadge>
+              <AdminBadge tone={rightsTone(selected.rightsStatus)}>
+                {selected.rightsStatus.replaceAll('_', ' ')}
+              </AdminBadge>
               <AdminBadge tone="muted">{selected.contentType}</AdminBadge>
               <AdminBadge tone="muted">{formatBytes(selected.byteLength)}</AdminBadge>
+            </div>
+
+            <div className="ds-adm-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              <AdminButton
+                variant="secondary"
+                size="sm"
+                onClick={() => void copyValue('drawer:url', resolveCopyUrl(selected))}
+              >
+                {copiedKey === 'drawer:url' ? 'Copied' : 'Copy URL'}
+              </AdminButton>
+              <AdminButton
+                variant="ghost"
+                size="sm"
+                onClick={() => void copyValue('drawer:id', selected.id)}
+              >
+                {copiedKey === 'drawer:id' ? 'Copied' : 'Copy ID'}
+              </AdminButton>
+              {selected.sourceUrl ? (
+                <AdminButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void copyValue('drawer:source', selected.sourceUrl ?? '')}
+                >
+                  {copiedKey === 'drawer:source' ? 'Copied' : 'Copy source URL'}
+                </AdminButton>
+              ) : null}
             </div>
 
             {editError ? (

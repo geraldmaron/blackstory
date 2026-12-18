@@ -1,12 +1,15 @@
 'use client';
 
 import React, { type ReactNode } from 'react';
-import { cx } from '../utils/cx.js';
+import {
+  adminButtonClassName,
+  type AdminButtonSize,
+  type AdminButtonVariant,
+} from './admin-button-classes.js';
 
 void React;
 
-export type AdminButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type AdminButtonSize = 'sm' | 'md';
+export { adminButtonClassName, type AdminButtonSize, type AdminButtonVariant };
 
 export type AdminButtonProps = {
   readonly variant?: AdminButtonVariant;
@@ -27,21 +30,6 @@ export type AdminButtonProps = {
   readonly 'aria-keyshortcuts'?: string;
   readonly title?: string;
 };
-
-export function adminButtonClassName(
-  variant: AdminButtonVariant = 'secondary',
-  size: AdminButtonSize = 'md',
-  iconOnly = false,
-  className?: string,
-): string {
-  return cx(
-    'ds-adm-btn',
-    `ds-adm-btn--${variant}`,
-    `ds-adm-btn--${size}`,
-    iconOnly && 'ds-adm-btn--icon',
-    className,
-  );
-}
 
 export function AdminButton({
   variant = 'secondary',

@@ -3,14 +3,18 @@
  * review remains available in the story workbench.
  */
 import { FacetRail, Pagination, type FacetGroup } from '@repo/ui';
+import { AdminBadge } from '@repo/ui/admin';
 import { DeskToolbar } from '../../../admin/design-system/DeskToolbar';
 import {
   ActiveFilters,
   DeskTitleBar,
   Panel,
+  StatGrid,
+  StatTile,
   type ActiveFilter,
 } from '../../../admin/design-system/ui';
 import { SubmissionsTable } from './SubmissionsTable';
+import './submissions.css';
 import { readPostgresOrDegrade } from '../../../admin/lib/canonical-postgres-client';
 import {
   queryIntakeItemFacets,
@@ -126,12 +130,23 @@ export default async function SubmissionsPage({
     return submissionQueryHref(BASE_PATH, query, { sort: key, direction });
   };
 
+  const statusCount = (status: string) =>
+    facets.status.find((bucket) => bucket.value === status)?.count ?? 0;
+  const quarantinedCount = statusCount('quarantined');
+  const promotedCount = statusCount('promoted');
+  const rejectedCount = statusCount('rejected');
+  const spamCount = statusCount('spam');
+
   return (
     <main className="ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="Intake"
         title="Submissions"
-        meta={<span>{page.total.toLocaleString()} in this view</span>}
+        meta={
+          <AdminBadge tone={page.total > 0 ? 'accent' : 'muted'}>
+            {page.total.toLocaleString()} in view
+          </AdminBadge>
+        }
         description="Public corrections, appeals, abuse reports, leads and research proposals. Promote an item to open a research case. Decisions update receipt status; they never publish."
         actions={
           <>
@@ -150,7 +165,38 @@ export default async function SubmissionsPage({
           The submissions database did not answer, so this page is showing nothing rather than
           waiting. Reload to retry. <span className="ds-mono">{degradedReason}</span>
         </p>
-      ) : null}
+      ) : (
+        <StatGrid label="Submissions by status">
+          <StatTile
+            label="Quarantined"
+            value={quarantinedCount.toLocaleString()}
+            hint="Awaiting triage decision"
+            tone={quarantinedCount > 0 ? 'attention' : 'muted'}
+            href={submissionQueryHref(BASE_PATH, query, { statuses: ['quarantined'], page: 1 })}
+          />
+          <StatTile
+            label="Promoted"
+            value={promotedCount.toLocaleString()}
+            hint="Opened as research cases"
+            tone={promotedCount > 0 ? 'default' : 'muted'}
+            href={submissionQueryHref(BASE_PATH, query, { statuses: ['promoted'], page: 1 })}
+          />
+          <StatTile
+            label="Rejected"
+            value={rejectedCount.toLocaleString()}
+            hint="Declined after review"
+            tone="muted"
+            href={submissionQueryHref(BASE_PATH, query, { statuses: ['rejected'], page: 1 })}
+          />
+          <StatTile
+            label="Spam"
+            value={spamCount.toLocaleString()}
+            hint="Filtered intake noise"
+            tone="muted"
+            href={submissionQueryHref(BASE_PATH, query, { statuses: ['spam'], page: 1 })}
+          />
+        </StatGrid>
+      )}
 
       <div className="ds-workbench">
         <div className="ds-workbench__rail">

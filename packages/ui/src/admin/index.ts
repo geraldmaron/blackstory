@@ -3,13 +3,12 @@
  * Styled strictly with BlackStory `--ds-*` tokens via `@repo/ui/admin.css`.
  */
 
+export { AdminButton, type AdminButtonProps } from './AdminButton.js';
 export {
-  AdminButton,
   adminButtonClassName,
-  type AdminButtonProps,
   type AdminButtonSize,
   type AdminButtonVariant,
-} from './AdminButton.js';
+} from './admin-button-classes.js';
 export { AdminBadge, type AdminBadgeProps, type AdminBadgeTone } from './AdminBadge.js';
 export {
   AdminMenu,

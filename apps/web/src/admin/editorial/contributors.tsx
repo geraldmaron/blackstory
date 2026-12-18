@@ -21,6 +21,11 @@ const KIND_LABEL = {
   editorial: 'House editorial identity',
 } as const;
 
+const KIND_BADGE_LABEL = {
+  person: 'Author',
+  editorial: 'Editorial',
+} as const;
+
 type Draft = {
   id: string;
   name: string;
@@ -127,10 +132,22 @@ export function Contributors({
 
   const [selected, setSelected] = useState<string>(initial.selected);
   const [draft, setDraft] = useState<Draft>(initial.draft);
+  const [filterText, setFilterText] = useState('');
   const [allTags, setAllTags] = useState<TagListing[]>([...availableTags]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const filteredProfiles = useMemo(() => {
+    const needle = filterText.trim().toLowerCase();
+    if (!needle) return profiles;
+    return profiles.filter(
+      (profile) =>
+        profile.name.toLowerCase().includes(needle) ||
+        profile.id.toLowerCase().includes(needle) ||
+        (profile.displayTitle ?? '').toLowerCase().includes(needle),
+    );
+  }, [profiles, filterText]);
 
   const existing = profiles.find((p) => p.id === selected);
   const isNew = !existing;
@@ -237,69 +254,94 @@ export function Contributors({
     <div className="contributors">
       <div className="contributors__list">
         <div className="contributors__list-head">
-          <span className="contributors__quiet">
+          <AdminBadge tone="muted">
             {profiles.length} {profiles.length === 1 ? 'profile' : 'profiles'}
-          </span>
+          </AdminBadge>
           <AdminButton variant="secondary" size="sm" onClick={() => select(null)}>
             + New profile
           </AdminButton>
         </div>
 
+        {profiles.length > 4 ? (
+          <input
+            type="search"
+            className="ds-adm-input contributors__search"
+            aria-label="Filter contributors"
+            placeholder="Filter by name, title, or slug…"
+            value={filterText}
+            onChange={(event) => setFilterText(event.target.value)}
+          />
+        ) : null}
+
         <ul className="contributors__rows">
-          {profiles.map((profile) => (
-            <li key={profile.id}>
-              <button
-                type="button"
-                className="contributors__row"
-                aria-current={profile.id === selected ? 'true' : undefined}
-                onClick={() => select(profile)}
-              >
-                <div className="contributors__row-top">
-                  <span
-                    className="contributors__avatar contributors__avatar--sm"
-                    aria-hidden="true"
+          {filteredProfiles.length === 0 ? (
+            <li className="contributors__empty">No contributor profiles match this filter.</li>
+          ) : (
+            filteredProfiles.map((profile) => {
+              const isPublicLive = profile.isPublic && !profile.archivedAt;
+              return (
+                <li key={profile.id}>
+                  <button
+                    type="button"
+                    className="contributors__row"
+                    aria-current={profile.id === selected ? 'true' : undefined}
+                    onClick={() => select(profile)}
                   >
-                    {profile.avatarMediaId ? (
-                      /* eslint-disable-next-line @next/next/no-img-element -- authenticated admin preview route */
-                      <img src={`/admin/media/${profile.avatarMediaId}/file`} alt="" />
-                    ) : (
-                      initialsOf(profile.name)
-                    )}
-                  </span>
-                  <div className="contributors__row-body">
-                    <span className="contributors__name">{profile.name}</span>
-                    {profile.displayTitle ? (
-                      <span className="contributors__quiet">{profile.displayTitle}</span>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="contributors__row-badges">
-                  <AdminBadge tone="muted">{KIND_LABEL[profile.kind] ?? profile.kind}</AdminBadge>
-                  {profile.linkedToMe ? <AdminBadge tone="accent">You</AdminBadge> : null}
-                  {profile.archivedAt ? <AdminBadge tone="warning">Archived</AdminBadge> : null}
-                  {!profile.isPublic ? <AdminBadge tone="muted">Private</AdminBadge> : null}
-                  {profile.credited > 0 ? (
-                    <span className="contributors__quiet">
-                      {profile.credited} {profile.credited === 1 ? 'story' : 'stories'}
-                    </span>
-                  ) : null}
-                </div>
-              </button>
-            </li>
-          ))}
+                    <div className="contributors__row-top">
+                      <span
+                        className="contributors__avatar contributors__avatar--sm"
+                        aria-hidden="true"
+                      >
+                        {profile.avatarMediaId ? (
+                          /* eslint-disable-next-line @next/next/no-img-element -- authenticated admin preview route */
+                          <img src={`/admin/media/${profile.avatarMediaId}/file`} alt="" />
+                        ) : (
+                          initialsOf(profile.name)
+                        )}
+                      </span>
+                      <div className="contributors__row-body">
+                        <span className="contributors__name">{profile.name}</span>
+                        {profile.displayTitle ? (
+                          <span className="contributors__quiet">{profile.displayTitle}</span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="contributors__row-badges">
+                      <AdminBadge tone={profile.kind === 'editorial' ? 'accent' : 'default'}>
+                        {KIND_BADGE_LABEL[profile.kind] ?? profile.kind}
+                      </AdminBadge>
+                      {isPublicLive ? (
+                        <AdminBadge tone="success">Public</AdminBadge>
+                      ) : profile.archivedAt ? (
+                        <AdminBadge tone="warning">Archived</AdminBadge>
+                      ) : (
+                        <AdminBadge tone="muted">Private</AdminBadge>
+                      )}
+                      {profile.linkedToMe ? <AdminBadge tone="accent">You</AdminBadge> : null}
+                      {profile.credited > 0 ? (
+                        <AdminBadge tone="muted">
+                          {profile.credited} {profile.credited === 1 ? 'story' : 'stories'}
+                        </AdminBadge>
+                      ) : null}
+                    </div>
+                  </button>
+                </li>
+              );
+            })
+          )}
         </ul>
       </div>
 
       <div className="contributors__editor">
         {focusMe && !linked ? (
-          <p className="ds-adm-alert" style={{ marginBottom: 16 }} role="status">
+          <p className="ds-adm-alert contributors__alert" role="status">
             Your staff account is not linked to an author profile yet. Review the details below and
             save with &ldquo;This is me&rdquo; active to connect your account.
           </p>
         ) : null}
 
         {canEdit ? null : (
-          <p className="ds-adm-alert" style={{ marginBottom: 16 }} role="status">
+          <p className="ds-adm-alert contributors__alert" role="status">
             Only an admin can edit contributor profiles. You can read them here.
           </p>
         )}
@@ -316,7 +358,7 @@ export function Contributors({
                 initialsOf(draft.name || 'New')
               )}
             </div>
-            <div className="ds-adm-stack" style={{ gap: 8 }}>
+            <div className="contributors__portrait-controls">
               <div className="ds-adm-row">
                 <AdminButton
                   variant="secondary"
@@ -449,8 +491,7 @@ export function Contributors({
               </div>
               <textarea
                 id="contrib-short-bio"
-                className="ds-adm-textarea"
-                style={{ minHeight: 72 }}
+                className="ds-adm-textarea contributors__textarea--short"
                 value={draft.shortBio}
                 onChange={(event) =>
                   setDraft((prev) => ({ ...prev, shortBio: event.target.value }))
@@ -470,8 +511,7 @@ export function Contributors({
               </div>
               <textarea
                 id="contrib-bio"
-                className="ds-adm-textarea"
-                style={{ minHeight: 132 }}
+                className="ds-adm-textarea contributors__textarea--bio"
                 value={draft.biography}
                 onChange={(event) =>
                   setDraft((prev) => ({ ...prev, biography: event.target.value }))
@@ -508,7 +548,7 @@ export function Contributors({
                   author page.
                 </p>
               ) : (
-                <div className="ds-adm-stack" style={{ gap: 8 }}>
+                <div className="contributors__links-list">
                   {draft.links.map((link, index) => (
                     <div key={index} className="contributors__link-row">
                       <input
@@ -560,7 +600,7 @@ export function Contributors({
 
               {draft.kind === 'person' ? (
                 linked ? (
-                  <p className="ds-adm-field__hint" style={{ margin: 0 }}>
+                  <p className="ds-adm-field__hint contributors__linked-hint">
                     Linked to your staff account. Only signed-in staff see this account connection.
                   </p>
                 ) : (

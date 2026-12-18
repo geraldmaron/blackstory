@@ -18,6 +18,7 @@ import '../../stories/stories.css';
 import { notFound } from 'next/navigation';
 import { SENSITIVITY_CLASSES } from '@repo/domain';
 import { DetailField, DetailPanel } from '@repo/ui';
+import { AdminBadge } from '@repo/ui/admin';
 import { readVerifiedAdminIdentity } from '../../../../admin/auth/supabase-server';
 import { staffRoleHasPermission } from '../../../../admin/auth/staff-permissions';
 import { readEntityDetail } from '../../../../admin/lib/entity-detail';
@@ -118,11 +119,12 @@ export default async function CatalogEntityDetailPage({
   const { id } = await params;
   const entityId = decodeURIComponent(id);
 
-  const [identity, outcome, mergesOutcome, summaryOutcome] = await Promise.all([
+  const [identity, outcome, mergesOutcome, summaryOutcome, editorialOutcome] = await Promise.all([
     readVerifiedAdminIdentity(),
     readPostgresOrDegrade(() => readEntityDetail(entityId), 'entity detail'),
     readPostgresOrDegrade(() => readActiveMergesFor(entityId), 'entity merges'),
     readPostgresOrDegrade(() => readEntityPublicationSummary(entityId), 'entity publication'),
+    readPostgresOrDegrade(() => readEntityEditorial(entityId), 'entity editorial'),
   ]);
 
   if (outcome.status === 'degraded') {
@@ -148,18 +150,40 @@ export default async function CatalogEntityDetailPage({
   const merges = mergesOutcome.status === 'ok' ? mergesOutcome.value : [];
   const summary = summaryOutcome.status === 'ok' ? summaryOutcome.value : null;
 
-  const editorial = identity ? await readEntityEditorial(entityId) : null;
+  const editorial = identity && editorialOutcome.status === 'ok' ? editorialOutcome.value : null;
+  const pubBadge = entity.mergedIntoId
+    ? { label: 'Merged away', tone: 'danger' as const }
+    : summary?.status === 'published'
+      ? { label: 'Published', tone: 'success' as const }
+      : { label: 'Not published', tone: 'muted' as const };
   return (
     <main className="story-review ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="Catalog"
         title={entity.displayName}
+        meta={
+          <>
+            <AdminBadge tone="accent">{entity.kind.replaceAll('_', ' ')}</AdminBadge>
+            <AdminBadge tone={pubBadge.tone}>{pubBadge.label}</AdminBadge>
+            {entity.livingStatus ? (
+              <AdminBadge tone={entity.livingStatus === 'living' ? 'warning' : 'muted'}>
+                {formatLivingStatusLabel(entity.livingStatus)}
+              </AdminBadge>
+            ) : null}
+          </>
+        }
         description="Canonical record. Edits here enter the next reviewed release; the public page changes only when it is published."
         actions={
           <>
-            <Link href="/admin/catalog">← Back to catalog</Link>
-            <Link href="/admin/inbox">Open inbox</Link>
-            <Link href="/admin/audit">Audit log</Link>
+            <Link className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/catalog">
+              Back to catalog
+            </Link>
+            <Link className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/inbox">
+              Open inbox
+            </Link>
+            <Link className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/audit">
+              Audit log
+            </Link>
           </>
         }
       />
@@ -245,7 +269,7 @@ export default async function CatalogEntityDetailPage({
                             <ul className="story-review__anchors">
                               {entity.identifiers.map((identifier) => (
                                 <li key={identifier.id}>
-                                  <span className="ds-mono">{identifier.namespace}</span> —{' '}
+                                  <span className="ds-mono">{identifier.namespace}</span>:{' '}
                                   {identifier.value}
                                   {identifier.trusted ? ' · trusted' : ''}
                                 </li>

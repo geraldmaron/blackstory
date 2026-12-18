@@ -3,11 +3,14 @@
  * and what a denial looks like on the wire.
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import {
   authErrorResponse,
   createAdminRouteAuthorizer,
+  createCachedSupabaseVerifier,
   managementTokenClaimsAllowed,
+  type SupabaseAuthOperations,
 } from './request-auth';
 import { AdminRouteUndeclaredError } from './route-permissions';
 import { StaffPermissionDeniedError } from './staff-permissions';
@@ -243,4 +246,300 @@ test('OAuth resource binding rejects other audiences and unapproved clients', ()
     managementTokenClaimsAllowed({ ...oauth, aud: 'https://other.example/api' }, url, 'client-one'),
     false,
   );
+});
+
+test('cached verifier reuses verified tokens by SHA-256 digest within TTL', async () => {
+  const issuerUrl = 'https://project.supabase.co';
+  let nowMs = 1_700_000_000_000;
+  let getUserCalls = 0;
+  let getClaimsCalls = 0;
+  const cache = new Map();
+  const rawToken = 'secret-jwt-token-value';
+
+  const auth: SupabaseAuthOperations = {
+    async getUser() {
+      getUserCalls += 1;
+      return {
+        data: {
+          user: {
+            id: 'uid-admin',
+            email: 'admin@blackstory.test',
+            app_metadata: { app_role: 'admin' },
+          },
+        },
+        error: null,
+      };
+    },
+    async getClaims() {
+      getClaimsCalls += 1;
+      return {
+        data: {
+          claims: {
+            iss: `${issuerUrl}/auth/v1`,
+            aud: 'authenticated',
+            exp: Math.floor((nowMs + 120_000) / 1000),
+          },
+        },
+        error: null,
+      };
+    },
+  };
+
+  const verifier = createCachedSupabaseVerifier({
+    auth,
+    issuerUrl,
+    allowedClients: '',
+    cache,
+    now: () => nowMs,
+  });
+
+  const first = await verifier.getUser(rawToken);
+  const second = await verifier.getUser(rawToken);
+  assert.equal(first.data.user?.id, 'uid-admin');
+  assert.equal(second.data.user?.id, 'uid-admin');
+  assert.equal(getUserCalls, 1);
+  assert.equal(getClaimsCalls, 1);
+
+  const expectedKey = createHash('sha256').update(rawToken).digest('hex');
+  assert.equal(cache.has(expectedKey), true);
+  assert.equal(cache.has(rawToken), false);
+
+  // After 20s TTL expires, verifier re-validates upstream.
+  nowMs += 20_001;
+  await verifier.getUser(rawToken);
+  assert.equal(getUserCalls, 2);
+  assert.equal(getClaimsCalls, 2);
+});
+
+test('cached verifier deduplicates concurrent in-flight calls for the same token', async () => {
+  const issuerUrl = 'https://project.supabase.co';
+  const nowMs = 1_700_000_000_000;
+  let getUserCalls = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  const auth: SupabaseAuthOperations = {
+    async getUser() {
+      getUserCalls += 1;
+      await gate;
+      return {
+        data: {
+          user: {
+            id: 'uid-1',
+            email: 'staff@blackstory.test',
+            app_metadata: { app_role: 'research' },
+          },
+        },
+        error: null,
+      };
+    },
+    async getClaims() {
+      return {
+        data: {
+          claims: {
+            iss: `${issuerUrl}/auth/v1`,
+            aud: 'authenticated',
+            exp: Math.floor((nowMs + 60_000) / 1000),
+          },
+        },
+        error: null,
+      };
+    },
+  };
+
+  const verifier = createCachedSupabaseVerifier({
+    auth,
+    issuerUrl,
+    allowedClients: '',
+    now: () => nowMs,
+  });
+
+  const p1 = verifier.getUser('concurrent-token');
+  const p2 = verifier.getUser('concurrent-token');
+  release();
+  const [r1, r2] = await Promise.all([p1, p2]);
+  assert.equal(r1.data.user?.id, 'uid-1');
+  assert.equal(r2.data.user?.id, 'uid-1');
+  assert.equal(getUserCalls, 1);
+});
+
+test('cached verifier clamps expiry to exp - 1s and skips nearly-expired tokens', async () => {
+  const issuerUrl = 'https://project.supabase.co';
+  let nowMs = 1_700_000_000_000;
+  let expSeconds = Math.floor((nowMs + 5_000) / 1000);
+  let calls = 0;
+
+  const auth: SupabaseAuthOperations = {
+    async getUser() {
+      calls += 1;
+      return {
+        data: {
+          user: {
+            id: 'uid-1',
+            email: 'staff@blackstory.test',
+            app_metadata: { app_role: 'admin' },
+          },
+        },
+        error: null,
+      };
+    },
+    async getClaims() {
+      return {
+        data: {
+          claims: { iss: `${issuerUrl}/auth/v1`, aud: 'authenticated', exp: expSeconds },
+        },
+        error: null,
+      };
+    },
+  };
+
+  const verifier = createCachedSupabaseVerifier({
+    auth,
+    issuerUrl,
+    allowedClients: '',
+    now: () => nowMs,
+  });
+
+  await verifier.getUser('short-lived');
+  assert.equal(calls, 1);
+
+  // 3.5s later (< 4s clamped expiry): still cached.
+  nowMs += 3_500;
+  await verifier.getUser('short-lived');
+  assert.equal(calls, 1);
+
+  // At 4.1s (> exp - 1s): must re-verify even though < 20s TTL.
+  nowMs += 600;
+  expSeconds = Math.floor((nowMs + 500) / 1000);
+  await verifier.getUser('short-lived');
+  assert.equal(calls, 2);
+
+  // Token with <= 1s remaining is never cached.
+  await verifier.getUser('short-lived');
+  assert.equal(calls, 3);
+});
+
+test('cached verifier never caches errors, invalid claims, or thrown failures', async () => {
+  const issuerUrl = 'https://project.supabase.co';
+  const nowMs = 1_700_000_000_000;
+  const cache = new Map();
+  let mode: 'user_error' | 'claims_error' | 'bad_aud' | 'throw' = 'user_error';
+  let calls = 0;
+
+  const auth: SupabaseAuthOperations = {
+    async getUser() {
+      calls += 1;
+      if (mode === 'throw') throw new Error('network down');
+      if (mode === 'user_error') {
+        return { data: { user: null }, error: { message: 'revoked' } };
+      }
+      return {
+        data: {
+          user: {
+            id: 'uid-1',
+            email: 'staff@blackstory.test',
+            app_metadata: { app_role: 'admin' },
+          },
+        },
+        error: null,
+      };
+    },
+    async getClaims() {
+      if (mode === 'claims_error') {
+        return { data: null, error: { message: 'bad signature' } };
+      }
+      return {
+        data: {
+          claims: {
+            iss: `${issuerUrl}/auth/v1`,
+            aud: mode === 'bad_aud' ? 'other-api' : 'authenticated',
+            exp: Math.floor((nowMs + 60_000) / 1000),
+          },
+        },
+        error: null,
+      };
+    },
+  };
+
+  const verifier = createCachedSupabaseVerifier({
+    auth,
+    issuerUrl,
+    allowedClients: '',
+    cache,
+    now: () => nowMs,
+  });
+
+  assert.ok((await verifier.getUser('tok')).error);
+  assert.equal(cache.size, 0);
+
+  mode = 'claims_error';
+  assert.ok((await verifier.getUser('tok')).error);
+  assert.equal(cache.size, 0);
+
+  mode = 'bad_aud';
+  assert.ok((await verifier.getUser('tok')).error);
+  assert.equal(cache.size, 0);
+
+  mode = 'throw';
+  await assert.rejects(() => verifier.getUser('tok'), /network down/);
+  assert.equal(cache.size, 0);
+  assert.equal(calls, 4);
+});
+
+test('cached verifier evicts oldest entries beyond maxEntries', async () => {
+  const issuerUrl = 'https://project.supabase.co';
+  const nowMs = 1_700_000_000_000;
+  const cache = new Map();
+  let calls = 0;
+
+  const auth: SupabaseAuthOperations = {
+    async getUser() {
+      calls += 1;
+      return {
+        data: {
+          user: {
+            id: 'uid-1',
+            email: 'staff@blackstory.test',
+            app_metadata: { app_role: 'admin' },
+          },
+        },
+        error: null,
+      };
+    },
+    async getClaims() {
+      return {
+        data: {
+          claims: {
+            iss: `${issuerUrl}/auth/v1`,
+            aud: 'authenticated',
+            exp: Math.floor((nowMs + 60_000) / 1000),
+          },
+        },
+        error: null,
+      };
+    },
+  };
+
+  const verifier = createCachedSupabaseVerifier({
+    auth,
+    issuerUrl,
+    allowedClients: '',
+    cache,
+    now: () => nowMs,
+    maxEntries: 64,
+  });
+
+  for (let i = 0; i < 70; i += 1) {
+    await verifier.getUser(`token-${i}`);
+  }
+  assert.equal(cache.size, 64);
+  assert.equal(calls, 70);
+
+  // Oldest entry (token-0) was evicted, newest (token-69) is still cached.
+  await verifier.getUser('token-69');
+  assert.equal(calls, 70);
+  await verifier.getUser('token-0');
+  assert.equal(calls, 71);
 });

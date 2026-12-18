@@ -4,9 +4,11 @@
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AdminBadge } from '@repo/ui/admin';
 import { readPostgresOrDegrade } from '../../../admin/lib/canonical-postgres-client';
 import { listKillSwitches } from '../../../admin/ops/switches-store';
-import { DeskTitleBar } from '../../../admin/design-system/ui';
+import { DeskTitleBar, Panel, StatGrid, StatTile } from '../../../admin/design-system/ui';
+import './switches.css';
 
 export const metadata: Metadata = {
   title: 'Kill switches',
@@ -34,22 +36,31 @@ export default async function SwitchesPage() {
   const rows = outcome.status === 'ok' ? outcome.value : [];
   const degradedReason = outcome.status === 'degraded' ? outcome.reason : undefined;
   const engagedCount = rows.filter((row) => row.enabled).length;
+  const disengagedCount = rows.length - engagedCount;
+  // Surface engaged overrides first so staff read active incidents in one glance.
+  const orderedRows = [...rows].sort((a, b) => Number(b.enabled) - Number(a.enabled));
 
   return (
     <main className="story-review ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="Operations"
         title="Kill switches"
+        meta={
+          degradedReason ? (
+            <AdminBadge tone="danger">Unavailable</AdminBadge>
+          ) : engagedCount > 0 ? (
+            <AdminBadge tone="accent">{engagedCount} engaged</AdminBadge>
+          ) : (
+            <AdminBadge tone="success">All disengaged</AdminBadge>
+          )
+        }
         description="Operational circuit breakers for discovery campaigns, source adapters, and public surfaces. Engaged switches halt the work controlled by each switch."
+        actions={
+          <Link className="ds-button ds-button--secondary" href="/admin/audit">
+            Review audit log
+          </Link>
+        }
       />
-      <p className="story-review__notice">
-        This page displays switch state. Platform administrators change{' '}
-        <span className="ds-mono">ops.kill_switches</span> through the privileged operations
-        database. Record a reason and an audit event for each change. Review{' '}
-        <Link href="/admin/audit">Audit</Link> and{' '}
-        <span className="ds-mono">docs/runbooks/incident-response.md</span> for the response
-        procedure.
-      </p>
 
       {degradedReason ? (
         <p className="story-review__alert" role="alert">
@@ -58,55 +69,98 @@ export default async function SwitchesPage() {
           <span className="ds-mono">{degradedReason}</span>
         </p>
       ) : (
-        <p className="story-review__notice" role="status">
-          {engagedCount} engaged · {rows.length - engagedCount} disengaged
-        </p>
+        <StatGrid label="Kill switch system posture">
+          <StatTile
+            label="System posture"
+            value={engagedCount > 0 ? 'Override active' : 'Normal'}
+            hint={
+              engagedCount > 0
+                ? 'One or more circuit breakers engaged'
+                : 'All controlled paths running normally'
+            }
+            tone={engagedCount > 0 ? 'attention' : 'default'}
+          />
+          <StatTile
+            label="Engaged"
+            value={engagedCount.toLocaleString()}
+            hint="Halting controlled work"
+            tone={engagedCount > 0 ? 'attention' : 'muted'}
+          />
+          <StatTile
+            label="Disengaged"
+            value={disengagedCount.toLocaleString()}
+            hint="Default operating posture"
+            tone={disengagedCount > 0 ? 'default' : 'muted'}
+          />
+          <StatTile
+            label="Total switches"
+            value={rows.length.toLocaleString()}
+            hint="Configured circuit breakers"
+            tone="muted"
+          />
+        </StatGrid>
       )}
 
-      <section className="story-review__queue" aria-label="Kill switches">
+      <Panel
+        title="Circuit breaker posture"
+        description="Engaged switches appear first with a copper left accent; disengaged switches keep a green default border."
+      >
         {rows.length === 0 && !degradedReason ? (
-          <p className="ds-sans">
+          <p className="switches__empty">
             No kill switches found in this project. When configured, their state appears here.
             Return to <Link href="/admin">Operations</Link> or review changes in{' '}
             <Link href="/admin/audit">Audit</Link>.
           </p>
-        ) : rows.length > 0 ? (
-          <div className="story-review__table-wrap">
-            <table className="story-review__table">
-              <caption className="ds-visually-hidden">
-                Kill switch state, operator reason, and last update time
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Switch</th>
-                  <th scope="col">State</th>
-                  <th scope="col">Reason</th>
-                  <th scope="col">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className={row.enabled ? 'is-selected' : undefined}>
-                    <td className="ds-mono">{row.id}</td>
-                    <td>
-                      <span
-                        className={`story-review__badge story-review__badge--${
-                          row.enabled ? 'rejected' : 'approved'
-                        }`}
-                      >
-                        {row.enabled ? 'engaged' : 'disengaged'}
-                      </span>
-                    </td>
-                    <td className="ds-sans">{row.reason ?? 'Not recorded'}</td>
-                    <td className="ds-mono">{formatWhen(row.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="story-review__queue-foot ds-mono">{rows.length} switches</p>
+        ) : orderedRows.length > 0 ? (
+          <div className="switches__grid" role="list" aria-label="Operational kill switches">
+            {orderedRows.map((row) => (
+              <article
+                key={row.id}
+                role="listitem"
+                className={
+                  row.enabled ? 'switches__card switches__card--engaged' : 'switches__card'
+                }
+              >
+                <div className="switches__card-head">
+                  <div>
+                    <p className="switches__posture-note">
+                      {row.enabled ? 'Active override' : 'Default posture'}
+                    </p>
+                    <h3 className="switches__id">{row.id}</h3>
+                  </div>
+                  <AdminBadge tone={row.enabled ? 'accent' : 'success'}>
+                    {row.enabled ? 'Engaged' : 'Disengaged'}
+                  </AdminBadge>
+                </div>
+
+                <p
+                  className={
+                    row.reason ? 'switches__reason' : 'switches__reason switches__reason--muted'
+                  }
+                >
+                  {row.reason ?? 'No override reason recorded.'}
+                </p>
+
+                <div className="switches__foot">
+                  <span>Last updated</span>
+                  <span title={row.updatedAt}>{formatWhen(row.updatedAt)}</span>
+                </div>
+              </article>
+            ))}
           </div>
         ) : null}
-      </section>
+      </Panel>
+
+      <Panel title="Change procedure" as="aside">
+        <p className="switches__procedure">
+          This page displays read-only switch state. Platform administrators update{' '}
+          <span className="ds-mono">ops.kill_switches</span> through the privileged operations
+          database and record both a reason and an audit event for each change. Review{' '}
+          <Link href="/admin/audit">Audit</Link> and{' '}
+          <span className="ds-mono">docs/runbooks/incident-response.md</span> for the incident
+          response procedure.
+        </p>
+      </Panel>
     </main>
   );
 }

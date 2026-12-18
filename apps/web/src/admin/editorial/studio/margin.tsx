@@ -23,6 +23,7 @@ import type { StoryPreviewTokenSummary } from '../preview-tokens';
 import type { TagListing } from '../tags-store';
 import { CREDIT_ROLES, ROLE_LABELS, moveCredit, toggleRole } from './credits';
 import { STORY_LAYOUT_TEMPLATES } from './layouts';
+import { LayoutWireframe } from './LayoutWireframe';
 import type { Patch, StudioProfile } from './manuscript-header';
 import type { ReadinessItem, ShowTarget } from './readiness';
 import { RevisionDiffDialog } from './revision-diff-dialog';
@@ -642,17 +643,19 @@ export function StudioMargin(props: MarginProps) {
                   <button
                     key={tpl.id}
                     type="button"
-                    className="ds-studio-template-card"
-                    style={{ padding: 'var(--ds-space-3)' }}
+                    className="ds-studio-template-card ds-studio-template-card--compact"
                     aria-pressed={selected}
                     disabled={!editable}
                     onClick={() => applyLayoutTemplate(tpl.id)}
                   >
-                    <div className="ds-studio-template-card__head">
-                      <strong style={{ fontSize: 'var(--ds-text-body-sm)' }}>{tpl.label}</strong>
-                      <AdminBadge tone={selected ? 'accent' : 'muted'}>{tpl.id}</AdminBadge>
+                    <LayoutWireframe layout={tpl.id} compact />
+                    <div className="ds-studio-template-card__body">
+                      <div className="ds-studio-template-card__head">
+                        <strong className="ds-studio-template-card__label">{tpl.label}</strong>
+                        <AdminBadge tone={selected ? 'accent' : 'muted'}>{tpl.id}</AdminBadge>
+                      </div>
+                      <p className="ds-studio-template-card__summary">{tpl.summary}</p>
                     </div>
-                    <p className="ds-studio-template-card__summary">{tpl.summary}</p>
                   </button>
                 );
               })}

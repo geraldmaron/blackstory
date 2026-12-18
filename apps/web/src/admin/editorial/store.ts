@@ -210,6 +210,7 @@ export type StoryListRow = {
   readonly active_public_release_id: string | null;
   readonly published_revision: number | null;
   readonly has_unreleased_changes: boolean;
+  readonly hero_image_url?: string | null;
 };
 
 export async function listStories(): Promise<readonly StoryListRow[]> {
@@ -230,7 +231,8 @@ export async function listStories(): Promise<readonly StoryListRow[]> {
       (live.release_id IS NOT NULL) AS is_live,
       live.release_id AS active_public_release_id,
       pub.revision::int AS published_revision,
-      (live.release_id IS NOT NULL AND pub.revision IS NOT NULL AND s.revision > pub.revision) AS has_unreleased_changes
+      (live.release_id IS NOT NULL AND pub.revision IS NOT NULL AND s.revision > pub.revision) AS has_unreleased_changes,
+      NULLIF(s.hero_image->>'url', '') AS hero_image_url
      FROM reference.stories s
      LEFT JOIN LATERAL (
        SELECT rs.release_id

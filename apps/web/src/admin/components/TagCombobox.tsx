@@ -5,6 +5,49 @@ import { AdminBadge } from '@repo/ui/admin';
 import { useAdminAuth } from '../auth/AdminAuthProvider';
 import type { TagListing } from '../editorial/tags-store';
 
+const TAGS_CACHE_TTL_MS = 60_000;
+let cachedTags: { readonly items: TagListing[]; readonly expiresAt: number } | null = null;
+let inFlightTags: Promise<TagListing[] | null> | null = null;
+let tagsCacheGeneration = 0;
+
+function invalidateTagsCache(): void {
+  tagsCacheGeneration += 1;
+  cachedTags = null;
+  inFlightTags = null;
+}
+
+async function loadTagsCached(
+  getIdToken: () => Promise<string | null>,
+): Promise<TagListing[] | null> {
+  if (cachedTags && cachedTags.expiresAt > Date.now()) {
+    return cachedTags.items;
+  }
+  if (inFlightTags) {
+    return inFlightTags;
+  }
+  const generation = tagsCacheGeneration;
+  const request = (async (): Promise<TagListing[] | null> => {
+    const token = await getIdToken();
+    if (!token) return null;
+    const res = await fetch('/admin/api/tags', {
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => null);
+    if (!res?.ok) return null;
+    const data = (await res.json().catch(() => null)) as { items?: TagListing[] } | null;
+    if (!Array.isArray(data?.items)) return null;
+    if (generation === tagsCacheGeneration) {
+      cachedTags = { items: data.items, expiresAt: Date.now() + TAGS_CACHE_TTL_MS };
+    }
+    return data.items;
+  })().finally(() => {
+    if (inFlightTags === request) {
+      inFlightTags = null;
+    }
+  });
+  inFlightTags = request;
+  return request;
+}
+
 function slugifyLocal(raw: string): string {
   return raw
     .trim()
@@ -53,16 +96,9 @@ export function TagCombobox({
   useEffect(() => {
     if (availableTags !== undefined) return;
     let cancelled = false;
-    void (async () => {
-      const token = await getIdToken();
-      if (!token || cancelled) return;
-      const res = await fetch('/admin/api/tags', {
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => null);
-      if (!res?.ok || cancelled) return;
-      const data = (await res.json().catch(() => null)) as { items?: TagListing[] } | null;
-      if (!cancelled && Array.isArray(data?.items)) setFetchedTags(data.items);
-    })();
+    void loadTagsCached(getIdToken).then((items) => {
+      if (!cancelled && items) setFetchedTags(items);
+    });
     return () => {
       cancelled = true;
     };
@@ -179,6 +215,7 @@ export function TagCombobox({
         archivedAt: null,
         usage: { stories: 0, entities: 0, media: 0, sources: 0, collections: 0, contributors: 0 },
       };
+      invalidateTagsCache();
       setCreatedTags((prev) => [...prev, created]);
       onTagCreated?.(created);
       onChange([...selectedIds, created.id]);

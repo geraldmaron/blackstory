@@ -1,14 +1,14 @@
 'use client';
-import { Children, isValidElement, useId, useState, useRef, useImperativeHandle } from 'react';
-import type React from 'react';
-import { Button } from 'baseui/button';
-import { styled } from 'baseui';
-const CheckboxRoot = styled('span', {});
-import { Checkbox } from 'baseui/checkbox';
-import { FormControl } from 'baseui/form-control';
-import { Input } from 'baseui/input';
-import { Textarea } from 'baseui/textarea';
-import { Select } from 'baseui/select';
+import React, { useId } from 'react';
+
+void React;
+
+function cx(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(' ');
+}
+
+const UNSTYLED_BUTTON_CLASS = /\b(acq-sheet-backdrop|story-review__row-title)\b/;
+
 export function TextField({
   label,
   value,
@@ -29,29 +29,32 @@ export function TextField({
   min?: number;
 }) {
   const id = useId();
+  const captionId = caption ? `${id}-caption` : undefined;
   return (
-    <FormControl
-      label={label}
-      caption={caption}
-      htmlFor={id}
-      overrides={{ Caption: { props: { id: `${id}-caption` } } }}
-    >
-      <Input
-        size="compact"
+    <div className="ds-adm-field">
+      <label className="ds-adm-field__label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        className="ds-adm-input"
         id={id}
-        overrides={{
-          Input: { props: { 'aria-describedby': caption ? `${id}-caption` : undefined } },
-        }}
+        type={type}
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         disabled={disabled}
-        type={type}
+        aria-describedby={captionId}
         {...(name === undefined ? {} : { name })}
         {...(min === undefined ? {} : { min })}
       />
-    </FormControl>
+      {caption ? (
+        <p className="ds-adm-field__hint" id={captionId}>
+          {caption}
+        </p>
+      ) : null}
+    </div>
   );
 }
+
 export function TextAreaField({
   label,
   value,
@@ -68,27 +71,30 @@ export function TextAreaField({
   rows?: number;
 }) {
   const id = useId();
+  const captionId = caption ? `${id}-caption` : undefined;
   return (
-    <FormControl
-      label={label}
-      caption={caption}
-      htmlFor={id}
-      overrides={{ Caption: { props: { id: `${id}-caption` } } }}
-    >
-      <Textarea
-        size="compact"
+    <div className="ds-adm-field">
+      <label className="ds-adm-field__label" htmlFor={id}>
+        {label}
+      </label>
+      <textarea
+        className="ds-adm-textarea"
         id={id}
-        overrides={{
-          Input: { props: { 'aria-describedby': caption ? `${id}-caption` : undefined } },
-        }}
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         disabled={disabled}
         rows={rows}
+        aria-describedby={captionId}
       />
-    </FormControl>
+      {caption ? (
+        <p className="ds-adm-field__hint" id={captionId}>
+          {caption}
+        </p>
+      ) : null}
+    </div>
   );
 }
+
 export function ChoiceField({
   label,
   value,
@@ -106,180 +112,138 @@ export function ChoiceField({
   caption?: string;
   searchable?: boolean;
 }) {
-  const id = useId(),
-    selected = options.filter((option) => option.id === value);
+  void searchable;
+  const id = useId();
+  const captionId = caption ? `${id}-caption` : undefined;
+  const hasMatch = options.some((option) => option.id === value);
   return (
-    <FormControl
-      label={label}
-      caption={caption}
-      htmlFor={id}
-      overrides={{ Caption: { props: { id: `${id}-caption` } } }}
-    >
-      <Select
-        size="compact"
+    <div className="ds-adm-field">
+      <label className="ds-adm-field__label" htmlFor={id}>
+        {label}
+      </label>
+      <select
+        className="ds-adm-select"
         id={id}
-        overrides={{
-          Input: { props: { 'aria-describedby': caption ? `${id}-caption` : undefined } },
-        }}
         aria-label={label}
-        options={options}
-        value={selected}
-        placeholder="Choose an option"
-        onChange={({ value: next }) => onChange(String(next[0]?.id ?? ''))}
+        aria-describedby={captionId}
+        value={hasMatch ? value : ''}
+        onChange={(event) => onChange(event.currentTarget.value)}
         disabled={disabled}
-        clearable={false}
-        searchable={searchable}
-      />
-    </FormControl>
+      >
+        {!hasMatch ? (
+          <option value="" disabled>
+            Choose an option
+          </option>
+        ) : null}
+        {options.map((option) => (
+          <option key={option.id} value={option.id} disabled={option.disabled}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {caption ? (
+        <p className="ds-adm-field__hint" id={captionId}>
+          {caption}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-/** FormData adapters let existing audited server actions use the same Base controls. */
-export function FormInput(props: Omit<React.ComponentPropsWithRef<'input'>, 'size'>) {
-  const [local, setLocal] = useState(props.defaultValue ?? '');
-  const [checked, setChecked] = useState(props.defaultChecked ?? false);
-  const controlRef = useRef<HTMLInputElement>(null!);
-  useImperativeHandle(props.ref, () => controlRef.current);
-
-  const forwarded = { ...props };
-  delete forwarded.onChange;
-  delete forwarded.defaultValue;
-  delete forwarded.value;
-  delete forwarded.checked;
-  delete forwarded.defaultChecked;
-  delete forwarded.ref;
-  if (props.type === 'hidden' || props.type === 'file') return <input {...props} />;
-  if (props.type === 'checkbox')
+/** Native form controls styled with flat-matte admin tokens for FormData server actions. */
+export function FormInput({
+  className,
+  ref,
+  type,
+  ...props
+}: Omit<React.ComponentPropsWithRef<'input'>, 'size'>) {
+  if (type === 'hidden' || type === 'file') {
+    return <input ref={ref} type={type} className={className} {...props} />;
+  }
+  if (type === 'checkbox') {
     return (
-      <Checkbox
-        inputRef={controlRef}
-        checked={props.checked ?? checked}
-        disabled={props.disabled ?? false}
-        {...(props.name ? { name: props.name } : {})}
-        {...(props.value !== undefined ? { value: String(props.value) } : {})}
-        {...(props.id ? { id: props.id } : {})}
-        {...(props['aria-label'] ? { 'aria-label': props['aria-label'] } : {})}
-        overrides={{ Root: { component: CheckboxRoot }, Input: { props: forwarded } }}
-        onChange={(event) => {
-          setChecked(event.currentTarget.checked);
-          props.onChange?.(event);
-        }}
+      <input
+        ref={ref}
+        type="checkbox"
+        className={cx('ds-adm-inline-check', className)}
+        {...props}
       />
     );
+  }
   return (
-    <Input
-      inputRef={controlRef}
-      size="compact"
-      value={String(props.value ?? local)}
-      disabled={props.disabled ?? false}
-      type={props.type ?? 'text'}
-      overrides={{ Input: { props: forwarded } }}
-      onChange={(event) => {
-        setLocal(event.currentTarget.value);
-        props.onChange?.(event as React.ChangeEvent<HTMLInputElement>);
-      }}
+    <input ref={ref} type={type ?? 'text'} className={cx('ds-adm-input', className)} {...props} />
+  );
+}
+
+export function FormTextarea({
+  className,
+  ref,
+  rows = 4,
+  ...props
+}: React.ComponentPropsWithRef<'textarea'>) {
+  return <textarea ref={ref} rows={rows} className={cx('ds-adm-textarea', className)} {...props} />;
+}
+
+export function FormButton({
+  className,
+  kind,
+  type = 'submit',
+  ref,
+  ...props
+}: React.ComponentPropsWithRef<'button'> & {
+  kind?: 'primary' | 'secondary' | 'tertiary';
+}) {
+  if (className && UNSTYLED_BUTTON_CLASS.test(className)) {
+    return <button ref={ref} type={type} className={className} {...props} />;
+  }
+  const variantClass =
+    kind === 'primary' || (!kind && className?.includes('--primary'))
+      ? 'ds-adm-btn--primary'
+      : kind === 'tertiary' || (!kind && className?.includes('--ghost'))
+        ? 'ds-adm-btn--ghost'
+        : 'ds-adm-btn--secondary';
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cx('ds-adm-btn', variantClass, className)}
+      {...props}
     />
   );
 }
-export function FormTextarea(props: React.ComponentPropsWithRef<'textarea'>) {
-  const controlRef = useRef<HTMLTextAreaElement>(null!);
-  useImperativeHandle(props.ref, () => controlRef.current);
-  const [local, setLocal] = useState(props.defaultValue ?? '');
-  const forwarded = { ...props };
-  delete forwarded.onChange;
-  delete forwarded.defaultValue;
-  delete forwarded.value;
-  delete forwarded.ref;
-  return (
-    <Textarea
-      inputRef={controlRef}
-      size="compact"
-      value={String(props.value ?? local)}
-      disabled={props.disabled ?? false}
-      rows={props.rows ?? 4}
-      overrides={{ Input: { props: forwarded } }}
-      onChange={(event) => {
-        setLocal(event.currentTarget.value);
-        props.onChange?.(event as React.ChangeEvent<HTMLTextAreaElement>);
-      }}
-    />
-  );
-}
-export function FormButton({ className, ...props }: React.ComponentPropsWithRef<'button'>) {
-  return (
-    <Button
-      size="compact"
-      {...(props as React.ComponentProps<typeof Button>)}
-      type={props.type ?? 'submit'}
-      kind={className?.includes('--primary') ? 'primary' : 'secondary'}
-      overrides={{ BaseButton: { props: { className } } }}
-    />
-  );
-}
+
 export function FormSelect({
   value,
   defaultValue,
   onValueChange,
+  onChange,
   children,
-  name,
-  disabled,
-  id,
-  ...aria
-}: {
+  className,
+  ref,
+  ...props
+}: Omit<React.ComponentPropsWithRef<'select'>, 'value' | 'defaultValue'> & {
   value?: string | number;
   defaultValue?: string | number;
   onValueChange?: (value: string) => void;
-  children: React.ReactNode;
-  name?: string;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string;
 }) {
-  const [local, setLocal] = useState<string | undefined>(
-    defaultValue === undefined ? undefined : String(defaultValue),
-  );
-  const options: { id: string; label: string; disabled: boolean }[] = [];
-  function collect(nodes: React.ReactNode) {
-    Children.forEach(nodes, (node) => {
-      if (
-        !isValidElement<{
-          value?: string | number;
-          children?: React.ReactNode;
-          disabled?: boolean;
-        }>(node)
-      )
-        return;
-      if (node.type === 'option')
-        options.push({
-          id: String(node.props.value ?? node.props.children ?? ''),
-          label: Children.toArray(node.props.children).join(''),
-          disabled: !!node.props.disabled,
-        });
-      else collect(node.props.children);
-    });
-  }
-  collect(children);
-  const selected = String(value ?? local ?? options[0]?.id ?? '');
+  const controlledProps =
+    value !== undefined
+      ? { value: String(value) }
+      : defaultValue !== undefined
+        ? { defaultValue: String(defaultValue) }
+        : {};
   return (
-    <>
-      <Select
-        size="compact"
-        {...aria}
-        {...(id ? { id } : {})}
-        disabled={disabled ?? false}
-        clearable={false}
-        searchable={true}
-        options={options}
-        value={options.filter((option) => option.id === selected)}
-        onChange={({ value: next }) => {
-          const nextValue = String(next[0]?.id ?? '');
-          setLocal(nextValue);
-          onValueChange?.(nextValue);
-        }}
-      />
-      {name && <input type="hidden" name={name} value={selected} disabled={disabled} />}
-    </>
+    <select
+      ref={ref}
+      className={cx('ds-adm-select', className)}
+      {...controlledProps}
+      {...props}
+      onChange={(event) => {
+        onChange?.(event);
+        onValueChange?.(event.currentTarget.value);
+      }}
+    >
+      {children}
+    </select>
   );
 }

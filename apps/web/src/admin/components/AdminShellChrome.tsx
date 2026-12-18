@@ -59,8 +59,12 @@ import {
 import '../design-system/management.css';
 
 type QueueCounts = Readonly<Partial<Record<AdminQueueKey, number | null>>>;
-const COUNT_REFRESH_MS = 60_000;
+const COUNT_REFRESH_MS = 120_000;
+const COUNT_COOLDOWN_MS = 30_000;
 const SIDEBAR_STORAGE_KEY = 'admin:sidebar-collapsed';
+
+let cachedQueueCounts: QueueCounts | null = null;
+let cachedQueueCountsAt = 0;
 
 const NAV_ICONS: Record<AdminNavIconKey, IconDefinition> = {
   today: faCompass,
@@ -83,30 +87,55 @@ const NAV_ICONS: Record<AdminNavIconKey, IconDefinition> = {
 };
 
 function useQueueCounts(enabled: boolean, getIdToken: () => Promise<string | null>): QueueCounts {
-  const [counts, setCounts] = useState<QueueCounts>({});
+  const [counts, setCounts] = useState<QueueCounts>(() => cachedQueueCounts ?? {});
   useEffect(() => {
     if (!enabled) return;
     let canceled = false;
-    async function refresh() {
+    let activeController: AbortController | null = null;
+    async function refresh(force = false) {
       if (document.visibilityState !== 'visible') return;
+      if (
+        !force &&
+        cachedQueueCounts !== null &&
+        Date.now() - cachedQueueCountsAt < COUNT_COOLDOWN_MS
+      ) {
+        setCounts(cachedQueueCounts);
+        return;
+      }
+      if (activeController) return;
+      const controller = new AbortController();
+      activeController = controller;
       try {
         const token = await getIdToken();
-        if (!token) return;
+        if (!token || canceled || controller.signal.aborted) return;
         const response = await fetch('/admin/api/queue-counts', {
           headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
         });
-        if (!response.ok || canceled) return;
-        setCounts((await response.json()) as QueueCounts);
+        if (!response.ok || canceled || controller.signal.aborted) return;
+        const nextCounts = (await response.json()) as QueueCounts;
+        if (canceled || controller.signal.aborted) return;
+        cachedQueueCounts = nextCounts;
+        cachedQueueCountsAt = Date.now();
+        setCounts(nextCounts);
       } catch {
         /* Keep last known counts. */
+      } finally {
+        if (activeController === controller) {
+          activeController = null;
+        }
       }
     }
-    void refresh();
-    const timer = setInterval(() => void refresh(), COUNT_REFRESH_MS);
-    const onVisible = () => void refresh();
+    void refresh(false);
+    const timer = setInterval(() => void refresh(true), COUNT_REFRESH_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh(false);
+    };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       canceled = true;
+      activeController?.abort();
+      activeController = null;
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
@@ -343,7 +372,11 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
             label: 'Sign out',
             danger: true,
             icon: <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />,
-            onSelect: () => void signOut().then(() => router.replace('/admin/login')),
+            onSelect: () => {
+              cachedQueueCounts = null;
+              cachedQueueCountsAt = 0;
+              void signOut().then(() => router.replace('/admin/login'));
+            },
           },
         ],
       },
@@ -434,26 +467,17 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
     </nav>
   );
 
-  const brand = (compact = false) => (
+  const brand = (compact = false, onObsidian = false) => (
     <Link
       href="/admin"
-      className={`admin-base-brand${compact ? ' admin-base-brand--compact' : ''}`}
+      className={`admin-base-brand${compact ? ' admin-base-brand--compact' : ''}${
+        onObsidian ? ' admin-base-brand--obsidian' : ''
+      }`}
       aria-label="BlackStory administration"
     >
       {compact ? (
-        <>
+        onObsidian ? (
           <Image
-            className="admin-base-brand__light"
-            src={BRAND_ASSETS.symbol.light}
-            alt="BlackStory"
-            unoptimized
-            loading="eager"
-            width={40}
-            height={40}
-            style={{ width: 28, height: 28 }}
-          />
-          <Image
-            className="admin-base-brand__dark"
             src={BRAND_ASSETS.symbol.dark}
             alt="BlackStory"
             unoptimized
@@ -462,7 +486,40 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
             height={40}
             style={{ width: 28, height: 28 }}
           />
-        </>
+        ) : (
+          <>
+            <Image
+              className="admin-base-brand__light"
+              src={BRAND_ASSETS.symbol.light}
+              alt="BlackStory"
+              unoptimized
+              loading="eager"
+              width={40}
+              height={40}
+              style={{ width: 28, height: 28 }}
+            />
+            <Image
+              className="admin-base-brand__dark"
+              src={BRAND_ASSETS.symbol.dark}
+              alt="BlackStory"
+              unoptimized
+              loading="eager"
+              width={40}
+              height={40}
+              style={{ width: 28, height: 28 }}
+            />
+          </>
+        )
+      ) : onObsidian ? (
+        <Image
+          src={BRAND_ASSETS.lockup.dark}
+          alt="BlackStory"
+          unoptimized
+          loading="eager"
+          width={800}
+          height={450}
+          style={{ width: 152, height: 'auto' }}
+        />
       ) : (
         <>
           <Image
@@ -473,7 +530,7 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
             loading="eager"
             width={800}
             height={450}
-            style={{ width: 156, height: 'auto' }}
+            style={{ width: 152, height: 'auto' }}
           />
           <Image
             className="admin-base-brand__dark"
@@ -483,7 +540,7 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
             loading="eager"
             width={800}
             height={450}
-            style={{ width: 156, height: 'auto' }}
+            style={{ width: 152, height: 'auto' }}
           />
         </>
       )}
@@ -502,11 +559,12 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
       {!login && (
         <aside className="admin-base-sidebar" aria-label="Primary sidebar">
           <div className="admin-base-sidebar__head">
-            {brand(collapsed)}
+            {brand(collapsed, true)}
             <AdminButton
               variant="ghost"
               size="sm"
               iconOnly
+              className="admin-base-sidebar__collapse"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-keyshortcuts="Meta+\\ Control+\\"
               title={collapsed ? 'Expand sidebar (⌘\\)' : 'Collapse sidebar (⌘\\)'}
@@ -539,7 +597,10 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
             </div>
           )}
           {login ? (
-            brand(false)
+            <Link href="/stories" className="admin-base-login-return">
+              <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+              <span>Return to BlackStory</span>
+            </Link>
           ) : (
             <>
               <div className="admin-base-topbar__crumb">
@@ -620,8 +681,9 @@ export function AdminShellChrome({ children }: { readonly children: React.ReactN
         title="Workspace navigation"
         hideTitle
         width="292px"
+        className="admin-base-drawer"
       >
-        <div style={{ marginBottom: 16 }}>{brand(false)}</div>
+        <div style={{ marginBottom: 16 }}>{brand(false, true)}</div>
         {renderNav(false, () => setNavigationOpen(false))}
       </AdminDrawer>
 

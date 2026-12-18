@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -9,11 +9,13 @@ import {
   AdminDataTable,
   AdminDialog,
   AdminDrawer,
+  type AdminBadgeTone,
   type AdminTableColumnDef,
 } from '@repo/ui/admin';
 import type { TagCategory } from '@repo/schemas';
 import { useAdminAuth } from '../auth/AdminAuthProvider';
 import { staffRoleHasPermission } from '../auth/staff-permissions';
+import { StatGrid, StatTile } from '../design-system/ui';
 import type { TagListing } from './tags-store';
 
 const TAG_CATEGORY_OPTIONS: readonly TagCategory[] = [
@@ -24,6 +26,23 @@ const TAG_CATEGORY_OPTIONS: readonly TagCategory[] = [
   'place_type',
   'format_lens',
 ];
+
+function categoryTone(category: TagCategory): AdminBadgeTone {
+  switch (category) {
+    case 'era':
+      return 'accent';
+    case 'theme':
+      return 'success';
+    case 'movement':
+      return 'warning';
+    case 'format_lens':
+      return 'muted';
+    case 'subject':
+    case 'place_type':
+    default:
+      return 'default';
+  }
+}
 
 function slugifyTag(raw: string): string {
   return raw
@@ -101,6 +120,37 @@ export function TagsManagerDesk({
   const [mergeError, setMergeError] = useState<string | null>(null);
 
   const [banner, setBanner] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reloadAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      reloadAbortRef.current?.abort();
+    };
+  }, []);
+
+  const copyValue = useCallback(async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 1800);
+    } catch {
+      setBanner(`Could not copy "${value}" to clipboard.`);
+    }
+  }, []);
+
+  const hasFilters = Boolean(search.trim() || categoryFilter || featuredOnly);
+
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setCategoryFilter('');
+    setFeaturedOnly(false);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -115,6 +165,16 @@ export function TagsManagerDesk({
       );
     });
   }, [tags, search, categoryFilter, featuredOnly]);
+
+  const summaryStats = useMemo(() => {
+    const categoriesActive = new Set(tags.map((tag) => tag.category)).size;
+    const totalAliases = tags.reduce((sum, tag) => sum + tag.aliases.length, 0);
+    const unusedCount = tags.filter((tag) => {
+      const u = tag.usage;
+      return u.stories + u.entities + u.media + u.sources + u.collections + u.contributors === 0;
+    }).length;
+    return { categoriesActive, totalAliases, unusedCount };
+  }, [tags]);
 
   function openCreate() {
     setDraft(EMPTY_DRAFT);
@@ -136,13 +196,21 @@ export function TagsManagerDesk({
   }
 
   async function reloadTags() {
-    const token = await getIdToken();
-    const res = await fetch('/admin/api/tags', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return;
-    const data = (await res.json().catch(() => null)) as { items?: TagListing[] } | null;
-    if (Array.isArray(data?.items)) setTags(data.items);
+    reloadAbortRef.current?.abort();
+    const controller = new AbortController();
+    reloadAbortRef.current = controller;
+    try {
+      const token = await getIdToken();
+      const res = await fetch('/admin/api/tags', {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      });
+      if (!res.ok || controller.signal.aborted) return;
+      const data = (await res.json().catch(() => null)) as { items?: TagListing[] } | null;
+      if (!controller.signal.aborted && Array.isArray(data?.items)) setTags(data.items);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+    }
   }
 
   async function handleSaveTag() {
@@ -251,7 +319,9 @@ export function TagsManagerDesk({
         accessorKey: 'category',
         header: 'Category',
         cell: ({ row }) => (
-          <AdminBadge tone="muted">{row.original.category.replaceAll('_', ' ')}</AdminBadge>
+          <AdminBadge tone={categoryTone(row.original.category)}>
+            {row.original.category.replaceAll('_', ' ')}
+          </AdminBadge>
         ),
       },
       {
@@ -292,8 +362,17 @@ export function TagsManagerDesk({
         enableSorting: false,
         cell: ({ row }) => {
           const tag = row.original;
+          const slugCopyKey = `slug:${tag.id}`;
           return (
             <div className="ds-adm-row" style={{ gap: 6 }}>
+              <AdminButton
+                variant="ghost"
+                size="sm"
+                onClick={() => void copyValue(slugCopyKey, tag.slug)}
+                aria-label={`Copy slug ${tag.slug}`}
+              >
+                {copiedKey === slugCopyKey ? 'Copied' : 'Copy slug'}
+              </AdminButton>
               <Link
                 href={`/topics/${tag.slug}`}
                 target="_blank"
@@ -317,7 +396,7 @@ export function TagsManagerDesk({
         },
       },
     ],
-    [canWrite, canMerge],
+    [canWrite, canMerge, copiedKey, copyValue],
   );
 
   const mergeCandidates = useMemo(
@@ -327,6 +406,29 @@ export function TagsManagerDesk({
 
   return (
     <div className="ds-adm-stack">
+      <StatGrid label="Taxonomy coverage">
+        <StatTile
+          label="Matching filter"
+          value={filtered.length.toLocaleString()}
+          hint={`of ${tags.length.toLocaleString()} canonical tags`}
+        />
+        <StatTile
+          label="Categories active"
+          value={`${summaryStats.categoriesActive} of ${TAG_CATEGORY_OPTIONS.length}`}
+        />
+        <StatTile
+          label="Aliases"
+          value={summaryStats.totalAliases.toLocaleString()}
+          hint="resolve to canonical slugs"
+        />
+        <StatTile
+          label="Unused tags"
+          value={summaryStats.unusedCount.toLocaleString()}
+          tone={summaryStats.unusedCount > 0 ? 'attention' : 'muted'}
+          hint="0 stories, entities, or assets"
+        />
+      </StatGrid>
+
       {banner ? (
         <p className="ds-adm-alert" role="status">
           {banner}
@@ -374,6 +476,11 @@ export function TagsManagerDesk({
               />
               <span>Featured only</span>
             </label>
+            {hasFilters ? (
+              <AdminButton variant="ghost" size="sm" onClick={clearFilters}>
+                Clear search
+              </AdminButton>
+            ) : null}
           </div>
           <div className="ds-adm-row">
             <span className="ds-mono" style={{ fontSize: 12, color: 'var(--ds-ink-subtle)' }}>
@@ -433,20 +540,32 @@ export function TagsManagerDesk({
             <label className="ds-adm-field__label" htmlFor="tag-slug">
               Canonical slug
             </label>
-            <input
-              id="tag-slug"
-              type="text"
-              className="ds-adm-input ds-mono"
-              value={draft.slug}
-              onChange={(event) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  slug: slugifyTag(event.target.value),
-                  slugTouched: true,
-                }))
-              }
-              placeholder="school-segregation"
-            />
+            <div className="ds-adm-row" style={{ gap: 6 }}>
+              <input
+                id="tag-slug"
+                type="text"
+                className="ds-adm-input ds-mono"
+                style={{ flex: 1 }}
+                value={draft.slug}
+                onChange={(event) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    slug: slugifyTag(event.target.value),
+                    slugTouched: true,
+                  }))
+                }
+                placeholder="school-segregation"
+              />
+              {draft.slug ? (
+                <AdminButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void copyValue('drawer:slug', draft.slug)}
+                >
+                  {copiedKey === 'drawer:slug' ? 'Copied' : 'Copy slug'}
+                </AdminButton>
+              ) : null}
+            </div>
             <p className="ds-adm-field__hint">
               Public topic hub URL: /topics/{draft.slug || 'slug'}
             </p>

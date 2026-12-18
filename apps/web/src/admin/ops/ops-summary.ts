@@ -2,7 +2,7 @@
  * Server-side operations dashboard helpers: queue counts from Postgres stores
  * and non-secret environment posture for the admin home screen.
  */
-import { queryIntakeItemPage } from '../lib/postgres-submissions';
+import { countQuarantinedIntakeItems } from '../lib/postgres-submissions';
 import { tryCountAdminResearchCases } from '../cases/research-case-store';
 import type { StoryPacketListItem } from '../stories/story-packet-store';
 import { countStoryPacketsPostgres } from '../lib/postgres-story-packets';
@@ -39,14 +39,14 @@ export function countPendingStoryPackets(items: readonly Pick<StoryPacketListIte
 }
 
 export async function loadOpsQueueSummary(): Promise<OpsQueueSummary> {
-  const [research, story, submissions] = await Promise.all([
+  const [research, story, submissionsPending] = await Promise.all([
     loadResearchCaseQueueSummary(),
     loadStoryPacketQueueSummary(),
-    queryIntakeItemPage({ statuses: ['quarantined'], pageSize: 1 }).catch(() => null),
+    countQuarantinedIntakeItems().catch(() => null),
   ]);
   return {
-    submissionsSource: submissions ? 'live' : 'unavailable',
-    ...(submissions ? { submissionsPending: submissions.total } : {}),
+    submissionsSource: submissionsPending !== null ? 'live' : 'unavailable',
+    ...(submissionsPending !== null ? { submissionsPending } : {}),
     researchCaseSource: research.researchCaseSource,
     storyPacketsSource: story.storyPacketsSource,
     ...(research.researchCasePending !== undefined

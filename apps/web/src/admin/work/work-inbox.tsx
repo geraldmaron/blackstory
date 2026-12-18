@@ -9,6 +9,15 @@ import { staffRoleHasPermission } from '../auth/staff-permissions';
 import { DeskTitleBar } from '../design-system/ui';
 import './work-inbox.css';
 
+const ACTIVE_POLL_MS = 15_000;
+const IDLE_POLL_MS = 90_000;
+const TRANSITIONAL_STATES: ReadonlySet<WorkItem['state']> = new Set([
+  'queued',
+  'researching',
+  'approved',
+  'publishing',
+]);
+
 const labels: Record<WorkItem['state'], string> = {
   queued: 'Waiting to start',
   researching: 'Researching',
@@ -35,13 +44,16 @@ export function WorkInbox({ workId }: { workId?: string }) {
   const [hostedAvailable, setHostedAvailable] = useState(false);
   const decisionKey = useRef<{ body: string; key: string } | null>(null);
   const [requestKey, setRequestKey] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+  const refreshAbortRef = useRef<AbortController | null>(null);
   const api = useCallback(
-    async (path: string, body?: unknown) => {
+    async (path: string, body?: unknown, signal?: AbortSignal) => {
       const token = await getIdToken();
       if (!token) throw new Error('Sign in to manage requests.');
       const response = await fetch(`/admin/api/work${path}`, {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+        ...(signal ? { signal } : {}),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Request failed. Please retry.');
@@ -49,28 +61,55 @@ export function WorkInbox({ workId }: { workId?: string }) {
     },
     [getIdToken],
   );
-  const refresh = useCallback(async () => {
-    try {
-      const result = await api(workId ? `/${workId}` : '');
-      setItems(workId ? [result.work] : result.items);
-      setHostedAvailable(result.capabilities?.hostedDispatchConfigured === true);
-      setLoaded(true);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load requests.');
-    }
-  }, [api, workId]);
+  const refresh = useCallback(
+    async (options?: { readonly force?: boolean }) => {
+      if (refreshAbortRef.current) {
+        if (!options?.force) return;
+        refreshAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      refreshAbortRef.current = controller;
+      try {
+        const result = await api(workId ? `/${workId}` : '', undefined, controller.signal);
+        if (controller.signal.aborted || !mountedRef.current) return;
+        setItems(workId ? [result.work] : result.items);
+        setHostedAvailable(result.capabilities?.hostedDispatchConfigured === true);
+        setLoaded(true);
+        setError(null);
+      } catch (e) {
+        if (controller.signal.aborted || !mountedRef.current) return;
+        setError(e instanceof Error ? e.message : 'Could not load requests.');
+      } finally {
+        if (refreshAbortRef.current === controller) {
+          refreshAbortRef.current = null;
+        }
+      }
+    },
+    [api, workId],
+  );
   useEffect(() => {
-    void refresh();
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      refreshAbortRef.current?.abort();
+      refreshAbortRef.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    void refresh({ force: true });
+  }, [refresh]);
+  const hasTransitionalItems = items.some((item) => TRANSITIONAL_STATES.has(item.state));
+  const pollIntervalMs = hasTransitionalItems ? ACTIVE_POLL_MS : IDLE_POLL_MS;
+  useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') void refresh();
-    }, 15000);
+    }, pollIntervalMs);
     return () => clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, pollIntervalMs]);
   const work = workId ? items[0] : undefined;
   const interrupted =
     work &&
-    ['queued', 'researching', 'approved', 'publishing'].includes(work.state) &&
+    TRANSITIONAL_STATES.has(work.state) &&
     Date.now() - Date.parse(work.updatedAt) > 120000 &&
     (!work.leaseExpiresAt || Date.parse(work.leaseExpiresAt) < Date.now());
   useEffect(() => {
@@ -130,7 +169,7 @@ export function WorkInbox({ workId }: { workId?: string }) {
         idempotencyKey: decisionKey.current.key,
       });
       setReason('');
-      await refresh();
+      await refresh({ force: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Decision could not be saved.');
     } finally {
@@ -234,7 +273,7 @@ export function WorkInbox({ workId }: { workId?: string }) {
                   onClick={() => {
                     setBusy(true);
                     void api(`/${work.id}/retry`, {})
-                      .then(refresh)
+                      .then(() => refresh({ force: true }))
                       .catch((e) => setError(e.message))
                       .finally(() => setBusy(false));
                   }}

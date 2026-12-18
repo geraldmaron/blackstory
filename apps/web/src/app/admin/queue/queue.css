@@ -1,5 +1,5 @@
 /*
- * Queue desk. Tokens only; the page never scrolls sideways, the table scrolls inside its card.
+ * Queue desk. Flat matte, tokens only; the page never scrolls sideways, the table scrolls inside its card.
  */
 .queue__scroll {
   overflow-x: auto;
@@ -12,56 +12,70 @@
 }
 
 .queue__table :where(th, td) {
-  padding: var(--ds-space-2) var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
   text-align: left;
   vertical-align: top;
   border-top: var(--ds-border-width) solid var(--ds-rule);
 }
 
 .queue__table thead th {
-  font-size: var(--ds-text-caption);
-  color: var(--ds-ink-muted);
+  border-top: 0;
+  background: var(--ds-surface-sunken);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: var(--ds-tracking-mono);
+  text-transform: uppercase;
+  color: var(--ds-ink-subtle);
   white-space: nowrap;
 }
 
+.queue__table tbody tr {
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.queue__table tbody tr:hover {
+  background: var(--ds-surface-raised);
+}
+
 .queue__table td p {
-  margin: 0;
+  margin: var(--ds-space-1) 0 0;
 }
 
 .queue__item {
   min-width: 16rem;
 }
 
-/* The j/k row is the one holding focus: an inset bar plus a tint, so it reads without relying on
-   color alone. */
-.queue__table tbody tr:focus-within {
-  background: var(--ds-surface);
-  box-shadow: inset var(--ds-space-1) 0 0 var(--ds-ink);
+.queue__item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-1);
 }
 
-.queue__badge {
-  display: inline-block;
-  margin-top: var(--ds-space-1);
-  padding: 0 var(--ds-space-2);
-  border: var(--ds-border-width) solid var(--ds-rule);
-  border-radius: var(--ds-radius-sm);
-  font-size: var(--ds-text-caption);
-  color: var(--ds-ink-muted);
+/* The j/k row is the one holding focus: an inset copper bar plus a warm ground shift, so it reads
+   without relying on color alone. */
+.queue__table tbody tr:focus-within {
+  background: var(--ds-surface-raised);
+  box-shadow: inset var(--ds-space-1) 0 0 var(--ds-accent-graphic);
 }
 
 .queue__muted {
   color: var(--ds-ink-muted);
+  font-size: var(--ds-text-caption);
 }
 
 .queue__empty {
   margin: 0;
-  padding: var(--ds-space-6) var(--ds-space-4);
+  padding: var(--ds-space-8) var(--ds-space-4);
   text-align: center;
+  color: var(--ds-ink-subtle);
 }
 
 .queue__hint {
   margin: var(--ds-space-2) 0 0;
-  font-size: var(--ds-text-caption);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
   color: var(--ds-ink-muted);
 }
 
@@ -74,19 +88,44 @@
 
 .queue__assignee-label,
 .queue__assignee-hint {
-  font-size: var(--ds-text-caption);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-mono);
   color: var(--ds-ink-muted);
 }
 
 .queue__assignee-option {
+  display: inline-flex;
+  align-items: center;
   padding: var(--ds-space-1) var(--ds-space-2);
-  border: var(--ds-border-width) solid var(--ds-rule);
+  border: var(--ds-border-width) solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
   font-size: var(--ds-text-caption);
   text-decoration: none;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.queue__assignee-option:hover {
+  border-color: var(--ds-accent);
+  background: var(--ds-surface-raised);
 }
 
 .queue__assignee-option[aria-current='true'] {
-  border-color: var(--ds-ink);
+  border-color: var(--ds-accent-graphic);
+  background: var(--ds-confidence-low-bg);
+  color: var(--ds-confidence-low-fg);
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queue__table tbody tr,
+  .queue__assignee-option {
+    transition: none;
+  }
 }

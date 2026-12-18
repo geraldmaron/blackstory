@@ -16,6 +16,7 @@ import { DeskTitleBar } from '../design-system/ui';
 import type { StoryListRow } from './store';
 import { filterStoryListRows, resolveStoryDriftStatus } from './story-list-logic';
 import { getStoryLayoutTemplate, STORY_LAYOUT_TEMPLATES } from './studio/layouts';
+import { LayoutWireframe } from './studio/LayoutWireframe';
 import './editorial-studio.css';
 
 const DRIFT_BADGE: Record<
@@ -189,15 +190,26 @@ export function StoryList({ items }: { items: readonly StoryListRow[] }) {
       accessorFn: (row) => row.title || row.slug,
       cell: ({ row }) => {
         const item = row.original;
+        const tpl = getStoryLayoutTemplate(item.layout);
         return (
-          <div className="ds-studio-title-cell">
-            <Link className="ds-studio-title-cell__link" href={`/admin/stories/${item.slug}`}>
-              {item.title || 'Untitled story'}
-            </Link>
-            <span className="ds-studio-title-cell__slug">
-              /{item.slug}
-              {item.tags.length > 0 ? ` · ${item.tags.slice(0, 3).join(', ')}` : ''}
+          <div className="ds-studio-title-row">
+            <span className="ds-studio-story-thumb" aria-hidden="true">
+              {item.hero_image_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element -- admin list preview thumbnail */
+                <img src={item.hero_image_url} alt="" loading="lazy" />
+              ) : (
+                <LayoutWireframe layout={tpl.id} compact />
+              )}
             </span>
+            <div className="ds-studio-title-cell">
+              <Link className="ds-studio-title-cell__link" href={`/admin/stories/${item.slug}`}>
+                {item.title || 'Untitled story'}
+              </Link>
+              <span className="ds-studio-title-cell__slug">
+                /{item.slug}
+                {item.tags.length > 0 ? ` · ${item.tags.slice(0, 3).join(', ')}` : ''}
+              </span>
+            </div>
           </div>
         );
       },
@@ -525,6 +537,7 @@ export function StoryList({ items }: { items: readonly StoryListRow[] }) {
                 aria-pressed={active}
                 onClick={() => setSelectedLayout(tpl.id)}
               >
+                <LayoutWireframe layout={tpl.id} />
                 <div className="ds-studio-template-card__head">
                   <p className="ds-studio-template-card__title">{tpl.label}</p>
                   <AdminBadge tone={active ? 'accent' : 'muted'}>{tpl.defaultFormat}</AdminBadge>

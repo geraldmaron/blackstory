@@ -7,6 +7,8 @@ import { AdminBadge, adminButtonClassName } from '@repo/ui/admin';
 import { DeskTitleBar, Panel, StatGrid, StatTile } from '../../admin/design-system/ui';
 import { readVerifiedAdminIdentity } from '../../admin/auth/supabase-server';
 import { listContributors, listStories } from '../../admin/editorial/store';
+import { getStoryLayoutTemplate } from '../../admin/editorial/studio/layouts';
+import { LayoutWireframe } from '../../admin/editorial/studio/LayoutWireframe';
 import { queryPostgres, readPostgresOrDegrade } from '../../admin/lib/canonical-postgres-client';
 import { formatAgo } from '../../admin/lib/format-when';
 import { formatWaitingDays } from '../../admin/queue/queue-format';
@@ -32,7 +34,8 @@ const STORY_STATUS_TONE: Readonly<Record<string, 'default' | 'warning' | 'succes
   published: 'success',
 };
 
-const plural = (label: string, count: number) => (count === 1 ? label : `${label}s`);
+const plural = (label: string, count: number) =>
+  count === 1 ? label : label.endsWith('y') ? `${label.slice(0, -1)}ies` : `${label}s`;
 
 type WorkspacePosture = {
   readonly activeReleaseId: string | null;
@@ -184,23 +187,34 @@ export default async function AdminHomePage() {
             </p>
           ) : (
             <ul className="today__list">
-              {stories.map((story) => (
-                <li className="today__row" key={story.id}>
-                  <div className="today__title-group">
-                    <Link className="today__link" href={`/admin/stories/${story.slug}`}>
-                      {story.title || 'Untitled story'}
-                    </Link>
-                    <div className="today__badges">
-                      <AdminBadge tone={STORY_STATUS_TONE[story.status] ?? 'default'}>
-                        {STORY_STATUS[story.status] ?? story.status.replaceAll('_', ' ')}
-                      </AdminBadge>
-                      <AdminBadge tone="muted">{story.layout.replaceAll('_', ' ')}</AdminBadge>
-                      <span className="today__rev">rev {story.revision}</span>
+              {stories.map((story) => {
+                const tpl = getStoryLayoutTemplate(story.layout);
+                return (
+                  <li className="today__row today__row--story" key={story.id}>
+                    <span className="today__thumb" aria-hidden="true">
+                      {story.hero_image_url ? (
+                        /* eslint-disable-next-line @next/next/no-img-element -- admin preview thumbnail */
+                        <img src={story.hero_image_url} alt="" loading="lazy" />
+                      ) : (
+                        <LayoutWireframe layout={tpl.id} compact />
+                      )}
+                    </span>
+                    <div className="today__title-group">
+                      <Link className="today__link" href={`/admin/stories/${story.slug}`}>
+                        {story.title || 'Untitled story'}
+                      </Link>
+                      <div className="today__badges">
+                        <AdminBadge tone={STORY_STATUS_TONE[story.status] ?? 'default'}>
+                          {STORY_STATUS[story.status] ?? story.status.replaceAll('_', ' ')}
+                        </AdminBadge>
+                        <AdminBadge tone="muted">{tpl.label}</AdminBadge>
+                        <span className="today__rev">rev {story.revision}</span>
+                      </div>
                     </div>
-                  </div>
-                  <p className="today__meta">{formatAgo(story.row_updated_at, now)}</p>
-                </li>
-              ))}
+                    <p className="today__meta">{formatAgo(story.row_updated_at, now)}</p>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Panel>

@@ -87,7 +87,7 @@ export function EntityRecordEditor({
           </FormSelect>
         </label>
         <p className="entity-edit__hint ds-sans">
-          Class follows kind automatically — changing kind moves this record between the
+          Class follows kind automatically. Changing kind moves this record between the
           workbench&rsquo;s class facets.
         </p>
       </FieldForm>
@@ -155,7 +155,7 @@ export function EntityRecordEditor({
           ))}
         </fieldset>
         <p className="entity-edit__hint ds-sans">
-          Saving replaces the whole set — unchecking a class removes it.
+          Saving replaces the whole set; unchecking a class removes it.
         </p>
       </FieldForm>
 
@@ -167,7 +167,7 @@ export function EntityRecordEditor({
           {entity.identifiers.map((identifier) => (
             <li key={identifier.id} className="entity-edit__list-row">
               <span className="ds-mono">
-                {identifier.namespace} — {identifier.value}
+                {identifier.namespace}: {identifier.value}
                 {identifier.trusted ? ' · trusted' : ''}
               </span>
               <FieldForm
@@ -206,8 +206,8 @@ export function EntityRecordEditor({
           <span>Trusted</span>
         </label>
         <p className="entity-edit__hint ds-sans">
-          Identifiers are unique across the whole archive — one already pointing at another entity
-          is refused rather than moved.
+          Identifiers are unique across the whole archive. One already pointing at another entity is
+          refused rather than moved.
         </p>
       </FieldForm>
     </section>

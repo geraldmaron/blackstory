@@ -28,7 +28,7 @@ export default async function StoryReviewPage() {
     <>
       {outcome.status === 'degraded' ? (
         <p className="story-review__alert" role="alert">
-          The review queue is unavailable — the operational database did not answer. Nothing is
+          The review queue is unavailable: the operational database did not answer. Nothing is
           listed rather than a partial queue, because a half-loaded review desk looks like a worked
           one. Reload to retry. <span className="ds-mono">{outcome.reason}</span>
         </p>
