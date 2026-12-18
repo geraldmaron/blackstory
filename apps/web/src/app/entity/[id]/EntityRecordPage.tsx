@@ -271,7 +271,7 @@ export function EntityRecordView({
         .filter(isValidTopicId)
         .slice(0, 4)
         .map((id) => ({
-          href: `/records?topic=${encodeURIComponent(id)}`,
+          href: `/topics/${encodeURIComponent(id.replace(/_/g, '-'))}`,
           label: getTopicLabel(id) ?? id,
         }));
 

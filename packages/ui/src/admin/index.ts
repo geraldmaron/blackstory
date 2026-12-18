@@ -18,6 +18,7 @@ export {
   type AdminMenuProps,
 } from './AdminMenu.js';
 export { AdminDrawer, type AdminDrawerProps } from './AdminDrawer.js';
+export { AdminDialog, type AdminDialogProps } from './AdminDialog.js';
 export {
   AdminDataTable,
   type AdminDataTableProps,

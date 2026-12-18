@@ -75,7 +75,7 @@ async function releaseImage(
 ): Promise<StoryImageDoc> {
   const pathname = new URL(image.url).pathname;
   const storyMatch = pathname.match(/^\/admin\/stories\/media\/([a-f0-9-]+)$/);
-  const libraryMatch = pathname.match(/^\/admin\/api\/media\/([a-f0-9-]+)\/file$/);
+  const libraryMatch = pathname.match(/^\/admin\/(?:api\/)?media\/([a-f0-9-]+)\/file$/);
   if (!storyMatch && !libraryMatch) return image;
 
   let media: PrivateMediaRow | undefined;

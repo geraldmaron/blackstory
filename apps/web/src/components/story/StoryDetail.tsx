@@ -41,7 +41,9 @@ import {
 import { nextInCollection, prevInCollection, sortItems } from '../../app/stories/stories-index';
 import { storyCitedEntities } from '../../lib/release/build-cites-edge';
 import { listPublicEntityViewsByIds } from '../../lib/public-data/source';
-import { IMPLICIT_AUTHOR_NAME, storyBylineLines } from '../../lib/stories/byline';
+import { IMPLICIT_AUTHOR_NAME } from '../../lib/stories/byline';
+import { listPublicContributors, listPublicTags } from '../../lib/editorial/public-taxonomy';
+import { StoryAuthorCards, StoryBylineLinks, StoryTopicPills } from './StoryAttribution';
 import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
 import { COLLECTION_ROUTES, storyBasePath, storyHref } from '../../lib/stories/story-routes';
 
@@ -81,8 +83,18 @@ function buildStoryJsonLd(story: HydratedStory) {
     author: doc.contributors.some((c) => c.roles.includes('author'))
       ? doc.contributors
           .filter((c) => c.roles.includes('author'))
-          .map((c) => ({ '@type': c.kind === 'person' ? 'Person' : 'Organization', name: c.name }))
-      : [{ '@type': 'Organization', name: IMPLICIT_AUTHOR_NAME }],
+          .map((c) => ({
+            '@type': c.kind === 'person' ? 'Person' : 'Organization',
+            name: c.name,
+            url: absolutePublicUrl(`/authors/${c.id}`),
+          }))
+      : [
+          {
+            '@type': 'Organization',
+            name: IMPLICIT_AUTHOR_NAME,
+            url: absolutePublicUrl('/authors/neo'),
+          },
+        ],
     ...(doc.heroImage ? { image: doc.heroImage.url } : {}),
   };
   assertNeverClaimReview(jsonLd);
@@ -139,7 +151,12 @@ export async function StoryDetail({
   const isEntry = noun === 'entry';
   const headings = extractChapterHeadings(story.blocks);
 
-  const items = (await listPublicStoryListItems()).items;
+  const [{ items }, publicContributors, publicTags] = await Promise.all([
+    listPublicStoryListItems(),
+    listPublicContributors(),
+    listPublicTags(),
+  ]);
+  const contributorMap = new Map(publicContributors.map((c) => [c.id, c] as const));
   const links = !isEntry && base === '/stories' ? await sharedDocumentLinks(story) : undefined;
   const collection = doc.collection;
   const next = collection ? nextInCollection(items, collection.id, collection.position) : undefined;
@@ -315,8 +332,8 @@ export async function StoryDetail({
                     {story.references.length === 1 ? 'cited source' : 'cited sources'}
                   </a>
                 ) : null}
-                {!isPresident ? (
-                  <span>{storyBylineLines(doc.contributors).join(' · ')}</span>
+                {!isPresident || doc.contributors.length > 0 ? (
+                  <StoryBylineLinks contributors={doc.contributors} profiles={contributorMap} />
                 ) : null}
                 <span>
                   Updated{' '}
@@ -339,6 +356,8 @@ export async function StoryDetail({
                 </Link>
               </div>
             </div>
+
+            <StoryTopicPills tags={doc.tags} publicTags={publicTags} surface="dark" />
 
             {hero && !isEntry ? (
               <div style={{ marginTop: 32, border: '1px solid var(--bs-rule-dark)' }}>
@@ -405,6 +424,8 @@ export async function StoryDetail({
                     <StoryReferences references={story.references} headingId="sources-heading" />
                   </section>
                 ) : null}
+
+                <StoryAuthorCards contributors={doc.contributors} profiles={contributorMap} />
 
                 <div className="bs-section">
                   <StoryEnd

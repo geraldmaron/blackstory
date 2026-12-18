@@ -4,8 +4,8 @@ import { listContributors, saveContributor } from '@/admin/editorial/store';
 import type { EditorialContributorInput } from '@repo/schemas';
 export async function GET(request: Request) {
   try {
-    await authorizeAdminRoute(request);
-    return Response.json({ items: await listContributors() });
+    const a = await authorizeAdminRoute(request);
+    return Response.json({ items: await listContributors(a.uid) });
   } catch (e) {
     return editorialError(e);
   }

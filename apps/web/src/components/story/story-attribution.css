@@ -1,0 +1,292 @@
+/* Public story byline links, subject tag pills, author bio cards, and /authors & /topics surfaces.
+   Flat matte only, strictly on BlackStory Obsidian + Archive Paper tokens. */
+
+.bs-byline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.bs-byline__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.bs-byline__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bs-text-on-dark);
+  text-decoration: underline;
+  text-decoration-color: var(--bs-rule-copper);
+  text-underline-offset: 3px;
+}
+
+.bs-byline__link:hover {
+  color: var(--bs-sand);
+  text-decoration-color: var(--bs-sand);
+}
+
+.bs-byline__link:focus-visible {
+  outline: 2px solid var(--bs-copper);
+  outline-offset: 2px;
+}
+
+.bs-byline__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-elev);
+  color: var(--bs-sand);
+  font-family: var(--ds-font-display), sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  overflow: hidden;
+  flex: none;
+}
+
+.bs-byline__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Subject tag pills -------------------------------------------------------------------------- */
+.bs-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.bs-tag-pill--dark {
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
+}
+
+.bs-tag-pill--dark:hover {
+  border-color: var(--bs-copper);
+  color: var(--bs-sand);
+}
+
+.bs-tag-pill--dark:focus-visible {
+  outline: 2px solid var(--bs-copper);
+  outline-offset: 2px;
+}
+
+.bs-tag-pill--light {
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+  color: var(--bs-folio-text);
+}
+
+.bs-tag-pill--light:hover {
+  border-color: var(--bs-folio-accent);
+  color: var(--bs-folio-accent);
+}
+
+.bs-tag-pill--light:focus-visible {
+  outline: 2px solid var(--bs-folio-accent);
+  outline-offset: 2px;
+}
+
+.bs-tag-pill--active {
+  border-color: var(--bs-folio-accent);
+  background: var(--bs-folio-accent);
+  color: var(--bs-paper);
+}
+
+.bs-tag-pill--active:hover {
+  color: var(--bs-paper);
+}
+
+.bs-tag-pill--static {
+  border: 1px solid var(--bs-folio-rule);
+  background: var(--bs-folio-bg-alt);
+  color: var(--bs-folio-muted);
+}
+
+/* End-of-story author cards ------------------------------------------------------------------ */
+.bs-author-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.bs-author-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 18px 20px;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+}
+
+.bs-author-card__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-bg-alt);
+  color: var(--bs-folio-text);
+  font-family: var(--ds-font-display), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  overflow: hidden;
+  flex: none;
+}
+
+.bs-author-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bs-author-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-bottom: 4px;
+}
+
+.bs-author-card__name {
+  font-family: var(--ds-font-display), sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bs-folio-text);
+  text-decoration: underline;
+  text-decoration-color: var(--bs-folio-rule-strong);
+  text-underline-offset: 3px;
+}
+
+.bs-author-card__name:hover {
+  color: var(--bs-folio-accent);
+  text-decoration-color: var(--bs-folio-accent);
+}
+
+.bs-author-card__name:focus-visible {
+  outline: 2px solid var(--bs-folio-accent);
+  outline-offset: 2px;
+}
+
+.bs-author-card__role {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bs-folio-accent);
+}
+
+.bs-author-card__title {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--bs-folio-muted);
+}
+
+.bs-author-card__bio {
+  margin: 0;
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--bs-folio-text);
+}
+
+/* Author & Topic public hub helpers ---------------------------------------------------------- */
+.bs-author-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .bs-author-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bs-author-hero__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-elev);
+  color: var(--bs-sand);
+  font-family: var(--ds-font-display), sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  overflow: hidden;
+  flex: none;
+}
+
+.bs-author-hero__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bs-topic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--bs-folio-rule-strong);
+  background: var(--bs-folio-surface);
+}
+
+.bs-topic-bar__label {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bs-folio-muted);
+  margin-right: 4px;
+}
+
+.bs-filing-note {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--bs-folio-rule-strong);
+  border-left: 3px solid var(--bs-folio-accent);
+  background: var(--bs-folio-surface);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bs-folio-muted);
+}

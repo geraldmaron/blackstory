@@ -84,6 +84,8 @@ const SURFACE_CLASS_PREFIXES: readonly (readonly [string, SurfaceClass])[] = [
   // Nearby shares the front page's night map; off the exact table for the same reason as above.
   ['/near', 'door'],
   ['/stories/', 'reading'],
+  ['/authors/', 'reading'],
+  ['/topics/', 'reading'],
   ['/presidents/', 'reading'],
   ['/data/', 'reading'],
   ['/lives/', 'reading'],
