@@ -104,6 +104,34 @@ async function releaseImage(
   };
 }
 
+async function releaseAudioUrl(
+  url: string,
+  storyId: string,
+  releaseId: string,
+): Promise<{
+  readonly url: string;
+  readonly objectPath?: string;
+  readonly credit?: string;
+  readonly rightsStatus?: StoryImageDoc['rightsStatus'];
+}> {
+  const pathname = new URL(url).pathname;
+  const libraryMatch = pathname.match(/^\/admin\/(?:api\/)?media\/([a-f0-9-]+)\/file$/);
+  if (!libraryMatch) return { url };
+  const rows = await getPostgresPool().query<PrivateMediaRow>(
+    'SELECT id, content_type, object_path, content_hash, credit, rights_status FROM reference.media_assets WHERE id=$1::uuid AND archived_at IS NULL',
+    [libraryMatch[1]],
+  );
+  const media = rows.rows[0];
+  if (!media) throw new Error('This media library audio asset is unavailable.');
+  const promoted = await promotePrivateMedia(media, `stories/${storyId}`, releaseId);
+  return {
+    url: promoted.url,
+    objectPath: promoted.objectPath,
+    credit: media.credit,
+    rightsStatus: media.rights_status,
+  };
+}
+
 /** Sync active public contributor profiles and canonical taxonomy projections onto `releaseId`. */
 export async function syncReleaseContributorsAndTags(
   db: pg.PoolClient,
@@ -338,6 +366,12 @@ export async function publishStory(actor: Actor, id: string, revision: number, r
         for (const item of block.items) {
           item.image = await releaseImage(item.image, id, releaseId);
         }
+      } else if (block.type === 'audio') {
+        const promotedAudio = await releaseAudioUrl(block.url, id, releaseId);
+        block.url = promotedAudio.url;
+        if (promotedAudio.objectPath) block.objectPath = promotedAudio.objectPath;
+        if (promotedAudio.credit) block.credit = promotedAudio.credit;
+        if (promotedAudio.rightsStatus) block.rightsStatus = promotedAudio.rightsStatus;
       }
     }
     const doc = publicStoryProjectionSchema.parse({ ...draft, releaseId });

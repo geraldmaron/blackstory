@@ -23,9 +23,15 @@ export async function GET(request: Request) {
           kind: string;
           era: unknown;
           topics: unknown;
+          geo: unknown;
+          location_label: string | null;
+          violence_adjacent: boolean | null;
         }>(
           `SELECT re.entity_id, re.display_name, re.kind,
-                  re.projection->'eraBuckets' AS era, re.projection->'topicTags' AS topics
+                  re.projection->'eraBuckets' AS era, re.projection->'topicTags' AS topics,
+                  re.projection->'geo' AS geo,
+                  re.projection->>'locationLabel' AS location_label,
+                  (re.projection->>'violenceAdjacent')::boolean AS violence_adjacent
              FROM published.release_entities re
              JOIN published.active_release ar ON ar.release_id = re.release_id
             WHERE re.entity_id = ANY($1::text[])`,
@@ -42,6 +48,9 @@ export async function GET(request: Request) {
         published: true,
         eraBuckets: strings(row.era),
         topicTags: strings(row.topics),
+        geo: row.geo ?? null,
+        locationLabel: row.location_label ?? '',
+        violenceAdjacent: row.violence_adjacent === true,
       })),
     });
   } catch (e) {

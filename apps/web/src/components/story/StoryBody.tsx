@@ -14,15 +14,18 @@ import { DocumentTurn } from './document-turn';
 import type { DocumentLink } from '../../lib/stories/document-links';
 import { DisputeBlock } from '../theme-spine/DisputeBlock';
 import { EraTimeline, timelinePoints } from '../theme-spine/EraTimeline';
-import { MapInsetMoment } from '../theme-spine/MapInsetMoment';
+import { RecordMap } from '../map-embed/RecordMap';
+import { exploreRecordHref } from '../../lib/map-experience/url-state';
 import { ThemeImpactMetricChart } from '../theme-impact/ThemeImpactMetricChart';
 import type {
   HydratedStory,
   HydratedStoryBlock,
+  HydratedStoryCallout,
+  HydratedStoryMapInset,
   HydratedStoryStat,
 } from '../../lib/stories/hydrate';
 import { extractChapterHeadings } from '../../lib/stories/heading-anchors';
-import { storyVideoSource, storyVideoWatchUrl } from '@repo/schemas';
+import { storyVideoSource, storyVideoWatchUrl } from '@repo/schemas/public-stories';
 import { StoryCitationMarks, StoryInline, StoryProse } from './StoryProse';
 import { StoryVideo } from './StoryVideo';
 import { StoryFigure } from './StoryFigure';
@@ -30,13 +33,18 @@ import { splitSectionHeading } from './story-text';
 import { RIGHTS_LABEL } from './story-exhibit';
 import { precisionInWords } from '../../lib/map-experience/geo-precision';
 import { resolveMapTone } from '../../lib/map-experience/kind-encoding';
-import { DisplayNumeral, ExhibitFrame, Receipt } from '@repo/ui';
+import { cx, DisplayNumeral, ExhibitFrame, Receipt } from '@repo/ui';
 // The artifacts' own sheets travel with the body, so every surface that renders one (the story
 // page, /lives, the admin preview) gets them without remembering to import them.
 import '../theme-spine/theme-spine.css';
 import '../theme-impact/theme-impact.css';
 
 void React;
+
+export type StoryMapInsetRenderer = (
+  block: HydratedStoryMapInset,
+  quiet: boolean,
+) => React.ReactNode;
 
 export type StoryBodyProps = {
   readonly story: HydratedStory;
@@ -48,6 +56,8 @@ export type StoryBodyProps = {
    * nothing (the staff preview, Lives) keeps the packet chart. Returning nothing does the same.
    */
   readonly renderFigure?: StoryFigureRenderer;
+  /** Server callers pass `renderServerMapInset`; client previews fall back directly to `RecordMap`. */
+  readonly renderMapInset?: StoryMapInsetRenderer;
 };
 
 export type StoryFigureRenderer = (embed: {
@@ -119,8 +129,10 @@ function Block({
   documentLink,
   numerals = false,
   renderFigure,
+  renderMapInset,
 }: {
   readonly renderFigure?: StoryFigureRenderer;
+  readonly renderMapInset?: StoryMapInsetRenderer;
   readonly block: HydratedStoryBlock;
   readonly documentLink?: DocumentLink | undefined;
   readonly index: number;
@@ -280,15 +292,20 @@ function Block({
             />
           }
         >
-          <MapInsetMoment
-            entityId={block.entityId}
-            label={block.label}
-            lat={block.lat}
-            lng={block.lng}
-            precision={block.precision}
-            still={quiet}
-            caption={false}
-          />
+          {renderMapInset ? (
+            renderMapInset(block, quiet)
+          ) : (
+            <RecordMap
+              lat={block.lat}
+              lng={block.lng}
+              label={block.label}
+              precision={block.precision}
+              exploreHref={exploreRecordHref(block.entityId)}
+              recordHref={`/entity/${encodeURIComponent(block.entityId)}`}
+              still={quiet}
+              caption={false}
+            />
+          )}
         </ExhibitFrame>
       );
     }
@@ -302,15 +319,162 @@ function Block({
           standingLine="Both sources are in the archive. They stand side by side, unresolved."
         />
       );
-    case 'image':
+    case 'image': {
+      const track =
+        block.width === 'full'
+          ? 'ds-story-wide ds-story-full'
+          : block.width === 'prose'
+            ? 'ds-story-prose'
+            : 'ds-story-wide';
       return (
         <StoryFigure
-          className="ds-story-wide"
+          className={track}
           image={block.image}
           {...(block.caption
             ? { caption: <StoryInline text={block.caption} refNumberById={refNumberById} /> }
             : {})}
         />
+      );
+    }
+    case 'callout': {
+      const toneLabels: Record<HydratedStoryCallout['tone'], string> = {
+        note: 'Editorial note',
+        context: 'Historical context',
+        content_note: 'Content note',
+        methodology: 'Methodology note',
+      };
+      const track =
+        block.width === 'full'
+          ? 'ds-story-wide ds-story-full'
+          : block.width === 'wide'
+            ? 'ds-story-wide'
+            : 'ds-story-prose';
+      return (
+        <aside className={cx('bs-story-callout', `bs-story-callout--${block.tone}`, track)}>
+          <p className="bs-story-callout__label">{toneLabels[block.tone]}</p>
+          {block.title ? <h3 className="bs-story-callout__title">{block.title}</h3> : null}
+          <StoryProse
+            className="bs-story-callout__text"
+            text={block.text}
+            refNumberById={refNumberById}
+          />
+        </aside>
+      );
+    }
+    case 'gallery': {
+      const track =
+        block.width === 'full'
+          ? 'ds-story-wide ds-story-full'
+          : block.width === 'prose'
+            ? 'ds-story-prose'
+            : 'ds-story-wide';
+      return (
+        <figure
+          className={cx('bs-story-gallery', `bs-story-gallery--cols-${block.columns}`, track)}
+        >
+          <div className="bs-story-gallery__grid">
+            {block.items.map((item, itemIdx) => (
+              <StoryFigure
+                key={itemIdx}
+                image={item.image}
+                width={block.columns === 3 ? 420 : 540}
+                {...(item.caption
+                  ? { caption: <StoryInline text={item.caption} refNumberById={refNumberById} /> }
+                  : {})}
+              />
+            ))}
+          </div>
+          {block.caption ? (
+            <figcaption className="ds-story-caption">
+              <StoryInline text={block.caption} refNumberById={refNumberById} />
+            </figcaption>
+          ) : null}
+        </figure>
+      );
+    }
+    case 'mediaText': {
+      const track =
+        block.width === 'full'
+          ? 'ds-story-wide ds-story-full'
+          : block.width === 'prose'
+            ? 'ds-story-prose'
+            : 'ds-story-wide';
+      return (
+        <section
+          className={cx('bs-story-media-text', `bs-story-media-text--${block.position}`, track)}
+        >
+          <div className="bs-story-media-text__media">
+            <StoryFigure
+              image={block.image}
+              width={560}
+              {...(block.imageCaption
+                ? {
+                    caption: (
+                      <StoryInline text={block.imageCaption} refNumberById={refNumberById} />
+                    ),
+                  }
+                : {})}
+            />
+          </div>
+          <div className="bs-story-media-text__copy">
+            {block.heading ? (
+              <h3 className="bs-story-media-text__heading">{block.heading}</h3>
+            ) : null}
+            <StoryProse className="ds-story-p" text={block.text} refNumberById={refNumberById} />
+          </div>
+        </section>
+      );
+    }
+    case 'audio':
+      return (
+        <figure className="ds-story-wide bs-story-audio">
+          <ExhibitFrame
+            id={`audio-${index}`}
+            kind="document"
+            basis="Spoken archive"
+            variant={block.rightsStatus === 'fair_use' ? 'compact' : 'full'}
+            receipt={
+              <>
+                {block.caption ? (
+                  <p className="ds-story-caption">
+                    <StoryInline text={block.caption} refNumberById={refNumberById} />
+                  </p>
+                ) : null}
+                <Receipt source={block.credit} detail={RIGHTS_LABEL[block.rightsStatus]} />
+              </>
+            }
+          >
+            <div className="bs-story-audio__body">
+              <div className="bs-story-audio__head">
+                <p className="bs-story-audio__title">{block.title}</p>
+                {block.speaker || block.durationLabel ? (
+                  <p className="bs-story-audio__meta">
+                    {[block.speaker, block.durationLabel].filter(Boolean).join(' · ')}
+                  </p>
+                ) : null}
+              </div>
+              <audio
+                className="bs-story-audio__player"
+                controls
+                preload="metadata"
+                src={block.url}
+              />
+              {block.transcript ? (
+                <div
+                  className="bs-story-audio__transcript"
+                  aria-label={`Transcript for ${block.title}`}
+                >
+                  <p className="bs-story-audio__transcript-label">Transcript</p>
+                  <StoryProse
+                    className="bs-story-audio__transcript-copy"
+                    text={block.transcript}
+                    refNumberById={refNumberById}
+                  />
+                </div>
+              ) : null}
+            </div>
+          </ExhibitFrame>
+        </figure>
       );
     case 'table': {
       const [first, ...rest] = block.rows;
@@ -387,6 +551,7 @@ export function StoryBody({
   documentLinks,
   numerals = false,
   renderFigure,
+  renderMapInset,
 }: StoryBodyProps) {
   const rendered: React.ReactNode[] = [];
   const blocks = story.blocks;
@@ -418,6 +583,7 @@ export function StoryBody({
         refNumberById={story.refNumberById}
         numerals={numerals}
         {...(renderFigure ? { renderFigure } : {})}
+        {...(renderMapInset ? { renderMapInset } : {})}
         {...(headingId === undefined ? {} : { headingId })}
       />,
     );

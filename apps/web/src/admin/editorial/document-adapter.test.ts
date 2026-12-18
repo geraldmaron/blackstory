@@ -247,3 +247,65 @@ test('a video card still being filled in is kept as a draft block', () => {
   ];
   assert.deepEqual(documentToStory(storyToDocument(body)), body);
 });
+
+test('Phase 4 blocks (callout, gallery, mediaText, audio, width) round-trip cleanly', () => {
+  const body: StoryBodyBlockDoc[] = [
+    {
+      type: 'callout',
+      tone: 'methodology',
+      title: 'Note',
+      text: 'Observed counts [ref:one].',
+      width: 'prose',
+    },
+    {
+      type: 'gallery',
+      columns: 3,
+      items: [
+        {
+          image: {
+            url: 'https://example.test/a.jpg',
+            alt: 'Plate A',
+            credit: 'Archive',
+            rightsStatus: 'public_domain',
+          },
+        },
+        {
+          image: {
+            url: 'https://example.test/b.jpg',
+            alt: 'Plate B',
+            credit: 'Archive',
+            rightsStatus: 'licensed',
+          },
+          caption: 'Plate B detail',
+        },
+      ],
+      caption: 'Comparative plates',
+      width: 'full',
+    },
+    {
+      type: 'mediaText',
+      position: 'right',
+      image: {
+        url: 'https://example.test/m.jpg',
+        alt: 'Portrait',
+        credit: 'Library',
+        rightsStatus: 'fair_use',
+      },
+      imageCaption: 'Taken 1930',
+      heading: 'Split heading',
+      text: 'Narrative beside portrait.',
+      width: 'wide',
+    },
+    {
+      type: 'audio',
+      url: 'https://example.test/interview.mp3',
+      title: 'Oral History',
+      speaker: 'Witness A',
+      durationLabel: '04:12',
+      transcript: 'Verbatim line.',
+      credit: 'Oral History Project',
+      rightsStatus: 'licensed',
+    },
+  ];
+  assert.deepEqual(documentToStory(storyToDocument(body)), body);
+});

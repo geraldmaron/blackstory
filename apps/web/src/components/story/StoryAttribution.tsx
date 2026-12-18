@@ -10,7 +10,7 @@ import {
   contributorRoleLabels,
   fallbackContributorProfile,
   resolvePublicTagSlug,
-} from '../../lib/editorial/public-taxonomy';
+} from '../../lib/editorial/taxonomy-helpers';
 import { IMPLICIT_AUTHOR_NAME } from '../../lib/stories/byline';
 import './story-attribution.css';
 

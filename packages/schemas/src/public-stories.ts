@@ -331,6 +331,10 @@ export const storyBodyBlockSchema = z.discriminatedUnion('type', [
 ]);
 export type StoryBodyBlockDoc = z.infer<typeof storyBodyBlockSchema>;
 export type StoryVideoBlockDoc = Extract<StoryBodyBlockDoc, { type: 'video' }>;
+export type StoryCalloutBlockDoc = Extract<StoryBodyBlockDoc, { type: 'callout' }>;
+export type StoryGalleryBlockDoc = Extract<StoryBodyBlockDoc, { type: 'gallery' }>;
+export type StoryMediaTextBlockDoc = Extract<StoryBodyBlockDoc, { type: 'mediaText' }>;
+export type StoryAudioBlockDoc = Extract<StoryBodyBlockDoc, { type: 'audio' }>;
 
 /** Cross-field rules a discriminated-union member cannot carry. Empty when the block is valid. */
 export function storyBodyBlockIssues(block: StoryBodyBlockDoc): string[] {
@@ -496,10 +500,34 @@ export type StoryLayout = z.infer<typeof storyLayoutSchema>;
 
 export const storyLayoutConfigSchema = z.object({
   coverPosture: z.enum(['banner', 'split', 'inset', 'none']).optional(),
+  heroStyle: z.enum(['banner', 'split', 'inset', 'none']).optional(),
   showToc: z.boolean().optional(),
+  showReadingTime: z.boolean().optional(),
   accentMode: z.enum(['standard', 'obsidian', 'paper']).optional(),
 });
 export type StoryLayoutConfigDoc = z.infer<typeof storyLayoutConfigSchema>;
+
+/** Resolve effective presentation layout while preserving format compatibility for legacy stories. */
+export function resolveStoryLayout(story: {
+  readonly layout?: StoryLayout | null | undefined;
+  readonly format?: StoryFormat | null | undefined;
+}): StoryLayout {
+  if (story.layout) return story.layout;
+  return story.format === 'entry' ? 'entry' : 'chapter';
+}
+
+/** Resolve cover posture / hero style across legacy coverPosture and heroStyle aliases. */
+export function resolveStoryHeroStyle(
+  layout: StoryLayout,
+  config?: StoryLayoutConfigDoc | null | undefined,
+): 'banner' | 'split' | 'inset' | 'none' {
+  if (config?.heroStyle) return config.heroStyle;
+  if (config?.coverPosture) return config.coverPosture;
+  if (layout === 'entry' || layout === 'profile') return 'inset';
+  if (layout === 'visual_essay') return 'banner';
+  if (layout === 'dossier') return 'split';
+  return 'banner';
+}
 
 /**
  * Membership in an ordered collection (the presidential records, for instance).

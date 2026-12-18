@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import type { ThemeImpactPacketView } from '@repo/domain';
 import type { RecordMeta } from './tag-suggestions';
+import type { RegistryFigureListing } from '../body/studio-context';
 
 export function useMedia(query: string): boolean {
   const [matches, setMatches] = useState(false);
@@ -84,4 +86,40 @@ export function useRecordMeta(
     };
   }, [key, getIdToken]);
   return meta;
+}
+
+/** Loads active-release ThemeImpact packets and registry Data Figures once per studio mount. */
+export function useEditorialCatalog(getIdToken: () => Promise<string | null>): {
+  readonly packets: readonly ThemeImpactPacketView[];
+  readonly figures: readonly RegistryFigureListing[];
+} {
+  const [packets, setPackets] = useState<readonly ThemeImpactPacketView[]>([]);
+  const [figures, setFigures] = useState<readonly RegistryFigureListing[]>([]);
+  useEffect(() => {
+    let canceled = false;
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token || canceled) return;
+        const response = await fetch('/admin/api/editorial/packets', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok || canceled) return;
+        const data = (await response.json()) as {
+          packets?: ThemeImpactPacketView[];
+          figures?: RegistryFigureListing[];
+        };
+        if (!canceled) {
+          if (Array.isArray(data.packets)) setPackets(data.packets);
+          if (Array.isArray(data.figures)) setFigures(data.figures);
+        }
+      } catch {
+        /* Pickers stay empty until network recovers. */
+      }
+    })();
+    return () => {
+      canceled = true;
+    };
+  }, [getIdToken]);
+  return { packets, figures };
 }

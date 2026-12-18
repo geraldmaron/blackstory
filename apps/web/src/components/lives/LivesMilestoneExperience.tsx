@@ -22,6 +22,7 @@ import {
 } from '../../lib/lives/lives-milestones';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { StoryBody } from '../story/StoryBody';
+import { renderServerMapInset } from '../story/render-server-embeds';
 import { StoryReferences } from '../story/StoryReferences';
 import { LivesAccount } from './LivesAccount';
 import { LivesTurn } from './LivesTurn';
@@ -290,7 +291,7 @@ function EraPanel({
 
         {narrative ? (
           <section className="lives-era__narrative" aria-label="What happened in this stretch">
-            <StoryBody story={narrative} />
+            <StoryBody story={narrative} renderMapInset={renderServerMapInset} />
           </section>
         ) : null}
 

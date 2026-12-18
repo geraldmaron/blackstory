@@ -1,0 +1,321 @@
+/**
+ * Phase 4 story layout templates, block widths, callouts, multi-plate galleries, media+text splits,
+ * audio plates, and unpublished preview banners. Uses strictly `--ds-*` tokens.
+ */
+
+.ds-story-body > .ds-story-prose {
+  grid-column: body;
+}
+
+.ds-story-body > .ds-story-full {
+  grid-column: wide;
+  width: 100%;
+  max-width: none;
+}
+
+.bs-story-preview-banner {
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink);
+  padding: var(--ds-space-3) var(--ds-space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-caption);
+}
+
+.bs-story-preview-banner a {
+  color: var(--ds-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bs-opener--paper {
+  background-color: var(--bs-folio-bg);
+  background-image: none;
+  color: var(--bs-folio-text);
+  border-bottom: 1px solid var(--ds-border-strong);
+  padding-bottom: var(--ds-space-8);
+}
+
+.bs-opener--paper .bs-opener__title {
+  color: var(--ds-ink);
+}
+
+.bs-opener--paper .bs-opener__lede,
+.bs-opener--paper .bs-opener__sublede {
+  color: var(--ds-ink-muted);
+}
+
+.bs-opener--paper .bs-dossier-crumb,
+.bs-opener--paper .bs-dossier-crumb a {
+  color: var(--ds-ink-muted);
+}
+
+.bs-opener--paper .bs-opener__meta {
+  border-top-color: var(--ds-border);
+  color: var(--ds-ink-muted);
+}
+
+.bs-opener--paper .bs-opener__portrait-frame,
+.bs-opener--paper .bs-opener__inset-frame {
+  border-color: var(--ds-border);
+  background: var(--ds-surface-raised);
+}
+
+.bs-opener__split--inset {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  align-items: start;
+}
+
+.bs-opener__inset-frame {
+  border: 1px solid var(--bs-rule-dark);
+  background: var(--bs-ink-soft);
+  padding: var(--ds-space-2);
+}
+
+.bs-story-hero-banner {
+  margin-top: var(--ds-space-6);
+  border: 1px solid var(--ds-border);
+}
+
+.bs-surface--obsidian .bs-story-hero-banner {
+  border-color: var(--bs-rule-dark);
+}
+
+.bs-opener__meta-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bs-opener__reading-time {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bs-opener__essay-head {
+  text-align: center;
+  max-width: var(--ds-width-reading);
+  margin-inline: auto;
+}
+
+.bs-opener__essay-head .bs-kicker {
+  justify-content: center;
+}
+
+.bs-opener__essay-head .bs-opener__title,
+.bs-opener__essay-head .bs-opener__lede,
+.bs-opener__essay-head .bs-opener__sublede {
+  margin-inline: auto;
+}
+
+.bs-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ds-space-3) var(--ds-space-5);
+  margin: var(--ds-space-5) 0 0;
+  padding: var(--ds-space-4) 0;
+  border-top: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.bs-surface--obsidian .bs-dossier-grid {
+  border-color: var(--bs-rule-dark);
+}
+
+.bs-dossier-grid dt {
+  margin: 0 0 var(--ds-space-1);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-ink-muted);
+}
+
+.bs-surface--obsidian .bs-dossier-grid dt {
+  color: var(--bs-muted-on-dark);
+}
+
+.bs-dossier-grid dd {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+}
+
+/* Layout-specific refinements across the 7 presentation templates */
+[data-story-layout='visual_essay'] .ds-story-body {
+  row-gap: var(--ds-space-6);
+}
+
+[data-story-layout='timeline'] .ds-story-body .ds-story-h2 {
+  padding-left: var(--ds-space-4);
+  border-left: 2px solid var(--ds-accent);
+}
+
+[data-story-layout='dossier'] .ds-story-body .ds-story-h2 {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-title);
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--ds-border-strong);
+  padding-bottom: var(--ds-space-2);
+}
+
+[data-story-layout='profile'] .bs-opener__portrait-frame {
+  max-width: 22rem;
+}
+
+/* Editorial callout */
+.bs-story-callout {
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border: 1px solid var(--ds-border);
+  border-left: 3px solid var(--ds-accent);
+  background: var(--ds-surface-raised);
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.bs-story-callout--content_note {
+  border-left-color: var(--ds-ink);
+  background: var(--ds-surface-sunken);
+}
+
+.bs-story-callout--methodology {
+  border-left-color: var(--ds-ink-muted);
+}
+
+.bs-story-callout__label {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-ink-muted);
+}
+
+.bs-story-callout__title {
+  margin: 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-subtitle);
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+.bs-story-callout__text {
+  margin: 0;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.65;
+  color: var(--ds-ink);
+}
+
+/* Multi-plate archival gallery */
+.bs-story-gallery {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.bs-story-gallery__grid {
+  display: grid;
+  gap: var(--ds-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48rem) {
+  .bs-story-gallery--cols-2 .bs-story-gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bs-story-gallery--cols-3 .bs-story-gallery__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Media + text split composition */
+.bs-story-media-text {
+  display: grid;
+  gap: var(--ds-space-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .bs-story-media-text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ds-space-6);
+  }
+
+  .bs-story-media-text--right .bs-story-media-text__media {
+    order: 2;
+  }
+}
+
+.bs-story-media-text__heading {
+  margin: 0 0 var(--ds-space-3);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-title);
+  line-height: 1.2;
+  color: var(--ds-ink);
+}
+
+/* Archival oral history audio plate */
+.bs-story-audio__body {
+  padding: var(--ds-space-4) var(--ds-space-5);
+  display: grid;
+  gap: var(--ds-space-3);
+  background: var(--ds-surface-raised);
+}
+
+.bs-story-audio__head {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+
+.bs-story-audio__title {
+  margin: 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-subtitle);
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+.bs-story-audio__meta {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bs-story-audio__player {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.bs-story-audio__transcript {
+  border-top: 1px solid var(--ds-border);
+  padding-top: var(--ds-space-3);
+  max-height: 16rem;
+  overflow-y: auto;
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.bs-story-audio__transcript-label {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ds-ink-muted);
+}
+
+.bs-story-audio__transcript-copy {
+  margin: 0;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.6;
+  color: var(--ds-ink-muted);
+}

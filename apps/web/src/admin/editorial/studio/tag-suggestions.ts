@@ -3,6 +3,13 @@
  * each suggestion with its provenance and the writer accepts or dismisses it.
  */
 
+export type RecordMetaGeo = {
+  readonly lat: number;
+  readonly lng: number;
+  readonly precision:
+    'state' | 'county' | 'city' | 'neighborhood' | 'campus' | 'institution' | 'site' | 'address';
+};
+
 export type RecordMeta = {
   id: string;
   displayName: string;
@@ -10,6 +17,9 @@ export type RecordMeta = {
   published: boolean;
   eraBuckets: string[];
   topicTags: string[];
+  geo?: RecordMetaGeo | null;
+  locationLabel?: string;
+  violenceAdjacent?: boolean;
 };
 
 export type TagSuggestion = {

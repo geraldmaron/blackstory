@@ -7,9 +7,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faFolderOpen, faImage, faPlus } from '@fortawesome/free-solid-svg-icons';
 import type { EditorialContributor, StoryDraft } from '@repo/schemas';
+import { MediaPickerModal } from '@/admin/components/MediaPickerModal';
 import { storyBylineLines } from '@/lib/stories/byline';
+import type { TagListing } from '../tags-store';
+import { imageDocFromAsset } from '../body/evidence-views';
 import { CREDIT_ROLES, ROLE_LABELS, moveCredit, toggleRole } from './credits';
 
 export type Patch = <K extends keyof StoryDraft>(key: K, value: StoryDraft[K]) => void;
@@ -105,6 +108,7 @@ function CoverBlock({
   rights,
   setCredit,
   setRights,
+  availableTags,
   onUpload,
   onProblem,
 }: {
@@ -116,11 +120,13 @@ function CoverBlock({
   rights: string;
   setCredit: (value: string) => void;
   setRights: (value: string) => void;
+  availableTags?: readonly TagListing[];
   onUpload: (file: File) => Promise<boolean>;
   onProblem: (message: string) => void;
 }) {
   const hero = draft.heroImage;
   const [pending, setPending] = useState<{ file: File; url: string } | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [note, setNote] = useState('');
   const [over, setOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -287,6 +293,14 @@ function CoverBlock({
               type="button"
               className="studio-btn studio-btn--small"
               disabled={!editable}
+              onClick={() => setPickerOpen(true)}
+            >
+              Library
+            </button>
+            <button
+              type="button"
+              className="studio-btn studio-btn--small"
+              disabled={!editable}
               onClick={() => picker.current?.click()}
             >
               Replace
@@ -305,6 +319,13 @@ function CoverBlock({
           Describe it for someone who cannot see it.
         </p>
         {input}
+        <MediaPickerModal
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          accept="image"
+          {...(availableTags ? { availableTags } : {})}
+          onSelect={(asset) => patch('heroImage', imageDocFromAsset(asset))}
+        />
       </section>
     );
 
@@ -325,16 +346,33 @@ function CoverBlock({
         choose(event.dataTransfer.files[0]);
       }}
     >
-      <button
-        type="button"
-        className="studio-btn"
-        disabled={!editable}
-        onClick={() => picker.current?.click()}
-      >
-        <FontAwesomeIcon icon={faImage} aria-hidden="true" /> Add a cover image
-      </button>
+      <div className="ds-adm-row">
+        <button
+          type="button"
+          className="studio-btn"
+          disabled={!editable}
+          onClick={() => setPickerOpen(true)}
+        >
+          <FontAwesomeIcon icon={faFolderOpen} aria-hidden="true" /> Choose from Media Library
+        </button>
+        <button
+          type="button"
+          className="studio-btn"
+          disabled={!editable}
+          onClick={() => picker.current?.click()}
+        >
+          <FontAwesomeIcon icon={faImage} aria-hidden="true" /> Upload cover image
+        </button>
+      </div>
       <p className="studio-hint">or drop or paste an image</p>
       {input}
+      <MediaPickerModal
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        accept="image"
+        {...(availableTags ? { availableTags } : {})}
+        onSelect={(asset) => patch('heroImage', imageDocFromAsset(asset))}
+      />
     </section>
   );
 }
@@ -539,6 +577,7 @@ export function ManuscriptFront({
   rights,
   setCredit,
   setRights,
+  availableTags,
   onUploadCover,
   onProblem,
 }: {
@@ -551,6 +590,7 @@ export function ManuscriptFront({
   rights: string;
   setCredit: (value: string) => void;
   setRights: (value: string) => void;
+  availableTags?: readonly TagListing[];
   onUploadCover: (file: File) => Promise<boolean>;
   onProblem: (message: string) => void;
 }) {
@@ -565,6 +605,7 @@ export function ManuscriptFront({
         rights={rights}
         setCredit={setCredit}
         setRights={setRights}
+        {...(availableTags ? { availableTags } : {})}
         onUpload={onUploadCover}
         onProblem={onProblem}
       />

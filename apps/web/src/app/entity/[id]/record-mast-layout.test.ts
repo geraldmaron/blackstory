@@ -11,6 +11,7 @@ const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.m
 const uiCss = read('../../../styles/ui.css');
 const recordPage = read('../../../components/patterns/RecordPage.tsx');
 const storyDetail = read('../../../components/story/StoryDetail.tsx');
+const storyReader = read('../../../components/story/StoryReaderArticle.tsx');
 
 test('RecordPage uses the clean-slate Exhibition Bento Dossier and Archive Paper Reading Folio', () => {
   const codeOnly = recordPage.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -22,11 +23,11 @@ test('RecordPage uses the clean-slate Exhibition Bento Dossier and Archive Paper
 });
 
 test('StoryDetail uses the clean-slate Obsidian Opener and Archive Paper Reading Folio', () => {
-  const codeOnly = storyDetail.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.doesNotMatch(codeOnly, /story\.css|PageFrame/);
-  assert.match(codeOnly, /bs-opener/);
-  assert.match(codeOnly, /bs-folio/);
-  assert.match(codeOnly, /PresidentialProfileVectors/);
+  const combinedCode = `${storyDetail}\n${storyReader}`.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(combinedCode, /story\.css|PageFrame/);
+  assert.match(combinedCode, /bs-opener/);
+  assert.match(combinedCode, /bs-folio/);
+  assert.match(combinedCode, /PresidentialProfileVectors/);
 });
 
 test('ui.css enforces flat matte surfaces with zero backdrop-filter blur', () => {

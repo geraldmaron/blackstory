@@ -187,22 +187,119 @@ export async function saveContributor(
     },
   );
 }
-export async function listStories() {
-  return queryPostgres<{
-    id: string;
-    slug: string;
-    title: string;
-    status: string;
-    format: string;
-    layout: string;
-    revision: number;
-    row_updated_at: string;
-  }>(
-    `SELECT id, slug, title,
-      CASE WHEN archived_at IS NOT NULL THEN 'archived' ELSE status END AS status,
-      format, layout, revision::int, row_updated_at
-     FROM reference.stories ORDER BY row_updated_at DESC`,
+export type StoryListContributor = {
+  readonly id: string;
+  readonly name: string;
+  readonly roles: readonly string[];
+};
+
+export type StoryListRow = {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly status: string;
+  readonly format: string;
+  readonly layout: string;
+  readonly revision: number;
+  readonly row_updated_at: string;
+  readonly scheduled_publish_at: string | null;
+  readonly tags: readonly string[];
+  readonly contributors: readonly StoryListContributor[];
+  readonly is_live: boolean;
+  readonly active_public_release_id: string | null;
+  readonly published_revision: number | null;
+  readonly has_unreleased_changes: boolean;
+};
+
+export async function listStories(): Promise<readonly StoryListRow[]> {
+  return queryPostgres<StoryListRow>(
+    `SELECT
+      s.id,
+      s.slug,
+      s.title,
+      s.summary,
+      CASE WHEN s.archived_at IS NOT NULL THEN 'archived' ELSE s.status END AS status,
+      s.format,
+      s.layout,
+      s.revision::int,
+      s.row_updated_at::text AS row_updated_at,
+      s.scheduled_publish_at::text AS scheduled_publish_at,
+      COALESCE(s.tags, '{}'::text[]) AS tags,
+      COALESCE(s.contributors, '[]'::jsonb) AS contributors,
+      (live.release_id IS NOT NULL) AS is_live,
+      live.release_id AS active_public_release_id,
+      pub.revision::int AS published_revision,
+      (live.release_id IS NOT NULL AND pub.revision IS NOT NULL AND s.revision > pub.revision) AS has_unreleased_changes
+     FROM reference.stories s
+     LEFT JOIN LATERAL (
+       SELECT rs.release_id
+       FROM published.release_stories rs
+       JOIN published.active_release ar ON ar.id = 'active' AND ar.release_id = rs.release_id
+       WHERE rs.story_id = s.id
+       LIMIT 1
+     ) live ON true
+     LEFT JOIN LATERAL (
+       SELECT sp.revision
+       FROM reference.story_publications sp
+       WHERE sp.story_id = s.id AND sp.release_id = live.release_id
+       ORDER BY sp.created_at DESC
+       LIMIT 1
+     ) pub ON true
+     ORDER BY s.row_updated_at DESC`,
   );
+}
+
+export async function readStoryRevision(storyId: string, revision: number) {
+  const rows = await queryPostgres<{
+    revision: number;
+    actorId: string;
+    reason: string;
+    createdAt: string;
+    snapshot: StoryRow;
+  }>(
+    `SELECT revision::int, actor_id AS "actorId", reason, created_at::text AS "createdAt", snapshot
+     FROM reference.story_revisions
+     WHERE story_id = $1 AND revision = $2`,
+    [storyId, revision],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  const draft = storyDraftSchema.parse(rowToProjectionAuthoring(row.snapshot));
+  return {
+    revision: row.revision,
+    actorId: row.actorId,
+    reason: row.reason,
+    createdAt: row.createdAt,
+    draft,
+  };
+}
+
+export async function duplicateStory(actor: Actor, sourceId: string) {
+  const source = await readStory(sourceId);
+  if (!source) throw new EditorialProblem('Source story was not found.');
+  const existing = await queryPostgres<{ slug: string }>(
+    'SELECT slug FROM reference.stories WHERE slug LIKE $1',
+    [`${source.draft.slug}%`],
+  );
+  const taken = new Set(existing.map((r) => r.slug));
+  let suffix = 1;
+  let candidateSlug = `${source.draft.slug}-copy`.slice(0, 100);
+  while (taken.has(candidateSlug)) {
+    suffix += 1;
+    candidateSlug = `${source.draft.slug}-copy-${suffix}`.slice(0, 100);
+  }
+  const newId = randomUUID();
+  const nextDraft: StoryDraft = {
+    ...source.draft,
+    id: newId,
+    slug: candidateSlug,
+    title: source.draft.title ? `${source.draft.title} (Copy)`.slice(0, 160) : 'Untitled copy',
+    publishedAt: new Date().toISOString().slice(0, 10),
+    collection: undefined,
+  };
+  delete (nextDraft as { updatedAt?: unknown }).updatedAt;
+  return saveStory(actor, nextDraft, 0, `Duplicated from ${source.draft.slug}`);
 }
 export async function readStory(slug: string): Promise<EditorialStory | null> {
   const rows = await queryPostgres<StoryRow & { revision: string; archived_at: string | null }>(

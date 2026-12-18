@@ -9,8 +9,9 @@
  * throwing — the rest of the story still renders. This mirrors the moment
  * hydration in lib/theme-impact/source.ts, generalized to typed body blocks.
  */
-import { storyBlockProseTexts } from '@repo/schemas';
+import { storyBlockProseTexts } from '@repo/schemas/public-stories';
 import type {
+  StoryBlockWidth,
   StoryBodyBlockDoc,
   StoryImageDoc,
   StoryReferenceDoc,
@@ -128,6 +129,7 @@ export type HydratedStoryImage = {
   readonly type: 'image';
   readonly image: StoryImageDoc;
   readonly caption?: string;
+  readonly width?: StoryBlockWidth;
 };
 
 export type HydratedStoryTable = {
@@ -369,6 +371,7 @@ function hydrateBlock(
         type: 'image',
         image: block.image,
         ...(block.caption ? { caption: block.caption } : {}),
+        ...(block.width ? { width: block.width } : {}),
       };
     case 'figure': {
       const packet = packetsById.get(block.packetId);
