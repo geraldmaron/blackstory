@@ -1,0 +1,392 @@
+/*
+ * Flat-matte administration primitives styled strictly on BlackStory `--ds-*` tokens.
+ * Flush surfaces never use drop shadows; `--ds-contact-overlap` is reserved for floating
+ * popups and drawers that genuinely overlap content underneath.
+ */
+
+/* Buttons ------------------------------------------------------------------------------------- */
+.ds-adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ds-border-control);
+  border-radius: 6px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font:
+    500 13px/1.2 var(--ds-font-sans),
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ds-adm-btn--sm {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ds-adm-btn--icon {
+  min-width: 32px;
+  padding: 0;
+}
+
+.ds-adm-btn--sm.ds-adm-btn--icon {
+  min-width: 28px;
+}
+
+.ds-adm-btn--primary {
+  background: var(--ds-ink);
+  border-color: var(--ds-ink);
+  color: var(--ds-canvas);
+}
+
+.ds-adm-btn--primary:hover:not(:disabled) {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #fffdf8;
+}
+
+.ds-adm-btn--secondary {
+  background: var(--ds-surface);
+  border-color: var(--ds-border-control);
+  color: var(--ds-ink);
+}
+
+.ds-adm-btn--secondary:hover:not(:disabled) {
+  background: var(--ds-surface-sunken);
+  border-color: var(--ds-ink);
+}
+
+.ds-adm-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ds-ink);
+}
+
+.ds-adm-btn--ghost:hover:not(:disabled) {
+  background: var(--ds-surface-sunken);
+}
+
+.ds-adm-btn--danger {
+  background: var(--ds-error-bg);
+  border-color: var(--ds-error-border);
+  color: var(--ds-error-fg);
+}
+
+.ds-adm-btn--danger:hover:not(:disabled) {
+  border-color: var(--ds-error-fg);
+}
+
+.ds-adm-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ds-adm-btn:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .ds-adm-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .ds-adm-btn--icon {
+    min-width: 44px;
+    padding: 0;
+  }
+}
+
+/* Badges -------------------------------------------------------------------------------------- */
+.ds-adm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink);
+  font:
+    600 11px/16px var(--ds-font-mono),
+    monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ds-adm-badge--accent {
+  border-color: var(--ds-accent);
+  background: var(--ds-surface);
+  color: var(--ds-accent);
+}
+
+.ds-adm-badge--success {
+  border-color: var(--ds-confidence-high-border);
+  background: var(--ds-confidence-high-bg);
+  color: var(--ds-confidence-high-fg);
+}
+
+.ds-adm-badge--warning {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-bg);
+  color: var(--ds-warning-fg);
+}
+
+.ds-adm-badge--danger {
+  border-color: var(--ds-error-border);
+  background: var(--ds-error-bg);
+  color: var(--ds-error-fg);
+}
+
+.ds-adm-badge--muted {
+  border-color: var(--ds-border);
+  background: transparent;
+  color: var(--ds-ink-subtle);
+}
+
+/* Base UI Menu -------------------------------------------------------------------------------- */
+.ds-adm-menu-trigger {
+  font: inherit;
+}
+
+.ds-adm-menu-positioner {
+  z-index: var(--ds-z-nav-drawer, 1200);
+}
+
+.ds-adm-menu-popup {
+  min-width: 228px;
+  max-width: 300px;
+  padding: 6px;
+  border: 1px solid var(--ds-border-control);
+  border-radius: 8px;
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-contact-overlap);
+  outline: none;
+}
+
+.ds-adm-menu-group-label {
+  padding: 6px 8px 4px;
+  font:
+    600 10px/1.2 var(--ds-font-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-ink-subtle);
+}
+
+.ds-adm-menu-separator {
+  height: 1px;
+  margin: 6px 2px;
+  background: var(--ds-border);
+}
+
+.ds-adm-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 6px;
+  color: var(--ds-ink);
+  font:
+    500 13px/1.3 var(--ds-font-sans),
+    sans-serif;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.ds-adm-menu-item[data-highlighted] {
+  background: var(--ds-surface-sunken);
+}
+
+.ds-adm-menu-item--danger {
+  color: var(--ds-error-fg);
+}
+
+.ds-adm-menu-item--danger[data-highlighted] {
+  background: var(--ds-error-bg);
+}
+
+.ds-adm-menu-item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ds-adm-menu-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--ds-ink-subtle);
+  flex-shrink: 0;
+}
+
+.ds-adm-menu-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ds-adm-menu-item__label {
+  display: block;
+}
+
+.ds-adm-menu-item__desc {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ds-ink-subtle);
+}
+
+.ds-adm-menu-item__shortcut {
+  font:
+    11px/1.4 var(--ds-font-mono),
+    monospace;
+  color: var(--ds-ink-subtle);
+  flex-shrink: 0;
+}
+
+/* Base UI Drawer ------------------------------------------------------------------------------ */
+.ds-adm-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-nav-drawer, 1200);
+  background: var(--ds-overlay);
+}
+
+.ds-adm-drawer-popup {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: calc(var(--ds-z-nav-drawer, 1200) + 1);
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-contact-plate);
+  outline: none;
+}
+
+.ds-adm-drawer-popup--left {
+  left: 0;
+  border-right: 1px solid var(--ds-border);
+}
+
+.ds-adm-drawer-popup--right {
+  right: 0;
+  border-left: 1px solid var(--ds-border);
+}
+
+.ds-adm-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.ds-adm-drawer-title {
+  margin: 0;
+  font:
+    600 14px/1.3 var(--ds-font-sans),
+    sans-serif;
+}
+
+.ds-adm-drawer-body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+/* TanStack Admin Data Table ------------------------------------------------------------------- */
+.ds-adm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ds-adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ds-adm-table th {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink-subtle);
+  font:
+    600 11px/1.2 var(--ds-font-mono),
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ds-adm-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-ink);
+  vertical-align: middle;
+}
+
+.ds-adm-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ds-adm-table__row--interactive {
+  cursor: pointer;
+}
+
+.ds-adm-table__row--interactive:hover td {
+  background: var(--ds-surface-sunken);
+}
+
+.ds-adm-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.ds-adm-table__sort:hover {
+  color: var(--ds-ink);
+}
+
+.ds-adm-table__sort:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.ds-adm-table__sort-dir {
+  font-size: 11px;
+  color: var(--ds-ink-subtle);
+}
+
+.ds-adm-table__empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ds-ink-subtle);
+}

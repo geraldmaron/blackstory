@@ -1,10 +1,10 @@
 /*
- * Today. Writing on the left, decisions on the right; one column below 64rem. Tokens only.
+ * Today command center. Writing on the left, waiting triage on the right, shortcuts below.
  */
 .today {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-6);
+  gap: var(--ds-space-4);
   align-items: start;
 }
 
@@ -23,20 +23,42 @@
 .today__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--ds-space-1) var(--ds-space-4);
+  gap: 4px 16px;
   align-items: baseline;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
+  padding: 12px 16px;
+  border-top: 1px solid var(--ds-border);
 }
 
 .today__row:first-child {
   border-top: 0;
 }
 
+.today__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.today__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.today__rev {
+  font:
+    11px/1.2 var(--ds-font-mono),
+    monospace;
+  color: var(--ds-ink-subtle);
+}
+
 .admin-base-shell .today .today__link {
   color: var(--ds-ink);
   text-decoration: none;
   font-weight: 600;
+  font-size: 13.5px;
   overflow-wrap: anywhere;
 }
 
@@ -53,33 +75,36 @@
 
 .today__meta {
   margin: 0;
-  color: var(--ds-ink-muted);
-  font-size: var(--ds-text-caption);
+  color: var(--ds-ink-subtle);
+  font:
+    12px/1.3 var(--ds-font-mono),
+    monospace;
   white-space: nowrap;
 }
 
 .today__sub {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--ds-ink-muted);
-  font-size: var(--ds-text-caption);
+  color: var(--ds-ink-subtle);
+  font-size: 12px;
 }
 
 .today__empty {
   margin: 0;
-  padding: var(--ds-space-4);
-  color: var(--ds-ink-muted);
+  padding: 16px;
+  color: var(--ds-ink-subtle);
+  font-size: 13px;
 }
 
 .today__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--ds-space-2) var(--ds-space-4);
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
-  color: var(--ds-ink-muted);
-  font-size: var(--ds-text-caption);
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-ink-subtle);
+  font-size: 12.5px;
 }
 
 .today__foot a,
@@ -95,4 +120,48 @@
 
 .today__foot-open {
   margin-left: auto;
+  font-weight: 600;
+}
+
+.today__shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.admin-base-shell a.today__shortcut {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+
+.admin-base-shell a.today__shortcut:hover {
+  border-color: var(--ds-accent);
+  background: var(--ds-surface-raised);
+}
+
+.today__shortcut-eyebrow {
+  font:
+    600 10.5px/1.2 var(--ds-font-mono),
+    monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ds-ink-subtle);
+}
+
+.today__shortcut strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.today__shortcut span:last-child {
+  font-size: 12px;
+  color: var(--ds-ink-subtle);
 }

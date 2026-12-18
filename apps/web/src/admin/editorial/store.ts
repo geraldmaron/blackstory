@@ -193,10 +193,15 @@ export async function listStories() {
     slug: string;
     title: string;
     status: string;
+    format: string;
+    layout: string;
     revision: number;
     row_updated_at: string;
   }>(
-    `SELECT id,slug,title,CASE WHEN archived_at IS NOT NULL THEN 'archived' ELSE status END AS status,revision::int,row_updated_at FROM reference.stories ORDER BY row_updated_at DESC`,
+    `SELECT id, slug, title,
+      CASE WHEN archived_at IS NOT NULL THEN 'archived' ELSE status END AS status,
+      format, layout, revision::int, row_updated_at
+     FROM reference.stories ORDER BY row_updated_at DESC`,
   );
 }
 export async function readStory(slug: string): Promise<EditorialStory | null> {
