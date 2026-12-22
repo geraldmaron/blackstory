@@ -1,0 +1,37 @@
+{
+  "id": "gamma-electric-cell",
+  "entityIds": [
+    "inv_sampson_miley_gamma_cell"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Henry T. Sampson and George H. Miley cast metal collectors inside one solid piece of insulating plastic. Gamma rays knocked electrons loose in the plastic, and the electrons that reached the collectors built up a high voltage.",
+  "citation": {
+    "label": "Henry T. Sampson and George H. Miley, US patent 3,591,860 (1971)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US3591860A/en"
+  },
+  "note": "The cell is cut in half. Electrons are far too small to see; the dots only show the direction the patent describes. The voltmeter’s design and readings are illustrative.",
+  "videoFile": "gamma-electric-cell.mp4",
+  "posterStepId": "voltage",
+  "videoAriaLabel": "Cutaway of the gamma-electric cell as gamma rays enter, electrons reach the metal collectors and a voltmeter needle moves",
+  "steps": [
+    {
+      "id": "inside",
+      "title": "Inside the cell",
+      "caption": "Two aluminum cylinders, in copper color, rise from a block of dense metal. A ground rod and a wire grid, in black, stand between them. The white plastic fills every space and holds the two sets of metal apart."
+    },
+    {
+      "id": "gamma-rays",
+      "title": "Gamma rays enter",
+      "caption": "Gamma rays come in from above and scatter electrons, shown as teal dots, inside the plastic."
+    },
+    {
+      "id": "voltage",
+      "title": "Voltage builds",
+      "caption": "The electrons’ net movement is forward, away from the source. Some reach the cylinders and the block, and the voltmeter shows a voltage between the collectors and the ground electrode."
+    }
+  ]
+}

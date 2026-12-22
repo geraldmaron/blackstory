@@ -1,0 +1,37 @@
+{
+  "id": "network-performance-monitoring",
+  "entityIds": [
+    "inv_croak_voip_packet"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "Marian Croak and Hossein Eslambolchi patented a way to watch a phone call across the whole network. Records from the edges and the core go to one server, which shows the segment where a fault lies.",
+  "citation": {
+    "label": "Marian Croak and Hossein Eslambolchi, US patent 7,599,359 (2009)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US7599359B1/en"
+  },
+  "note": "This is a map made solid. The patent describes software and network equipment, not one machine, and says its own layout is only an example. The faulty link and the picture on the screen are our examples. The patent does not claim internet calling itself.",
+  "videoFile": "network-performance-monitoring.mp4",
+  "posterStepId": "locate",
+  "videoAriaLabel": "A model network in which endpoints register with edge devices, records flow to a server, and one faulty link is marked on its screen",
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register",
+      "caption": "Customer equipment on both sides registers with a border element, the tan box at each edge of the blue core network. The edges can then measure the access links as well as the core."
+    },
+    {
+      "id": "collect",
+      "title": "Collect",
+      "caption": "Each network element makes a record of the call. The border elements, the call control element and the application server send their records to the performance server at the back."
+    },
+    {
+      "id": "locate",
+      "title": "Locate",
+      "caption": "The server combines the records and maps them by segment. Here the fault, in copper, is on an access link at right, not in the core. The screen marks the same segment."
+    }
+  ]
+}

@@ -45,12 +45,14 @@ function Steps({
 export function SchematicExhibit({
   exhibit,
   mediaBase,
+  videoSrc,
 }: {
   readonly exhibit: SchematicExhibitSpec;
   readonly mediaBase: string;
+  readonly videoSrc?: string | undefined;
 }) {
   const reduced = useReducedMotion();
-  const hasVideo = Boolean(exhibit.videoFile);
+  const hasVideo = Boolean(videoSrc);
   const [mode, setMode] = useState<'animation' | 'steps'>(hasVideo ? 'animation' : 'steps');
   const [failed, setFailed] = useState(false);
   const showStepsOnly = !hasVideo || reduced || failed;
@@ -95,7 +97,7 @@ export function SchematicExhibit({
               muted
               preload="none"
               poster={`${mediaBase}/${exhibit.posterStepId ?? exhibit.steps[0]!.id}.webp`}
-              src={`${mediaBase}/${exhibit.videoFile}`}
+              src={videoSrc}
               width={960}
               height={540}
               aria-label={exhibit.videoAriaLabel ?? exhibit.title}

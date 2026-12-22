@@ -1,0 +1,23 @@
+{
+  "id": "dough-kneading-machine",
+  "entityIds": ["inv_lee_kneading_machine"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Joseph Lee’s machine pounded and stirred dough at the same time. A row of pestles drove down the middle of the trough, and two screw conveyors kept bringing the dough back under them.",
+  "citation": {
+    "label": "Joseph Lee, US patent 524,042 (1894)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US524042A/en"
+  },
+  "note": "The front of the trough is cut away on the working side, as in the patent drawing, and the view moves closer after the first step. The dough shapes, arrows, colors and motion are illustrative.",
+  "videoFile": "dough-kneading-machine.mp4",
+  "posterStepId": "pestles-driven-down",
+  "videoAriaLabel": "Lee’s kneading machine turning its crank to drive a row of pestles into a trough of dough, while screws along the trough bottom return the dough to the middle",
+  "steps": [
+    { "id": "pestles-raised", "title": "Pestles raised", "caption": "A shaft across the top turns a crank at each end. The cranks lift and lower a beam that carries five pestles, in copper, over the trough. The dough is heaped along the middle." },
+    { "id": "pestles-driven-down", "title": "Pestles driven down", "caption": "The beam is at the bottom of its stroke. The pestles press into the dough and force it from the center to both sides, over the screw conveyors." },
+    { "id": "dough-returned", "title": "Dough returned", "caption": "As the pestles rise, the two conveyors, geared to turn in opposite directions, bring the dough back to the center. The arrows show the return." }
+  ]
+}

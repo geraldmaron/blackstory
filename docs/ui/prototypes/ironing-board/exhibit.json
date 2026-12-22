@@ -1,0 +1,23 @@
+{
+  "id": "ironing-board",
+  "entityIds": ["inv_boone_ironing_board"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Sarah Boone’s narrow board was curved like a sleeve. One edge fit the inside seam and the other fit the outside seam, so a presser could turn the board over instead of forcing the sleeve flat.",
+  "citation": {
+    "label": "Sarah Boone, US patent 473,653 (1892)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US473653A/en"
+  },
+  "note": "The proportions, colors and turning motion are illustrative. The patent does not show the surface the board rested on.",
+  "videoFile": "ironing-board.mp4",
+  "posterStepId": "inside-seam",
+  "videoAriaLabel": "Boone’s curved ironing board standing on two supports, turning over, and resting on its other edge",
+  "steps": [
+    { "id": "inside-seam", "title": "Inside seam", "caption": "The hinged support, in copper, is turned down. It holds up the narrow end while the inside seam is pressed on the upper edge." },
+    { "id": "turning", "title": "Turning", "caption": "The board turns over edge for edge, and the hinged support swings outward." },
+    { "id": "outside-seam", "title": "Outside seam", "caption": "The support now extends in line with the board, out of the way. The board rests on the flat face at its wide end, and the outside seam is pressed on the opposite edge." }
+  ]
+}

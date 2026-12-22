@@ -1,0 +1,37 @@
+{
+  "id": "crop-product-processes",
+  "entityIds": [
+    "inv_carver_crop_product_processes"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "Two of George Washington Carver’s patented processes, side by side: a peanut cosmetic at left and a clay pigment at right. Each breaks a common material down in liquid and separates the coarse part from the fine part.",
+  "citation": {
+    "label": "George Washington Carver, US patents 1,522,176 and 1,541,478 (1925)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US1522176A/en"
+  },
+  "note": "Neither patent has a drawing, so every vessel shape here is ours. Carver filed the two processes separately; showing them side by side is our comparison. Several steps are left out, including the added powder, preservative and perfume in the cosmetic. This is not a recipe.",
+  "videoFile": "crop-product-processes.mp4",
+  "posterStepId": "separate",
+  "videoAriaLabel": "Two benches: ground peanuts strained and packed in a jar, and boiled clay settled and poured into a shallow vessel",
+  "steps": [
+    {
+      "id": "break-down",
+      "title": "Break down",
+      "caption": "Left: water is added to ground peanuts. Right: clay and scrap iron, the dark turnings, are boiled slowly in acid in a porcelain vessel."
+    },
+    {
+      "id": "separate",
+      "title": "Separate",
+      "caption": "Left: the mixture is strained through cheesecloth into a pan. Right: water doubles the volume, and the coarse part settles to the bottom in about five minutes."
+    },
+    {
+      "id": "keep-the-fine-part",
+      "title": "Keep the fine part",
+      "caption": "Left: the strained liquid, thickened over heat, is packed as a cream in a jar. Right: the liquid holding the fine clay, in copper, is poured into a shallow vessel. The coarse part stays behind."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "multiple-effect-evaporator",
+  "entityIds": [
+    "inv_rillieux_evaporator"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "In Norbert Rillieux’s apparatus, vapor boiled from the juice in one pan passed through tubes in the next pan and heated the juice there. The same heat was used again from pan to pan.",
+  "citation": {
+    "label": "Norbert Rillieux, US patent 4,879 (1846)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US4879A/en"
+  },
+  "note": "Only the three sirup pans are shown. The fourth, or striking, pan, the condenser, pumps, juice heater and cooler are left out. The pans are cut across and set in a plain row. They are shown starting one after another so the path can be followed; in use they worked together. The vapor chain appears in this patent’s description; Rillieux’s 1843 patent, US 3,237, covers his earlier apparatus.",
+  "videoFile": "multiple-effect-evaporator.mp4",
+  "posterStepId": "third-pan",
+  "videoAriaLabel": "Three evaporating pans in a row, with vapor from each pan passing through pipes to heat the next",
+  "steps": [
+    {
+      "id": "first-pan",
+      "title": "Steam heats the first pan",
+      "caption": "Steam climbs the hollow pillar at left and fills the tubes that run through the juice in the first pan."
+    },
+    {
+      "id": "second-pan",
+      "title": "Vapor heats the second pan",
+      "caption": "Vapor rises from the first pan’s juice into the bonnet. A pipe carries it out through the hollow beam and pillars, and it fills the tubes of the second pan."
+    },
+    {
+      "id": "third-pan",
+      "title": "And then the third",
+      "caption": "Vapor from the second pan heats the third in the same way. Vapor from the third leaves at right for the condenser."
+    }
+  ]
+}

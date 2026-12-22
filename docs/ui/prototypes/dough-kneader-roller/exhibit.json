@@ -1,0 +1,23 @@
+{
+  "id": "dough-kneader-roller",
+  "entityIds": ["inv_reed_dough_kneader_roller"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Judy W. Reed’s machine kneaded and rolled dough inside a covered box. One screw set the pressure on two pairs of rollers: ridged ones to knead, then plain ones to roll.",
+  "citation": {
+    "label": "Judy W. Reed, US patent 305,474 (1884)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US305474A/en"
+  },
+  "note": "The near end of the case is removed, along with the near foot. The gap between the rolls in the first step is exaggerated. The dough shapes, colors and motion are illustrative.",
+  "videoFile": "dough-kneader-roller.mp4",
+  "posterStepId": "rolled-sheet",
+  "videoAriaLabel": "A cutaway of Reed’s covered box, with dough passing from a hopper through ridged rolls and plain rollers into a tray below",
+  "steps": [
+    { "id": "filled", "title": "Filled", "caption": "The cover is slid back and dough sits in the hopper above two ridged rolls. The regulating screw, in copper, is backed off, so the rolls stand apart." },
+    { "id": "rolls-closed", "title": "Rolls closed", "caption": "The cover is on. The screw has pushed the right-hand ridged roll toward the left one. The plain roller hung beneath it has moved too. The crank turns, and the ridges draw the dough down." },
+    { "id": "rolled-sheet", "title": "A rolled sheet", "caption": "The kneaded dough has passed between the plain rollers and fallen as a folded sheet into the lined receptacle. The box keeps dust off throughout." }
+  ]
+}

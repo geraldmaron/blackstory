@@ -1,0 +1,23 @@
+{
+  "id": "gong-signal-chair",
+  "entityIds": ["inv_benjamin_gong_signal_chair"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Miriam E. Benjamin’s chair called an attendant two ways at once. Pressing one button sounded a gong and turned a ball on the back of the chair to its red side, which stayed in view.",
+  "citation": {
+    "label": "Miriam E. Benjamin, US patent 386,289 (1888)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US386289A/en"
+  },
+  "note": "The working parts are repeated at right, enlarged and with a shortened rod, as in the patent’s second figure. Copper stands for the red side of the ball. The ball, button and gong are drawn larger than in the patent, and the motion is illustrative.",
+  "videoFile": "gong-signal-chair.mp4",
+  "posterStepId": "pressed",
+  "videoAriaLabel": "Benjamin’s chair seen from behind with its linkage enlarged beside it, as pressing a button sounds the gong and turns a ball from dark to copper",
+  "steps": [
+    { "id": "waiting", "title": "Waiting", "caption": "The chair is seen from behind. The ball at the top shows its dark side. A button beside the seat connects to the ball through a gong, a lever under the seat, a tall rod and a crank." },
+    { "id": "pressed", "title": "Pressed", "caption": "The button is down and the gong sounds. The lever has tipped, pushing the tall rod up. The rod has turned the crank and shaft, and the ball has swung over to show its signal side, in copper." },
+    { "id": "signal-stays", "title": "The signal stays", "caption": "The button is back up, but the ball still shows its signal side. It stays that way until the attendant lifts the small knob, now under the ball, to reset it." }
+  ]
+}

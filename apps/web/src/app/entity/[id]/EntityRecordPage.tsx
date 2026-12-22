@@ -23,7 +23,7 @@ import { CabinetBedExhibit } from '../../../components/entity/cabinet-bed-exhibi
 import { SchematicExhibit } from '../../../components/entity/schematic-exhibit';
 import { PresidentialProfileVectors } from '../../../components/presidents/PresidentialProfileVectors';
 import '../../../components/presidents/presidents-profile.css';
-import { EXHIBIT_MEDIA_BASE } from '../../../lib/exhibit-media';
+import { EXHIBIT_MEDIA_BASE, exhibitVideoSrc } from '../../../lib/exhibit-media';
 import {
   buildPresidentialEraContext,
   type PresidentialContextEntry,
@@ -605,7 +605,11 @@ export function EntityRecordView({
         if (!mediaBase) return null;
         return (
           <RecordBeat id={schematic.sectionId} title={schematic.title}>
-            <SchematicExhibit exhibit={schematic} mediaBase={mediaBase} />
+            <SchematicExhibit
+              exhibit={schematic}
+              mediaBase={mediaBase}
+              videoSrc={exhibitVideoSrc(schematic.id, schematic.videoFile)}
+            />
           </RecordBeat>
         );
       })()}

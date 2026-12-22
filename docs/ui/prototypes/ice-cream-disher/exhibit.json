@@ -1,0 +1,23 @@
+{
+  "id": "ice-cream-disher",
+  "entityIds": ["inv_cralle_ice_cream_disher"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Alfred L. Cralle’s mold and disher worked with one hand. Squeezing the handles turned the mold around thin fixed blades, which cut the ice cream loose so it could fall.",
+  "citation": {
+    "label": "Alfred L. Cralle, US patent 576,395 (1897)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US576395A/en"
+  },
+  "note": "A wedge of the mold is cut away so the blades and ice cream can be seen. The plate, colors and motion are illustrative.",
+  "videoFile": "ice-cream-disher.mp4",
+  "posterStepId": "squeezed",
+  "videoAriaLabel": "Cralle’s cone-shaped ice-cream mold turning around its inner blades as the handles are squeezed, then the ice cream dropping onto a plate",
+  "steps": [
+    { "id": "filled", "title": "Filled", "caption": "The cone-shaped mold is full. Thin blades, in copper, lie against its inner face, bent over the rim and fixed to the band outside. The handles are open." },
+    { "id": "squeezed", "title": "Squeezed", "caption": "The handles are pressed together. A toothed rack on one handle meshes with a rack on the mold and turns the mold, while the blades stay still and loosen the ice cream." },
+    { "id": "released", "title": "Released", "caption": "The loosened ice cream has dropped onto the plate. When the hand lets go, the spring between the handles pushes them open again." }
+  ]
+}

@@ -19,6 +19,7 @@ import {
   PRESIDENTS_RELIEF_MEDIA,
   TRAFFIC_SIGNAL_MEDIA,
 } from './lib/exhibit-media';
+import { INVENTION_MEDIA } from './lib/invention-exhibit-media';
 import { NextRequest } from 'next/server';
 import { isPublicDocumentCacheable, proxy, PUBLIC_DOCUMENT_CDN_CACHE_CONTROL } from './proxy';
 import { CSP_NONCE_HEADER } from './lib/web-security/constants';
@@ -269,6 +270,7 @@ test('immutable exhibit URLs reflect the shipped bytes and only cache the known 
     METHODOLOGY_MEDIA,
     PRESIDENTS_RELIEF_MEDIA,
     TRAFFIC_SIGNAL_MEDIA,
+    ...Object.values(INVENTION_MEDIA).map(({ stills }) => stills),
   ]) {
     const dir = new URL('../public' + folder + '/', import.meta.url);
     const hash = createHash('sha256');

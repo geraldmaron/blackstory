@@ -1,0 +1,37 @@
+{
+  "id": "elevator-door",
+  "entityIds": [
+    "inv_miles_elevator_door"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Alexander Miles used the movement of the elevator cage to guard the shaft and work the cage doors. A belt fixed to the cage covered the openings above and below it, and levers guided by curved grooves slid the doors open at a landing.",
+  "citation": {
+    "label": "Alexander Miles, US patent 371,207 (1887)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US371207A/en"
+  },
+  "note": "One landing is shown in a shortened shaft. The front wall, the hoisting gear and the foot control that let the operator engage the rollers are left out. The levers are drawn in one piece; the patent gives them a hinge and spring. Proportions, colors and timing are illustrative.",
+  "videoFile": "elevator-door.mp4",
+  "posterStepId": "arriving",
+  "videoAriaLabel": "An elevator cage rising to a landing while its doors slide open and a belt keeps the shaft covered above and below",
+  "steps": [
+    {
+      "id": "between-floors",
+      "title": "Below the landing",
+      "caption": "The cage doors are shut. The belt, fastened to the top and bottom of the cage, covers the front of the shaft above and below it."
+    },
+    {
+      "id": "arriving",
+      "title": "Arriving",
+      "caption": "As the cage rises, rollers on the copper levers follow curved grooves beside the landing. The levers swing and slide the doors apart."
+    },
+    {
+      "id": "at-the-landing",
+      "title": "At the landing",
+      "caption": "The cage floor is level with the landing and the doors are open. The belt has moved with the cage and still covers the shaft above and below."
+    }
+  ]
+}

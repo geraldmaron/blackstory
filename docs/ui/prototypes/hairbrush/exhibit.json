@@ -1,0 +1,23 @@
+{
+  "id": "hairbrush",
+  "entityIds": ["inv_newman_hairbrush"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Lyda D. Newman’s brush came apart for cleaning. Slots between the rows of bristles led to an air chamber in the back, and a sliding bolt released the whole bristle-holder.",
+  "citation": {
+    "label": "Lyda D. Newman, US patent 614,335 (1898)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US614335A/en"
+  },
+  "note": "The brush is shown bristles up, as in the patent’s plan view. The wood over the bolt is left off so the bolt can be seen. The chamber is drawn deeper than in the patent, and the dust specks, arrows, colors and motion are illustrative.",
+  "videoFile": "hairbrush.mp4",
+  "posterStepId": "lifted-out",
+  "videoAriaLabel": "Newman’s brush lying bristles up while its bolt slides back and the slotted bristle-holder lifts out of the back",
+  "steps": [
+    { "id": "bolted", "title": "Bolted", "caption": "The bolt, in copper, holds one end of the bristle-holder. The other end is hooked under a flange. Beneath the holder is an air chamber, open at the sides, where the teal arrows enter." },
+    { "id": "unbolted", "title": "Unbolted", "caption": "The bolt has slid back toward the handle. The freed end of the holder tips up, still hooked at the outer end." },
+    { "id": "lifted-out", "title": "Lifted out", "caption": "The holder is clear of the brush. Dirt that passed through the slots can be blown out through the open sides, shown by the arrow, and the bristles can be cleaned." }
+  ]
+}

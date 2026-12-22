@@ -18,6 +18,7 @@ import { placeDiscoveryReturn } from '../../../lib/discovery/discovery-state';
 import { precisionInWords } from '../../../lib/map-experience/geo-precision';
 import { EvidenceList } from '../../../components/evidence/EvidenceList';
 import { EntityRecordView, mapPrecisionFor, typedConnections } from './EntityRecordPage';
+import { INVENTION_VIDEO_ORIGIN } from '../../../lib/invention-exhibit-media';
 
 void React;
 
@@ -396,6 +397,22 @@ test('the Traffic Signal and Hayti corridor Blender schematics render on their m
     /id="corridor-schematic".*Illustrative schematic.*district\.webp.*corridor\.webp.*remnant\.webp.*id="sources"/s,
   );
   assert.doesNotMatch(haytiHtml, /<video/);
+});
+
+test('invention schematics show captioned stills, and no clip while the video host is not live', () => {
+  const board = {
+    ...seed('ent_15th_st_church_001'),
+    id: 'inv_boone_ironing_board',
+    kind: 'invention' as PublicEntityView['kind'],
+    displayName: 'Ironing-Board Improvement',
+  };
+  const html = render(board);
+  assert.match(
+    html,
+    /id="how-it-worked".*Modern schematic.*inside-seam\.webp.*turning\.webp.*outside-seam\.webp.*US473653A.*id="sources"/s,
+  );
+  assert.equal(/<video/.test(html), INVENTION_VIDEO_ORIGIN !== undefined);
+  assert.doesNotMatch(render({ ...board, displayName: 'Massacre' }), /inside-seam\.webp/);
 });
 
 test('a president entity page links to and embeds the presidential profile beat', () => {

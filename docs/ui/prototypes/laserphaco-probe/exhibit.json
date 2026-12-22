@@ -1,0 +1,37 @@
+{
+  "id": "laserphaco-probe",
+  "entityIds": [
+    "inv_bath_laserphaco"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Patricia E. Bath’s apparatus combined three jobs in one flexible line 1 millimeter wide or less. An optical fiber carried laser light to break up a clouded lens, one sleeve supplied liquid, and another drew the fragments out.",
+  "citation": {
+    "label": "Patricia E. Bath, US patent 4,744,360 (1988)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US4744360A/en"
+  },
+  "note": "This is a schematic, not a surgical guide. The eye is a simplified cutaway. The line and the lens fragments are drawn many times larger than life, and the ring at lower right is an enlarged view of the line’s cut end.",
+  "videoFile": "laserphaco-probe.mp4",
+  "posterStepId": "laser-on",
+  "videoAriaLabel": "Schematic of a thin line entering a clouded lens, laser light breaking the lens into fragments, and liquid washing them out",
+  "steps": [
+    {
+      "id": "line-in-place",
+      "title": "Line in place",
+      "caption": "The line passes through a small opening at the edge of the clear front of the eye and into the clouded lens, in yellow. The enlarged end shows the optical fiber, in copper, with a liquid sleeve around it and a suction sleeve partway around that."
+    },
+    {
+      "id": "laser-on",
+      "title": "Laser on",
+      "caption": "Laser light, in teal, travels down the fiber and breaks the clouded lens into tiny particles."
+    },
+    {
+      "id": "wash-and-draw",
+      "title": "Wash and draw out",
+      "caption": "Liquid flows in through the inner sleeve. Suction draws the particles out through the outer sleeve. The thin capsule around the lens stays in place."
+    }
+  ]
+}

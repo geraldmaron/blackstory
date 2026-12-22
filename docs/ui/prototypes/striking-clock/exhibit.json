@@ -1,0 +1,37 @@
+{
+  "id": "striking-clock",
+  "entityIds": [
+    "inv_banneker_striking_clock"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "Benjamin Banneker, working from a borrowed watch, made a clock with wooden wheels that struck the hours. The clock burned in 1806. This shows the general idea, not his design.",
+  "citation": {
+    "label": "National Park Service, NAMA Notebook: Benjamin Banneker",
+    "source": "National Park Service",
+    "href": "https://www.nps.gov/articles/000/nama-notebook-benjamin-banneker.htm"
+  },
+  "note": "This is not a reconstruction. No drawing or part of the clock survives. The number and size of the wheels, the pins, the hammer and the bell are generic and ours, and the power source and dial are left out. The striking is reported in later accounts, not in a record by Banneker.",
+  "videoFile": "striking-clock.mp4",
+  "posterStepId": "wooden-wheels",
+  "videoAriaLabel": "An opened watch beside plain wooden discs, then large wooden wheels in mesh, then a hammer striking a bell",
+  "steps": [
+    {
+      "id": "borrowed-watch",
+      "title": "A borrowed watch",
+      "caption": "An opened watch, drawn larger than life, stands beside plain wooden discs. Accounts say Banneker studied a watch and used it as his model."
+    },
+    {
+      "id": "wooden-wheels",
+      "title": "Wooden wheels",
+      "caption": "The discs are now toothed wheels, far larger than those in the watch. He carved the parts by hand. In this generic layout, a pin on the last wheel holds a hammer, in copper, raised."
+    },
+    {
+      "id": "striking",
+      "title": "Striking",
+      "caption": "The wheels turn a little, the pin slips past, and the hammer falls on the bell. Accounts say the clock struck the hours. How Banneker arranged this is not recorded."
+    }
+  ]
+}

@@ -4,6 +4,8 @@
  * illustrative modern schematic (P-02 / P-03 / P-04).
  */
 
+import { INVENTION_EXHIBITS } from './invention-exhibits.js';
+
 export type SchematicStep = {
   readonly id: string;
   readonly title: string;
@@ -110,7 +112,13 @@ export const haytiCorridor: SchematicExhibitSpec = {
   ],
 };
 
-export const SCHEMATIC_EXHIBITS: readonly SchematicExhibitSpec[] = [trafficSignal, haytiCorridor];
+export const SCHEMATIC_EXHIBITS: readonly SchematicExhibitSpec[] = [
+  trafficSignal,
+  haytiCorridor,
+  ...INVENTION_EXHIBITS,
+];
+
+export { INVENTION_EXHIBITS };
 
 export function schematicExhibitForEntity(entityId: string): SchematicExhibitSpec | undefined {
   return SCHEMATIC_EXHIBITS.find((exhibit) => exhibit.entityIds.includes(entityId));

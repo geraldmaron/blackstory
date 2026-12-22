@@ -1,0 +1,37 @@
+{
+  "id": "fountain-pen",
+  "entityIds": [
+    "new_inv_fountain_pen_improvement"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "William B. Purvis put a soft rubber tube between the ink reservoir and the pen point. The pressure of writing squeezed the tube, so ink came out in step with the writing.",
+  "citation": {
+    "label": "William B. Purvis, US patent 419,065 (1890)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US419065A/en"
+  },
+  "note": "The pen is cut lengthwise and drawn shorter and thicker than in the patent. The bend and the squeeze are exaggerated so they can be seen. The patent does not give the amount of movement.",
+  "videoFile": "fountain-pen.mp4",
+  "posterStepId": "pressing",
+  "videoAriaLabel": "A pen cut lengthwise rests on paper, is pressed so that a rigid arm squeezes the ink tube, and is lifted again",
+  "steps": [
+    {
+      "id": "at-rest",
+      "title": "At rest",
+      "caption": "Ink fills the reservoir and the rubber tube below it. The tube curves up to the underside of the pen point. A rigid arm of the holder, in copper, sits just above the tube."
+    },
+    {
+      "id": "pressing",
+      "title": "Pressing",
+      "caption": "The paper stops the pen point while the hand presses the holder down. The flexible lower arm bends, and the copper arm squeezes the tube, pushing ink to the pen point."
+    },
+    {
+      "id": "released",
+      "title": "Released",
+      "caption": "The pressure is gone and the tube opens again. The patent says suction in the reservoir draws extra ink back up the tube, in the direction of the arrow."
+    }
+  ]
+}

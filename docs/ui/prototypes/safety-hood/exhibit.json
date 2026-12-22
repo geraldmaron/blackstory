@@ -1,0 +1,37 @@
+{
+  "id": "safety-hood",
+  "entityIds": [
+    "inv_morgan_safety_hood"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Garrett A. Morgan’s hood drew air through a long tube that hung near the floor, where the air was usually cleaner. This patent added a second, thinner tube so the wearer could blow smoke out of the air tube with a strong breath.",
+  "citation": {
+    "label": "Garrett A. Morgan, US patent 1,090,936 (1914)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US1090936A/en"
+  },
+  "note": "The patent draws the hood on a standing man. It is shown here on a plain display stand, with a shorter air tube that hangs straight down in front. The hood and tubes are cut open, and the lower end of the tubes is repeated, enlarged, at right.",
+  "videoFile": "safety-hood.mp4",
+  "posterStepId": "breathe-out",
+  "videoAriaLabel": "Cutaway of Morgan’s hood on a plain stand as breath clears smoke from the air tube and fresh air follows",
+  "steps": [
+    {
+      "id": "smoke-in-tube",
+      "title": "Smoke in the tube",
+      "caption": "Smoke, shown as gray balls, has collected in the air tube and hood. The thin tube, in copper, runs from the mouthpiece down inside the air tube and turns up at the bottom."
+    },
+    {
+      "id": "breathe-out",
+      "title": "A strong breath out",
+      "caption": "The wearer blows into the mouthpiece. The breath, in teal, goes down the thin tube, turns, and rushes up the air tube. It pushes the smoke up through the hood and out past the valve at the top."
+    },
+    {
+      "id": "fresh-air",
+      "title": "Fresh air follows",
+      "caption": "Cleaner air from near the floor fills the air tube and hood, and the valve at the top is closed."
+    }
+  ]
+}

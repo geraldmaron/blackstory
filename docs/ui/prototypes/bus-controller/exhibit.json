@@ -1,0 +1,37 @@
+{
+  "id": "bus-controller",
+  "entityIds": [
+    "inv_dean_isa_bus_controller"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Mark E. Dean and Dennis L. Moeller added a control line and simple logic to a microcomputer. A processor on a plug-in card could ask for the computer’s shared wiring, called the bus, and then run it directly.",
+  "citation": {
+    "label": "Mark E. Dean and Dennis L. Moeller, US patent 4,528,626 (1985)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US4528626A/en"
+  },
+  "note": "This is a block-level schematic. The patent has one drawing, a block diagram, and does not show a real circuit board. We turned its blocks into chips and connectors and kept their positions. Chip shapes, the board and the card are ours, and the data lines are left out, as they are in the patent.",
+  "videoFile": "bus-controller.mp4",
+  "posterStepId": "card-in-control",
+  "videoAriaLabel": "A schematic circuit board on which control of the shared lines passes from the main processor to a plug-in card",
+  "steps": [
+    {
+      "id": "processor",
+      "title": "Processor in control",
+      "caption": "The main processor, at upper left, drives the shared lines, in teal, to reach the memory, in yellow. The plug-in card at right waits."
+    },
+    {
+      "id": "request",
+      "title": "The card asks",
+      "caption": "The card sends a request to the direct memory access controller, the large chip at lower center. That chip asks the processor to pause, the processor agrees, and an acknowledgment goes back to the card."
+    },
+    {
+      "id": "card-in-control",
+      "title": "Card in control",
+      "caption": "The card switches on the master line, in copper. The logic chips then keep the processor and the memory access controller off the shared lines, and the card reaches the memory itself."
+    }
+  ]
+}
