@@ -411,7 +411,15 @@ test('invention schematics play from the media host, with captioned stills as th
     /id="how-it-worked".*Modern schematic.*<video[^>]+media\.blackstory\.app\/exhibits\/ironing-board-.*<noscript>.*inside-seam\.webp.*turning\.webp.*outside-seam\.webp.*US473653A.*id="sources"/s,
   );
   assert.match(html, /<video[^>]+preload="none"/);
-  assert.doesNotMatch(render({ ...board, displayName: 'Massacre' }), /inside-seam\.webp/);
+
+  // On a quiet record an allowed schematic is stills only, and any other stays off.
+  const quietHtml = render({ ...board, displayName: 'Massacre' });
+  assert.match(quietHtml, /inside-seam\.webp.*turning\.webp.*outside-seam\.webp/s);
+  assert.doesNotMatch(quietHtml, /<video|\.mp4/);
+  assert.doesNotMatch(
+    render({ ...board, id: 'inv_miles_elevator_door', displayName: 'Massacre' }),
+    /how-it-worked/,
+  );
 });
 
 test('a president entity page links to and embeds the presidential profile beat', () => {

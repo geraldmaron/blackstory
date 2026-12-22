@@ -16,7 +16,7 @@ export type SchematicExhibitSpec = {
   readonly id: string;
   readonly entityIds: readonly string[];
   readonly kindFilter?: 'invention' | 'place';
-  /** Static, non-animated spatial schematics may appear on quiet records when dignified (P-04). */
+  /** A dignified schematic may appear on a quiet record, as stills only, never animated (P-04). */
   readonly allowOnQuiet?: boolean;
   readonly sectionId: string;
   readonly title: string;

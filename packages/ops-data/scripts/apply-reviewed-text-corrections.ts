@@ -152,6 +152,7 @@ async function main(): Promise<void> {
     ).rows[0]?.release_id;
     if (!releaseId) throw new Error('no active release');
 
+    const correctedAt = new Date().toISOString();
     for (const c of corrections) {
       const pub = (
         await client.query(
@@ -189,6 +190,8 @@ async function main(): Promise<void> {
       const projection: Record<string, unknown> = {
         ...(replaceEverywhere(pub.projection, fixes) as Record<string, unknown>),
         summary: c.summary,
+        // Readers see this as "Last updated", so a correction has to move it.
+        recordUpdatedAt: correctedAt,
       };
       if (c.historicalContext !== undefined) projection.historicalContext = c.historicalContext;
       const added = c.addClaims ?? [];
