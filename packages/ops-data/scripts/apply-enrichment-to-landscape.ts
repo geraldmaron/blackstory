@@ -5,7 +5,15 @@
  * through the incremental publisher.
  */
 import pg from 'pg';
-import { SUMMARY_MIN_CHARS, SUMMARY_MAX_CHARS } from './lib/entity-enrichment-llm.ts';
+import {
+  checkLiveNonRegression,
+  type LiveEntitySnapshot,
+} from './lib/enrichment-non-regression.ts';
+import {
+  SUMMARY_MIN_CHARS,
+  SUMMARY_MAX_CHARS,
+  type EnrichmentDraft,
+} from './lib/entity-enrichment-llm.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 
 /** A ledger draft passes bounds if it's in-band, or below-band with a valid bestEffort flag. */
@@ -19,6 +27,7 @@ function summaryInBounds(draft: { summary?: unknown; bestEffort?: unknown }): bo
 const DRY_RUN = process.env.DRY_RUN !== '0';
 const APPLY = process.env.APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY === '1';
 const INCLUDE_BEST_EFFORT = process.argv.includes('--include-best-effort');
+const ALLOW_CONTRADICTION_SHRINK = process.argv.includes('--allow-contradiction-shrink');
 
 function flag(name: string, fallback: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -40,11 +49,15 @@ type EnrichedRow = {
     readonly draft?: {
       readonly summary?: unknown;
       readonly historicalContext?: unknown;
+      readonly extendedNarrative?: unknown;
+      readonly impactStatement?: unknown;
       readonly topicIds?: unknown;
       readonly eraBuckets?: unknown;
       readonly keywords?: unknown;
       readonly summaryCitations?: unknown;
       readonly historicalContextCitations?: unknown;
+      readonly extendedNarrativeCitations?: unknown;
+      readonly impactStatementCitations?: unknown;
       readonly bestEffort?: unknown;
       readonly bestEffortReason?: unknown;
     };
@@ -92,6 +105,8 @@ function buildEvidenceCitations(
   for (const entry of [
     ...citationEntries(draft.summaryCitations),
     ...citationEntries(draft.historicalContextCitations),
+    ...citationEntries(draft.extendedNarrativeCitations),
+    ...citationEntries(draft.impactStatementCitations),
   ]) {
     const doc = docsById.get(entry.evidenceId);
     if (doc === undefined) continue;
@@ -125,6 +140,8 @@ function buildSummaryClaims(
   for (const entry of [
     ...citationEntries(draft.summaryCitations),
     ...citationEntries(draft.historicalContextCitations),
+    ...citationEntries(draft.extendedNarrativeCitations),
+    ...citationEntries(draft.impactStatementCitations),
   ]) {
     const doc = docsById.get(entry.evidenceId);
     const quote = entry.quote.trim();
@@ -167,13 +184,44 @@ async function main(): Promise<void> {
 
   // Only 'captured' evidence is citable — a quarantined document (failed identity or OCR-quality
   // check at sweep time) must never become a public citation, however the draft referenced it.
+  const entityIds = rows.rows.map((row) => row.entity_id);
   const evidenceRows = await pool.query<EvidenceDocRow>(
     `SELECT entity_id, id, source_url, title, source_tier
        FROM research.entity_evidence
       WHERE status = 'captured' AND entity_id = ANY($1::text[])`,
-    [rows.rows.map((row) => row.entity_id)],
+    [entityIds],
   );
   const docsById = new Map(evidenceRows.rows.map((row) => [row.id, row]));
+
+  // Load existing landscape rows and live published rows so we can:
+  // (1) catch live-vs-draft regressions before staging, and
+  // (2) seed a staging row for curated live entities that have no landscape_candidates row yet.
+  const existingLandscape = new Set(
+    (
+      await pool.query<{ id: string }>(
+        `SELECT id FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
+        [entityIds],
+      )
+    ).rows.map((r) => r.id),
+  );
+  type LiveReleaseRow = {
+    readonly entity_id: string;
+    readonly display_name: string;
+    readonly kind: string;
+    readonly summary: string | null;
+    readonly lat: number | null;
+    readonly lng: number | null;
+    readonly claims: unknown;
+    readonly projection: Record<string, unknown> | null;
+  };
+  const liveRows = await pool.query<LiveReleaseRow>(
+    `SELECT re.entity_id, re.display_name, re.kind, re.summary, re.lat, re.lng, re.claims, re.projection
+       FROM published.release_entities re
+       JOIN published.active_release a ON a.release_id = re.release_id
+      WHERE re.entity_id = ANY($1::text[])`,
+    [entityIds],
+  );
+  const liveById = new Map(liveRows.rows.map((r) => [r.entity_id, r]));
 
   const staged: {
     entityId: string;
@@ -181,6 +229,7 @@ async function main(): Promise<void> {
     topicIds: number;
     eraBuckets: number;
     keywords: number;
+    seedFromLive: boolean;
     evidenceCitations: EvidenceCitation[];
     summaryClaims: { object: string; citationHref: string }[];
   }[] = [];
@@ -211,12 +260,51 @@ async function main(): Promise<void> {
       continue;
     }
     const evidenceCitations = buildEvidenceCitations(draft, docsById);
+    const liveRow = liveById.get(row.entity_id);
+    if (!existingLandscape.has(row.entity_id) && liveRow === undefined) {
+      skipped.push({
+        entityId: row.entity_id,
+        reason: 'no landscape_candidates row and not in active published release',
+      });
+      continue;
+    }
+    if (liveRow !== undefined) {
+      const proj = liveRow.projection ?? {};
+      const liveSnapshot: LiveEntitySnapshot = {
+        entityId: liveRow.entity_id,
+        kind: liveRow.kind,
+        displayName: liveRow.display_name,
+        summary: liveRow.summary ?? '',
+        historicalContext:
+          typeof proj.historicalContext === 'string' ? proj.historicalContext : null,
+        extendedNarrative:
+          typeof proj.extendedNarrative === 'string' ? proj.extendedNarrative : null,
+        impactStatement: typeof proj.impactStatement === 'string' ? proj.impactStatement : null,
+        claims: Array.isArray(liveRow.claims)
+          ? (liveRow.claims as LiveEntitySnapshot['claims'])
+          : [],
+      };
+      const regression = checkLiveNonRegression({
+        live: liveSnapshot,
+        draft: draft as unknown as EnrichmentDraft,
+        draftSourceUrls: evidenceCitations.map((c) => c.sourceUrl),
+        allowContradictionShrink: ALLOW_CONTRADICTION_SHRINK,
+      });
+      if (!regression.ok) {
+        skipped.push({
+          entityId: row.entity_id,
+          reason: `live-regression guard held draft: ${regression.reasons.join('; ')}`,
+        });
+        continue;
+      }
+    }
     staged.push({
       entityId: row.entity_id,
       summaryLen: summary.length,
       topicIds: Array.isArray(draft.topicIds) ? draft.topicIds.length : 0,
       eraBuckets: Array.isArray(draft.eraBuckets) ? draft.eraBuckets.length : 0,
       keywords: Array.isArray(draft.keywords) ? draft.keywords.length : 0,
+      seedFromLive: !existingLandscape.has(row.entity_id),
       evidenceCitations,
       summaryClaims: buildSummaryClaims(draft, docsById, evidenceCitations),
     });
@@ -266,39 +354,70 @@ async function main(): Promise<void> {
       if (plan === undefined) continue;
       const summary = typeof draft.summary === 'string' ? draft.summary : undefined;
       if (summary === undefined || !summaryInBounds(draft)) continue;
-      await client.query(
-        `UPDATE research.landscape_candidates
-            SET summary = $2,
-                payload = payload || $3::jsonb,
-                updated_at = now()
-          WHERE id = $1`,
-        [
-          row.entity_id,
-          summary,
-          JSON.stringify({
-            // Explicit null clears prior narrative; an absent field preserves it. JSON
-            // serialization must not erase that distinction during the payload merge.
-            historicalContext:
-              draft.historicalContext === null
-                ? ''
-                : typeof draft.historicalContext === 'string'
-                  ? draft.historicalContext
-                  : undefined,
-            topicIds: Array.isArray(draft.topicIds) ? draft.topicIds : undefined,
-            // An empty draft era list means the excerpt supplied no dates. Preserve previously
-            // sourced eras; update eraBuckets only when the draft provides a nonempty list.
-            eraBuckets:
-              Array.isArray(draft.eraBuckets) && draft.eraBuckets.length > 0
-                ? draft.eraBuckets
-                : undefined,
-            keywords: Array.isArray(draft.keywords) ? draft.keywords : undefined,
-            evidenceCitations:
-              plan.evidenceCitations.length > 0 ? plan.evidenceCitations : undefined,
-            // Always overwrite summaryClaims (including []) so stale claims from a prior draft cannot survive.
-            summaryClaims: plan.summaryClaims,
-          }),
-        ],
-      );
+      const payloadPatch = JSON.stringify({
+        // Explicit null clears prior narrative; an absent field preserves it. JSON
+        // serialization must not erase that distinction during the payload merge.
+        historicalContext:
+          draft.historicalContext === null
+            ? ''
+            : typeof draft.historicalContext === 'string'
+              ? draft.historicalContext
+              : undefined,
+        extendedNarrative:
+          typeof draft.extendedNarrative === 'string' && draft.extendedNarrative.trim().length > 0
+            ? draft.extendedNarrative
+            : undefined,
+        impactStatement:
+          typeof draft.impactStatement === 'string' && draft.impactStatement.trim().length > 0
+            ? draft.impactStatement
+            : undefined,
+        topicIds: Array.isArray(draft.topicIds) ? draft.topicIds : undefined,
+        // An empty draft era list means the excerpt supplied no dates. Preserve previously
+        // sourced eras; update eraBuckets only when the draft provides a nonempty list.
+        eraBuckets:
+          Array.isArray(draft.eraBuckets) && draft.eraBuckets.length > 0
+            ? draft.eraBuckets
+            : undefined,
+        keywords: Array.isArray(draft.keywords) ? draft.keywords : undefined,
+        evidenceCitations: plan.evidenceCitations.length > 0 ? plan.evidenceCitations : undefined,
+        // Always overwrite summaryClaims (including []) so stale claims from a prior draft cannot survive.
+        summaryClaims: plan.summaryClaims,
+      });
+
+      if (plan.seedFromLive) {
+        const liveRow = liveById.get(row.entity_id)!;
+        const firstUrl = plan.evidenceCitations[0]?.sourceUrl ?? null;
+        await client.query(
+          `INSERT INTO research.landscape_candidates
+             (id, run_id, lane, source_program_id, source_item_id, display_name, kind, summary,
+              lat, lng, canonical_url, research_lane_only, status, provenance, payload, discovered_at)
+           VALUES ($1, 'curated-live-enrichment', 'curated-live-enrichment', 'curated-live', $1,
+                   $2, $3, $4, $5, $6, $7, false, 'accepted', '{}'::jsonb, $8::jsonb, now())
+           ON CONFLICT (id) DO UPDATE SET
+             summary = EXCLUDED.summary,
+             payload = research.landscape_candidates.payload || EXCLUDED.payload,
+             updated_at = now()`,
+          [
+            row.entity_id,
+            liveRow.display_name,
+            liveRow.kind,
+            summary,
+            liveRow.lat,
+            liveRow.lng,
+            firstUrl,
+            payloadPatch,
+          ],
+        );
+      } else {
+        await client.query(
+          `UPDATE research.landscape_candidates
+              SET summary = $2,
+                  payload = payload || $3::jsonb,
+                  updated_at = now()
+            WHERE id = $1`,
+          [row.entity_id, summary, payloadPatch],
+        );
+      }
     }
     await client.query('COMMIT');
     console.log(`\nApplied: ${staged.length} landscape_candidates row(s) staged with WS4 drafts.`);
