@@ -2133,7 +2133,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
     era: 'modern',
     enslavementFlag: 'post_emancipation',
     enslavementDetail:
-      'Served after emancipation (46th president, 2021 to 2025); appointed Justice Ketanji Brown Jackson and record single-term Black federal judges, delivered over $17B in federal HBCU investment, and signed the Juneteenth and Emmett Till Antilynching Acts.',
+      'Served after emancipation (46th president, 2021 to 2025); appointed Justice Ketanji Brown Jackson and record single-term Black federal judges, signed $2.7B in ARP HBCU relief and Title III increases, and signed the Juneteenth and Emmett Till Antilynching Acts.',
     assessments: [
       {
         vector: 'courts',
@@ -2149,13 +2149,12 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 2,
-        act: 'Over $17 billion in cumulative federal HBCU investment and EO 14041',
+        act: 'ARP HEERF III HBCU relief ($2.7B), Title III Part B increases ($362.8M to $396.0M), and EO 14041',
         year: '2021 to 2024',
-        role: 'Signed ARP appropriations & issued EO',
-        note: 'Delivered over $17 billion in cumulative federal funding, institutional debt discharge, and grants to HBCUs from FY 2021 to FY 2024 and renewed the White House HBCU Initiative.',
-        sourceLabel: 'American Presidency Project (Sept. 2024 HBCU Announcement)',
-        sourceUrl:
-          'https://www.presidency.ucsb.edu/documents/fact-sheet-biden-harris-administration-announces-record-over-16-billion-support-for',
+        role: 'Signed ARP & annual appropriations; issued EO',
+        note: 'Signed $2.7B in one-time ARP pandemic relief for HBCUs (P.L. 117-2), raised recurring Title III Part B appropriations to $396.0M by FY 2023-2024, executed the $1.6B HBCU Capital Financing debt discharge enacted Dec. 2020, and renewed the White House HBCU Initiative.',
+        sourceLabel: 'GovInfo, American Rescue Plan Act of 2021 (P.L. 117-2)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm',
       },
       {
         vector: 'justice',

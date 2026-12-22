@@ -16,6 +16,7 @@ import {
   EXHIBIT_MEDIA,
   HAYTI_CORRIDOR_MEDIA,
   METHODOLOGY_MEDIA,
+  PRESIDENTS_RELIEF_MEDIA,
   TRAFFIC_SIGNAL_MEDIA,
 } from './lib/exhibit-media';
 import { NextRequest } from 'next/server';
@@ -266,6 +267,7 @@ test('immutable exhibit URLs reflect the shipped bytes and only cache the known 
     CABINET_MEDIA,
     HAYTI_CORRIDOR_MEDIA,
     METHODOLOGY_MEDIA,
+    PRESIDENTS_RELIEF_MEDIA,
     TRAFFIC_SIGNAL_MEDIA,
   ]) {
     const dir = new URL('../public' + folder + '/', import.meta.url);

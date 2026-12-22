@@ -16,7 +16,9 @@ import {
   faArrowRight,
   faCalculator,
   faChartColumn,
+  faCube,
   faGrip,
+  faLandmark,
   faList,
   faSliders,
   faTableCells,
@@ -41,6 +43,8 @@ import {
 } from '../../../lib/presidents/presidential-scoring';
 import { IMPACT_VECTOR_ICONS } from '../../../components/presidents/vector-icons';
 import { PresidentsVisualPlot } from '../../../components/presidents/PresidentsVisualPlot';
+import { PresidentsFundingLedger } from '../../../components/presidents/PresidentsFundingLedger';
+import { PresidentsReliefExhibit } from '../../../components/presidents/PresidentsReliefExhibit';
 import { PresidentInspectorDrawer } from '../../../components/presidents/PresidentInspectorDrawer';
 
 void React;
@@ -50,7 +54,7 @@ export type PresidentGalleryItem = {
   readonly scorecard?: PresidentialScoreBreakdown | undefined;
 };
 
-type ViewMode = 'cards' | 'list' | 'plot' | 'matrix';
+type ViewMode = 'cards' | 'list' | 'plot' | 'matrix' | 'funding' | 'relief';
 type SortMode = 'newest' | 'oldest' | 'highest_index' | 'lowest_index' | 'most_harms';
 type FilterMode = 'all' | 'enslaved_any' | ImpactVectorKey;
 
@@ -339,6 +343,24 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
               <FontAwesomeIcon icon={faTableCells} className="bs-ico" aria-hidden="true" />
               <span>Matrix</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setView('funding')}
+              aria-pressed={view === 'funding'}
+              className={`bs-pres-view-btn ${view === 'funding' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faLandmark} className="bs-ico" aria-hidden="true" />
+              <span>Funding</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('relief')}
+              aria-pressed={view === 'relief'}
+              className={`bs-pres-view-btn ${view === 'relief' ? 'bs-pres-view-btn--active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faCube} className="bs-ico" aria-hidden="true" />
+              <span>Relief</span>
+            </button>
           </div>
 
           <div className="bs-pres-view-switch" role="group" aria-label="Scoring weight lens">
@@ -450,7 +472,11 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
       </div>
 
       {/* Results: Empty, Plot, Matrix, List, or Cards (all open the non-shifting Inspector Drawer) */}
-      {visible.length === 0 ? (
+      {view === 'relief' ? (
+        <PresidentsReliefExhibit onInspect={(slug) => openInspector(slug, null)} />
+      ) : view === 'funding' ? (
+        <PresidentsFundingLedger />
+      ) : visible.length === 0 ? (
         <p className="bs-prose">No presidents match this filter or search query.</p>
       ) : view === 'plot' ? (
         <PresidentsVisualPlot

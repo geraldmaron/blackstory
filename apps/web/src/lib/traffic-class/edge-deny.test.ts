@@ -18,12 +18,23 @@ test('the deny response is never shared-cacheable (the CDN keys on URL, not user
 
 test('expensive origin paths are the catalog, Explore, and paid APIs', () => {
   assert.equal(isExpensiveOriginPath('/atlas/catalog'), true);
+  assert.equal(isExpensiveOriginPath('/atlas/photos'), true);
+  assert.equal(isExpensiveOriginPath('/door/photos'), true);
   assert.equal(isExpensiveOriginPath('/sitemap.xml'), true);
   assert.equal(isExpensiveOriginPath('/explore'), true);
   assert.equal(isExpensiveOriginPath('/explore/api'), true);
   assert.equal(isExpensiveOriginPath('/search/api'), true);
   assert.equal(isExpensiveOriginPath('/locate/api'), true);
   assert.equal(isExpensiveOriginPath('/records'), true);
+  assert.equal(isExpensiveOriginPath('/law'), true);
+  assert.equal(isExpensiveOriginPath('/stories'), true);
+  assert.equal(isExpensiveOriginPath('/presidents'), true);
+  assert.equal(isExpensiveOriginPath('/presidents/joe-biden'), true);
+  assert.equal(
+    isExpensiveOriginPath('/exhibits/presidents-relief-f260541a18e8/light-01.webp'),
+    true,
+  );
+  assert.equal(isExpensiveOriginPath('/lives/explorer'), true);
   assert.equal(isExpensiveOriginPath('/'), false);
   assert.equal(isExpensiveOriginPath('/place/dunbar-high-school'), false);
 });

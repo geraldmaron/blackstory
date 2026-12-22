@@ -343,10 +343,10 @@ export function StoryReaderArticle({
                 ) : null}
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <div className="bs-opener__actions">
                 {openerActions}
                 {base === '/stories' || base === '/presidents' ? (
-                  <Link href="/corrections" className="bs-btn">
+                  <Link href="/corrections" className="bs-btn bs-btn--sm">
                     <FontAwesomeIcon icon={faPenToSquare} className="bs-ico" aria-hidden="true" />
                     <span>Report an error</span>
                   </Link>
