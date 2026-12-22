@@ -1,6 +1,6 @@
 # Invention schematics
 
-32 schematics made on December 22, 2026, in the drawing style of the [Cabinet Bed](./cabinet-bed/cabinet-bed.md). With the Cabinet Bed and the [traffic signal](./traffic-signal/traffic-signal.md), every invention record now has a Blender model. Twenty-nine are wired to their web records as captioned stills; the clips wait for R2 ([hosting decision](../../security/exhibit-media-hosting.md)). Mobile does not show them yet. Editorial review and the reader check described in `cabinet-bed.md` are still open and belong before the release to `main`.
+32 schematics made on December 22, 2026, in the drawing style of the [Cabinet Bed](./cabinet-bed/cabinet-bed.md). With the Cabinet Bed and the [traffic signal](./traffic-signal/traffic-signal.md), every invention record now has a Blender model. Twenty-nine are wired to their web records with captioned stills and a clip served from R2 ([hosting decision](../../security/exhibit-media-hosting.md)). Mobile does not show them yet. Editorial review and the reader check described in `cabinet-bed.md` are still open and belong before the release to `main`.
 
 Held back: `dry-scouring`, whose middle step is a deliberate blank because the method is lost, and `fountain-pen` and `plasma-preservation`, whose records are not published.
 

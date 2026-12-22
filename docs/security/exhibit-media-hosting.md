@@ -5,7 +5,7 @@ Decided 2026-12-22, when 32 invention schematics were added.
 | Asset | Size | Home | Why |
 | --- | --- | --- | --- |
 | Stills (WebP) shown on record pages | 3.3 MB, 87 files | The project, `apps/web/public/exhibits/` | They deploy and roll back with the page that captions them, and `proxy.test.ts` checks their digests. |
-| Clips (MP4) | 9.4 MB, 32 files | Cloudflare R2 on its own domain | Cloudflare's CDN terms ask non-Enterprise zones to serve video from a paid product such as R2. `blackstory.app` is proxied on the Free plan. |
+| Clips (MP4) | 9.4 MB, 31 files | Cloudflare R2 on its own domain | Cloudflare's CDN terms ask non-Enterprise zones to serve video from a paid product such as R2. `blackstory.app` is proxied on the Free plan. |
 | `.blend` files and scene scripts | 6.5 MB | Git, `docs/ui/prototypes/` | Source, never served. |
 | Mobile | none bundled | Load from the web URLs | Bundling every still and clip would add about 13 MB to each install. |
 
@@ -26,17 +26,17 @@ is the September 2026 figure in `cost-resource-controls.md`; it has not been mea
 Whether this team is on Vercel's flat-rate tier or on-demand pricing was not checked. The R2
 allowance is shared with the account's other buckets.
 
-## Invention clips on R2
+## Clips on R2
 
-Until this is done, records show their three captioned stills and no clip.
+Live since 2026-12-22: bucket `blackstory-public-media`, public only through `media.blackstory.app`
+(minimum TLS 1.2, `r2.dev` address off). It holds the 29 wired schematic clips plus the Cabinet Bed
+and traffic signal clips, as `exhibits/<slug>-<digest>.mp4`. The page's content security policy
+allows that host through `EXHIBIT_VIDEO_ORIGIN`.
 
-1. Create a bucket for public media. Do not reuse `blackstory-release-artifacts`.
-2. In the bucket's settings, connect the custom domain `media.blackstory.app`. Do not use the
-   `r2.dev` address, which is rate limited and not for production.
-3. Set the five `R2_*` variables named in `packages/ops-data/scripts/upload-invention-exhibit-videos.ts`,
-   check its dry run, then run it with `EXHIBIT_VIDEOS_APPLY=1`.
-4. Set `INVENTION_VIDEO_ORIGIN` in `apps/web/src/lib/invention-exhibit-media.ts` to
-   `https://media.blackstory.app`. The content security policy follows that value.
+To add or change a clip, upload it under its new digest name, in the dashboard or with
+`packages/ops-data/scripts/upload-invention-exhibit-videos.ts`, then update
+`apps/web/src/lib/invention-exhibit-media.ts`. Never replace the bytes behind an existing name.
 
-The Cabinet Bed and traffic signal clips still ship from the project and have the same terms
-problem. Move them in the same change.
+The first clips were uploaded in the dashboard, so they carry no `Cache-Control` header, and
+Cloudflare answered `cf-cache-status: DYNAMIC`. Each play is therefore an R2 read, which the free
+allowance covers. If traffic grows, add a cache rule for `media.blackstory.app/exhibits/*`.

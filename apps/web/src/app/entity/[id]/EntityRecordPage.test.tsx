@@ -18,7 +18,6 @@ import { placeDiscoveryReturn } from '../../../lib/discovery/discovery-state';
 import { precisionInWords } from '../../../lib/map-experience/geo-precision';
 import { EvidenceList } from '../../../components/evidence/EvidenceList';
 import { EntityRecordView, mapPrecisionFor, typedConnections } from './EntityRecordPage';
-import { INVENTION_VIDEO_ORIGIN } from '../../../lib/invention-exhibit-media';
 
 void React;
 
@@ -399,7 +398,7 @@ test('the Traffic Signal and Hayti corridor Blender schematics render on their m
   assert.doesNotMatch(haytiHtml, /<video/);
 });
 
-test('invention schematics show captioned stills, and no clip while the video host is not live', () => {
+test('invention schematics play from the media host, with captioned stills as the fallback', () => {
   const board = {
     ...seed('ent_15th_st_church_001'),
     id: 'inv_boone_ironing_board',
@@ -409,9 +408,9 @@ test('invention schematics show captioned stills, and no clip while the video ho
   const html = render(board);
   assert.match(
     html,
-    /id="how-it-worked".*Modern schematic.*inside-seam\.webp.*turning\.webp.*outside-seam\.webp.*US473653A.*id="sources"/s,
+    /id="how-it-worked".*Modern schematic.*<video[^>]+media\.blackstory\.app\/exhibits\/ironing-board-.*<noscript>.*inside-seam\.webp.*turning\.webp.*outside-seam\.webp.*US473653A.*id="sources"/s,
   );
-  assert.equal(/<video/.test(html), INVENTION_VIDEO_ORIGIN !== undefined);
+  assert.match(html, /<video[^>]+preload="none"/);
   assert.doesNotMatch(render({ ...board, displayName: 'Massacre' }), /inside-seam\.webp/);
 });
 

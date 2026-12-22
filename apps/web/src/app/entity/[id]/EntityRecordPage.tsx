@@ -608,7 +608,7 @@ export function EntityRecordView({
             <SchematicExhibit
               exhibit={schematic}
               mediaBase={mediaBase}
-              videoSrc={exhibitVideoSrc(schematic.id, schematic.videoFile)}
+              videoSrc={exhibitVideoSrc(schematic.id)}
             />
           </RecordBeat>
         );

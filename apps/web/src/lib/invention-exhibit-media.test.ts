@@ -26,6 +26,6 @@ test('every invention schematic has its three stills and a clip path that matche
       new URL(`../../../../docs/ui/prototypes/${id}/${videoFile}`, import.meta.url),
     );
     const digest = createHash('sha256').update(videoFile!).update(clip).digest('hex').slice(0, 12);
-    assert.equal(INVENTION_MEDIA[id]!.video, `${id}-${digest}/${videoFile}`);
+    assert.equal(INVENTION_MEDIA[id]!.video, `${id}-${digest}.mp4`);
   }
 });

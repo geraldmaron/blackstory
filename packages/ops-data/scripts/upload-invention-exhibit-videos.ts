@@ -1,8 +1,8 @@
 /**
  * Upload the invention schematic clips to Cloudflare R2 under content-addressed, immutable keys.
  *
- * Reads docs/ui/prototypes/<slug>/<slug>.mp4 and writes exhibits/<slug>-<digest>/<slug>.mp4, the
- * same path apps/web/src/lib/invention-exhibit-media.ts expects. A changed clip gets a new key, so
+ * Reads docs/ui/prototypes/<slug>/<slug>.mp4 and writes exhibits/<slug>-<digest>.mp4, the
+ * same name apps/web/src/lib/invention-exhibit-media.ts expects. A changed clip gets a new key, so
  * nothing is ever overwritten with different bytes.
  *
  * Dry run by default. To write: EXHIBIT_VIDEOS_APPLY=1 with R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
@@ -21,7 +21,7 @@ async function main(): Promise<void> {
       const file = `${slug}.mp4`;
       const body = readFileSync(new URL(`${slug}/${file}`, SOURCE));
       const digest = createHash('sha256').update(file).update(body).digest('hex').slice(0, 12);
-      return { key: `exhibits/${slug}-${digest}/${file}`, body };
+      return { key: `exhibits/${slug}-${digest}.mp4`, body };
     });
   const bytes = clips.reduce((sum, clip) => sum + clip.body.length, 0);
   console.log(`${clips.length} clips, ${(bytes / 1e6).toFixed(1)} MB`);
