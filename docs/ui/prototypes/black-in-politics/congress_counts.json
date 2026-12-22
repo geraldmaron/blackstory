@@ -1,0 +1,642 @@
+[
+  {
+    "congress": 41,
+    "start": 1869,
+    "end": 1871,
+    "house": 2,
+    "senate": 1,
+    "total": 3
+  },
+  {
+    "congress": 42,
+    "start": 1871,
+    "end": 1873,
+    "house": 5,
+    "senate": 0,
+    "total": 5
+  },
+  {
+    "congress": 43,
+    "start": 1873,
+    "end": 1875,
+    "house": 7,
+    "senate": 0,
+    "total": 7
+  },
+  {
+    "congress": 44,
+    "start": 1875,
+    "end": 1877,
+    "house": 7,
+    "senate": 1,
+    "total": 8
+  },
+  {
+    "congress": 45,
+    "start": 1877,
+    "end": 1879,
+    "house": 3,
+    "senate": 1,
+    "total": 4
+  },
+  {
+    "congress": 46,
+    "start": 1879,
+    "end": 1881,
+    "house": 0,
+    "senate": 1,
+    "total": 1
+  },
+  {
+    "congress": 47,
+    "start": 1881,
+    "end": 1883,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 48,
+    "start": 1883,
+    "end": 1885,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 49,
+    "start": 1885,
+    "end": 1887,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 50,
+    "start": 1887,
+    "end": 1889,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 51,
+    "start": 1889,
+    "end": 1891,
+    "house": 3,
+    "senate": 0,
+    "total": 3
+  },
+  {
+    "congress": 52,
+    "start": 1891,
+    "end": 1893,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 53,
+    "start": 1893,
+    "end": 1895,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 54,
+    "start": 1895,
+    "end": 1897,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 55,
+    "start": 1897,
+    "end": 1899,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 56,
+    "start": 1899,
+    "end": 1901,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 57,
+    "start": 1901,
+    "end": 1903,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 58,
+    "start": 1903,
+    "end": 1905,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 59,
+    "start": 1905,
+    "end": 1907,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 60,
+    "start": 1907,
+    "end": 1909,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 61,
+    "start": 1909,
+    "end": 1911,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 62,
+    "start": 1911,
+    "end": 1913,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 63,
+    "start": 1913,
+    "end": 1915,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 64,
+    "start": 1915,
+    "end": 1917,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 65,
+    "start": 1917,
+    "end": 1919,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 66,
+    "start": 1919,
+    "end": 1921,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 67,
+    "start": 1921,
+    "end": 1923,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 68,
+    "start": 1923,
+    "end": 1925,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 69,
+    "start": 1925,
+    "end": 1927,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 70,
+    "start": 1927,
+    "end": 1929,
+    "house": 0,
+    "senate": 0,
+    "total": 0
+  },
+  {
+    "congress": 71,
+    "start": 1929,
+    "end": 1931,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 72,
+    "start": 1931,
+    "end": 1933,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 73,
+    "start": 1933,
+    "end": 1935,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 74,
+    "start": 1935,
+    "end": 1937,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 75,
+    "start": 1937,
+    "end": 1939,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 76,
+    "start": 1939,
+    "end": 1941,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 77,
+    "start": 1941,
+    "end": 1943,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 78,
+    "start": 1943,
+    "end": 1945,
+    "house": 1,
+    "senate": 0,
+    "total": 1
+  },
+  {
+    "congress": 79,
+    "start": 1945,
+    "end": 1947,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 80,
+    "start": 1947,
+    "end": 1949,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 81,
+    "start": 1949,
+    "end": 1951,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 82,
+    "start": 1951,
+    "end": 1953,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 83,
+    "start": 1953,
+    "end": 1955,
+    "house": 2,
+    "senate": 0,
+    "total": 2
+  },
+  {
+    "congress": 84,
+    "start": 1955,
+    "end": 1957,
+    "house": 3,
+    "senate": 0,
+    "total": 3
+  },
+  {
+    "congress": 85,
+    "start": 1957,
+    "end": 1959,
+    "house": 4,
+    "senate": 0,
+    "total": 4
+  },
+  {
+    "congress": 86,
+    "start": 1959,
+    "end": 1961,
+    "house": 4,
+    "senate": 0,
+    "total": 4
+  },
+  {
+    "congress": 87,
+    "start": 1961,
+    "end": 1963,
+    "house": 4,
+    "senate": 0,
+    "total": 4
+  },
+  {
+    "congress": 88,
+    "start": 1963,
+    "end": 1965,
+    "house": 5,
+    "senate": 0,
+    "total": 5
+  },
+  {
+    "congress": 89,
+    "start": 1965,
+    "end": 1967,
+    "house": 6,
+    "senate": 0,
+    "total": 6
+  },
+  {
+    "congress": 90,
+    "start": 1967,
+    "end": 1969,
+    "house": 5,
+    "senate": 1,
+    "total": 6
+  },
+  {
+    "congress": 91,
+    "start": 1969,
+    "end": 1971,
+    "house": 10,
+    "senate": 1,
+    "total": 11
+  },
+  {
+    "congress": 92,
+    "start": 1971,
+    "end": 1973,
+    "house": 13,
+    "senate": 1,
+    "total": 14
+  },
+  {
+    "congress": 93,
+    "start": 1973,
+    "end": 1975,
+    "house": 16,
+    "senate": 1,
+    "total": 17
+  },
+  {
+    "congress": 94,
+    "start": 1975,
+    "end": 1977,
+    "house": 17,
+    "senate": 1,
+    "total": 18
+  },
+  {
+    "congress": 95,
+    "start": 1977,
+    "end": 1979,
+    "house": 17,
+    "senate": 1,
+    "total": 18
+  },
+  {
+    "congress": 96,
+    "start": 1979,
+    "end": 1981,
+    "house": 18,
+    "senate": 0,
+    "total": 18
+  },
+  {
+    "congress": 97,
+    "start": 1981,
+    "end": 1983,
+    "house": 19,
+    "senate": 0,
+    "total": 19
+  },
+  {
+    "congress": 98,
+    "start": 1983,
+    "end": 1985,
+    "house": 22,
+    "senate": 0,
+    "total": 22
+  },
+  {
+    "congress": 99,
+    "start": 1985,
+    "end": 1987,
+    "house": 21,
+    "senate": 0,
+    "total": 21
+  },
+  {
+    "congress": 100,
+    "start": 1987,
+    "end": 1989,
+    "house": 23,
+    "senate": 0,
+    "total": 23
+  },
+  {
+    "congress": 101,
+    "start": 1989,
+    "end": 1991,
+    "house": 25,
+    "senate": 0,
+    "total": 25
+  },
+  {
+    "congress": 102,
+    "start": 1991,
+    "end": 1993,
+    "house": 28,
+    "senate": 0,
+    "total": 28
+  },
+  {
+    "congress": 103,
+    "start": 1993,
+    "end": 1995,
+    "house": 40,
+    "senate": 1,
+    "total": 41
+  },
+  {
+    "congress": 104,
+    "start": 1995,
+    "end": 1997,
+    "house": 43,
+    "senate": 1,
+    "total": 44
+  },
+  {
+    "congress": 105,
+    "start": 1997,
+    "end": 1999,
+    "house": 41,
+    "senate": 1,
+    "total": 42
+  },
+  {
+    "congress": 106,
+    "start": 1999,
+    "end": 2001,
+    "house": 39,
+    "senate": 0,
+    "total": 39
+  },
+  {
+    "congress": 107,
+    "start": 2001,
+    "end": 2003,
+    "house": 39,
+    "senate": 0,
+    "total": 39
+  },
+  {
+    "congress": 108,
+    "start": 2003,
+    "end": 2005,
+    "house": 40,
+    "senate": 0,
+    "total": 40
+  },
+  {
+    "congress": 109,
+    "start": 2005,
+    "end": 2007,
+    "house": 42,
+    "senate": 1,
+    "total": 43
+  },
+  {
+    "congress": 110,
+    "start": 2007,
+    "end": 2009,
+    "house": 46,
+    "senate": 1,
+    "total": 47
+  },
+  {
+    "congress": 111,
+    "start": 2009,
+    "end": 2011,
+    "house": 41,
+    "senate": 1,
+    "total": 42
+  },
+  {
+    "congress": 112,
+    "start": 2011,
+    "end": 2013,
+    "house": 44,
+    "senate": 0,
+    "total": 44
+  },
+  {
+    "congress": 113,
+    "start": 2013,
+    "end": 2015,
+    "house": 44,
+    "senate": 3,
+    "total": 47
+  },
+  {
+    "congress": 114,
+    "start": 2015,
+    "end": 2017,
+    "house": 47,
+    "senate": 2,
+    "total": 49
+  },
+  {
+    "congress": 115,
+    "start": 2017,
+    "end": 2019,
+    "house": 50,
+    "senate": 3,
+    "total": 53
+  },
+  {
+    "congress": 116,
+    "start": 2019,
+    "end": 2021,
+    "house": 57,
+    "senate": 3,
+    "total": 60
+  },
+  {
+    "congress": 117,
+    "start": 2021,
+    "end": 2023,
+    "house": 63,
+    "senate": 4,
+    "total": 67
+  },
+  {
+    "congress": 118,
+    "start": 2023,
+    "end": 2025,
+    "house": 64,
+    "senate": 4,
+    "total": 68
+  },
+  {
+    "congress": 119,
+    "start": 2025,
+    "end": 2027,
+    "house": 66,
+    "senate": 5,
+    "total": 71
+  },
+  {
+    "congress": 120,
+    "start": 2027,
+    "end": 2029,
+    "house": 62,
+    "senate": 7,
+    "total": 69
+  }
+]
