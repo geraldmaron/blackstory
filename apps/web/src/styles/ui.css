@@ -4594,7 +4594,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 .bs-relief__pin:hover,
 .bs-relief__pin.is-hovered {
   border-color: var(--bs-copper-ink);
-  z-index: 20;
+  z-index: 2; /* local: raise hovered relief pin above sibling pins */
 }
 
 .bs-relief__pin--fiscal-base {
