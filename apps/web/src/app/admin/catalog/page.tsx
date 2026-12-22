@@ -16,6 +16,7 @@ import { DeskToolbar } from '../../../admin/design-system/DeskToolbar';
 import { ActiveFilters, DeskTitleBar, type ActiveFilter } from '../../../admin/design-system/ui';
 import { SENSITIVITY_CLASSES } from '@repo/domain';
 import { FacetRail, Pagination, type FacetGroup } from '@repo/ui';
+import { AdminBadge } from '@repo/ui/admin';
 import {
   entityQueryHref,
   hasActiveFilters,
@@ -201,14 +202,27 @@ export default async function CatalogPage({
       <DeskTitleBar
         eyebrow="Catalog"
         title="Entities"
-        meta={<span>{page.total.toLocaleString()} matching</span>}
+        meta={
+          <>
+            <AdminBadge tone={filtersActive ? 'accent' : 'default'}>
+              {page.total.toLocaleString()} matching
+            </AdminBadge>
+            {filtersActive ? <AdminBadge tone="muted">Filtered</AdminBadge> : null}
+          </>
+        }
         description="Every canonical entity in the archive: filter, sort and act in bulk. Decisions here never publish; the next release build reads them."
         actions={
           <>
-            <a className="ds-button ds-button--secondary" href="/admin/inbox">
+            <a className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/footprint">
+              Footprint
+            </a>
+            <a className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/inbox">
               Pending research
             </a>
-            <a className="ds-button ds-button--secondary" href="/admin/catalog/merge">
+            <a
+              className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm"
+              href="/admin/catalog/merge"
+            >
               Merge records
             </a>
           </>
@@ -218,7 +232,7 @@ export default async function CatalogPage({
       {degradedReason ? (
         <p className="story-review__alert" role="alert">
           The catalog database did not answer, so this page is showing nothing rather than waiting.
-          Filters and search still work once it is reachable — reload to retry.{' '}
+          Filters and search still work once it is reachable; reload to retry.{' '}
           <span className="ds-mono">{degradedReason}</span>
         </p>
       ) : null}
@@ -280,6 +294,13 @@ export default async function CatalogPage({
                 { value: 'claims', label: 'Claims' },
               ],
             }}
+            extra={
+              filtersActive ? (
+                <a className="ds-adm-btn ds-adm-btn--ghost ds-adm-btn--sm" href={BASE_PATH}>
+                  Clear filters
+                </a>
+              ) : null
+            }
             summary={`${page.total.toLocaleString()} entities`}
           />
           <ActiveFilters filters={activeFilters} clearHref={BASE_PATH} />

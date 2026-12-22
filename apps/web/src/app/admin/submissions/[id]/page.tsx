@@ -1,10 +1,11 @@
 /**
- * One submission's detail view: full payload, current status, and — while still quarantined —
- * the promote/reject/spam decision.
+ * One submission's detail view: structured metadata, payload highlights, raw JSON, and while
+ * still quarantined, the promote/reject/spam decision and agent handoff.
  */
 import Link from 'next/link';
-import { DeskTitleBar } from '../../../../admin/design-system/ui';
 import { notFound } from 'next/navigation';
+import { AdminBadge } from '@repo/ui/admin';
+import { DeskTitleBar, Panel } from '../../../../admin/design-system/ui';
 import { readVerifiedAdminIdentity } from '../../../../admin/auth/supabase-server';
 import { staffRoleHasPermission } from '../../../../admin/auth/staff-permissions';
 import {
@@ -17,8 +18,16 @@ import {
   submissionWorkRequest,
   type SubmissionDecision,
 } from '../../../../admin/lib/postgres-submissions';
+import {
+  extractPayloadHighlights,
+  formatWaitAge,
+  submissionKindTone,
+  submissionStatusTone,
+  submissionWaitTone,
+} from '../submission-badges';
 import { HandToAgentButton } from './HandToAgentButton';
 import { SubmissionDecisionForm } from './SubmissionDecisionForm';
+import '../submissions.css';
 
 function formatWhen(iso: string): string {
   const date = new Date(iso);
@@ -45,9 +54,10 @@ export default async function SubmissionDetailPage({
   readonly searchParams: Promise<{ readonly do?: string }>;
 }) {
   const [{ id }, { do: quick }] = await Promise.all([params, searchParams]);
-  const [submission, identity] = await Promise.all([
+  const [submission, identity, maybeLinkedCaseId] = await Promise.all([
     getIntakeItemDetail(id),
     readVerifiedAdminIdentity(),
+    findResearchCaseIdForSubmission(id),
   ]);
 
   if (!submission) {
@@ -62,86 +72,177 @@ export default async function SubmissionDetailPage({
   const payload = submission.payload as Record<string, unknown> | null;
   const closure = payload?.closureReason;
   const displayStatus = closure === 'resolved' ? 'resolved' : submission.status;
-  const linkedCaseId =
-    submission.status !== 'quarantined' ? await findResearchCaseIdForSubmission(id) : null;
+  const linkedCaseId = submission.status !== 'quarantined' ? maybeLinkedCaseId : null;
+  const payloadHighlights = extractPayloadHighlights(submission.payload);
+  const now = new Date();
 
   return (
     <main className="ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="Intake"
         title={submission.title}
-        description={
+        meta={
           <>
-            <span className="story-review__badge">{titleCase(displayStatus)}</span>
-            {' · '}
-            {submission.kind ? titleCase(submission.kind) : 'Unspecified kind'}
-            {' · '}
-            Submitted {formatWhen(submission.createdAt)}
+            <AdminBadge tone={submissionStatusTone(displayStatus)}>
+              {titleCase(displayStatus)}
+            </AdminBadge>
+            <AdminBadge tone={submissionKindTone(submission.kind)}>
+              {submission.kind ? titleCase(submission.kind) : 'Unspecified kind'}
+            </AdminBadge>
+            {submission.status === 'quarantined' ? (
+              <AdminBadge tone={submissionWaitTone(submission.createdAt, now)}>
+                Waiting {formatWaitAge(submission.createdAt, now)}
+              </AdminBadge>
+            ) : null}
           </>
         }
+        description={`Submitted ${formatWhen(submission.createdAt)}`}
+        actions={
+          <Link className="ds-button ds-button--secondary" href="/admin/submissions">
+            Back to submissions
+          </Link>
+        }
       />
-      <p className="story-review__notice">
-        <Link href="/admin/submissions">Back to submissions</Link>
-      </p>
 
-      <section className="story-review__detail" aria-label="Submission detail">
-        <p className="story-review__detail-meta ds-mono">
-          {submission.id} · submitted by {submission.createdBy}
-        </p>
-        {submission.sourceUrl ? (
-          <p className="ds-sans">
-            Source:{' '}
-            <a href={submission.sourceUrl} rel="noopener noreferrer" target="_blank">
-              {submission.sourceUrl}
-            </a>
-          </p>
-        ) : null}
-        {linkedCaseId ? (
-          <p className="ds-sans">
-            Research case: <Link href={`/admin/cases/${linkedCaseId}`}>{linkedCaseId}</Link>
-          </p>
-        ) : null}
+      <div className="submissions__detail-grid">
+        <div>
+          <Panel title="Submission metadata">
+            <dl className="admin-base-facts">
+              <div>
+                <dt>Submission ID</dt>
+                <dd className="ds-mono">{submission.id}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <AdminBadge tone={submissionStatusTone(displayStatus)}>
+                    {titleCase(displayStatus)}
+                  </AdminBadge>
+                </dd>
+              </div>
+              <div>
+                <dt>Kind</dt>
+                <dd>
+                  <AdminBadge tone={submissionKindTone(submission.kind)}>
+                    {submission.kind ? titleCase(submission.kind) : 'Unspecified'}
+                  </AdminBadge>
+                </dd>
+              </div>
+              <div>
+                <dt>Submitted by</dt>
+                <dd className="ds-mono">{submission.createdBy}</dd>
+              </div>
+              <div>
+                <dt>Submitted at</dt>
+                <dd className="ds-mono">{formatWhen(submission.createdAt)}</dd>
+              </div>
+              {submission.sourceUrl ? (
+                <div>
+                  <dt>Source URL</dt>
+                  <dd>
+                    <a href={submission.sourceUrl} rel="noopener noreferrer" target="_blank">
+                      {submission.sourceUrl}
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+              {linkedCaseId ? (
+                <div>
+                  <dt>Linked research case</dt>
+                  <dd>
+                    <Link className="ds-mono" href={`/admin/cases/${linkedCaseId}`}>
+                      {linkedCaseId}
+                    </Link>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </Panel>
 
-        <details>
-          <summary>Raw payload</summary>
-          <pre className="ds-mono story-review__row-meta" style={{ whiteSpace: 'pre-wrap' }}>
-            {JSON.stringify(submission.payload, null, 2)}
-          </pre>
-        </details>
-      </section>
+          <Panel
+            title="Submitted payload"
+            description="Normalized fields extracted from the intake submission. Inspect raw JSON below for complete provenance."
+          >
+            {payloadHighlights.length > 0 ? (
+              <dl className="submissions__payload-list">
+                {payloadHighlights.map((item) => (
+                  <div key={item.label} className="submissions__payload-item">
+                    <dt>{item.label}</dt>
+                    <dd className={item.mono ? 'ds-mono' : undefined}>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="ds-sans">No structured summary fields detected in this payload.</p>
+            )}
 
-      {decisions.length > 0 ? (
-        canDecide ? (
-          <section aria-label="Decide this submission">
-            <SubmissionDecisionForm
-              key={decisions.join(',')}
-              intakeItemId={submission.id}
-              title={submission.title}
-              emailsSubmitter={submissionOutcomeEmailsSubmitter(submission)}
-              decisions={decisions}
-              needsPublicReason={decisions.includes('reject') && submissionHasReceipt(submission)}
-              {...(decisions.includes(quick as SubmissionDecision)
-                ? { initialDecision: quick as SubmissionDecision }
-                : {})}
-            />
-            {submission.status === 'quarantined' ? (
-              <HandToAgentButton
-                intakeItemId={submission.id}
-                request={submissionWorkRequest(submission)}
-                focusOnLoad={quick === 'agent'}
-              />
-            ) : null}
-          </section>
-        ) : (
-          <p className="story-review__notice" role="status">
-            Your role cannot decide submissions. This needs {SUBMISSION_DECISION_PERMISSION}.
-          </p>
-        )
-      ) : (
-        <p className="story-review__notice" role="status">
-          Already decided: {titleCase(displayStatus)}.
-        </p>
-      )}
+            <details className="submissions__raw-details">
+              <summary>Raw payload (JSON)</summary>
+              <pre className="submissions__raw-pre">
+                {JSON.stringify(submission.payload, null, 2)}
+              </pre>
+            </details>
+          </Panel>
+        </div>
+
+        <Panel
+          title="Action posture"
+          description={
+            decisions.length > 0
+              ? 'Decisions update receipt status and open a research case on promotion; nothing publishes directly.'
+              : 'This submission has already been decided and is now read-only.'
+          }
+          actions={
+            <AdminBadge tone={decisions.length > 0 ? 'accent' : 'muted'}>
+              {decisions.length > 0 ? 'Open for decision' : titleCase(displayStatus)}
+            </AdminBadge>
+          }
+        >
+          {decisions.length > 0 ? (
+            canDecide ? (
+              <div className="submissions__posture-stack">
+                <SubmissionDecisionForm
+                  key={decisions.join(',')}
+                  intakeItemId={submission.id}
+                  title={submission.title}
+                  emailsSubmitter={submissionOutcomeEmailsSubmitter(submission)}
+                  decisions={decisions}
+                  needsPublicReason={
+                    decisions.includes('reject') && submissionHasReceipt(submission)
+                  }
+                  {...(decisions.includes(quick as SubmissionDecision)
+                    ? { initialDecision: quick as SubmissionDecision }
+                    : {})}
+                />
+                {submission.status === 'quarantined' ? (
+                  <div className="submissions__posture-divider">
+                    <HandToAgentButton
+                      intakeItemId={submission.id}
+                      request={submissionWorkRequest(submission)}
+                      focusOnLoad={quick === 'agent'}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <p className="ds-adm-alert" role="status">
+                Your role cannot decide submissions. This needs{' '}
+                <span className="ds-mono">{SUBMISSION_DECISION_PERMISSION}</span>.
+              </p>
+            )
+          ) : (
+            <p className="ds-adm-alert" role="status">
+              Already decided: {titleCase(displayStatus)}.
+              {linkedCaseId ? (
+                <>
+                  {' '}
+                  <Link href={`/admin/cases/${linkedCaseId}`}>Open research case</Link>.
+                </>
+              ) : null}
+            </p>
+          )}
+        </Panel>
+      </div>
     </main>
   );
 }

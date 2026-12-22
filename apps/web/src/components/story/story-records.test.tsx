@@ -130,6 +130,7 @@ describe('StoryRecords', () => {
 
 describe('page wiring', () => {
   const page = readFileSync(new URL('./StoryDetail.tsx', import.meta.url), 'utf8');
+  const reader = readFileSync(new URL('./StoryReaderArticle.tsx', import.meta.url), 'utf8');
 
   it('derives links only from storyCitedEntities and captures the read source', () => {
     assert.match(page, /storyCitedEntities\(doc\)/);
@@ -139,7 +140,7 @@ describe('page wiring', () => {
 
   it('leaves numbered reference anchors to StoryReferences', () => {
     assert.match(
-      page,
+      `${page}\n${reader}`,
       /<StoryReferences references=\{story\.references\} headingId="sources-heading" \/>/,
     );
     const refs = readFileSync(new URL('./StoryReferences.tsx', import.meta.url), 'utf8');

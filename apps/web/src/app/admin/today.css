@@ -1,11 +1,19 @@
 /*
- * Today. Writing on the left, decisions on the right; one column below 64rem. Tokens only.
+ * Today command center. Writing on the left, waiting triage on the right, shortcuts below.
  */
 .today {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-6);
+  gap: var(--ds-space-4);
   align-items: start;
+}
+
+.admin-base-stat {
+  min-width: 0;
+}
+
+.admin-base-stat__hint {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 64rem) {
@@ -26,18 +34,78 @@
   gap: var(--ds-space-1) var(--ds-space-4);
   align-items: baseline;
   padding: var(--ds-space-3) var(--ds-space-4);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
+  border-top: 1px solid var(--ds-border);
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.today__row--story {
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.today__row:hover {
+  background: var(--ds-surface-raised);
 }
 
 .today__row:first-child {
   border-top: 0;
 }
 
+.today__thumb {
+  width: 3.5rem;
+  height: 2.25rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
+  background: var(--ds-surface-sunken);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.today__thumb img,
+.today__thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.today__thumb .ds-layout-wireframe--compact {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.today__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+
+.today__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.today__rev {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  line-height: 1.2;
+  color: var(--ds-ink-subtle);
+}
+
 .admin-base-shell .today .today__link {
   color: var(--ds-ink);
   text-decoration: none;
   font-weight: 600;
+  font-size: var(--ds-text-body-sm);
   overflow-wrap: anywhere;
+  transition: color var(--ds-duration-fast) var(--ds-ease-entrance);
 }
 
 .admin-base-shell .today .today__link:hover {
@@ -53,22 +121,25 @@
 
 .today__meta {
   margin: 0;
-  color: var(--ds-ink-muted);
-  font-size: var(--ds-text-caption);
+  color: var(--ds-ink-subtle);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  line-height: 1.3;
   white-space: nowrap;
 }
 
 .today__sub {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--ds-ink-muted);
+  color: var(--ds-ink-subtle);
   font-size: var(--ds-text-caption);
 }
 
 .today__empty {
   margin: 0;
   padding: var(--ds-space-4);
-  color: var(--ds-ink-muted);
+  color: var(--ds-ink-subtle);
+  font-size: var(--ds-text-caption);
 }
 
 .today__foot {
@@ -77,8 +148,8 @@
   align-items: baseline;
   gap: var(--ds-space-2) var(--ds-space-4);
   padding: var(--ds-space-3) var(--ds-space-4);
-  border-top: var(--ds-border-width) solid var(--ds-rule);
-  color: var(--ds-ink-muted);
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-ink-subtle);
   font-size: var(--ds-text-caption);
 }
 
@@ -95,4 +166,55 @@
 
 .today__foot-open {
   margin-left: auto;
+  font-weight: 600;
+  color: var(--ds-accent);
+}
+
+.today__shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-2);
+}
+
+.admin-base-shell a.today__shortcut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-border);
+  border-left: 3px solid var(--ds-accent-muted);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  text-decoration: none;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.admin-base-shell a.today__shortcut:hover {
+  border-color: var(--ds-accent);
+  border-left-color: var(--ds-accent-graphic);
+  background: var(--ds-surface-raised);
+}
+
+.today__shortcut-eyebrow {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-accent);
+}
+
+.today__shortcut strong {
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+}
+
+.today__shortcut span:last-child {
+  font-size: var(--ds-text-caption);
+  color: var(--ds-ink-subtle);
 }

@@ -101,14 +101,16 @@ export const BOT_RULES: readonly Rule[] = [
   {
     ref: 'bs_bot_crawl_trap',
     description:
-      'Challenge unverified bots on Archive/Books multi-parameter, per-visit seed, and /data query URLs',
+      'Challenge unverified bots on multi-parameter browse, free-text search, per-visit seed, and /data query URLs',
     action: 'managed_challenge',
-    // `/archive` joined on 2026-12-04; `/data` query URLs and `/books` multi-parameter queries
-    // joined on 2026-12-12 after crawlers enumerated combinatorial `/data?view=...` URLs at ~15 req/s.
+    // Covers combinatorial multi-param queries across browse surfaces, unbounded single-param
+    // free-text `?q=` queries, per-visit `seed=` URLs, and `/data` + `/presidents` query strings.
     expression:
-      '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books"}) and ' +
+      '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/lives/explorer"}) and ' +
       '(http.request.uri.query contains "&")) or ' +
-      '(http.request.uri.path eq "/data" and http.request.uri.query ne "") or ' +
+      '((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/search"}) and ' +
+      '(http.request.uri.query contains "q=")) or ' +
+      '((http.request.uri.path eq "/data" or starts_with(http.request.uri.path, "/data/") or http.request.uri.path eq "/presidents" or starts_with(http.request.uri.path, "/presidents/")) and http.request.uri.query ne "") or ' +
       '(http.request.uri.query contains "seed=")) ' +
       'and not cf.client.bot',
   },

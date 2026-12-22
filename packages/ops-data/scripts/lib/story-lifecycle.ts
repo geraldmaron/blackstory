@@ -333,10 +333,12 @@ export async function verifyStoryReferences(
 export const UPSERT_SQL = `
 INSERT INTO reference.stories (
   id, slug, title, summary, theme_id, era_label, place_label, published_at, updated_at,
-  hero_image, body, "references", related_entity_ids, status, format, collection, tags, contributors, row_updated_at
+  hero_image, body, "references", related_entity_ids, status, format, layout, layout_config,
+  collection, tags, contributors, row_updated_at
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8::date, $9::date,
-  $10::jsonb, $11::jsonb, $12::jsonb, $13::text[], $14, $15, $16::jsonb, $17::text[], $18::jsonb, now()
+  $10::jsonb, $11::jsonb, $12::jsonb, $13::text[], $14, $15, $16, $17::jsonb,
+  $18::jsonb, $19::text[], $20::jsonb, now()
 )
 ON CONFLICT (id) DO UPDATE SET
   slug = EXCLUDED.slug,
@@ -353,6 +355,8 @@ ON CONFLICT (id) DO UPDATE SET
   related_entity_ids = EXCLUDED.related_entity_ids,
   status = EXCLUDED.status,
   format = EXCLUDED.format,
+  layout = EXCLUDED.layout,
+  layout_config = EXCLUDED.layout_config,
   collection = EXCLUDED.collection,
   tags = EXCLUDED.tags,
   contributors = EXCLUDED.contributors,
@@ -362,7 +366,7 @@ RETURNING id, status;
 
 export const REFERENCE_COLUMNS = `id, slug, title, summary, theme_id, era_label, place_label,
   published_at, updated_at, hero_image, body, "references", related_entity_ids, status,
-  format, collection, tags, contributors`;
+  format, layout, layout_config, scheduled_publish_at, collection, tags, contributors`;
 
 export type StoryRow = {
   readonly id: string;
@@ -380,10 +384,20 @@ export type StoryRow = {
   readonly related_entity_ids: readonly string[];
   readonly status: string;
   readonly format: string | null;
+  readonly layout?: string | null;
+  readonly layout_config?: unknown;
+  readonly scheduled_publish_at?: string | Date | null;
   readonly collection: unknown;
   readonly tags: readonly string[] | null;
   readonly contributors?: unknown;
 };
+
+function nonEmptyObject(value: unknown): Record<string, unknown> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  return Object.keys(value as Record<string, unknown>).length > 0
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
 
 function dateString(value: string | Date | null): string | undefined {
   if (value === null) return undefined;
@@ -393,6 +407,8 @@ function dateString(value: string | Date | null): string | undefined {
 
 /** Rebuild the public projection doc from a reference row + release id. */
 export function rowToProjection(row: StoryRow, releaseId: string) {
+  const format = row.format ?? 'chapter';
+  const layoutConfig = nonEmptyObject(row.layout_config);
   const doc = {
     id: row.id,
     releaseId,
@@ -405,7 +421,10 @@ export function rowToProjection(row: StoryRow, releaseId: string) {
     eraLabel: row.era_label,
     placeLabel: row.place_label,
     ...(row.theme_id ? { themeId: row.theme_id } : {}),
-    format: row.format ?? 'chapter',
+    format,
+    // Omit layout when it matches format so pre-layout published rows retain their content hash.
+    ...(row.layout && row.layout !== format ? { layout: row.layout } : {}),
+    ...(layoutConfig ? { layoutConfig } : {}),
     ...(row.collection ? { collection: row.collection } : {}),
     tags: row.tags ?? [],
     body: row.body,
@@ -417,6 +436,7 @@ export function rowToProjection(row: StoryRow, releaseId: string) {
 }
 
 export function upsertParams(story: StoryAuthoring): readonly unknown[] {
+  const format = story.format ?? 'chapter';
   return [
     story.id,
     story.slug,
@@ -432,7 +452,9 @@ export function upsertParams(story: StoryAuthoring): readonly unknown[] {
     JSON.stringify(story.references),
     [...story.relatedEntityIds],
     story.status,
-    story.format ?? 'chapter',
+    format,
+    story.layout ?? format,
+    JSON.stringify(story.layoutConfig ?? {}),
     story.collection ? JSON.stringify(story.collection) : null,
     [...(story.tags ?? [])],
     JSON.stringify(story.contributors ?? []),
@@ -539,6 +561,8 @@ export async function gateReferenceUrls(story: StoryAuthoring): Promise<void> {
 }
 
 export function rowToProjectionAuthoring(row: StoryRow) {
+  const format = row.format ?? 'chapter';
+  const layoutConfig = nonEmptyObject(row.layout_config);
   return {
     id: row.id,
     slug: row.slug,
@@ -550,7 +574,9 @@ export function rowToProjectionAuthoring(row: StoryRow) {
     eraLabel: row.era_label,
     placeLabel: row.place_label,
     ...(row.theme_id ? { themeId: row.theme_id } : {}),
-    format: row.format ?? 'chapter',
+    format,
+    ...(row.layout && row.layout !== format ? { layout: row.layout } : {}),
+    ...(layoutConfig ? { layoutConfig } : {}),
     ...(row.collection ? { collection: row.collection } : {}),
     tags: row.tags ?? [],
     body: row.body,

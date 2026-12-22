@@ -1,6 +1,28 @@
 /** Versioned collection profiles follow docs/ui/patterns-source-library.md. Server-only. */
-import { FormInput, FormSelect, FormButton } from '../../../admin/design-system/fields';
+import { AdminBadge, type AdminBadgeTone } from '@repo/ui/admin';
 import type { SourceLibraryResult } from '@repo/ops-data/source-library';
+import { Panel } from '../../../admin/design-system/ui';
+
+const ASSERTION_CLASSES = [
+  'record_fact',
+  'technical_identity',
+  'community_identity',
+  'biographical_fact',
+  'chronology',
+  'place',
+  'relationship',
+  'legal_status',
+  'lived_experience',
+  'historical_synthesis',
+  'superlative',
+] as const;
+
+function reviewStatusTone(status: string): AdminBadgeTone {
+  if (status === 'reviewed' || status === 'approved') return 'success';
+  if (status === 'needs_recheck' || status === 'provisional') return 'warning';
+  return 'muted';
+}
+
 /** `keep` carries the publisher table's own params, so searching collections does not reset it. */
 export function CollectionGuidance({
   result,
@@ -9,26 +31,42 @@ export function CollectionGuidance({
   readonly result: SourceLibraryResult;
   readonly keep: Readonly<Record<string, string>>;
 }) {
-  const offset = result.query.offset ?? 0,
-    limit = result.query.limit ?? 20;
+  const offset = result.query.offset ?? 0;
+  const limit = result.query.limit ?? 20;
+  const hasFilters = Boolean(
+    result.query.question ||
+    result.query.assertionClass ||
+    result.query.geography ||
+    result.query.subject ||
+    result.query.period ||
+    result.query.reviewStatus,
+  );
+
+  const clearHref = (() => {
+    const qs = new URLSearchParams(keep).toString();
+    return qs ? `/admin/sources?${qs}` : '/admin/sources';
+  })();
+
   const pageHref = (next: number) => {
-    const params = new URLSearchParams(
-      Object.entries({ ...keep, ...result.query, offset: next }).map(([key, value]) => [
-        key,
-        String(value),
-      ]),
-    );
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries({ ...keep, ...result.query, offset: next })) {
+      if (value !== undefined && value !== '') params.set(key, String(value));
+    }
     return `/admin/sources?${params}`;
   };
+
   return (
-    <section aria-labelledby="collections-title" className="story-review__queue">
-      <h2 id="collections-title">Collections for research</h2>
-      <p>
-        Choose collections for the evidence you need. Inspect each document and its context before
-        using it to support an assertion.
-      </p>
+    <Panel
+      title="Collections for research"
+      description="Choose collections for the evidence you need. Inspect each document and its context before using it to support an assertion."
+      actions={
+        <AdminBadge tone={result.total > 0 ? 'accent' : 'muted'}>
+          {result.total.toLocaleString()} matching
+        </AdminBadge>
+      }
+    >
       <form
-        className="ds-toolbar"
+        className="admin-base-controls"
         action="/admin/sources"
         method="get"
         role="search"
@@ -37,138 +75,161 @@ export function CollectionGuidance({
         {Object.entries(keep).map(([key, value]) => (
           <input key={key} type="hidden" name={key} value={value} />
         ))}
-        <label className="ds-toolbar__field">
-          <span className="ds-toolbar__field-label">Research question</span>
-          <FormInput
+        <label className="admin-base-controls__search">
+          <span className="ds-visually-hidden">Research question</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path
+              d="m10.5 10.5 3 3"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+          <input
             name="question"
             type="search"
             defaultValue={result.query.question ?? ''}
-            placeholder="School buildings, community memory, legal records…"
+            placeholder="School buildings, community memory, legal records..."
           />
         </label>
-        <label className="ds-toolbar__field">
-          <span className="ds-toolbar__field-label">Evidence need</span>
-          <FormSelect
+        <label className="admin-base-controls__field">
+          <span>Evidence need</span>
+          <select
             name="assertionClass"
             defaultValue={result.query.assertionClass ?? ''}
             aria-label="Evidence need"
           >
             <option value="">Any evidence need</option>
-            {[
-              'record_fact',
-              'technical_identity',
-              'community_identity',
-              'biographical_fact',
-              'chronology',
-              'place',
-              'relationship',
-              'legal_status',
-              'lived_experience',
-              'historical_synthesis',
-              'superlative',
-            ].map((value) => (
+            {ASSERTION_CLASSES.map((value) => (
               <option key={value} value={value}>
                 {value.replaceAll('_', ' ')}
               </option>
             ))}
-          </FormSelect>
+          </select>
         </label>
-        <label className="ds-toolbar__field">
-          <span className="ds-toolbar__field-label">Geography</span>
-          <FormInput
+        <label className="admin-base-controls__field">
+          <span>Geography</span>
+          <input
+            type="text"
             name="geography"
+            className="ds-adm-input"
             defaultValue={result.query.geography ?? ''}
             placeholder="State, city or region"
           />
         </label>
-        <div className="ds-toolbar__actions">
-          <FormButton className="ds-button ds-button--secondary" type="submit">
-            Find collections
-          </FormButton>
-          <a
-            className="ds-button ds-button--secondary"
-            href={`/admin/sources?${new URLSearchParams(keep)}`}
-          >
+        <button className="admin-base-controls__apply" type="submit">
+          Find collections
+        </button>
+        {hasFilters ? (
+          <a className="sources-desk__clear-link" href={clearHref}>
             Clear
           </a>
-        </div>
+        ) : null}
       </form>
-      <p role="status">
+
+      <p className="sources-desk__collection-status" role="status">
         {result.total.toLocaleString()} matching collections. Citation usage is shown separately
         below.
       </p>
+
       {!result.items.length ? (
-        <p>No matching collection guidance. Broaden the query and search beyond the library.</p>
+        <p className="sources-desk__empty">
+          No matching collection guidance. Broaden the query and search beyond the library.
+        </p>
       ) : (
-        result.items.map((item) => (
-          <article
-            key={`${item.policyId}:${item.policyVersion}`}
-            className="story-review__notice collection-card"
-          >
-            <h3>{item.collection}</h3>
-            <p className="collection-card__meta">
-              {item.publisher ?? 'Publisher association not established'} ·{' '}
-              {item.guidance.reviewStatus.replaceAll('_', ' ')} · Version {item.policyVersion}
-            </p>
-            {!!item.matchReasons.length && <p>{item.matchReasons.join('. ')}.</p>}
-            <dl className="collection-card__facts">
-              <dt>Useful for</dt>
-              <dd>
-                {item.guidance.suitableEvidenceNeeds
-                  .map((need) => need.replaceAll('_', ' '))
-                  .join(', ')}
-              </dd>
-              <dt>Limits</dt>
-              <dd>{item.guidance.limitations.join(' ')}</dd>
-            </dl>
-            <details>
-              <summary>Search methods, coverage and provenance</summary>
-              <p>
-                <strong>Coverage:</strong> {item.guidance.subjects.join(', ')}.{' '}
-                {item.guidance.geography.join(', ')}. {item.guidance.periods.join(', ')}.
+        <div className="sources-desk__collection-grid">
+          {result.items.map((item) => (
+            <article
+              key={`${item.policyId}:${item.policyVersion}`}
+              className="sources-desk__collection-item"
+            >
+              <div className="sources-desk__collection-head">
+                <h3>{item.collection}</h3>
+                <div className="sources-desk__badge-row">
+                  <AdminBadge tone={reviewStatusTone(item.guidance.reviewStatus)}>
+                    {item.guidance.reviewStatus.replaceAll('_', ' ')}
+                  </AdminBadge>
+                  <AdminBadge tone="muted">v{item.policyVersion}</AdminBadge>
+                </div>
+              </div>
+              <p className="sources-desk__collection-publisher">
+                {item.publisher ?? 'Publisher association not established'}
               </p>
-              <ul>
-                {item.guidance.searchMethods.map((method) => (
-                  <li key={method}>{method}</li>
-                ))}
-              </ul>
-              <p>
-                <strong>Access:</strong> {item.guidance.accessConditions}
-              </p>
-              <p>
-                <strong>Preservation:</strong> {item.guidance.preservationConditions}
-              </p>
-              <ul>
-                {item.guidance.provenance.map((url) => (
-                  <li key={url}>
-                    <a href={url} rel="noreferrer">
-                      {url}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="ds-mono">
-                {item.policyId} · {item.guidance.reviewedAt ?? 'No completed profile review'}
-              </p>
-            </details>
-          </article>
-        ))
+              {item.matchReasons.length > 0 ? (
+                <p className="sources-desk__match-reasons">{item.matchReasons.join('. ')}.</p>
+              ) : null}
+              <dl className="collection-card__facts">
+                <dt>Useful for</dt>
+                <dd>
+                  <div className="sources-desk__badge-row">
+                    {item.guidance.suitableEvidenceNeeds.map((need) => (
+                      <AdminBadge key={need} tone="default">
+                        {need.replaceAll('_', ' ')}
+                      </AdminBadge>
+                    ))}
+                  </div>
+                </dd>
+                <dt>Limits</dt>
+                <dd>{item.guidance.limitations.join(' ')}</dd>
+              </dl>
+              <details className="sources-desk__collection-details">
+                <summary>Search methods, coverage and provenance</summary>
+                <p>
+                  <strong>Coverage:</strong> {item.guidance.subjects.join(', ')}.{' '}
+                  {item.guidance.geography.join(', ')}. {item.guidance.periods.join(', ')}.
+                </p>
+                <ul>
+                  {item.guidance.searchMethods.map((method) => (
+                    <li key={method}>{method}</li>
+                  ))}
+                </ul>
+                <p>
+                  <strong>Access:</strong> {item.guidance.accessConditions}
+                </p>
+                <p>
+                  <strong>Preservation:</strong> {item.guidance.preservationConditions}
+                </p>
+                <ul>
+                  {item.guidance.provenance.map((url) => (
+                    <li key={url}>
+                      <a href={url} rel="noreferrer">
+                        {url}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="ds-mono">
+                  {item.policyId} · {item.guidance.reviewedAt ?? 'No completed profile review'}
+                </p>
+              </details>
+            </article>
+          ))}
+        </div>
       )}
-      <nav aria-label="Collection pages" className="ds-toolbar__actions">
-        {offset > 0 && (
-          <a
-            className="ds-button ds-button--secondary"
-            href={pageHref(Math.max(0, offset - limit))}
-          >
-            Previous collections
-          </a>
-        )}
-        {result.nextOffset !== null && (
-          <a className="ds-button ds-button--secondary" href={pageHref(result.nextOffset)}>
-            Next collections
-          </a>
-        )}
-      </nav>
-    </section>
+
+      {offset > 0 || result.nextOffset !== null ? (
+        <nav aria-label="Collection pages" className="sources-desk__collection-nav">
+          {offset > 0 ? (
+            <a
+              className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm"
+              href={pageHref(Math.max(0, offset - limit))}
+            >
+              Previous collections
+            </a>
+          ) : (
+            <span />
+          )}
+          {result.nextOffset !== null ? (
+            <a
+              className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm"
+              href={pageHref(result.nextOffset)}
+            >
+              Next collections
+            </a>
+          ) : null}
+        </nav>
+      ) : null}
+    </Panel>
   );
 }

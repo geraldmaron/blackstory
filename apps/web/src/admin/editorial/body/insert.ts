@@ -2,27 +2,34 @@
 import type { Editor, JSONContent } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import {
+  faChartColumn,
+  faColumns,
+  faFileLines,
+  faHashtag,
   faHeading,
+  faImages,
   faImage,
   faListOl,
   faListUl,
-  faMinus,
-  faQuoteRight,
-  faTable,
-  faVideo,
   faMapLocationDot,
-  faChartColumn,
-  faHashtag,
-  faFileLines,
-  faTimeline,
+  faMinus,
+  faNoteSticky,
+  faQuoteRight,
   faScaleBalanced,
+  faTable,
+  faTimeline,
+  faVideo,
+  faVolumeHigh,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import type { StoryBodyBlockDoc } from '@repo/schemas';
 import { storyToDocument } from '../document-adapter';
 
+export type InsertCategory = 'prose' | 'media' | 'evidence';
+
 export type InsertEntry = {
   readonly id: string;
+  readonly category: InsertCategory;
   readonly label: string;
   readonly description: string;
   readonly icon: IconDefinition;
@@ -34,122 +41,171 @@ export type InsertEntry = {
 export const INSERT_ENTRIES: readonly InsertEntry[] = [
   {
     id: 'heading-2',
+    category: 'prose',
     label: 'Heading',
     description: 'A large heading that starts a section.',
     icon: faHeading,
-    keywords: 'h2 title chapter',
+    keywords: 'h2 title chapter section',
   },
   {
     id: 'heading-3',
+    category: 'prose',
     label: 'Subheading',
     description: 'A smaller heading inside a section.',
     icon: faHeading,
-    keywords: 'h3 title',
+    keywords: 'h3 subtitle',
   },
   {
     id: 'bullets',
+    category: 'prose',
     label: 'Bulleted list',
     description: 'Short items, each cited on its own.',
     icon: faListUl,
-    keywords: 'ul bullets',
+    keywords: 'ul bullets list',
   },
   {
     id: 'numbers',
+    category: 'prose',
     label: 'Numbered list',
-    description: 'Items in a fixed order.',
+    description: 'Items in a fixed chronological or ordinal sequence.',
     icon: faListOl,
     keywords: 'ol ordered steps',
   },
   {
     id: 'quote',
+    category: 'prose',
     label: 'Quote',
     description: 'A pulled quotation set apart from the text.',
     icon: faQuoteRight,
-    keywords: 'pullquote blockquote',
+    keywords: 'pullquote blockquote quotation',
   },
   {
-    id: 'image',
-    label: 'Image',
-    description: 'A photograph or scan with its credit and rights.',
-    icon: faImage,
-    keywords: 'photo picture figure',
-  },
-  {
-    id: 'table',
-    label: 'Table',
-    description: 'Rows and columns of short text, with a caption.',
-    icon: faTable,
-    keywords: 'grid data',
-  },
-  {
-    id: 'video',
-    label: 'Video',
-    description: 'A video from YouTube, Vimeo, the Internet Archive or the Library of Congress.',
-    icon: faVideo,
-    keywords: 'film youtube vimeo',
+    id: 'callout',
+    category: 'prose',
+    label: 'Editorial callout',
+    description: 'Note, historical context, content notice, or methodology box.',
+    icon: faNoteSticky,
+    keywords: 'callout note context methodology advisory',
   },
   {
     id: 'divider',
+    category: 'prose',
     label: 'Divider',
     description: 'A rule that breaks the text between sections.',
     icon: faMinus,
     keywords: 'rule break hr line',
   },
   {
+    id: 'image',
+    category: 'media',
+    label: 'Image',
+    description: 'A photograph or archival scan with credit and rights.',
+    icon: faImage,
+    keywords: 'photo picture figure scan media',
+    separatorBefore: true,
+  },
+  {
+    id: 'gallery',
+    category: 'media',
+    label: 'Image gallery',
+    description: '2-up or 3-up archival plates with individual receipts.',
+    icon: faImages,
+    keywords: 'gallery grid photos plates',
+  },
+  {
+    id: 'mediaText',
+    category: 'media',
+    label: 'Media & text',
+    description: 'Side-by-side archival image paired with narrative copy.',
+    icon: faColumns,
+    keywords: 'split column media text layout',
+  },
+  {
+    id: 'audio',
+    category: 'media',
+    label: 'Audio / oral history',
+    description: 'Recorded interview or oral history with speaker and transcript.',
+    icon: faVolumeHigh,
+    keywords: 'audio oral history recording interview sound',
+  },
+  {
+    id: 'table',
+    category: 'media',
+    label: 'Table',
+    description: 'Rows and columns of cited data with a caption.',
+    icon: faTable,
+    keywords: 'grid data table',
+  },
+  {
+    id: 'video',
+    category: 'media',
+    label: 'Video',
+    description: 'YouTube, Vimeo, Internet Archive, or Library of Congress video.',
+    icon: faVideo,
+    keywords: 'film youtube vimeo archive',
+  },
+  {
     id: 'mapInset',
+    category: 'evidence',
     label: 'Record map',
-    description: 'A small map of a record in the archive.',
+    description: 'An embedded locator map pinned to an archive record.',
     icon: faMapLocationDot,
-    keywords: 'place location evidence',
+    keywords: 'place location map evidence',
     separatorBefore: true,
   },
   {
     id: 'figure',
+    category: 'evidence',
     label: 'Figure',
-    description: 'A chart drawn from a data packet.',
+    description: 'A registry chart or packet series drawn open on the wide track.',
     icon: faChartColumn,
-    keywords: 'chart graph evidence',
+    keywords: 'chart graph data packet evidence',
   },
   {
     id: 'stat',
+    category: 'evidence',
     label: 'Statistic',
-    description: 'One sourced number, shown large.',
+    description: 'A single packet-verified number set as a display callout.',
     icon: faHashtag,
-    keywords: 'number data evidence',
+    keywords: 'number metric observation data evidence',
   },
   {
     id: 'primaryDocument',
+    category: 'evidence',
     label: 'Primary document',
-    description: 'An excerpt from a document in the archive.',
+    description: 'Transcribed exhibit from a reviewed research packet artifact.',
     icon: faFileLines,
-    keywords: 'source excerpt evidence',
+    keywords: 'source excerpt artifact document evidence',
   },
   {
     id: 'timeline',
+    category: 'evidence',
     label: 'Timeline',
-    description: 'Dated events in order.',
+    description: 'Dated archival events extracted from a research packet.',
     icon: faTimeline,
-    keywords: 'dates events evidence',
+    keywords: 'dates chronology events evidence',
   },
   {
     id: 'dispute',
+    category: 'evidence',
     label: 'Disputed account',
-    description: 'Two sources that disagree, side by side.',
+    description: 'Two primary accounts that disagree, standing side by side.',
     icon: faScaleBalanced,
-    keywords: 'conflict sources evidence',
+    keywords: 'conflict debate sources evidence',
   },
 ];
 
 export function filterInsertEntries(query: string): InsertEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return INSERT_ENTRIES.filter((entry) => {
-    const haystack = `${entry.label} ${entry.keywords}`.toLowerCase();
+    const haystack =
+      `${entry.label} ${entry.description} ${entry.keywords} ${entry.category}`.toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
 }
 
 export type InsertContext = {
-  /** Evidence blocks are placed by the frame, at this body index. */
+  /** Fallback for minimal test schemas without an inline editorialBlock node. */
   readonly onInsertBlock: (type: StoryBodyBlockDoc['type'], index: number | null) => void;
 };
 
@@ -191,6 +247,77 @@ export const newVideoBlock = (patch: Partial<StoryBodyBlockDoc> = {}): StoryBody
     ...patch,
   }) as StoryBodyBlockDoc;
 
+export function emptyBlockForType(type: StoryBodyBlockDoc['type']): StoryBodyBlockDoc {
+  switch (type) {
+    case 'paragraph':
+      return { type: 'paragraph', text: '' };
+    case 'heading':
+      return { type: 'heading', level: 2, text: '' };
+    case 'list':
+      return { type: 'list', style: 'bullet', items: [''] };
+    case 'pullquote':
+      return { type: 'pullquote', text: '' };
+    case 'divider':
+      return { type: 'divider' };
+    case 'callout':
+      return { type: 'callout', tone: 'context', title: '', text: '' };
+    case 'image':
+      return {
+        type: 'image',
+        image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' },
+        caption: '',
+      };
+    case 'gallery':
+      return {
+        type: 'gallery',
+        columns: 2,
+        items: [
+          { image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' } },
+          { image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' } },
+        ],
+        width: 'wide',
+      };
+    case 'mediaText':
+      return {
+        type: 'mediaText',
+        position: 'left',
+        image: { url: '', alt: '', credit: '', rightsStatus: 'public_domain' },
+        heading: '',
+        text: '',
+        width: 'wide',
+      };
+    case 'audio':
+      return {
+        type: 'audio',
+        url: '',
+        title: '',
+        credit: '',
+        rightsStatus: 'licensed',
+      };
+    case 'mapInset':
+      return { type: 'mapInset', entityId: '', label: '' };
+    case 'figure':
+      return { type: 'figure', packetId: '', caption: '' };
+    case 'stat':
+      return { type: 'stat', packetId: '', kind: 'observation', refId: '', caption: '' };
+    case 'primaryDocument':
+      return { type: 'primaryDocument', packetId: '', refId: '', quote: '' };
+    case 'timeline':
+      return { type: 'timeline', packetId: '' };
+    case 'dispute':
+      return {
+        type: 'dispute',
+        label: '',
+        sideA: { sourceLabel: '', claim: '' },
+        sideB: { sourceLabel: '', claim: '' },
+      };
+    case 'table':
+      return { type: 'table', caption: '', header: true, rows: [['', '']] };
+    case 'video':
+      return newVideoBlock();
+  }
+}
+
 export function runInsert(editor: Editor, id: string, context: InsertContext): void {
   const chain = () => editor.chain().focus();
   switch (id) {
@@ -211,7 +338,6 @@ export function runInsert(editor: Editor, id: string, context: InsertContext): v
       return;
     case 'table': {
       const at = placeBlock(editor, emptyTable());
-      // Cursor in the first header cell: storyTable > table > row > cell > paragraph.
       editor.view.dispatch(
         editor.state.tr.setSelection(TextSelection.near(editor.state.doc.resolve(at + 5))),
       );
@@ -230,11 +356,18 @@ export function runInsert(editor: Editor, id: string, context: InsertContext): v
       editor.view.focus();
       return;
     default: {
-      // After the current block; the caller clamps it to the saved body.
-      context.onInsertBlock(
-        id as StoryBodyBlockDoc['type'],
-        editor.state.selection.$from.index(0) + 1,
-      );
+      const blockType = id as StoryBodyBlockDoc['type'];
+      if (editor.schema.nodes.editorialBlock) {
+        const at = placeBlock(editor, {
+          type: 'editorialBlock',
+          attrs: { storyBlock: emptyBlockForType(blockType) },
+        });
+        editor.view.dispatch(
+          editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, at)),
+        );
+        return;
+      }
+      context.onInsertBlock(blockType, editor.state.selection.$from.index(0) + 1);
     }
   }
 }

@@ -1,73 +1,174 @@
 'use client';
-/** The saved revision rendered as readers will see it, beside the manuscript. */
-import { useEffect, useRef, useState } from 'react';
+/** Instant client-side Live Preview rendering in-memory draft state directly via `StoryReaderArticle`. */
+import { useMemo, useState } from 'react';
+import { AdminBadge } from '@repo/ui/admin';
+import type { ThemeImpactPacketView } from '@repo/domain';
+import type {
+  EditorialContributor,
+  PublicContributorProjectionDoc,
+  PublicStoryProjectionDoc,
+  PublicTagProjectionDoc,
+  StoryDraft,
+} from '@repo/schemas';
+import { publicStoryProjectionSchema } from '@repo/schemas/public-stories';
+import type { PublicEntityView } from '@/data/public-seed';
+import { StoryReaderArticle } from '@/components/story/StoryReaderArticle';
+import { hydrateStory } from '@/lib/stories/hydrate';
+import { sanitizeDraftForPreview } from './preview-helpers';
+import type { TagListing } from '../tags-store';
+import type { RecordMeta } from './tag-suggestions';
+
+type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
+type PreviewTheme = 'light' | 'dark';
 
 export function PreviewPane({
-  slug,
+  draft,
   revision,
-  pending,
+  dirty,
+  busy,
+  packets,
+  profiles,
+  availableTags,
+  recordMeta,
 }: {
-  slug: string;
-  revision: number;
-  /** True while the latest edit has not reached the saved revision yet. */
-  pending: boolean;
+  readonly draft: StoryDraft;
+  readonly revision: number;
+  readonly dirty: boolean;
+  readonly busy: boolean;
+  readonly packets: readonly ThemeImpactPacketView[];
+  readonly profiles: readonly EditorialContributor[];
+  readonly availableTags: readonly TagListing[];
+  readonly recordMeta: Readonly<Record<string, RecordMeta>>;
 }) {
-  const [device, setDevice] = useState<'desktop' | 'phone'>('desktop');
-  // The revision the frame shows; it follows `revision` after the scroll position is read.
-  const [shown, setShown] = useState(revision);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const scroll = useRef(0);
-  useEffect(() => {
-    if (revision === shown) return;
-    try {
-      scroll.current = frame.current?.contentWindow?.scrollY ?? 0;
-    } catch {
-      scroll.current = 0;
-    }
-    setShown(revision);
-  }, [revision, shown]);
+  const [viewport, setViewport] = useState<PreviewViewport>('desktop');
+  const [theme, setTheme] = useState<PreviewTheme>('light');
 
-  if (!revision)
-    return (
-      <div className="studio-preview">
-        <p className="studio-preview__label">Preview appears after the first save.</p>
-      </div>
-    );
+  const previewDoc: { readonly doc: PublicStoryProjectionDoc; readonly partial: boolean } = useMemo(
+    () => sanitizeDraftForPreview(draft, publicStoryProjectionSchema),
+    [draft],
+  );
+
+  const contributorMap = useMemo(() => {
+    const map = new Map<string, PublicContributorProjectionDoc>();
+    for (const c of profiles) {
+      map.set(c.id, {
+        id: c.id,
+        name: c.name,
+        kind: c.kind,
+        displayTitle: c.displayTitle ?? '',
+        shortBio: c.shortBio ?? '',
+        biography: c.biography ?? '',
+        location: c.location ?? '',
+        links: c.links ?? [],
+        expertiseTags: [],
+      });
+    }
+    return map;
+  }, [profiles]);
+
+  const publicTags: readonly PublicTagProjectionDoc[] = useMemo(
+    () =>
+      availableTags.map((t) => ({
+        id: t.id,
+        slug: t.slug,
+        label: t.label,
+        description: t.description ?? '',
+        category: t.category,
+        aliases: t.aliases ?? [],
+        featured: t.featured ?? false,
+      })),
+    [availableTags],
+  );
+
+  const syntheticEntities: readonly PublicEntityView[] = useMemo(
+    () =>
+      Object.values(recordMeta)
+        .filter((item) => Boolean(item.geo))
+        .map(
+          (item) =>
+            ({
+              id: item.id,
+              slug: item.id,
+              displayName: item.displayName,
+              kind: item.kind as PublicEntityView['kind'],
+              geo: item.geo!,
+              topicTags: item.topicTags ?? [],
+              eraBuckets: item.eraBuckets ?? [],
+              locationLabel: item.locationLabel ?? '',
+              violenceAdjacent: item.violenceAdjacent === true,
+            }) as unknown as PublicEntityView,
+        ),
+    [recordMeta],
+  );
+
+  const hydrated = useMemo(
+    () => hydrateStory(previewDoc.doc, packets, syntheticEntities),
+    [previewDoc.doc, packets, syntheticEntities],
+  );
+
   return (
-    <div className="studio-preview">
-      <div className="studio-preview__bar">
-        <p className="studio-preview__label" role="status">
-          Revision {revision}
-          {pending ? ' · saving your latest change' : ''}
-        </p>
-        <div role="group" aria-label="Preview width">
-          {(['desktop', 'phone'] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
+    <div className="ds-studio-preview" aria-label="Live reader preview">
+      <div className="ds-studio-preview__bar">
+        <div className="ds-adm-row" style={{ gap: 8 }}>
+          <AdminBadge tone={dirty ? 'warning' : 'success'}>
+            {dirty ? 'Live draft (unsaved)' : revision ? `Saved rev ${revision}` : 'Live draft'}
+          </AdminBadge>
+          {busy ? <span className="ds-adm-field__hint">Saving…</span> : null}
+          {previewDoc.partial ? (
+            <span className="ds-adm-field__hint">Incomplete draft blocks hidden</span>
+          ) : null}
+        </div>
+
+        <div className="ds-studio-preview__controls">
+          <div className="ds-adm-row" role="group" aria-label="Viewport size" style={{ gap: 4 }}>
+            {(['desktop', 'tablet', 'mobile'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className="studio-btn studio-btn--small"
+                aria-pressed={viewport === mode}
+                onClick={() => setViewport(mode)}
+              >
+                {mode === 'desktop' ? 'Desktop' : mode === 'tablet' ? 'Tablet' : 'Mobile'}
+              </button>
+            ))}
+          </div>
+          <div className="ds-adm-row" role="group" aria-label="Color theme" style={{ gap: 4 }}>
+            {(['light', 'dark'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className="studio-btn studio-btn--small"
+                aria-pressed={theme === mode}
+                onClick={() => setTheme(mode)}
+              >
+                {mode === 'light' ? 'Light' : 'Dark'}
+              </button>
+            ))}
+          </div>
+          {revision > 0 ? (
+            <a
               className="studio-btn studio-btn--small"
-              aria-pressed={device === id}
-              onClick={() => setDevice(id)}
+              href={`/admin/stories/${encodeURIComponent(draft.slug)}/preview?revision=${revision}`}
+              target="_blank"
+              rel="noreferrer"
             >
-              {id === 'desktop' ? 'Desktop' : 'Phone'}
-            </button>
-          ))}
+              Saved preview ↗
+            </a>
+          ) : null}
         </div>
       </div>
-      <iframe
-        ref={frame}
-        title="Story preview"
-        className="studio-preview__frame"
-        data-device={device}
-        src={`/admin/stories/${encodeURIComponent(slug)}/preview/embed?revision=${shown}`}
-        onLoad={() => {
-          try {
-            frame.current?.contentWindow?.scrollTo(0, scroll.current);
-          } catch {
-            /* A cross-origin frame cannot be scrolled; the preview is same-origin. */
-          }
-        }}
-      />
+
+      <div className="ds-studio-preview__viewport">
+        <div className="ds-studio-preview__surface" data-viewport={viewport} data-theme={theme}>
+          <StoryReaderArticle
+            story={hydrated}
+            base="/stories"
+            publicContributors={contributorMap}
+            publicTags={publicTags}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,18 @@
+fiscal_year,enacted_by_slug,executed_by_slug,term_index,nominal_usd,constant_fy2024_usd,share_nondefense_discretionary_pct,includes_emergency_stimulus,source_publication,source_url
+2008,george-w-bush,george-w-bush,2,458000000,638785400,0.0877,false,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2009,george-w-bush,barack-obama,1,515100000,721023527,0.0887,true,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2010,barack-obama,barack-obama,1,554200000,759105012,0.0842,true,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2011,barack-obama,barack-obama,1,489300000,655914173,0.0755,false,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2012,barack-obama,barack-obama,1,429800000,564599873,0.071,false,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2013,barack-obama,barack-obama,2,400300000,516961959,0.0694,false,NSF/NCSES Federal Science and Engineering Support Survey Historical Tables,https://ncses.nsf.gov/surveys/federal-support-survey
+2014,barack-obama,barack-obama,2,408387000,519654619,0.0701,false,NSF/NCSES NSF 24-326 Table 21,https://ncses.nsf.gov/pubs/nsf24326
+2015,barack-obama,barack-obama,2,397237000,503397267,0.0675,false,NSF/NCSES NSF 24-326 Table 21,https://ncses.nsf.gov/pubs/nsf24326
+2016,barack-obama,barack-obama,2,372978000,469531329,0.0621,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2017,barack-obama,donald-trump,1,307892000,381201085,0.0505,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2018,donald-trump,donald-trump,1,319684000,387735855,0.05,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2019,donald-trump,donald-trump,1,341369000,407333229,0.0516,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2020,donald-trump,donald-trump,1,354390000,416685906,0.0388,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2021,donald-trump,joe-biden,1,552157000,629605435,0.0617,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2022,joe-biden,joe-biden,1,658390000,705637690,0.0722,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2023,joe-biden,joe-biden,1,828896000,850676507,0.0909,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320
+2024,joe-biden,joe-biden,1,592666000,592666000,0.0618,false,NSF/NCSES NSF 26-320 Table 21,https://ncses.nsf.gov/pubs/nsf26320

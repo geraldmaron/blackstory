@@ -12,6 +12,7 @@ import { AdminDesignProvider } from '@/admin/design-system/provider';
 import { AdminAuthProvider } from '../../admin/auth/AdminAuthProvider';
 import { readVerifiedAdminIdentity } from '../../admin/auth/supabase-server';
 import { AdminShellChrome } from '../../admin/components/AdminShellChrome';
+import '@repo/ui/admin.css';
 import './admin.css';
 
 export const metadata = {

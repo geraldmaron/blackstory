@@ -9,9 +9,10 @@
 
 import { FormInput, FormButton } from '../../../admin/design-system/fields';
 import Link from 'next/link';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DataTable, SelectionBar, type DataTableColumn } from '@repo/ui';
+import { AdminBadge, type AdminBadgeTone } from '@repo/ui/admin';
 import { useAdminAuth } from '../../../admin/auth/AdminAuthProvider';
 import type { CatalogDecisionAction } from '../../../admin/catalog/catalog-decisions-store';
 import type { EntityRow, EntitySortKey } from '../../../admin/lib/entity-query';
@@ -31,7 +32,7 @@ const ACTION_LABEL: Record<CatalogDecisionAction, string> = {
  */
 const CONFIRM_THRESHOLD = 250;
 
-const REASON_REQUIRED = 'A reason is required — every bulk decision is audited.';
+const REASON_REQUIRED = 'A reason is required: every bulk decision is audited.';
 
 type Props = {
   readonly rows: readonly EntityRow[];
@@ -61,8 +62,27 @@ const MAX_MERGE_SELECTION = 26;
 
 function formatWhen(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso || '—';
+  if (Number.isNaN(date.getTime())) return iso || '-';
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function kindTone(kind: string): AdminBadgeTone {
+  if (kind === 'person') return 'accent';
+  if (kind === 'event') return 'warning';
+  if (kind === 'work' || kind === 'invention') return 'success';
+  if (kind === 'place' || kind === 'organization') return 'default';
+  return 'muted';
+}
+
+function livingTone(status: string | undefined): AdminBadgeTone {
+  if (status === 'living') return 'warning';
+  if (status === 'deceased') return 'muted';
+  return 'default';
+}
+
+function sensitivityTone(classes: readonly { readonly class: string }[]): AdminBadgeTone {
+  const highRisk = new Set(['living_person', 'violence', 'memorial', 'harm', 'minor']);
+  return classes.some((entry) => highRisk.has(entry.class)) ? 'danger' : 'warning';
 }
 
 export function EntityWorkbenchTable({
@@ -85,15 +105,26 @@ export function EntityWorkbenchTable({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const reasonRef = useRef<HTMLInputElement>(null);
+  const selectAllAbortRef = useRef<AbortController | null>(null);
   const errorId = useId();
   const reasonMissing = error === REASON_REQUIRED && !reason.trim();
 
+  useEffect(() => {
+    return () => {
+      selectAllAbortRef.current?.abort();
+    };
+  }, [searchQuery]);
+
   const clearSelection = useCallback(() => {
+    selectAllAbortRef.current?.abort();
     setSelectedIds(new Set());
     setAllMatchesSelected(false);
   }, []);
 
   const selectAllMatches = useCallback(async () => {
+    selectAllAbortRef.current?.abort();
+    const controller = new AbortController();
+    selectAllAbortRef.current = controller;
     setBusy(true);
     setError(null);
     try {
@@ -101,15 +132,18 @@ export function EntityWorkbenchTable({
       if (!token) throw new Error('Sign in required');
       const response = await fetch(`/admin/api/catalog/entity-ids?${searchQuery}`, {
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       });
       const body = (await response.json()) as { ids?: string[]; error?: string };
       if (!response.ok) throw new Error(body.error ?? `Select-all failed (${response.status})`);
+      if (controller.signal.aborted) return;
       setSelectedIds(new Set(body.ids ?? []));
       setAllMatchesSelected(true);
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusy(false);
+      if (!controller.signal.aborted) setBusy(false);
     }
   }, [getIdToken, searchQuery]);
 
@@ -191,13 +225,24 @@ export function EntityWorkbenchTable({
       header: 'Kind',
       sortHref: sortHrefs.kind,
       ...(sortKey === 'kind' ? { sortDirection } : {}),
-      cell: (row) => <span className="ds-mono">{row.kind}</span>,
+      cell: (row) => (
+        <AdminBadge tone={kindTone(row.kind)}>{row.kind.replaceAll('_', ' ')}</AdminBadge>
+      ),
     },
     {
       id: 'living',
       header: 'Living',
       secondary: true,
-      cell: (row) => formatLivingStatusLabel(row.livingStatus),
+      cell: (row) =>
+        row.livingStatus ? (
+          <AdminBadge tone={livingTone(row.livingStatus)}>
+            {formatLivingStatusLabel(row.livingStatus)}
+          </AdminBadge>
+        ) : (
+          <span className="ds-mono" aria-hidden="true">
+            -
+          </span>
+        ),
     },
     {
       id: 'sensitivity',
@@ -205,14 +250,16 @@ export function EntityWorkbenchTable({
       // Safety-relevant, so it gets a column of its own rather than living inside the detail page.
       cell: (row) =>
         row.sensitivity.length === 0 ? (
-          <span aria-hidden="true">—</span>
+          <span className="ds-mono" aria-hidden="true">
+            -
+          </span>
         ) : (
-          <span
-            className="story-review__badge"
+          <AdminBadge
+            tone={sensitivityTone(row.sensitivity)}
             title={row.sensitivity.map((s) => s.source ?? s.class).join(', ')}
           >
             {row.sensitivity.map((entry) => entry.class.replace(/_/g, ' ')).join(', ')}
-          </span>
+          </AdminBadge>
         ),
     },
     {

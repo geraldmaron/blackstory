@@ -10,14 +10,30 @@ import {
   faTrashCan,
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
+import { AdminBadge } from '@repo/ui/admin';
 import type { StoryBodyBlockDoc, StoryVideoBlockDoc } from '@repo/schemas';
 import { parseStoryVideoUrl, storyVideoWatchUrl } from '@repo/schemas/public-stories';
 import { storyInlinePlainText } from '@repo/schemas/story-inline';
 import { moveTopLevelBlock, removeTopLevelBlock } from '../editor-blocks';
 import type { CitationInfo } from './lint-plugin';
+import {
+  AudioNodeView,
+  CalloutNodeView,
+  DataBlockNodeView,
+  DisputeNodeView,
+  DuplicateBlockAction,
+  GalleryNodeView,
+  ImageNodeView,
+  MapInsetNodeView,
+  MediaTextNodeView,
+} from './evidence-views';
 
 const BLOCK_LABELS: Readonly<Record<string, string>> = {
+  callout: 'Editorial callout',
   image: 'Image',
+  gallery: 'Image gallery',
+  mediaText: 'Media & text',
+  audio: 'Audio / oral history',
   mapInset: 'Record map',
   figure: 'Figure',
   stat: 'Statistic',
@@ -134,56 +150,71 @@ function CardActions({
   );
 }
 
-/** An evidence block placed in the text: figure, statistic, document, timeline, map, dispute, image. */
+/** Interactive NodeView for archival, media, and editorial blocks placed in the manuscript. */
 export function EvidenceCard(props: NodeViewProps) {
-  const { node, selected, extension, getPos, editor } = props;
+  const { node, selected, getPos, editor, updateAttributes } = props;
   const block = node.attrs.storyBlock as StoryBodyBlockDoc;
-  const summary =
-    block.type === 'image'
-      ? block.caption
-        ? storyInlinePlainText(block.caption)
-        : ''
-      : 'caption' in block && typeof block.caption === 'string'
-        ? storyInlinePlainText(block.caption)
-        : 'label' in block && typeof block.label === 'string'
-          ? block.label
-          : 'packetId' in block
-            ? block.packetId
-            : '';
+  const getIndex = useTopLevelIndex(props);
+  const blockIndex = getIndex() ?? 0;
+  const editable = editor.isEditable;
+  const updateBlock = (next: StoryBodyBlockDoc) => updateAttributes({ storyBlock: next });
+
+  let body: React.ReactNode = null;
+  switch (block.type) {
+    case 'callout':
+      body = <CalloutNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'image':
+      body = (
+        <ImageNodeView
+          block={block}
+          blockIndex={blockIndex}
+          editable={editable}
+          update={updateBlock}
+        />
+      );
+      break;
+    case 'gallery':
+      body = <GalleryNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'mediaText':
+      body = <MediaTextNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'audio':
+      body = <AudioNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'mapInset':
+      body = <MapInsetNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'figure':
+    case 'stat':
+    case 'primaryDocument':
+    case 'timeline':
+      body = <DataBlockNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    case 'dispute':
+      body = <DisputeNodeView block={block} editable={editable} update={updateBlock} />;
+      break;
+    default:
+      body = <p className="rd-card__summary">Unsupported evidence block.</p>;
+  }
+
   return (
     <NodeViewWrapper
       className={`rd-card${selected ? ' rd-card--selected' : ''}`}
       contentEditable={false}
     >
-      <p className="rd-card__type">{blockLabel(block.type)}</p>
-      {block.type === 'image' ? (
-        <figure className="rd-card__image">
-          {block.image.url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- an admin preview of an arbitrary archive URL
-            <img src={block.image.url} alt={block.image.alt} loading="lazy" />
-          ) : null}
-          <figcaption>
-            {block.image.alt ? null : <strong>Image description needed. </strong>}
-            {summary || (block.image.alt ? '' : 'Add a description and a caption.')}
-          </figcaption>
-        </figure>
-      ) : (
-        <p className="rd-card__summary">{summary || 'Complete this evidence block.'}</p>
-      )}
+      <div className="ds-adm-row" style={{ justifyContent: 'space-between' }}>
+        <p className="rd-card__type" style={{ margin: 0 }}>
+          {blockLabel(block.type)}
+        </p>
+        {'width' in block && block.width ? (
+          <AdminBadge tone="muted">{block.width}</AdminBadge>
+        ) : null}
+      </div>
+      {body}
       <CardActions props={props}>
-        <button
-          type="button"
-          className="rd-btn rd-btn--text"
-          onClick={() => {
-            const pos = getPos();
-            if (typeof pos === 'number') {
-              editor.commands.setNodeSelection(pos);
-              extension.options.onEdit(editor.state.doc.resolve(pos).index(0));
-            }
-          }}
-        >
-          <FontAwesomeIcon icon={faPen} aria-hidden="true" /> Edit block
-        </button>
+        <DuplicateBlockAction editor={editor} block={block} getPos={getPos} disabled={!editable} />
       </CardActions>
     </NodeViewWrapper>
   );

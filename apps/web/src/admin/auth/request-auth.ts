@@ -6,7 +6,8 @@
  * route declares in `route-permissions.ts`. Authentication alone lets any staff account call
  * any route, so routes call `authorizeAdminRoute`.
  */
-import { createClient } from '@supabase/supabase-js';
+import { createHash } from 'node:crypto';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { StaffRole } from './staff-permissions';
 import { AdminRouteUndeclaredError, STAFF_READ, findAdminRouteAccess } from './route-permissions';
 import { ServerAdminAuthorizationError, type AdminRequestHeaders } from './server-authorization';
@@ -20,6 +21,7 @@ import {
   SupabaseSessionAuthorizationError,
   createSupabaseSessionAuthorizer,
   readSupabaseServerConfig,
+  type SupabaseAuthUserRecord,
   type SupabaseUserVerifier,
   type VerifiedSupabaseAdminIdentity,
 } from './supabase-session-authorizer';
@@ -32,36 +34,178 @@ export type ResolvedAdminCaller = {
   readonly admin: VerifiedSupabaseAdminIdentity;
 };
 
-function supabaseVerifierFromEnv(
-  environment: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
-) {
-  const { url, anonKey } = readSupabaseServerConfig(environment);
+const VERIFY_CACHE_TTL_MS = 20_000;
+const VERIFY_CACHE_MAX_ENTRIES = 64;
+const EXPIRY_SAFETY_BUFFER_MS = 1_000;
+
+type SupabaseVerificationResult = Awaited<ReturnType<SupabaseUserVerifier['getUser']>>;
+
+export type SupabaseAuthClaims = {
+  readonly iss?: unknown;
+  readonly aud?: unknown;
+  readonly client_id?: unknown;
+  readonly exp?: unknown;
+};
+
+export type SupabaseAuthOperations = {
+  getUser(accessToken: string): Promise<{
+    readonly data: { readonly user: SupabaseAuthUserRecord | null };
+    readonly error: { readonly message: string } | null;
+  }>;
+  getClaims(accessToken: string): Promise<{
+    readonly data: { readonly claims: SupabaseAuthClaims } | null;
+    readonly error: { readonly message: string } | null;
+  }>;
+};
+
+type CachedVerificationEntry = {
+  readonly result: SupabaseVerificationResult;
+  readonly expiresAt: number;
+  readonly scopeKey: string;
+};
+
+const supabaseClients = new Map<string, SupabaseClient>();
+const defaultVerifiedTokenCache = new Map<string, CachedVerificationEntry>();
+const defaultInFlightVerifications = new Map<string, Promise<SupabaseVerificationResult>>();
+
+/** Reuse one client per (url, anonKey) so Supabase keeps its internal JWKS cache warm. */
+function getSupabaseClient(url: string, anonKey: string): SupabaseClient {
+  const key = createHash('sha256').update(`${url}\0${anonKey}`).digest('hex');
+  const existing = supabaseClients.get(key);
+  if (existing) return existing;
   const client = createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  supabaseClients.set(key, client);
+  return client;
+}
+
+function tokenCacheKey(accessToken: string): string {
+  return createHash('sha256').update(accessToken).digest('hex');
+}
+
+function readCachedVerification(
+  cache: Map<string, CachedVerificationEntry>,
+  cacheKey: string,
+  scopeKey: string,
+  nowMs: number,
+): SupabaseVerificationResult | null {
+  const entry = cache.get(cacheKey);
+  if (!entry) return null;
+  if (entry.expiresAt <= nowMs) {
+    cache.delete(cacheKey);
+    return null;
+  }
+  if (entry.scopeKey !== scopeKey) return null;
+  // Refresh insertion order for LRU eviction.
+  cache.delete(cacheKey);
+  cache.set(cacheKey, entry);
+  return entry.result;
+}
+
+function writeCachedVerification(
+  cache: Map<string, CachedVerificationEntry>,
+  cacheKey: string,
+  entry: CachedVerificationEntry,
+  maxEntries: number,
+): void {
+  cache.delete(cacheKey);
+  while (cache.size >= maxEntries) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey === undefined) break;
+    cache.delete(oldestKey);
+  }
+  cache.set(cacheKey, entry);
+}
+
+/**
+ * Verifies a Supabase access token with short-lived, bounded in-memory caching and in-flight
+ * deduplication. Only verified tokens with a valid JWT `exp` claim are cached, keyed by SHA-256
+ * digest (never the raw token), and clamped before token expiry. Errors are never cached.
+ */
+export function createCachedSupabaseVerifier(options: {
+  readonly auth: SupabaseAuthOperations;
+  readonly issuerUrl: string;
+  readonly allowedClients: string;
+  readonly cache?: Map<string, CachedVerificationEntry>;
+  readonly inFlight?: Map<string, Promise<SupabaseVerificationResult>>;
+  readonly now?: () => number;
+  readonly ttlMs?: number;
+  readonly maxEntries?: number;
+}): SupabaseUserVerifier {
+  const cache = options.cache ?? new Map<string, CachedVerificationEntry>();
+  const inFlight = options.inFlight ?? new Map<string, Promise<SupabaseVerificationResult>>();
+  const now = options.now ?? Date.now;
+  const ttlMs = options.ttlMs ?? VERIFY_CACHE_TTL_MS;
+  const maxEntries = options.maxEntries ?? VERIFY_CACHE_MAX_ENTRIES;
+  const scopeKey = `${options.issuerUrl}\0${options.allowedClients}`;
+
   return {
-    async getUser(accessToken: string) {
-      const result = await client.auth.getUser(accessToken);
-      if (result.error || !result.data.user) return result;
-      const claims = await client.auth.getClaims(accessToken);
-      if (claims.error || !claims.data)
-        return { data: { user: null }, error: { message: 'Token claims could not be verified' } };
-      const payload = claims.data.claims;
-      if (
-        !managementTokenClaimsAllowed(
-          payload,
-          url,
-          environment.BLACKSTORY_MCP_ALLOWED_CLIENT_IDS ?? '',
-        )
-      )
-        return {
-          data: { user: null },
-          error: { message: 'Token issuer, resource or client is invalid' },
+    async getUser(accessToken: string): Promise<SupabaseVerificationResult> {
+      const cacheKey = tokenCacheKey(accessToken);
+      const cached = readCachedVerification(cache, cacheKey, scopeKey, now());
+      if (cached) return cached;
+
+      const flightKey = `${scopeKey}\0${cacheKey}`;
+      const pending = inFlight.get(flightKey);
+      if (pending) return pending;
+
+      const verification = (async (): Promise<SupabaseVerificationResult> => {
+        const result = await options.auth.getUser(accessToken);
+        if (result.error || !result.data.user) return result;
+        const claims = await options.auth.getClaims(accessToken);
+        if (claims.error || !claims.data)
+          return { data: { user: null }, error: { message: 'Token claims could not be verified' } };
+        const payload = claims.data.claims;
+        if (!managementTokenClaimsAllowed(payload, options.issuerUrl, options.allowedClients))
+          return {
+            data: { user: null },
+            error: { message: 'Token issuer, resource or client is invalid' },
+          };
+        const clientId = payload.client_id;
+        const verified: SupabaseVerificationResult = {
+          ...result,
+          ...(typeof clientId === 'string' ? { clientId } : {}),
         };
-      const clientId = payload.client_id;
-      return { ...result, ...(typeof clientId === 'string' ? { clientId } : {}) };
+        const exp = payload.exp;
+        if (typeof exp === 'number' && Number.isFinite(exp)) {
+          const currentMs = now();
+          const expMs = exp * 1000;
+          const expiresAt = Math.min(currentMs + ttlMs, expMs - EXPIRY_SAFETY_BUFFER_MS);
+          if (expiresAt > currentMs) {
+            writeCachedVerification(
+              cache,
+              cacheKey,
+              { result: verified, expiresAt, scopeKey },
+              maxEntries,
+            );
+          }
+        }
+        return verified;
+      })().finally(() => {
+        if (inFlight.get(flightKey) === verification) {
+          inFlight.delete(flightKey);
+        }
+      });
+
+      inFlight.set(flightKey, verification);
+      return verification;
     },
   };
+}
+
+function supabaseVerifierFromEnv(
+  environment: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+): SupabaseUserVerifier {
+  const { url, anonKey } = readSupabaseServerConfig(environment);
+  const client = getSupabaseClient(url, anonKey);
+  return createCachedSupabaseVerifier({
+    auth: client.auth,
+    issuerUrl: url,
+    allowedClients: environment.BLACKSTORY_MCP_ALLOWED_CLIENT_IDS ?? '',
+    cache: defaultVerifiedTokenCache,
+    inFlight: defaultInFlightVerifications,
+  });
 }
 
 /** OAuth tokens must name this resource; a valid token for another API is not authority here. */

@@ -6,11 +6,14 @@
  */
 import type { Metadata } from 'next';
 import { FacetRail, Pagination, type FacetGroup } from '@repo/ui';
+import { AdminBadge } from '@repo/ui/admin';
 import { DeskToolbar } from '../../../admin/design-system/DeskToolbar';
 import {
   ActiveFilters,
   DeskTitleBar,
   Panel,
+  StatGrid,
+  StatTile,
   type ActiveFilter,
 } from '../../../admin/design-system/ui';
 import { readPostgresOrDegrade } from '../../../admin/lib/canonical-postgres-client';
@@ -24,8 +27,9 @@ import {
   type GraylistSortKey,
 } from '../../../admin/ops/graylist-query';
 import { queryGraylistFacets, queryGraylistPage } from '../../../admin/ops/graylist-store';
-import { GraylistTable } from '../../../admin/ops/GraylistTable';
+import { GraylistEntriesTable } from './GraylistEntriesTable';
 import { formatGraylistDisposition, formatGraylistStatus } from './graylist-labels';
+import './graylist.css';
 
 export const metadata: Metadata = {
   title: 'Graylist',
@@ -124,12 +128,24 @@ export default async function GraylistPage({
     return graylistQueryHref(BASE_PATH, query, { sort: key, direction });
   };
 
+  const statusCount = (status: string) =>
+    facets.status.find((bucket) => bucket.value === status)?.count ?? 0;
+  const parkedCount = statusCount('parked');
+  const promotedCount = statusCount('promoted');
+  const archivedCount = statusCount('archived');
+  const weakSignalCount =
+    facets.disposition.find((bucket) => bucket.value === 'weak_signal_uncorroborated')?.count ?? 0;
+
   return (
     <main className="ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="Intake"
         title="Graylist"
-        meta={<span>{page.total.toLocaleString()} entries</span>}
+        meta={
+          <AdminBadge tone={page.total > 0 ? 'accent' : 'muted'}>
+            {page.total.toLocaleString()} entries
+          </AdminBadge>
+        }
         description="Discovery candidates parked below the relevance bar for corroboration. Promoting to the Inbox and publishing stay in the triage and release desks."
         actions={
           <>
@@ -145,11 +161,47 @@ export default async function GraylistPage({
 
       {degradedReason ? (
         <p className="story-review__alert" role="alert">
-          The graylist is unavailable — the operational database did not answer, so this page shows
+          The graylist is unavailable: the operational database did not answer, so this page shows
           nothing rather than a partial hold list. Reload to retry.{' '}
           <span className="ds-mono">{degradedReason}</span>
         </p>
-      ) : null}
+      ) : (
+        <StatGrid label="Graylist summary">
+          <StatTile
+            label="Parked"
+            value={parkedCount.toLocaleString()}
+            hint="Held for corroboration"
+            tone={parkedCount > 0 ? 'attention' : 'muted'}
+            href={graylistQueryHref(BASE_PATH, query, { statuses: ['parked'], page: 1 })}
+          />
+          <StatTile
+            label="Weak signals"
+            value={weakSignalCount.toLocaleString()}
+            hint="Not yet corroborated"
+            tone={weakSignalCount > 0 ? 'default' : 'muted'}
+            href={toggleGraylistFacetHref(
+              BASE_PATH,
+              query,
+              'dispositions',
+              'weak_signal_uncorroborated',
+            )}
+          />
+          <StatTile
+            label="Promoted"
+            value={promotedCount.toLocaleString()}
+            hint="Sent to inbox triage"
+            tone={promotedCount > 0 ? 'default' : 'muted'}
+            href={graylistQueryHref(BASE_PATH, query, { statuses: ['promoted'], page: 1 })}
+          />
+          <StatTile
+            label="Archived"
+            value={archivedCount.toLocaleString()}
+            hint="Dismissed from hold list"
+            tone="muted"
+            href={graylistQueryHref(BASE_PATH, query, { statuses: ['archived'], page: 1 })}
+          />
+        </StatGrid>
+      )}
 
       <div className="ds-workbench">
         <div className="ds-workbench__rail">
@@ -175,7 +227,7 @@ export default async function GraylistPage({
           <ActiveFilters filters={active} clearHref={BASE_PATH} />
 
           <Panel flush label="Graylist entries">
-            <GraylistTable
+            <GraylistEntriesTable
               rows={page.rows}
               sortKey={query.sort ?? 'parked'}
               sortDirection={query.direction ?? 'desc'}

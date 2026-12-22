@@ -141,14 +141,30 @@ function matchesText(item: PublicStoryListItemDoc, needle: string): boolean {
   return haystack.includes(needle.toLowerCase());
 }
 
+function normalizeTagValue(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function filterItems(
   items: readonly PublicStoryListItemDoc[],
   query: StoriesQuery,
 ): readonly PublicStoryListItemDoc[] {
+  const wantedTag = normalizeTagValue(query.tag);
   return items.filter((item) => {
     if (query.format.length > 0 && (item.format ?? 'chapter') !== query.format) return false;
     if (query.collection.length > 0 && item.collection?.id !== query.collection) return false;
-    if (query.tag.length > 0 && !(item.tags ?? []).includes(query.tag)) return false;
+    if (
+      query.tag.length > 0 &&
+      !(item.tags ?? []).some(
+        (tag) =>
+          tag === query.tag || (wantedTag.length > 0 && normalizeTagValue(tag) === wantedTag),
+      )
+    )
+      return false;
     if (query.era.length > 0 && item.eraLabel !== query.era) return false;
     if (query.place.length > 0 && item.placeLabel !== query.place) return false;
     if (!matchesText(item, query.q)) return false;

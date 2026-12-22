@@ -9,8 +9,9 @@
  * throwing — the rest of the story still renders. This mirrors the moment
  * hydration in lib/theme-impact/source.ts, generalized to typed body blocks.
  */
-import { storyBlockProseTexts } from '@repo/schemas';
+import { storyBlockProseTexts } from '@repo/schemas/public-stories';
 import type {
+  StoryBlockWidth,
   StoryBodyBlockDoc,
   StoryImageDoc,
   StoryReferenceDoc,
@@ -128,6 +129,7 @@ export type HydratedStoryImage = {
   readonly type: 'image';
   readonly image: StoryImageDoc;
   readonly caption?: string;
+  readonly width?: StoryBlockWidth;
 };
 
 export type HydratedStoryTable = {
@@ -138,6 +140,10 @@ export type HydratedStoryTable = {
 };
 
 export type HydratedStoryVideo = Extract<StoryBodyBlockDoc, { type: 'video' }>;
+export type HydratedStoryCallout = Extract<StoryBodyBlockDoc, { type: 'callout' }>;
+export type HydratedStoryGallery = Extract<StoryBodyBlockDoc, { type: 'gallery' }>;
+export type HydratedStoryMediaText = Extract<StoryBodyBlockDoc, { type: 'mediaText' }>;
+export type HydratedStoryAudio = Extract<StoryBodyBlockDoc, { type: 'audio' }>;
 
 export type HydratedStoryDivider = { readonly type: 'divider' };
 
@@ -155,6 +161,10 @@ export type HydratedStoryBlock =
   | HydratedStoryImage
   | HydratedStoryTable
   | HydratedStoryVideo
+  | HydratedStoryCallout
+  | HydratedStoryGallery
+  | HydratedStoryMediaText
+  | HydratedStoryAudio
   | HydratedStoryDivider;
 
 export type HydratedStory = {
@@ -335,6 +345,10 @@ function hydrateBlock(
     case 'paragraph':
     case 'dispute':
     case 'video':
+    case 'callout':
+    case 'gallery':
+    case 'mediaText':
+    case 'audio':
     case 'divider':
       return block;
     case 'table':
@@ -357,6 +371,7 @@ function hydrateBlock(
         type: 'image',
         image: block.image,
         ...(block.caption ? { caption: block.caption } : {}),
+        ...(block.width ? { width: block.width } : {}),
       };
     case 'figure': {
       const packet = packetsById.get(block.packetId);

@@ -24,6 +24,10 @@ import {
   type VectorScoreState,
 } from '../../lib/presidents/presidential-scoring';
 import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
+import {
+  formatUsdCompact,
+  getPresidentialFiscalLedger,
+} from '../../lib/presidents/presidential-funding';
 import { IMPACT_VECTOR_ICONS } from './vector-icons';
 
 void React;
@@ -46,6 +50,7 @@ export function PresidentialProfileVectors({
   readonly entry: PresidentialContextEntry;
 }) {
   const scorecard = getPresidentialScoreBreakdown(entry.slug);
+  const fiscalLedger = getPresidentialFiscalLedger(entry.slug);
   const [filter, setFilter] = useState<DetailFilter>('all');
   const [lens, setLens] = useState<ScoringLens>('structural');
 
@@ -325,6 +330,106 @@ export function PresidentialProfileVectors({
           </li>
         ) : null}
       </ul>
+
+      {fiscalLedger ? (
+        <div id="fiscal-ledger" className="bs-detail-fiscal">
+          <div className="bs-detail-fiscal__head">
+            <span className="bs-detail-fiscal__badge">{fiscalLedger.regimeMeta.badgeLabel}</span>
+            <h3 className="bs-detail-fiscal__title">
+              Federal HBCU &amp; institutional funding ledger
+            </h3>
+            <p className="bs-detail-scorecard__math">{fiscalLedger.coverageNote}</p>
+          </div>
+
+          {fiscalLedger.annualizedNcsesRealUsd !== undefined ||
+          fiscalLedger.annualizedEdBaselineRealUsd !== undefined ? (
+            <div className="bs-detail-fiscal__stats">
+              {fiscalLedger.annualizedNcsesRealUsd !== undefined ? (
+                <div className="bs-detail-fiscal__stat">
+                  <span className="bs-detail-fiscal__stat-label">
+                    Multi-agency S&amp;E obligations (avg/yr)
+                  </span>
+                  <strong className="bs-detail-fiscal__stat-val">
+                    {formatUsdCompact(fiscalLedger.annualizedNcsesRealUsd)}
+                  </strong>
+                  <span className="bs-detail-fiscal__stat-sub">
+                    Constant FY 2024 USD · {fiscalLedger.avgNcsesShareNddPct?.toFixed(3)}% of
+                    non-defense discretionary
+                  </span>
+                </div>
+              ) : null}
+
+              {fiscalLedger.annualizedEdBaselineRealUsd !== undefined ? (
+                <div className="bs-detail-fiscal__stat">
+                  <span className="bs-detail-fiscal__stat-label">
+                    ED Title III recurring baseline (avg/yr)
+                  </span>
+                  <strong className="bs-detail-fiscal__stat-val">
+                    {formatUsdCompact(fiscalLedger.annualizedEdBaselineRealUsd)}
+                  </strong>
+                  <span className="bs-detail-fiscal__stat-sub">
+                    Part B discretionary + Part F mandatory (FY 2024 USD)
+                  </span>
+                </div>
+              ) : null}
+
+              {fiscalLedger.isolatedEmergencyRealUsd > 0 ? (
+                <div className="bs-detail-fiscal__stat">
+                  <span className="bs-detail-fiscal__stat-label">
+                    Isolated one-time emergency relief
+                  </span>
+                  <strong className="bs-detail-fiscal__stat-val">
+                    {formatUsdCompact(fiscalLedger.isolatedEmergencyRealUsd)}
+                  </strong>
+                  <span className="bs-detail-fiscal__stat-sub">
+                    HEERF 84.425J (FY 2024 USD; excluded from baseline)
+                  </span>
+                </div>
+              ) : null}
+
+              {fiscalLedger.isolatedDebtDischargeRealUsd > 0 ? (
+                <div className="bs-detail-fiscal__stat">
+                  <span className="bs-detail-fiscal__stat-label">
+                    Isolated Capital Financing debt discharge
+                  </span>
+                  <strong className="bs-detail-fiscal__stat-val">
+                    {formatUsdCompact(fiscalLedger.isolatedDebtDischargeRealUsd)}
+                  </strong>
+                  <span className="bs-detail-fiscal__stat-sub">
+                    Enacted Dec. 2020; executed 2021 (excluded from baseline)
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {fiscalLedger.milestones.length > 0 ? (
+            <ul className="bs-detail-scorecard__list">
+              {fiscalLedger.milestones.map((m) => (
+                <li key={`${m.year}-${m.title}`} className="bs-detail-scorecard__item">
+                  <p className="bs-pres-drawer__act">
+                    <strong>{m.title}</strong> · {m.year} · {m.role}
+                  </p>
+                  <p className="bs-pres-drawer__note">{m.detail}</p>
+                  <a
+                    href={m.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bs-pres-drawer__src"
+                  >
+                    <span>Source: {m.sourceLabel}</span>
+                    <FontAwesomeIcon
+                      icon={faArrowUpRightFromSquare}
+                      className="bs-ico"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

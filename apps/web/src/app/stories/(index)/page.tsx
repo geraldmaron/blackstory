@@ -10,6 +10,12 @@ import { faArrowRight, faBookOpen, faXmark } from '@fortawesome/free-solid-svg-i
 import { Notice } from '@repo/ui';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { listPublicStoryListItems } from '../../../lib/stories/source';
+import {
+  listPublicTags,
+  resolvePublicTagSlug,
+  slugifyPublicTag,
+} from '../../../lib/editorial/public-taxonomy';
+import '../../../components/story/story-attribution.css';
 import { listedOnStories, storyHref } from '../../../lib/stories/story-routes';
 import { frontSafeCover } from '../../../lib/stories/cover-safety';
 import {
@@ -126,6 +132,15 @@ function ChapterCard({
           >
             {item.summary}
           </p>
+          {(item.tags ?? []).length > 0 ? (
+            <div className="bs-tag-list" style={{ marginTop: 12 }} aria-label="Story topics">
+              {(item.tags ?? []).slice(0, 3).map((tag) => (
+                <span key={tag} className="bs-tag-pill bs-tag-pill--static">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
         <span
           style={{
@@ -149,11 +164,31 @@ function ChapterCard({
 
 export default async function StoriesIndexPage({ searchParams }: StoriesPageProps) {
   const query = parseStoriesQuery(await searchParams);
-  const all = await listPublicStoryListItems();
+  const [all, publicTags] = await Promise.all([listPublicStoryListItems(), listPublicTags()]);
   const { source } = all;
   const items = all.items.filter(listedOnStories);
   const filtered = sortItems(filterItems(items, query), query.sort);
   const notice = storiesNotice(source, items.length, filtered.length);
+
+  // Build browsable topic filter chips from published stories (ordered by frequency then label).
+  const topicCounts = new Map<string, { label: string; slug: string; count: number }>();
+  for (const item of items) {
+    for (const rawTag of item.tags ?? []) {
+      const slug = resolvePublicTagSlug(rawTag, publicTags);
+      if (!slug) continue;
+      const existing = topicCounts.get(slug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        const canonical = publicTags.find((t) => t.slug === slug);
+        topicCounts.set(slug, { label: canonical?.label ?? rawTag, slug, count: 1 });
+      }
+    }
+  }
+  const browsableTopics = [...topicCounts.values()]
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, 12);
+  const activeTagSlug = query.tag ? resolvePublicTagSlug(query.tag, publicTags) : '';
 
   const front = source === 'live' && showsFront(query) ? buildStoriesFront(filtered) : undefined;
   const pager = paginateStories(front ? front.rest : filtered, query);
@@ -215,6 +250,48 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
       <div className="bs-folio">
         <div className="bs-folio__layout bs-folio__layout--wide">
           <div>
+            {source === 'live' && browsableTopics.length > 0 ? (
+              <nav className="bs-topic-bar" aria-label="Filter stories by topic">
+                <span className="bs-topic-bar__label">Topics</span>
+                <Link
+                  href={storiesHref({ ...query, tag: '', page: 1 })}
+                  prefetch={false}
+                  className={`bs-tag-pill ${!activeTagSlug ? 'bs-tag-pill--active' : 'bs-tag-pill--light'}`}
+                >
+                  All stories
+                </Link>
+                {browsableTopics.map((topic) => {
+                  const isActive =
+                    activeTagSlug === topic.slug || slugifyPublicTag(query.tag) === topic.slug;
+                  return (
+                    <Link
+                      key={topic.slug}
+                      href={storiesHref({
+                        ...query,
+                        tag: isActive ? '' : topic.slug,
+                        page: 1,
+                      })}
+                      prefetch={false}
+                      className={`bs-tag-pill ${isActive ? 'bs-tag-pill--active' : 'bs-tag-pill--light'}`}
+                      aria-current={isActive ? 'true' : undefined}
+                    >
+                      {topic.label} ({topic.count})
+                    </Link>
+                  );
+                })}
+                {activeTagSlug ? (
+                  <Link
+                    href={`/topics/${activeTagSlug}`}
+                    prefetch={false}
+                    className="bs-btn bs-btn--sm bs-btn--light"
+                    style={{ marginLeft: 'auto' }}
+                  >
+                    View full topic hub
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+
             {front?.lead ? (
               <section className="bs-section" aria-label="Featured chapters">
                 <div className="bs-section__head">
@@ -302,6 +379,19 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
                               {[item.eraLabel, item.placeLabel].filter(Boolean).join(' · ')}
                             </span>
                             <p className="bs-ledger-summary">{item.summary}</p>
+                            {(item.tags ?? []).length > 0 ? (
+                              <span
+                                className="bs-tag-list"
+                                style={{ marginTop: 8 }}
+                                aria-label="Story topics"
+                              >
+                                {(item.tags ?? []).slice(0, 3).map((tag) => (
+                                  <span key={tag} className="bs-tag-pill bs-tag-pill--static">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </span>
+                            ) : null}
                           </Link>
                         </li>
                       ))}

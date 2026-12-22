@@ -44,6 +44,7 @@ export type EditorLintIssue = {
     | 'table-width'
     | 'table-size'
     | 'video-incomplete'
+    | 'block-incomplete'
     | 'link-not-https'
     | 'entity-unpublished';
   readonly message: string;
@@ -204,6 +205,140 @@ export function lintStoryDocument(
           kind: 'video-incomplete',
           message: `This video needs ${missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing.at(-1)}` : missing[0]}.`,
         });
+      }
+    }
+    if (name === 'editorialBlock') {
+      const b = (node.attrs.storyBlock ?? {}) as Record<string, unknown>;
+      const type = String(b.type ?? '');
+      const checkInlineRefs = (rawText: unknown) => {
+        if (typeof rawText !== 'string') return;
+        for (const match of rawText.matchAll(/\[ref:([a-z0-9]+(?:-[a-z0-9]+)*)\]/g)) {
+          const id = match[1]!;
+          if (!referenceIds.has(id)) {
+            issues.push({
+              index,
+              kind: 'missing-citation',
+              message: `“${id}” is not attached to this story. Attach the source or remove the citation.`,
+            });
+          }
+        }
+      };
+      if (type === 'callout') {
+        if (!String(b.text ?? '').trim()) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Editorial callout text is empty.',
+          });
+        }
+        checkInlineRefs(b.text);
+      } else if (type === 'image') {
+        const img = (b.image ?? {}) as Record<string, unknown>;
+        if (
+          !String(img.url ?? '').trim() ||
+          !String(img.alt ?? '').trim() ||
+          !String(img.credit ?? '').trim()
+        ) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Image requires a file/URL, alt description, and credit line.',
+          });
+        }
+        checkInlineRefs(b.caption);
+      } else if (type === 'gallery') {
+        const items = Array.isArray(b.items) ? b.items : [];
+        const invalid = items.some((it: { image?: Record<string, unknown> }) => {
+          const img = it?.image ?? {};
+          return (
+            !String(img.url ?? '').trim() ||
+            !String(img.alt ?? '').trim() ||
+            !String(img.credit ?? '').trim()
+          );
+        });
+        if (items.length < 2 || invalid) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Gallery requires 2 to 6 images, each with alt description and credit.',
+          });
+        }
+        checkInlineRefs(b.caption);
+      } else if (type === 'mediaText') {
+        const img = (b.image ?? {}) as Record<string, unknown>;
+        if (
+          !String(img.url ?? '').trim() ||
+          !String(img.alt ?? '').trim() ||
+          !String(img.credit ?? '').trim() ||
+          !String(b.text ?? '').trim()
+        ) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Media & text requires an image (alt + credit) and narrative copy.',
+          });
+        }
+        checkInlineRefs(b.text);
+      } else if (type === 'audio') {
+        if (
+          !String(b.url ?? '').trim() ||
+          !String(b.title ?? '').trim() ||
+          !String(b.credit ?? '').trim()
+        ) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Audio requires a recording URL, title, and credit.',
+          });
+        }
+      } else if (type === 'mapInset') {
+        if (!String(b.entityId ?? '').trim()) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Record map needs a linked archive record.',
+          });
+        }
+      } else if (type === 'figure') {
+        if (!String(b.packetId ?? '').trim() || !String(b.caption ?? '').trim()) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Figure requires a research packet and caption.',
+          });
+        }
+      } else if (type === 'stat' || type === 'primaryDocument') {
+        if (!String(b.packetId ?? '').trim() || !String(b.refId ?? '').trim()) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: `${type === 'stat' ? 'Statistic' : 'Primary document'} requires a research packet and selected item.`,
+          });
+        }
+      } else if (type === 'timeline') {
+        if (!String(b.packetId ?? '').trim()) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Timeline requires a research packet.',
+          });
+        }
+      } else if (type === 'dispute') {
+        const sA = (b.sideA ?? {}) as Record<string, unknown>;
+        const sB = (b.sideB ?? {}) as Record<string, unknown>;
+        if (
+          !String(b.label ?? '').trim() ||
+          !String(sA.sourceLabel ?? '').trim() ||
+          !String(sA.claim ?? '').trim() ||
+          !String(sB.sourceLabel ?? '').trim() ||
+          !String(sB.claim ?? '').trim()
+        ) {
+          issues.push({
+            index,
+            kind: 'block-incomplete',
+            message: 'Disputed account requires a topic label and both source claims.',
+          });
+        }
       }
     }
     node.descendants((child) => {

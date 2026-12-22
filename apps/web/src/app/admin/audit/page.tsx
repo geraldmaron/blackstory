@@ -9,11 +9,14 @@
  */
 import type { Metadata } from 'next';
 import { FacetRail, Pagination, type FacetGroup } from '@repo/ui';
+import { AdminBadge } from '@repo/ui/admin';
 import { DeskToolbar } from '../../../admin/design-system/DeskToolbar';
 import {
   ActiveFilters,
   DeskTitleBar,
   Panel,
+  StatGrid,
+  StatTile,
   type ActiveFilter,
 } from '../../../admin/design-system/ui';
 import { readPostgresOrDegrade } from '../../../admin/lib/canonical-postgres-client';
@@ -26,7 +29,9 @@ import {
   type AuditQuery,
 } from '../../../admin/ops/audit-query';
 import { queryAuditFacets, queryAuditPage } from '../../../admin/ops/audit-store';
-import { AuditTable } from '../../../admin/ops/AuditTable';
+import { AuditEventsTable } from './AuditEventsTable';
+import { formatAuditLabel } from './audit-badges';
+import './audit.css';
 
 export const metadata: Metadata = {
   title: 'Audit log',
@@ -127,23 +132,51 @@ export default async function AuditPage({
       : []),
   ];
   const nextDirection = query.direction === 'asc' ? 'desc' : 'asc';
+  const topCategories = [...facets.category].sort((a, b) => b.count - a.count).slice(0, 3);
 
   return (
     <main className="ds-container ds-page" id="main">
       <DeskTitleBar
         eyebrow="System"
         title="Audit log"
-        meta={<span>{page.total.toLocaleString()} events</span>}
+        meta={
+          <AdminBadge tone={page.total > 0 ? 'accent' : 'muted'}>
+            {page.total.toLocaleString()} events
+          </AdminBadge>
+        }
         description="Append-only record of operator and system actions. Read-only: nothing here replays or undoes a change. The Reason column holds the note behind each transition, release and kill-switch change."
       />
 
       {degradedReason ? (
         <p className="story-review__alert" role="alert">
-          The audit log is unavailable — the operational database did not answer, so this page shows
+          The audit log is unavailable: the operational database did not answer, so this page shows
           nothing rather than a partial history. Reload to retry.{' '}
           <span className="ds-mono">{degradedReason}</span>
         </p>
-      ) : null}
+      ) : (
+        <StatGrid label="Audit activity summary">
+          <StatTile
+            label="Matching events"
+            value={page.total.toLocaleString()}
+            hint={filtersActive ? 'Click to reset all filters' : 'Full append-only trail'}
+            tone={page.total > 0 ? 'default' : 'muted'}
+            {...(filtersActive ? { href: BASE_PATH } : {})}
+          />
+          {topCategories.map((bucket) => {
+            const isActive = (query.categories ?? []).includes(bucket.value);
+            return (
+              <StatTile
+                key={bucket.value}
+                label={formatAuditLabel(bucket.value)}
+                value={bucket.count.toLocaleString()}
+                hint={isActive ? 'Filter active (click to clear)' : 'Filter by category'}
+                tone={isActive ? 'attention' : 'default'}
+                href={toggleAuditFacetHref(BASE_PATH, query, 'categories', bucket.value)}
+              />
+            );
+          })}
+        </StatGrid>
+      )}
 
       <div className="ds-workbench">
         <div className="ds-workbench__rail">
@@ -180,7 +213,7 @@ export default async function AuditPage({
           <ActiveFilters filters={active} clearHref={BASE_PATH} />
 
           <Panel flush label="Audit events">
-            <AuditTable
+            <AuditEventsTable
               rows={page.rows}
               sortHref={auditQueryHref(BASE_PATH, query, { direction: nextDirection })}
               sortDirection={query.direction ?? 'desc'}

@@ -91,14 +91,16 @@ export default async function MergePage({
       <DeskTitleBar
         eyebrow="Canonical catalog"
         title={`Merge ${candidates.length} records`}
-        description="The survivor keeps its own name, kind, and sensitivity. Everything the absorbed records own — claims, relationships, event participation, identifiers, locations, aliases — moves to it."
+        description="The survivor keeps its own name, kind, and sensitivity. Everything the absorbed records own (claims, relationships, event participation, identifiers, locations, aliases) moves to it."
+        actions={
+          <Link className="ds-adm-btn ds-adm-btn--secondary ds-adm-btn--sm" href="/admin/catalog">
+            Back to catalog
+          </Link>
+        }
       />
-      <p>
+      <p className="story-review__notice">
         Nothing is deleted: the absorbed records stay in the archive, marked absorbed, and the merge
         can be reversed from the survivor&rsquo;s page.
-      </p>
-      <p className="story-review__notice">
-        <Link href="/admin/catalog">← Back to catalog</Link>
       </p>
 
       {missing.length > 0 ? (

@@ -7,7 +7,7 @@
  * Unknown citation markers (no resolved number) are dropped from the output.
  */
 import React from 'react';
-import { parseStoryInline, type StoryInlineNode } from '@repo/schemas';
+import { parseStoryInline, type StoryInlineNode } from '@repo/schemas/story-inline';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { EntityLink, humanizeEntityId } from '../entity/EntityLink';

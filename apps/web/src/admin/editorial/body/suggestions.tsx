@@ -114,10 +114,15 @@ export const InsertList = forwardRef<
   }
 >(function InsertList({ query, onPick, onActiveId }, ref) {
   const entries = filterInsertEntries(query);
+  const categoryLabel = {
+    prose: 'Prose',
+    media: 'Media',
+    evidence: 'Archive',
+  } as const;
   return (
     <MenuList
       ref={ref}
-      label="Insert"
+      label="Insert block"
       status={entries.length ? null : `Nothing matches “${query.trim()}”. Esc keeps it as text.`}
       options={entries.map((entry) => ({
         key: entry.id,
@@ -128,7 +133,9 @@ export const InsertList = forwardRef<
             <FontAwesomeIcon icon={entry.icon} className="rd-list__icon" aria-hidden="true" />
             <span className="rd-list__text">
               <span className="rd-list__name">{entry.label}</span>
-              <span className="rd-list__line">{entry.description}</span>
+              <span className="rd-list__line">
+                {categoryLabel[entry.category]} · {entry.description}
+              </span>
             </span>
           </>
         ),

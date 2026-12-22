@@ -2,11 +2,19 @@
 import type { StoryContributorDoc } from '@repo/schemas';
 
 export type CreditRole = StoryContributorDoc['roles'][number];
-export const CREDIT_ROLES: readonly CreditRole[] = ['author', 'researcher', 'editor'];
+export const CREDIT_ROLES: readonly CreditRole[] = [
+  'author',
+  'researcher',
+  'editor',
+  'fact_checker',
+  'visual_editor',
+];
 export const ROLE_LABELS: Record<CreditRole, string> = {
   author: 'Author',
   researcher: 'Researcher',
   editor: 'Editor',
+  fact_checker: 'Fact-checker',
+  visual_editor: 'Visual & data editor',
 };
 
 /** Turns one role on or off. A credit always keeps at least one role. */

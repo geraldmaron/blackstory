@@ -19,11 +19,23 @@ const EXPENSIVE_EXACT = new Set([
   '/archive',
   '/explore',
   '/records',
+  '/law',
+  '/stories',
+  '/presidents',
+  '/lives/explorer',
   '/atlas/catalog',
   '/atlas/lights',
+  '/atlas/photos',
+  '/door/photos',
   '/sitemap.xml',
 ]);
-const EXPENSIVE_PREFIXES = ['/explore/api', '/search/api', '/locate/api'] as const;
+const EXPENSIVE_PREFIXES = [
+  '/explore/api',
+  '/search/api',
+  '/locate/api',
+  '/presidents',
+  '/exhibits',
+] as const;
 
 function normalizePath(pathname: string): string {
   return pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;

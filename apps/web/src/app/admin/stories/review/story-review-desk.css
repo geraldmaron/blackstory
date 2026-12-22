@@ -1,0 +1,103 @@
+/* Story packet review desk polish. Flat matte, tokens only. */
+.story-review-desk__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-4) 0;
+}
+
+.story-review-desk__stat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-border);
+  border-top: var(--ds-border-width-strong) solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: var(--ds-tracking-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    color var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.story-review-desk__stat-btn:hover {
+  border-color: var(--ds-accent);
+  border-top-color: var(--ds-accent-graphic);
+  background: var(--ds-surface-raised);
+}
+
+.story-review-desk__stat-btn.is-active {
+  border-color: var(--ds-accent-graphic);
+  border-top-color: var(--ds-accent-graphic);
+  background: var(--ds-confidence-low-bg);
+  color: var(--ds-confidence-low-fg);
+}
+
+.story-review-desk__stat-btn:focus-visible {
+  outline: var(--ds-border-width-strong) solid var(--ds-accent);
+  outline-offset: var(--ds-focus-offset);
+}
+
+.story-review-desk__stat-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.story-review-desk__reset {
+  margin-left: auto;
+}
+
+.story-review-desk__table tbody tr {
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-entrance),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-entrance);
+}
+
+.story-review-desk__table tbody tr:hover {
+  background: var(--ds-surface-raised);
+}
+
+.story-review-desk__table tbody tr.is-selected {
+  background: var(--ds-surface-raised);
+}
+
+.story-review-desk__table tbody tr.is-selected td:first-child {
+  box-shadow: inset var(--ds-space-1) 0 0 var(--ds-accent-graphic);
+}
+
+.story-review-desk__date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-review-desk__detail-link {
+  margin: 0 0 var(--ds-space-3);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: var(--ds-border-width) solid var(--ds-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.story-review-desk__empty {
+  margin: 0;
+  padding: var(--ds-space-6) var(--ds-space-4);
+  color: var(--ds-ink-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-review-desk__stat-btn,
+  .story-review-desk__table tbody tr {
+    transition: none;
+  }
+}

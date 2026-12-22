@@ -1,0 +1,163 @@
+'use client';
+
+/**
+ * Parallel Federal HBCU & Institutional Funding Ledger for `/presidents`.
+ *
+ * Strictly enforces P-02 Evidence Honesty:
+ * - Only compares administrations within the Modern Audited HBCU Framework (1965 to present)
+ *   on a dollar axis.
+ * - Separates recurring baseline appropriations/obligations from one-time emergency relief
+ *   (HEERF 84.425J) and Capital Financing debt discharge.
+ * - Explains how pre-1965 eras are measured via period-honest statutory regimes rather than
+ *   plotting them as $0 on a modern chart.
+ */
+import React from 'react';
+import Link from 'next/link';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faLandmark } from '@fortawesome/free-solid-svg-icons';
+import {
+  FISCAL_REGIMES,
+  formatUsdCompact,
+  listModernComparableAdministrations,
+} from '../../lib/presidents/presidential-funding';
+
+void React;
+
+export function PresidentsFundingLedger() {
+  const comparable = listModernComparableAdministrations();
+  const maxNcses = Math.max(...comparable.map((r) => r.annualizedNcsesRealUsd), 1);
+
+  return (
+    <section className="bs-pres-funding" aria-labelledby="pres-funding-heading">
+      <header className="bs-pres-funding__head">
+        <p className="bs-kicker bs-kicker--light">
+          <FontAwesomeIcon icon={faLandmark} className="bs-ico bs-ico--copper" aria-hidden="true" />
+          <span>Parallel Fiscal Allocation Ledger · Outside 12-area score arithmetic</span>
+        </p>
+        <h2 id="pres-funding-heading" className="bs-pres-funding__title">
+          Federal HBCU &amp; Black-serving institutional funding
+        </h2>
+        <p className="bs-pres-funding__lead">
+          Congress appropriates funds; presidents propose budgets, sign or veto statutes, and
+          execute agency obligations. Dollar comparisons below are restricted to the Modern Audited
+          HBCU Framework (1965 to present), normalized to Constant FY 2024 USD (OMB Table 10.1
+          nondefense deflator) and % of federal non-defense discretionary outlays (OMB Table 8.1).
+          One-time pandemic relief and debt forgiveness are isolated from recurring baselines.
+        </p>
+      </header>
+
+      <div className="bs-pres-matrix-table-wrap">
+        <table
+          className="bs-pres-matrix-table bs-pres-funding__table"
+          aria-label="Modern audited federal HBCU funding comparison by administration"
+        >
+          <thead>
+            <tr>
+              <th scope="col" className="bs-pres-matrix-table__sticky">
+                Administration (Modern Regime)
+              </th>
+              <th scope="col">Multi-Agency S&amp;E (Real FY24 $/yr)</th>
+              <th scope="col">% Non-Defense Discr.</th>
+              <th scope="col">ED Title III Baseline (Real FY24 $/yr)</th>
+              <th scope="col">Isolated Emergency Relief (Real FY24 $)</th>
+              <th scope="col">Isolated Debt Discharge (Real FY24 $)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparable.map((row) => {
+              const barPct = Math.max(4, Math.round((row.annualizedNcsesRealUsd / maxNcses) * 100));
+              return (
+                <tr key={row.slug}>
+                  <th scope="row" className="bs-pres-matrix-table__sticky">
+                    <Link
+                      href={`/presidents/${row.slug}#fiscal-ledger`}
+                      prefetch={false}
+                      className="bs-pres-card__name-link"
+                    >
+                      <strong>{row.label}</strong>
+                    </Link>
+                    <div className="bs-pres-funding__sub">{row.span}</div>
+                    <p className="bs-pres-funding__note">{row.attributionNote}</p>
+                  </th>
+                  <td>
+                    <div className="bs-pres-funding__val">
+                      {formatUsdCompact(row.annualizedNcsesRealUsd)}/yr
+                    </div>
+                    <div className="bs-pres-funding__bar" aria-hidden="true">
+                      <span style={{ width: `${barPct}%` }} />
+                    </div>
+                    <div className="bs-pres-funding__sub">
+                      NSF/NCSES · {row.ncsesFyCount} audited FY{row.ncsesFyCount === 1 ? '' : 's'}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="bs-pres-funding__val">
+                      {row.avgNcsesShareNddPct.toFixed(3)}%
+                    </div>
+                    <div className="bs-pres-funding__sub">OMB Table 8.1</div>
+                  </td>
+                  <td>
+                    {row.annualizedEdBaselineRealUsd !== undefined ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.annualizedEdBaselineRealUsd)}/yr
+                        </div>
+                        <div className="bs-pres-funding__sub">
+                          Part B + Part F · {row.edBaselineFyCount} FY
+                          {row.edBaselineFyCount === 1 ? '' : 's'}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">Phase 2 backfill</span>
+                    )}
+                  </td>
+                  <td>
+                    {row.isolatedEmergencyRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.isolatedEmergencyRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">HEERF 84.425J (one-time)</div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">None</span>
+                    )}
+                  </td>
+                  <td>
+                    {row.isolatedDebtDischargeRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.isolatedDebtDischargeRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">Enacted Dec. 2020; executed 2021</div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">None</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="bs-pres-funding__regimes">
+        <h3 className="bs-pres-funding__subhead">
+          How earlier presidencies are measured (5 period-honest fiscal regimes)
+        </h3>
+        <div className="bs-pres-eras-grid">
+          {Object.values(FISCAL_REGIMES).map((regime) => (
+            <div key={regime.id} className="bs-pres-era-box">
+              <div className="bs-pres-era-box__top">
+                <strong>{regime.label}</strong>
+                <span>{regime.span}</span>
+              </div>
+              <p>{regime.methodologyNote}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

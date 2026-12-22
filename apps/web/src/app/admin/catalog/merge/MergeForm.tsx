@@ -11,6 +11,7 @@
 import { FormInput, FormButton } from '../../../../admin/design-system/fields';
 import { useActionState, useId, useState } from 'react';
 import Link from 'next/link';
+import { AdminBadge } from '@repo/ui/admin';
 import { mergeEntities } from './actions';
 import { MERGE_INITIAL } from './merge-state';
 import type { MergeCandidate } from '../../../../admin/lib/entity-merge';
@@ -73,14 +74,14 @@ export function MergeForm({
               disabled={Boolean(candidate.absorbedBy)}
             />
             <span>
-              <strong>{candidate.displayName}</strong>
-              <span className="ds-mono entity-merge__choice-id">
-                {candidate.id} · {candidate.kind}
-              </span>
+              <strong>{candidate.displayName}</strong>{' '}
+              <AdminBadge tone="default">{candidate.kind.replaceAll('_', ' ')}</AdminBadge>
+              <span className="ds-mono entity-merge__choice-id">{candidate.id}</span>
               <span className="entity-edit__hint">{weight(candidate)}</span>
               {candidate.absorbedBy ? (
                 <span className="entity-edit__error">
-                  Already absorbed by {candidate.absorbedBy} — it cannot survive or be merged again.
+                  <AdminBadge tone="danger">Absorbed</AdminBadge> Already absorbed by{' '}
+                  {candidate.absorbedBy}; it cannot survive or be merged again.
                 </span>
               ) : null}
             </span>

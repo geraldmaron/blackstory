@@ -1,0 +1,109 @@
+/* Submissions desk and detail framing. Flat matte, tokens only. */
+.submissions__date-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ds-space-1);
+}
+
+.submissions__date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.submissions__detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+}
+
+@media (min-width: 64rem) {
+  .submissions__detail-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.submissions__payload-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.submissions__payload-item {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: var(--ds-border-width) solid var(--ds-border);
+}
+
+.submissions__payload-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.submissions__payload-item dt {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: var(--ds-tracking-mono);
+  text-transform: uppercase;
+  color: var(--ds-ink-subtle);
+}
+
+.submissions__payload-item dd {
+  margin: 0;
+  font-size: var(--ds-text-body-sm);
+  line-height: var(--ds-leading-body);
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.submissions__raw-details {
+  margin-top: var(--ds-space-4);
+  padding-top: var(--ds-space-3);
+  border-top: var(--ds-border-width) solid var(--ds-border);
+}
+
+.submissions__raw-details summary {
+  cursor: pointer;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-caption);
+  color: var(--ds-ink-subtle);
+}
+
+.submissions__raw-details summary:hover {
+  color: var(--ds-accent);
+}
+
+.submissions__raw-pre {
+  margin: var(--ds-space-3) 0 0;
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  line-height: var(--ds-leading-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 28rem;
+  overflow: auto;
+}
+
+.submissions__posture-stack {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.submissions__posture-divider {
+  padding-top: var(--ds-space-4);
+  border-top: var(--ds-border-width) solid var(--ds-border);
+}
+
+.submissions__back-bar {
+  margin: 0 0 var(--ds-space-4);
+}

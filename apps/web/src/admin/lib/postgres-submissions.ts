@@ -169,6 +169,14 @@ function toListItem(row: IntakeRow): SubmissionListItem {
 
 const LIST_COLUMNS = 'id, status, kind, source_url, created_by, created_at, payload';
 
+/** Count quarantined submissions without fetching or parsing payload JSON. */
+export async function countQuarantinedIntakeItems(): Promise<number> {
+  const rows = await queryPostgres<{ readonly total: number }>(
+    `SELECT count(*)::int AS total FROM submissions.intake_items WHERE status = 'quarantined'`,
+  );
+  return Number(rows[0]?.total ?? 0);
+}
+
 /** One page of intake items under the query's filters, plus the unfiltered-page total. */
 export async function queryIntakeItemPage(query: SubmissionQuery): Promise<SubmissionPage> {
   const pageSize = normalizePageSize(query.pageSize);

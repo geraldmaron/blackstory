@@ -4,16 +4,24 @@
  * emphasis and links inline, and images, tables, video and evidence blocks placed in the text.
  * Persistence stays the story contract; `document-adapter.ts` is the only translation.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import { DragHandle } from '@tiptap/extension-drag-handle-react';
+import NodeRange from '@tiptap/extension-node-range';
 import { getMarkRange, type Editor } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import { NodeSelection } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 import ListItem from '@tiptap/extension-list-item';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGripVertical, faPlus } from '@fortawesome/free-solid-svg-icons';
+import type { ThemeImpactPacketView } from '@repo/domain';
 import type { StoryBodyBlockDoc, StoryReferenceDoc } from '@repo/schemas';
 import { parseStoryVideoUrl } from '@repo/schemas/public-stories';
 import { isSafeStoryLinkHref } from '@repo/schemas/story-inline';
+import type { TagListing } from './tags-store';
+import type { RecordMeta } from './studio/tag-suggestions';
+import { StudioNodeProvider, type RegistryFigureListing } from './body/studio-context';
 import { storyToDocument, documentToStory } from './document-adapter';
 import { type EditorLintIssue, type ReferenceInfo } from './editor-lint';
 import {
@@ -35,7 +43,7 @@ import {
   StoryVideo,
 } from './body/extensions';
 import { EditorialLint, lintKey } from './body/lint-plugin';
-import { newVideoBlock, runInsert } from './body/insert';
+import { emptyBlockForType, newVideoBlock, runInsert } from './body/insert';
 import { PickerPopover, RecordPicker } from './body/menus';
 import {
   CitationList,
@@ -50,12 +58,16 @@ import { InsertList, RecordMention, SlashInsert } from './body/suggestions';
 import { SelectionBubble, Toolbar, readToolbarState, type ToolbarActions } from './body/toolbar';
 import './rich-document.css';
 
-/** Evidence blocks a writer can place; the label is what the insert menu shows. */
+/** Evidence & media blocks a writer can place; the label is what the insert menu shows. */
 export const INSERTABLE_BLOCKS: readonly {
   readonly id: StoryBodyBlockDoc['type'];
   readonly label: string;
 }[] = [
+  { id: 'callout', label: 'Editorial callout' },
   { id: 'image', label: 'Image' },
+  { id: 'gallery', label: 'Image gallery' },
+  { id: 'mediaText', label: 'Media & text' },
+  { id: 'audio', label: 'Audio / oral history' },
   { id: 'mapInset', label: 'Record map' },
   { id: 'figure', label: 'Figure' },
   { id: 'stat', label: 'Statistic' },
@@ -87,10 +99,18 @@ function linkTargetAt(editor: Editor, from: number, to: number): LinkTarget {
 }
 
 export function RichDocument({
+  storyId = '',
   body,
   onChange,
   editable,
   references,
+  packets = [],
+  figures = [],
+  availableTags = [],
+  recordMeta = {},
+  defaultCredit = '',
+  defaultRights = 'public_domain',
+  onLinkEntity,
   onEditBlock,
   onInsertBlock,
   onError,
@@ -100,10 +120,18 @@ export function RichDocument({
   onIssues,
   onShowIssues,
 }: {
+  storyId?: string;
   body: StoryBodyBlockDoc[];
   onChange: (body: StoryBodyBlockDoc[]) => void;
   editable: boolean;
   references: StoryReferenceDoc[];
+  packets?: readonly ThemeImpactPacketView[];
+  figures?: readonly RegistryFigureListing[];
+  availableTags?: readonly TagListing[];
+  recordMeta?: Readonly<Record<string, RecordMeta>>;
+  defaultCredit?: string;
+  defaultRights?: 'public_domain' | 'licensed' | 'fair_use';
+  onLinkEntity?: (entityId: string, label?: string) => void;
   onEditBlock: (index: number) => void;
   /** Insert a new evidence block at this body index, or at the end when null. */
   onInsertBlock: (type: StoryBodyBlockDoc['type'], index: number | null) => void;
@@ -112,13 +140,26 @@ export function RichDocument({
   onWarning?: (message: string) => void;
   /** The Cite menu's "Add a new source…": the frame opens its Sources section. */
   onAddReference?: () => void;
-  /** An image file pasted or dropped into the text, with the body index to place it at. */
+  /** Optional override when an image file is pasted or dropped into the text. */
   onImageFile?: (file: File, index: number) => void;
   /** Contract problems in the text, for the frame's Readiness list. Called when they change. */
   onIssues?: (issues: readonly EditorLintIssue[]) => void;
   /** Shows the frame's issue list; when given, the toolbar's "to fix" count becomes a button. */
   onShowIssues?: () => void;
 }) {
+  const [pendingFiles, setPendingFiles] = useState<Record<number, File>>({});
+  const handleHandleAddRef = useRef<HTMLButtonElement | null>(null);
+  const [dragPos, setDragPos] = useState<number | null>(null);
+  const [insertAnchor, setInsertAnchor] = useState<'toolbar' | 'handle'>('toolbar');
+
+  const clearPendingFile = useCallback((index: number) => {
+    setPendingFiles((current) => {
+      if (!(index in current)) return current;
+      const next = { ...current };
+      delete next[index];
+      return next;
+    });
+  }, []);
   const live = useRef({
     onChange,
     onEditBlock,
@@ -181,6 +222,7 @@ export function RichDocument({
         },
       }),
       FlatListItem,
+      NodeRange.configure({ key: null }),
       Citation,
       EntityLink,
       PreserveBlock,
@@ -247,11 +289,43 @@ export function RichDocument({
         const files = [...(event.clipboardData?.files ?? [])].filter((f) =>
           f.type.startsWith('image/'),
         );
-        const place = view.state.selection.$from.index(0) + 1;
-        if (files.length && live.current.onImageFile) {
-          files.forEach((file, i) =>
-            live.current.onImageFile?.(file, Math.min(place + i, live.current.body.length)),
-          );
+        const place = Math.min(view.state.selection.$from.index(0) + 1, live.current.body.length);
+        if (files.length) {
+          if (live.current.onImageFile) {
+            files.forEach((file, i) =>
+              live.current.onImageFile?.(file, Math.min(place + i, live.current.body.length)),
+            );
+            return true;
+          }
+          // Stage each image directly inline as an interactive ImageNodeView without losing the file.
+          const tr = view.state.tr;
+          const schema = view.state.schema;
+          const $from = view.state.selection.$from;
+          const insertPos = $from.depth >= 1 ? $from.after(1) : view.state.selection.to;
+          const nodes = files.map((file) => {
+            const base = emptyBlockForType('image') as Extract<
+              StoryBodyBlockDoc,
+              { type: 'image' }
+            >;
+            return schema.nodes.editorialBlock!.create({
+              storyBlock: {
+                ...base,
+                image: {
+                  ...base.image,
+                  alt: file.name.replace(/\.[^.]+$/, ''),
+                },
+              },
+            });
+          });
+          tr.insert(insertPos, nodes);
+          view.dispatch(tr);
+          setPendingFiles((prev) => {
+            const next = { ...prev };
+            files.forEach((file, i) => {
+              next[place + i] = file;
+            });
+            return next;
+          });
           return true;
         }
         // A single supported video link pasted into an empty paragraph becomes a video block.
@@ -288,13 +362,39 @@ export function RichDocument({
         const files = [...(event.dataTransfer?.files ?? [])].filter((f) =>
           f.type.startsWith('image/'),
         );
-        if (moved || !files.length || !live.current.onImageFile) return false;
+        if (moved || !files.length) return false;
         const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
         const $pos = at ? view.state.doc.resolve(at.pos) : null;
         const place = $pos ? $pos.index(0) + ($pos.depth >= 1 ? 1 : 0) : live.current.body.length;
-        files.forEach((file, i) =>
-          live.current.onImageFile?.(file, Math.min(place + i, live.current.body.length)),
-        );
+        if (live.current.onImageFile) {
+          files.forEach((file, i) =>
+            live.current.onImageFile?.(file, Math.min(place + i, live.current.body.length)),
+          );
+          event.preventDefault();
+          return true;
+        }
+        const insertPos = $pos && $pos.depth >= 1 ? $pos.after(1) : view.state.doc.content.size;
+        const schema = view.state.schema;
+        const nodes = files.map((file) => {
+          const base = emptyBlockForType('image') as Extract<StoryBodyBlockDoc, { type: 'image' }>;
+          return schema.nodes.editorialBlock!.create({
+            storyBlock: {
+              ...base,
+              image: {
+                ...base.image,
+                alt: file.name.replace(/\.[^.]+$/, ''),
+              },
+            },
+          });
+        });
+        view.dispatch(view.state.tr.insert(insertPos, nodes));
+        setPendingFiles((prev) => {
+          const next = { ...prev };
+          files.forEach((file, i) => {
+            next[place + i] = file;
+          });
+          return next;
+        });
         event.preventDefault();
         return true;
       },
@@ -370,133 +470,215 @@ export function RichDocument({
     onLink: () => actions.current.openLink(),
     onRecord: openRecord,
     onCite: () => actions.current.openCite(),
-    onInsert: () => setPanel((open) => (open?.kind === 'insert' ? null : { kind: 'insert' })),
+    onInsert: () => {
+      setInsertAnchor('toolbar');
+      setPanel((open) => (open?.kind === 'insert' ? null : { kind: 'insert' }));
+    },
     onShowIssues,
   };
 
+  const nodeContext = useMemo(
+    () => ({
+      storyId,
+      references,
+      packets,
+      figures,
+      availableTags,
+      recordMeta,
+      defaultCredit,
+      defaultRights,
+      pendingFiles,
+      clearPendingFile,
+      ...(onLinkEntity ? { onLinkEntity } : {}),
+      onEditInInspector: onEditBlock,
+    }),
+    [
+      storyId,
+      references,
+      packets,
+      figures,
+      availableTags,
+      recordMeta,
+      defaultCredit,
+      defaultRights,
+      pendingFiles,
+      clearPendingFile,
+      onLinkEntity,
+      onEditBlock,
+    ],
+  );
+
   const disabled = !editable || !editor;
   return (
-    <div className="editorial-document rd-document">
-      <Toolbar
-        editor={editor}
-        ui={ui}
-        disabled={disabled}
-        actions={toolbarActions}
-        openPanel={panel?.kind ?? null}
-        insertRef={insertButton}
-      />
-      {!editor && <p role="status">Loading story editor…</p>}
-      <EditorContent editor={editor} />
-      {editor && editable ? (
-        <SelectionBubble editor={editor} ui={ui} actions={toolbarActions} />
-      ) : null}
-
-      {editor && panel?.kind === 'link' ? (
-        <LinkPopover editor={editor} target={panel.target} onClose={closePanel} />
-      ) : null}
-      {editor && panel?.kind === 'record' ? (
-        <PickerPopover
-          label="Link a record"
-          placeholder="Search records by name"
-          getRect={() => rangeRect(editor, panel.from, panel.to)}
-          onClose={closePanel}
-        >
-          {(query, list, setActive) => (
-            <RecordPicker
-              ref={list}
-              query={query}
-              onActiveId={setActive}
-              onPick={(hit) => {
-                editor
-                  .chain()
-                  .focus()
-                  .insertContentAt(
-                    { from: panel.from, to: panel.to },
-                    {
-                      type: 'entityLink',
-                      attrs: {
-                        entityId: hit.id,
-                        label: panel.selected || safeLabel(hit.display_name),
-                      },
-                    },
-                  )
-                  .run();
-                setPanel(null);
-              }}
-            />
-          )}
-        </PickerPopover>
-      ) : null}
-      {editor && panel?.kind === 'cite' ? (
-        <PickerPopover
-          label="Cite a source"
-          placeholder="Filter sources"
-          getRect={() => rangeRect(editor, editor.state.selection.from, editor.state.selection.to)}
-          onClose={closePanel}
-        >
-          {(query, list, setActive) => (
-            <CitationList
-              query={query}
-              references={references}
-              listRef={list}
-              onActiveId={setActive}
-              onPick={(refId) => {
-                setPanel(null);
-                insertCitation(editor, refId);
-              }}
-              onAdd={
-                onAddReference
-                  ? () => {
-                      setPanel(null);
-                      onAddReference();
-                    }
-                  : undefined
-              }
-            />
-          )}
-        </PickerPopover>
-      ) : null}
-      {editor && panel?.kind === 'insert' ? (
-        <PickerPopover
-          label="Insert a block"
-          placeholder="Filter blocks"
-          getRect={() => insertButton.current?.getBoundingClientRect() ?? null}
-          ignore={() => insertButton.current}
-          onClose={closePanel}
-        >
-          {(query, list, setActive) => (
-            <InsertList
-              ref={list}
-              query={query}
-              onActiveId={setActive}
-              onPick={(entry) => {
-                setPanel(null);
-                runInsert(editor, entry.id, {
-                  onInsertBlock: (type, index) =>
-                    onInsertBlock(
-                      type,
-                      index === null ? null : Math.min(index, live.current.body.length),
-                    ),
-                });
-              }}
-            />
-          )}
-        </PickerPopover>
-      ) : null}
-      {editor && editable && ui.entity ? (
-        <EntityPopover
+    <StudioNodeProvider value={nodeContext}>
+      <div className="editorial-document rd-document">
+        <Toolbar
           editor={editor}
-          target={ui.entity}
-          onClose={() => {
-            // Step past the atom so the popover closes and typing resumes after it.
-            editor
-              .chain()
-              .focus()
-              .setTextSelection(ui.entity!.pos + 1)
-              .run();
-          }}
+          ui={ui}
+          disabled={disabled}
+          actions={toolbarActions}
+          openPanel={panel?.kind ?? null}
+          insertRef={insertButton}
         />
-      ) : null}
-    </div>
+        {!editor && <p role="status">Loading story editor…</p>}
+        {editor && editable ? (
+          <DragHandle
+            editor={editor}
+            onNodeChange={({ pos }) => {
+              setDragPos(pos);
+            }}
+          >
+            <div className="ds-rd-drag-handle" contentEditable={false}>
+              <button
+                ref={handleHandleAddRef}
+                type="button"
+                className="ds-rd-drag-handle__btn"
+                aria-label="Insert block below"
+                title="Insert block below"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (dragPos !== null) {
+                    const resolved = editor.state.doc.resolve(
+                      Math.min(dragPos + 1, editor.state.doc.content.size),
+                    );
+                    editor.commands.setTextSelection(resolved.pos);
+                  }
+                  setInsertAnchor('handle');
+                  setPanel({ kind: 'insert' });
+                }}
+              >
+                <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+              </button>
+              <span
+                className="ds-rd-drag-handle__btn ds-rd-drag-handle__btn--grip"
+                aria-label="Drag to reorder block"
+                title="Drag to reorder block"
+              >
+                <FontAwesomeIcon icon={faGripVertical} aria-hidden="true" />
+              </span>
+            </div>
+          </DragHandle>
+        ) : null}
+        <EditorContent editor={editor} />
+        {editor && editable ? (
+          <SelectionBubble editor={editor} ui={ui} actions={toolbarActions} />
+        ) : null}
+
+        {editor && panel?.kind === 'link' ? (
+          <LinkPopover editor={editor} target={panel.target} onClose={closePanel} />
+        ) : null}
+        {editor && panel?.kind === 'record' ? (
+          <PickerPopover
+            label="Link a record"
+            placeholder="Search records by name"
+            getRect={() => rangeRect(editor, panel.from, panel.to)}
+            onClose={closePanel}
+          >
+            {(query, list, setActive) => (
+              <RecordPicker
+                ref={list}
+                query={query}
+                onActiveId={setActive}
+                onPick={(hit) => {
+                  editor
+                    .chain()
+                    .focus()
+                    .insertContentAt(
+                      { from: panel.from, to: panel.to },
+                      {
+                        type: 'entityLink',
+                        attrs: {
+                          entityId: hit.id,
+                          label: panel.selected || safeLabel(hit.display_name),
+                        },
+                      },
+                    )
+                    .run();
+                  setPanel(null);
+                }}
+              />
+            )}
+          </PickerPopover>
+        ) : null}
+        {editor && panel?.kind === 'cite' ? (
+          <PickerPopover
+            label="Cite a source"
+            placeholder="Filter sources"
+            getRect={() =>
+              rangeRect(editor, editor.state.selection.from, editor.state.selection.to)
+            }
+            onClose={closePanel}
+          >
+            {(query, list, setActive) => (
+              <CitationList
+                query={query}
+                references={references}
+                listRef={list}
+                onActiveId={setActive}
+                onPick={(refId) => {
+                  setPanel(null);
+                  insertCitation(editor, refId);
+                }}
+                onAdd={
+                  onAddReference
+                    ? () => {
+                        setPanel(null);
+                        onAddReference();
+                      }
+                    : undefined
+                }
+              />
+            )}
+          </PickerPopover>
+        ) : null}
+        {editor && panel?.kind === 'insert' ? (
+          <PickerPopover
+            label="Insert a block"
+            placeholder="Filter blocks"
+            getRect={() =>
+              (insertAnchor === 'handle'
+                ? handleHandleAddRef.current?.getBoundingClientRect()
+                : insertButton.current?.getBoundingClientRect()) ?? null
+            }
+            ignore={() =>
+              insertAnchor === 'handle' ? handleHandleAddRef.current : insertButton.current
+            }
+            onClose={closePanel}
+          >
+            {(query, list, setActive) => (
+              <InsertList
+                ref={list}
+                query={query}
+                onActiveId={setActive}
+                onPick={(entry) => {
+                  setPanel(null);
+                  runInsert(editor, entry.id, {
+                    onInsertBlock: (type, index) =>
+                      onInsertBlock(
+                        type,
+                        index === null ? null : Math.min(index, live.current.body.length),
+                      ),
+                  });
+                }}
+              />
+            )}
+          </PickerPopover>
+        ) : null}
+        {editor && editable && ui.entity ? (
+          <EntityPopover
+            editor={editor}
+            target={ui.entity}
+            onClose={() => {
+              // Step past the atom so the popover closes and typing resumes after it.
+              editor
+                .chain()
+                .focus()
+                .setTextSelection(ui.entity!.pos + 1)
+                .run();
+            }}
+          />
+        ) : null}
+      </div>
+    </StudioNodeProvider>
   );
 }

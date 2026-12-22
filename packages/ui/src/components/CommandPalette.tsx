@@ -37,6 +37,10 @@ export type CommandPaletteItem = {
 export type CommandPaletteProps = {
   readonly open: boolean;
   readonly items: readonly CommandPaletteItem[];
+  /** Live server-fetched matches appended alongside filtered static items without re-filtering. */
+  readonly asyncItems?: readonly CommandPaletteItem[];
+  readonly loading?: boolean;
+  readonly onQueryChange?: (query: string) => void;
   readonly onClose: () => void;
   readonly onSelect: (item: CommandPaletteItem) => void;
   readonly placeholder?: string;
@@ -143,6 +147,9 @@ export function useCommandPaletteHotkey(onOpen: () => void): void {
 export function CommandPalette({
   open,
   items,
+  asyncItems,
+  loading = false,
+  onQueryChange,
   onClose,
   onSelect,
   placeholder = 'Search or jump to…',
@@ -156,7 +163,19 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const results = useMemo(() => filterCommandPaletteItems(items, query), [items, query]);
+  const results = useMemo(() => {
+    const staticMatches = filterCommandPaletteItems(items, query);
+    if (!asyncItems?.length) return staticMatches;
+    const seen = new Set(staticMatches.map((item) => item.id));
+    const merged: CommandPaletteItem[] = [...staticMatches];
+    for (const item of asyncItems) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    }
+    return merged;
+  }, [items, asyncItems, query]);
   const groups = useMemo(() => groupCommandPaletteItems(results), [results]);
   const active = results[Math.min(activeIndex, results.length - 1)];
 
@@ -166,12 +185,13 @@ export function CommandPalette({
     if (open && !node.open) {
       node.showModal();
       setQuery('');
+      onQueryChange?.('');
       setActiveIndex(0);
       inputRef.current?.focus();
     } else if (!open && node.open) {
       node.close();
     }
-  }, [open]);
+  }, [open, onQueryChange]);
 
   // Any keystroke invalidates the previous highlight; the top result is always the safe default.
   useEffect(() => {
@@ -243,14 +263,18 @@ export function CommandPalette({
           {...(active ? { 'aria-activedescendant': `${listboxId}-${active.id}` } : {})}
           placeholder={placeholder}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            onQueryChange?.(next);
+          }}
           onKeyDown={handleKeyDown}
         />
 
         <ul className="ds-command-palette__list" id={listboxId} role="listbox" aria-label={label}>
           {results.length === 0 ? (
             <li className="ds-command-palette__empty" role="presentation">
-              {emptyLabel}
+              {loading ? 'Searching archive…' : emptyLabel}
             </li>
           ) : (
             groups.map((section) => (

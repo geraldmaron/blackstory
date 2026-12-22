@@ -1,24 +1,42 @@
 import { randomUUID } from 'node:crypto';
 import { notFound, redirect } from 'next/navigation';
+import { STORY_LAYOUTS, type StoryLayout } from '@repo/schemas/public-stories';
 import { readStory, listContributors, listStories } from '@/admin/editorial/store';
+import { listTags } from '@/admin/editorial/tags-store';
 import { readVerifiedAdminIdentity } from '@/admin/auth/supabase-server';
 import { queryPostgres } from '@/admin/lib/canonical-postgres-client';
 import { StoryEditor } from '@/admin/editorial/story-editor';
 import type { EditorialStory } from '@repo/schemas';
 import '../stories.css';
 import '../studio.css';
-export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
+
+function parseInitialLayout(raw: string | undefined): StoryLayout {
+  if (raw && (STORY_LAYOUTS as readonly string[]).includes(raw)) {
+    return raw as StoryLayout;
+  }
+  return 'chapter';
+}
+
+export default async function StoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ layout?: string }>;
+}) {
   const identity = await readVerifiedAdminIdentity();
   if (!identity) redirect('/admin/login');
-  const { slug } = await params;
-  // These do not depend on the story, so they load alongside it.
-  const contributors = listContributors(identity.uid);
-  const stories = listStories();
-  const tagsInUse = queryPostgres<{ tag: string }>(
-    'SELECT DISTINCT unnest(tags) AS tag FROM reference.stories ORDER BY 1',
-  );
-  // New stories start with Neo as author; the writer adds themselves from the byline.
-  const neo = (await contributors).find((c) => c.id === 'neo');
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+
+  const initialLayout = parseInitialLayout(query.layout);
+  const initialFormat =
+    initialLayout === 'entry' || initialLayout === 'profile' ? 'entry' : 'chapter';
+
+  const contributorsPromise = listContributors(identity.uid);
+  const storiesPromise = listStories();
+  const tagsPromise = listTags();
+
+  const neo = (await contributorsPromise).find((c) => c.id === 'neo');
   const story: EditorialStory | null =
     slug === 'new'
       ? {
@@ -27,7 +45,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             slug: `draft-${randomUUID().slice(0, 8)}`,
             title: '',
             summary: '',
-            format: 'entry',
+            format: initialFormat,
+            layout: initialLayout,
             publishedAt: new Date().toISOString().slice(0, 10),
             eraLabel: '',
             placeLabel: '',
@@ -45,16 +64,19 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           history: [],
         }
       : await readStory(slug);
+
   if (!story) notFound();
-  const [profiles, relatedRecords, allStories, tags] = await Promise.all([
-    contributors,
+
+  const [profiles, relatedRecords, allStories, canonicalTags] = await Promise.all([
+    contributorsPromise,
     queryPostgres<{ id: string; display_name: string }>(
       'SELECT id,display_name FROM canonical.entities WHERE id=ANY($1::text[])',
       [story.draft.relatedEntityIds],
     ),
-    stories,
-    tagsInUse,
+    storiesPromise,
+    tagsPromise,
   ]);
+
   return (
     <main className="ds-container" id="main">
       <StoryEditor
@@ -62,7 +84,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         profiles={profiles}
         relatedRecords={relatedRecords}
         otherStories={allStories.filter((s) => s.id !== story.draft.id).map((s) => s.slug)}
-        tagsInUse={tags.map((t) => t.tag)}
+        availableTags={canonicalTags}
       />
     </main>
   );
