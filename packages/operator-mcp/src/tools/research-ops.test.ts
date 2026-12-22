@@ -4,6 +4,7 @@ import {
   buildApplyLandscapeCommand,
   buildAuditCommand,
   buildEnrichApplyCommand,
+  buildRecordVerificationCommand,
   buildSelectWaveCommand,
   buildStageBatchCommand,
   buildSweepCommand,
@@ -65,6 +66,48 @@ test('buildEnrichApplyCommand, buildApplyLandscapeCommand, and buildSelectWaveCo
   assert.deepEqual(landscapeApply.args, ['--entity-ids=id-1,id-2']);
   assert.equal(landscapeApply.env.APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY, '1');
 
-  const wave = buildSelectWaveCommand({ tiers: ['tier:T0-stub'], lanes: ['dc-sites'], limit: 25 });
-  assert.deepEqual(wave.args, ['--tiers=tier:T0-stub', '--lanes=dc-sites', '--limit=25']);
+  const wave = buildSelectWaveCommand({
+    tiers: ['tier:T0-stub'],
+    lanes: ['dc-sites'],
+    limit: 500,
+    waveSize: 50,
+    onlyHeld: true,
+  });
+  assert.deepEqual(wave.args, [
+    '--tiers=tier:T0-stub',
+    '--lanes=dc-sites',
+    '--limit=500',
+    '--wave-size=50',
+    '--only-held',
+  ]);
+
+  const batch = buildStageBatchCommand({
+    entityIds: ['id-1'],
+    workDir: '/tmp/work',
+    drafterActor: 'claude-sonnet-wave',
+    drafterFamily: 'anthropic',
+    reviewerBackend: 'agy',
+    reviewerModel: 'gemini-4-neon-medium',
+    apply: true,
+    allowPublish: true,
+    deferCatalogRepublish: true,
+  });
+  assert.ok(batch.args.includes('--reviewer-backend=agy'));
+  assert.ok(batch.args.includes('--reviewer-model=gemini-4-neon-medium'));
+  assert.ok(batch.args.includes('--defer-catalog-republish'));
+  assert.equal(batch.args.includes('--stage-only'), false);
+
+  const verify = buildRecordVerificationCommand({
+    entityIds: ['id-1', 'id-2'],
+    truth: 'unresolved',
+    depth: 'hollow',
+    eligibility: 'hold',
+    holdReason: 'contested date',
+    incrementHoldCycles: true,
+    apply: true,
+  });
+  assert.ok(verify.args.includes('--ids=id-1,id-2'));
+  assert.ok(verify.args.includes('--increment-hold-cycles'));
+  assert.ok(verify.args.includes('--apply'));
+  assert.equal(verify.env.DRY_RUN, '0');
 });

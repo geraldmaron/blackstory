@@ -57,9 +57,20 @@ import {
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import { preReviewTextCheck } from './lib/pre-review-text-check.ts';
 import type { PublicTextPacket } from './lib/public-text-review.ts';
+import {
+  resolveCrossVendorReviewer,
+  reviewerActorIdFor,
+  type ResolvedReviewer,
+  type ReviewerBackend,
+} from './lib/reviewer-exec.ts';
 import { lookupSourceRegisterByUrl } from './lib/source-register.ts';
 import { isReputableSecondaryHost, isTier1Host, isWikipediaHost } from './lib/tier1-sources.ts';
-import { runWebChecks, webCheckKey, webCheckOutcome } from './lib/web-fact-check.ts';
+import {
+  runWebChecks,
+  webCheckKey,
+  webCheckOutcome,
+  type WebCheckSuppliedPage,
+} from './lib/web-fact-check.ts';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPTS, '../../..');
@@ -336,7 +347,18 @@ export async function webCheckHolds(
   kindOf: ReadonlyMap<string, string>,
   workDir: string,
   notes: Record<string, readonly string[]> = {},
+  options: {
+    readonly backend?: ReviewerBackend;
+    readonly model?: string;
+    readonly family?: string;
+    readonly actorId?: string;
+    readonly suppliedPagesByEntity?: ReadonlyMap<string, readonly WebCheckSuppliedPage[]>;
+  } = {},
 ): Promise<Record<string, readonly string[]>> {
+  const backend: ReviewerBackend = options.backend ?? 'codex';
+  const reviewerActorId =
+    options.actorId ??
+    (options.model ? reviewerActorIdFor(backend, options.model, 'web-check') : undefined);
   const held: Record<string, readonly string[]> = Object.fromEntries(
     approved.map((id) => [id, ['the web check did not run for this record']]),
   );
@@ -372,16 +394,29 @@ export async function webCheckHolds(
       settle(record.id, before, ' before, record unchanged');
       return false;
     });
-  await runWebChecks(todo, join(workDir, 'codex'), (record, verdict) => {
-    const line = {
-      id: record.id,
-      textHash: record.textHash,
-      checkKey: webCheckKey(record.textHash),
-      verdict: verdict ?? null,
-    };
-    appendFileSync(file, `${JSON.stringify(line)}\n`);
-    settle(record.id, verdict, '');
-  });
+  await runWebChecks(
+    todo,
+    join(workDir, backend),
+    (record, verdict) => {
+      const line = {
+        id: record.id,
+        textHash: record.textHash,
+        checkKey: webCheckKey(record.textHash),
+        ...(reviewerActorId !== undefined ? { reviewerActorId } : {}),
+        ...(options.family !== undefined ? { reviewerFamily: options.family } : {}),
+        verdict: verdict ?? null,
+      };
+      appendFileSync(file, `${JSON.stringify(line)}\n`);
+      settle(record.id, verdict, '');
+    },
+    {
+      backend,
+      ...(options.model !== undefined ? { model: options.model } : {}),
+      ...(options.suppliedPagesByEntity !== undefined
+        ? { suppliedPagesByEntity: options.suppliedPagesByEntity }
+        : {}),
+    },
+  );
   return held;
 }
 
@@ -429,12 +464,36 @@ async function main(): Promise<void> {
   ];
   const max = Number(flag('max', '50'));
   const workDir = resolve(flag('work-dir'));
-  const drafter = [
-    `--drafter-actor=${flag('drafter-actor')}`,
-    `--drafter-family=${flag('drafter-family')}`,
-  ];
+  const drafterActor = flag('drafter-actor');
+  const drafterFamily = flag('drafter-family');
+  const drafter = [`--drafter-actor=${drafterActor}`, `--drafter-family=${drafterFamily}`];
   const profile = loadResearchProfile(flag('profile', 'black-history'));
-  const reviewer = resolveReviewer(profile);
+  const profileReviewer = resolveReviewer(profile);
+  const reviewer: ResolvedReviewer = resolveCrossVendorReviewer({
+    drafterFamily,
+    requestedBackend: flag('reviewer-backend', 'auto'),
+    requestedModel: flag('reviewer-model', ''),
+    profileDefault: profileReviewer,
+  });
+  const webCheckReviewer: ResolvedReviewer = resolveCrossVendorReviewer({
+    drafterFamily,
+    requestedBackend: flag('web-check-backend', reviewer.backend),
+    requestedModel: flag('web-check-model', reviewer.model),
+    profileDefault: profileReviewer,
+  });
+  const webCheckPagesPath = flag('web-check-pages', '');
+  const suppliedPagesByEntity: Map<string, readonly WebCheckSuppliedPage[]> | undefined =
+    webCheckPagesPath
+      ? new Map(
+          Object.entries(
+            JSON.parse(readFileSync(webCheckPagesPath, 'utf8')) as Record<
+              string,
+              readonly WebCheckSuppliedPage[]
+            >,
+          ),
+        )
+      : undefined;
+  const deferCatalogRepublish = process.argv.includes('--defer-catalog-republish');
   const decisions = flag('preservation-decisions', '');
   if (requested.length === 0 || requested.length > max)
     throw new Error(`${requested.length} ids; this run allows 1 to ${max}`);
@@ -446,9 +505,17 @@ async function main(): Promise<void> {
     startedAt: new Date().toISOString(),
     profileId: profile.id,
     profileVersion: profile.version,
+    drafterActor,
+    drafterFamily,
+    reviewerBackend: reviewer.backend,
+    reviewerModel: reviewer.model,
+    reviewerFamily: reviewer.family,
+    webCheckBackend: webCheckReviewer.backend,
+    webCheckModel: webCheckReviewer.model,
     apply,
     correct,
     stageOnly,
+    deferCatalogRepublish,
     attempted: requested,
   });
   const switches = await query<{ enabled: boolean }>(
@@ -508,8 +575,14 @@ async function main(): Promise<void> {
       `--ids-file=${idsFile}`,
       `--work-dir=${workDir}`,
     ]);
-    console.log('\n== web fact check (Sol) ==');
-    const heldAtWebCheck = await webCheckHolds(requested, kindOf, workDir, webCheckNotes);
+    console.log(`\n== web fact check (${webCheckReviewer.backend}:${webCheckReviewer.model}) ==`);
+    const heldAtWebCheck = await webCheckHolds(requested, kindOf, workDir, webCheckNotes, {
+      backend: webCheckReviewer.backend,
+      model: webCheckReviewer.model,
+      family: webCheckReviewer.family,
+      actorId: reviewerActorIdFor(webCheckReviewer.backend, webCheckReviewer.model, 'web-check'),
+      ...(suppliedPagesByEntity !== undefined ? { suppliedPagesByEntity } : {}),
+    });
     reportWebHolds(heldAtWebCheck);
     const heldCount = Object.keys(heldAtWebCheck).length;
     console.log(
@@ -589,13 +662,16 @@ async function main(): Promise<void> {
     try {
       // Not retried: a second run empties `fresh` before the cache below reads it, and pays again.
       step(
-        `claim review (${reviewer.model})`,
+        `claim review (${reviewer.backend}:${reviewer.model})`,
         `${S}/session-claim-review-codex.ts`,
         [
           `--packets-file=${todoPackets}`,
           `--out=${fresh}`,
-          `--work-dir=${join(workDir, 'codex')}`,
+          `--work-dir=${join(workDir, reviewer.backend)}`,
+          `--backend=${reviewer.backend}`,
           `--model=${reviewer.model}`,
+          `--reviewer-family=${reviewer.family}`,
+          `--reviewer-actor=${reviewer.actorId}`,
         ],
         {},
         false,
@@ -666,13 +742,24 @@ async function main(): Promise<void> {
   step('text packets', text, ['--step=prepare', `--ids-file=${idsFile}`, `--work-dir=${workDir}`]);
   // Not retried: a second run would pay for every record's review again.
   step(
-    `text review (${reviewer.model})`,
+    `text review (${reviewer.backend}:${reviewer.model})`,
     text,
-    ['--step=review', `--work-dir=${workDir}`, `--model=${reviewer.model}`],
+    [
+      '--step=review',
+      `--work-dir=${workDir}`,
+      `--backend=${reviewer.backend}`,
+      `--model=${reviewer.model}`,
+      `--reviewer-actor=${reviewer.actorId}`,
+    ],
     {},
     false,
   );
-  const applyText = ['--step=apply', `--work-dir=${workDir}`, ...drafter];
+  const applyText = [
+    '--step=apply',
+    `--work-dir=${workDir}`,
+    ...drafter,
+    `--reviewer-family=${reviewer.family}`,
+  ];
   const textDry = firstJson(step('text ledger dry run', text, applyText, { DRY_RUN: '1' })) as {
     approved?: string[];
     refused?: unknown[];
@@ -687,14 +774,36 @@ async function main(): Promise<void> {
 
   // Both reviews prove the text matches its sources, not that the sources are right, so the open
   // web is checked before anything publishes.
-  console.log('\n== web fact check (Sol) ==');
-  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir, webCheckNotes);
+  const webActorId = reviewerActorIdFor(
+    webCheckReviewer.backend,
+    webCheckReviewer.model,
+    'web-check',
+  );
+  console.log(`\n== web fact check (${webCheckReviewer.backend}:${webCheckReviewer.model}) ==`);
+  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir, webCheckNotes, {
+    backend: webCheckReviewer.backend,
+    model: webCheckReviewer.model,
+    family: webCheckReviewer.family,
+    actorId: webActorId,
+    ...(suppliedPagesByEntity !== undefined ? { suppliedPagesByEntity } : {}),
+  });
   reportWebHolds(heldAtWebCheck);
   // The publisher reads these verdicts from the ledger; the file in the work directory is a cache.
-  step('web check ledger write', text, ['--step=web-apply', `--work-dir=${workDir}`, ...drafter], {
-    DRY_RUN: '0',
-    PUBLIC_TEXT_REVIEW_APPLY: '1',
-  });
+  step(
+    'web check ledger write',
+    text,
+    [
+      '--step=web-apply',
+      `--work-dir=${workDir}`,
+      ...drafter,
+      `--reviewer-actor=${webActorId}`,
+      `--reviewer-family=${webCheckReviewer.family}`,
+    ],
+    {
+      DRY_RUN: '0',
+      PUBLIC_TEXT_REVIEW_APPLY: '1',
+    },
+  );
   const checked = approved.filter((id) => heldAtWebCheck[id] === undefined);
   if (checked.length === 0) throw new Error('no record passed the web check; nothing to publish');
 
@@ -734,6 +843,36 @@ async function main(): Promise<void> {
     });
   });
   log.published = published;
+
+  if (published.length > 0) {
+    step(
+      'record verification state',
+      `${S}/record-verification-state.ts`,
+      [
+        `--ids=${published.join(',')}`,
+        '--truth=supported',
+        '--depth=adequate',
+        '--eligibility=eligible',
+        `--reviewer-actor=${reviewer.actorId}`,
+        `--reviewer-family=${reviewer.family}`,
+        '--apply',
+      ],
+      { DRY_RUN: '0' },
+    );
+  }
+
+  if (deferCatalogRepublish) {
+    console.log(
+      `\nPublished ${published.length} (catalog republish deferred): ${published.join(', ')}. ` +
+        `Held: ${[...held, ...passing.filter((id) => !eligible.includes(id))].join(', ') || 'none'}.`,
+    );
+    console.log(
+      'Run publish-release-catalog-artifacts.yml once at the end of the 500-record batch, then purge Cloudflare.',
+    );
+    if (unpublished.length > 0)
+      throw new Error(`the publish step failed for ${unpublished.join(', ')}; run them again`);
+    return;
+  }
 
   // Local uploads over about 5 MB are cut off on this machine, so the workflow republishes.
   console.log('\n== catalog republish ==');

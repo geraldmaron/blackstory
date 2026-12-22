@@ -1,17 +1,23 @@
 /**
- * Selects the next bounded enrichment wave from Postgres using operational tags and skip rules.
- * Excludes stable tiers, active holds, escalations, and recently exhausted rows.
+ * Selects the next bounded enrichment batch (up to 500 records, pre-chunked into waves of 50)
+ * from Postgres using the standing verification state (`research.entity_verification_state`)
+ * and operational tags. Skips verified-good records (matching floor version & unexpired), active
+ * holds that exhausted retry cycles, and recently exhausted rows.
  *
  * Usage:
  *   node --conditions development --import tsx packages/ops-data/scripts/select-enrichment-wave.ts \
- *     [--tiers=tier:T0-stub,tier:T1-thin] [--lanes=nrhp-black-heritage] [--limit=50]
+ *     [--tiers=tier:T0-stub,tier:T1-thin] [--lanes=nrhp-black-heritage] [--limit=500] [--wave-size=50] \
+ *     [--include-greenbook] [--only-held] [--legacy-skip-stable]
  */
 import pg from 'pg';
 import { isValidOperationalTag, type OperationalTag } from '@repo/domain';
+import { FLOOR_VERSION } from './lib/enrichment-non-regression.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import {
   DEFAULT_EXHAUSTED_COOLDOWN_DAYS,
+  DEFAULT_MAX_HOLD_CYCLES,
   DEFAULT_WAVE_EXCLUDED_TAGS,
+  LEGACY_WAVE_EXCLUDED_TAGS,
   selectEntitiesForEnrichment,
 } from './lib/entity-enrichment-selector.ts';
 
@@ -20,17 +26,31 @@ function flag(name: string, fallback: string): string {
   return hit === undefined ? fallback : hit.slice(name.length + 3);
 }
 
-const TIERS = flag('tiers', 'tier:T0-stub,tier:T1-thin')
-  .split(',')
-  .map((t) => t.trim())
-  .filter((t): t is OperationalTag => isValidOperationalTag(t));
+const RAW_TIERS = flag('tiers', '').trim();
+const TIERS = RAW_TIERS
+  ? RAW_TIERS.split(',')
+      .map((t) => t.trim())
+      .filter((t): t is OperationalTag => isValidOperationalTag(t))
+  : [];
 
 const LANES = flag('lanes', '')
   .split(',')
   .map((l) => l.trim())
   .filter(Boolean);
 
-const LIMIT = Math.max(1, Math.min(200, Number.parseInt(flag('limit', '50'), 10) || 50));
+const LIMIT = Math.max(1, Math.min(500, Number.parseInt(flag('limit', '50'), 10) || 50));
+const WAVE_SIZE = Math.max(1, Math.min(100, Number.parseInt(flag('wave-size', '50'), 10) || 50));
+const INCLUDE_GREENBOOK = process.argv.includes('--include-greenbook');
+const ONLY_HELD = process.argv.includes('--only-held');
+const LEGACY_SKIP = process.argv.includes('--legacy-skip-stable');
+const PREFER_CAPTURED = !process.argv.includes('--no-prefer-captured');
+const FLOOR = flag('floor-version', FLOOR_VERSION);
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
 
 async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
@@ -39,19 +59,32 @@ async function main(): Promise<void> {
   try {
     const all = await selectEntitiesForEnrichment(pool, {
       ...(LANES.length > 0 ? { lanes: LANES } : {}),
-      requireAnyTags: TIERS,
-      excludeTags: DEFAULT_WAVE_EXCLUDED_TAGS,
+      ...(TIERS.length > 0 ? { requireAnyTags: TIERS } : {}),
+      excludeTags: LEGACY_SKIP ? LEGACY_WAVE_EXCLUDED_TAGS : DEFAULT_WAVE_EXCLUDED_TAGS,
+      excludeLanes: INCLUDE_GREENBOOK || LANES.includes('greenbook') ? [] : ['greenbook'],
       exhaustedCooldownDays: DEFAULT_EXHAUSTED_COOLDOWN_DAYS,
+      skipVerifiedGood: !LEGACY_SKIP,
+      onlyHeldForSecondaryReview: ONLY_HELD,
+      floorVersion: FLOOR,
+      maxHoldCycles: DEFAULT_MAX_HOLD_CYCLES,
+      prioritizeByImpact: true,
+      preferCapturedEvidence: PREFER_CAPTURED,
     });
     const selected = all.slice(0, LIMIT);
+    const waves = chunk(selected, WAVE_SIZE);
     console.log(
       JSON.stringify(
         {
           totalEligible: all.length,
           selectedCount: selected.length,
+          waveCount: waves.length,
+          waveSize: WAVE_SIZE,
+          floorVersion: FLOOR,
+          mode: ONLY_HELD ? 'secondary-review-holds' : 'enrichment-batch',
           tiers: TIERS,
           lanes: LANES,
           entityIds: selected,
+          waves,
         },
         null,
         2,
