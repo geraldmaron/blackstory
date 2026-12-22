@@ -63,10 +63,11 @@ Work outward from the data. Stop at the first layer that is wrong.
    database. The staleness guard only checks that the artifact's `releaseId` matches the live
    active-release pointer — and an in-place backfill does not change the release id, so a stale
    artifact passes that check and keeps serving. **Any ops-data backfill must be followed by an
-   authorized run of `publish-release-catalog-artifacts.ts` under the current publication
-   contract in CLAUDE.md. Do not dispatch a redundant workflow or assume a schedule will
-   repair it.** Verify the artifact itself, not just the database:
-   `…/storage/v1/object/public/public-media/public/releases/{releaseId}/search-index.json`.
+   authorized dispatch of `publish-release-catalog-artifacts.yml` under the current publication
+   contract in CLAUDE.md. Do not run the script locally (it uploads to Supabase Storage, which
+   production no longer reads) or assume a schedule will repair it.** Verify the artifact itself,
+   not just the database: `{APP_PUBLIC_RELEASE_ARTIFACT_BASE_URL}/public/releases/{releaseId}/search-index.json`,
+   using the base URL production is configured with (Cloudflare R2).
 6. **Is the page just stale?** Only after the artifact is confirmed current. `release-scoped-cache.ts`
    holds release-wide reads for 30 minutes and does not watch the database, so a correct fix shows
    an unchanged page for up to half an hour after the artifact republishes. Note this is a

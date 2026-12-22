@@ -67,34 +67,26 @@ Direct writes to `published.*` are only for in-place corrections to records that
 published; new records go through the publisher.
 
 A direct write to `published.release_entities` / `published.search_index` leaves the published
-`entities.json` / `search-index.json` stale — the read-side guard only compares `releaseId`, which
-an in-place correction does not change. Rebuild the graph, then republish **locally**:
-
-```bash
-cd apps/web && set -a && . ./.env.local && set +a && DATABASE_URL="$ADMIN_DATABASE_URL" node --conditions development --import tsx ../../packages/ops-data/scripts/publish-release-catalog-artifacts.ts
-```
-
-The script needs the `blackstory_admin` login: the web role in `DATABASE_URL` is denied on
-`published.release_catalog_publish_watermark`. `docs/research/agent-local-env.md` says which
-login each script needs and how the owner refreshes them.
-
-**Then purge the Cloudflare zone** (`docs/security/cost-resource-controls.md`, "purge after an
-in-place correction"): public documents are edge-cached for an hour, so a corrected record keeps
-its old HTML at Cloudflare until purged. Vercel's own CDN copy refreshes within five minutes by
-itself.
-
-**Then stop. Do not run `gh workflow run publish-release-catalog-artifacts.yml` afterwards.** It
-runs the same script against the same watermark (`published.release_catalog_publish_watermark`),
-so the dispatch is a no-op that spends CI minutes. It has no cron, so a forgotten mutation does
-not self-heal.
-
-**If the local upload fails** (`fetch failed (EPIPE: write EPIPE)` on `entities.json`; uploads
-over about 5 MB from the owner's Mac have been cut off since 2026-11-08), or there is no local
-environment, dispatch the workflow instead and confirm its log says `uploaded`:
+`entities.json` / `search-index.json` stale. The read-side guard only compares `releaseId`, which
+an in-place correction does not change. Rebuild the graph, then republish **through the workflow**:
 
 ```bash
 gh workflow run publish-release-catalog-artifacts.yml --ref main -f force=true
 ```
+
+Confirm its log says `artifact destination: Cloudflare R2` and `uploaded` for both files. Nothing
+runs this on a schedule, so a forgotten write does not fix itself.
+
+**Do not run `publish-release-catalog-artifacts.ts` locally.** Production reads these files from
+Cloudflare R2, and `apps/web/.env.local` has no `R2_*` settings, so a local run uploads to Supabase
+Storage instead. It also marks the shared watermark clean, which hides the miss: a later dispatch
+without `force=true` reports "up to date" and skips. If a local run has already happened, dispatch
+with `force=true`.
+
+**Then purge the Cloudflare zone** (`docs/security/cost-resource-controls.md`, "purge after an
+in-place correction"): public documents are edge-cached for an hour, so a corrected record keeps
+its old HTML at Cloudflare until purged. The site also holds release-wide reads for up to 30
+minutes, so check the page again after that, not only right after the upload.
 
 ## BlackStory research skills
 
