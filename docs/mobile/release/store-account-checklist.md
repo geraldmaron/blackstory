@@ -21,8 +21,8 @@ Owner-ordered checklist. Complete in sequence where noted; do not mark items don
 
 ## 1. Apple Developer Program
 
-- [ ] Enroll at [developer.apple.com/programs](https://developer.apple.com/programs/) under the legal entity that will sign store agreements.
-  - **Owner 2026-07-22:** individual; legal name **Gerald Dagher**; Team ID **`4Q2XU7D33G`** confirmed (already in `eas.json` + AASA).
+- [x] Enroll at [developer.apple.com/programs](https://developer.apple.com/programs/) under the legal entity that will sign store agreements.
+  - **Owner 2026-07-22 / verified 2026-12-22:** individual; legal name **Gerald Dagher**; Team ID **`4Q2XU7D33G`** confirmed (wired in `eas.json` + AASA); App Store Connect record **`6793730696`** (`SKU: 1001`) configured with Explicit App ID `app.blackstory.mobile` (+ Associated Domains), Age Rating `13+`, Privacy Published (`Data Not Collected`), Free pricing, and v1.0 listing metadata.
 - [ ] Enable **phishing-resistant MFA** (hardware security key or platform passkey) on the Apple ID that owns the account.
 - [ ] Record custody: primary owner, recovery contact, and where account recovery codes live (1Password item — not in repo).
 - [x] Note **Team ID** (needed later for `apple-app-site-association` / universal links — MOB-008/MOB-020) — `4Q2XU7D33G`.
@@ -74,7 +74,8 @@ Proposed identifiers (from `apps/mobile/app.config.ts` / MOB-001):
 | Preview (first EAS internal/TestFlight candidate) | `app.blackstory.mobile.preview` | `app.blackstory.mobile.preview` |
 | Production (public store) | `app.blackstory.mobile` | `app.blackstory.mobile` |
 
-- [ ] In **App Store Connect**, confirm `app.blackstory.mobile` (and `.preview` if registering a separate preview app) is unclaimed / available.
+- [x] In **App Store Connect**, confirm `app.blackstory.mobile` (and `.preview` if registering a separate preview app) is unclaimed / available.
+  - **Verified 2026-12-22:** Registered Explicit App ID `app.blackstory.mobile` under Team `4Q2XU7D33G` with **Associated Domains** enabled and linked to App Store Connect app `6793730696`.
 - [ ] In **Play Console**, confirm the same applicationIds are unclaimed.
 - [ ] Register identifiers in both consoles **only after** trademark gate (#5) clears.
 
@@ -84,7 +85,8 @@ Proposed identifiers (from `apps/mobile/app.config.ts` / MOB-001):
 
 ## 5. Trademark and store name collision
 
-- [ ] USPTO Trademark Search (tmsearch.uspto.gov — TESS retired) for **BlackStory** and **Black Story** (and close variants).
+- [x] USPTO Trademark Search (tmsearch.uspto.gov — TESS retired) for **BlackStory** and **Black Story** (and close variants).
+  - **Checked 2026-12-22:** No exact live USPTO federal registrations found for `"BlackStory"` or `"Black Story"` in Classes 9, 41, or 42. Note: Apple App Store Connect reports the exact standalone App Store Name `BlackStory` is already held by another developer in English (U.S.); use a qualified App Store display name (e.g., `BlackStory: US History`) while keeping the home-screen `CFBundleDisplayName` as `BlackStory`.
 - [x] App Store search for name collisions on **BlackStory** / **Black Stories** — agent pass 2026-07-22 (see notes below).
 - [x] Play Store search for name collisions on **BlackStory** / **Black Stories** — agent pass 2026-07-22 (see notes below).
 - [ ] Document owner outcome: proceed, rename subtitle only, or escalate to legal before creating store listings.
