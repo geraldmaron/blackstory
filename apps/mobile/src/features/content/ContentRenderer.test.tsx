@@ -98,15 +98,15 @@ describe('ContentRenderer', () => {
     expect(getByText('Showing cached copy (offline)')).toBeTruthy();
   });
 
-  it('uses the editorial type scale (17/27) for longform body text', async () => {
+  it('uses the editorial type scale (16/25) for longform body text', async () => {
     const { getByText } = await renderPage(BASE_PAGE, { presentation: 'longform' });
     const paragraph = getByText('Body paragraph one.');
-    // The longform paragraph must inherit the shared `editorial` variant (17/27 Newsreader)
-    // rather than a one-off 18/30 override that drifts from the type scale.
+    // The longform paragraph must inherit the shared `editorial` variant (16/25 Newsreader)
+    // rather than a one-off override that drifts from the type scale.
     const flattened = Object.assign({}, ...[paragraph.props.style].flat());
-    expect(flattened.fontSize).toBe(17);
+    expect(flattened.fontSize).toBe(16);
     // Written unscaled: React Native scales lineHeight with the font (see `Text.tsx`).
-    expect(flattened.lineHeight).toBe(27);
+    expect(flattened.lineHeight).toBe(25);
     expect(flattened.fontFamily).toBe('Newsreader-Regular');
   });
 

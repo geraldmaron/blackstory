@@ -56,20 +56,20 @@ export const EASING_STANDARD_CSS = motion.easingStandard;
  */
 export const TYPE_SCALE = {
   /** Web --ds-weight-display 800. Once per screen: a record's name, a story's title. */
-  display: { size: 36, lineHeight: 40, weight: '800', family: 'display' as const },
+  display: { size: 30, lineHeight: 35, weight: '800', family: 'display' as const },
   /** Web --ds-weight-headline 700. Screen and section titles. */
-  headline: { size: 26, lineHeight: 32, weight: '700', family: 'display' as const },
+  headline: { size: 22, lineHeight: 27, weight: '700', family: 'display' as const },
   /** Web --ds-weight-title 650; the nearest loaded Outfit cut is 600. Rows and sub-sections. */
-  title: { size: 20, lineHeight: 26, weight: '600', family: 'display' as const },
-  body: { size: 16, lineHeight: 24, weight: '400', family: 'uiBody' as const },
-  bodyEmphasis: { size: 16, lineHeight: 24, weight: '600', family: 'uiBody' as const },
-  bodySmall: { size: 14, lineHeight: 20, weight: '400', family: 'uiBody' as const },
+  title: { size: 17, lineHeight: 23, weight: '600', family: 'display' as const },
+  body: { size: 15, lineHeight: 22, weight: '400', family: 'uiBody' as const },
+  bodyEmphasis: { size: 15, lineHeight: 21, weight: '600', family: 'uiBody' as const },
+  bodySmall: { size: 13.5, lineHeight: 19, weight: '400', family: 'uiBody' as const },
   caption: { size: 12, lineHeight: 16, weight: '500', family: 'uiBody' as const },
-  editorial: { size: 17, lineHeight: 27, weight: '400', family: 'editorial' as const },
-  /** Web --ds-text-meta 13px, Geist Mono; caps and tracking are applied where it is a label. */
-  meta: { size: 13, lineHeight: 18, weight: '500', family: 'dataMono' as const },
+  editorial: { size: 16, lineHeight: 25, weight: '400', family: 'editorial' as const },
+  /** Compact uppercase Geist Mono caption/kicker scale (11px floor on phone). */
+  meta: { size: 11, lineHeight: 15, weight: '500', family: 'dataMono' as const },
   /** Web --ds-weight-numeral 800. A year or a decade as a graphic. */
-  numeral: { size: 48, lineHeight: 52, weight: '800', family: 'display' as const },
+  numeral: { size: 38, lineHeight: 42, weight: '800', family: 'display' as const },
 } as const;
 
 /**

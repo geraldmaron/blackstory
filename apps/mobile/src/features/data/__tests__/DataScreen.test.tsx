@@ -56,20 +56,20 @@ describe('DataScreen', () => {
     expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
-  it('opens every figure in Plain, with Numbers one tap away and its sources as the receipt', async () => {
+  it('shows each figure directly with an optional data table toggle and sources as the receipt', async () => {
     const { getAllByTestId, queryAllByTestId, getAllByLabelText } = await render(<DataScreen />);
-    const plain = getAllByLabelText(/^Plain, View of /);
-    expect(plain.length).toBeGreaterThan(0);
-    for (const segment of plain) {
-      expect(segment.props.accessibilityState).toEqual({ selected: true });
+    const toggles = getAllByTestId('data-figure-table-toggle');
+    expect(toggles.length).toBeGreaterThan(0);
+    for (const toggle of toggles) {
+      expect(toggle.props.accessibilityState).toEqual({ expanded: false });
     }
     expect(queryAllByTestId('data-figure-numbers')).toHaveLength(0);
-    expect(getAllByTestId('exhibit-receipt').length).toBe(plain.length);
+    expect(getAllByTestId('exhibit-receipt').length).toBe(toggles.length);
 
-    await fireEvent.press(getAllByLabelText(/^Numbers, View of /)[0]!);
+    await fireEvent.press(toggles[0]!);
     expect(getAllByTestId('data-figure-numbers')).toHaveLength(1);
     // The table speaks each value with its label.
-    // The first figure is the census share; its Numbers view lists every census.
+    // The first figure is the census share; its table lists every census.
     expect(getAllByLabelText('1790: 19.3% · 757,208')).toHaveLength(1);
     expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
@@ -143,7 +143,7 @@ describe('DataScreen', () => {
     expect(
       getByLabelText(/Lowest before the Act: Mississippi, 6\.7% before and 59\.8% after/),
     ).toBeTruthy();
-    await fireEvent.press(getByLabelText(`Numbers, View of ${title}`));
+    await fireEvent.press(getByLabelText(`View data table for ${title}`));
     expect(getAllByLabelText('Mississippi: 6.7% before · 59.8% after')).toHaveLength(1);
   });
 

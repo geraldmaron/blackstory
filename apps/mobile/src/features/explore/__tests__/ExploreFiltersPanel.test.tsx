@@ -102,11 +102,11 @@ describe('ExploreFiltersPanel — structure', () => {
     const flat = Array.isArray(resolved)
       ? Object.assign({}, ...resolved.filter(Boolean))
       : resolved;
-    // Not a literal 44: the floor is 44pt on iOS (this suite's jest-expo default) and 48dp on
-    // Android, so the chip has to track whatever `MIN_TOUCH_TARGET` itself resolves to — see
-    // `min-touch-target.test.ts` for the Android=48 proof.
-    expect(flat.minHeight).toBe(MIN_TOUCH_TARGET);
-    expect(flat.minWidth).toBe(MIN_TOUCH_TARGET);
+    // Visual pill is 34pt tall; hitSlop expands the interactive region to meet the platform
+    // `MIN_TOUCH_TARGET` floor (44pt on iOS, 48dp on Android).
+    const hitSlop = typeof places.props.hitSlop === 'number' ? places.props.hitSlop : 0;
+    expect(flat.minHeight + hitSlop * 2).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+    expect(flat.minWidth).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
 
     await fireEvent.press(places);
     expect(onFiltersChange).toHaveBeenCalledWith({ kind: 'places' });

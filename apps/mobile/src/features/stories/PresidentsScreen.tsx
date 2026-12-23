@@ -493,6 +493,8 @@ function PresidentExhibitionCard({
                 <Text
                   variant="caption"
                   numberOfLines={linesForFontScale(1, fontScale, 2)}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.82}
                   maxFontSizeMultiplier={1.15}
                   style={[styles.vectorCellLabel, { color: palette.fg }]}
                 >
@@ -511,6 +513,7 @@ function PresidentExhibitionCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Inspect ${scoredCount} documented evidence areas for ${president.title}`}
+            hitSlop={6}
             onPress={() => {
               triggerSelectionHaptic();
               onInspect(president.slug, null);
@@ -991,6 +994,7 @@ export function PresidentsScreen() {
                   accessibilityRole="radio"
                   accessibilityLabel={`Sort by ${option.label}`}
                   accessibilityState={{ checked: selected }}
+                  hitSlop={6}
                   onPress={() => {
                     triggerSelectionHaptic();
                     setSort(option.id);
@@ -1027,6 +1031,7 @@ export function PresidentsScreen() {
               accessibilityRole="radio"
               accessibilityLabel={`All presidents, ${enrichedPresidents.length}`}
               accessibilityState={{ checked: filter === 'all' }}
+              hitSlop={6}
               onPress={() => {
                 triggerSelectionHaptic();
                 setFilter('all');
@@ -1055,6 +1060,7 @@ export function PresidentsScreen() {
               accessibilityRole="radio"
               accessibilityLabel={`Enslaved others, ${stats.enslavedTotal} presidents`}
               accessibilityState={{ checked: filter === 'enslaved_any' }}
+              hitSlop={6}
               onPress={() => {
                 triggerSelectionHaptic();
                 setFilter(filter === 'enslaved_any' ? 'all' : 'enslaved_any');
@@ -1093,6 +1099,7 @@ export function PresidentsScreen() {
                   accessibilityRole="radio"
                   accessibilityLabel={`${vec.label}, ${count} presidents`}
                   accessibilityState={{ checked: selected }}
+                  hitSlop={6}
                   onPress={() => {
                     triggerSelectionHaptic();
                     setFilter(selected ? 'all' : vec.key);
@@ -1342,10 +1349,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   controlPill: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: 34,
     paddingHorizontal: space['3'],
     paddingVertical: space['1'],
-    borderRadius: radius.sm,
+    borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1486,9 +1493,9 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   footerAction: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: 32,
     paddingHorizontal: space['2'],
-    borderRadius: radius.sm,
+    borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
