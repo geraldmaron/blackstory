@@ -9,6 +9,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -37,6 +39,7 @@ import {
   Accent,
   Button,
   CHROME_MAX_FONT_SCALE,
+  Chip,
   EvidenceGrade,
   ExhibitFrame,
   Image,
@@ -57,11 +60,26 @@ import {
   type NavIconName,
 } from '@/ui';
 import {
+  triggerLightImpact,
+  triggerSelectionHaptic,
+  triggerSuccessHaptic,
+  triggerWarningHaptic,
+} from '@/lib/haptics';
+import { locateNearMe } from '@/lib/spatial';
+import { storyDisplayImageUrl } from '@/lib/story-image';
+import { OpeningFilmPlayer } from './OpeningFilmPlayer';
+import {
   OPENING_ARCHIVE_SENTENCE,
+  OPENING_DECADE_INTERVAL_MS,
+  OPENING_DECADE_STEP,
+  OPENING_END_YEAR,
   OPENING_SCENES,
   OPENING_SKIP_LABEL,
+  OPENING_START_YEAR,
   OPENING_TAGLINE,
   OPENING_TOWN_PROMPT,
+  OPENING_TRY_TOWNS,
+  OPENING_USE_LOCATION_LABEL,
   type OpeningScene,
 } from './opening-scenes';
 import {
@@ -80,6 +98,10 @@ export type OpeningScreenProps = {
   readonly onOpenRoute: (route: `/${string}`) => void;
   /** The last page has been reached: the opening counts as seen. */
   readonly onReachedEnd?: () => void;
+  /** Starts in the native documentary film by default unless Reduce Motion is enabled. */
+  readonly initialMode?: 'film' | 'scenes';
+  /** Guard StatusBar overrides so screens pushed on top keep their own theme icons on Android. */
+  readonly isFocused?: boolean;
 };
 
 /**
@@ -112,6 +134,56 @@ function SceneWord({ scene }: { readonly scene: OpeningScene }) {
   );
 }
 
+/**
+ * Archive span counter on Scene 1: steps smoothly by decades from 1619 to 2026 over ~2.4s while
+ * Scene 1 is active, and settles immediately at "1619 to 2026" when Reduce Motion is enabled.
+ */
+function DecadeCounter({
+  active,
+  reduceMotion,
+}: {
+  readonly active: boolean;
+  readonly reduceMotion: boolean;
+}) {
+  const [year, setYear] = useState(OPENING_START_YEAR);
+  const done = year >= OPENING_END_YEAR;
+  const settled = reduceMotion || done;
+
+  useEffect(() => {
+    if (reduceMotion || !active || done) return;
+    const timer = setInterval(() => {
+      setYear((current) => Math.min(OPENING_END_YEAR, current + OPENING_DECADE_STEP));
+    }, OPENING_DECADE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [active, reduceMotion, done]);
+
+  const display = settled ? `${OPENING_START_YEAR} to ${OPENING_END_YEAR}` : String(year);
+
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={`Archive span: ${OPENING_START_YEAR} to ${OPENING_END_YEAR}`}
+      style={styles.decadeRow}
+      testID="opening-decade-counter"
+    >
+      <View
+        style={[styles.decadeRule, { backgroundColor: MAP_ACCENT }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
+      <View style={styles.decadeText}>
+        <Text variant="meta" style={styles.decadeKicker}>
+          Archive span
+        </Text>
+        <Text variant="title" isHeading={false} style={styles.decadeValue}>
+          {display}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 /** One record on a paper slip: its photograph, its name, where it is, and one claim. */
 function RecordSlip({
   recordId,
@@ -139,7 +211,7 @@ function RecordSlip({
         receipt={image.credit ? <Receipt source={image.credit} /> : undefined}
       >
         <Image
-          source={image.url}
+          source={storyDisplayImageUrl(image.url, 400)}
           alt={image.alt ?? entity.displayName}
           aspectRatio={3 / 2}
           fallback={{ entityName: entity.displayName, reason: 'pending-rights-review' }}
@@ -181,18 +253,22 @@ function RecordSlip({
   );
 }
 
-/** The town field: typed text only, looked up once, kept nowhere (see town-lookup.ts). */
+/** The town field: typed text or 1-tap on-device location handoff to the Archive map. */
 function TownSlip({
   transport,
   onOpenRecord,
+  onOpenNearbyArchive,
 }: {
   readonly transport: TownTransport | undefined;
   readonly onOpenRecord: (entityId: string) => void;
+  readonly onOpenNearbyArchive: () => void;
 }) {
   const theme = useThemeColors();
   const [draft, setDraft] = useState('');
   const [asked, setAsked] = useState<string | undefined>(undefined);
   const [answer, setAnswer] = useState<TownAnswer | 'loading' | undefined>(undefined);
+  const [locating, setLocating] = useState(false);
+  const [locationFeedback, setLocationFeedback] = useState<string | null>(null);
   // The latest question wins; an answer to an earlier one, or to a page that has gone, is dropped.
   const latest = useRef(0);
   useEffect(
@@ -202,10 +278,11 @@ function TownSlip({
     [],
   );
 
-  function submit() {
-    const town = normalizeTown(draft);
+  function runLookup(raw: string) {
+    const town = normalizeTown(raw);
     if (!town || !transport) return;
     Keyboard.dismiss();
+    setLocationFeedback(null);
     const ticket = (latest.current += 1);
     setAsked(town);
     setAnswer('loading');
@@ -214,16 +291,44 @@ function TownSlip({
     });
   }
 
+  function submit() {
+    runLookup(draft);
+  }
+
+  function handleTryTown(town: string) {
+    triggerSelectionHaptic();
+    setDraft(town);
+    runLookup(town);
+  }
+
+  async function handleUseMyLocation() {
+    triggerLightImpact();
+    Keyboard.dismiss();
+    setLocationFeedback(null);
+    setLocating(true);
+    const outcome = await locateNearMe();
+    if (latest.current === -1) return;
+    setLocating(false);
+    if (outcome.kind === 'ok') {
+      triggerSuccessHaptic();
+      onOpenNearbyArchive();
+      return;
+    }
+    triggerWarningHaptic();
+    setLocationFeedback(outcome.message);
+  }
+
   // iOS ignores the live region below, so the settled answer is also announced.
   const settled = answer && answer !== 'loading' ? answer : undefined;
   useAnnounceOnChange(
-    settled?.kind === 'found'
-      ? `${settled.records.length} ${settled.records.length === 1 ? 'record names' : 'records name'} ${asked}`
-      : settled?.kind === 'none'
-        ? `No record names ${asked} yet. That means it isn’t researched yet, not that nothing happened there.`
-        : settled?.kind === 'failed'
-          ? 'The archive didn’t answer. Check the connection and try again.'
-          : null,
+    locationFeedback ??
+      (settled?.kind === 'found'
+        ? `${settled.records.length} ${settled.records.length === 1 ? 'record names' : 'records name'} ${asked}`
+        : settled?.kind === 'none'
+          ? `No record names ${asked} yet. That means it isn’t researched yet, not that nothing happened there.`
+          : settled?.kind === 'failed'
+            ? 'The archive didn’t answer. Check the connection and try again.'
+            : null),
   );
 
   return (
@@ -243,14 +348,32 @@ function TownSlip({
         maxLength={TOWN_MAX_LENGTH}
         autoCorrect={false}
         autoCapitalize="words"
-        // No autofill, no suggestions, no location: what is typed is the whole input.
+        // No autofill, no suggestions: what is typed is the whole input.
         autoComplete="off"
         textContentType="none"
         spellCheck={false}
         style={[styles.input, { color: theme.ink, borderColor: theme.borderControl }]}
         testID="opening-town-input"
       />
-      <View style={styles.start}>
+      <View style={styles.trySection}>
+        <Text variant="caption" colorRole="inkMuted">
+          Try a place
+        </Text>
+        <View style={styles.tryRow}>
+          {OPENING_TRY_TOWNS.map((town) => (
+            <Chip
+              key={town}
+              label={town}
+              selected={asked === town}
+              onPress={() => handleTryTown(town)}
+              accessibilityLabel={`Try ${town}`}
+              accessibilityHint={`Looks up archive records for ${town}`}
+              testID={`opening-try-town-${town.toLowerCase()}`}
+            />
+          ))}
+        </View>
+      </View>
+      <View style={styles.townActions}>
         <Button
           label="Look it up"
           variant="primary"
@@ -259,13 +382,28 @@ function TownSlip({
           loading={answer === 'loading'}
           onPress={submit}
         />
+        <Button
+          label={OPENING_USE_LOCATION_LABEL}
+          variant="secondary"
+          density="compact"
+          loading={locating}
+          disabled={locating}
+          onPress={() => void handleUseMyLocation()}
+          accessibilityHint="Finds documented history near you and opens the archive map"
+          testID="opening-use-location"
+        />
       </View>
       <Text variant="caption" colorRole="inkMuted">
-        What you type goes to the archive’s search once and isn’t kept. This doesn’t use your
-        location.
+        Typed towns search the archive once and aren’t kept. Your location stays on this device and
+        is never sent to a server.
       </Text>
 
       <View accessibilityLiveRegion="polite" style={styles.answer}>
+        {locationFeedback ? (
+          <Text variant="bodySmall" colorRole="inkMuted" testID="opening-location-feedback">
+            {locationFeedback}
+          </Text>
+        ) : null}
         {answer && answer !== 'loading' && answer.kind === 'found' ? (
           <>
             <Text variant="bodyEmphasis">Records that name {asked}</Text>
@@ -322,13 +460,32 @@ const CONTENTS: readonly {
       line: destination.description ?? '',
     };
   }),
+  {
+    title: '3D Exhibits',
+    route: '/exhibits',
+    icon: 'invention',
+    line: 'Interactive patent models and spatial plates built from primary filings.',
+  },
 ];
+
+/**
+ * Android ignores ScrollView's `automaticallyAdjustKeyboardInsets`, so the pager needs
+ * KeyboardAvoidingView (`height`) to keep the town input and submit button above the IME;
+ * iOS keeps `behavior` undefined to avoid double-padding on top of `automaticallyAdjustKeyboardInsets`.
+ */
+export function openingKeyboardAvoidingBehavior(
+  os: typeof Platform.OS = Platform.OS,
+): 'height' | undefined {
+  return os === 'android' ? 'height' : undefined;
+}
 
 export function OpeningScreen({
   onDone,
   onOpenRecord,
   onOpenRoute,
   onReachedEnd,
+  initialMode,
+  isFocused = true,
 }: OpeningScreenProps) {
   const theme = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -336,6 +493,11 @@ export function OpeningScreen({
   const { width } = useWindowDimensions();
   const pager = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
+  const [filmFailed, setFilmFailed] = useState(false);
+  const [mode, setMode] = useState<'film' | 'scenes'>(
+    () => initialMode ?? (reduceMotion ? 'scenes' : 'film'),
+  );
+  const showFilm = mode === 'film' && !reduceMotion && !filmFailed;
   const [deps, setDeps] = useState<EntityDataDeps | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -367,9 +529,27 @@ export function OpeningScreen({
     setPage(Math.round(event.nativeEvent.contentOffset.x / Math.max(1, width)));
   }
 
+  if (showFilm) {
+    return (
+      <View style={[styles.root, { backgroundColor: brandCore.ebonyInk }]}>
+        {isFocused ? <StatusBar style="light" /> : null}
+        <OpeningFilmPlayer
+          onSkip={onDone}
+          onSwitchToScenes={() => setMode('scenes')}
+          onOpenNearbyArchive={() => onOpenRoute('/archive')}
+          onFinished={onReachedEnd}
+          onPlaybackError={() => {
+            setFilmFailed(true);
+            setMode('scenes');
+          }}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: brandCore.ebonyInk }]}>
-      <StatusBar style={onInk ? 'light' : 'auto'} />
+      {isFocused ? <StatusBar style={onInk ? 'light' : 'auto'} /> : null}
       <View
         style={[
           styles.top,
@@ -414,69 +594,117 @@ export function OpeningScreen({
         </Pressable>
       </View>
 
-      <ScrollView
-        ref={pager}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        onMomentumScrollEnd={handleSettle}
-        testID="opening-pager"
+      <KeyboardAvoidingView
+        style={styles.pagerContainer}
+        behavior={openingKeyboardAvoidingBehavior()}
+        testID="opening-keyboard-avoiding"
       >
-        {OPENING_SCENES.map((item, index) => (
-          <ScrollView
-            key={item.id}
-            style={[{ width }, index === lastIndex ? { backgroundColor: theme.canvas } : undefined]}
-            contentContainerStyle={styles.page}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            // The town field sits low on its page; without this the keyboard covers it on iOS.
-            automaticallyAdjustKeyboardInsets
-            // Only the page on screen is read; the others are a swipe away, not in the way.
-            accessibilityElementsHidden={index !== page}
-            importantForAccessibility={index === page ? 'auto' : 'no-hide-descendants'}
-          >
-            {item.kind === 'country' ? (
-              <>
-                <Logo variant="lockup" size={220} />
-                <Text variant="headline" isHeading>
-                  {OPENING_TAGLINE}
-                </Text>
-                <Text variant="editorial">{OPENING_ARCHIVE_SENTENCE}</Text>
-                <View>
-                  {CONTENTS.map((row, rowIndex) => (
-                    <LedgerRow
-                      key={row.route}
-                      title={row.title}
-                      summary={row.line}
-                      leading={<NavIcon name={row.icon} size={20} />}
-                      showChevron
-                      showDivider={rowIndex < CONTENTS.length - 1}
-                      onPress={() => onOpenRoute(row.route)}
-                    />
-                  ))}
-                </View>
-              </>
-            ) : (
-              <>
-                <SceneWord scene={item} />
-                {item.sentence ? (
-                  <Text variant="editorial" style={styles.onInk}>
-                    {item.sentence}
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onMomentumScrollEnd={handleSettle}
+          testID="opening-pager"
+        >
+          {OPENING_SCENES.map((item, index) => (
+            <ScrollView
+              key={item.id}
+              style={[
+                { width },
+                index === lastIndex ? { backgroundColor: theme.canvas } : undefined,
+              ]}
+              contentContainerStyle={styles.page}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              // The town field sits low on its page; without this the keyboard covers it on iOS.
+              automaticallyAdjustKeyboardInsets
+              // Only the page on screen is read; the others are a swipe away, not in the way.
+              accessibilityElementsHidden={index !== page}
+              importantForAccessibility={index === page ? 'auto' : 'no-hide-descendants'}
+            >
+              {item.kind === 'country' ? (
+                <>
+                  <Logo variant="lockup" size={220} />
+                  <Text variant="headline" isHeading>
+                    {OPENING_TAGLINE}
                   </Text>
-                ) : null}
-                {item.kind === 'record' && item.recordId ? (
-                  <RecordSlip recordId={item.recordId} deps={deps} onOpenRecord={onOpenRecord} />
-                ) : null}
-                {item.kind === 'town' ? (
-                  <TownSlip transport={deps?.transport} onOpenRecord={onOpenRecord} />
-                ) : null}
-              </>
-            )}
-          </ScrollView>
-        ))}
-      </ScrollView>
+                  <Text variant="editorial">{OPENING_ARCHIVE_SENTENCE}</Text>
+                  <View>
+                    {CONTENTS.map((row, rowIndex) => (
+                      <LedgerRow
+                        key={row.route}
+                        title={row.title}
+                        summary={row.line}
+                        leading={<NavIcon name={row.icon} size={20} />}
+                        showChevron
+                        showDivider={rowIndex < CONTENTS.length - 1}
+                        onPress={() => onOpenRoute(row.route)}
+                      />
+                    ))}
+                  </View>
+                </>
+              ) : (
+                <>
+                  {item.kind === 'word' ? (
+                    <View style={styles.wordmark}>
+                      <Logo variant="lockup" size={144} forceScheme="dark" />
+                    </View>
+                  ) : null}
+                  {item.travelLabel ? (
+                    <View style={styles.travelRow} testID={`opening-travel-${item.id}`}>
+                      <View
+                        style={[styles.travelRule, { backgroundColor: MAP_ACCENT }]}
+                        accessibilityElementsHidden
+                        importantForAccessibility="no"
+                      />
+                      <Text variant="meta" style={styles.travelText}>
+                        {item.travelLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <SceneWord scene={item} />
+                  {item.kind === 'word' ? (
+                    <DecadeCounter active={page === 0} reduceMotion={reduceMotion} />
+                  ) : null}
+                  {item.sentence ? (
+                    <Text variant="editorial" style={styles.onInk}>
+                      {item.sentence}
+                    </Text>
+                  ) : null}
+                  {item.kind === 'word' && !reduceMotion && !filmFailed ? (
+                    <View style={styles.watchFilmRow}>
+                      <Button
+                        label="Watch opening film"
+                        variant="secondary"
+                        density="compact"
+                        onPress={() => {
+                          triggerLightImpact();
+                          setMode('film');
+                        }}
+                        accessibilityHint="Plays the documentary opening film"
+                        testID="opening-watch-film"
+                      />
+                    </View>
+                  ) : null}
+                  {item.kind === 'record' && item.recordId ? (
+                    <RecordSlip recordId={item.recordId} deps={deps} onOpenRecord={onOpenRecord} />
+                  ) : null}
+                  {item.kind === 'town' ? (
+                    <TownSlip
+                      transport={deps?.transport}
+                      onOpenRecord={onOpenRecord}
+                      onOpenNearbyArchive={() => onOpenRoute('/archive')}
+                    />
+                  ) : null}
+                </>
+              )}
+            </ScrollView>
+          ))}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <View
         style={[
@@ -487,38 +715,52 @@ export function OpeningScreen({
             borderTopColor: theme.border,
           },
         ]}
+        testID="opening-footer"
       >
-        {page > 0 ? (
-          <Button
-            label="Back"
-            variant="ghost"
-            density="compact"
-            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-            accessibilityLabel={`Back to ${OPENING_SCENES[page - 1]!.heading}`}
-            onPress={() => goTo(page - 1)}
-          />
-        ) : (
-          <View />
-        )}
-        {page < lastIndex ? (
-          <Button
-            label="Next"
-            variant="primary"
-            density="compact"
-            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-            accessibilityLabel={`Next: ${OPENING_SCENES[page + 1]!.heading}`}
-            onPress={() => goTo(page + 1)}
-            testID="opening-next"
-          />
-        ) : (
-          <Button
-            label="Enter the archive"
-            variant="primary"
-            density="compact"
-            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-            onPress={onDone}
-          />
-        )}
+        <View style={styles.bottomLeft}>
+          {page > 0 ? (
+            <Button
+              label="Back"
+              variant="ghost"
+              density="compact"
+              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+              accessibilityLabel={`Back to ${OPENING_SCENES[page - 1]!.heading}`}
+              onPress={() => goTo(page - 1)}
+              testID="opening-back"
+            />
+          ) : null}
+        </View>
+        <Text
+          variant="meta"
+          colorRole="inkMuted"
+          maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+          style={styles.stepCounter}
+          testID="opening-step-counter"
+        >
+          {`${page + 1} / ${OPENING_SCENES.length}`}
+        </Text>
+        <View style={styles.bottomRight}>
+          {page < lastIndex ? (
+            <Button
+              label="Next"
+              variant="accent"
+              density="compact"
+              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+              accessibilityLabel={`Next: ${OPENING_SCENES[page + 1]!.heading}`}
+              onPress={() => goTo(page + 1)}
+              testID="opening-next"
+            />
+          ) : (
+            <Button
+              label="Enter the archive"
+              variant="primary"
+              density="compact"
+              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+              onPress={onDone}
+              testID="opening-enter"
+            />
+          )}
+        </View>
       </View>
     </View>
   );
@@ -526,6 +768,7 @@ export function OpeningScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  pagerContainer: { flex: 1 },
   onInk: { color: MAP_INK },
   top: {
     flexDirection: 'row',
@@ -556,6 +799,48 @@ const styles = StyleSheet.create({
     gap: space['3'],
     padding: space['3'],
   },
+  wordmark: {
+    alignItems: 'flex-start',
+  },
+  decadeRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: space['3'],
+  },
+  decadeRule: {
+    width: 2,
+  },
+  decadeText: {
+    gap: space['1'],
+  },
+  decadeKicker: {
+    color: MAP_INK_MUTED,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  decadeValue: {
+    color: MAP_INK,
+    fontVariant: ['tabular-nums'],
+  },
+  watchFilmRow: {
+    alignItems: 'flex-start',
+    paddingTop: space['1'],
+  },
+  travelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  travelRule: {
+    width: space['4'],
+    height: 1.5,
+  },
+  travelText: {
+    color: MAP_ACCENT,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
   claim: {
     gap: space['2'],
   },
@@ -566,14 +851,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['3'],
     fontSize: typeScale.body.size,
   },
-  start: { alignItems: 'flex-start' },
+  trySection: {
+    gap: space['2'],
+  },
+  tryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
+  },
+  townActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space['2'],
+  },
   answer: { gap: space['1'] },
   bottom: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space['2'],
     paddingHorizontal: space['4'],
     paddingTop: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  bottomLeft: {
+    minWidth: 72,
+    alignItems: 'flex-start',
+  },
+  stepCounter: {
+    fontVariant: ['tabular-nums'],
+  },
+  bottomRight: {
+    flexShrink: 0,
+    alignItems: 'flex-end',
   },
 });

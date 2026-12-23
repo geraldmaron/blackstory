@@ -5,7 +5,7 @@
 export const THEMES_INTRO = {
   kicker: 'Impact',
   title: 'Themes',
-  lede: 'Policy-impact reading room: canonical questions with cited packets, gap labels, and explicit juxtaposition (not causation). Coverage is incomplete by design.',
+  lede: 'Policy-impact collections: canonical questions with cited packets, gap labels, and explicit juxtaposition (not causation). Coverage is incomplete by design.',
 } as const;
 
 export const THEMES_METHOD = {
@@ -15,17 +15,16 @@ export const THEMES_METHOD = {
 } as const;
 
 export const THEMES_CATALOG = {
-  p0Title: 'Themes with live packets',
+  p0Title: 'Published collections',
   p0Lede:
     'Redlining and drug policy packets connect primary records to measured outcomes while keeping geography, time, and evidentiary limits visible.',
   p1Title: 'Coming next',
-  p1Lede: 'Priority P1 themes with researched packets on device. Warehouse refresh comes later.',
+  p1Lede: 'Additional collections in this release. More packets will be added in future updates.',
   searchPlaceholder: 'Search themes…',
   emptyTitle: 'No themes matched',
   emptyBody: 'Try a broader keyword.',
   emptyAction: 'Clear search',
-  seedNote:
-    'On-device curated fixture from researched theme-impact packets. Live warehouse refresh needs a mobile Themes API.',
+  seedNote: 'This collection is stored on your device and updated with app releases.',
 } as const;
 
 export const THEMES_DETAIL = {

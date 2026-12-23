@@ -155,12 +155,13 @@ describe('ContentRenderer', () => {
     expect(getByText('Some content was skipped')).toBeTruthy();
   });
 
-  it('renders related entities and cited facts with human labels, not raw entity ids', async () => {
-    const { getAllByText, getByText, queryByText } = await renderPage(BASE_PAGE);
+  it('renders related entities with human labels and omits raw internal entity and fact ids', async () => {
+    const { getAllByText, queryByText } = await renderPage(BASE_PAGE);
     expect(getAllByText('Archive record').length).toBeGreaterThanOrEqual(1);
     expect(queryByText('ent_a')).toBeNull();
     expect(queryByText('ent_b')).toBeNull();
-    expect(getByText('BB-F-000001')).toBeTruthy();
+    expect(queryByText('BB-F-000001')).toBeNull();
+    expect(queryByText(/Cited facts/)).toBeNull();
   });
 
   it('labels known related entities with display name and kind · place', async () => {

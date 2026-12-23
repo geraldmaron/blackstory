@@ -6,7 +6,7 @@
  * Theme resolution follows the web bootstrap: explicit OS light/dark when
  * available; Archive Paper (light) when the scheme is null or unspecified.
  */
-import { Platform, useColorScheme, type ColorSchemeName, type ViewStyle } from 'react-native';
+import { Platform, useColorScheme, type ViewStyle } from 'react-native';
 import {
   brandCore,
   confidenceColors,
@@ -29,6 +29,13 @@ import {
 } from './generated/typography.generated';
 import { logoConstraints } from './generated/logo.generated';
 import { getFloatShadowStyle } from './elevation';
+import {
+  resolveThemeName,
+  ThemePreferenceProvider,
+  useThemePreference,
+  useThemePreferenceContext,
+  type ThemePreference,
+} from './theme-preference';
 
 export {
   brandCore,
@@ -45,11 +52,15 @@ export {
   typeScale,
   logoConstraints,
   getFloatShadowStyle,
+  resolveThemeName,
+  ThemePreferenceProvider,
+  useThemePreference,
 };
 export type {
   ConfidenceLevel,
   StatusName,
   ThemeName,
+  ThemePreference,
   ThemeRole,
   RadiusKey,
   SpaceKey,
@@ -84,20 +95,17 @@ export const Z_LAYER = {
 } as const;
 
 /**
- * Resolves theme from an OS color scheme value. Matches web bootstrap:
- * explicit `light` / `dark` when set; Archive Paper (light) when null or
- * unspecified — no v5 dark-cockpit default outside the map plate
- * (`docs/decisions-carryover.md`, "Map stack": the fixed dark register is
- * scoped to the map plate).
+ * Resolves the active theme name: honors an explicit in-app `light` or `dark`
+ * preference first, and falls back to the system color scheme when set to
+ * `system` or rendered outside `ThemePreferenceProvider`.
  */
-export function resolveThemeName(scheme: ColorSchemeName | null | undefined): ThemeName {
-  if (scheme === 'dark') return 'dark';
-  return 'light';
-}
-
-/** Resolves the active theme name from the system color scheme. */
 export function useThemeName(): ThemeName {
-  return resolveThemeName(useColorScheme());
+  const ctx = useThemePreferenceContext();
+  const systemScheme = useColorScheme();
+  if (ctx && (ctx.preference === 'light' || ctx.preference === 'dark')) {
+    return ctx.preference;
+  }
+  return resolveThemeName(systemScheme);
 }
 
 /** The shadow of a sheet floating over the map, the only shadow in the app. */

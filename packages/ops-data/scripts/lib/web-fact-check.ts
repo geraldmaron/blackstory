@@ -301,6 +301,6 @@ export async function runWebChecks(
       }
       onResult(record, verdict);
     },
-    { concurrency: 4 },
+    { concurrency },
   );
 }

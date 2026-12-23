@@ -113,12 +113,9 @@ const appName = APP_NAMES[APP_VARIANT];
 // (see src/security/bootstrap.ts). Corrections open the web form instead. Set per
 // EAS profile via the non-secret `env` blocks in eas.json; a production build
 // is rejected above if handed a cleartext (http) origin.
-// `api.blackstory.app` is the host the published contract advertises
-// (`apps/api-public/openapi/public-v1.openapi.yaml`). It is NOT provisioned yet — neither it nor
-// the old `api.blackbook.app` resolves in DNS (checked 2026-09-07), and `blackbook.app` itself
-// resolves to registrar parking, not to this product. A production build pointed at the old host
-// could not have reached the API at all. Provisioning the real host is an owner gate; naming the
-// right one here is not.
+// `api.blackstory.app` is the live production host on Vercel (HTTP 200) matching the published
+// contract (`apps/api-public/openapi/public-v1.openapi.yaml`), replacing the retired unprovisioned
+// `api.blackbook.app` host.
 const DEFAULT_API_BASE_URL = 'https://api.blackstory.app';
 const API_BASE_URL = resolveHttpUrl('API_BASE_URL', process.env.API_BASE_URL, DEFAULT_API_BASE_URL);
 
@@ -261,6 +258,8 @@ const config: ExpoConfig = {
     // silently shipped the LAN exemption in store builds; the first CI dispatch of
     // the mobile release gate caught it. Production only ever talks to https.
     infoPlist: {
+      NSLocationWhenInUseUsageDescription:
+        'BlackStory uses your location on this device to show nearby historical records. Your coordinates are never sent to BlackStory.',
       NSAppTransportSecurity:
         APP_VARIANT === 'production'
           ? { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false }
@@ -310,6 +309,12 @@ const config: ExpoConfig = {
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
+    // Resize the window when the soft keyboard opens so Search, Opening, and catalog
+    // screens keep inputs and results above the keyboard, matching iOS's
+    // `automaticallyAdjustKeyboardInsets` behavior.
+    softwareKeyboardLayoutMode: 'resize',
+    // Keep disabled: `useBackDismiss` relies on `BackHandler` (`hardwareBackPress`) for
+    // in-place overlays, which Android predictive back can bypass.
     predictiveBackGestureEnabled: false,
     // Dev/preview: permit http API origins (127.0.0.1 / LAN api-public). Emulator
     // uses http://10.0.2.2:8080 to reach the host machine's :8080.
@@ -345,6 +350,18 @@ const config: ExpoConfig = {
     // modules linked. Without this, Metro can open Expo Go, which lacks
     // `MLRNCameraModule` and crashes Explore on import.
     'expo-dev-client',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'BlackStory uses your location on this device to show nearby historical records. Your coordinates are never sent to BlackStory.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        motionUsagePermission: false,
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+      },
+    ],
     [
       'expo-splash-screen',
       {

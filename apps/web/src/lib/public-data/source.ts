@@ -91,7 +91,7 @@ async function fetchActiveReleaseShared() {
 const fetchActiveReleaseMemoized = createActiveReleasePointerMemo(fetchActiveReleaseShared);
 
 const singleEntityMemoryCache = createLiveCatalogMemoryCache<PublicEntityView>({
-  maxEntries: 64,
+  maxEntries: 256,
   defaultTtlMs: RELEASE_CATALOG_REVALIDATE_SECONDS * 1000,
 });
 const singleEntitySingleFlight = createSingleFlight();

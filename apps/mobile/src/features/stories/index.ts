@@ -7,4 +7,5 @@ export { StoryScreen } from './StoryScreen';
 export { PresidentsScreen } from './PresidentsScreen';
 export { FeaturedStoryCard } from './FeaturedStoryCard';
 export { StoryCompactRow } from './StoryCompactRow';
+export { frontSafeCover } from './cover-safety';
 export { listedOnStories, pickFeaturedStory, storyHref } from './story-index';

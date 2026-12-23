@@ -15,8 +15,14 @@
  */
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ExhibitFrame, Receipt, Text } from '@/ui';
-import { MapScreen, type MapCameraCommand, type MapFeatureCollection } from '@/features/map';
+import { ExhibitFrame, Receipt, Text, space } from '@/ui';
+import {
+  MapAttribution,
+  MapScreen,
+  zoomForLocationPrecision,
+  type MapCameraCommand,
+  type MapFeatureCollection,
+} from '@/features/map';
 import type { RecordAnatomyPlace } from './entity-anatomy-facts';
 
 export type RecordPlacePreviewProps = {
@@ -27,17 +33,15 @@ export type RecordPlacePreviewProps = {
 };
 
 const PREVIEW_HEIGHT = 168;
-/**
- * Locator framing. MapScreen clamps every camera move to MAP_MAX_ZOOM, so this cannot show a
- * precision the redacted release artifact does not already publish.
- */
-const LOCATOR_ZOOM = 11;
 
 export function RecordPlacePreview({
   place,
   quiet = false,
   onOpenInMaps,
 }: RecordPlacePreviewProps) {
+  const precision = place?.precision ?? 'city';
+  const locatorZoom = zoomForLocationPrecision(precision);
+
   const source = useMemo<MapFeatureCollection | undefined>(() => {
     if (!place) return undefined;
     return {
@@ -51,19 +55,19 @@ export function RecordPlacePreview({
             entityId: 'record-place',
             kind: 'place',
             displayName: place.label,
-            precision: place.precision ?? 'city',
+            precision,
           },
         },
       ],
     };
-  }, [place]);
+  }, [place, precision]);
 
   const camera = useMemo<MapCameraCommand | undefined>(
     () =>
       place
-        ? { kind: 'center', center: [place.lng, place.lat], zoom: LOCATOR_ZOOM, token: 1 }
+        ? { kind: 'center', center: [place.lng, place.lat], zoom: locatorZoom, token: 1 }
         : undefined,
-    [place],
+    [place, locatorZoom],
   );
 
   if (!place || !source || !camera) {
@@ -92,41 +96,54 @@ export function RecordPlacePreview({
         cameraCommand={camera}
         gesturesEnabled={false}
         clustering={false}
+        showAttribution={false}
         selectedEntityId="record-place"
       />
     </View>
   );
 
   // The map is drawn no sharper than the stored precision, and the label says which that is.
+  // Attribution sits in the top-right corner so the bottom-left precision area stays clear.
   // Only the map is the button: wrapping the whole exhibit would hide its label from VoiceOver.
   return (
     <ExhibitFrame
       kind="map"
-      ground="ink"
-      basis={`${place.precision ?? 'city'} precision`}
+      basis={`${precision} precision`}
       variant={quiet ? 'quiet' : 'full'}
       receipt={<Receipt source={place.label} />}
       testID="record-place-exhibit"
     >
-      {onOpenInMaps ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Open ${place.label} in Maps at public precision`}
-          onPress={onOpenInMaps}
-          testID="record-place-preview-pressable"
-        >
-          {map}
-        </Pressable>
-      ) : (
-        map
-      )}
+      <View style={styles.plateWrap}>
+        {onOpenInMaps ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${place.label} in Maps at public precision`}
+            onPress={onOpenInMaps}
+            testID="record-place-preview-pressable"
+          >
+            {map}
+          </Pressable>
+        ) : (
+          map
+        )}
+        <MapAttribution compact style={styles.attributionTopRight} />
+      </View>
     </ExhibitFrame>
   );
 }
 
 const styles = StyleSheet.create({
+  plateWrap: {
+    position: 'relative',
+  },
   frame: {
     height: PREVIEW_HEIGHT,
     overflow: 'hidden',
+  },
+  attributionTopRight: {
+    top: space['1'],
+    right: space['1'],
+    bottom: 'auto',
+    left: 'auto',
   },
 });

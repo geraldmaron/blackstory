@@ -1,34 +1,22 @@
 /**
- * Color key legend for native Explore — same vocabulary as web MapExperienceLegend.
- * Binding doc: `docs/ui/patterns-map-entity-encoding.md`.
+ * Place Map key for native Explore — aligned with `docs/ui/patterns-place-map.md`
+ * and `apps/web`'s Place Map encoding (precision by shape, copper only, grouped by
+ * real place, Day/Night Atlas plate).
  */
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Text, space, useConfidenceColors, useThemeColors, radius } from '@/ui';
-import {
-  CONFIDENCE_TIER_GLYPH,
-  CLUSTER_RADIUS_BY_COUNT,
-  DIGNITY_PALETTE,
-} from '@/features/map/dignity-palette';
-import {
-  KIND_FAMILY_ENTRIES,
-  SEMANTIC_TONE_ENTRIES,
-  type MapEntityGlyph,
-} from '@/features/map/kind-encoding';
-import { MARKER_RADIUS_MAX, MARKER_RADIUS_MIN } from '@/features/map/marker-size';
+import { Text, brandCore, space, useConfidenceColors, useThemeColors, useThemeName } from '@/ui';
+import { CONFIDENCE_TIER_GLYPH, plateForScheme } from '@/features/map/dignity-palette';
+import { PrecisionPlate, type PrecisionMark } from '@/features/map/PrecisionPlate';
 
-const SIZE_SCALE_STEPS = [
-  MARKER_RADIUS_MIN,
-  Math.round((MARKER_RADIUS_MIN + MARKER_RADIUS_MAX) / 2),
-  MARKER_RADIUS_MAX,
-] as const;
-
-const CLUSTER_SIZE_ROWS = [
-  ['2 to 9 records', CLUSTER_RADIUS_BY_COUNT[0]![1]],
-  ['10 to 49 records', CLUSTER_RADIUS_BY_COUNT[1]![1]],
-  ['50 to 199 records', CLUSTER_RADIUS_BY_COUNT[2]![1]],
-  ['200+ records', CLUSTER_RADIUS_BY_COUNT[3]![1]],
-] as const;
+const PRECISION_KEY_ENTRIES: readonly {
+  readonly mark: PrecisionMark;
+  readonly label: string;
+}[] = [
+  { mark: 'dot', label: 'Documented site' },
+  { mark: 'ring', label: 'Area or city' },
+  { mark: 'none', label: 'Whole jurisdiction' },
+];
 
 const CONFIDENCE_TIER_ROWS = [
   ['high', 'High'],
@@ -37,47 +25,29 @@ const CONFIDENCE_TIER_ROWS = [
   ['unrated', 'Unrated'],
 ] as const;
 
-function LegendGlyph({
-  glyph,
-  shade,
-  size = 14,
+function LegendRow({
+  label,
+  detail,
+  children,
 }: {
-  readonly glyph: MapEntityGlyph;
-  readonly shade: string;
-  readonly size?: number;
+  readonly label: string;
+  readonly detail?: string;
+  readonly children: ReactNode;
 }) {
-  const ring = glyph === 'ring';
-  const thick = glyph === 'square';
-  const diamond = glyph === 'diamond';
-  return (
-    <View
-      style={[
-        styles.glyph,
-        {
-          width: size,
-          height: size,
-          borderRadius: ring ? size / 2 : diamond ? 2 : size / 2,
-          backgroundColor: ring ? 'transparent' : shade,
-          borderColor: shade,
-          borderWidth: thick ? 3 : ring ? 2.5 : 1.5,
-          opacity: ring ? 1 : 0.9,
-          transform: diamond ? [{ rotate: '45deg' }] : undefined,
-        },
-      ]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
-  );
-}
-
-function LegendRow({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   const theme = useThemeColors();
   return (
     <View style={styles.row}>
-      {children}
-      <Text variant="bodySmall" style={{ color: theme.ink, flex: 1 }}>
-        {label}
-      </Text>
+      <View style={styles.swatchSlot}>{children}</View>
+      <View style={styles.rowText}>
+        <Text variant="bodySmall" style={{ color: theme.ink }}>
+          {label}
+        </Text>
+        {detail ? (
+          <Text variant="caption" colorRole="inkMuted">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -99,7 +69,10 @@ export type MapColorKeyProps = {
 
 export function MapColorKey({ testID = 'map-color-key', embedded = false }: MapColorKeyProps) {
   const theme = useThemeColors();
+  const themeName = useThemeName();
+  const plate = plateForScheme(themeName);
   const confidence = useConfidenceColors();
+
   return (
     <ScrollView
       contentContainerStyle={[styles.content, embedded ? styles.contentEmbedded : undefined]}
@@ -108,66 +81,88 @@ export function MapColorKey({ testID = 'map-color-key', embedded = false }: MapC
       accessibilityLabel="Map color key"
     >
       <Text variant="body" colorRole="inkMuted" style={styles.intro}>
-        Shade shows kind family or historical tone. Shape and confidence glyphs are never color
-        alone.
+        Shape shows how finely a place is documented. Copper marks every archive record; the atlas
+        plate stays quiet beneath it.
       </Text>
 
-      <SectionTitle>Kind families</SectionTitle>
-      {KIND_FAMILY_ENTRIES.map(([family, entry]) => (
-        <LegendRow key={family} label={entry.label}>
-          <LegendGlyph glyph={entry.glyph} shade={entry.shade} />
-        </LegendRow>
-      ))}
+      <SectionTitle>Place marks (precision)</SectionTitle>
+      <LegendRow
+        label="Documented site"
+        detail="Solid copper disc with keyline for a street address, site, or institution."
+      >
+        <View
+          style={[
+            styles.dotSwatch,
+            {
+              backgroundColor: brandCore.copperPin,
+              borderColor: plate.markRing,
+            },
+          ]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      </LegendRow>
+      <LegendRow
+        label="Area or city"
+        detail="Open copper ring for a campus, neighborhood, or city. Never sharpened to a street."
+      >
+        <View
+          style={[
+            styles.ringSwatch,
+            {
+              borderColor: brandCore.copperPin,
+            },
+          ]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      </LegendRow>
+      <LegendRow
+        label="Place count"
+        detail="Copper numeral beside a state or locality. Holds county and state records without inventing a point."
+      >
+        <Text
+          variant="meta"
+          style={[styles.tokenSwatch, { color: plate.tokenCount }]}
+          accessibilityElementsHidden
+        >
+          278
+        </Text>
+      </LegendRow>
+      <LegendRow
+        label="Selected record"
+        detail="Grows in its own shape so an area ring stays a ring when selected."
+      >
+        <View
+          style={[
+            styles.selectedSwatch,
+            {
+              borderColor: brandCore.copperPin,
+            },
+          ]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      </LegendRow>
 
-      <SectionTitle>Historical tones</SectionTitle>
-      {SEMANTIC_TONE_ENTRIES.map(([tone, entry]) => (
-        <LegendRow key={tone} label={entry.label}>
-          <View style={[styles.toneSwatch, { backgroundColor: entry.shade }]} />
-        </LegendRow>
-      ))}
-
-      <SectionTitle>Record size (evidence)</SectionTitle>
-      {SIZE_SCALE_STEPS.map((radius) => (
-        <LegendRow key={radius} label={`${radius}px radius · evidence depth`}>
-          <View
-            style={[
-              styles.sizeDisc,
-              {
-                width: radius * 2,
-                height: radius * 2,
-                borderRadius: radius,
-                backgroundColor: DIGNITY_PALETTE.kindPlace,
-                borderColor: theme.border,
-              },
-            ]}
+      <SectionTitle>How pins show precision</SectionTitle>
+      <View style={styles.precisionStack}>
+        {PRECISION_KEY_ENTRIES.map((entry) => (
+          <PrecisionPlate
+            key={entry.mark}
+            mark={entry.mark}
+            label={entry.label}
+            testID={`map-color-key-precision-${entry.mark}`}
           />
-        </LegendRow>
-      ))}
+        ))}
+      </View>
 
-      <SectionTitle>Clusters (record count)</SectionTitle>
-      {CLUSTER_SIZE_ROWS.map(([label, radius]) => (
-        <LegendRow key={label} label={label}>
-          <View
-            style={[
-              styles.sizeDisc,
-              {
-                width: (radius as number) * 2,
-                height: (radius as number) * 2,
-                borderRadius: radius as number,
-                backgroundColor: DIGNITY_PALETTE.point,
-                borderColor: theme.border,
-              },
-            ]}
-          />
-        </LegendRow>
-      ))}
-
-      <SectionTitle>Confidence</SectionTitle>
+      <SectionTitle>Confidence (record details)</SectionTitle>
       {CONFIDENCE_TIER_ROWS.map(([tier, label]) => (
         <LegendRow key={tier} label={label}>
           <Text
             variant="meta"
-            style={{ color: tier === 'unrated' ? theme.inkMuted : confidence[tier].fg, width: 20 }}
+            style={{ color: tier === 'unrated' ? theme.inkMuted : confidence[tier].fg }}
           >
             {CONFIDENCE_TIER_GLYPH[tier]}
           </Text>
@@ -175,7 +170,7 @@ export function MapColorKey({ testID = 'map-color-key', embedded = false }: MapC
       ))}
 
       <Text variant="caption" colorRole="inkMuted" style={{ marginTop: space['2'] }}>
-        Map plate stays on the dark archive register. Panels follow your device theme.
+        The atlas plate follows your chosen Light or Dark appearance.
       </Text>
     </ScrollView>
   );
@@ -203,18 +198,43 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space['3'],
+    minHeight: 30,
+  },
+  swatchSlot: {
+    width: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+  dotSwatch: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
+  ringSwatch: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 2.5,
+    backgroundColor: 'transparent',
+  },
+  selectedSwatch: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 3.5,
+    backgroundColor: 'transparent',
+  },
+  tokenSwatch: {
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  precisionStack: {
     gap: space['2'],
-    minHeight: 28,
-  },
-  glyph: {
-    marginRight: space['1'],
-  },
-  toneSwatch: {
-    width: 16,
-    height: 16,
-    borderRadius: radius.full,
-  },
-  sizeDisc: {
-    borderWidth: StyleSheet.hairlineWidth,
   },
 });

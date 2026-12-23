@@ -1,51 +1,103 @@
 /**
- * Map colors for kind encoding, semantic tones and cluster sizing.
+ * Map color palette for the Day/Night Atlas plate (docs/ui/patterns-place-map.md,
+ * docs/ui/DESIGN.md §7.1).
  *
- * The plate roles (land, water, boundaries, labels, halo) are the web `--ds-map-*` roles,
- * generated into `mapColors`; the map plate stays on the dark register in both themes.
- * Kind and tone shades have no token: they mirror `DIGNITY_PALETTE` in
- * `apps/web/src/lib/map-experience/dignity-style.ts` and must be changed there first.
- * Confidence colors are the themed `confidenceColors` tokens, not declared here.
+ * Mirrors `plateForScheme` in `apps/web/src/lib/map-experience/dignity-style.ts`:
+ * - Light (Day Atlas): archival paper land (#fbf8f2), stone-sand water (#cbbfad),
+ *   ink waterlines and ink type (#2e2a24), copper marks with black-ink keylines.
+ * - Dark (Night Atlas): charcoal land (#38332d), ink-black water (#0a0a0a),
+ *   paper waterlines and paper type (#f4efe5), copper marks with paper keylines.
+ *
+ * Every plate role comes from the generated `@/ui` tokens (`mapColors`, `brandCore`,
+ * `themeColors`), keeping web and mobile aligned on one token source of truth.
  */
-import { brandCore, mapColors } from '@/ui';
+import { brandCore, mapColors, themeColors } from '@/ui';
 
-const PLATE = mapColors.dark;
+export type MapColorScheme = 'light' | 'dark';
 
+/** Place-token hit radii by record count (three steps, matching web `CLUSTER_RADIUS_BY_COUNT`). */
 export const CLUSTER_RADIUS_BY_COUNT: readonly (readonly [minCount: number, radius: number])[] = [
-  [0, 10],
-  [10, 14],
-  [50, 18],
-  [200, 22],
+  [0, 11],
+  [10, 15],
+  [100, 20],
 ];
 
+/**
+ * Scheme-aware atlas plate roles matching `plateForScheme` on web.
+ * Copper is reserved strictly for archive data: place counts, precision marks, and selection.
+ */
+export function plateForScheme(scheme: MapColorScheme) {
+  const palette = mapColors[scheme];
+  const light = scheme === 'light';
+  return {
+    scheme,
+    /** Land plate (background — OpenMapTiles water polygons cut oceans and lakes through it). */
+    land: palette.land,
+    /** Water fill (stone-sand by day, ink black by night). */
+    ocean: palette.water,
+    /** Engraved atlas waterlines inside ocean coasts. */
+    waterline: light ? 'rgba(10, 10, 10, 0.3)' : 'rgba(244, 239, 229, 0.24)',
+    /** Subtle coastline stroke for orientation across both themes (flat matte). */
+    coastline: light ? 'rgba(109, 103, 95, 0.42)' : 'rgba(216, 161, 120, 0.45)',
+    /** Quiet landcover tint under water/boundaries. */
+    landcover: light ? themeColors.light.surfaceSunken : themeColors.dark.surfaceRaised,
+    /** State hairlines. */
+    stateBounds: palette.line,
+    /** Country borders (heavier than state hairlines). */
+    countryBounds: palette.line2,
+    /** Continental highways (z6..z8). */
+    road: palette.road,
+    /** Quiet local streets (z8+). */
+    street: light ? 'rgba(10, 10, 10, 0.26)' : 'rgba(244, 239, 229, 0.26)',
+    streetCasing: light ? 'rgba(251, 248, 242, 0.65)' : 'rgba(244, 239, 229, 0.14)',
+    streetLabel: light ? 'rgba(10, 10, 10, 0.55)' : 'rgba(244, 239, 229, 0.55)',
+    /** State and quiet place labels. */
+    placeLabel: palette.label,
+    /** City, town, and place-token names. */
+    placeLabelHi: palette.labelHi,
+    /** Halo matched to the land plate so labels sit cleanly on land. */
+    placeLabelHalo: palette.halo,
+    /** Copper mark ink: solid site disc fill and open area ring stroke. */
+    markInk: brandCore.copperPin,
+    /** Site disc keyline: black ink by day, archive paper by night. */
+    markRing: light ? brandCore.ebonyInk : brandCore.archivePaper,
+    /** Copper numeral ink for place tokens (WCAG AA on the plate's land color). */
+    tokenCount: light ? themeColors.light.accent : themeColors.dark.accent,
+    /** Selection contrast ink (black ink by day, archive paper by night). */
+    selected: light ? brandCore.ebonyInk : brandCore.archivePaper,
+    /** Navigational copper accent. */
+    selectedAccent: brandCore.copperPin,
+    /** Spread-site leader lines back to shared true coordinates. */
+    leaderLine: brandCore.copperPin,
+  } as const;
+}
+
+export type MapPlate = { readonly [K in keyof ReturnType<typeof plateForScheme>]: string };
+
+const DARK_PLATE = plateForScheme('dark');
+
+/**
+ * Legacy dark-plate snapshot + kind/tone color tokens kept for non-map surfaces
+ * (such as list/filter badges) and backward-compatible callers.
+ * New map layers should use `plateForScheme(scheme)`.
+ */
 export const DIGNITY_PALETTE = {
   point: brandCore.copperPin,
   pointHalo: brandCore.sand,
   cluster: brandCore.mahogany,
   clusterText: brandCore.archivePaper,
-  /** Rim / secondary contrast on dark plate (Archive Paper). */
-  selected: brandCore.archivePaper,
-  /** Copper orientation ring for the selected pin (web Explore parity). */
-  selectedAccent: brandCore.copperPin,
-  /**
-   * Land plate. OpenMapTiles has no full-land polygon, so background = land and water
-   * polygons = ocean; the web contract keeps land clearly lighter than water.
-   */
-  land: PLATE.land,
-  ocean: PLATE.water,
-  /** Sand hairline on water polygon outlines — orientation, not glow. No web role. */
-  coastline: 'rgba(216, 161, 120, 0.45)',
-  stateBounds: PLATE.line,
-  /** Streets mirror web dignity-style `street*Dark` (paper at low alpha), not a plate role. */
-  streetCasing: 'rgba(244, 239, 229, 0.22)',
-  street: 'rgba(244, 239, 229, 0.38)',
-  streetLabel: 'rgba(244, 239, 229, 0.55)',
-  /** State labels. */
-  placeLabel: PLATE.label,
-  /** City and town labels. */
-  placeLabelHi: PLATE.labelHi,
-  /** Halo matches land plate so state labels sit on CONUS, not the ocean void. */
-  placeLabelHalo: PLATE.halo,
+  selected: DARK_PLATE.selected,
+  selectedAccent: DARK_PLATE.selectedAccent,
+  land: DARK_PLATE.land,
+  ocean: DARK_PLATE.ocean,
+  coastline: DARK_PLATE.coastline,
+  stateBounds: DARK_PLATE.stateBounds,
+  streetCasing: DARK_PLATE.streetCasing,
+  street: DARK_PLATE.street,
+  streetLabel: DARK_PLATE.streetLabel,
+  placeLabel: DARK_PLATE.placeLabel,
+  placeLabelHi: DARK_PLATE.placeLabelHi,
+  placeLabelHalo: DARK_PLATE.placeLabelHalo,
   kindPerson: brandCore.copperPin,
   kindPlace: '#E09A55',
   kindSchool: '#7A8B52',
@@ -60,7 +112,8 @@ export const DIGNITY_PALETTE = {
   kindInvention: '#6BA894',
   kindMovement: '#C4683A',
   kindOther: '#6D675F',
-  kindMassacre: '#B83A2A',
+  /** Muted charcoal/slate ink (P-04 / brand.md Map dignity forbids alarm hues for violence-adjacent records). */
+  kindMassacre: '#5A5550',
   kindPlantation: '#2C2824',
   kindEpicenter: '#C9A227',
 } as const;
@@ -72,39 +125,21 @@ export const CONFIDENCE_TIER_GLYPH: Readonly<Record<string, string>> = {
   unrated: '·',
 };
 
-/** Cluster count `step` at locality zoom (matches web explore-style). */
-function clusterCountStepExpression(): readonly unknown[] {
-  const [s0, s1, s2, s3] = CLUSTER_RADIUS_BY_COUNT;
+/** Place-token hit radius by count step (matches web `groupRadiusExpression`). */
+export function clusterRadiusStepExpression(): readonly unknown[] {
+  const [small, medium, large] = CLUSTER_RADIUS_BY_COUNT;
   return [
     'step',
     ['get', 'point_count'],
-    s0![1],
-    s1![0],
-    s1![1],
-    s2![0],
-    s2![1],
-    s3![0],
-    s3![1],
+    small![1],
+    medium![0],
+    medium![1],
+    large![0],
+    large![1],
   ] as const;
 }
 
-/** @deprecated Use clusterRadiusZoomExpression — kept for tests referencing step-only shape. */
-export function clusterRadiusStepExpression(): readonly unknown[] {
-  return clusterCountStepExpression();
-}
-
-/** Cluster radius scaled by zoom (national shrink, locality full size). Web parity. */
+/** @deprecated Alias retained for callers expecting zoom-safe cluster radius expression. */
 export function clusterRadiusZoomExpression(): readonly unknown[] {
-  const step = clusterCountStepExpression();
-  return [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    3,
-    ['*', step, 0.55],
-    5.5,
-    ['*', step, 0.9],
-    9,
-    step,
-  ] as const;
+  return clusterRadiusStepExpression();
 }

@@ -20,7 +20,7 @@ export const BOOKS_CATALOG = {
   emptyAction: 'Clear search',
   seedNote:
     'This list is a snapshot stored on your device, exported from the website, so it can be behind.',
-  sourceCurated: 'Curated seed',
+  sourceCurated: 'Cited reports',
   sourceLive: 'Live snapshot',
 } as const;
 

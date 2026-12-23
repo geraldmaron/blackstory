@@ -11,14 +11,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { screenScrollInsets } from '@/ui/ScreenCanvas';
-import { useThemeColors } from '@/ui';
-import {
-  MAP_INK,
-  MAP_INK_MUTED,
-  MAP_GHOST_BG,
-  MAP_GHOST_ACTIVE,
-  MAP_ACCENT,
-} from '@/features/map/map-plate-ink';
+import { useFloatShadowStyle, useThemeColors } from '@/ui';
+import { useMapPlateChrome } from '@/features/map/map-plate-ink';
 
 const ACCENT_WIDTH = 3;
 
@@ -26,23 +20,27 @@ const ACCENT_WIDTH = 3;
 export const exploreContentInset = screenScrollInsets.paddingHorizontal;
 
 /*
- * Plate ink/ghost fills now live in `features/map/map-plate-ink.ts` so that map-layer modules
- * (MapAttribution, the zoom controls) can reach them without importing upward from
- * `features/explore/`. Re-exported here so existing Explore imports keep working.
+ * Plate control fills live in `features/map/map-plate-ink.ts` so map-layer modules
+ * (MapAttribution, the zoom controls) and Explore chrome share one Day/Night Atlas family.
  */
 export { withAlpha, MAP_GHOST_PRESSED, MAP_GHOST_BORDER } from '@/features/map/map-plate-ink';
 
 export type ExploreChromeColors = ReturnType<typeof useExploreChromeColors>;
 
-/** Map-overlay + theme-aware Surface palette for Explore chrome. */
+/** Theme-aware Day/Night Atlas overlay + Surface palette for Explore chrome. */
 export function useExploreChromeColors() {
   const theme = useThemeColors();
+  const plate = useMapPlateChrome();
   return {
-    mapInk: MAP_INK,
-    mapInkMuted: MAP_INK_MUTED,
-    mapGhostBg: MAP_GHOST_BG,
-    mapGhostActive: MAP_GHOST_ACTIVE,
-    mapAccent: MAP_ACCENT,
+    mapInk: plate.ink,
+    mapInkMuted: plate.inkMuted,
+    mapGhostBg: plate.bg,
+    mapGhostBorder: plate.border,
+    mapGhostActive: plate.activeBg,
+    mapGhostActiveInk: plate.activeInk,
+    mapGhostPressed: plate.pressedBg,
+    mapAccent: plate.accent,
+    mapBadgeInk: plate.badgeInk,
     surface: theme.surface,
     surfaceRaised: theme.surfaceRaised,
     border: theme.border,
@@ -55,6 +53,8 @@ export function useExploreChromeColors() {
 export type ExploreChromeFrameProps = {
   readonly children: ReactNode;
   readonly accentEdge?: boolean;
+  /** Applies the single floating-over-map elevation (DESIGN.md section 7.4). Never set on paper rails. */
+  readonly floating?: boolean;
   readonly style?: StyleProp<ViewStyle>;
 };
 
@@ -62,12 +62,14 @@ export type ExploreChromeFrameProps = {
 export function ExploreChromeFrame({
   children,
   accentEdge = false,
+  floating = false,
   style,
 }: ExploreChromeFrameProps) {
   const theme = useThemeColors();
+  const floatShadow = useFloatShadowStyle();
 
   return (
-    <View style={[styles.frame, style]}>
+    <View style={[styles.frame, floating ? floatShadow : null, style]}>
       {accentEdge ? (
         <View
           style={[styles.accentStrip, { backgroundColor: theme.accentGraphic }]}

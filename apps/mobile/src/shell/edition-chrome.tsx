@@ -15,10 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavIcon, type NavIconName } from '@/ui/NavIcon';
 import { resolveFontFamily } from '@/ui/fonts';
-import { CHROME_MAX_FONT_SCALE, typeScale, useThemeColors } from '@/ui/tokens';
+import { CHROME_MAX_FONT_SCALE, space, typeScale, useThemeColors, useThemeName } from '@/ui/tokens';
 
 const TAB_LABEL_SIZE = typeScale.caption.size;
 const STACK_TITLE_SIZE = typeScale.bodyEmphasis.size;
+/** Native iOS tab bar icon size (22pt SF Symbols in a 28dp optical box). */
+export const EDITION_TAB_ICON_SIZE = 22;
 
 /**
  * Tab label capped at the chrome scale, like every other piece of chrome: the bar has a fixed
@@ -55,6 +57,8 @@ const styles = StyleSheet.create({
     fontFamily: resolveFontFamily('uiBody', '500'),
     fontSize: TAB_LABEL_SIZE,
     fontWeight: '500',
+    letterSpacing: 0.15,
+    marginTop: 2,
     textAlign: 'center',
   },
   tabLabelBeside: {
@@ -63,7 +67,7 @@ const styles = StyleSheet.create({
   },
 });
 
-/** Bottom tab bar options — matte Surface plate, copper active, Inter labels. */
+/** Bottom tab bar options: matte Surface plate, crisp hairline top border, copper active tint. */
 export function useEditionTabBarOptions(): BottomTabNavigationOptions {
   const theme = useThemeColors();
 
@@ -76,6 +80,7 @@ export function useEditionTabBarOptions(): BottomTabNavigationOptions {
       backgroundColor: theme.surface,
       borderTopColor: theme.border,
       borderTopWidth: StyleSheet.hairlineWidth,
+      paddingTop: space['1'],
       ...(Platform.OS === 'android' ? { elevation: 0 } : {}),
       shadowOpacity: 0,
     },
@@ -84,16 +89,17 @@ export function useEditionTabBarOptions(): BottomTabNavigationOptions {
   };
 }
 
-/** Stack push/modal headers — canvas fill, ink titles, copper back/actions. */
+/** Stack push/modal headers: canvas fill, ink titles, readable paper/copper back/actions. */
 export function useEditionStackScreenOptions(): NativeStackNavigationOptions {
   const theme = useThemeColors();
+  const themeName = useThemeName();
 
   return {
     headerLargeTitle: false,
     headerShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',
     headerStyle: { backgroundColor: theme.canvas },
-    headerTintColor: theme.accent,
+    headerTintColor: themeName === 'dark' ? theme.ink : theme.accent,
     headerTitleStyle: {
       color: theme.ink,
       fontFamily: resolveFontFamily('uiBody', '600'),
@@ -109,8 +115,12 @@ export type EditionTabIconProps = {
   readonly size?: number;
 };
 
-/** Tab bar icon slot — copper when selected, stone when idle. */
-export function EditionTabIcon({ name, focused, size = 20 }: EditionTabIconProps) {
+/** Tab bar icon slot: 22pt SF Symbol on iOS, copper when selected, inkMuted when idle. */
+export function EditionTabIcon({
+  name,
+  focused,
+  size = EDITION_TAB_ICON_SIZE,
+}: EditionTabIconProps) {
   return <NavIcon name={name} size={size} selected={focused} />;
 }
 
@@ -139,8 +149,8 @@ export function useEditionTabBarInset(): number {
 
 /** Factory for Expo Router `tabBarIcon` slots. */
 export function editionTabIcon(name: NavIconName): EditionTabIconRenderer {
-  function EditionTabIconSlot({ focused, size }: { focused: boolean; size: number }) {
-    return <EditionTabIcon name={name} focused={focused} size={size} />;
+  function EditionTabIconSlot({ focused }: { focused: boolean; size: number }) {
+    return <EditionTabIcon name={name} focused={focused} size={EDITION_TAB_ICON_SIZE} />;
   }
   EditionTabIconSlot.displayName = `EditionTabIcon(${name})`;
   return EditionTabIconSlot;

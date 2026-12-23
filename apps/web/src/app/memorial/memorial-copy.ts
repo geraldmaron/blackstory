@@ -1,6 +1,7 @@
 /**
  * User-facing copy for the /memorial edition. Dignity-first; incomplete by design.
  */
+import { CORRECTIONS_CONTACT } from '../../lib/config/contact';
 
 export const MEMORIAL_PAGE_DESCRIPTION =
   'Names of people killed or harmed by police violence and racial terror, listed alphabetically. The list is incomplete, and always will be.';
@@ -18,8 +19,7 @@ export const MEMORIAL_HELD_MESSAGE_LINES = [
   'This list is not finished.',
 ] as const;
 
-export const MEMORIAL_LIST_NOTE =
-  'This list is incomplete and always will be. If a name belongs here and is missing, send the evidence through Submit, or write to me@geralddagher.com.';
+export const MEMORIAL_LIST_NOTE = `This list is incomplete and always will be. If a name belongs here and is missing, send the evidence through Submit, or write to ${CORRECTIONS_CONTACT}.`;
 
 /**
  * The content note (docs/ui/DESIGN.md 9.4). Never over the wall: it sits above the names list and,

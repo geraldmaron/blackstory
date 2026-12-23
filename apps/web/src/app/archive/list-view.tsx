@@ -16,14 +16,11 @@ import { ARCHIVE_REDIRECTS_ENABLED } from '../../lib/redirects/archive-redirects
 import { RecordsIndexPage } from '../records/RecordsIndex';
 import { SeedInAddress } from '../records/SeedInAddress';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
-import { buildEntityPhotoIndex } from '../../lib/map-experience/entity-photo-index';
-import {
-  listNewestPublicAdditions,
-  listPublicEntityViewsByIds,
-} from '../../lib/public-data/source';
-import { freshness } from '../../lib/night/lights';
+import { getCachedEntityPhotoIndex } from '../../lib/map-experience/load-entity-photo-index';
+import { listNewestPublicAdditions } from '../../lib/public-data/source';
+import { freshness, type NearCity } from '../../lib/night/lights';
 import { BUCKET_STARTS } from '../../components/night/night-math';
-import { NightPlace } from '../../components/night/NightPlace';
+import { ArchiveSpatialBar } from './ArchiveSpatialBar';
 import { ArchiveStage } from './ArchiveStage';
 import { ArchiveOpening } from './ArchiveOpening';
 import { archiveRestKinds } from './archive-opening';
@@ -87,7 +84,15 @@ export async function listMetadata(params: ArchiveParams): Promise<Metadata> {
   };
 }
 
-export async function ListView({ params }: { readonly params: ArchiveParams }) {
+export async function ListView({
+  params,
+  spatialCities,
+  autoFocusPlace = false,
+}: {
+  readonly params: ArchiveParams;
+  readonly spatialCities?: readonly NearCity[];
+  readonly autoFocusPlace?: boolean;
+}) {
   const key = recordsQueryCacheKey(seededParams(params));
   const { model, query, collection } = await loadRecordsIndex(key);
 
@@ -98,14 +103,13 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
     redirect(recordsHref({ ...query, collection: 'missing', page: 1 }));
   }
 
-  // Thumbnails for the rows on this page only: thin batched point-get for just the rendered ids
-  // instead of downloading and hydrating the entire 20.5 MB entities.json release catalog.
+  // Thumbnails for the rows on this page from the shared 30m release photo index (~440 KB in
+  // Next's data cache) instead of a per-request Postgres batch query or 20.5 MB entities.json.
   const pageRows = [
     ...model.rows,
     ...(model.chronology?.sections.flatMap((section) => section.rows) ?? []),
   ];
-  const { data: pageEntities } = await listPublicEntityViewsByIds(pageRows.map((row) => row.id));
-  const photoIndex = buildEntityPhotoIndex(pageEntities);
+  const photoIndex = await getCachedEntityPhotoIndex();
   const photos: Record<string, string> = {};
   for (const row of pageRows) {
     const photo = photoIndex[row.id];
@@ -156,13 +160,16 @@ export async function ListView({ params }: { readonly params: ArchiveParams }) {
         photos={photos}
         fresh={fresh}
         opening={whole ? <ArchiveOpening rest={archiveRestKinds(model.facets.kind)} /> : undefined}
-        place={<NightPlace stay />}
+        place={<ArchiveSpatialBar autoFocus={autoFocusPlace} cities={spatialCities} />}
         stage={
           <ArchiveStage
             ids={whole ? null : model.matchedIds}
             matched={model.totalMatched}
             decadeHrefs={decadeHrefs}
             span={span}
+            query={query.q}
+            initialRows={model.rows}
+            initialPhotos={photos}
           />
         }
       />

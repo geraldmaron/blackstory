@@ -7,7 +7,7 @@ import {
   ENTITY_SELECTED_LAYER_STYLE,
   kindColorExpression,
 } from '../mapStyle';
-import { DIGNITY_PALETTE } from '../dignity-palette';
+import { DIGNITY_PALETTE, plateForScheme } from '../dignity-palette';
 
 /** Relative luminance (WCAG) for hex colors — map plate contrast only. */
 function relativeLuminance(hex: string): number {
@@ -31,14 +31,18 @@ describe('buildBasemapStyle', () => {
   it('defaults to OpenFreeMap vector tiles when no PMTiles URL is set', () => {
     const style = buildBasemapStyle({ pmtilesUrl: null });
     expect(style.version).toBe(8);
-    expect(style.name).toBe('blackstory-dark-archive-openfreemap');
+    expect(style.name).toBe('blackstory-night-atlas-openfreemap');
     const source = style.sources.basemap as { type: string; url: string };
     expect(source.type).toBe('vector');
     expect(source.url).toBe(DEFAULT_OPENFREEMAP_TILE_SOURCE_URL);
     expect(style.layers.some((l) => (l as { id: string }).id === 'water')).toBe(true);
+    expect(style.layers.some((l) => (l as { id: string }).id === 'waterline-inner')).toBe(true);
+    expect(style.layers.some((l) => (l as { id: string }).id === 'waterline-outer')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'coastline')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'landcover')).toBe(true);
+    expect(style.layers.some((l) => (l as { id: string }).id === 'country-boundaries')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'admin-boundaries')).toBe(true);
+    expect(style.layers.some((l) => (l as { id: string }).id === 'plate-road')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'place-state')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'place-city')).toBe(true);
     expect(style.layers.some((l) => (l as { id: string }).id === 'street-label')).toBe(true);
@@ -52,6 +56,19 @@ describe('buildBasemapStyle', () => {
     expect(bg.type).toBe('background');
     // Land plate (not ocean/canvas) — water polygons punch the Pacific through.
     expect(bg.paint['background-color']).toBe(DIGNITY_PALETTE.land);
+  });
+
+  it('builds a Day Atlas plate when colorScheme is light (matching web lightMap)', () => {
+    const style = buildBasemapStyle({ pmtilesUrl: null, colorScheme: 'light' });
+    const dayPlate = plateForScheme('light');
+    expect(style.name).toBe('blackstory-day-atlas-openfreemap');
+    const bg = style.layers[0] as { paint: Record<string, string> };
+    const water = style.layers.find((l) => (l as { id: string }).id === 'water') as {
+      paint: Record<string, string>;
+    };
+    expect(bg.paint['background-color']).toBe(dayPlate.land);
+    expect(water.paint['fill-color']).toBe(dayPlate.ocean);
+    expect(relativeLuminance(dayPlate.land)).toBeGreaterThan(relativeLuminance(dayPlate.ocean));
   });
 
   it('keeps land plate lighter than ocean and paints a sand coastline stroke', () => {
@@ -161,19 +178,12 @@ describe('dignity invariant (no crime-heatmap register)', () => {
     expect(JSON.stringify(kindColorExpression())).toContain('shade');
   });
 
-  it('uses web-aligned zoom-scaled cluster radius and evidence-based point radius', () => {
+  it('uses web-aligned three-step place-token radius and zoom-ramped precision marks', () => {
     expect(Array.isArray(ENTITY_POINT_LAYER_STYLE.circleRadius)).toBe(true);
     const radius = ENTITY_CLUSTER_RADIUS_EXPR as unknown[];
-    expect(radius[0]).toBe('interpolate');
-    expect(radius[2]).toEqual(['zoom']);
-    expect(radius[3]).toBe(3);
-    expect(radius[5]).toBe(5.5);
-    expect(radius[7]).toBe(9);
-    const nationalStep = (radius[4] as unknown[])[1] as unknown[];
-    expect(nationalStep[0]).toBe('step');
-    expect(nationalStep.slice(2)).toEqual([10, 10, 14, 50, 18, 200, 22]);
-    expect((radius[4] as unknown[])[0]).toBe('*');
-    expect((radius[4] as unknown[])[2]).toBe(0.55);
+    expect(radius[0]).toBe('step');
+    expect(radius[1]).toEqual(['get', 'point_count']);
+    expect(radius.slice(2)).toEqual([11, 10, 15, 100, 20]);
   });
 
   it('selected ring uses copper accent (navigational), not Archive Paper alone', () => {

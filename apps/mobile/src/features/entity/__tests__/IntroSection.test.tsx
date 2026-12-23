@@ -3,10 +3,28 @@ import { normalizeEntity } from '../normalize';
 import { IntroSection } from '../sections/IntroSection';
 import { fullEntityFixture } from '../testFixtures';
 
+const mockExpoImageProps: Record<string, unknown>[] = [];
+
+jest.mock('expo-image', () => {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    Image: (props: Record<string, unknown>) => {
+      mockExpoImageProps.push(props);
+      return React.createElement(View, { testID: 'expo-image' });
+    },
+  };
+});
+
 describe('IntroSection photograph', () => {
   // The full fixture carries a credited image and a sensitivity flag.
   const sensitive = normalizeEntity(fullEntityFixture('place'))!;
   const { sensitivity: _s, sensitivityClass: _c, ...plain } = sensitive;
+
+  beforeEach(() => {
+    mockExpoImageProps.length = 0;
+  });
 
   it('shows a credited photograph as an exhibit with its credit as the receipt', async () => {
     const { getByTestId, getByText } = await render(<IntroSection entity={plain} />);
@@ -26,5 +44,40 @@ describe('IntroSection photograph', () => {
     const { queryByTestId } = await render(<IntroSection entity={bare} />);
     expect(queryByTestId('entity-photograph')).toBeNull();
     expect(queryByTestId('image-fallback')).toBeNull();
+  });
+
+  it('downsizes Wikimedia Commons URLs via storyDisplayImageUrl while passing non-Commons URLs through unchanged', async () => {
+    const commonsOriginal =
+      'https://upload.wikimedia.org/wikipedia/commons/a/ab/Historic_Schoolhouse.jpg';
+
+    await render(
+      <IntroSection
+        entity={{
+          ...plain,
+          primaryImage: { ...plain.primaryImage!, url: commonsOriginal, width: 1600 },
+        }}
+      />,
+    );
+    expect(mockExpoImageProps[0]?.source).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/960px-Historic_Schoolhouse.jpg',
+    );
+
+    mockExpoImageProps.length = 0;
+    const { width: _w, ...imageWithoutWidth } = plain.primaryImage!;
+    await render(
+      <IntroSection
+        entity={{
+          ...plain,
+          primaryImage: { ...imageWithoutWidth, url: commonsOriginal },
+        }}
+      />,
+    );
+    expect(mockExpoImageProps[0]?.source).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/500px-Historic_Schoolhouse.jpg',
+    );
+
+    mockExpoImageProps.length = 0;
+    await render(<IntroSection entity={plain} />);
+    expect(mockExpoImageProps[0]?.source).toBe(plain.primaryImage!.url);
   });
 });

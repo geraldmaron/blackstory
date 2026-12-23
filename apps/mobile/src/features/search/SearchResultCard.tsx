@@ -12,9 +12,22 @@
 import { StyleSheet, View } from 'react-native';
 import { type ConfidenceTier } from '@repo/public-contracts/evidence';
 import { evidenceMeterLabel } from '@/lib/evidence-words';
-import { Button, LedgerRow, NavIcon, navIconForEntityKind, EvidenceGrade, space } from '@/ui';
+import {
+  Button,
+  Divider,
+  LedgerRow,
+  NavIcon,
+  navIconForEntityKind,
+  EvidenceGrade,
+  Text,
+  radius,
+  space,
+  useThemeColors,
+} from '@/ui';
 import { recordEraLabel, recordKindLabel, recordStatusLabel } from '../record-facts/record-facts';
 import type { SearchResultV1 } from './search-contracts';
+
+const KIND_TILE_SIZE = 36;
 
 export interface SearchResultCardProps {
   readonly id: string;
@@ -30,6 +43,10 @@ export interface SearchResultCardProps {
    * claim as "nobody assessed this", and `unrated` already means the second.
    */
   readonly confidenceTier?: ConfidenceTier;
+  /** Numeric mileage badge strictly for sited records (`site`/`campus`/`neighborhood`). */
+  readonly distanceLabel?: string;
+  /** Spoken VoiceOver distance phrase strictly for sited records. */
+  readonly distanceA11y?: string;
   readonly onPress?: (id: string) => void;
   readonly onShowOnMap?: (id: string, kind: string) => void;
   /**
@@ -76,10 +93,13 @@ export function SearchResultCard({
   status,
   eraBuckets,
   confidenceTier,
+  distanceLabel,
+  distanceA11y,
   onPress,
   onShowOnMap,
   position,
 }: SearchResultCardProps) {
+  const theme = useThemeColors();
   const body = summary?.trim() || explanation;
   const kindLabel = recordKindLabel(kind);
   const eraLabel = recordEraLabel({ eraBuckets: eraBuckets ?? [] });
@@ -88,7 +108,9 @@ export function SearchResultCard({
     .filter(Boolean)
     .join(' · ');
 
-  const accessibilitySlug = [kindLabel, eraLabel, statusLabel].filter(Boolean).join(', ');
+  const accessibilitySlug = [distanceA11y, kindLabel, eraLabel, statusLabel]
+    .filter(Boolean)
+    .join(', ');
   // The row is one accessible element, so the meter is decorative and the sentence it would have
   // spoken is composed into the row's own label — the same handling Explore's rail uses. Nesting a
   // second accessible node inside the row would drop that sentence, not add it.
@@ -104,42 +126,104 @@ export function SearchResultCard({
         title={displayName}
         slug={slug}
         summary={body}
-        leading={<NavIcon name={navIconForEntityKind(kind)} size={18} />}
+        leading={
+          <View
+            style={[
+              styles.kindTile,
+              { borderColor: theme.border, backgroundColor: theme.surfaceRaised },
+            ]}
+            testID="search-result-kind-tile"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <NavIcon name={navIconForEntityKind(kind)} size={18} />
+          </View>
+        }
         onPress={onPress ? () => onPress(id) : undefined}
-        {...(confidenceTier !== undefined
+        {...(confidenceTier !== undefined || distanceLabel
           ? {
-              // The grade as its glyph and its words, on a line of its own so neither is cut.
+              // The grade as its glyph and its words, plus honest distance for sited nearby records.
               secondaryAction: (
-                <View testID="search-result-evidence-meter">
-                  <EvidenceGrade tier={confidenceTier} />
+                <View style={styles.secondaryMeta}>
+                  {distanceLabel ? (
+                    <View
+                      style={[
+                        styles.distanceBadge,
+                        { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
+                      ]}
+                      testID="search-result-distance"
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                    >
+                      <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                        {distanceLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {confidenceTier !== undefined ? (
+                    <View testID="search-result-evidence-meter">
+                      <EvidenceGrade tier={confidenceTier} />
+                    </View>
+                  ) : null}
                 </View>
               ),
             }
           : {})}
         showChevron={Boolean(onPress)}
         accessibilityLabel={`${displayName}. ${accessibilitySlug}. ${body}${evidenceSentence}${positionSentence}`}
-        showDivider
+        showDivider={!onShowOnMap}
       />
       {onShowOnMap ? (
-        <View style={styles.secondary}>
-          <Button
-            label="Show on map"
-            variant="ghost"
-            density="compact"
-            accessibilityLabel={`Show ${displayName} on map`}
-            onPress={() => onShowOnMap(id, kind)}
-          />
-        </View>
+        <>
+          <View style={styles.secondary}>
+            <Button
+              label="Show on map"
+              variant="ghost"
+              density="compact"
+              accessibilityLabel={`Show ${displayName} on map`}
+              onPress={() => onShowOnMap(id, kind)}
+            />
+          </View>
+          <Divider />
+        </>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  kindTile: {
+    width: KIND_TILE_SIZE,
+    height: KIND_TILE_SIZE,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  distanceBadge: {
+    paddingHorizontal: space['2'],
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  distanceText: {
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    fontSize: 12,
+    lineHeight: 16,
+  },
   secondary: {
     alignItems: 'flex-start',
-    paddingLeft: 28 + space['2'] + space['3'],
-    paddingBottom: space['2'],
+    // LedgerRow text column starts at paddingHorizontal (12) + kindTile (36) + gap (8) = 56.
+    // Compact ghost Button adds paddingHorizontal (12), so paddingLeft = 44 aligns the label flush.
+    paddingLeft: KIND_TILE_SIZE + space['2'],
+    paddingBottom: space['1'],
     marginTop: -space['1'],
   },
 });

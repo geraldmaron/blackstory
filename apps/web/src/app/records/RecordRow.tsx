@@ -55,9 +55,36 @@ export type RecordRowProps = {
   readonly anchor?: string | undefined;
   /** The record's rights-cleared image, when it has one. */
   readonly photoUrl?: string | undefined;
+  /** Numeric distance badge for sited records (site, campus, neighborhood) only (P-03). */
+  readonly distanceLabel?: string | undefined;
 };
 
-export function RecordRow({ row, query, compact = false, anchor, photoUrl }: RecordRowProps) {
+export function RecordList({
+  ordered = true,
+  children,
+}: {
+  readonly ordered?: boolean;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <div className="ds-records-paper">
+      {ordered ? (
+        <ol className="ds-records-list">{children}</ol>
+      ) : (
+        <ul className="ds-records-list">{children}</ul>
+      )}
+    </div>
+  );
+}
+
+export function RecordRow({
+  row,
+  query,
+  compact = false,
+  anchor,
+  photoUrl,
+  distanceLabel,
+}: RecordRowProps) {
   const encoding = kindEncodingFor(row.kind);
   const summary =
     query.length > 0
@@ -104,7 +131,8 @@ export function RecordRow({ row, query, compact = false, anchor, photoUrl }: Rec
           ) : (
             <FontAwesomeIcon icon={faLocationDot} className="ds-record__icon" aria-hidden="true" />
           )}
-          {row.place}
+          <span className="ds-record__place-text">{row.place}</span>
+          {distanceLabel ? <span className="ds-record__distance">{distanceLabel}</span> : null}
         </span>
         {compact || row.summary.length === 0 ? null : (
           <span className="ds-record__summary">

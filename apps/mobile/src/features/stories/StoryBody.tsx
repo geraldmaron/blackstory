@@ -7,7 +7,9 @@
  * the browser and says so. A block only the site can draw names itself and offers the web page,
  * so nothing in the story disappears without a trace.
  */
-import { Linking, Text as NativeText, View, type TextStyle } from 'react-native';
+import { useState } from 'react';
+import { Image as ExpoImage } from 'expo-image';
+import { Linking, StyleSheet, Text as NativeText, View, type TextStyle } from 'react-native';
 import { router } from 'expo-router';
 import type {
   StoryBlockV1,
@@ -18,8 +20,8 @@ import type {
 import {
   Divider,
   EXTERNAL_LINK_HINT,
+  EntityMark,
   ExhibitFrame,
-  Image,
   LedgerRow,
   Link,
   Notice,
@@ -29,6 +31,7 @@ import {
   useThemeColors,
 } from '@/ui';
 import { sanitizeExternalHref } from '@/features/content/link-safety';
+import { storyDisplayImageUrl } from '@/lib/story-image';
 import { isQuietImage, storyImageBasis, storyImageKind } from './story-exhibit';
 
 const WEB_ORIGIN = 'https://blackstory.app';
@@ -107,32 +110,100 @@ export function Runs({ runs }: { readonly runs: readonly StoryRunV1[] }) {
   );
 }
 
+type ExhibitImageStage = {
+  readonly key: string;
+  readonly mode: 'primary' | 'fallback' | 'failed';
+  readonly loaded: boolean;
+};
+
 /**
  * A story image as an exhibit: shown whole and in its own color, with its credit as the receipt.
  * An image whose words do not say what it is (a painting) gets crop marks and no kind; a
- * harm-adjacent one gets no crop marks.
+ * harm-adjacent one gets no crop marks. Portraits frame cleanly from the top without sidebars.
  */
 export function StoryImageExhibit({
   image,
   caption,
   bleed = 0,
+  defaultAspectRatio = 4 / 3,
+  portrait = false,
 }: {
   readonly image: StoryImageV1;
   readonly caption?: string | undefined;
   /** The reading column's side padding: the exhibit runs that far past it, to the screen edge. */
   readonly bleed?: number;
+  /** Fallback ratio when dimensions are absent on the wire (e.g. `4 / 5` for portrait entries). */
+  readonly defaultAspectRatio?: number;
+  /** Hints that the image is a portrait so it frames cleanly from the top without sidebars. */
+  readonly portrait?: boolean;
 }) {
+  const theme = useThemeColors();
   const kind = storyImageKind(image);
   const quiet = isQuietImage(image);
-  const picture = (
-    <Image
-      source={image.url}
-      alt={image.alt}
-      aspectRatio={image.width && image.height ? image.width / image.height : 4 / 3}
-      contentFit="contain"
-      fallback={{ entityName: image.alt, reason: 'absent' }}
-    />
-  );
+  const aspectRatio =
+    image.width && image.height
+      ? Math.min(2, Math.max(0.65, image.width / image.height))
+      : defaultAspectRatio;
+  const isPortrait = portrait || aspectRatio <= 0.9;
+  const contentFit = isPortrait ? 'cover' : 'contain';
+  const contentPosition = isPortrait ? 'top' : 'center';
+
+  const displayWidth = image.width !== undefined ? 480 : 250;
+  const primaryUrl = storyDisplayImageUrl(image.url, displayWidth, image.width);
+  const [stage, setStage] = useState<ExhibitImageStage>({
+    key: primaryUrl,
+    mode: 'primary',
+    loaded: false,
+  });
+
+  const activeMode = stage.key === primaryUrl ? stage.mode : 'primary';
+  const isLoaded = stage.key === primaryUrl ? stage.loaded : false;
+  const activeUrl = activeMode === 'primary' ? primaryUrl : image.url;
+
+  const frameStyle = [
+    exhibitImageStyles.container,
+    {
+      aspectRatio,
+      backgroundColor: theme.surfaceRaised,
+      borderColor: theme.border,
+    },
+  ];
+
+  const picture =
+    activeMode === 'failed' ? (
+      <View style={frameStyle} testID="image-fallback">
+        <EntityMark entityName={image.alt} reason="load-failed" fill />
+      </View>
+    ) : (
+      <View style={frameStyle} testID="story-image-frame">
+        {!isLoaded ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[StyleSheet.absoluteFill, { backgroundColor: theme.surfaceRaised }]}
+          />
+        ) : null}
+        <ExpoImage
+          source={activeUrl}
+          alt={image.alt}
+          accessible
+          accessibilityLabel={image.alt}
+          contentFit={contentFit}
+          contentPosition={contentPosition}
+          transition={150}
+          style={StyleSheet.absoluteFill}
+          onLoad={() => setStage({ key: primaryUrl, mode: activeMode, loaded: true })}
+          onError={() => {
+            if (activeMode === 'primary' && primaryUrl !== image.url) {
+              setStage({ key: primaryUrl, mode: 'fallback', loaded: false });
+            } else {
+              setStage({ key: primaryUrl, mode: 'failed', loaded: false });
+            }
+          }}
+        />
+      </View>
+    );
+
   const receipt = <Receipt source={image.credit} {...(caption ? { detail: caption } : {})} />;
   if (quiet && !kind) {
     return (
@@ -157,6 +228,16 @@ export function StoryImageExhibit({
     </View>
   );
 }
+
+const exhibitImageStyles = StyleSheet.create({
+  container: {
+    width: '100%',
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+});
 
 type BlockProps = {
   readonly block: StoryBlockV1;

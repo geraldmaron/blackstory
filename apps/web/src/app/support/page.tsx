@@ -14,7 +14,13 @@ import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
 import { Button, PageHeader } from '@repo/ui';
 import { parentCrumb, PageFrame, PageSection } from '../../components/page';
 import { TrustLinks, TrustMast, TrustSheet } from '../../components/trust';
-import { SUPPORT_CONTACT } from '../../lib/config/contact';
+import {
+  CORRECTIONS_CONTACT,
+  INFO_CONTACT,
+  SECURITY_CONTACT,
+  SUPPORT_CONTACT,
+} from '../../lib/config/contact';
+import { CONTACTS } from '@repo/config';
 import '../utility.css';
 import './support.css';
 
@@ -63,6 +69,13 @@ export default function SupportPage() {
             </p>
             <p className="ds-support__email">
               <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>
+            </p>
+            <p className="ds-trust-note">
+              Other direct addresses, all read in the same inbox: record corrections at{' '}
+              <a href={`mailto:${CORRECTIONS_CONTACT}`}>{CORRECTIONS_CONTACT}</a>, app help at{' '}
+              <a href={`mailto:${CONTACTS.support}`}>{CONTACTS.support}</a>, general and press
+              inquiries at <a href={`mailto:${INFO_CONTACT}`}>{INFO_CONTACT}</a>, and security
+              reports at <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a>.
             </p>
             <p className="ds-trust-note">
               A reply can take a few days. Most privacy questions are already answered in the{' '}

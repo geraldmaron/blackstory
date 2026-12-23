@@ -81,8 +81,8 @@ const SURFACE_CLASS_PREFIXES: readonly (readonly [string, SurfaceClass])[] = [
   // `/corrections/appeal` and `/corrections/abuse` are API-only directories. Their forms render
   // inside the receipt status page, so classifying the directory paths would advertise chrome for
   // URLs that return 404.
-  // Nearby shares the front page's night map; off the exact table for the same reason as above.
-  ['/near', 'door'],
+  // Nearby renders the unified spatial Archive; off the exact table for the same reason as above.
+  ['/near', 'reading'],
   ['/stories/', 'reading'],
   ['/authors/', 'reading'],
   ['/topics/', 'reading'],
@@ -199,5 +199,5 @@ export const CLASSIFIED_PATHS: readonly string[] = [...SURFACE_CLASS_BY_PATH.key
  */
 export const isNightPath = (pathname: string): boolean => surfaceClassFor(pathname) !== null;
 
-/** Nearby fills the window and its map takes the gestures, so the document has no foot to scroll to. */
-export const isFullWindowPath = (pathname: string): boolean => pathname === '/near';
+/** `/near` now renders the unified scrolling Archive rather than a locked full-window sheet. */
+export const isFullWindowPath = (_pathname: string): boolean => false;

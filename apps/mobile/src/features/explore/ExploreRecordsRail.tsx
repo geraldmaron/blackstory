@@ -33,6 +33,7 @@ import {
 import { exploreContentInset } from './explore-chrome';
 import type { ExploreFeature } from '@/features/explore/explore-feature';
 import type { FilterState } from '@/lib/route-params';
+import type { SpatialAnchor } from '@/lib/spatial';
 import { exploreStoryMeta } from './explore-story-meta';
 import { formatExploreCountLabel } from './explore-count-label';
 
@@ -46,6 +47,18 @@ export type ExploreRecordsRailProps = {
   /** Full loaded release total for dual count copy when viewport-scoped. */
   readonly releaseCount?: number;
   readonly filters?: FilterState;
+  /** Active in-memory spatial anchor (device GPS or geocoded place). */
+  readonly spatialAnchor?: SpatialAnchor | null;
+  /** Formatted numeric mileage strictly for sited records (`site`/`campus`/`neighborhood`). */
+  readonly distanceByEntityId?: ReadonlyMap<string, string>;
+  /** Spoken distance phrase strictly for sited records (VoiceOver). */
+  readonly distanceA11yByEntityId?: ReadonlyMap<string, string>;
+  /** Index in `features` where city/county `alsoInPlace` rows begin (no mileage). */
+  readonly alsoInPlaceStartIndex?: number;
+  /** Heading for city/county rows: `"Also on the record in [Place]"`. */
+  readonly alsoInPlaceHeading?: string;
+  /** Optional precision-honest note when no sited records match within the chosen radius. */
+  readonly nearbyEmptyNote?: string;
   readonly onSelect: (feature: ExploreFeature) => void;
   readonly onUserScroll?: () => void;
   readonly emptyTitle?: string;
@@ -56,6 +69,10 @@ export type ExploreRecordsRailProps = {
    * collapsed toward peek and the floating control at the top is the way back, not this list.
    */
   readonly onExpandMap?: () => void;
+  /**
+   * Raises or toggles the phone bottom sheet when the reader taps the peek header invitation.
+   */
+  readonly onExpandSheet?: () => void;
   /**
    * Which list this rail scrolls with.
    *
@@ -73,12 +90,18 @@ const RecordRow = memo(function RecordRow({
   feature,
   selected,
   position,
+  distanceLabel,
+  distanceA11y,
   onSelect,
 }: {
   readonly feature: ExploreFeature;
   readonly selected: boolean;
   /** "3 of 12". The list role does not carry a position on either platform, so the row does. */
   readonly position: string;
+  /** Numeric mileage for sited records only (`site`/`campus`/`neighborhood`). */
+  readonly distanceLabel?: string;
+  /** Spoken mileage for VoiceOver on sited records only. */
+  readonly distanceA11y?: string;
   readonly onSelect: (feature: ExploreFeature) => void;
 }) {
   const theme = useThemeColors();
@@ -91,7 +114,11 @@ const RecordRow = memo(function RecordRow({
   const titleLines = linesForFontScale(1, fontScale);
   // The row is one accessible element, so the meter is decorative and the sentence it would have
   // spoken is composed into the row's own label instead.
-  const a11yMeta = [story.caption, evidenceMeterLabel(story.confidenceTier, story.sourceCount)]
+  const a11yMeta = [
+    distanceA11y,
+    story.caption,
+    evidenceMeterLabel(story.confidenceTier, story.sourceCount),
+  ]
     .filter(Boolean)
     .join('. ');
 
@@ -115,15 +142,39 @@ const RecordRow = memo(function RecordRow({
       <View
         style={[
           styles.kindGlyph,
-          { borderColor: theme.border, backgroundColor: theme.surfaceRaised },
+          {
+            borderColor: selected ? theme.accent : theme.border,
+            borderWidth: selected ? 1 : StyleSheet.hairlineWidth,
+            backgroundColor: theme.surfaceRaised,
+          },
         ]}
+        testID="explore-record-kind-tile"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
       >
         <NavIcon name={navIconForEntityKind(feature.kind)} size={18} selected={selected} />
       </View>
       <View style={styles.rowText}>
-        <Text variant="bodyEmphasis" numberOfLines={titleLines} style={styles.rowTitle}>
-          {feature.label}
-        </Text>
+        <View style={styles.rowTitleLine}>
+          <Text variant="bodyEmphasis" numberOfLines={titleLines} style={styles.rowTitle}>
+            {feature.label}
+          </Text>
+          {distanceLabel ? (
+            <View
+              style={[
+                styles.distancePill,
+                { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
+              ]}
+              testID="explore-record-distance"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                {distanceLabel}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         {story.caption ? (
           <Text variant="caption" colorRole="inkMuted" numberOfLines={titleLines}>
             {story.caption}
@@ -175,16 +226,25 @@ export function ExploreRecordsRail({
   scopeLabel = 'Nearby',
   releaseCount,
   filters = {},
+  spatialAnchor = null,
+  distanceByEntityId,
+  distanceA11yByEntityId,
+  alsoInPlaceStartIndex,
+  alsoInPlaceHeading,
+  nearbyEmptyNote,
   onSelect,
   onUserScroll,
   emptyTitle = 'No places nearby',
   emptyDescription = 'Pan or zoom the map, or clear a filter, to see pins here.',
   testID = 'explore-records-rail',
   onExpandMap,
+  onExpandSheet,
   onHeaderLayout,
   listHost = 'sheet',
 }: ExploreRecordsRailProps) {
   const theme = useThemeColors();
+  const { fontScale } = useWindowDimensions();
+  const headerLines = linesForFontScale(1, fontScale);
   const headerCount = formatExploreCountLabel({
     inViewCount: features.length,
     releaseCount: releaseCount ?? features.length,
@@ -193,16 +253,91 @@ export function ExploreRecordsRail({
   });
 
   const total = features.length;
+  const placesSummary =
+    total === 0
+      ? 'No places'
+      : `${total.toLocaleString('en-US')} ${total === 1 ? 'place' : 'places'}`;
   const renderItem = useCallback(
-    ({ item, index }: ListRenderItemInfo<ExploreFeature>) => (
-      <RecordRow
-        feature={item}
-        selected={item.entityId === selectedId}
-        position={`${index + 1} of ${total}`}
-        onSelect={onSelect}
-      />
-    ),
-    [onSelect, selectedId, total],
+    ({ item, index }: ListRenderItemInfo<ExploreFeature>) => {
+      const distanceLabel = distanceByEntityId?.get(item.entityId);
+      const distanceA11y = distanceA11yByEntityId?.get(item.entityId);
+      const showAlsoHeader =
+        alsoInPlaceStartIndex !== undefined &&
+        index === alsoInPlaceStartIndex &&
+        Boolean(alsoInPlaceHeading);
+
+      const row = (
+        <RecordRow
+          feature={item}
+          selected={item.entityId === selectedId}
+          position={`${index + 1} of ${total}`}
+          distanceLabel={distanceLabel}
+          distanceA11y={distanceA11y}
+          onSelect={onSelect}
+        />
+      );
+
+      if (!showAlsoHeader) return row;
+
+      return (
+        <View>
+          {nearbyEmptyNote && alsoInPlaceStartIndex === 0 ? (
+            <View
+              style={[
+                styles.sectionDivider,
+                { borderBottomColor: theme.border, backgroundColor: theme.surface },
+              ]}
+              testID="explore-nearby-empty-note"
+            >
+              <Text variant="caption" colorRole="inkMuted">
+                {nearbyEmptyNote}
+              </Text>
+            </View>
+          ) : null}
+          <View
+            style={[
+              styles.sectionDivider,
+              styles.alsoSectionHeader,
+              {
+                borderTopWidth: alsoInPlaceStartIndex && alsoInPlaceStartIndex > 0 ? 1 : 0,
+                borderTopColor: theme.border,
+                borderBottomColor: theme.border,
+                backgroundColor: theme.surfaceRaised,
+              },
+            ]}
+            accessible
+            accessibilityRole="header"
+            testID="explore-also-in-place-header"
+          >
+            <Ionicons
+              name="location-outline"
+              size={13}
+              color={theme.accent}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <Text variant="meta" colorRole="ink" style={styles.sectionDividerText}>
+              {alsoInPlaceHeading}
+            </Text>
+          </View>
+          {row}
+        </View>
+      );
+    },
+    [
+      alsoInPlaceHeading,
+      alsoInPlaceStartIndex,
+      distanceA11yByEntityId,
+      distanceByEntityId,
+      nearbyEmptyNote,
+      onSelect,
+      selectedId,
+      theme.accent,
+      theme.border,
+      theme.surface,
+      theme.surfaceRaised,
+      total,
+    ],
   );
 
   const listHeader = useMemo(
@@ -229,9 +364,25 @@ export function ExploreRecordsRail({
             accessibilityRole="header"
             accessibilityLabel={headerCount.accessibilityLabel}
           >
-            <Text variant="meta" colorRole="inkMuted" numberOfLines={1}>
-              {scopeLabel}
-            </Text>
+            <View style={styles.scopeLabelRow}>
+              {spatialAnchor ? (
+                <Ionicons
+                  name="locate"
+                  size={13}
+                  color={theme.accent}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              ) : null}
+              <Text
+                variant="meta"
+                colorRole={spatialAnchor ? 'accent' : 'inkMuted'}
+                numberOfLines={1}
+                style={styles.rowLabel}
+              >
+                {spatialAnchor ? `Nearby · ${spatialAnchor.label}` : scopeLabel}
+              </Text>
+            </View>
             <Text variant="bodyEmphasis" numberOfLines={1}>
               {headerCount.railInline}
             </Text>
@@ -267,36 +418,47 @@ export function ExploreRecordsRail({
           onLayout={(event) => onHeaderLayout?.(event.nativeEvent.layout.height)}
         >
           {/* Carries the count/scope label as its own accessible "header" landmark
-              (a11y contract §4) without swallowing the Explore/Close button below
+              (a11y contract §4) without swallowing the controls below
               into one opaque VoiceOver stop — an `accessible` container would make
-              the button unreachable in tab order (spec §4). */}
+              the buttons unreachable in tab order (spec §4). */}
           <View
             style={styles.headerLabel}
             accessible
             accessibilityRole="header"
             accessibilityLabel={headerCount.accessibilityLabel}
           />
-          {onExpandMap ? null : (
-            <View style={styles.inviteRow}>
-              <Ionicons
-                name="chevron-up"
-                size={14}
-                color={theme.accent}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              />
-              <Ionicons
-                name="location-outline"
-                size={14}
-                color={theme.inkMuted}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              />
-              <Text variant="meta" colorRole="inkMuted" style={styles.rowLabel}>
-                Pull up for places
+          <Pressable
+            testID="explore-sheet-expand"
+            accessibilityRole="button"
+            accessibilityLabel="Pull up for places"
+            accessibilityHint="Opens the list of places on the map"
+            onPress={onExpandSheet}
+            style={({ pressed }) => [
+              styles.peekInviteButton,
+              pressed && onExpandSheet ? { backgroundColor: theme.surfacePressed } : null,
+            ]}
+          >
+            <Ionicons
+              name="chevron-up"
+              size={16}
+              color={theme.accent}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <View style={styles.peekInviteText}>
+              <Text variant="bodyEmphasis" numberOfLines={headerLines} style={styles.rowLabel}>
+                {placesSummary}
+              </Text>
+              <Text
+                variant="meta"
+                colorRole={spatialAnchor ? 'accent' : 'inkMuted'}
+                numberOfLines={headerLines}
+                style={styles.rowLabel}
+              >
+                {spatialAnchor ? `Nearby · ${spatialAnchor.label}` : 'Pull up for places'}
               </Text>
             </View>
-          )}
+          </Pressable>
           {onExpandMap ? (
             <Pressable
               accessibilityRole="button"
@@ -305,19 +467,22 @@ export function ExploreRecordsRail({
               testID="explore-map-expand"
               onPress={onExpandMap}
               style={({ pressed }) => [
-                styles.exploreButton,
-                { backgroundColor: pressed ? theme.accentGraphic : theme.accent },
+                styles.fullMapButton,
+                {
+                  borderColor: theme.borderControl,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
+                },
               ]}
             >
               <Ionicons
-                name="navigate-outline"
-                size={16}
-                color={theme.inverseInk}
+                name="expand-outline"
+                size={15}
+                color={theme.ink}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               />
-              <Text variant="meta" style={[styles.rowLabel, { color: theme.inverseInk }]}>
-                Expand the map
+              <Text variant="meta" colorRole="ink" numberOfLines={1}>
+                Full map
               </Text>
             </Pressable>
           ) : null}
@@ -326,16 +491,18 @@ export function ExploreRecordsRail({
     [
       headerCount.accessibilityLabel,
       headerCount.railInline,
+      headerLines,
       listHost,
       onExpandMap,
+      onExpandSheet,
       onHeaderLayout,
+      placesSummary,
       scopeLabel,
+      spatialAnchor,
       theme.accent,
-      theme.accentGraphic,
       theme.border,
+      theme.borderControl,
       theme.ink,
-      theme.inkMuted,
-      theme.inverseInk,
       theme.surfacePressed,
       theme.surfaceRaised,
     ],
@@ -415,6 +582,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: space['1'],
   },
+  scopeLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+  },
   expandGhost: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
@@ -423,20 +595,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  exploreButton: {
+  peekInviteButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
-    paddingHorizontal: space['3'],
+    gap: space['2'],
     minHeight: MIN_TOUCH_TARGET,
     borderRadius: radius.sm,
-    flexShrink: 1,
+    paddingVertical: space['1'],
+    paddingRight: space['2'],
+    minWidth: 0,
   },
-  inviteRow: {
+  peekInviteText: {
+    flex: 1,
+    gap: 1,
+    minWidth: 0,
+  },
+  fullMapButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'],
-    flexShrink: 1,
+    paddingHorizontal: space['2'],
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexShrink: 0,
   },
   // Mono labels sit in a row beside fixed-size icons. Without `flexShrink` the
   // text box keeps its full intrinsic width at accessibility content sizes and
@@ -480,19 +663,53 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
   },
   kindGlyph: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   rowText: {
     flex: 1,
     gap: 2,
     minWidth: 0,
   },
+  rowTitleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
   rowTitle: {
+    flex: 1,
+    flexShrink: 1,
+  },
+  distancePill: {
+    paddingHorizontal: space['2'],
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  distanceText: {
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  sectionDivider: {
+    paddingHorizontal: exploreContentInset,
+    paddingVertical: space['2'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  alsoSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sectionDividerText: {
+    letterSpacing: 0.4,
     flexShrink: 1,
   },
   rowTrailing: {

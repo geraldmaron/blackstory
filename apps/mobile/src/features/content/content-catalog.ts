@@ -352,13 +352,15 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
         {
           heading: 'What this app doesn’t do',
           paragraphs: [
-            'This app has no advertising or tracking code in it. What you type into search, what you write in a correction and your precise location are never saved on your device, and they never show up in logs or crash reports.',
+            'This app has no advertising or tracking code in it. There are no user accounts. What you type into search, what you write in a correction, and your location never show up in logs or crash reports.',
           ],
         },
         {
-          heading: 'What is cached on your device',
+          heading: 'What stays on your device',
           paragraphs: [
-            'Records, evidence and pages you’ve already opened are saved on your device so you can read them offline. Saved search results are filed under a salted hash of the shape of your search, never the text you typed.',
+            'Recent searches and saved bookmarks stay on your device and are never uploaded. You can clear recent searches or remove saved items at any time.',
+            'Optional "When In Use" location is only requested when you tap a location control, and it stays on your device.',
+            'Records, evidence, and pages you’ve already opened are cached on your device so you can read them offline. Cached search results are filed under a salted hash of the shape of your search, never the text you typed.',
           ],
         },
       ],
@@ -407,13 +409,13 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
           heading: 'Corrections, and a record about you',
           paragraphs: [
             'A correction, a research lead, or an abuse report goes through the in-app forms. Nothing sent is published as sent, and nothing sent is visible to other readers. A person reads it, you get a receipt code to check the outcome, and one appeal if a closed correction still looks wrong. If a record changes, the change is published in the errata log rather than swapped in quietly.',
-            'If a record is about you, say so when you flag it, or write to me@geralddagher.com directly. A living-person concern is flagged as one from the start and read by a person, not a filter.',
+            'If a record is about you, say so when you flag it, or write to corrections@blackstory.app directly. A living-person concern is flagged as one from the start and read by a person, not a filter.',
           ],
         },
         {
           heading: 'Copyright complaints',
           paragraphs: [
-            'If something published here is yours, write to me@geralddagher.com. Say what the material is, the address of the page it is on, what right you hold in it, and how to reach you.',
+            'If something published here is yours, write to corrections@blackstory.app. Say what the material is, the address of the page it is on, what right you hold in it, and how to reach you.',
             'I acknowledge a copyright complaint within 72 hours and reach a decision within 30 days. Material found to be infringing is removed. If I think the use was lawful I will say so and say why, and the material stays up while that is settled.',
           ],
         },
@@ -496,7 +498,7 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
         {
           heading: 'Reach me',
           paragraphs: [
-            'For anything the corrections form has no field for (how the archive is run, a privacy request, an accessibility barrier that keeps you out of a page), write to me directly: me@geralddagher.com.',
+            'For anything the corrections form has no field for (how the archive is run, a privacy request, an accessibility barrier that keeps you out of a page), write to me directly: gerald@blackstory.app.',
             'Most privacy questions are already answered on the Privacy page. One person builds and runs BlackStory, so a reply can take a few days. I read everything that comes in, and I’ll keep this running for as long as I can.',
           ],
         },

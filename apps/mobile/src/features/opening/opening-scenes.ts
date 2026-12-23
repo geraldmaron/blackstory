@@ -24,6 +24,8 @@ export type OpeningScene = {
   /** The word the heading turns on, set in italic. Empty for History and BlackStory. */
   readonly prefix: string;
   readonly kind: OpeningSceneKind;
+  /** Geographic journey kicker above the word on record scenes. */
+  readonly travelLabel?: string;
   /** One sentence that says only what the word means. Provisional. */
   readonly sentence?: string;
   /** The record this scene shows, by id. Provisional. */
@@ -43,6 +45,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     heading: 'His story',
     prefix: 'His',
     kind: 'record',
+    travelLabel: 'First stop · Tallahassee, Florida',
     sentence: 'His story is one man’s part of it.',
     recordId: 'nrhp-black-heritage-78000950',
   },
@@ -51,6 +54,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     heading: 'Her story',
     prefix: 'Her',
     kind: 'record',
+    travelLabel: 'Next · Auburn, New York',
     sentence: 'Her story is one woman’s part of it.',
     recordId: 'nrhp-black-heritage-74001222',
   },
@@ -66,6 +70,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     heading: 'Their story',
     prefix: 'Their',
     kind: 'record',
+    travelLabel: 'Next · Landover, Maryland',
     sentence: 'Their story is what many people made together.',
     recordId: 'nrhp-black-heritage-05000149',
   },
@@ -85,3 +90,13 @@ export const OPENING_ARCHIVE_SENTENCE =
 
 export const OPENING_SKIP_LABEL = 'Skip to the archive';
 export const OPENING_TOWN_PROMPT = 'Type a town.';
+export const OPENING_USE_LOCATION_LABEL = 'Use my location';
+
+/** One-tap sample towns on Scene 4 so a first-time reader can try the archive without typing. */
+export const OPENING_TRY_TOWNS: readonly string[] = ['Durham', 'Tulsa', 'Harlem', 'Selma'];
+
+/** Archive span counted across Scene 1. */
+export const OPENING_START_YEAR = 1619;
+export const OPENING_END_YEAR = 2026;
+export const OPENING_DECADE_STEP = 10;
+export const OPENING_DECADE_INTERVAL_MS = 58;

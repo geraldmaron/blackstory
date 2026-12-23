@@ -17,6 +17,7 @@ import {
   type RecordsQuery,
   type RecordsRow,
 } from '../../lib/records/build-records-index';
+import { RecordRow } from './RecordRow';
 import { RecordsIndexPage } from './RecordsIndex';
 
 void React;
@@ -214,5 +215,13 @@ describe('Records register', () => {
 
     const oneDecade = render({}, { pageCount: 1, decadeJumps: decadeJumps.slice(0, 1) });
     assert.doesNotMatch(oneDecade, /ds-records-jump/);
+  });
+
+  it('shows a distance badge on RecordRow only when explicitly supplied (P-03)', () => {
+    const sitedHtml = renderToStaticMarkup(<RecordRow row={ROW} query="" distanceLabel="0.4 mi" />);
+    assert.match(sitedHtml, /ds-record__distance">0\.4 mi</);
+
+    const coarseHtml = renderToStaticMarkup(<RecordRow row={ROW} query="" />);
+    assert.doesNotMatch(coarseHtml, /ds-record__distance/);
   });
 });

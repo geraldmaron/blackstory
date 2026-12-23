@@ -5,7 +5,7 @@
  * Skip, the last page's way in and a contents row all mark the opening as seen and replace this
  * screen, so Back never returns a reader to an opening they left.
  */
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 
 import { markOpeningSeen, OpeningScreen } from '@/features/opening';
 
@@ -15,8 +15,11 @@ function leaveFor(route: `/${string}`) {
 }
 
 export default function OpeningRoute() {
+  const isFocused = useIsFocused();
+
   return (
     <OpeningScreen
+      isFocused={isFocused}
       onDone={() => leaveFor('/archive')}
       onOpenRoute={leaveFor}
       onOpenRecord={(id) => router.push(`/entity/${id}`)}

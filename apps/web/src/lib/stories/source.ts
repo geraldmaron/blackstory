@@ -244,10 +244,17 @@ export async function loadEntities(
  * empty index rather than throwing: a record page whose chapter list is missing is worse than
  * ideal, a record page that 500s because the story table is unreachable is unacceptable.
  */
+const citesEdgeByStories = new WeakMap<object, CitesEdgeIndex>();
+
 export const resolveCitesEdgeIndex = cache(async (): Promise<CitesEdgeIndex> => {
   if (!shouldAttemptLiveReads()) return {};
   try {
-    return buildCitesEdge(await listReleaseStoriesCached());
+    const stories = await listReleaseStoriesCached();
+    const cached = citesEdgeByStories.get(stories);
+    if (cached !== undefined) return cached;
+    const built = buildCitesEdge(stories);
+    citesEdgeByStories.set(stories, built);
+    return built;
   } catch (error) {
     logReadFailure('resolveCitesEdgeIndex', error);
     return {};

@@ -1,35 +1,33 @@
 /**
- * The dark, desaturated "archive of record" basemap style for the native map
- * (MOB-011; `docs/decisions-carryover.md`, "Native map render layer" §9), the mobile
- * parallel of the web dark-archive style
- * (`docs/decisions-carryover.md`, "Map stack": dark archive register).
+ * Day/Night Atlas basemap style for the native map (`docs/ui/patterns-place-map.md`,
+ * `docs/ui/DESIGN.md` §7.1), aligned with `apps/web/src/app/map/explore-style.ts`.
  *
- * Every color here is sourced from the generated brand tokens (`@/ui`) — never a
- * parallel hardcoded hex — so the two map surfaces cannot drift and the map
- * cannot silently diverge from the brand system. The register is a fixed dark
- * canvas regardless of the device light/dark setting: an archival map insert does
- * not recolor to match the page around it. Note this is a mobile rule now, not a
- * shared one. The web plate follows the site theme (`plateFor` and
- * `readDocumentColorScheme` in `apps/web`) and has a satellite mode; only this
- * style binds `themeColors.dark` unconditionally.
+ * Every color here comes from `plateForScheme(colorScheme)` over the generated
+ * `@/ui` brand tokens (`mapColors.light` / `mapColors.dark`). Light theme renders
+ * the Day Atlas (archival paper land, stone-sand water, ink waterlines and type);
+ * dark theme renders the Night Atlas (charcoal land, ink-black water, paper
+ * waterlines and type).
  *
  * Tile sources (in priority order when basemap is enabled):
- *  1. Self-hosted Protomaps PMTiles (`pmtiles://…`) when configured
+ *  1. Self-hosted Protomaps PMTiles (`pmtiles://...`) when configured
  *  2. OpenFreeMap vector TileJSON (web Explore parity) — default
- *  3. Kill-switch / tests: dark canvas only, zero tile sources
+ *  3. Kill-switch / tests: land canvas only, zero tile sources
  *
- * Entity circles use v6 kind-family encoding (`entity-paint.ts`). DIGNITY INVARIANT:
- * no `heatmap` layer and no density-keyed color ramps. `assertNoHeatmapRegister`
- * is exercised by mapStyle.test.ts.
+ * DIGNITY INVARIANT: no `heatmap` layer and no density-keyed color ramps.
+ * `assertNoHeatmapRegister` is enforced by `mapStyle.test.ts`.
  */
-import { themeColors } from '@/ui';
 import {
   DEFAULT_MAP_GLYPHS_URL,
   DEFAULT_OPENFREEMAP_TILE_SOURCE_URL,
   MAP_LABEL_TEXT_FONT,
   OSM_ATTRIBUTION,
 } from './mapConfig';
-import { clusterRadiusZoomExpression, DIGNITY_PALETTE } from './dignity-palette';
+import {
+  clusterRadiusStepExpression,
+  plateForScheme,
+  type MapColorScheme,
+  type MapPlate,
+} from './dignity-palette';
 
 export {
   ENTITY_POINT_LAYER_STYLE,
@@ -39,18 +37,24 @@ export {
   ENTITY_SELECTED_INNER_LAYER_STYLE,
   ENTITY_CLUSTER_LAYER_STYLE,
   kindColorExpression,
+  precisionPinLayerStyle,
+  precisionSelectedLayerStyle,
+  placeTokenHitLayerStyle,
+  placeTokenLabelLayerStyle,
+  placeLeaderLayerStyle,
 } from './entity-paint';
 export {
   MARKER_RADIUS_MIN as ENTITY_POINT_RADIUS_MIN,
   MARKER_RADIUS_MAX as ENTITY_POINT_RADIUS_MAX,
 } from './marker-size';
-/** Cluster radius zoom-scaled step expression (web v6: 10/14/18/22 at z≥9). */
-export const ENTITY_CLUSTER_RADIUS_EXPR = clusterRadiusZoomExpression();
 
-/** @deprecated Use ENTITY_POINT_RADIUS_MIN — kept for legacy tests. */
-export const ENTITY_POINT_RADIUS = 4;
-/** @deprecated Selection ring uses data-driven radius in entity-paint. */
-export const ENTITY_SELECTED_RADIUS = 7;
+/** Place-token hit circle radius expression (3 steps by count, matching web). */
+export const ENTITY_CLUSTER_RADIUS_EXPR = clusterRadiusStepExpression();
+
+/** @deprecated Use precision mark radius constants in `entity-paint.ts`. */
+export const ENTITY_POINT_RADIUS = 6;
+/** @deprecated Selection scales the record's own shape 1.6x in `entity-paint.ts`. */
+export const ENTITY_SELECTED_RADIUS = 10;
 
 /** Minimal MapLibre style shape we build; passed to <Map mapStyle> as JSON. */
 export type MapStyleSpec = {
@@ -59,15 +63,15 @@ export type MapStyleSpec = {
   readonly sources: Record<string, unknown>;
   readonly layers: readonly Record<string, unknown>[];
   /**
-   * Absolute HTTPS glyphs template. Always set — MapScreen's cluster-count
-   * symbol layer requires it; omitting it yields empty-URL native failures.
+   * Absolute HTTPS glyphs template. Always set so symbol layers (place tokens,
+   * city/state labels) never fail with an empty URL on MapLibre Native.
    */
   readonly glyphs: string;
 };
 
 export type BuildBasemapStyleInput = {
   /**
-   * When false, returns the points-only dark canvas (kill-switch / tests).
+   * When false, returns the points-only plate canvas (kill-switch / tests).
    * Defaults to true.
    */
   readonly basemapEnabled?: boolean;
@@ -80,12 +84,25 @@ export type BuildBasemapStyleInput = {
   readonly vectorTileUrl?: string | null;
   /**
    * Glyphs endpoint for label rendering. Defaults to OpenFreeMap fonts.
-   * Blank/null/undefined → DEFAULT_MAP_GLYPHS_URL (never omit or empty-string).
+   * Blank/null/undefined -> DEFAULT_MAP_GLYPHS_URL (never omit or empty-string).
    */
   readonly glyphsUrl?: string | null;
+  /** Active color scheme: Day Atlas (`light`) or Night Atlas (`dark`). Defaults to `dark`. */
+  readonly colorScheme?: MapColorScheme;
 };
 
-const DARK = themeColors.dark;
+/**
+ * Engraved atlas waterlines inside sea coasts (web `explore-style.ts` parity):
+ * two hairlines offset into the ocean, fading in above continental scale and
+ * stepping out before marsh/inlet zoom where offset lines clump.
+ */
+const WATERLINES = [
+  { id: 'waterline-inner', offset: 2, opacity: 1 },
+  { id: 'waterline-outer', offset: 5, opacity: 0.7 },
+] as const;
+
+const WATERLINE_MIN_ZOOM = 3.4;
+const WATERLINE_MAX_ZOOM = 5.5;
 
 /** Resolve a usable glyphs template; never returns empty. */
 function resolveGlyphsUrl(glyphsUrl: string | null | undefined): string {
@@ -116,36 +133,34 @@ function resolveVectorTileUrl(vectorTileUrl: string | null | undefined): string 
   }
 }
 
-/**
- * Land plate as background. OpenMapTiles / OpenFreeMap do not ship a full-land
- * polygon; water polygons punch ocean through this plate. Using canvas/ocean for
- * both made California read as void at national zoom.
- */
-const backgroundLayer = {
-  id: 'background',
-  type: 'background',
-  paint: { 'background-color': DIGNITY_PALETTE.land },
-};
+function makeBackgroundLayer(plate: MapPlate): Record<string, unknown> {
+  return {
+    id: 'background',
+    type: 'background',
+    paint: { 'background-color': plate.land },
+  };
+}
 
 /**
- * Shared dark-archive fill/line/label layers for OpenMapTiles-compatible sources
- * (OpenFreeMap). Source-layer ids: `water`, `landcover`, `boundary`,
- * `transportation`, `transportation_name`, `place` — NOT Protomaps' `boundaries`.
- * Labels use flat matte halos (the map plate is the one exception to flat matte in
- * `docs/ui/design-direction-v6-mobile.md`, and it does not extend to label glow),
- * never glow/shadow kitsch.
+ * Shared Day/Night Atlas cartography layers for OpenMapTiles-compatible sources
+ * (OpenFreeMap). Matches `apps/web/src/app/map/explore-style.ts`: flat paper or
+ * charcoal land, stone-sand or ink water, engraved ocean waterlines, crisp
+ * country vs. state boundaries, quiet highways and streets, and flat-halo labels.
  */
-function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, unknown>[] {
+function openMapTilesArchiveLayers(
+  sourceId: string,
+  plate: MapPlate,
+): readonly Record<string, unknown>[] {
   return [
-    backgroundLayer,
+    makeBackgroundLayer(plate),
     {
       id: 'landcover',
       type: 'fill',
       source: sourceId,
       'source-layer': 'landcover',
       paint: {
-        'fill-color': DARK.surfaceRaised,
-        'fill-opacity': 0.28,
+        'fill-color': plate.landcover,
+        'fill-opacity': 0.22,
       },
     },
     {
@@ -153,31 +168,90 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
       type: 'fill',
       source: sourceId,
       'source-layer': 'water',
-      paint: { 'fill-color': DIGNITY_PALETTE.ocean },
+      paint: { 'fill-color': plate.ocean },
     },
+    ...WATERLINES.map(({ id, offset, opacity }) => ({
+      id,
+      type: 'line',
+      source: sourceId,
+      'source-layer': 'water',
+      filter: ['==', ['get', 'class'], 'ocean'],
+      maxzoom: WATERLINE_MAX_ZOOM,
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': plate.waterline,
+        'line-width': 0.6,
+        'line-offset': offset,
+        'line-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          WATERLINE_MIN_ZOOM,
+          0,
+          WATERLINE_MIN_ZOOM + 0.6,
+          opacity,
+        ],
+      },
+    })),
     {
-      // Polygon outlines from the water layer — Pacific / Great Lakes edge without a
-      // separate coastline source. Sand stroke is orientation only (flat matte).
+      // Polygon outlines from the water layer for crisp coast/lake separation.
       id: 'coastline',
       type: 'line',
       source: sourceId,
       'source-layer': 'water',
       paint: {
-        'line-color': DIGNITY_PALETTE.coastline,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 1.05, 7, 1.35],
-        'line-opacity': 0.9,
+        'line-color': plate.coastline,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 4, 0.9, 7, 1.15],
+        'line-opacity': 0.85,
       },
     },
     {
+      // Country borders: solid and heavier than state hairlines (web `plate-boundary-country`).
+      id: 'country-boundaries',
+      type: 'line',
+      source: sourceId,
+      'source-layer': 'boundary',
+      filter: [
+        'all',
+        ['<=', ['to-number', ['coalesce', ['get', 'admin_level'], 99]], 2],
+        ['!=', ['get', 'maritime'], 1],
+      ],
+      paint: {
+        'line-color': plate.countryBounds,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.9, 8, 1.8],
+      },
+    },
+    {
+      // State boundaries: quieter dashed/thin hairline under the archive marks.
       id: 'admin-boundaries',
       type: 'line',
       source: sourceId,
       'source-layer': 'boundary',
-      filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+      filter: [
+        'all',
+        ['>', ['to-number', ['coalesce', ['get', 'admin_level'], 99]], 2],
+        ['<=', ['to-number', ['coalesce', ['get', 'admin_level'], 99]], 4],
+        ['!=', ['get', 'maritime'], 1],
+      ],
       paint: {
-        'line-color': DIGNITY_PALETTE.stateBounds,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.55, 6, 0.9, 9, 1.15],
-        'line-opacity': 0.78,
+        'line-color': plate.stateBounds,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.55, 6, 0.85, 9, 1.1],
+        'line-opacity': 0.82,
+      },
+    },
+    {
+      // Major highways (z6..z8) before local streets take over (web `plate-road`).
+      id: 'plate-road',
+      type: 'line',
+      source: sourceId,
+      'source-layer': 'transportation',
+      minzoom: 6,
+      maxzoom: 8,
+      filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': plate.road,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 8, 0.9],
       },
     },
     {
@@ -189,11 +263,12 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
       filter: ['all', ['!=', ['get', 'class'], 'ferry'], ['!=', ['get', 'brunnel'], 'tunnel']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': DIGNITY_PALETTE.streetCasing,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 11, 2.4, 12, 3.2],
+        'line-color': plate.streetCasing,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.1, 11, 2.0, 12, 2.6],
       },
     },
     {
+      // Quiet local street network (web `streetLight` / `streetDark`).
       id: 'streets',
       type: 'line',
       source: sourceId,
@@ -202,11 +277,14 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
       filter: ['all', ['!=', ['get', 'class'], 'ferry'], ['!=', ['get', 'brunnel'], 'tunnel']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': DIGNITY_PALETTE.street,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 11, 1.2, 12, 1.8],
+        'line-color': plate.street,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 1.0, 12, 1.4],
       },
     },
     {
+      // Quiet basemap state labels sit below our Place Tokens in MapLibre's collision
+      // stack: states carrying a Place Token claim the spot first, while zero-count
+      // states keep quiet orientation labels.
       id: 'place-state',
       type: 'symbol',
       source: sourceId,
@@ -216,22 +294,20 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
       layout: {
         'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']],
         'text-font': [...MAP_LABEL_TEXT_FONT],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 4, 12, 6, 12],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 4, 11, 6, 11],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.06,
         'text-max-width': 8,
-        'text-padding': 2,
-        // Keep CONUS state names (incl. California) at national framing; do not
-        // yield to optional collision drops near west-coast clusters.
+        'text-padding': 4,
         'text-allow-overlap': false,
         'text-optional': false,
         'symbol-sort-key': ['coalesce', ['get', 'rank'], 99],
       },
       paint: {
-        'text-color': DIGNITY_PALETTE.placeLabel,
-        'text-halo-color': DIGNITY_PALETTE.placeLabelHalo,
-        'text-halo-width': 1.15,
-        'text-opacity': 0.9,
+        'text-color': plate.placeLabel,
+        'text-halo-color': plate.placeLabelHalo,
+        'text-halo-width': 1.25,
+        'text-opacity': 0.72,
       },
     },
     {
@@ -239,7 +315,7 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
       type: 'symbol',
       source: sourceId,
       'source-layer': 'place',
-      minzoom: 5,
+      minzoom: 4.5,
       maxzoom: 12,
       filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
       layout: {
@@ -251,10 +327,10 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
         'text-optional': true,
       },
       paint: {
-        'text-color': DIGNITY_PALETTE.placeLabelHi,
-        'text-halo-color': DIGNITY_PALETTE.placeLabelHalo,
-        'text-halo-width': 1,
-        'text-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.45, 7, 0.7, 10, 0.85],
+        'text-color': plate.placeLabelHi,
+        'text-halo-color': plate.placeLabelHalo,
+        'text-halo-width': 1.25,
+        'text-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.45, 7, 0.72, 10, 0.88],
       },
     },
     {
@@ -272,8 +348,8 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
         'text-optional': true,
       },
       paint: {
-        'text-color': DIGNITY_PALETTE.streetLabel,
-        'text-halo-color': DIGNITY_PALETTE.placeLabelHalo,
+        'text-color': plate.streetLabel,
+        'text-halo-color': plate.placeLabelHalo,
         'text-halo-width': 1,
       },
     },
@@ -281,15 +357,18 @@ function openMapTilesArchiveLayers(sourceId: string): readonly Record<string, un
 }
 
 /** Protomaps PMTiles archive layers (land/water/admin) — leaner than OpenFreeMap. */
-function pmtilesArchiveLayers(sourceId: string): readonly Record<string, unknown>[] {
+function pmtilesArchiveLayers(
+  sourceId: string,
+  plate: MapPlate,
+): readonly Record<string, unknown>[] {
   return [
-    backgroundLayer,
+    makeBackgroundLayer(plate),
     {
       id: 'water',
       type: 'fill',
       source: sourceId,
       'source-layer': 'water',
-      paint: { 'fill-color': DIGNITY_PALETTE.ocean },
+      paint: { 'fill-color': plate.ocean },
     },
     {
       id: 'coastline',
@@ -297,9 +376,9 @@ function pmtilesArchiveLayers(sourceId: string): readonly Record<string, unknown
       source: sourceId,
       'source-layer': 'water',
       paint: {
-        'line-color': DIGNITY_PALETTE.coastline,
+        'line-color': plate.coastline,
         'line-width': 0.9,
-        'line-opacity': 0.9,
+        'line-opacity': 0.85,
       },
     },
     {
@@ -308,59 +387,59 @@ function pmtilesArchiveLayers(sourceId: string): readonly Record<string, unknown
       source: sourceId,
       'source-layer': 'boundaries',
       paint: {
-        'line-color': DIGNITY_PALETTE.stateBounds,
-        'line-width': 0.7,
-        'line-opacity': 0.75,
+        'line-color': plate.stateBounds,
+        'line-width': 0.75,
+        'line-opacity': 0.8,
       },
     },
   ];
 }
 
 /**
- * Builds the basemap style. Prefer PMTiles when configured; otherwise OpenFreeMap
- * vector tiles (web Explore parity). Kill-switch / `basemapEnabled: false` yields
- * the dark canvas with no tile sources. Glyphs always attach over HTTPS so
- * cluster count symbol layers do not request an empty URL on MapLibre Native.
+ * Builds the Day or Night Atlas basemap style. Prefer PMTiles when configured;
+ * otherwise OpenFreeMap vector tiles (web Explore parity).
  */
 export function buildBasemapStyle({
   basemapEnabled = true,
   pmtilesUrl = null,
   vectorTileUrl = null,
   glyphsUrl,
+  colorScheme = 'dark',
 }: BuildBasemapStyleInput): MapStyleSpec {
   const glyphs = resolveGlyphsUrl(glyphsUrl);
+  const plate = plateForScheme(colorScheme);
+  const themeTag = colorScheme === 'light' ? 'day-atlas' : 'night-atlas';
 
   if (!basemapEnabled) {
     return {
       version: 8,
-      name: 'blackstory-dark-archive-demo',
+      name: `blackstory-${themeTag}-demo`,
       glyphs,
       sources: {},
-      layers: [backgroundLayer],
+      layers: [makeBackgroundLayer(plate)],
     };
   }
 
   if (pmtilesUrl) {
     return {
       version: 8,
-      name: 'blackstory-dark-archive-pmtiles',
+      name: `blackstory-${themeTag}-pmtiles`,
       glyphs,
       sources: {
         basemap: {
           type: 'vector',
-          // MapLibre Native reads the archive directly via range requests.
           url: `pmtiles://${pmtilesUrl}`,
           attribution: OSM_ATTRIBUTION,
         },
       },
-      layers: [...pmtilesArchiveLayers('basemap')],
+      layers: [...pmtilesArchiveLayers('basemap', plate)],
     };
   }
 
   const tileUrl = resolveVectorTileUrl(vectorTileUrl);
   return {
     version: 8,
-    name: 'blackstory-dark-archive-openfreemap',
+    name: `blackstory-${themeTag}-openfreemap`,
     glyphs,
     sources: {
       basemap: {
@@ -369,7 +448,7 @@ export function buildBasemapStyle({
         attribution: `${OSM_ATTRIBUTION} · OpenFreeMap · OpenMapTiles`,
       },
     },
-    layers: [...openMapTilesArchiveLayers('basemap')],
+    layers: [...openMapTilesArchiveLayers('basemap', plate)],
   };
 }
 

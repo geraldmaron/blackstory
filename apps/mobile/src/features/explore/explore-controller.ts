@@ -23,6 +23,7 @@
 import type { FilterState } from '@/lib/route-params';
 import {
   cameraForPreset,
+  clampZoom,
   isInBounds,
   type Bbox,
   type CameraPreset,
@@ -92,6 +93,11 @@ export type ExploreAction =
       readonly point?: LngLat;
       readonly coordinates?: readonly LngLat[];
     }
+  | {
+      readonly type: 'cameraCenterRequested';
+      readonly center: LngLat;
+      readonly zoom: number;
+    }
   | { readonly type: 'cameraCommandConsumed'; readonly token: number }
   | { readonly type: 'availableReconciled'; readonly available: readonly ExploreFeature[] };
 
@@ -160,6 +166,13 @@ export function exploreReducer(state: ExploreState, action: ExploreAction): Expl
         state,
         cameraForPreset(action.preset, { point: action.point, coordinates: action.coordinates }),
       );
+
+    case 'cameraCenterRequested':
+      return withCamera(state, {
+        kind: 'center',
+        center: action.center,
+        zoom: clampZoom(action.zoom),
+      });
 
     case 'cameraCommandConsumed':
       if (state.cameraCommand?.token === action.token) {

@@ -5,12 +5,14 @@
  *
  * Pin Pulse instruments: icon kind chips with the shared ink-and-check selected state, one job per
  * control, active-filter strip with easy clear. Facet order matches web
- * (kind → tone → era → theme → status → confidence → where). Place find is a
- * History handoff until mobile geocoding ships.
+ * (kind, tone, era, theme, status, confidence, where). Includes on-device spatial
+ * place and radius controls powered by CoreLocation / CLGeocoder.
  */
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { triggerSelectionHaptic } from '@/lib/haptics';
+import { SpatialBar } from '@/lib/spatial';
 import {
   KIND_FAMILIES,
   type KindFamily,
@@ -131,7 +133,7 @@ export type ExploreFiltersPanelProps = {
   readonly onDone?: () => void;
   /** @deprecated Prefer `onDone`. Kept for call-site compatibility; same as Done. */
   readonly onApply?: () => void;
-  /** Opens History find-in-time for place-based search (mobile geocoder deferred). */
+  /** Optional callback after the user resolves a spatial anchor from the panel. */
   readonly onOpenPlaceFind?: () => void;
   /** `embedded` = auto-apply facet rows; `modal` = collapsible groups + Done footer. */
   readonly mode?: 'embedded' | 'modal';
@@ -175,14 +177,20 @@ function ActiveFiltersStrip({
             selected
             style={styles.chip}
             accessibilityHint={`Removes ${chip.label} filter`}
-            onPress={() => onFiltersChange(clearFilterKey(filters, chip.key))}
+            onPress={() => {
+              triggerSelectionHaptic();
+              onFiltersChange(clearFilterKey(filters, chip.key));
+            }}
           />
         ))}
         <Button
           label="Clear all"
           variant="ghost"
           density="compact"
-          onPress={onClear}
+          onPress={() => {
+            triggerSelectionHaptic();
+            onClear();
+          }}
           accessibilityLabel="Clear all filters"
         />
       </View>
@@ -249,7 +257,10 @@ function KindChipRow({
         style={styles.chip}
         label="All kinds"
         selected={!kind}
-        onPress={() => onKindChange(undefined)}
+        onPress={() => {
+          triggerSelectionHaptic();
+          onKindChange(undefined);
+        }}
       />
       {KIND_FAMILIES.map((candidate) => {
         const label = KIND_LABELS[candidate];
@@ -262,7 +273,10 @@ function KindChipRow({
             label={label}
             iconName={KIND_ICONS[candidate]}
             selected={isSelected}
-            onPress={() => onKindChange(isSelected ? undefined : candidate)}
+            onPress={() => {
+              triggerSelectionHaptic();
+              onKindChange(isSelected ? undefined : candidate);
+            }}
           />
         );
       })}
@@ -292,7 +306,10 @@ function FacetChipRow({
         style={styles.chip}
         label={anyLabel}
         selected={!value}
-        onPress={() => onChange(undefined)}
+        onPress={() => {
+          triggerSelectionHaptic();
+          onChange(undefined);
+        }}
       />
       {selectable.map((option) => {
         const isSelected = option.value === value;
@@ -304,7 +321,10 @@ function FacetChipRow({
             key={option.value}
             label={chipLabel}
             selected={isSelected}
-            onPress={() => onChange(isSelected ? undefined : option.value)}
+            onPress={() => {
+              triggerSelectionHaptic();
+              onChange(isSelected ? undefined : option.value);
+            }}
           />
         );
       })}
@@ -312,29 +332,24 @@ function FacetChipRow({
   );
 }
 
-function PlaceFindHandoff({ onOpenPlaceFind }: { readonly onOpenPlaceFind?: () => void }) {
+function SpatialPlaceSection({ onResolved }: { readonly onResolved?: () => void }) {
   const theme = useThemeColors();
   return (
     <View
       style={[styles.placeFind, { borderColor: theme.border }]}
-      testID="explore-place-find-handoff"
+      testID="explore-spatial-controls"
     >
       <Text variant="meta" colorRole="inkMuted" style={styles.placeFindKicker}>
-        Place find
+        Near a place
       </Text>
       <Text variant="bodySmall" colorRole="inkMuted">
-        Named-place search and radius chips are on History until mobile geocoding ships.
+        Use your location or search a city, state, or ZIP code. Coordinates stay on this device.
       </Text>
-      {onOpenPlaceFind ? (
-        <View style={styles.placeFindAction}>
-          <Button
-            label="Open History search"
-            variant="ghost"
-            onPress={onOpenPlaceFind}
-            accessibilityLabel="Open History search for place find"
-          />
-        </View>
-      ) : null}
+      <SpatialBar
+        surface="paper"
+        onAnchorResolved={onResolved}
+        testIDPrefix="filters-spatial-bar"
+      />
     </View>
   );
 }
@@ -423,7 +438,7 @@ export function ExploreFiltersPanel({
           onClear={onClear}
         />
 
-        <PlaceFindHandoff onOpenPlaceFind={onOpenPlaceFind} />
+        <SpatialPlaceSection onResolved={onOpenPlaceFind} />
 
         {visibleFacetRows.map(({ key, label }) => (
           <ExploreFacetRow
@@ -471,7 +486,7 @@ export function ExploreFiltersPanel({
           {description}
         </Text>
 
-        <PlaceFindHandoff onOpenPlaceFind={onOpenPlaceFind} />
+        <SpatialPlaceSection onResolved={onOpenPlaceFind} />
 
         <FilterGroup
           title="Kind"
@@ -541,7 +556,10 @@ export function ExploreFiltersPanel({
             <Button
               label="Clear"
               variant="ghost"
-              onPress={onClear}
+              onPress={() => {
+                triggerSelectionHaptic();
+                onClear();
+              }}
               disabled={!active}
               accessibilityLabel="Clear filters"
             />
@@ -594,7 +612,8 @@ const styles = StyleSheet.create({
   activeStripKicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 10,
+    fontSize: 11,
+    lineHeight: 15,
   },
   activeChipRow: {
     flexDirection: 'row',

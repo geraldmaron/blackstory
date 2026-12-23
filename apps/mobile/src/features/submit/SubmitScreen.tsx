@@ -1,9 +1,12 @@
 /**
- * Native Submit shell — honest contribute entry when lead intake is web-only.
- * Corrections hand off to the web form via /corrections/submit; leads open the web lead form.
+ * Native Submit shell — routes corrections to the native correction handoff and opens lead
+ * intake in the in-app browser.
  */
-import { Linking, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { CANONICAL_WEB_ORIGIN } from '@/features/entity/share';
+import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   Button,
   LedgerRow,
@@ -17,8 +20,7 @@ import {
   space,
 } from '@/ui';
 
-// The live public site. See `features/entity/share.ts` for why this is not `blackstory.app`.
-const CANONICAL_WEB_ORIGIN = 'https://blackstory.app';
+const LEAD_WEB_URL = `${CANONICAL_WEB_ORIGIN}/submit`;
 
 export const SUBMIT_INTRO = {
   kicker: 'Contribute',
@@ -27,9 +29,13 @@ export const SUBMIT_INTRO = {
 } as const;
 
 export function SubmitScreen() {
+  const openCorrectionsForm = () => {
+    router.push('/corrections/submit');
+  };
+
   return (
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
-      <View style={styles.content}>
+      <ScrollView testID="submit-screen-scroll" contentContainerStyle={styles.content}>
         <ScreenHeader
           kicker={SUBMIT_INTRO.kicker}
           title={SUBMIT_INTRO.title}
@@ -52,15 +58,17 @@ export function SubmitScreen() {
             leading={<NavIcon name="correction" size={20} />}
             showChevron
             showDivider={false}
-            onPress={() => router.push('/corrections/submit' as never)}
+            onPress={openCorrectionsForm}
             accessibilityLabel="Submit a correction"
+            accessibilityHint="Opens the submit a correction screen"
           />
           <View style={styles.actions}>
             <Button
               label="Open corrections form"
               variant="primary"
               density="compact"
-              onPress={() => router.push('/corrections/submit' as never)}
+              onPress={openCorrectionsForm}
+              accessibilityHint="Opens the submit a correction screen"
             />
           </View>
         </View>
@@ -77,20 +85,20 @@ export function SubmitScreen() {
               variant="ghost"
               density="compact"
               onPress={() => {
-                void Linking.openURL(`${CANONICAL_WEB_ORIGIN}/submit`);
+                void openInAppWeb(LEAD_WEB_URL);
               }}
-              accessibilityHint="Opens the BlackStory lead form in your browser"
+              accessibilityHint="Opens the BlackStory lead form in an in-app browser"
             />
           </View>
         </View>
-      </View>
+      </ScrollView>
     </ScreenCanvas>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: screenScrollInsets.paddingHorizontal,
     paddingTop: screenScrollInsets.paddingTop,
     paddingBottom: screenScrollInsets.paddingBottom,

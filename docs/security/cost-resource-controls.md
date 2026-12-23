@@ -275,7 +275,7 @@ Explore bodies differ); `/entity/*` with `rsc: 1` stays `DYNAMIC` with a `text/x
      starts_with(http.request.uri.path, "/entity/") or
      starts_with(http.request.uri.path, "/place/") or
      starts_with(http.request.uri.path, "/invention/") or
-     starts_with(http.request.uri.path, "/stories/") or
+     (starts_with(http.request.uri.path, "/stories/") and not starts_with(http.request.uri.path, "/stories/preview/")) or
      starts_with(http.request.uri.path, "/books/") or
      starts_with(http.request.uri.path, "/law/") or
      starts_with(http.request.uri.path, "/lives/")

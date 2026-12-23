@@ -86,11 +86,11 @@ export function ContentPageScreen({
     navigation.setOptions({
       title: resolvedTitle,
       headerTitle: resolvedTitle,
-      headerBackTitle: 'Stories',
+      ...(longform ? { headerBackTitle: 'Stories' } : {}),
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
     });
-  }, [navigation, resolvedTitle]);
+  }, [longform, navigation, resolvedTitle]);
 
   // This screen renders every catalog section (stories, law, themes, books, ...); the Wave 9
   // baseline names "story loaded" specifically, so the mark only fires for that section.

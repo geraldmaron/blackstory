@@ -10,14 +10,15 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { NearbyListSkeleton } from '../../components/loading/SurfaceSkeleton';
 import { PlaceControl, type PlaceResolved } from '../../components/map-experience/PlaceControl';
 import { nightPadding, placedWords } from '../../components/night/night-engine';
 import { milesLabel } from '../../components/night/night-math';
 import { nearRequestHeld, onNearRequest } from '../../components/night/night-readout';
-import { ZOOM_BY_RANK } from '../../components/night/NightHold';
 import { useNightStage } from '../../components/night/NightStage';
 import { placeIndex, suggestPlaces } from '../../lib/night/place-suggest';
+import { buildQuietSafeFocusCamera } from '../../lib/night/spatial-archive';
 import {
   buildCoarseLocationAnalyticsEvent,
   recordCoarseLocationAnalyticsEvent,
@@ -56,16 +57,17 @@ type Area = {
 let kept: { readonly area: Area; readonly index: number | null } | null = null;
 
 export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
+  const router = useRouter();
   const { engine, lights, feedFailed } = useNightStage();
   /** Counts the reader's choices, so a slow answer to an earlier one is dropped. */
   const asked = useRef(0);
-  const atHome = useRef(true);
   // A press that asked for somewhere new is on its way: it opens on that, not on the last place.
   const [back] = useState(() => (nearRequestHeld() ? null : kept));
   const [area, setArea] = useState<Area | null>(back?.area ?? null);
   const [index, setIndex] = useState<number | null>(back?.index ?? null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [said, say] = useState('');
   const [summary, setSummary] = useState<{ readonly id: string; readonly text: string } | null>(
     null,
@@ -90,13 +92,13 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   );
   const shown = index === null ? null : (rows[index]?.light ?? null);
   useEffect(() => {
-    atHome.current = area === null;
     kept = area ? { area, index } : null;
   }, [area, index]);
 
   const open = useCallback((next: Area, at: number | null = null) => {
     asked.current += 1;
-    setMessage(null);
+    setStatusMessage(null);
+    setErrorMessage(null);
     setBusy(false);
     setArea(next);
     setIndex(at);
@@ -105,8 +107,9 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   const locate = useCallback(async () => {
     const mine = (asked.current += 1);
     setBusy(true);
-    setMessage('Finding you…');
-    say('Finding you');
+    setErrorMessage(null);
+    setStatusMessage('Finding your location...');
+    say('Finding your location');
     const outcome = await requestBrowserLocation(
       typeof navigator === 'undefined' ? undefined : navigator.geolocation,
     );
@@ -116,10 +119,10 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
       recordCoarseLocationAnalyticsEvent(
         buildCoarseLocationAnalyticsEvent('manual_fallback_used', undefined),
       );
+      // Preserve prior `area` and `index` so a failed GPS lookup never wipes visible results.
       setBusy(false);
-      setArea(null);
-      setIndex(null);
-      setMessage(LOCATE_FAILURE_MESSAGES[outcome.reason]);
+      setStatusMessage(null);
+      setErrorMessage(LOCATE_FAILURE_MESSAGES[outcome.reason]);
       say(LOCATE_FAILURE_MESSAGES[outcome.reason]);
       return;
     }
@@ -220,20 +223,49 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
     if (!engine || !shown) return;
     engine.select(shown);
     engine.tie(panelRef.current, shown, 1);
+    engine.orbiting = false;
+    const camera = buildQuietSafeFocusCamera(shown, {
+      currentBearing: engine.map.getBearing(),
+      still: engine.still,
+    });
+    const padding = nightPadding();
+    if (camera.mode === 'jump') {
+      engine.map.jumpTo({
+        center: camera.center,
+        zoom: camera.zoom,
+        pitch: camera.pitch,
+        bearing: camera.bearing,
+        padding,
+      });
+      return;
+    }
+    if (camera.mode === 'ease') {
+      // Quiet / violence-adjacent records stay flat and calm, with no dramatic pitch or orbit (P-04).
+      engine.map.easeTo({
+        center: camera.center,
+        zoom: camera.zoom,
+        pitch: camera.pitch,
+        bearing: camera.bearing,
+        padding,
+        duration: camera.duration,
+      });
+      return;
+    }
     engine.map.flyTo({
-      center: [shown.c[0], shown.c[1]],
-      zoom: ZOOM_BY_RANK[shown.rank] ?? 11.8,
-      pitch: 62,
-      bearing: engine.map.getBearing() + 40,
-      padding: nightPadding(),
-      duration: 2800,
-      curve: 1.3,
+      center: camera.center,
+      zoom: camera.zoom,
+      pitch: camera.pitch,
+      bearing: camera.bearing,
+      padding,
+      duration: camera.duration,
+      curve: camera.curve ?? 1.3,
       animate: !engine.still,
     });
     const began = performance.now();
     void engine.map.once('moveend', () => {
-      // A flight the reader cut short with their own hand leaves the map to them: no turn.
-      engine.orbiting = engine.selected === shown && engine.touchedAt < began;
+      // A quiet record or a flight the reader cut short never orbits.
+      engine.orbiting =
+        camera.orbit && !shown.quiet && engine.selected === shown && engine.touchedAt < began;
     });
   }, [engine, shown]);
 
@@ -275,18 +307,17 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   const suggestPlace = useCallback((typed: string) => suggestPlaces(typed, places), [places]);
   const onResolved = useCallback(
     (resolved: PlaceResolved) => {
-      // A lookup that answers after its form has gone is dropped.
-      if (resolved.kind === 'record' || !atHome.current) return;
+      if (resolved.kind === 'record') return;
       if (resolved.kind === 'area') {
         const { place } = resolved;
-        const c: readonly [number, number] =
-          place.kind === 'town'
-            ? place.c
-            : [(place.bbox[0] + place.bbox[2]) / 2, (place.bbox[1] + place.bbox[3]) / 2];
+        if (place.kind === 'state') {
+          router.push(`/archive?state=${encodeURIComponent(place.code)}`);
+          return;
+        }
         return open({
           title: place.name,
           note: 'Nearest to the place you typed first.',
-          c,
+          c: place.c,
           mine: false,
         });
       }
@@ -298,13 +329,14 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
         mine: false,
       });
     },
-    [open],
+    [open, router],
   );
   const home = () => {
     asked.current += 1;
     setArea(null);
     setIndex(null);
-    setMessage(null);
+    setStatusMessage(null);
+    setErrorMessage(null);
   };
   const next = shown && rows.length > 1 ? rows[((index ?? 0) + 1) % rows.length]!.light : null;
   const nearest = near?.sited[0];
@@ -330,6 +362,16 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
   return (
     <aside className="bs-near-panel" aria-label="Places near a point" ref={panelRef}>
       <div className="bs-near-panel__body" tabIndex={-1} ref={bodyRef}>
+        {errorMessage ? (
+          <p className="ds-place__alert" role="alert" style={{ marginBottom: 16 }}>
+            {errorMessage}
+          </p>
+        ) : null}
+        {statusMessage ? (
+          <p className="bs-near-panel__note" role="status">
+            {statusMessage}
+          </p>
+        ) : null}
         {shown ? (
           <>
             <button
@@ -396,7 +438,6 @@ export function Nearby({ cities }: { readonly cities: readonly NearCity[] }) {
             <h1 className="bs-near-panel__title">
               Find what is <em>near you</em>
             </h1>
-            {message ? <p className="bs-near-panel__note">{message}</p> : null}
             <div className="bs-atlas-actions">
               <button
                 className="bs-btn bs-btn--primary"

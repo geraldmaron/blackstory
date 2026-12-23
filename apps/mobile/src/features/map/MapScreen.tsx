@@ -1,31 +1,19 @@
 /**
- * Native Explore map screen. Started as the MOB-011 spike (render, attribution,
- * failure states); MOB-012 grows it into the full Explore map surface WITHOUT
- * changing the redaction/attribution/failure contract it already proved.
+ * Native Place Map screen aligned with `apps/web`'s Place Map pattern
+ * (`docs/ui/patterns-place-map.md`, `docs/ui/DESIGN.md` §7.1):
  *
- * WHAT MOB-012 ADDS on top of the spike (all backward-compatible, all optional
- * props so the MOB-011 tests keep passing unchanged):
- *  - Native clustering on the GeoJSON source ("aggregates render before points",
- *    `docs/decisions-carryover.md`, "Native map render layer") — cluster bubbles +
- *    an unclustered point layer + a selection
- *    highlight layer. The cluster register stays dignity-safe: a single flat
- *    Copper Pin color, size (not color) varying with count, and NO heatmap layer.
- *  - Named-preset camera control driven imperatively by a one-shot `cameraCommand`
- *    (a `{target, token}` the parent bumps), so a command fires exactly once and
- *    a re-render never re-drives the camera. Reduced motion collapses the move to
- *    an instant jump (duration 0).
- *  - Viewport reporting (`onRegionDidChange` -> `onViewportChange`) so the
- *    synchronized list can follow the map WITHOUT the map following the list.
- *  - Feature press -> `onFeaturePress(entityId)` for leaf points; cluster bubble
- *    press expands the camera (~2 zoom levels, clamped to MAP_MAX_ZOOM) or
- *    delegates to optional `onClusterPress`.
- *
- * Rendering, attribution, and the three degraded failure states are unchanged
- * from MOB-011 (see the failure block below and MapAttribution / mapLoadState).
- * A JS test runner still cannot mount the native GL view, so tile rendering,
- * live clustering, and camera motion remain device evidence
- * (`docs/decisions-carryover.md`, "Native map render layer"). There is no Maestro
- * suite in this repo, so that evidence is a human running the app.
+ *  - Theme-aware Day/Night Atlas plate (`plateForScheme(colorScheme)`):
+ *    archival paper land + stone-sand water in Light mode, charcoal land +
+ *    ink water in Dark mode, with engraved ocean waterlines.
+ *  - Place-grouped tokens (`place-map.ts`) instead of MapLibre pixel clustering:
+ *    bold copper numerals + uppercase place names with land-colored halos at
+ *    canonical state and locality-square anchors. Tapping a token frames or
+ *    drills into that place.
+ *  - Precision-encoded copper marks visible at every zoom (45% country -> 100%
+ *    city/street): solid copper disc + plate keyline for documented sites, open
+ *    copper ring for area/city records, no point dot for county/state records.
+ *  - Selection grows 1.6x in the record's own shape plus a gentle pulse ring
+ *    only while a record is selected (zero idle rAF loop).
  */
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import {
@@ -44,31 +32,30 @@ import {
   type GeoJSONSourceRef,
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native';
-import { ErrorState, duration, MIN_TOUCH_TARGET, radius, space } from '@/ui';
+import { ErrorState, duration, MIN_TOUCH_TARGET, radius, space, useThemeName } from '@/ui';
 import { Ionicons } from '@expo/vector-icons';
-import { MAP_GHOST_BG, MAP_GHOST_BORDER, MAP_GHOST_PRESSED, MAP_INK } from './map-plate-ink';
+import { useMapPlateChrome, type MapPlateChrome } from './map-plate-ink';
 import { MapAttribution } from './MapAttribution';
-import {
-  buildBasemapStyle,
-  ENTITY_CLUSTER_LAYER_STYLE,
-  ENTITY_CLUSTER_RADIUS_EXPR,
-  ENTITY_EVENT_GLYPH_LAYER_STYLE,
-  ENTITY_HALO_LAYER_STYLE,
-  ENTITY_POINT_LAYER_STYLE,
-  ENTITY_SELECTED_INNER_LAYER_STYLE,
-  ENTITY_SELECTED_LAYER_STYLE,
-} from './mapStyle';
+import { buildBasemapStyle } from './mapStyle';
 import {
   ENTITY_SELECTED_PULSE_DURATION_MS,
   entitySelectedPulseLayerStyle,
   entitySelectedPulseStaticLayerStyle,
+  placeLeaderLayerStyle,
+  placeTokenHitLayerStyle,
+  placeTokenLabelLayerStyle,
+  precisionPinLayerStyle,
+  precisionSelectedLayerStyle,
+  userLocationDotLayerStyle,
+  userLocationHaloLayerStyle,
 } from './entity-paint';
 import { enrichMapFeatureCollection } from './enrich-map-features';
-import { DIGNITY_PALETTE } from './dignity-palette';
+import { plateForScheme, type MapColorScheme } from './dignity-palette';
 import {
+  INITIAL_US_CENTER,
+  INITIAL_US_ZOOM,
   MAP_BASEMAP_ENABLED,
   MAP_GLYPHS_URL,
-  MAP_LABEL_TEXT_FONT,
   MAP_PMTILES_URL,
   MAP_VECTOR_TILE_URL,
 } from './mapConfig';
@@ -82,6 +69,7 @@ import {
   PRESET_ZOOM,
   US_BOUNDS,
   US_CAMERA_MAX_BOUNDS,
+  clampZoom,
   type Bbox,
   type CameraTarget,
   type LngLat,
@@ -91,33 +79,33 @@ import {
   isClusterFeatureProperties,
   zoomAfterClusterExpand,
 } from './clusterCamera';
+import { buildPlaceMapData, PLACE_LEVEL_MIN_ZOOM } from './place-map';
 
 /** MapLibre RN Layer style typing is narrower than valid expression arrays. */
-function circleLayerStyle(style: Record<string, unknown>): Record<string, unknown> {
+function layerStyle(style: Record<string, unknown>): Record<string, unknown> {
   return style;
 }
 
 /**
- * Selected pulsing orientation ring (docs/ui/patterns-cinematic-map.md §2 rule 6,
- * §3). ALWAYS mounted — same reasoning as the two selection layers above: this
- * is the third layer in that always-mounted family, so selecting/deselecting
- * only ever changes its `filter`, never its presence, and neighbors stay
- * untouched. When reduced motion is on, ticks nothing and renders one static
- * enlarged ring; otherwise a local `requestAnimationFrame` loop re-renders only
- * THIS component (a leaf inside `GeoJSONSource`) once per frame — `MapScreen`
- * and the other layers do not re-render alongside it.
+ * Selected pulsing orientation ring: always mounted so selecting/deselecting
+ * only updates its filter. Runs `requestAnimationFrame` only while `active` and
+ * `!reduceMotion` so idle maps never spin a frame loop.
  */
 function SelectedPulseRing({
+  active,
   filter,
   reduceMotion,
 }: {
+  readonly active: boolean;
   readonly filter: readonly unknown[];
   readonly reduceMotion: boolean;
 }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (!active || reduceMotion) {
+      return;
+    }
     let frame: number;
     const start = Date.now();
     const tick = () => {
@@ -127,18 +115,18 @@ function SelectedPulseRing({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reduceMotion]);
+  }, [active, reduceMotion]);
 
   const style = reduceMotion
     ? entitySelectedPulseStaticLayerStyle()
-    : entitySelectedPulseLayerStyle(progress);
+    : entitySelectedPulseLayerStyle(active ? progress : 0);
 
   return (
     <Layer
       id="entity-selected-pulse"
       type="circle"
       filter={filter as never}
-      style={circleLayerStyle(style)}
+      style={layerStyle(style)}
     />
   );
 }
@@ -165,67 +153,36 @@ export type MapScreenProps = {
   readonly glyphsUrl?: string | null;
   /** Basemap kill-switch override (tests). */
   readonly basemapEnabled?: boolean;
+  /** Explicit Day/Night Atlas override; defaults to the active app theme. */
+  readonly colorScheme?: MapColorScheme;
   /** Retry callback surfaced by the degraded state. */
   readonly onRetry?: () => void;
-  /** Enable native clustering (aggregates render before points). Default true. */
+  /** Enable place-grouped tokens (state + locality squares). Default true. */
   readonly clustering?: boolean;
   /** Fired when the map viewport settles, so the list can re-filter to what's in view. */
   readonly onViewportChange?: (bbox: Bbox) => void;
-  /** Fired when a point (or a resolved cluster leaf) is pressed. */
+  /** Fired when a record mark is pressed. */
   readonly onFeaturePress?: (entityId: string) => void;
-  /**
-   * Optional override for cluster-bubble presses. When omitted, MapScreen expands
-   * the camera toward the cluster (~2 zoom levels, clamped to MAP_MAX_ZOOM).
-   */
+  /** Optional override for place-token presses. */
   readonly onClusterPress?: (info: MapClusterPressInfo) => void;
   /** Entity id to visually highlight on the map. */
   readonly selectedEntityId?: string;
+  /** On-device user location `[lng, lat]` for the flat-matte orientation dot (memory only). */
+  readonly userLocation?: LngLat | null;
   /** One-shot camera move; applied once per new `token`. */
   readonly cameraCommand?: MapCameraCommand | null;
   /** Collapse camera animation to an instant jump (OS reduce-motion). */
   readonly reduceMotion?: boolean;
-  /**
-   * Pan / zoom / rotate / pitch. Default true, and Explore never turns it off.
-   *
-   * This is not a posture lock. Chrome posture and gesture availability are two different
-   * things, and only the first belongs to the reader's explicit control (see `ExploreView`): a
-   * map that disables every gesture until a dedicated button is pressed gives a reader's first
-   * deliberate pan no response at all, which is indistinguishable from a map that has failed.
-   *
-   * The prop exists so a surface that genuinely must present a still plate — a story's map
-   * moment, a printed-frame preview — can say so, rather than inheriting a gesture surface it
-   * has no chrome for.
-   */
+  /** Pan / zoom / rotate / pitch. Default true. */
   readonly gesturesEnabled?: boolean;
-  /**
-   * When false, skips the in-map attribution pill so a parent (Explore) can
-   * host it as a sibling under the bottom sheet. Default true (MOB-011).
-   */
+  /** When false, skips the in-map attribution pill so Explore can host it. Default true. */
   readonly showAttribution?: boolean;
-  /**
-   * Draw the +/- zoom controls. Defaults to `gesturesEnabled`: a surface a reader can pan and
-   * pinch gets buttons too, and a still plate gets neither. Pinch was previously the ONLY way to
-   * change zoom, which is a two-hand gesture and has no discoverable affordance — a reader who
-   * cannot pinch (motor impairment, one hand occupied, a phone in a case) had no way in.
-   */
+  /** Draw the +/- zoom controls. Defaults to `gesturesEnabled`. */
   readonly showZoomControls?: boolean;
-  /**
-   * When the native map fails to load (WebGL / style / tile engine), surfaces a
-   * degraded state. List/metrics chrome stays mounted in Explore
-   * (`docs/decisions-carryover.md`, "Native map render layer" §7).
-   */
+  /** Fired when the native map engine fails to load. */
   readonly onMapEngineFailure?: () => void;
-  /**
-   * What the map is, for a screen reader, and where its content can be read instead.
-   *
-   * Pins are native style layers, so neither VoiceOver nor TalkBack can reach them one by one.
-   * When set, a text stand-in spans the map: it names the map and, through `accessibilityHint`,
-   * the list that carries the same places. It sits behind the canvas and takes no touches, so the
-   * map stays exposed to assistive tech and every gesture still reaches it.
-   */
   readonly accessibilityLabel?: string;
   readonly accessibilityHint?: string;
-  /** Ref to the stand-in, so a host can return focus to the map. */
   readonly accessibilitySummaryRef?: Ref<View>;
 };
 
@@ -261,6 +218,27 @@ function lngLatFromPress(
   return null;
 }
 
+function tokenBoundsFromProps(
+  props: Record<string, unknown>,
+): readonly [number, number, number, number] | null {
+  const west = props.west;
+  const south = props.south;
+  const east = props.east;
+  const north = props.north;
+  if (
+    typeof west === 'number' &&
+    typeof south === 'number' &&
+    typeof east === 'number' &&
+    typeof north === 'number' &&
+    [west, south, east, north].every(Number.isFinite) &&
+    east > west &&
+    north > south
+  ) {
+    return [west, south, east, north];
+  }
+  return null;
+}
+
 export function MapScreen({
   source = DEMO_MAP_SOURCE,
   loadState = { kind: 'ready' },
@@ -268,12 +246,14 @@ export function MapScreen({
   vectorTileUrl = MAP_VECTOR_TILE_URL,
   glyphsUrl = MAP_GLYPHS_URL,
   basemapEnabled = MAP_BASEMAP_ENABLED,
+  colorScheme: colorSchemeProp,
   onRetry,
   clustering = true,
   onViewportChange,
   onFeaturePress,
   onClusterPress,
   selectedEntityId,
+  userLocation,
   cameraCommand,
   reduceMotion = false,
   gesturesEnabled = true,
@@ -284,6 +264,11 @@ export function MapScreen({
   accessibilityHint,
   accessibilitySummaryRef,
 }: MapScreenProps) {
+  const activeThemeName = useThemeName();
+  const colorScheme: MapColorScheme = colorSchemeProp ?? activeThemeName;
+  const plate = useMemo(() => plateForScheme(colorScheme), [colorScheme]);
+  const chrome = useMapPlateChrome();
+
   const cameraRef = useRef<CameraRef>(null);
   const sourceRef = useRef<GeoJSONSourceRef>(null);
   const appliedTokenRef = useRef<number | null>(null);
@@ -294,34 +279,58 @@ export function MapScreen({
   const [engineFailed, setEngineFailed] = useState(false);
 
   const encodedSource = useMemo(() => enrichMapFeatureCollection(source), [source]);
+  const placeMap = useMemo(
+    () => buildPlaceMapData(encodedSource, { grouped: clustering }),
+    [encodedSource, clustering],
+  );
 
-  // Selection filter is memoized on `selectedEntityId` alone (not recreated on
-  // every MapScreen re-render, e.g. from a viewport/zoom update) so the
-  // selection layers' `filter` prop keeps a stable identity except when the
-  // selection actually changes. Falls back to a sentinel that matches no real
-  // feature ("" is never a valid entityId) so the layers stay MOUNTED at all
-  // times — toggling them in/out of the GeoJSONSource's children (as opposed to
-  // just updating their filter) was forcing MapLibre to re-encode/repaint the
-  // whole source, which read as the map reloading and made neighboring markers
-  // flash on select/deselect (repo-96j2, repo-mrmh).
   const selectedEntityFilter = useMemo(
     () => ['==', ['get', 'entityId'], selectedEntityId ?? ''],
     [selectedEntityId],
   );
+  // MapLibre Native forbids `["zoom"]` inside layer `filter` expressions, so
+  // zoom bands live on each `<Layer minzoom={} maxzoom={} />` instead.
+  const pointFilter = useMemo(
+    () => (clustering ? ['!', ['has', 'point_count']] : undefined),
+    [clustering],
+  );
+  const stateTokenFilter = useMemo(
+    () => ['all', ['has', 'point_count'], ['==', ['get', 'level'], 'state']],
+    [],
+  );
+  const squareTokenFilter = useMemo(
+    () => ['all', ['has', 'point_count'], ['==', ['get', 'level'], 'square']],
+    [],
+  );
 
-  /*
-   * Frame the FIRST render from a center command when one is already present, instead of leaving
-   * it to the imperative effect below.
-   *
-   * That effect no-ops when `cameraRef.current` is still null — true on mount, before the native
-   * camera attaches — and only retries when the token changes. Explore never noticed because a
-   * reader's selection mints a new token after the map is up. A surface that mounts with one
-   * fixed command and never changes it (the record page's still plate) got a silent no-op and sat
-   * on the national bounds forever. Framing at mount removes the race rather than papering over
-   * it with a retry.
-   *
-   * Held in lazy state so it stays genuinely initial: later commands belong to the effect.
-   */
+  const pinStyle = useMemo(() => layerStyle(precisionPinLayerStyle(plate)), [plate]);
+  const selectedStyle = useMemo(() => layerStyle(precisionSelectedLayerStyle(plate)), [plate]);
+  const tokenHitStyle = useMemo(() => layerStyle(placeTokenHitLayerStyle(plate)), [plate]);
+  const tokenLabelStyle = useMemo(() => layerStyle(placeTokenLabelLayerStyle(plate)), [plate]);
+  const leaderStyle = useMemo(() => layerStyle(placeLeaderLayerStyle(plate)), [plate]);
+  const userHaloStyle = useMemo(() => layerStyle(userLocationHaloLayerStyle(plate)), [plate]);
+  const userDotStyle = useMemo(() => layerStyle(userLocationDotLayerStyle(plate)), [plate]);
+  const userLocationGeoJson = useMemo<GeoJSON.FeatureCollection | null>(
+    () =>
+      userLocation
+        ? {
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                id: 'device-location',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [userLocation[0], userLocation[1]],
+                },
+                properties: {},
+              },
+            ],
+          }
+        : null,
+    [userLocation],
+  );
+
   const [initialViewState] = useState(() =>
     cameraCommand?.kind === 'center'
       ? {
@@ -329,25 +338,18 @@ export function MapScreen({
           zoom: cameraCommand.zoom,
         }
       : {
-          bounds: [US_BOUNDS[0], US_BOUNDS[1], US_BOUNDS[2], US_BOUNDS[3]] as [
-            number,
-            number,
-            number,
-            number,
-          ],
+          center: [INITIAL_US_CENTER[0], INITIAL_US_CENTER[1]] as [number, number],
+          zoom: INITIAL_US_ZOOM,
           padding: { ...EXPLORE_MAP_VIEW_PADDING },
         },
   );
 
-  // Apply a one-shot camera command exactly once per token. Guarded so a mocked
-  // (null-ref) map in tests and a missing command are both no-ops.
   useEffect(() => {
     const command = cameraCommand;
     const camera = cameraRef.current;
     if (!command || !camera) return;
     if (appliedTokenRef.current === command.token) return;
     appliedTokenRef.current = command.token;
-    // Already framed by initialViewState — animating to it again would be a visible no-op jump.
     if (initialFramedTokenRef.current === command.token) return;
 
     const animationDuration = reduceMotion
@@ -358,7 +360,6 @@ export function MapScreen({
 
     try {
       if (command.kind === 'center') {
-        // easeTo reads as a deliberate selection frame; flyTo stays for cluster expand.
         camera.easeTo?.({
           center: [command.center[0], command.center[1]],
           zoom: command.zoom,
@@ -377,6 +378,18 @@ export function MapScreen({
       /* camera not ready yet; the next command (new token) will apply */
     }
   }, [cameraCommand, reduceMotion]);
+
+  const style = useMemo(
+    () =>
+      buildBasemapStyle({
+        basemapEnabled,
+        pmtilesUrl,
+        vectorTileUrl,
+        glyphsUrl,
+        colorScheme,
+      }),
+    [basemapEnabled, pmtilesUrl, vectorTileUrl, glyphsUrl, colorScheme],
+  );
 
   if (engineFailed || loadState.kind === 'error') {
     const mode: MapFailureMode = engineFailed
@@ -398,7 +411,6 @@ export function MapScreen({
 
   if (loadState.kind === 'loading') {
     return (
-      // Loading is progress, not an alert: same pattern as the record screen's loading state.
       <View
         style={[styles.errorContainer, styles.loadingContainer]}
         accessible
@@ -411,19 +423,6 @@ export function MapScreen({
     );
   }
 
-  const style = buildBasemapStyle({
-    basemapEnabled,
-    pmtilesUrl,
-    vectorTileUrl,
-    glyphsUrl,
-  });
-
-  /**
-   * Step the camera one zoom level about its current center. `zoomTo` (not `flyTo`) because a
-   * button press should not also move the center — the reader is asking for closer, not
-   * elsewhere. Clamped to the same ceiling/floor the gesture handler uses, so a button can never
-   * reach a precision the redacted release artifact does not support (mapCamera.ts).
-   */
   function zoomBy(step: number): void {
     const camera = cameraRef.current;
     if (!camera) return;
@@ -439,12 +438,38 @@ export function MapScreen({
     }
   }
 
-  function expandTowardCluster(center: LngLat): void {
+  function expandTowardPlace(center: LngLat, props: Record<string, unknown>): void {
     const camera = cameraRef.current;
     if (!camera) return;
-    const nextZoom = zoomAfterClusterExpand(zoomRef.current);
     const animationDuration = reduceMotion ? duration.durationInstant : duration.durationFast;
+    const bounds = tokenBoundsFromProps(props);
+    const openZoom =
+      typeof props.openZoom === 'number' && Number.isFinite(props.openZoom)
+        ? clampZoom(props.openZoom)
+        : undefined;
+
     try {
+      // Wide state tokens fit their full state extent; tight squares or synthetic
+      // cluster presses fly directly to the next zoom level.
+      if (
+        bounds &&
+        props.level === 'state' &&
+        (bounds[2] - bounds[0] > 0.5 || bounds[3] - bounds[1] > 0.5)
+      ) {
+        camera.fitBounds?.([bounds[0], bounds[1], bounds[2], bounds[3]], {
+          duration: animationDuration,
+          padding: { ...EXPLORE_MAP_VIEW_PADDING },
+        });
+        if (openZoom !== undefined) {
+          zoomRef.current = Math.max(zoomRef.current, openZoom);
+        }
+        return;
+      }
+
+      const nextZoom =
+        openZoom !== undefined
+          ? clampZoom(Math.max(openZoom, zoomAfterClusterExpand(zoomRef.current)))
+          : zoomAfterClusterExpand(zoomRef.current);
       camera.flyTo?.({
         center: [center[0], center[1]],
         zoom: nextZoom,
@@ -462,9 +487,14 @@ export function MapScreen({
       lngLat?: unknown;
     }>,
   ): void {
-    // Selection is always available. A pin is the map's primary affordance: a reader who taps
-    // one and gets nothing has been told the map is broken, whatever posture the chrome is in.
-    const feature = event?.nativeEvent?.features?.[0];
+    const features = event?.nativeEvent?.features;
+    if (!features || features.length === 0) return;
+    // Prefer a direct record mark over a background place-token hit target when both overlap.
+    const recordFeature = features.find((candidate) => {
+      const p = (candidate.properties ?? {}) as Record<string, unknown>;
+      return typeof p.entityId === 'string' && !isClusterFeatureProperties(p);
+    });
+    const feature = recordFeature ?? features[0];
     if (!feature) return;
     const props = (feature.properties ?? {}) as Record<string, unknown>;
 
@@ -483,7 +513,7 @@ export function MapScreen({
         });
         return;
       }
-      expandTowardCluster(center);
+      expandTowardPlace(center, props);
       return;
     }
 
@@ -505,7 +535,6 @@ export function MapScreen({
   return (
     <View style={styles.container} testID="map-screen">
       {accessibilityLabel ? (
-        // Rendered before the map so it paints beneath it and never covers the zoom controls.
         <View
           ref={accessibilitySummaryRef}
           style={StyleSheet.absoluteFill}
@@ -548,106 +577,109 @@ export function MapScreen({
             US_CAMERA_MAX_BOUNDS[3],
           ]}
         />
+        {clustering && placeMap.leaders.features.length > 0 ? (
+          <GeoJSONSource id="place-leaders" data={placeMap.leaders as unknown as GeoJSON.GeoJSON}>
+            <Layer
+              id="place-leaders-line"
+              type="line"
+              minzoom={PLACE_LEVEL_MIN_ZOOM.square}
+              style={leaderStyle}
+            />
+          </GeoJSONSource>
+        ) : null}
         <GeoJSONSource
           id="entities"
           ref={sourceRef}
-          data={encodedSource as unknown as GeoJSON.GeoJSON}
-          cluster={clustering}
-          clusterRadius={50}
-          clusterMaxZoom={MAP_MAX_ZOOM}
+          data={placeMap.collection as unknown as GeoJSON.GeoJSON}
+          cluster={false}
           onPress={handleSourcePress}
         >
+          {/* Precision-encoded record marks: solid copper dot (site) or open copper ring (area). */}
+          <Layer id="entity-points" type="circle" filter={pointFilter as never} style={pinStyle} />
           {clustering ? (
             <Layer
-              id="entity-clusters"
+              id="entity-clusters-state"
               type="circle"
-              filter={['has', 'point_count']}
-              style={circleLayerStyle({
-                ...ENTITY_CLUSTER_LAYER_STYLE,
-                circleRadius: [...ENTITY_CLUSTER_RADIUS_EXPR],
-              })}
+              minzoom={PLACE_LEVEL_MIN_ZOOM.state}
+              maxzoom={PLACE_LEVEL_MIN_ZOOM.county}
+              filter={stateTokenFilter as never}
+              style={tokenHitStyle}
             />
           ) : null}
           {clustering ? (
             <Layer
-              id="entity-cluster-count"
+              id="entity-cluster-count-state"
               type="symbol"
-              filter={['has', 'point_count']}
-              style={{
-                textField: ['get', 'point_count_abbreviated'],
-                textFont: [...MAP_LABEL_TEXT_FONT],
-                textSize: ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 11, 9, 12],
-                textColor: DIGNITY_PALETTE.clusterText,
-                // Counts sit on copper discs; must not suppress basemap state labels
-                // (California near west-coast clusters at national framing).
-                textAllowOverlap: true,
-                textIgnorePlacement: true,
-              }}
+              minzoom={PLACE_LEVEL_MIN_ZOOM.state}
+              maxzoom={PLACE_LEVEL_MIN_ZOOM.county}
+              filter={stateTokenFilter as never}
+              style={tokenLabelStyle}
             />
           ) : null}
-          <Layer
-            id="entity-halo"
-            type="circle"
-            filter={clustering ? ['!', ['has', 'point_count']] : undefined}
-            style={circleLayerStyle(ENTITY_HALO_LAYER_STYLE as Record<string, unknown>)}
-          />
-          <Layer
-            id="entity-points"
-            type="circle"
-            filter={clustering ? ['!', ['has', 'point_count']] : undefined}
-            style={circleLayerStyle(ENTITY_POINT_LAYER_STYLE as Record<string, unknown>)}
-          />
-          <Layer
-            id="entity-event-glyph"
-            type="circle"
-            filter={
-              clustering
-                ? ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'event']]
-                : ['==', ['get', 'kind'], 'event']
-            }
-            style={circleLayerStyle(ENTITY_EVENT_GLYPH_LAYER_STYLE as Record<string, unknown>)}
-          />
-          {/* Always mounted (never conditionally added/removed) so selecting or
-              deselecting an entity only updates these two layers' `filter` —
-              it never changes the GeoJSONSource's children shape, which is what
-              was forcing a full-source re-encode/repaint on every selection
-              change (repo-96j2, repo-mrmh). When nothing is selected, the
-              filter matches no feature and both layers render nothing. */}
-          <Layer
-            id="entity-selected-inner"
-            type="circle"
-            filter={selectedEntityFilter as never}
-            style={circleLayerStyle(ENTITY_SELECTED_INNER_LAYER_STYLE as Record<string, unknown>)}
-          />
+          {clustering ? (
+            <Layer
+              id="entity-clusters-square"
+              type="circle"
+              minzoom={PLACE_LEVEL_MIN_ZOOM.county}
+              maxzoom={PLACE_LEVEL_MIN_ZOOM.square}
+              filter={squareTokenFilter as never}
+              style={tokenHitStyle}
+            />
+          ) : null}
+          {clustering ? (
+            <Layer
+              id="entity-cluster-count-square"
+              type="symbol"
+              minzoom={PLACE_LEVEL_MIN_ZOOM.county}
+              maxzoom={PLACE_LEVEL_MIN_ZOOM.square}
+              filter={squareTokenFilter as never}
+              style={tokenLabelStyle}
+            />
+          ) : null}
+          {/* Always mounted so selecting/deselecting only updates filters, never remounting. */}
           <Layer
             id="entity-selected"
             type="circle"
             filter={selectedEntityFilter as never}
-            style={circleLayerStyle(ENTITY_SELECTED_LAYER_STYLE as Record<string, unknown>)}
+            style={selectedStyle}
           />
-          <SelectedPulseRing filter={selectedEntityFilter} reduceMotion={reduceMotion} />
+          <SelectedPulseRing
+            active={Boolean(selectedEntityId)}
+            filter={selectedEntityFilter}
+            reduceMotion={reduceMotion}
+          />
         </GeoJSONSource>
+        {userLocationGeoJson ? (
+          <GeoJSONSource id="user-location" data={userLocationGeoJson}>
+            <Layer id="user-location-halo" type="circle" style={userHaloStyle} />
+            <Layer id="user-location-dot" type="circle" style={userDotStyle} />
+          </GeoJSONSource>
+        ) : null}
       </Map>
       {showAttribution ? (
-        /*
-         * A still plate is a small frame, not a full screen: the default 18% bottom offset is
-         * sized to clear Explore's peek sheet and leaves the chip floating in the middle of a
-         * 168pt locator. Hug the bottom edge there, and use the compact copy so one licensing
-         * pill does not become the loudest thing in the frame.
-         */
         <MapAttribution
           compact={!gesturesEnabled}
           {...(gesturesEnabled ? {} : { bottom: space['1'] })}
         />
       ) : null}
       {(showZoomControls ?? gesturesEnabled) ? (
-        <View style={styles.zoomControls} pointerEvents="box-none">
-          <MapZoomButton icon="add" label="Zoom in" onPress={() => zoomBy(1)} position="top" />
+        <View
+          style={[styles.zoomControls, { borderColor: chrome.border }]}
+          pointerEvents="box-none"
+        >
+          <MapZoomButton
+            icon="add"
+            label="Zoom in"
+            onPress={() => zoomBy(1)}
+            position="top"
+            chrome={chrome}
+          />
           <MapZoomButton
             icon="remove"
             label="Zoom out"
             onPress={() => zoomBy(-1)}
             position="bottom"
+            chrome={chrome}
           />
         </View>
       ) : null}
@@ -655,22 +687,18 @@ export function MapScreen({
   );
 }
 
-/**
- * One zoom step. Ghost fill on the dark plate so it reads as part of the same control family as
- * Explore's mast buttons rather than a second visual language (map-plate-ink.ts). The pair is
- * drawn as one stacked slab with a divider — two separate floating circles at this size read as
- * unrelated buttons.
- */
 function MapZoomButton({
   icon,
   label,
   onPress,
   position,
+  chrome,
 }: {
   readonly icon: 'add' | 'remove';
   readonly label: string;
   readonly onPress: () => void;
   readonly position: 'top' | 'bottom';
+  readonly chrome: MapPlateChrome;
 }) {
   return (
     <Pressable
@@ -680,11 +708,13 @@ function MapZoomButton({
       testID={`map-zoom-${icon === 'add' ? 'in' : 'out'}`}
       style={({ pressed }) => [
         styles.zoomButton,
-        position === 'top' ? styles.zoomButtonTop : styles.zoomButtonBottom,
-        { backgroundColor: pressed ? MAP_GHOST_PRESSED : MAP_GHOST_BG },
+        position === 'top'
+          ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: chrome.border }
+          : null,
+        { backgroundColor: pressed ? chrome.pressedBg : chrome.bg },
       ]}
     >
-      <Ionicons name={icon} size={20} color={MAP_INK} accessibilityElementsHidden />
+      <Ionicons name={icon} size={20} color={chrome.ink} accessibilityElementsHidden />
     </Pressable>
   );
 }
@@ -696,10 +726,9 @@ const styles = StyleSheet.create({
   zoomControls: {
     position: 'absolute',
     right: space['4'],
-    top: '38%',
+    top: '56%',
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: MAP_GHOST_BORDER,
     overflow: 'hidden',
   },
   zoomButton: {
@@ -708,11 +737,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  zoomButtonTop: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: MAP_GHOST_BORDER,
-  },
-  zoomButtonBottom: {},
 });
 
 export { EXPLORE_MAP_VIEW_PADDING, MAP_MAX_ZOOM, MAP_MIN_ZOOM, US_BOUNDS, US_CAMERA_MAX_BOUNDS };

@@ -1,23 +1,29 @@
 /**
- * Mobile Data screen: the census share figure, then the wealth, housing, justice, health, work and voting figures,
- * each with its sources, and the ways on to Themes, the map and Methodology.
+ * Mobile Data screen: a single-row horizontal jump rail, a collapsed-by-default reading guide so
+ * the census share figure lands immediately at the fold, followed by the wealth, housing, justice,
+ * health, work and voting figures on editorial plates, and grouped next-step navigation.
  */
-import { useRef } from 'react';
-import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
+import { triggerSelectionHaptic } from '@/lib/haptics';
 import {
   Button,
   Chip,
   LedgerRow,
   LedgerSectionLabel,
+  MIN_TOUCH_TARGET,
   NavIcon,
   ScreenCanvas,
   ScreenHeader,
   Text,
+  radius,
   screenScrollInsets,
   space,
   useReduceMotion,
   useScreenScrollInsets,
+  useThemeColors,
 } from '@/ui';
 import { CensusShareFigure } from './CensusShareFigure';
 import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-copy';
@@ -31,18 +37,22 @@ type LinkKey = (typeof LINK_KEYS)[number];
 
 export function DataScreen() {
   const insets = useScreenScrollInsets();
+  const theme = useThemeColors();
   const model = getDataPageModel();
   const { indicators } = model;
   const reduceMotion = useReduceMotion();
   const scrollRef = useRef<ScrollView>(null);
   const offsets = useRef<Partial<Record<LinkKey, number>>>({});
+  const [activeSection, setActiveSection] = useState<LinkKey | null>(null);
+  const [orientationOpen, setOrientationOpen] = useState(false);
+
   const track = (key: LinkKey, e: LayoutChangeEvent) => {
     offsets.current[key] = e.nativeEvent.layout.y;
   };
 
   return (
     // `/data` is a stack screen with a visible native header, so the canvas insets
-    // only the sides and bottom — the header already owns the top inset.
+    // only the sides and bottom; the header already owns the top inset.
     <ScreenCanvas>
       <ScrollView
         ref={scrollRef}
@@ -55,40 +65,95 @@ export function DataScreen() {
           dense={false}
         />
 
-        <View style={styles.links}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.linksRail}
+          testID="data-jump-rail"
+        >
           {LINK_KEYS.map((key) => (
             <Chip
               key={key}
               label={DATA_SECTION_COPY[key].link}
               accessibilityLabel={`${DATA_SECTION_COPY[key].link} section`}
-              selected={false}
-              onPress={() =>
+              selected={activeSection === key}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setActiveSection(key);
                 scrollRef.current?.scrollTo({
                   y: offsets.current[key] ?? 0,
                   animated: !reduceMotion,
-                })
-              }
+                });
+              }}
             />
           ))}
-        </View>
+        </ScrollView>
 
-        <View style={styles.section}>
-          <LedgerSectionLabel>{DATA_SECTION_COPY.orientation.title}</LedgerSectionLabel>
-          <Text variant="caption" colorRole="inkMuted">
-            {DATA_SECTION_COPY.orientation.lede}
-          </Text>
-          <View style={styles.beats}>
-            {DATA_ORIENTATION_BEATS.map((beat) => (
-              <View key={beat.kicker} style={styles.beat}>
-                <Text variant="meta" colorRole="accent" style={styles.beatKicker}>
-                  {beat.kicker}
-                </Text>
-                <Text variant="caption" colorRole="inkMuted">
-                  {beat.body}
-                </Text>
+        <View
+          style={[
+            styles.disclosureCard,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+            },
+          ]}
+          testID="data-orientation-disclosure"
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="How to read these figures"
+            accessibilityHint={
+              orientationOpen ? 'Collapses the reading guide' : 'Expands the reading guide'
+            }
+            accessibilityState={{ expanded: orientationOpen }}
+            onPress={() => {
+              triggerSelectionHaptic();
+              setOrientationOpen((open) => !open);
+            }}
+            android_ripple={{ color: theme.border }}
+            style={({ pressed }) => [
+              styles.disclosureToggle,
+              { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
+            ]}
+            testID="data-orientation-toggle"
+          >
+            <View style={styles.disclosureHeaderText}>
+              <Text variant="meta" colorRole="accent" style={styles.disclosureKicker}>
+                {DATA_SECTION_COPY.orientation.kicker}
+              </Text>
+              <Text variant="bodyEmphasis">How to read these figures</Text>
+            </View>
+            <Ionicons
+              name={orientationOpen ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
+          </Pressable>
+
+          {orientationOpen ? (
+            <View
+              style={[styles.disclosureBody, { borderTopColor: theme.border }]}
+              testID="data-orientation-body"
+            >
+              <Text variant="bodySmall" colorRole="inkMuted">
+                {DATA_SECTION_COPY.orientation.lede}
+              </Text>
+              <View style={styles.beats}>
+                {DATA_ORIENTATION_BEATS.map((beat) => (
+                  <View key={beat.kicker} style={styles.beat}>
+                    <Text variant="meta" colorRole="accent" style={styles.beatKicker}>
+                      {beat.kicker}
+                    </Text>
+                    <Text variant="caption" colorRole="inkMuted">
+                      {beat.body}
+                    </Text>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.section} onLayout={(e) => track('population', e)}>
@@ -182,7 +247,16 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.next.lede}
           </Text>
-          <View style={styles.actions}>
+          <View
+            style={[
+              styles.nextGroup,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+              },
+            ]}
+            testID="data-next-group"
+          >
             <LedgerRow
               title="Explore the map"
               summary="Open pins and place records nearby"
@@ -222,15 +296,44 @@ const styles = StyleSheet.create({
     paddingHorizontal: screenScrollInsets.paddingHorizontal,
     paddingTop: screenScrollInsets.paddingTop,
     paddingBottom: screenScrollInsets.paddingBottom,
+    gap: space['4'],
+  },
+  linksRail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingVertical: space['1'],
+    paddingRight: space['4'],
+  },
+  disclosureCard: {
+    borderRadius: radius.none,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  disclosureToggle: {
+    minHeight: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['3'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+  },
+  disclosureHeaderText: {
+    flex: 1,
+    gap: 2,
+  },
+  disclosureKicker: {
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+  },
+  disclosureBody: {
+    paddingHorizontal: space['3'],
+    paddingVertical: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
     gap: space['3'],
   },
-  links: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space['2'],
-  },
   section: {
-    gap: space['2'],
+    gap: space['3'],
   },
   beats: {
     gap: space['3'],
@@ -242,7 +345,8 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
-  actions: {
-    gap: space['2'],
+  nextGroup: {
+    borderRadius: radius.none,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });

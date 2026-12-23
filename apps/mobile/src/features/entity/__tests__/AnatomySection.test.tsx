@@ -1,7 +1,11 @@
 /**
  * The record at a glance (facts) and the record's map exhibit with its maps hand-off.
  */
+import * as Haptics from 'expo-haptics';
+import * as ReactNative from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { space, themeColors } from '@/ui/tokens';
 import {
   AnatomySection,
   RecordMapSection,
@@ -82,6 +86,75 @@ describe('AnatomySection', () => {
     const entity = normalizeEntity(fullEntityFixture('place'))!;
     const { getByTestId } = await render(<RecordMapSection entity={entity} />);
     expect(getByTestId('exhibit-label').props.children).toMatch(/^Map · \w+ precision$/);
+  });
+
+  it('pairs the mapped exhibit with the compact precision plate and omits it when unpinned', async () => {
+    const pinned = normalizeEntity(fullEntityFixture('place'))!;
+    const pinnedRender = await render(<RecordMapSection entity={pinned} />);
+    expect(pinnedRender.getByTestId('record-precision-plate')).toBeTruthy();
+    expect(
+      pinnedRender.getByText('The ring identifies an area. Its center does not locate a building.'),
+    ).toBeTruthy();
+
+    const unpinned = normalizeEntity(minimalEntityFixture('place'))!;
+    const unpinnedRender = await render(<RecordMapSection entity={unpinned} />);
+    expect(unpinnedRender.queryByTestId('record-precision-plate')).toBeNull();
+  });
+
+  it('offers Walking directions on sited records and opens walking URI with light haptic', async () => {
+    const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(true as never);
+    const entity = normalizeEntity(fullEntityFixture('place'))!; // neighborhood precision
+    const { getByTestId } = await render(<RecordMapSection entity={entity} />);
+
+    const walkButton = getByTestId('entity-walk-directions-button');
+    expect(walkButton).toBeTruthy();
+
+    await fireEvent.press(walkButton);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(openUrlSpy).toHaveBeenCalledWith(
+      'https://maps.apple.com/?daddr=33.749,-84.388&dirflg=w',
+    );
+    openUrlSpy.mockRestore();
+  });
+
+  it('never offers Walking directions on city-centroid or unpinned records (P-03)', async () => {
+    const cityEntity = normalizeEntity({
+      ...fullEntityFixture('place'),
+      locationPrecision: 'city',
+    })!;
+    const cityRender = await render(<RecordMapSection entity={cityEntity} />);
+    expect(cityRender.queryByTestId('entity-walk-directions-button')).toBeNull();
+
+    const unpinnedEntity = normalizeEntity(minimalEntityFixture('place'))!;
+    const unpinnedRender = await render(<RecordMapSection entity={unpinnedEntity} />);
+    expect(unpinnedRender.queryByTestId('entity-walk-directions-button')).toBeNull();
+  });
+
+  it('places map attribution in the top-right corner of the plate so bottom-left stays clear', async () => {
+    const entity = normalizeEntity(fullEntityFixture('place'))!;
+    const { getByTestId } = await render(<RecordMapSection entity={entity} />);
+    const attributionStyle = StyleSheet.flatten(getByTestId('map-attribution').props.style);
+    expect(attributionStyle.top).toBe(space['1']);
+    expect(attributionStyle.right).toBe(space['1']);
+    expect(attributionStyle.bottom).toBe('auto');
+    expect(attributionStyle.left).toBe('auto');
+  });
+
+  it('styles the precision plate cleanly for dark mode without a light cream image box', async () => {
+    const schemeSpy = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
+    try {
+      const entity = normalizeEntity(fullEntityFixture('place'))!;
+      const { getByTestId, getByText } = await render(<RecordMapSection entity={entity} />);
+      const plate = getByTestId('record-precision-plate');
+      const plateStyle = StyleSheet.flatten(plate.props.style);
+      expect(plateStyle.backgroundColor).toBe(themeColors.dark.surface);
+      expect(plateStyle.borderColor).toBe(themeColors.dark.border);
+      expect(
+        getByText('The ring identifies an area. Its center does not locate a building.'),
+      ).toBeTruthy();
+    } finally {
+      schemeSpy.mockRestore();
+    }
   });
 });
 

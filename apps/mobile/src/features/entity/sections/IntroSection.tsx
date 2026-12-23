@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ExhibitFrame, Image, Receipt, Text, space, useThemeColors } from '@/ui';
+import { EvidenceGrade, ExhibitFrame, Image, Receipt, Text, space, useThemeColors } from '@/ui';
 import type { EntityMarkShape } from '@/ui';
+import { storyDisplayImageUrl } from '@/lib/story-image';
 import { SectionHeading } from './SectionHeading';
+import { buildEntityAnatomyInputs, entityEraFact } from '../entity-anatomy-facts';
 import { humanizeToken } from '../format';
 import type { Entity, EntityKind } from '../types';
 import {
@@ -29,18 +30,24 @@ function shapeForKind(kind: string): EntityMarkShape {
   return known[kind as EntityKind] ?? 'book';
 }
 
-function isDisplayableJurisdictionLabel(label: string): boolean {
+function isDisplayablePlaceLabel(label: string): boolean {
   const trimmed = label.trim();
   if (trimmed.length === 0) return false;
-  if (/^unknown(\s+jurisdiction)?$/iu.test(trimmed)) return false;
+  if (/^unknown(\s+(jurisdiction|location))?$/iu.test(trimmed)) return false;
   return !/^(united states of america|united states|u\.s\.a\.|u\.s\.|usa)$/iu.test(trimmed);
 }
 
-/** Builds intro meta row: kind · jurisdiction · framing label. */
+/** Builds intro meta row: kind · place · era · framing label. */
 export function buildIntroMetaLine(entity: Entity): string {
   const parts: string[] = [humanizeToken(entity.kind)];
-  if (isDisplayableJurisdictionLabel(entity.jurisdictionLabel)) {
+  if (isDisplayablePlaceLabel(entity.jurisdictionLabel)) {
     parts.push(entity.jurisdictionLabel.trim());
+  } else if (isDisplayablePlaceLabel(entity.locationLabel)) {
+    parts.push(entity.locationLabel.trim());
+  }
+  const era = entityEraFact(entity);
+  if (era.label !== 'Undated') {
+    parts.push(era.label);
   }
   parts.push(historicalFramingLabel(deriveHistoricalFraming(entity)));
   return parts.join(' · ');
@@ -48,17 +55,16 @@ export function buildIntroMetaLine(entity: Entity): string {
 
 export type IntroSectionProps = {
   readonly entity: Entity;
-  /** What leads when the record has no photograph: its map exhibit. */
-  readonly lead?: ReactNode;
 };
 
 /**
- * The top of a record on a phone: the lead exhibit, then the name, then the summary
- * (docs/ui/DESIGN.md section 9.1). The photograph leads when there is one; otherwise `lead`.
+ * The top of a record on a phone: kind/place/era kicker, name, summary, evidence grade, and
+ * photograph (when cleared). Always leads with who/what the record is before any map plate.
  */
-export function IntroSection({ entity, lead }: IntroSectionProps) {
+export function IntroSection({ entity }: IntroSectionProps) {
   const theme = useThemeColors();
   const metaLine = buildIntroMetaLine(entity);
+  const anatomyInputs = buildEntityAnatomyInputs(entity);
   const image = entity.primaryImage;
 
   return (
@@ -73,7 +79,11 @@ export function IntroSection({ entity, lead }: IntroSectionProps) {
           testID="entity-photograph"
         >
           <Image
-            source={image.url}
+            source={storyDisplayImageUrl(
+              image.url,
+              image.width !== undefined ? 400 : 250,
+              image.width,
+            )}
             alt={image.alt ?? entity.displayName}
             aspectRatio={3 / 2}
             fallback={{
@@ -84,9 +94,7 @@ export function IntroSection({ entity, lead }: IntroSectionProps) {
             }}
           />
         </ExhibitFrame>
-      ) : (
-        lead
-      )}
+      ) : null}
 
       <View style={styles.name}>
         <Text variant="meta" colorRole="inkMuted" style={styles.label}>
@@ -100,6 +108,11 @@ export function IntroSection({ entity, lead }: IntroSectionProps) {
           {entity.summary}
         </Text>
       ) : null}
+
+      <EvidenceGrade
+        tier={anatomyInputs.evidenceTier}
+        {...(entity.claims.length > 0 ? { sourceCount: entity.claims.length } : {})}
+      />
 
       {entity.topicTags.length > 0 ? (
         <View style={[styles.tags, { borderTopColor: theme.border }]}>
@@ -120,7 +133,9 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   label: {
-    letterSpacing: 1,
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 1.0,
     textTransform: 'uppercase',
   },
   tags: {

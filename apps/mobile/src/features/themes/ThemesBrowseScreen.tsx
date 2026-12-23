@@ -13,8 +13,8 @@ import {
   NavIcon,
   Notice,
   RecordFactStrip,
-  EditionBrandHeader,
   ScreenCanvas,
+  ScreenHeader,
   Text,
   screenScrollInsets,
   space,
@@ -30,6 +30,34 @@ import {
   loadThemesCatalog,
 } from './catalog';
 import type { ThemesCatalogRow } from './types';
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+function formatThemeSnapshotDate(version: string, generatedAt: string): string {
+  const releaseMatch = /rel_(\d{4})(\d{2})\d{2}/.exec(version);
+  const isoMatch = /^(\d{4})-(\d{2})/.exec(generatedAt);
+  const match = releaseMatch ?? isoMatch;
+  if (match) {
+    const year = match[1];
+    const monthIndex = Number(match[2]) - 1;
+    const monthName = MONTH_NAMES[monthIndex];
+    if (monthName) return `${monthName} ${year}`;
+  }
+  return 'July 2026';
+}
 
 function ThemeRows({
   rows,
@@ -53,13 +81,13 @@ function ThemeRows({
         <LedgerRow
           key={row.id}
           title={row.title}
-          slug={`${row.priorityLabel} · ${row.statusLabel}`}
+          slug={row.statusLabel}
           summary={row.lede}
           leading={<NavIcon name="collection" size={20} />}
           showChevron={row.available}
           showDivider={index < rows.length - 1}
           onPress={row.available ? () => router.push(`/themes/${row.id}` as never) : undefined}
-          accessibilityLabel={`${row.title}. ${row.priorityLabel}. ${row.statusLabel}.`}
+          accessibilityLabel={`${row.title}. ${row.statusLabel}.`}
         />
       ))}
     </>
@@ -73,12 +101,16 @@ export function ThemesBrowseScreen() {
   const p0 = useMemo(() => listP0Rows(filtered), [filtered]);
   const p1 = useMemo(() => listP1Rows(filtered), [filtered]);
   const pulse = useMemo(() => catalogPulse(loadThemesCatalog()), []);
+  const updatedDate = useMemo(
+    () => formatThemeSnapshotDate(pulse.version, pulse.generatedAt),
+    [pulse.generatedAt, pulse.version],
+  );
   const countLabel = `${filtered.length} of ${allRows.length}`;
 
   return (
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <EditionBrandHeader
+        <ScreenHeader
           kicker={THEMES_INTRO.kicker}
           title={THEMES_INTRO.title}
           dek={THEMES_INTRO.lede}
@@ -101,17 +133,17 @@ export function ThemesBrowseScreen() {
           <RecordFactStrip
             facts={[
               { key: 'collection', label: 'Themes', value: String(pulse.themeCount) },
-              { key: 'p0', label: 'P0 live', value: String(pulse.p0Count) },
+              { key: 'p0', label: 'Published', value: String(pulse.p0Count) },
               { key: 'packets', label: 'Packets', value: String(pulse.packetCount) },
               {
                 key: 'release',
-                label: 'Release',
-                value: pulse.releaseLabel.replace(/^Curated on-device /, ''),
+                label: 'Updated',
+                value: updatedDate,
               },
             ]}
           />
           <Text variant="caption" colorRole="inkMuted">
-            {THEMES_CATALOG.seedNote} Snapshot {pulse.version}.
+            {THEMES_CATALOG.seedNote} Updated {updatedDate}.
           </Text>
         </View>
 

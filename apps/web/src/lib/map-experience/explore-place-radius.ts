@@ -11,7 +11,7 @@ import type { ExploreMapFeature } from './build-explore-map-source';
 
 const METERS_PER_MILE = 1609.344;
 
-export type ExploreRadiusPresetId = 'all' | '5mi' | '10mi' | '25mi' | '50mi';
+export type ExploreRadiusPresetId = 'all' | '1mi' | '5mi' | '10mi' | '25mi' | '50mi';
 
 export type ExploreRadiusPreset = {
   readonly id: ExploreRadiusPresetId;
@@ -23,16 +23,32 @@ export type ExploreRadiusPreset = {
   readonly meters: number | null;
 };
 
-/** Standard search radii — All first; miles for US place framing. */
+/** Standard search radii (miles for US place framing; 10mi retained for legacy bookmarks). */
 export const EXPLORE_RADIUS_PRESETS: readonly ExploreRadiusPreset[] = [
   { id: 'all', label: 'All', statusLabel: 'any distance', meters: null },
+  { id: '1mi', label: '1 mi', statusLabel: '1 mile', meters: Math.round(1 * METERS_PER_MILE) },
   { id: '5mi', label: '5 mi', statusLabel: '5 miles', meters: Math.round(5 * METERS_PER_MILE) },
   { id: '10mi', label: '10 mi', statusLabel: '10 miles', meters: Math.round(10 * METERS_PER_MILE) },
   { id: '25mi', label: '25 mi', statusLabel: '25 miles', meters: Math.round(25 * METERS_PER_MILE) },
   { id: '50mi', label: '50 mi', statusLabel: '50 miles', meters: Math.round(50 * METERS_PER_MILE) },
 ] as const;
 
+/** Unified spatial Archive radius chips, in ascending distance order with Any last. */
+export const ARCHIVE_RADIUS_PRESETS: readonly ExploreRadiusPreset[] = [
+  EXPLORE_RADIUS_PRESETS[1]!,
+  EXPLORE_RADIUS_PRESETS[2]!,
+  EXPLORE_RADIUS_PRESETS[4]!,
+  EXPLORE_RADIUS_PRESETS[5]!,
+  EXPLORE_RADIUS_PRESETS[0]!,
+] as const;
+
 export const DEFAULT_EXPLORE_RADIUS_ID: ExploreRadiusPresetId = 'all';
+export const DEFAULT_ARCHIVE_SPATIAL_RADIUS_ID: ExploreRadiusPresetId = '25mi';
+
+export function radiusMilesForPreset(id: ExploreRadiusPresetId): number | null {
+  const meters = exploreRadiusPresetById(id).meters;
+  return meters === null ? null : meters / METERS_PER_MILE;
+}
 
 export function exploreRadiusPresetById(id: string): ExploreRadiusPreset {
   return (

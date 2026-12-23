@@ -1914,8 +1914,15 @@ html:has(.ds-night-near) {
     display: none;
   }
 
+  /* Keep 1-tap Near me reachable on narrow phones as a 44x44 icon control (sr-only label). */
   .ds-bar[data-world='night'] .ds-bar__near {
-    display: none;
+    display: inline-flex;
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
   }
 
   .ds-bar[data-world='night'] .ds-bar__group {

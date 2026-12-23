@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 export {
   PRODUCT_NAME,
+  CONTACTS,
   PACKAGE_SCOPE,
   DESIGN_TOKEN_PREFIX,
   APP_ENV_PREFIX,

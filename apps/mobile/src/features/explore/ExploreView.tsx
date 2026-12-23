@@ -36,6 +36,7 @@ import {
   space,
   useAccessibilityFocus,
   useBackDismiss,
+  useFloatShadowStyle,
   useThemeColors,
   MIN_TOUCH_TARGET,
   radius,
@@ -52,7 +53,6 @@ import { DEMO_MAP_SOURCE } from '@/features/map';
 import { EntityPreviewSheet } from '@/features/explore';
 import {
   ExploreBottomSheet,
-  EXPLORE_SHEET_FULL,
   EXPLORE_SHEET_HALF,
   EXPLORE_SHEET_PEEK,
 } from '@/features/explore/ExploreBottomSheet';
@@ -64,6 +64,21 @@ import { explorePaneLayout } from '@/features/explore/explore-pane-layout';
 import { attributionBottomAbovePeekSheet } from '@/features/explore/explore-sheet-layout';
 import { useLayoutSize } from '@/ui/layout';
 import type { FilterState } from '@/lib/route-params';
+import {
+  triggerLightImpact,
+  triggerSelectionHaptic,
+  triggerSuccessHaptic,
+  triggerWarningHaptic,
+} from '@/lib/haptics';
+import {
+  formatDistanceAccessibility,
+  locateNearMe,
+  partitionFeaturesByAnchor,
+  placeHeadingName,
+  radiusMilesFor,
+  useSpatialState,
+  zoomForSpatialRadius,
+} from '@/lib/spatial';
 import { markPerf } from '@/lib/perf-marks';
 import { exploreReducer, initialExploreState, visibleFeatures } from './explore-controller';
 import { applyFilters, sameFilterState } from './explore-filter';
@@ -164,6 +179,7 @@ export function ExploreView({
   const osReduceMotion = useReduceMotion();
   const reduceMotion = reduceMotionProp ?? osReduceMotion;
   const theme = useThemeColors();
+  const floatShadow = useFloatShadowStyle();
   const layoutSize = useLayoutSize();
   const paneLayout = explorePaneLayout(layoutSize);
   const twoPane = paneLayout.kind === 'two-pane';
@@ -171,6 +187,9 @@ export function ExploreView({
 
   const allFeatures = useMemo(() => toExploreFeatures(source), [source]);
   const [state, dispatch] = useReducer(exploreReducer, filters, initialExploreState);
+  const spatial = useSpatialState();
+  const [spatialBarRequested, setSpatialBarRequested] = useState(false);
+  const lastSpatialSeqRef = useRef(0);
   // Explore is the landing tab (`(tabs)/index.tsx` redirects straight here), so the map source
   // going `ready` with a real (non-demo, in a Release build) `GET /v1/map` payload is this app's
   // "first useful content" milestone.
@@ -303,17 +322,138 @@ export function ExploreView({
     onSelectionChange?.(state.selectedId ?? null);
   }, [state.selectedId, onSelectionChange]);
 
-  // Catalog = filter facets only (web parity). List further intersects viewport.
+  // Catalog = filter facets only (web parity). List further intersects viewport,
+  // or uses precision-honest spatial partitioning when a spatial anchor is active.
   // Map pins use the catalog so selected chips hide non-matching pins immediately.
   const catalogFeatures = useMemo(
     () => applyFilters(allFeatures, state.filters),
     [allFeatures, state.filters],
   );
-  const listFeatures = useMemo(() => visibleFeatures(allFeatures, state), [allFeatures, state]);
+  const spatialPartition = useMemo(
+    () =>
+      spatial.anchor
+        ? partitionFeaturesByAnchor(catalogFeatures, spatial.anchor, spatial.radiusId)
+        : null,
+    [catalogFeatures, spatial.anchor, spatial.radiusId],
+  );
+  const listFeatures = useMemo<readonly ExploreFeature[]>(() => {
+    if (spatialPartition) {
+      return [
+        ...spatialPartition.nearbySited.map((match) => match.feature),
+        ...spatialPartition.alsoInPlace,
+      ];
+    }
+    return visibleFeatures(allFeatures, state);
+  }, [allFeatures, spatialPartition, state]);
+
+  const distanceByEntityId = useMemo(() => {
+    if (!spatialPartition) return undefined;
+    const map = new Map<string, string>();
+    for (const match of spatialPartition.nearbySited) {
+      map.set(match.feature.entityId, match.distanceLabel);
+    }
+    return map;
+  }, [spatialPartition]);
+
+  const distanceA11yByEntityId = useMemo(() => {
+    if (!spatialPartition) return undefined;
+    const map = new Map<string, string>();
+    for (const match of spatialPartition.nearbySited) {
+      map.set(match.feature.entityId, formatDistanceAccessibility(match.distanceMiles));
+    }
+    return map;
+  }, [spatialPartition]);
+
+  const alsoInPlaceStartIndex =
+    spatialPartition && spatialPartition.alsoInPlace.length > 0
+      ? spatialPartition.nearbySited.length
+      : undefined;
+  const alsoInPlaceHeading =
+    spatial.anchor && alsoInPlaceStartIndex !== undefined
+      ? `Also on the record in ${placeHeadingName(spatial.anchor)}`
+      : undefined;
+  const nearbyEmptyNote = useMemo(() => {
+    if (!spatial.anchor || !spatialPartition) return undefined;
+    if (spatialPartition.nearbySited.length > 0) return undefined;
+    const miles = radiusMilesFor(spatial.radiusId);
+    return miles === null
+      ? `No street-level sites recorded near ${spatial.anchor.label}.`
+      : `No street-level sites within ${miles} ${miles === 1 ? 'mile' : 'miles'} of ${spatial.anchor.label}.`;
+  }, [spatial.anchor, spatial.radiusId, spatialPartition]);
+
   const filteredMapSource = useMemo(
     () => toMapFeatureCollection(catalogFeatures),
     [catalogFeatures],
   );
+
+  // Fly camera once whenever a new spatial anchor or radius is set, strictly clamped to MAP_MAX_ZOOM.
+  useEffect(() => {
+    if (!spatial.anchor) return;
+    if (spatial.anchorSeq === lastSpatialSeqRef.current) return;
+    lastSpatialSeqRef.current = spatial.anchorSeq;
+    dispatch({
+      type: 'cameraCenterRequested',
+      center: [spatial.anchor.lng, spatial.anchor.lat],
+      zoom: zoomForSpatialRadius(spatial.radiusId),
+    });
+  }, [spatial.anchor, spatial.anchorSeq, spatial.radiusId]);
+
+  const spatialBarOpen =
+    spatialBarRequested ||
+    spatial.anchor !== null ||
+    spatial.status === 'locating' ||
+    spatial.status === 'geocoding' ||
+    spatial.errorMessage !== null;
+
+  const spatialAnnouncement = useMemo(() => {
+    if (spatial.status === 'error' && spatial.errorMessage) {
+      return spatial.errorMessage;
+    }
+    if (spatial.anchor && spatial.status === 'idle' && spatial.anchorSeq > 0 && spatialPartition) {
+      const sitedCount = spatialPartition.nearbySited.length;
+      const alsoCount = spatialPartition.alsoInPlace.length;
+      const miles = radiusMilesFor(spatial.radiusId);
+      const radiusPhrase =
+        miles === null ? 'any distance' : `within ${miles} ${miles === 1 ? 'mile' : 'miles'}`;
+      const sitedPhrase = `${sitedCount} ${sitedCount === 1 ? 'site' : 'sites'} ${radiusPhrase}`;
+      const alsoPhrase =
+        alsoCount > 0
+          ? `, plus ${alsoCount} also on the record in ${placeHeadingName(spatial.anchor)}`
+          : '';
+      return `Nearby ${spatial.anchor.label}: ${sitedPhrase}${alsoPhrase}`;
+    }
+    return null;
+  }, [
+    spatial.anchor,
+    spatial.anchorSeq,
+    spatial.errorMessage,
+    spatial.radiusId,
+    spatial.status,
+    spatialPartition,
+  ]);
+
+  const handleLocateNearMe = useCallback(() => {
+    triggerLightImpact();
+    setSpatialBarRequested(true);
+    setInstrumentsOpen(false);
+    void locateNearMe().then((outcome) => {
+      if (outcome.kind === 'ok') {
+        triggerSuccessHaptic();
+      } else {
+        triggerWarningHaptic();
+      }
+    });
+  }, []);
+
+  const handleOpenSpatialBar = useCallback(() => {
+    triggerSelectionHaptic();
+    setSpatialBarRequested(true);
+    setInstrumentsOpen(false);
+  }, []);
+
+  const handleClearSpatial = useCallback(() => {
+    setSpatialBarRequested(false);
+  }, []);
 
   // Drop selection when the active filters hide the selected pin (selected = visible).
   useEffect(() => {
@@ -322,12 +462,11 @@ export function ExploreView({
     dispatch({ type: 'entityDeselected' });
   }, [catalogFeatures, state.selectedId]);
 
-  const scopeLabel = state.viewport ? 'Nearby' : 'All pinned';
+  const scopeLabel = spatial.anchor || state.viewport ? 'Nearby' : 'All pinned';
   // A selection floors the sheet at half; otherwise the gesture-controlled
   // `snapIndex` IS the sheet position. There is no separate boolean that can
   // recompute a different index and fight the drag.
   const sheetSnapIndex = state.selectedId ? Math.max(snapIndex, EXPLORE_SHEET_HALF) : snapIndex;
-  const recordsExpanded = sheetSnapIndex >= EXPLORE_SHEET_HALF;
   // Attribution and floating chrome are meaningless without a live basemap and
   // must not overlay MapScreen's error/loading state (the pill lands on the
   // retry button). Gate both on the map being live; the sheet always stays.
@@ -359,20 +498,6 @@ export function ExploreView({
     });
   }, []);
 
-  const handleToggleRecords = useCallback(() => {
-    if (recordsExpanded) {
-      // Lower the rail. A selection floors the sheet at half, so clear it too —
-      // otherwise the derived floor would immediately re-raise the sheet.
-      if (state.selectedId) {
-        dispatch({ type: 'entityDeselected' });
-      }
-      setSnapIndex(EXPLORE_SHEET_PEEK);
-    } else {
-      setInstrumentsOpen(false);
-      setSnapIndex(EXPLORE_SHEET_FULL);
-    }
-  }, [recordsExpanded, state.selectedId]);
-
   const handleFiltersChange = useCallback(
     (next: FilterState) => {
       // Optimistic local apply so pins / rail / mast update on the same tap as
@@ -401,6 +526,7 @@ export function ExploreView({
    */
   const selectFeature = useCallback(
     (feature: Pick<ExploreFeature, 'entityId' | 'coordinates'>) => {
+      triggerSelectionHaptic();
       if (twoPane) {
         dispatch({ type: 'entitySelectedInPlace', entityId: feature.entityId });
         return;
@@ -430,6 +556,13 @@ export function ExploreView({
     cinematicDispatch({ type: 'engage' });
     setInstrumentsOpen(false);
     setSnapIndex(EXPLORE_SHEET_PEEK);
+  }, []);
+
+  const handleExpandSheet = useCallback(() => {
+    setInstrumentsOpen(false);
+    setSnapIndex((current) =>
+      current <= EXPLORE_SHEET_PEEK ? EXPLORE_SHEET_HALF : EXPLORE_SHEET_PEEK,
+    );
   }, []);
 
   // Immersive -> Browse. Restores the chrome and nothing else.
@@ -475,9 +608,16 @@ export function ExploreView({
       scopeLabel={scopeLabel}
       releaseCount={allFeatures.length}
       filters={state.filters}
+      spatialAnchor={spatial.anchor}
+      distanceByEntityId={distanceByEntityId}
+      distanceA11yByEntityId={distanceA11yByEntityId}
+      alsoInPlaceStartIndex={alsoInPlaceStartIndex}
+      alsoInPlaceHeading={alsoInPlaceHeading}
+      nearbyEmptyNote={nearbyEmptyNote}
       onUserScroll={() => dispatch({ type: 'listScrolled' })}
       onSelect={selectFeature}
       onExpandMap={mapLive && !mapImmersive ? handleEnterImmersiveMap : undefined}
+      onExpandSheet={twoPane ? undefined : handleExpandSheet}
       onHeaderLayout={handleHeaderLayout}
       listHost={twoPane ? 'plain' : 'sheet'}
     />
@@ -516,6 +656,11 @@ export function ExploreView({
             onRetry={onRetryMap}
             reduceMotion={reduceMotion}
             selectedEntityId={state.selectedId}
+            userLocation={
+              spatial.anchor?.kind === 'device'
+                ? ([spatial.anchor.lng, spatial.anchor.lat] as const)
+                : null
+            }
             cameraCommand={cameraCommand}
             showAttribution={false}
             accessibilityLabel={EXPLORE_MAP_ACCESSIBILITY_LABEL}
@@ -543,6 +688,7 @@ export function ExploreView({
               onPress={handleExitImmersiveMap}
               style={({ pressed }) => [
                 styles.closeControl,
+                floatShadow,
                 {
                   top: space['2'],
                   backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
@@ -550,7 +696,13 @@ export function ExploreView({
                 },
               ]}
             >
-              <Ionicons name="close" size={20} color={theme.ink} />
+              <Ionicons
+                name="close"
+                size={20}
+                color={theme.ink}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
             </Pressable>
           ) : null}
 
@@ -569,14 +721,16 @@ export function ExploreView({
               filters={state.filters}
               showDemoHint={showDemoHint}
               instrumentsOpen={instrumentsOpen}
-              recordsExpanded={twoPane ? true : recordsExpanded}
               onLayout={handleChromeLayout}
               onToggleInstruments={handleToggleInstruments}
               instrumentsToggleRef={instrumentsToggleRef}
-              // No records toggle in the wide layout: the rail is always up, so a control
-              // that claims to raise and lower it would be lying in one of its two states.
-              {...(twoPane ? {} : { onToggleRecords: handleToggleRecords })}
               onOpenSearch={onOpenSearch}
+              onLocateNearMe={handleLocateNearMe}
+              onOpenSpatialBar={handleOpenSpatialBar}
+              onClearSpatial={handleClearSpatial}
+              spatialBarOpen={spatialBarOpen}
+              spatialLocating={spatial.status === 'locating'}
+              spatialAnnouncement={spatialAnnouncement}
               onNationalView={() => dispatch({ type: 'presetRequested', preset: 'national' })}
             />
           ) : null}
@@ -597,7 +751,7 @@ export function ExploreView({
                 features={allFeatures}
                 onFiltersChange={handleFiltersChange}
                 onHide={handleHideInstruments}
-                onOpenPlaceFind={onOpenSearch}
+                onOpenPlaceFind={handleHideInstruments}
               />
             </Animated.View>
           ) : null}

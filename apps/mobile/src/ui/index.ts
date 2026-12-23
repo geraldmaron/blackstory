@@ -20,6 +20,11 @@ export { Surface, type SurfaceProps } from './Surface';
 export { Notice, type NoticeProps, type NoticeTone } from './Notice';
 export { Badge, type BadgeProps } from './Badge';
 export { Divider, type DividerProps } from './Divider';
+export {
+  EditorialSkeleton,
+  type EditorialSkeletonProps,
+  type EditorialSkeletonVariant,
+} from './EditorialSkeleton';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { Image, type ImageProps } from './Image';

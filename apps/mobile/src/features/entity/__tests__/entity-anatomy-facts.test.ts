@@ -72,6 +72,16 @@ describe('buildEntityAnatomyPlace', () => {
       }),
     );
     expect(place?.precisionCaption).toMatch(/Location precision: Neighborhood/);
+    expect(place?.precisionCaption).not.toMatch(/Showing /);
+  });
+
+  it('states area-only center pin semantics on city precision without repeating address text (P-03)', () => {
+    const raw = { ...fullEntityFixture('place'), locationPrecision: 'city' };
+    const entity = normalizeEntity(raw)!;
+    const place = buildEntityAnatomyPlace(entity);
+    expect(place?.precisionCaption).toBe(
+      'Location precision: City. The center pin marks the city area, not an exact street address.',
+    );
   });
 });
 

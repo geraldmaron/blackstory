@@ -1,13 +1,13 @@
 /**
- * One figure on the Data screen (docs/ui/DESIGN.md section 9.5, phone): its title, a view switch
- * with Plain as the default and Numbers one tap away, the drawing in a figure exhibit, its
- * sources as the receipt, and its limits in full under it. The app draws no Portrait: none of
- * its figures has a Du Bois form that labels its values legibly at phone width.
+ * One figure on the Data screen (docs/ui/DESIGN.md section 9.5, phone): framed on a flat-matte
+ * editorial surface plate with a 2px ink top rule, its title, a view switch with Plain as the
+ * default and Numbers one tap away, the drawing in a figure exhibit, its sources as the receipt,
+ * and its limits in full under it.
  */
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ExhibitFrame, Receipt, Segmented, Text, space, useThemeColors } from '@/ui';
+import { ExhibitFrame, Receipt, Segmented, Text, radius, space, useThemeColors } from '@/ui';
 import type { DataSourceRef } from './types';
 
 type FigureView = 'plain' | 'numbers';
@@ -25,6 +25,7 @@ export type DataFigureProps = {
   readonly limits: string;
   readonly sources: readonly DataSourceRef[];
   readonly plain: ReactNode;
+  readonly figureNote?: string;
   readonly numbers: readonly NumbersRow[];
   readonly testID?: string;
 };
@@ -64,28 +65,43 @@ export function DataFigure({
   limits,
   sources,
   plain,
+  figureNote,
   numbers,
   testID,
 }: DataFigureProps) {
+  const theme = useThemeColors();
   const [view, setView] = useState<FigureView>('plain');
 
   return (
-    <View style={styles.figure} testID={testID}>
-      <Text variant="title" isHeading>
-        {title}
-      </Text>
-      <Segmented
-        options={VIEWS}
-        value={view}
-        onChange={setView}
-        accessibilityLabel={`View of ${title}`}
-        testID="data-figure-view"
-      />
+    <View
+      style={[
+        styles.plate,
+        {
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
+          borderTopColor: theme.ink,
+        },
+      ]}
+      testID={testID ?? 'data-figure-plate'}
+    >
+      <View style={styles.header}>
+        <Text variant="title" isHeading>
+          {title}
+        </Text>
+        <Segmented
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+          accessibilityLabel={`View of ${title}`}
+          testID="data-figure-view"
+        />
+      </View>
+
       <ExhibitFrame
         kind="figure"
         basis={scope}
         receipt={
-          <View>
+          <View style={styles.receipts}>
             {sources.map((source) => (
               <Receipt key={source.url} source={source.label} href={source.url} />
             ))}
@@ -93,22 +109,58 @@ export function DataFigure({
         }
       >
         <View style={styles.object}>
-          {view === 'plain' ? plain : <NumbersTable rows={numbers} />}
+          {view === 'plain' ? (
+            <>
+              {plain}
+              {figureNote ? (
+                <Text
+                  variant="caption"
+                  colorRole="inkMuted"
+                  style={styles.figureNote}
+                  testID="data-figure-note"
+                >
+                  {figureNote}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <NumbersTable rows={numbers} />
+          )}
         </View>
       </ExhibitFrame>
-      <Text variant="caption" colorRole="inkMuted">
-        {limits}
-      </Text>
+
+      <View style={[styles.limitsBox, { borderTopColor: theme.border }]}>
+        <Text variant="caption" colorRole="inkMuted">
+          {limits}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  figure: {
+  plate: {
+    borderRadius: radius.none,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 2,
+    padding: space['3'],
     gap: space['3'],
+  },
+  header: {
+    gap: space['2'],
   },
   object: {
     padding: space['2'],
+  },
+  figureNote: {
+    marginTop: space['2'],
+  },
+  receipts: {
+    gap: space['1'],
+  },
+  limitsBox: {
+    paddingTop: space['2'],
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   numbersRow: {
     flexDirection: 'row',

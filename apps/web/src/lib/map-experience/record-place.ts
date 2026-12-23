@@ -63,7 +63,13 @@ export function recordPlaceFor(
   counties: CountyGeometryCollection | undefined,
   entityId: string,
 ): RecordPlace | undefined {
-  const groups = placeGroupsFor(collection, counties);
+  return recordPlaceFromGroups(placeGroupsFor(collection, counties), entityId);
+}
+
+function recordPlaceFromGroups(
+  groups: ReturnType<typeof placeGroupsFor>,
+  entityId: string,
+): RecordPlace | undefined {
   const path = groups.pathById.get(entityId);
   const key = path?.city ?? path?.county ?? path?.state;
   const place = key ? groups.places.get(key) : undefined;
@@ -93,8 +99,8 @@ export async function readWarmRecordMapContext(
     entities === undefined ? undefined : peekExploreMapSource(entities)?.featureCollection;
   if (collection === undefined) return {};
   const counties = await loadCounties();
-  const place = recordPlaceFor(collection, counties, entityId);
   const groups = placeGroupsFor(collection, counties);
+  const place = recordPlaceFromGroups(groups, entityId);
   const countyKey = groups.pathById.get(entityId)?.county;
   const county = countyKey
     ? groups.places.get(countyKey)?.name.replace(/, [A-Z]{2}$/, '')

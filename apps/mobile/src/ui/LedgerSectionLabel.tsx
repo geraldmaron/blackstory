@@ -1,37 +1,52 @@
 /**
- * Ledger Line section label: IBM Plex Mono, stone, uppercase tracked.
- * Splits browse indexes with type + hairline rhythm instead of bordered panels.
+ * Editorial section label (`docs/ui/DESIGN.md` section 7.4): Geist Mono, uppercase tracked,
+ * opened by a 2px ink rule when `ruleAbove` is set so sections carry clear architectural rhythm.
  */
 import { StyleSheet, View } from 'react-native';
 
-import { Divider } from './Divider';
+import { Divider, type DividerWeight } from './Divider';
 import { Text } from './Text';
 import { space } from './tokens';
 
 export type LedgerSectionLabelProps = {
   readonly children: string;
-  /** Optional meta (counts) rendered after an en-space separator. */
+  /** Optional meta (counts or short subtitle) aligned opposite the section label. */
   readonly meta?: string;
-  /** Draw a full-width hairline above the label. */
+  /** Draw a full-width rule above the label. */
   readonly ruleAbove?: boolean;
+  /**
+   * Rule weight when `ruleAbove` is set (`docs/ui/DESIGN.md` section 7.4).
+   * Defaults to `'section'` (2px ink rule); pass `'hairline'` for a quieter divider.
+   */
+  readonly ruleWeight?: DividerWeight;
+  readonly testID?: string;
 };
 
-export function LedgerSectionLabel({ children, meta, ruleAbove = false }: LedgerSectionLabelProps) {
+export function LedgerSectionLabel({
+  children,
+  meta,
+  ruleAbove = false,
+  ruleWeight = 'section',
+  testID,
+}: LedgerSectionLabelProps) {
   return (
     <View
-      style={styles.wrap}
+      style={[styles.wrap, ruleAbove ? styles.wrapWithRule : null]}
       // `accessible` is what makes iOS honor the role and label; without it the rotor is empty.
       accessible
       accessibilityRole="header"
       accessibilityLabel={meta ? `${children}, ${meta}` : children}
+      testID={testID}
     >
-      {ruleAbove ? <Divider /> : null}
-      <View style={styles.row}>
-        <Text variant="meta" colorRole="inkMuted" style={styles.label}>
+      {ruleAbove ? (
+        <Divider weight={ruleWeight} testID={testID ? `${testID}-rule` : undefined} />
+      ) : null}
+      <View style={styles.row} testID={testID ? `${testID}-row` : undefined}>
+        <Text variant="meta" colorRole="ink" style={[styles.label, styles.title]}>
           {children}
         </Text>
         {meta ? (
-          <Text variant="meta" colorRole="inkSubtle" style={styles.label}>
+          <Text variant="meta" colorRole="inkMuted" style={[styles.label, styles.meta]}>
             {meta}
           </Text>
         ) : null}
@@ -42,17 +57,32 @@ export function LedgerSectionLabel({ children, meta, ruleAbove = false }: Ledger
 
 const styles = StyleSheet.create({
   wrap: {
+    width: '100%',
     gap: space['2'],
     paddingTop: space['1'],
   },
+  wrapWithRule: {
+    marginTop: space['3'],
+  },
   row: {
+    width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'baseline',
-    gap: space['2'],
+    justifyContent: 'space-between',
+    columnGap: space['3'],
+    rowGap: space['1'],
   },
   label: {
-    letterSpacing: 1,
+    fontSize: 11,
+    lineHeight: 15,
     textTransform: 'uppercase',
+    flexShrink: 1,
+  },
+  title: {
+    letterSpacing: 1.1,
+  },
+  meta: {
+    letterSpacing: 0.7,
   },
 });

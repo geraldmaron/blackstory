@@ -30,6 +30,8 @@ import {
   getArchiveSummarySnapshot,
   type ArchiveSummarySnapshot,
 } from '../../lib/public-data/compact-snapshots';
+import { createReleaseScopedCache } from '../../lib/public-data/release-scoped-cache';
+import { getPublicActiveReleaseMeta } from '../../lib/public-data/source';
 import { resolveStoryCollection } from '../../lib/stories/source';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { termSpans } from '../presidents/(index)/term-spans';
@@ -801,7 +803,11 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
   };
 }
 
-export async function loadDataExplorerModel(): Promise<DataExplorerModel> {
+const dataExplorerModelCache = createReleaseScopedCache<DataExplorerModel>({
+  kind: 'data-explorer-model-v1',
+});
+
+function buildLiveDataExplorerModel(): Promise<DataExplorerModel> {
   return buildDataExplorerModel({
     loadIndicators: getDataPageIndicatorBuild,
     loadTimeline: getNationalPopulationTimelineSnapshot,
@@ -813,4 +819,13 @@ export async function loadDataExplorerModel(): Promise<DataExplorerModel> {
     loadStateShifts2010: () => getStatePopulationChanges('2010', '2020'),
     loadStateShifts2000: () => getStatePopulationChanges('2000', '2020'),
   });
+}
+
+export async function loadDataExplorerModel(): Promise<DataExplorerModel> {
+  const release = await getPublicActiveReleaseMeta();
+  if (release) {
+    const cached = await dataExplorerModelCache.get(release, buildLiveDataExplorerModel);
+    if (cached !== undefined) return cached;
+  }
+  return buildLiveDataExplorerModel();
 }

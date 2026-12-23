@@ -59,10 +59,13 @@ export function RelatedEntityList({ entityIds }: { readonly entityIds: readonly 
   );
 }
 
-/** Fact ids render as non-interactive badges: no `/facts/[id]` mobile detail route exists yet
- * (out of this bead's scope — see MOB-015 report), so these are deliberately not dead links. */
+const INTERNAL_FACT_ID_RE = /^BB-F-\d+$/i;
+
+/** Fact ids render as non-interactive badges when human-readable; raw internal `BB-F-*` codes
+ * are omitted so internal database identifiers never leak into reader surfaces. */
 export function RelatedFactBadges({ factIds }: { readonly factIds: readonly string[] }) {
-  if (factIds.length === 0) return null;
+  const displayFactIds = factIds.filter((id) => !INTERNAL_FACT_ID_RE.test(id.trim()));
+  if (displayFactIds.length === 0) return null;
   return (
     <View accessible={false}>
       <Text
@@ -72,19 +75,19 @@ export function RelatedFactBadges({ factIds }: { readonly factIds: readonly stri
         accessibilityRole="header"
         style={{ letterSpacing: 1, textTransform: 'uppercase' }}
       >
-        Cited facts ({factIds.length})
+        Cited facts ({displayFactIds.length})
       </Text>
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], marginTop: space['2'] }}
       >
-        {factIds.slice(0, RENDER_WINDOW).map((id) => (
+        {displayFactIds.slice(0, RENDER_WINDOW).map((id) => (
           <Surface key={id} bordered paddingKey="2" radiusKey="full">
             <Text variant="caption">{id}</Text>
           </Surface>
         ))}
-        {factIds.length > RENDER_WINDOW ? (
+        {displayFactIds.length > RENDER_WINDOW ? (
           <Text variant="bodySmall" colorRole="inkMuted">
-            +{factIds.length - RENDER_WINDOW} more
+            +{displayFactIds.length - RENDER_WINDOW} more
           </Text>
         ) : null}
       </View>

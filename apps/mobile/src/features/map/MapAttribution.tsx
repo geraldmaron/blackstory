@@ -1,38 +1,19 @@
 /**
- * Map attribution (MOB-011; `docs/decisions-carryover.md`, "Native map render
- * layer" §8). Not persistent today: it starts collapsed to an info toggle, and
- * Explore passes `visible={false}` above the peek snap — see that section for what
- * the license obligation does and does not currently guarantee.
+ * Map attribution (MOB-011). OpenStreetMap data is ODbL: attribution is a license
+ * obligation, so this stays on-screen whenever the basemap is shown — MapLibre's
+ * built-in button is disabled on `<Map>` so placement stays under our control.
  *
- * OpenStreetMap data is ODbL: attribution is a LICENSE OBLIGATION, so this must
- * stay on-screen whenever the basemap is shown — MapLibre's built-in attribution
- * button is disabled on the <Map> so placement is under our control and cannot be
- * silently hidden.
- *
- * Default presentation matches MapLibre compact mode: an info toggle only until the
- * reader opens it. Full license lines stay in the toggle's accessible name.
- *
- * Placement: overlays the map canvas only (lower-left, above Explore peek). Keep
- * z-index below the bottom sheet and floating chrome so expanded sheet content
- * fully covers this pill. Explore may hide it when the sheet is half/full.
- * Prefer pixel `bottom` from `attributionBottomAbovePeekSheet` when the sheet
- * uses tab-bar `bottomInset` — percentage-only placement overlaps the rail.
- *
- * Contrast: flat opaque Surface chip + theme `inkMuted` (WCAG AA on light and
- * dark), never ghost rgba over live tiles.
+ * Flat solid chip following the active Day/Night Atlas theme via `useMapPlateChrome()`.
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { duration, MIN_TOUCH_TARGET, radius, space, Text } from '@/ui';
-import { MAP_GHOST_BG, MAP_GHOST_BORDER, MAP_GHOST_PRESSED, MAP_INK_MUTED } from './map-plate-ink';
+import { useMapPlateChrome } from './map-plate-ink';
 import { MAP_ATTRIBUTION_LINES, MAP_ATTRIBUTION_LINES_COMPACT } from './mapConfig';
 
-/**
- * Default bottom offset when Explore is not hosting the map (standalone MapScreen).
- * Explore passes a pixel bottom that clears the lifted peek sheet.
- */
+/** Default bottom offset when Explore is not hosting the map (standalone MapScreen). */
 export const MAP_ATTRIBUTION_ABOVE_SHEET_BOTTOM: `${number}%` = '18%';
 
 /** Stack below Explore sheet (z=2) and floating chrome (z=3). */
@@ -42,20 +23,10 @@ const ATTRIBUTION_ICON_SIZE = 16;
 const TOGGLE_HIT_SLOP = { top: 0, bottom: 0, left: 0, right: 0 } as const;
 
 export type MapAttributionProps = {
-  /**
-   * Distance from the bottom of the map container. Use a percentage to clear
-   * the Explore peek sheet, or a number (dp) for flush placement in non-sheet contexts.
-   */
   readonly bottom?: number | `${number}%`;
   readonly style?: StyleProp<ViewStyle>;
-  /** When false, renders nothing (Explore hides at half/full sheet). */
   readonly visible?: boolean;
-  /** Skip the fade in/out when the reader has Reduce Motion enabled. */
   readonly reduceMotion?: boolean;
-  /**
-   * Tighter chip and shorter license line for full-bleed Explore — still a flat
-   * Surface plate with theme muted ink (not ghost typography over tiles).
-   */
   readonly compact?: boolean;
 };
 
@@ -67,6 +38,7 @@ export function MapAttribution({
   compact = false,
 }: MapAttributionProps = {}) {
   const [expanded, setExpanded] = useState(false);
+  const chrome = useMapPlateChrome();
   const lines = compact ? MAP_ATTRIBUTION_LINES_COMPACT : MAP_ATTRIBUTION_LINES;
   const visibleText = lines.join(' · ');
   const fullAttributionLabel = `Map data ${MAP_ATTRIBUTION_LINES.join(', ')}`;
@@ -83,14 +55,8 @@ export function MapAttribution({
         compact ? styles.containerCompact : null,
         {
           bottom,
-          /*
-           * Ghost fill, not `theme.surface`. This sits on the dark archive plate beside Explore's
-           * other map controls, which are all translucent; an opaque light surface here rendered
-           * as a solid white block — the heaviest thing on the map, for the least important
-           * control on it. Collapsed, that block is a 44pt square holding one small glyph.
-           */
-          backgroundColor: MAP_GHOST_BG,
-          borderColor: MAP_GHOST_BORDER,
+          backgroundColor: chrome.bg,
+          borderColor: chrome.border,
           borderWidth: StyleSheet.hairlineWidth,
           borderRadius: radius.sm,
         },
@@ -102,7 +68,7 @@ export function MapAttribution({
         {expanded ? (
           <Text
             variant="meta"
-            style={[styles.label, compact ? styles.labelCompact : null, { color: MAP_INK_MUTED }]}
+            style={[styles.label, compact ? styles.labelCompact : null, { color: chrome.inkMuted }]}
             testID="map-attribution-text"
           >
             {visibleText}
@@ -118,16 +84,16 @@ export function MapAttribution({
           onPress={() => setExpanded((open) => !open)}
           style={({ pressed }) => [
             styles.toggle,
-            pressed ? { backgroundColor: MAP_GHOST_PRESSED } : null,
+            pressed ? { backgroundColor: chrome.pressedBg } : null,
           ]}
           testID="map-attribution-toggle"
         >
           <Ionicons
             name="information-circle-outline"
             size={ATTRIBUTION_ICON_SIZE}
-            color={MAP_INK_MUTED}
+            color={chrome.inkMuted}
             accessibilityElementsHidden
-            importantForAccessibility="no"
+            importantForAccessibility="no-hide-descendants"
           />
         </Pressable>
       </View>
@@ -158,7 +124,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   labelCompact: {
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 0.2,
   },
   toggle: {

@@ -1,0 +1,40 @@
+export {
+  DEFAULT_SPATIAL_RADIUS,
+  SPATIAL_RADIUS_OPTIONS,
+  distanceMiles,
+  formatDistanceAccessibility,
+  formatDistanceMiles,
+  isPlaceLevelPrecision,
+  isSitedPrecision,
+  partitionFeaturesByAnchor,
+  placeHeadingName,
+  radiusMilesFor,
+  zoomForSpatialRadius,
+  type SitedSpatialMatch,
+  type SpatialAnchor,
+  type SpatialPartition,
+  type SpatialRadiusId,
+  type SpatialRadiusOption,
+} from './spatial-math';
+export {
+  geocodePlaceQuery,
+  locateDevice,
+  locateDeviceIfGranted,
+  type GeocodePlaceOutcome,
+  type LocateDeviceOutcome,
+} from './location-service';
+export {
+  clearSpatialAnchor,
+  clearSpatialError,
+  getSpatialState,
+  hydrateSpatialIfGranted,
+  locateNearMe,
+  resetSpatialState,
+  searchPlaceAnchor,
+  setSpatialAnchor,
+  setSpatialRadius,
+  useSpatialState,
+  type SpatialState,
+  type SpatialStatus,
+} from './spatial-state';
+export { SpatialBar, type SpatialBarProps } from './SpatialBar';

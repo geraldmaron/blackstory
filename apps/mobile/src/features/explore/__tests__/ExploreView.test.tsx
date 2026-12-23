@@ -10,7 +10,8 @@
  * and rapid mount/unmount cleans up its subscriptions (leak check).
  */
 import { AccessibilityInfo } from 'react-native';
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react-native';
+import * as Location from 'expo-location';
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 
 jest.mock('@maplibre/maplibre-react-native', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -115,7 +116,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
   const BottomSheetFlatList = (props: {
     testID?: string;
     data?: unknown[];
-    renderItem?: (info: { item: unknown }) => unknown;
+    renderItem?: (info: { item: unknown; index: number }) => unknown;
     ListHeaderComponent?: unknown;
     ListEmptyComponent?: unknown;
     keyExtractor?: (item: unknown) => string;
@@ -138,7 +139,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
       empty ?? null,
       ...data.map((item, index) =>
         props.renderItem
-          ? props.renderItem({ item })
+          ? props.renderItem({ item, index })
           : React.createElement(View, {
               key: props.keyExtractor?.(item) ?? String(index),
             }),
@@ -199,6 +200,8 @@ import {
 // eslint-disable-next-line import/first
 import { DEMO_MAP_SOURCE, type MapFeatureCollection } from '@/features/map';
 // eslint-disable-next-line import/first
+import { resetSpatialState } from '@/lib/spatial';
+// eslint-disable-next-line import/first
 import { resetTestWindowSize, setTestWindowSize } from '@/ui/layout/testing';
 
 const noop = () => {};
@@ -218,6 +221,8 @@ const TABLET_WINDOW = { width: 834, height: 1194 } as const;
 
 beforeEach(() => {
   setTestWindowSize(PHONE_WINDOW);
+  resetSpatialState();
+  jest.clearAllMocks();
 });
 
 afterEach(async () => {
@@ -262,9 +267,9 @@ describe('ExploreView — records rail', () => {
 
   it('keeps the sheet where the gesture left it — no snap-back when dragged full → half', async () => {
     const { getByTestId } = await render(<ExploreView onOpenEntity={noop} reduceMotion />);
-    // Expand the rail to full browse from the mast control.
+    // Raise the sheet to full browse via gesture detent.
     await act(async () => {
-      fireEvent.press(getByTestId('explore-chip-records'));
+      fireEvent.press(getByTestId('sheet-settle-full'));
     });
     expect(getByTestId('sheet-controlled-index')).toHaveTextContent('2');
 
@@ -336,6 +341,91 @@ describe('ExploreView — records rail', () => {
     );
     expect(getByTestId('explore-active-filters')).toBeTruthy();
   });
+
+  it('activates 1-tap Near me in floating chrome, opens the persistent spatial bar, and partitions sited vs city records', async () => {
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce({
+      status: Location.PermissionStatus.GRANTED,
+      granted: true,
+      canAskAgain: true,
+      expires: 'never',
+    });
+    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValueOnce({
+      coords: {
+        latitude: 35.994,
+        longitude: -78.8986,
+        altitude: null,
+        accuracy: 25,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null,
+      },
+      timestamp: Date.now(),
+    });
+    jest.mocked(Location.reverseGeocodeAsync).mockResolvedValueOnce([
+      {
+        city: 'Durham',
+        region: 'NC',
+        country: 'US',
+        isoCountryCode: 'US',
+        district: null,
+        name: null,
+        postalCode: '27701',
+        street: null,
+        streetNumber: null,
+        subregion: null,
+        timezone: null,
+        formattedAddress: null,
+      },
+    ]);
+
+    const durhamSource: MapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          id: 'ent_hayti_site',
+          geometry: { type: 'Point', coordinates: [-78.902, 35.996] },
+          properties: {
+            entityId: 'ent_hayti_site',
+            kind: 'place',
+            displayName: 'Hayti Heritage Center',
+            precision: 'site',
+            statePostalCode: 'NC',
+            stateName: 'North Carolina',
+          },
+        },
+        {
+          type: 'Feature',
+          id: 'ent_durham_city',
+          geometry: { type: 'Point', coordinates: [-78.899, 35.995] },
+          properties: {
+            entityId: 'ent_durham_city',
+            kind: 'organization',
+            displayName: 'Durham Civic League',
+            precision: 'city',
+            statePostalCode: 'NC',
+            stateName: 'North Carolina',
+          },
+        },
+      ],
+    };
+
+    const { getByTestId, getAllByTestId, getByText } = await render(
+      <ExploreView source={durhamSource} onOpenEntity={noop} reduceMotion />,
+    );
+
+    await act(async () => {
+      fireEvent.press(getByTestId('explore-chip-near-me'));
+    });
+
+    await waitFor(() => expect(getByTestId('explore-spatial-bar')).toBeTruthy());
+    await waitFor(() => expect(getByText('Nearby · Durham, NC')).toBeTruthy());
+    expect(getByTestId('explore-also-in-place-header')).toBeTruthy();
+    expect(getByText('Also on the record in Durham, NC')).toBeTruthy();
+    expect(getAllByTestId('explore-record-distance', { includeHiddenElements: true })).toHaveLength(
+      1,
+    );
+  });
 });
 
 describe('ExploreView — map posture (browse <-> immersive)', () => {
@@ -355,7 +445,7 @@ describe('ExploreView — map posture (browse <-> immersive)', () => {
     );
     await act(async () => {
       // Raise the rail to full first so collapse-to-peek is observable.
-      fireEvent.press(getByTestId('explore-chip-records'));
+      fireEvent.press(getByTestId('sheet-settle-full'));
     });
     expect(getByTestId('sheet-controlled-index')).toHaveTextContent('2');
 

@@ -12,6 +12,9 @@
  */
 import { cache } from 'react';
 import { loadDrawnRecordHrefs } from '../../lib/map-experience/door-catalog';
+import { createLiveCatalogMemoryCache } from '../../lib/public-data/live-catalog-cache';
+import { RELEASE_SCOPED_REVALIDATE_SECONDS } from '../../lib/public-data/release-scoped-cache';
+import { getPublicActiveReleaseMeta } from '../../lib/public-data/source';
 import { loadRecordsCatalog } from '../../lib/records/records-catalog';
 import { resolveStoryCollectionSource } from '../../lib/stories/source';
 import {
@@ -51,10 +54,28 @@ export function loadRecordsIndexFromKey(queryKey: string): {
   return { query: parseRecordsQuery(Object.fromEntries(new URLSearchParams(qs))) };
 }
 
+const recordsIndexMemoryCache = createLiveCatalogMemoryCache<RecordsPageModel>({
+  maxEntries: 64,
+  defaultTtlMs: RELEASE_SCOPED_REVALIDATE_SECONDS * 1000,
+});
+
+export function isCacheableRecordsIndexQuery(query: RecordsQuery): boolean {
+  return query.q.length === 0 && query.collection.length === 0;
+}
+
 export const loadRecordsIndex = cache(async function loadRecordsIndex(
   queryKey: string,
 ): Promise<RecordsPageModel> {
   const { query } = loadRecordsIndexFromKey(queryKey);
+  const cacheable = isCacheableRecordsIndexQuery(query);
+  const release = cacheable ? await getPublicActiveReleaseMeta() : undefined;
+  const memKey =
+    release !== undefined ? `${release.releaseId}:${release.activatedAt}:${queryKey}` : undefined;
+  if (memKey !== undefined) {
+    const hit = recordsIndexMemoryCache.get(memKey);
+    if (hit !== undefined) return hit;
+  }
+
   const slug = storyCollectionSlug(query.collection);
   const [{ data, catalogSource }, drawnHrefs, storySource] = await Promise.all([
     loadRecordsCatalog(),
@@ -71,10 +92,14 @@ export const loadRecordsIndex = cache(async function loadRecordsIndex(
           new Set((data as readonly { readonly id: string }[]).map((entry) => entry.id)),
         )
       : (collectionDescriptorWithoutRead(query.collection) ?? NO_COLLECTION);
-  return {
+  const result: RecordsPageModel = {
     query,
     model: buildRecordsIndex(data, query, drawnHrefs, collection),
     catalogSource,
     collection,
   };
+  if (memKey !== undefined) {
+    recordsIndexMemoryCache.set(memKey, result);
+  }
+  return result;
 });

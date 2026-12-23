@@ -1,7 +1,10 @@
 /**
  * DataScreen smoke tests: web `/data` copy, fixture metrics, degraded Census, nav CTAs.
  */
+import * as Haptics from 'expo-haptics';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { space } from '@/ui';
 import { DataScreen } from '../DataScreen';
 
 const mockPush = jest.fn();
@@ -24,6 +27,7 @@ jest.mock('react-native-safe-area-context', () => {
 
 describe('DataScreen', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     mockPush.mockClear();
   });
 
@@ -44,6 +48,11 @@ describe('DataScreen', () => {
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
     expect(getAllByText(/United States · 1900 to 2024/).length).toBeGreaterThan(0);
     expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
+    expect(
+      getByText(
+        '2000: Census added multiracial reporting, creating a break in single-race series.',
+      ),
+    ).toBeTruthy();
     expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
@@ -65,8 +74,22 @@ describe('DataScreen', () => {
     expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
 
-  it('says the caution on comparisons once, with no status of its own data feed', async () => {
-    const { getAllByText, queryByText } = await render(<DataScreen />);
+  it('collapses the reading guide by default and expands to show the comparison caution once', async () => {
+    const { getAllByText, getByTestId, queryByTestId, queryByText } = await render(<DataScreen />);
+
+    expect(getByTestId('data-orientation-disclosure')).toBeTruthy();
+    expect(getByTestId('data-orientation-toggle').props.accessibilityState).toEqual({
+      expanded: false,
+    });
+    expect(queryByTestId('data-orientation-body')).toBeNull();
+    expect(queryByText(/don’t show that one caused the other/)).toBeNull();
+
+    await fireEvent.press(getByTestId('data-orientation-toggle'));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    expect(getByTestId('data-orientation-toggle').props.accessibilityState).toEqual({
+      expanded: true,
+    });
+    expect(getByTestId('data-orientation-body')).toBeTruthy();
     expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
     expect(queryByText(/single cause|prove a cause/)).toBeNull();
     expect(queryByText(/did not vanish/)).toBeNull();
@@ -76,6 +99,12 @@ describe('DataScreen', () => {
     expect(queryByText(/fixture/i)).toBeNull();
     expect(queryByText('Deferred')).toBeNull();
     expect(queryByText('Feed status')).toBeNull();
+  });
+
+  it('frames every data figure on an editorial plate and groups next-step links', async () => {
+    const { getAllByTestId, getByTestId } = await render(<DataScreen />);
+    expect(getAllByTestId('data-figure-plate').length).toBeGreaterThan(0);
+    expect(getByTestId('data-next-group')).toBeTruthy();
   });
 
   it('renders fixture wealth values in proportion bars', async () => {
@@ -132,12 +161,16 @@ describe('DataScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/methodology');
   });
 
-  it('shows a link to each figure section and presses one without error', async () => {
-    const { getByLabelText } = await render(<DataScreen />);
+  it('shows a horizontal jump rail for each figure section and fires selection haptic on tap', async () => {
+    const { getByLabelText, getByTestId } = await render(<DataScreen />);
+    const rail = getByTestId('data-jump-rail');
+    expect(rail.props.horizontal).toBe(true);
+    expect(StyleSheet.flatten(rail.props.contentContainerStyle).paddingRight).toBe(space['4']);
     for (const name of ['Population', 'Wealth', 'Housing', 'Justice', 'Health', 'Work', 'Voting']) {
       expect(getByLabelText(`${name} section`)).toBeTruthy();
     }
     // The scroll itself is checked on the simulator; jest has no layout to scroll to.
     await fireEvent.press(getByLabelText('Voting section'));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   });
 });

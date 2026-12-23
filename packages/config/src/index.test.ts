@@ -8,6 +8,7 @@ import {
   parseRuntimeEnvironment,
   packageNameSchema,
   PRODUCT_NAME,
+  CONTACTS,
   PACKAGE_SCOPE,
   GCP_PROJECT_ID_PROD,
   BRAND_ASSETS,
@@ -39,6 +40,13 @@ test('identity constants keep product name separate from code prefixes', () => {
   assert.equal(MAKER.mark.light, '/maker/gd-mark-light.png');
   assert.equal(MAKER.mark.dark, '/maker/gd-mark-dark.png');
   assert.equal(BOOKSHOP_AFFILIATE_ID, 'gerald69');
+  assert.deepEqual(CONTACTS, {
+    gerald: 'gerald@blackstory.app',
+    info: 'info@blackstory.app',
+    corrections: 'corrections@blackstory.app',
+    support: 'support@blackstory.app',
+    security: 'security@blackstory.app',
+  });
 });
 
 test('local runtime environment does not require production variables', () => {

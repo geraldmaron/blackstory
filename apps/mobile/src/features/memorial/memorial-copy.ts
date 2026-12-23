@@ -2,9 +2,13 @@
  * User-facing copy for native Memorial. Dignity-first; incomplete by design. No em dashes.
  */
 export const MEMORIAL_INTRO = {
-  kicker: 'Remembrance',
+  kicker: 'MEMORIAL',
   title: 'Memorial',
-  lede: 'Names, held in remembrance. The list below isn’t complete, and it doesn’t claim to be.',
+} as const;
+
+export const MEMORIAL_WALL = {
+  holdStill: 'Hold still',
+  holdStillHint: 'Stops the memorial wall names from fading or advancing',
 } as const;
 
 export const MEMORIAL_BODY = [
@@ -28,4 +32,5 @@ export const MEMORIAL_ACTIONS = {
   openMaps: 'Open in Maps',
   methodology: 'Methodology',
   submit: 'Submit a lead',
+  submitHint: 'Opens contribution and correction options',
 } as const;

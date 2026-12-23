@@ -1,5 +1,6 @@
 /**
- * Privacy is a walk room for the BlackStory website. No leftover product names.
+ * Privacy is a walk room for BlackStory (website and mobile app). No leftover product names,
+ * no em dashes, and no institutional "we".
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,18 +19,26 @@ test('privacy is a room on the walk, and ends without the BlackStory off-ramp ca
   assert.doesNotMatch(pageSource, /['"`]\/locate['"`]|['"`]\/design-system/);
 });
 
-test('privacy is BlackStory on the website, not a leftover product', () => {
+test('privacy is BlackStory on website and mobile, not a leftover product or store boilerplate', () => {
   for (const source of [pageSource, sectionsSource]) {
     assert.match(source, /BlackStory/);
     assert.doesNotMatch(source, /blackbook\.app/);
-    assert.doesNotMatch(source, /app store|App Store|Play Console|native reader|Mobile app/i);
-    assert.doesNotMatch(source, /iOS|Android|IDFA|GAID|X-BlackStory-Client/);
+    assert.doesNotMatch(source, /app store|App Store|Play Console|native reader/i);
+    assert.doesNotMatch(source, /IDFA|GAID|X-BlackStory-Client/);
     assert.doesNotMatch(source, /Zooniverse|Caesar|rights-cleared|ent_/);
     assert.doesNotMatch(source, /—/);
+    const prose = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\bU\.S\./g, '');
+    assert.doesNotMatch(prose, /\b(we|our|us)\b/i);
   }
 });
 
-test('privacy names the published site, not a store or a second product', () => {
+test('privacy documents the mobile app on-device practices accurately', () => {
   assert.match(sectionsSource, /blackstory\.app/);
   assert.doesNotMatch(sectionsSource, /developer agreements/);
+  assert.match(sectionsSource, /iOS and Android/);
+  assert.match(sectionsSource, /When In Use/);
+  assert.match(sectionsSource, /Near me/);
+  assert.match(sectionsSource, /SecureStore/);
+  assert.match(sectionsSource, /SQLite/);
+  assert.match(sectionsSource, /tiles\.openfreemap\.org/);
 });

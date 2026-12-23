@@ -209,7 +209,9 @@ describe('parseFilterState', () => {
 });
 
 describe('isSafeInternalPath / parseReturnTo (open-redirect defense)', () => {
-  it('accepts the four tab roots, the legacy search root, and Data', () => {
+  it('accepts the five tab roots, the legacy search root, and Data', () => {
+    expect(isSafeInternalPath('/')).toBe(true);
+    expect(isSafeInternalPath('/archive')).toBe(true);
     expect(isSafeInternalPath('/explore')).toBe(true);
     expect(isSafeInternalPath('/stories')).toBe(true);
     expect(isSafeInternalPath('/records')).toBe(true);
@@ -226,7 +228,7 @@ describe('isSafeInternalPath / parseReturnTo (open-redirect defense)', () => {
 
   it('rejects an unenumerated route', () => {
     expect(isSafeInternalPath('/admin')).toBe(false);
-    expect(isSafeInternalPath('/')).toBe(false);
+    expect(isSafeInternalPath('/unknown')).toBe(false);
   });
 
   it('rejects an absolute external URL (open-redirect attempt)', () => {

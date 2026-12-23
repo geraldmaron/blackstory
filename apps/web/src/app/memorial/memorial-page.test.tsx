@@ -66,6 +66,7 @@ test('memorial sections render full list anchor and no em dashes in copy', () =>
   assert.match(sections, /memorialNamesByInitial/);
   assert.doesNotMatch(copy, /\u2014/);
   assert.doesNotMatch(sections, /\u2014/);
+  assert.doesNotMatch(copy, /me@geralddagher\.com/);
 });
 
 test('a name with a record is a link, a name without one is not, and the difference is stated', () => {

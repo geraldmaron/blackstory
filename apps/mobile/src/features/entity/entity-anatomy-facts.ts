@@ -109,10 +109,20 @@ export function buildEntityAnatomyInputs(entity: Entity): EntityAnatomyInputs {
   };
 }
 
+const SITED_PRECISIONS = new Set(['exact', 'site', 'address', 'building', 'institution', 'campus']);
+const AREA_PRECISIONS = new Set(['neighborhood', 'district', 'corridor']);
+
 function precisionCaption(entity: Entity): string | undefined {
   if (!entity.locationPrecision) return undefined;
-  const place = entity.locationLabel.trim() || entity.jurisdictionLabel.trim() || 'This record';
-  return `Location precision: ${humanizeToken(entity.locationPrecision)}. Showing ${place}. Exact residential addresses are never shown.`;
+  const raw = entity.locationPrecision.trim().toLowerCase();
+  const label = humanizeToken(entity.locationPrecision);
+  if (SITED_PRECISIONS.has(raw)) {
+    return `Location precision: ${label}. Exact residential addresses are never shown.`;
+  }
+  if (AREA_PRECISIONS.has(raw)) {
+    return `Location precision: ${label}. The marker identifies the general area, not an exact street address.`;
+  }
+  return `Location precision: ${label}. The center pin marks the ${label.toLowerCase()} area, not an exact street address.`;
 }
 
 export function buildEntityAnatomyPlace(entity: Entity): RecordAnatomyPlace | undefined {

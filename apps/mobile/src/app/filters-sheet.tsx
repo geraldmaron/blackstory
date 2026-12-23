@@ -21,7 +21,6 @@ import {
 import { ScreenCanvas } from '@/ui';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 import { DEMO_MAP_SOURCE } from '@/features/map/demoMapSource';
-import { ARCHIVE_LIST_HREF } from '@/shell/mobile-nav';
 import { toExploreFeatures } from '@/features/explore/explore-feature';
 import { buildExploreFacetOptions } from '@/features/explore/explore-filter';
 import { ExploreFiltersPanel, filterStateFromPanel } from '@/features/explore/ExploreFiltersPanel';
@@ -75,8 +74,8 @@ export default function FiltersSheet() {
         onFiltersChange={syncLive}
         onClear={clear}
         onDone={done}
-        onOpenPlaceFind={() => router.push(ARCHIVE_LIST_HREF)}
-        description="Narrow the map and list by kind family and decade. Changes apply right away."
+        onOpenPlaceFind={done}
+        description="Narrow the map and list by place, kind, era, and evidence. Changes apply right away."
       />
     </ScreenCanvas>
   );

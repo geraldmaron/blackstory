@@ -23,7 +23,7 @@ import {
 
 import type { NavIconName } from '@/ui/NavIcon';
 
-export type MobileTabId = 'archive' | 'stories' | 'data' | 'more';
+export type MobileTabId = 'home' | 'archive' | 'stories' | 'data' | 'more';
 
 export type MobileTabDefinition = {
   readonly id: MobileTabId;
@@ -52,14 +52,14 @@ function catalogTab(id: 'stories' | 'data'): MobileTabDefinition {
 }
 
 /**
- * The bottom tab bar: Archive, Stories, Data, More (docs/ui/DESIGN.md section 11).
+ * The bottom tab bar: Home, Archive, Stories, Data, More.
  *
- * Archive is the map with its list and filters, what were the Explore and Records tabs, behind
- * one Map and List switch. It is defined here because the shared catalog still lists the web's
- * `/explore` and `/records` as separate axes until the web merges them (DESIGN.md phase 4b).
- * Search is not a tab: it is the Archive's list view.
+ * Home is BlackStory's native front door ("History, pinned to place." + 1-tap Near me + field
+ * walk + reading & exhibits). Archive merges the map and list behind one switch; Search is the
+ * Archive list, not a standalone tab.
  */
 export const MOBILE_PRIMARY_TABS: readonly MobileTabDefinition[] = [
+  { id: 'home', label: 'Home', route: '/', icon: 'home' },
   { id: 'archive', label: 'Archive', route: ARCHIVE_ROUTE, icon: 'explore' },
   catalogTab('stories'),
   catalogTab('data'),
@@ -120,7 +120,7 @@ const MORE_PRESENTATION: Readonly<Record<string, MoreRowPresentation>> = Object.
     line: 'Tell the archive it’s wrong and get a receipt',
     route: '/corrections/submit',
   },
-  support: { line: 'How to get an answer, and how long it takes', route: '/support' },
+  support: { line: 'Email Gerald, report an error, or get help', route: '/support' },
 
   privacy: { line: 'What this app collects, and what it doesn’t', route: '/privacy' },
   terms: { line: 'What using this app means, in plain language', route: '/terms' },

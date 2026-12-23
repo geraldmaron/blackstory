@@ -4,6 +4,8 @@
  */
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { triggerSelectionHaptic } from '@/lib/haptics';
+
 import { Text } from './Text';
 import { CHROME_MAX_FONT_SCALE, MIN_TOUCH_TARGET, radius, space, useThemeColors } from './tokens';
 
@@ -44,7 +46,12 @@ export function Segmented<T extends string>({
             accessibilityRole="button"
             accessibilityLabel={`${option.label}, ${accessibilityLabel}`}
             accessibilityState={{ selected }}
-            onPress={() => onChange(option.id)}
+            onPress={() => {
+              if (option.id !== value) {
+                triggerSelectionHaptic();
+              }
+              onChange(option.id);
+            }}
             style={[styles.segment, selected ? { backgroundColor: theme.ink } : undefined]}
             testID={testID ? `${testID}-${option.id}` : undefined}
           >

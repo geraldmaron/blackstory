@@ -4,9 +4,10 @@
  * enters the URL; correction text never leaves the web form.
  */
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CANONICAL_WEB_ORIGIN } from '@/features/entity/share';
+import { openInAppWeb } from '@/lib/in-app-browser';
 import { parseEntityId, parseReturnTo } from '@/lib/route-params';
 import { Button, Text, UtilityScreenShell, space } from '@/ui';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
@@ -50,9 +51,9 @@ export default function CorrectionsSubmitSheet() {
             variant="primary"
             density="compact"
             onPress={() => {
-              void Linking.openURL(correctionsWebUrl(entityId));
+              void openInAppWeb(correctionsWebUrl(entityId));
             }}
-            accessibilityHint="Opens the BlackStory corrections form in your browser"
+            accessibilityHint="Opens the BlackStory corrections form in an in-app browser"
           />
         </View>
       </View>

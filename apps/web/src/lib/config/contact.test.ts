@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SECURITY_CONTACT, SUPPORT_CONTACT } from './contact.js';
+import { CORRECTIONS_CONTACT, INFO_CONTACT, SECURITY_CONTACT, SUPPORT_CONTACT } from './contact.js';
 
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -21,6 +21,7 @@ const PUBLISHERS = [
   { file: 'app/support/page.tsx', constant: 'SUPPORT_CONTACT' },
   { file: 'app/privacy/PrivacySections.tsx', constant: 'SUPPORT_CONTACT' },
   { file: 'app/.well-known/security.txt/route.ts', constant: 'SECURITY_CONTACT' },
+  { file: 'app/memorial/memorial-copy.ts', constant: 'CORRECTIONS_CONTACT' },
 ] as const;
 
 for (const publisher of PUBLISHERS) {
@@ -37,15 +38,21 @@ for (const publisher of PUBLISHERS) {
   });
 }
 
-test('both published contacts are non-empty addresses', () => {
-  for (const address of [SUPPORT_CONTACT, SECURITY_CONTACT]) {
+test('all published contacts are non-empty addresses', () => {
+  for (const address of [SUPPORT_CONTACT, SECURITY_CONTACT, CORRECTIONS_CONTACT, INFO_CONTACT]) {
     assert.match(address, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
   }
 });
 
-test('the decided address is the one that ships when the environment sets nothing', () => {
-  // Pin the public default so it cannot drift independently across support and security surfaces.
-  const expected = 'me@geralddagher.com';
-  assert.equal(process.env.SUPPORT_CONTACT?.trim() || SUPPORT_CONTACT, expected);
-  assert.equal(process.env.SECURITY_TXT_CONTACT?.trim() || SECURITY_CONTACT, expected);
+test('the decided addresses ship when the environment sets nothing', () => {
+  assert.equal(process.env.SUPPORT_CONTACT?.trim() || SUPPORT_CONTACT, 'gerald@blackstory.app');
+  assert.equal(
+    process.env.SECURITY_TXT_CONTACT?.trim() || SECURITY_CONTACT,
+    'security@blackstory.app',
+  );
+  assert.equal(
+    process.env.CORRECTIONS_CONTACT?.trim() || CORRECTIONS_CONTACT,
+    'corrections@blackstory.app',
+  );
+  assert.equal(process.env.INFO_CONTACT?.trim() || INFO_CONTACT, 'info@blackstory.app');
 });

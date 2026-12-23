@@ -350,8 +350,23 @@ header.ds-bar .ds-bar__near:hover {
     display: none;
   }
 
+  header.ds-bar .ds-bar__near {
+    display: inline-flex;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
   header.ds-bar .ds-bar__near span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -5204,8 +5219,23 @@ footer.ds-shell-footer :focus-visible {
     padding: 0 calc(var(--ds-space-1) + 2px);
   }
 
+  header.ds-bar .ds-bar__near {
+    display: inline-flex;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
   header.ds-bar .ds-bar__near span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

@@ -156,6 +156,66 @@ test('endpoints, admin and receipts never get the CDN cache header', async () =>
   assert.equal(isPublicDocumentCacheable(post), false, 'POST');
 });
 
+test('private story preview tokens never get public CDN caching and emit no-store across document, RSC, redirect, and error responses', async () => {
+  for (const pathname of ['/stories/preview', '/stories/preview/fake-token-123']) {
+    const request = requestFor(pathname);
+    assert.equal(isPublicDocumentCacheable(request), false, pathname);
+    const response = await proxy(request);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store', pathname);
+    assert.equal(response.headers.get('Vercel-CDN-Cache-Control'), 'no-store', pathname);
+  }
+
+  // RSC navigation request
+  const rscRequest = new NextRequest(
+    new URL('/stories/preview/fake-token-123', 'https://blackstory.app'),
+    { headers: { rsc: '1' } },
+  );
+  assert.equal(isPublicDocumentCacheable(rscRequest), false, 'preview RSC');
+  const rscResponse = await proxy(rscRequest);
+  assert.equal(rscResponse.headers.get('Cache-Control'), 'private, no-store', 'preview RSC');
+  assert.equal(rscResponse.headers.get('Vercel-CDN-Cache-Control'), 'no-store', 'preview RSC');
+
+  // Query-normalization redirect (308)
+  const redirectResponse = await proxy(
+    requestFor('/stories/preview/fake-token-123?utm_source=test'),
+  );
+  assert.equal(redirectResponse.status, 308);
+  assert.equal(
+    redirectResponse.headers.get('Cache-Control'),
+    'private, no-store',
+    'preview 308 redirect',
+  );
+  assert.equal(
+    redirectResponse.headers.get('Vercel-CDN-Cache-Control'),
+    'no-store',
+    'preview 308 redirect',
+  );
+
+  // Proxy-level 4xx error responses (400 WebSocket upgrade & 413 oversized POST)
+  const wsErrorResponse = await proxy(
+    new NextRequest(new URL('/stories/preview/fake-token-123', 'https://blackstory.app'), {
+      headers: { upgrade: 'websocket' },
+    }),
+  );
+  assert.equal(wsErrorResponse.status, 400);
+  assert.equal(wsErrorResponse.headers.get('Cache-Control'), 'private, no-store', 'preview 400');
+  assert.equal(wsErrorResponse.headers.get('Vercel-CDN-Cache-Control'), 'no-store', 'preview 400');
+
+  const oversizedResponse = await proxy(
+    new NextRequest(new URL('/stories/preview/fake-token-123', 'https://blackstory.app'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': '99999999' },
+    }),
+  );
+  assert.equal(oversizedResponse.status, 413);
+  assert.equal(oversizedResponse.headers.get('Cache-Control'), 'private, no-store', 'preview 413');
+  assert.equal(
+    oversizedResponse.headers.get('Vercel-CDN-Cache-Control'),
+    'no-store',
+    'preview 413',
+  );
+});
+
 test('a place page sets no cookie, so the edge can keep it', async () => {
   const response = await proxy(requestFor('/place/archie-edwards-alpha-tonsorial-palace'));
   assert.equal(response.headers.get('set-cookie'), null);

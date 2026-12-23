@@ -2,16 +2,50 @@
  * Composition-root smoke tests (repo-8b5h).
  */
 import React from 'react';
-import { Text } from 'react-native';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient } from '@tanstack/react-query';
 
+import { READER_SAVED_KEY, useReaderLibrary } from '@/features/saved';
+import { useThemeName, useThemePreference } from '@/ui/tokens';
 import { AppProviders, useAppRuntime } from './AppProviders';
 import { __resetAppRuntimeForTests, type AppRuntime } from './create-app-runtime';
 
 function Probe() {
   const runtime = useAppRuntime();
   return <Text testID="stamp">{runtime ? 'ready' : 'missing'}</Text>;
+}
+
+function ThemeProbe() {
+  const { preference, setPreference } = useThemePreference();
+  const themeName = useThemeName();
+  return (
+    <>
+      <Text testID="theme-pref">{preference}</Text>
+      <Text testID="theme-active">{themeName}</Text>
+      <Pressable testID="theme-dark" onPress={() => setPreference('dark')} />
+    </>
+  );
+}
+
+function LibraryProbe() {
+  const { isSaved, toggleSaved } = useReaderLibrary();
+  return (
+    <>
+      <Text testID="lib-saved">{isSaved('entity', 'e1') ? 'yes' : 'no'}</Text>
+      <Pressable
+        testID="lib-toggle"
+        onPress={() =>
+          toggleSaved({
+            id: 'e1',
+            kind: 'entity',
+            title: 'Bethel AME Church',
+            route: '/entity/e1',
+          })
+        }
+      />
+    </>
+  );
 }
 
 function makeFakeRuntime(): AppRuntime {
@@ -87,5 +121,59 @@ describe('AppProviders', () => {
       expect.anything(),
     );
     warn.mockRestore();
+  });
+
+  it('shares ThemePreferenceProvider state across children and persists to runtime store', async () => {
+    const setMeta = jest.fn(async () => {});
+    const base = makeFakeRuntime();
+    const runtime: AppRuntime = {
+      ...base,
+      store: {
+        ...base.store,
+        setMeta,
+      },
+    };
+
+    await render(
+      <AppProviders runtime={runtime}>
+        <ThemeProbe />
+      </AppProviders>,
+    );
+
+    expect(screen.getByTestId('theme-pref').props.children).toBe('system');
+    await fireEvent.press(screen.getByTestId('theme-dark'));
+    expect(screen.getByTestId('theme-pref').props.children).toBe('dark');
+    expect(screen.getByTestId('theme-active').props.children).toBe('dark');
+    await waitFor(() => {
+      expect(setMeta).toHaveBeenCalledWith('ui.theme_preference_v1', 'dark');
+    });
+  });
+
+  it('shares ReaderLibraryProvider state across children and persists to runtime store', async () => {
+    const setMeta = jest.fn(async () => {});
+    const base = makeFakeRuntime();
+    const runtime: AppRuntime = {
+      ...base,
+      store: {
+        ...base.store,
+        setMeta,
+      },
+    };
+
+    await render(
+      <AppProviders runtime={runtime}>
+        <LibraryProbe />
+      </AppProviders>,
+    );
+
+    expect(screen.getByTestId('lib-saved').props.children).toBe('no');
+    await fireEvent.press(screen.getByTestId('lib-toggle'));
+    expect(screen.getByTestId('lib-saved').props.children).toBe('yes');
+    await waitFor(() => {
+      expect(setMeta).toHaveBeenCalledWith(
+        READER_SAVED_KEY,
+        expect.stringContaining('"Bethel AME Church"'),
+      );
+    });
   });
 });

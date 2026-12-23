@@ -2,10 +2,17 @@
  * The phone files no corrections itself: the sheet opens the web form, carrying only the
  * validated record id.
  */
-import { Linking } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { fireEvent, render } from '@testing-library/react-native';
 
 let mockParams: Record<string, string> = {};
+
+jest.mock('expo-web-browser', () => ({
+  openBrowserAsync: jest.fn(),
+  WebBrowserPresentationStyle: {
+    PAGE_SHEET: 'pageSheet',
+  },
+}));
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), canGoBack: () => false, back: jest.fn(), replace: jest.fn() },
@@ -16,22 +23,30 @@ jest.mock('expo-router', () => ({
 // eslint-disable-next-line import/first
 import CorrectionsSubmitSheet from './submit';
 
+const mockOpenBrowserAsync = WebBrowser.openBrowserAsync as jest.Mock;
+
 describe('CorrectionsSubmitSheet', () => {
-  it('opens the web corrections form for the record it came from', async () => {
+  beforeEach(() => {
+    mockOpenBrowserAsync.mockReset();
+    mockOpenBrowserAsync.mockResolvedValue({ type: 'dismiss' });
+  });
+
+  it('opens the web corrections form in-app for the record it came from', async () => {
     mockParams = { entityId: 'ent_abc123' };
-    const spy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as never);
     const { getByText } = await render(<CorrectionsSubmitSheet />);
-    fireEvent.press(getByText('Open corrections form'));
-    expect(spy).toHaveBeenCalledWith(
+    await fireEvent.press(getByText('Open corrections form'));
+    expect(mockOpenBrowserAsync).toHaveBeenCalledWith(
       'https://blackstory.app/corrections?target=ent_abc123&targetType=entity',
+      { presentationStyle: 'pageSheet' },
     );
   });
 
-  it('opens the bare form when no valid record id is given', async () => {
+  it('opens the bare form in-app when no valid record id is given', async () => {
     mockParams = { entityId: '../../admin' };
-    const spy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as never);
     const { getByText } = await render(<CorrectionsSubmitSheet />);
-    fireEvent.press(getByText('Open corrections form'));
-    expect(spy).toHaveBeenLastCalledWith('https://blackstory.app/corrections');
+    await fireEvent.press(getByText('Open corrections form'));
+    expect(mockOpenBrowserAsync).toHaveBeenLastCalledWith('https://blackstory.app/corrections', {
+      presentationStyle: 'pageSheet',
+    });
   });
 });

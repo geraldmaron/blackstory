@@ -2,9 +2,9 @@
 
 - **Bead**: `black-book-mobile-020` (MOB-020)
 - **External ref**: MOB-020
-- **Status**: **draft advancing** — store copy drafted; still blocked on accounts + live URLs
+- **Status**: **draft advancing** — store copy drafted; live URLs verified (200); still blocked on store accounts
 - **Blocked by**: `repo-fsxq` human gates (`docs/mobile/release/store-account-checklist.md`)
-- **Updated**: 2026-07-22 (agent) — brand-safe draft copy for owner review; not yet submitted
+- **Updated**: 2026-12-22 — synced bundle IDs, live `blackstory.app` URLs, contacts, and optional foreground location disclosures
 
 Packet for TestFlight, Google Play closed/internal testing, and eventual store review. Replace every remaining `[PLACEHOLDER]` / `[OWNER]` before submission. No placeholder content may ship in store listings or review notes.
 
@@ -23,10 +23,10 @@ Packet for TestFlight, Google Play closed/internal testing, and eventual store r
 | Age rating (iOS) | **17+ / Mature** (historical violence, injustice — not child-directed) |
 | Content rating (Play) | **Draft intent:** IARC — flag violence / historical injustice themes; not child-directed. Owner completes questionnaire in Play Console. |
 | Territories at launch | United States only (MOB-001) |
-| Preview bundle ID | `app.blackbook.mobile.preview` |
-| Production bundle ID | `app.blackbook.mobile` |
+| Preview bundle ID | `app.blackstory.mobile.preview` |
+| Production bundle ID | `app.blackstory.mobile` |
 | Preview build channel (EAS) | `preview` (`apps/mobile/eas.json`) |
-| API origin (preview/prod) | `https://api.blackbook.app` |
+| API origin (preview/prod) | `https://api.blackstory.app` |
 
 ---
 
@@ -34,12 +34,12 @@ Packet for TestFlight, Google Play closed/internal testing, and eventual store r
 
 | Field | URL / value | Status |
 |---|---|---|
-| Support URL | `https://blackbook.app/support` | **In repo** on this branch; production still redirects to `/lander` (verified 2026-07-22) |
-| Privacy policy URL | `https://blackbook.app/privacy` | **In repo** on this branch; production still redirects to `/lander` (verified 2026-07-22) |
-| Marketing URL (optional) | `https://blackbook.app` | Live (web app; currently lander-gated) |
-| Contact email (store-facing) | `me@geralddagher.com` |
+| Support URL | `https://blackstory.app/support` | **Live** — returns HTTP 200 on production |
+| Privacy policy URL | `https://blackstory.app/privacy` | **Live** — returns HTTP 200 on production |
+| Marketing URL (optional) | `https://blackstory.app` | **Live** — returns HTTP 200 on production |
+| Contact email (store-facing) | `gerald@blackstory.app` / `support@blackstory.app` | Active |
 
-**Blocker**: MOB-020 cannot pass link validation until `/support` and `/privacy` return real HTML 200 on production **and** `[Legal entity — owner]` / `[Support contact — owner to set]` placeholders are replaced.
+**Note**: Confirm store metadata points at `https://blackstory.app/support` and `https://blackstory.app/privacy` (both live HTTP 200) with data controller **Gerald Dagher**.
 
 ---
 
@@ -86,11 +86,11 @@ Derived from audited inventory: `apps/mobile/PRIVACY.md` (MOB-010). MOB-020 must
 | Data type | Collected? | Purpose | Notes |
 |---|---|---|---|
 | Contact info | No | — | No accounts at launch |
-| Location | No | — | No location permission declared |
+| Location | No* | — | *Optional foreground `"When In Use"` location (`expo-location`) for `"Near me"`; coordinates stay strictly in memory on-device and resolve place labels via OS geocoders (`CLGeocoder` / Android `Geocoder`). Never transmitted to BlackStory or stored on disk. Always/background/motion permissions are disabled (`false`). |
 | User content | No* | — | *Corrections submitted via API; treat as server-side intake, not on-device collection for label purposes — confirm with current Apple guidance |
 | Identifiers | No | — | No IDFA; no ad SDK |
 | Usage data | No | — | No analytics SDK |
-| Diagnostics | **Draft: No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. Confirm on first preview IPA Privacy Report. |
+| Diagnostics | **Draft: No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. On-device `SecureStore` (recent searches/salt/receipt) and `SQLite` (bookmarks/cache) never leave the device. Basemap vector tiles/fonts request `tiles.openfreemap.org`. Confirm on first preview IPA Privacy Report. |
 
 ### Data used to track you
 
@@ -111,11 +111,11 @@ Complete in Play Console using the same inventory as §4.
 | Question area | Draft answer | Verified |
 |---|---|---|
 | Collects or shares user data? | **Draft: No** for on-device collection; corrections are optional server intake via HTTPS (disclose accurately if Play treats form POST as collection) | No |
-| Data encrypted in transit? | Yes (HTTPS to `api.blackbook.app`) | Yes |
-| Users can request deletion? | **Draft:** Contact support; correction content retained under moderated review policy until disposed | No |
+| Data encrypted in transit? | Yes (HTTPS to `api.blackstory.app` and `tiles.openfreemap.org`) | Yes |
+| Users can request deletion? | **Draft:** Contact `support@blackstory.app`; correction content retained under moderated review policy until disposed | No |
 | Independent security review? | No | Yes |
 | Ads | No | Yes |
-| Location | Not collected | Yes |
+| Location | Not collected by BlackStory (optional foreground-only `"When In Use"` on-device lookup via OS `Geocoder`; coordinates never sent to BlackStory) | Yes |
 | Personal info | Not collected (no accounts) | Yes |
 | App activity / diagnostics | **Draft: No** in production (MOB-018) | No |
 
@@ -128,13 +128,15 @@ Complete in Play Console using the same inventory as §4.
 
 From `apps/mobile/PRIVACY.md` / `app.config.ts`:
 
-- No camera, microphone, contacts, calendar, or location permissions at launch.
-- Internet access only (OS baseline).
-- Optional: document **no ATT prompt** (no tracking).
+- Optional foreground `"When In Use"` location (`expo-location` / `NSLocationWhenInUseUsageDescription`) for `"Near me"`. Coordinates stay strictly on-device in memory and resolve place labels via platform OS geocoders (`CLGeocoder` / Android `Geocoder`); never sent to BlackStory.
+- Always-location, background location, and motion activity permissions are explicitly disabled (`locationAlwaysAndWhenInUsePermission: false`, `locationAlwaysPermission: false`, `motionUsagePermission: false`, `isIosBackgroundLocationEnabled: false`, `isAndroidBackgroundLocationEnabled: false`).
+- No camera, microphone, contacts, calendar, photo library, or notification permissions.
+- Internet access for public records (`api.blackstory.app`) and OpenFreeMap basemap tiles/fonts (`tiles.openfreemap.org`).
+- No ATT prompt (no tracking).
 
 Reviewer note snippet:
 
-> BlackStory is a read-only historical reference app. No login. No ads. No tracking. No background location. Optional corrections submit to `https://api.blackbook.app` and receive an opaque receipt; nothing publishes without moderated review.
+> BlackStory is a read-only historical reference app. No login. No ads. No tracking. Optional foreground "When In Use" location is used strictly on-device for "Near me" via the OS geocoder and is never sent to BlackStory servers; background and always-on location are disabled. Optional corrections submit to `https://api.blackstory.app` and receive an opaque receipt; nothing publishes without moderated review.
 
 ---
 
@@ -155,7 +157,7 @@ Reviewer note snippet:
 **Install steps**:
 
 1. Accept TestFlight invite sent to `[OWNER — email domain policy]`.
-2. Install **BlackStory (Preview)** (`app.blackbook.mobile.preview`).
+2. Install **BlackStory (Preview)** (`app.blackstory.mobile.preview`).
 3. Confirm app loads Explore without login.
 
 **What to exercise** (30–45 min):
@@ -171,7 +173,7 @@ Reviewer note snippet:
 | Deep link | Open `blackstory://` allowlisted route (if enabled) | `[ ]` |
 | Offline | Airplane mode → graceful empty/error states | `[ ]` |
 
-**Feedback channel**: `[OWNER — email / form URL; prefer support@ once set]`
+**Feedback channel**: `support@blackstory.app` / `gerald@blackstory.app`
 
 ### Google Play closed / internal testing
 
@@ -196,17 +198,19 @@ Reviewer note snippet:
 Paste into App Store Connect / Play Console review notes:
 
 ```
-BlackStory is a U.S.-only historical reference reader. No user accounts, no ads, no tracking SDKs, no location permission.
+BlackStory is a U.S.-only historical reference reader. No user accounts, no ads, no tracking SDKs, no background location.
 
 Demo account required: No (no login).
 
 Special instructions:
-- App reads public historical records from https://api.blackbook.app.
+- App reads public historical records from https://api.blackstory.app and map vector tiles/fonts from https://tiles.openfreemap.org.
+- Optional "When In Use" foreground location ("Near me") stays strictly on-device using Apple/Google OS geocoders; coordinates are never sent to BlackStory.
+- Recent searches (SecureStore) and saved bookmarks/cache (SQLite) stay locally on-device.
 - Optional correction submission sends user-entered text to the submissions API; no account is created; reviewers may submit a test correction and discard.
-- Support: https://blackbook.app/support (must be live before submit).
-- Privacy: https://blackbook.app/privacy (must be live before submit).
+- Support: https://blackstory.app/support (live HTTP 200).
+- Privacy: https://blackstory.app/privacy (live HTTP 200).
 
-Contact for review questions: Gerald Dagher, me@geralddagher.com.
+Contact for review questions: Gerald Dagher, gerald@blackstory.app / support@blackstory.app.
 ```
 
 ---
@@ -227,7 +231,7 @@ Contact for review questions: Gerald Dagher, me@geralddagher.com.
 | Apple / Google / EAS accounts not provisioned | Owner | `repo-fsxq` |
 | Bundle IDs not verified available | Owner | `repo-fsxq` |
 | Trademark search not done | Owner | `repo-fsxq` |
-| `/support` and `/privacy` not live on production (repo pages exist; lander still intercepts) | Engineering + owner | `repo-tbpa` (code closed; deploy + placeholders remain) |
+| `/support` and `/privacy` routes live on production | Verified HTTP 200 on `blackstory.app` (`repo-tbpa` closed) | — |
 | Spend ceiling not set | Owner | `repo-fsxq` |
 | ASC API / Play service account / EAS token in 1Password | Owner (when EAS Submit automation needed) | `repo-fsxq` |
 | Physical device + VoiceOver/TalkBack evidence | Owner + engineering | `repo-f7we`, `repo-1z1a` |

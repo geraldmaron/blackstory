@@ -69,12 +69,15 @@ describe('ExploreFiltersPanel — structure', () => {
     expect(getByLabelText('Era filters').props.accessibilityState?.expanded).toBe(true);
   });
 
-  it('renders the History place-find handoff', async () => {
-    const { getByTestId, getByText } = await renderPanel({
+  it('renders live on-device spatial place controls instead of the legacy History handoff', async () => {
+    const { getByTestId, queryByText } = await renderPanel({
       onOpenPlaceFind: () => undefined,
     });
-    expect(getByTestId('explore-place-find-handoff')).toBeTruthy();
-    expect(getByText('Open History search')).toBeTruthy();
+    expect(getByTestId('explore-spatial-controls')).toBeTruthy();
+    expect(getByTestId('filters-spatial-bar-gps')).toBeTruthy();
+    expect(getByTestId('filters-spatial-bar-input')).toBeTruthy();
+    expect(queryByText('Open History search')).toBeNull();
+    expect(queryByText(/until mobile geocoding ships/i)).toBeNull();
   });
 
   it('collapses a group so chip radios unmount, then expands again', async () => {

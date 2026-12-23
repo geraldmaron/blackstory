@@ -10,6 +10,15 @@
 /** User-facing product name (copy, metadata, JSON-LD). */
 export const PRODUCT_NAME = 'BlackStory' as const;
 
+/** Canonical published contact addresses for BlackStory. */
+export const CONTACTS = {
+  gerald: 'gerald@blackstory.app',
+  info: 'info@blackstory.app',
+  corrections: 'corrections@blackstory.app',
+  support: 'support@blackstory.app',
+  security: 'security@blackstory.app',
+} as const;
+
 /** Stable npm scope — never rename for product rebrands. */
 export const PACKAGE_SCOPE = '@repo' as const;
 

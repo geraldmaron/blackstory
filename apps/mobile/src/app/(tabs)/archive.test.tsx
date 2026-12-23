@@ -1,19 +1,21 @@
 /**
  * The Archive tab's router surface, and the two old tab routes that now forward into it.
  */
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 let mockParams: Record<string, string | string[] | undefined> = {};
+let mockFocused = true;
 const mockRedirect = jest.fn((_props: unknown) => null);
 const mockSetParams = jest.fn();
+const mockStatusBar = jest.fn((_props: unknown) => null);
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useIsFocused: () => true,
+  useIsFocused: () => mockFocused,
   router: { setParams: (params: unknown) => mockSetParams(params), push: jest.fn() },
   Redirect: (props: unknown) => mockRedirect(props),
 }));
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('expo-status-bar', () => ({ StatusBar: (props: unknown) => mockStatusBar(props) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
@@ -41,6 +43,7 @@ import RecordsRedirectScreen from './records';
 
 beforeEach(() => {
   mockParams = {};
+  mockFocused = true;
   jest.clearAllMocks();
 });
 
@@ -84,6 +87,110 @@ describe('Archive tab', () => {
     const props = mockSearchScreenSpy.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(props.initialEra).toBeUndefined();
     expect(props.initialQuery).toBeUndefined();
+  });
+
+  it('matches StatusBar to the active theme on Map and List, and omits it when unfocused', async () => {
+    const { rerender } = await render(<ArchiveTabScreen />);
+    // Default jest-expo theme is light (Day Atlas on Map, Archive Paper on List).
+    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'dark' });
+
+    mockStatusBar.mockClear();
+    mockParams = { view: 'list' };
+    await rerender(<ArchiveTabScreen />);
+    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'dark' });
+
+    mockStatusBar.mockClear();
+    mockFocused = false;
+    await rerender(<ArchiveTabScreen />);
+    expect(mockStatusBar).not.toHaveBeenCalled();
+  });
+
+  it('passes unified 7-facet filters and callbacks to SearchScreen in List view', async () => {
+    mockParams = {
+      view: 'list',
+      q: 'school',
+      kind: 'place',
+      era: '1950s',
+      state: 'NC',
+      status: 'active',
+      confidence: 'high',
+      theme: 'civil-rights',
+      tone: 'epicenter',
+    };
+    await render(<ArchiveTabScreen />);
+    const props = mockSearchScreenSpy.mock.calls[0]?.[0] as {
+      filters?: Record<string, unknown>;
+      onFiltersChange?: (next: Record<string, unknown>) => void;
+      onShowFilteredMap?: () => void;
+    };
+    expect(props.filters).toEqual({
+      kind: 'place',
+      era: '1950s',
+      state: 'NC',
+      status: 'active',
+      confidence: 'high',
+      theme: 'civil-rights',
+      tone: 'epicenter',
+    });
+
+    props.onShowFilteredMap?.();
+    expect(mockSetParams).toHaveBeenCalledWith({
+      view: 'map',
+      q: 'school',
+      kind: 'place',
+      era: '1950s',
+      state: 'NC',
+      status: 'active',
+      confidence: 'high',
+      theme: 'civil-rights',
+      tone: 'epicenter',
+    });
+
+    mockSetParams.mockClear();
+    props.onFiltersChange?.({ kind: 'place', era: '1950s' });
+    expect(mockSetParams).toHaveBeenCalledWith({
+      kind: 'place',
+      era: '1950s',
+      state: '',
+      status: '',
+      confidence: '',
+      theme: '',
+      tone: '',
+    });
+  });
+
+  it('preserves query, kind, era, and map facets when switching between Map and List', async () => {
+    mockParams = {
+      view: 'map',
+      q: 'dunbar',
+      kind: 'school',
+      era: '1950s',
+      state: 'DC',
+      theme: 'education',
+    };
+    const { getByLabelText, rerender } = await render(<ArchiveTabScreen />);
+    await fireEvent.press(getByLabelText('List, Archive view'));
+    expect(mockSetParams).toHaveBeenCalledWith({
+      view: 'list',
+      q: 'dunbar',
+      kind: 'school',
+      era: '1950s',
+      state: 'DC',
+      theme: 'education',
+    });
+
+    mockSetParams.mockClear();
+    mockParams = { ...mockParams, view: 'list' };
+    await rerender(<ArchiveTabScreen />);
+    await fireEvent.press(getByLabelText('Map, Archive view'));
+    expect(mockSetParams).toHaveBeenCalledWith({
+      view: 'map',
+      q: 'dunbar',
+      kind: 'school',
+      era: '1950s',
+      state: 'DC',
+      theme: 'education',
+    });
   });
 });
 

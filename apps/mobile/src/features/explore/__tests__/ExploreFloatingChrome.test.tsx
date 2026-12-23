@@ -2,7 +2,9 @@
  * Explore floating mast count labels — viewport list size plus loaded release total.
  */
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { brandCore } from '@/ui';
+import * as tokens from '@/ui/tokens';
 import { ExploreFloatingChrome } from '../ExploreFloatingChrome';
 
 const noop = () => {};
@@ -109,23 +111,22 @@ describe('ExploreFloatingChrome — mast count scope', () => {
     expect(onToggleInstruments).toHaveBeenCalledTimes(1);
   });
 
-  it('exposes search, instruments, records, and national ghost controls', async () => {
-    const { getByLabelText } = await render(
+  it('exposes search, instruments, and national ghost controls without a redundant records button', async () => {
+    const { getByLabelText, queryByTestId } = await render(
       <ExploreFloatingChrome
         inViewCount={1}
         releaseCount={1}
         scopeLabel="All pinned"
         filters={{}}
         onToggleInstruments={noop}
-        onToggleRecords={noop}
         onNationalView={noop}
         onOpenSearch={noop}
       />,
     );
     expect(getByLabelText('Open search')).toBeTruthy();
     expect(getByLabelText('Open map filters')).toBeTruthy();
-    expect(getByLabelText('Expand records rail')).toBeTruthy();
     expect(getByLabelText('Reset to national view')).toBeTruthy();
+    expect(queryByTestId('explore-chip-records')).toBeNull();
   });
 
   it('marks instruments selected and badges when any filter facet is active', async () => {
@@ -170,5 +171,74 @@ describe('ExploreFloatingChrome — mast count scope', () => {
       />,
     );
     expect(queryByTestId('explore-sparse-viewport-coach')).toBeNull();
+  });
+
+  it('applies map float shadow to floating mast controls and Near me / Find a place pills', async () => {
+    const onLocateNearMe = jest.fn();
+    const onOpenSpatialBar = jest.fn();
+    const { getByTestId } = await render(
+      <ExploreFloatingChrome
+        inViewCount={12}
+        releaseCount={1365}
+        scopeLabel="Nearby"
+        filters={{}}
+        onToggleInstruments={noop}
+        onNationalView={noop}
+        onLocateNearMe={onLocateNearMe}
+        onOpenSpatialBar={onOpenSpatialBar}
+      />,
+    );
+
+    const resolveStyle = (node: {
+      props: {
+        style?: StyleProp<ViewStyle> | ((state: { pressed: boolean }) => StyleProp<ViewStyle>);
+      };
+    }): ViewStyle =>
+      StyleSheet.flatten(
+        typeof node.props.style === 'function'
+          ? node.props.style({ pressed: false })
+          : node.props.style,
+      ) ?? {};
+
+    expect(resolveStyle(getByTestId('explore-mast-count')).boxShadow).toBeTruthy();
+    expect(resolveStyle(getByTestId('explore-chip-instruments')).boxShadow).toBeTruthy();
+    const nearMeStyle = resolveStyle(getByTestId('explore-chip-near-me'));
+    expect(nearMeStyle.boxShadow).toBeTruthy();
+    expect(nearMeStyle.borderWidth).toBe(1);
+    const findPlaceStyle = resolveStyle(getByTestId('explore-chip-find-place'));
+    expect(findPlaceStyle.boxShadow).toBeTruthy();
+
+    await fireEvent.press(getByTestId('explore-chip-near-me'));
+    expect(onLocateNearMe).toHaveBeenCalledTimes(1);
+    await fireEvent.press(getByTestId('explore-chip-find-place'));
+    expect(onOpenSpatialBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses ebonyInk text on copperPin background for Near me in dark mode (WCAG AA)', async () => {
+    const schemeSpy = jest.spyOn(tokens, 'useThemeName').mockReturnValue('dark');
+    try {
+      const { getByTestId, getByText } = await render(
+        <ExploreFloatingChrome
+          inViewCount={12}
+          releaseCount={1365}
+          scopeLabel="Nearby"
+          filters={{}}
+          onToggleInstruments={noop}
+          onNationalView={noop}
+          onLocateNearMe={noop}
+        />,
+      );
+      const pill = getByTestId('explore-chip-near-me');
+      const pillStyle = StyleSheet.flatten(
+        typeof pill.props.style === 'function'
+          ? pill.props.style({ pressed: false })
+          : pill.props.style,
+      ) as ViewStyle;
+      expect(pillStyle.backgroundColor).toBe(brandCore.copperPin);
+      const labelStyle = StyleSheet.flatten(getByText('Near me').props.style);
+      expect(labelStyle.color).toBe(brandCore.ebonyInk);
+    } finally {
+      schemeSpy.mockRestore();
+    }
   });
 });

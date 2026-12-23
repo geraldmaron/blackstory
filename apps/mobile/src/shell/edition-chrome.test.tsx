@@ -8,19 +8,24 @@ import { BottomTabBarHeightContext } from 'expo-router/build/react-navigation/bo
 
 import {
   EDITION_TAB_BAR_BODY,
+  EDITION_TAB_ICON_SIZE,
+  EditionTabIcon,
   EditionTabLabel,
   editionTabIcon,
   useEditionStackScreenOptions,
   useEditionTabBarInset,
   useEditionTabBarOptions,
 } from './edition-chrome';
-import { CHROME_MAX_FONT_SCALE, themeColors } from '@/ui/tokens';
+import { CHROME_MAX_FONT_SCALE, space, themeColors } from '@/ui/tokens';
+
+let mockThemeMode: 'light' | 'dark' = 'light';
 
 jest.mock('@/ui/tokens', () => {
   const actual = jest.requireActual('@/ui/tokens');
   return {
     ...actual,
-    useThemeColors: () => actual.themeColors.light,
+    useThemeColors: () => actual.themeColors[mockThemeMode],
+    useThemeName: () => mockThemeMode,
   };
 });
 
@@ -39,6 +44,8 @@ describe('useEditionTabBarOptions', () => {
     expect(result.current.tabBarInactiveTintColor).toBe(light.inkMuted);
     expect(tabBarStyle.backgroundColor).toBe(light.surface);
     expect(tabBarStyle.borderTopColor).toBe(light.border);
+    expect(tabBarStyle.borderTopWidth).toBe(StyleSheet.hairlineWidth);
+    expect(tabBarStyle.paddingTop).toBe(space['1']);
     expect(result.current.headerShown).toBe(false);
   });
 
@@ -65,7 +72,12 @@ describe('useEditionTabBarOptions', () => {
 });
 
 describe('useEditionStackScreenOptions', () => {
-  it('uses canvas header fill and ink title', async () => {
+  afterEach(() => {
+    mockThemeMode = 'light';
+  });
+
+  it('uses canvas header fill, ink title, and copper tint in light mode', async () => {
+    mockThemeMode = 'light';
     const { result } = await renderHook(() => useEditionStackScreenOptions());
     const light = themeColors.light;
 
@@ -79,12 +91,36 @@ describe('useEditionStackScreenOptions', () => {
     expect(result.current.headerShadowVisible).toBe(false);
     expect(contentStyle.backgroundColor).toBe(light.canvas);
   });
+
+  it('uses Archive Paper ink tint on dark glass headers for readable iOS 26/27 contrast', async () => {
+    mockThemeMode = 'dark';
+    const { result } = await renderHook(() => useEditionStackScreenOptions());
+    const dark = themeColors.dark;
+
+    const headerStyle = StyleSheet.flatten(result.current.headerStyle) as ViewStyle;
+    expect(headerStyle.backgroundColor).toBe(dark.canvas);
+    expect(result.current.headerTintColor).toBe(dark.ink);
+  });
 });
 
 describe('editionTabIcon', () => {
-  it('returns a render function for tab slots', () => {
+  it('returns a render function for tab slots using 22pt SF Symbols on iOS', async () => {
     const renderer = editionTabIcon('explore');
     expect(typeof renderer).toBe('function');
+
+    const { getByTestId } = await render(<>{renderer({ focused: true, size: 25 })}</>);
+    const symbol = getByTestId('sf-symbol-map.fill', { includeHiddenElements: true });
+    const style = StyleSheet.flatten(symbol.props.style);
+    expect(style.width).toBe(EDITION_TAB_ICON_SIZE);
+    expect(style.height).toBe(EDITION_TAB_ICON_SIZE);
+  });
+
+  it('defaults EditionTabIcon size to 22pt', async () => {
+    const { getByTestId } = await render(<EditionTabIcon name="stories" focused={false} />);
+    const symbol = getByTestId('sf-symbol-book', { includeHiddenElements: true });
+    const style = StyleSheet.flatten(symbol.props.style);
+    expect(style.width).toBe(22);
+    expect(style.height).toBe(22);
   });
 });
 

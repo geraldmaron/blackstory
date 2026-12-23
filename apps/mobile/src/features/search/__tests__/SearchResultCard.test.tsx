@@ -1,4 +1,6 @@
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { themeColors } from '@/ui';
 import {
   SearchResultCard,
   toSearchResultCardProps,
@@ -197,5 +199,32 @@ describe('SearchResultCard — position in the results', () => {
       />,
     );
     expect(getByRole('button').props.accessibilityLabel).toMatch(/ 1 of 20 loaded\.$/);
+  });
+});
+
+describe('SearchResultCard — framed kind tile and copper distance badge', () => {
+  it('renders a 36x36 flat-matte framed kind-emblem tile and copper-keyed distance pill for sited records', async () => {
+    const { getByTestId, getByRole } = await render(
+      <SearchResultCard
+        {...toSearchResultCardProps(baseResult({ confidenceTier: 'high' }), {
+          onPress: () => {},
+        })}
+        distanceLabel="0.4 mi"
+        distanceA11y="0.4 miles away"
+      />,
+    );
+
+    const tile = getByTestId('search-result-kind-tile', { includeHiddenElements: true });
+    const tileStyle = StyleSheet.flatten(tile.props.style);
+    expect(tileStyle.width).toBe(36);
+    expect(tileStyle.height).toBe(36);
+    expect(tileStyle.boxShadow).toBeUndefined();
+
+    const badge = getByTestId('search-result-distance', { includeHiddenElements: true });
+    const badgeStyle = StyleSheet.flatten(badge.props.style);
+    expect(badgeStyle.borderColor).toBe(themeColors.light.accent);
+    expect(badgeStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(badge).toHaveTextContent('0.4 mi');
+    expect(getByRole('button').props.accessibilityLabel).toContain('0.4 miles away');
   });
 });

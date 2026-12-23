@@ -6,6 +6,8 @@
  */
 import { fireEvent, render } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
+import * as MapsHandoff from '@/features/entity/maps-handoff';
+import * as Haptics from '@/lib/haptics';
 import { EntityPreviewSheet } from '../EntityPreviewSheet';
 import type { ExploreFeature } from '@/features/explore/explore-feature';
 
@@ -17,7 +19,7 @@ beforeEach(() => {
   sendEvent.mockClear();
 });
 
-function feature(entityId: string, label: string): ExploreFeature {
+function feature(entityId: string, label: string, precision = 'city'): ExploreFeature {
   return {
     type: 'Feature',
     id: entityId,
@@ -29,7 +31,7 @@ function feature(entityId: string, label: string): ExploreFeature {
       entityId,
       kind: 'place',
       displayName: label,
-      precision: 'city',
+      precision,
     },
   };
 }
@@ -218,6 +220,73 @@ describe('EntityPreviewSheet — where the browse stepper sits', () => {
       );
       expect(style.minWidth).toBeGreaterThanOrEqual(44);
       expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
+describe('EntityPreviewSheet — architectural plate and P-03 walking directions action bar', () => {
+  it('renders a 40x40 framed kind emblem plate and hairline divider above the horizontal action bar', async () => {
+    const { getByTestId } = await render(
+      <EntityPreviewSheet
+        feature={feature('ent_site', 'Hayti Heritage Center', 'site')}
+        onOpenEntity={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+    const plate = getByTestId('entity-preview-kind-plate', { includeHiddenElements: true });
+    const plateStyle = StyleSheet.flatten(plate.props.style);
+    expect(plateStyle.width).toBe(40);
+    expect(plateStyle.height).toBe(40);
+    expect(
+      getByTestId('entity-preview-action-divider', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    const actionsStyle = StyleSheet.flatten(getByTestId('entity-preview-actions').props.style);
+    expect(actionsStyle.flexDirection).toBe('row');
+  });
+
+  it('offers Walk beside Open place and Maps for sited precisions and calls openExternalMaps in walk mode', async () => {
+    const openMapsSpy = jest.spyOn(MapsHandoff, 'openExternalMaps').mockResolvedValue('opened');
+    const lightImpactSpy = jest.spyOn(Haptics, 'triggerLightImpact').mockImplementation(() => {});
+
+    const { getByLabelText, getByTestId } = await render(
+      <EntityPreviewSheet
+        feature={feature('ent_site', 'Hayti Heritage Center', 'site')}
+        onOpenEntity={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+
+    const walkButton = getByLabelText('Walking directions to Hayti Heritage Center');
+    expect(walkButton).toBeTruthy();
+    expect(getByTestId('entity-preview-walk-button')).toBeTruthy();
+    expect(getByLabelText('Open Hayti Heritage Center in Maps at public precision')).toBeTruthy();
+
+    fireEvent.press(walkButton);
+
+    expect(lightImpactSpy).toHaveBeenCalledTimes(1);
+    expect(openMapsSpy).toHaveBeenCalledWith({
+      lat: 29.76,
+      lng: -95.37,
+      label: 'Hayti Heritage Center',
+      precision: 'site',
+      travelMode: 'walk',
+    });
+
+    openMapsSpy.mockRestore();
+    lightImpactSpy.mockRestore();
+  });
+
+  it('omits Walk for non-sited precisions (city, county, state) while keeping Maps (P-03)', async () => {
+    for (const precision of ['city', 'county', 'state']) {
+      const { queryByTestId, getByLabelText } = await render(
+        <EntityPreviewSheet
+          feature={feature(`ent_${precision}`, 'Greenwood District', precision)}
+          onOpenEntity={jest.fn()}
+          onClose={jest.fn()}
+        />,
+      );
+      expect(queryByTestId('entity-preview-walk-button')).toBeNull();
+      expect(getByLabelText('Open Greenwood District in Maps at public precision')).toBeTruthy();
     }
   });
 });

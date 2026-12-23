@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExploreView, useExploreMapSource } from '@/features/explore';
 import { SearchScreen } from '@/features/search';
+import { triggerSelectionHaptic } from '@/lib/haptics';
 import { filterStateToRouteParams, parseFilterState, parseSearchQuery } from '@/lib/route-params';
 import type { ArchiveView } from '@/shell/mobile-nav';
 import {
@@ -24,9 +25,9 @@ import {
   DevMenuHeaderButton,
   Segmented,
   Text,
-  brandCore,
   space,
   useThemeColors,
+  useThemeName,
 } from '@/ui';
 
 const VIEWS = [
@@ -43,35 +44,53 @@ export default function ArchiveTabScreen() {
   const rawParams = useLocalSearchParams();
   const view = parseArchiveView(rawParams.view);
   const filters = parseFilterState(rawParams as Record<string, unknown>);
+  const query = parseSearchQuery(rawParams.q) || undefined;
   const mapSource = useExploreMapSource();
   const theme = useThemeColors();
+  const themeName = useThemeName();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const onInk = view === 'map';
-  const showList = () => router.setParams({ view: 'list' });
+  const isMapView = view === 'map';
+
+  const preservedParams: Record<string, string> = {
+    ...(query ? { q: query } : {}),
+    ...(filters.kind ? { kind: filters.kind } : {}),
+    ...(filters.era ? { era: filters.era } : {}),
+    ...(filters.state ? { state: filters.state } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.confidence ? { confidence: filters.confidence } : {}),
+    ...(filters.theme ? { theme: filters.theme } : {}),
+    ...(filters.tone ? { tone: filters.tone } : {}),
+  };
+
+  const switchView = (next: ArchiveView) => {
+    if (next !== view) {
+      triggerSelectionHaptic();
+    }
+    router.setParams({ ...preservedParams, view: next });
+  };
+  const showList = () => switchView('list');
+  const showFilteredMap = () => switchView('map');
+  const handleFiltersChange = (next: ReturnType<typeof parseFilterState>) =>
+    router.setParams(filterStateToRouteParams(next));
 
   return (
-    <View style={[styles.root, { backgroundColor: onInk ? brandCore.ebonyInk : theme.canvas }]}>
-      {focused && onInk ? <StatusBar style="light" /> : null}
+    <View style={[styles.root, { backgroundColor: theme.canvas }]}>
+      {focused ? <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} /> : null}
       <View style={[styles.bar, { paddingTop: insets.top + space['2'] }]}>
-        <Text
-          variant="title"
-          isHeading
-          maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-          style={onInk ? { color: brandCore.archivePaper } : undefined}
-        >
+        <Text variant="title" isHeading maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>
           Archive
         </Text>
         {__DEV__ ? <DevMenuHeaderButton /> : null}
         <Segmented
           options={VIEWS}
           value={view}
-          onChange={(next) => router.setParams({ view: next })}
+          onChange={switchView}
           accessibilityLabel="Archive view"
           testID="archive-view-switch"
         />
       </View>
-      {onInk ? (
+      {isMapView ? (
         <ExploreView
           focused={focused}
           edges={['left', 'right']}
@@ -85,13 +104,17 @@ export default function ArchiveTabScreen() {
           onOpenStory={(slug) => router.push({ pathname: '/stories/[slug]', params: { slug } })}
           onOpenSearch={showList}
           onSelectionChange={(entityId) => router.setParams({ selected: entityId ?? '' })}
-          onFiltersChange={(next) => router.setParams(filterStateToRouteParams(next))}
+          onFiltersChange={handleFiltersChange}
         />
       ) : (
         <SearchScreen
-          initialQuery={parseSearchQuery(rawParams.q) || undefined}
+          initialQuery={query}
           initialKind={filters.kind}
           initialEra={filters.era}
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          catalogSource={mapSource.loadState.kind === 'ready' ? mapSource.source : undefined}
+          onShowFilteredMap={showFilteredMap}
           pinnedRecordCount={
             mapSource.loadState.kind === 'ready' ? mapSource.source.features.length : undefined
           }

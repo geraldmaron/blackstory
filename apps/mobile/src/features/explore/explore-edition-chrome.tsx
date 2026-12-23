@@ -5,7 +5,15 @@
 import type { ReactNode, Ref } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Surface, Text, space, useThemeColors, MIN_TOUCH_TARGET, Chip } from '@/ui';
+import {
+  Surface,
+  Text,
+  space,
+  useFloatShadowStyle,
+  useThemeColors,
+  MIN_TOUCH_TARGET,
+  Chip,
+} from '@/ui';
 import { exploreContentInset } from './explore-chrome';
 
 const MIN_TOUCH = MIN_TOUCH_TARGET;
@@ -226,20 +234,21 @@ export type ExploreInstrumentsFrameProps = {
 };
 
 /**
- * Surface plate for in-map instruments — hairline Rule border, radius 8, flat
- * matte (Ledger Line; no decorative shadow).
+ * Surface plate for in-map instruments: hairline Rule border, radius 8, flat
+ * matte with the single map-float elevation (DESIGN.md section 7.4).
  */
 export function ExploreInstrumentsFrame({
   children,
   style,
   testID = 'explore-instruments-frame',
 }: ExploreInstrumentsFrameProps) {
+  const floatShadow = useFloatShadowStyle();
   return (
     <Surface
       tone="surface"
       radiusKey="sm"
       bordered
-      style={[styles.instrumentsFrame, style]}
+      style={[styles.instrumentsFrame, floatShadow, style]}
       testID={testID}
     >
       {children}

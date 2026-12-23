@@ -4,6 +4,7 @@
  * Random stays secondary so copper never fills body-size label text.
  */
 import { StyleSheet, View } from 'react-native';
+import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { Button, Text, space, radius, useThemeColors, MIN_TOUCH_TARGET } from '@/ui';
 
 export type EntitySessionNavProps = {
@@ -44,7 +45,10 @@ export function EntitySessionNav({
             variant="secondary"
             density="compact"
             disabled={!canPrevious}
-            onPress={onPrevious}
+            onPress={() => {
+              triggerLightImpact();
+              onPrevious();
+            }}
             accessibilityLabel="Previous record"
           />
         </View>
@@ -53,7 +57,10 @@ export function EntitySessionNav({
             label={randomEnabled ? 'Random: on' : 'Random: off'}
             variant="secondary"
             density="compact"
-            onPress={onRandomToggle}
+            onPress={() => {
+              triggerSelectionHaptic();
+              onRandomToggle();
+            }}
             accessibilityLabel={randomEnabled ? 'Random order: on' : 'Random order: off'}
             accessibilityState={{ selected: randomEnabled }}
           />
@@ -64,7 +71,10 @@ export function EntitySessionNav({
             variant="secondary"
             density="compact"
             disabled={!canNext}
-            onPress={onNext}
+            onPress={() => {
+              triggerLightImpact();
+              onNext();
+            }}
             accessibilityLabel={randomEnabled ? 'Next random record' : 'Next record in list'}
           />
         </View>
@@ -83,7 +93,7 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 10,
+    fontSize: 11,
   },
   row: {
     flexDirection: 'row',
