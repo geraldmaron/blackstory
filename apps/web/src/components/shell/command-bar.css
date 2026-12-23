@@ -122,7 +122,7 @@
   }
 
   .ds-bar__search-region {
-    width: 7.75rem;
+    width: 11rem;
   }
 
   /* The field shares space with navigation. The results can extend left below it. */
@@ -306,13 +306,22 @@
 .ds-menu__toggle {
   display: grid;
   place-items: center;
+  justify-items: start;
   flex: none;
-  width: 44px;
-  padding: 0;
+  width: 24px;
+  padding: 0 0 0 var(--ds-space-1);
   border: 0;
   background: none;
   color: var(--ds-ink-muted);
   cursor: pointer;
+}
+
+@media (any-pointer: coarse) {
+  .ds-menu__toggle {
+    justify-items: center;
+    width: 44px;
+    padding-left: 0;
+  }
 }
 
 .ds-menu__chevron {
@@ -508,6 +517,26 @@
     display: none;
   }
 
+  /* Phones (< 48rem): keep 1-tap Near me in the sticky header as a 44x44 crosshair control
+     without crowding the BlackStory lockup or Search/Menu buttons. */
+  .ds-bar__near {
+    min-width: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .ds-bar__near > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   /* The search sheet: the same field, full screen. */
   .ds-bar[data-search-open] .ds-bar__search-region {
     width: auto;
@@ -649,14 +678,12 @@
     min-height: 44px;
     padding: 0 var(--ds-space-4);
     border: var(--ds-border-width) solid var(--ds-accent);
-    border-radius: var(--ds-radius-sm);
+    border-radius: var(--ds-radius-full);
     background: var(--ds-accent);
     color: var(--ds-fixed-ink);
-    font-family: var(--ds-font-mono);
-    font-size: var(--ds-text-caption);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-body-sm);
     font-weight: 600;
-    letter-spacing: var(--ds-tracking-meta);
-    text-transform: uppercase;
     text-decoration: none;
   }
 

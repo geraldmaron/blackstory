@@ -155,10 +155,7 @@ export function CommandBar({
               </div>
 
               <div className="ds-bar__tools">
-                <NearLink
-                  className={cx('ds-night-btn ds-bar__near', pathname !== '/' && 'is-primary')}
-                  current={pathname === '/near'}
-                >
+                <NearLink className="ds-night-btn ds-bar__near" current={pathname === '/near'}>
                   <LocateGlyph />
                   <span>Near me</span>
                 </NearLink>

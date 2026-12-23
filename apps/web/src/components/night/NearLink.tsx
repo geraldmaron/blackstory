@@ -46,6 +46,7 @@ export function NearLink({
     <Link
       className={className}
       href="/near"
+      aria-label={place ? `Explore near ${place.name}` : 'Near me'}
       aria-current={current ? 'page' : undefined}
       onClick={(event) => {
         // A press that opens another tab or window asks nothing of this one.

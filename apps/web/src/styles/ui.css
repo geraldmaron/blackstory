@@ -239,12 +239,21 @@ header.ds-bar .ds-menu__link--quiet:hover {
 header.ds-bar .ds-menu__toggle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
+  justify-content: flex-start;
+  width: 24px;
+  padding: 0 0 0 var(--ds-space-1);
   background: transparent;
   border: 0;
   color: var(--bs-subtle-on-dark);
   cursor: pointer;
+}
+
+@media (any-pointer: coarse) {
+  header.ds-bar .ds-menu__toggle {
+    justify-content: center;
+    width: 44px;
+    padding-left: 0;
+  }
 }
 
 header.ds-bar .ds-menu__toggle:hover {
@@ -317,25 +326,35 @@ header.ds-bar .ds-bar__near {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ds-space-2) - 1px);
-  height: 40px;
-  min-height: 40px;
+  height: 36px;
+  min-height: 36px;
   padding: 0 var(--ds-space-3);
   border-radius: var(--bs-radius-ctrl);
-  border: 1px solid var(--bs-copper);
-  background: var(--bs-copper);
-  color: var(--bs-ink);
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: transparent;
+  color: var(--bs-text-on-dark);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
 }
 
+header.ds-bar .ds-bar__near svg {
+  color: var(--bs-copper);
+}
+
 header.ds-bar .ds-bar__near:hover {
-  background: var(--bs-sand);
-  border-color: var(--bs-sand);
-  color: var(--bs-ink);
+  background: var(--bs-ink-elev);
+  border-color: var(--bs-copper);
+  color: var(--bs-sand);
+}
+
+header.ds-bar .ds-bar__near[aria-current='page'] {
+  background: color-mix(in srgb, var(--bs-copper) 16%, transparent);
+  border-color: var(--bs-copper);
+  color: var(--bs-sand);
 }
 
 @media (max-width: 47.9375rem) {
@@ -1026,6 +1045,12 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   font-size: var(--ds-text-caption);
 }
 
+.bs-dossier-actions .bs-btn--primary {
+  min-height: 2.5rem;
+  padding-inline: var(--ds-space-4);
+  font-size: var(--ds-text-body-sm);
+}
+
 .bs-dossier-actions .bs-btn:not(.bs-btn--primary),
 .bs-dossier-actions .ds-cite__toggle {
   padding: 0;
@@ -1246,6 +1271,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   justify-content: space-between;
   gap: calc(var(--ds-space-3) + 2px);
   width: 100%;
+  height: 100%;
   padding: calc(var(--ds-space-3) + 1px) calc(var(--ds-space-3) + 2px);
   background: var(--bs-ink-soft);
   color: var(--bs-text-on-dark);
@@ -5211,31 +5237,12 @@ footer.ds-shell-footer :focus-visible {
   }
 
   header.ds-bar .ds-bar__tabs {
-    margin: 0 0 0 var(--ds-space-1);
+    margin: 0 auto 0 var(--ds-space-3);
   }
 
   header.ds-bar .ds-menu__link,
   header.ds-bar[data-world='night'] .ds-bar__tabs .ds-tabs__tab {
-    padding: 0 calc(var(--ds-space-1) + 2px);
-  }
-
-  header.ds-bar .ds-bar__near {
-    display: inline-flex;
-    justify-content: center;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-  }
-
-  header.ds-bar .ds-bar__near span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    padding: 0 var(--ds-space-2);
   }
 }
 

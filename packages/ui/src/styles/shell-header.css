@@ -26,9 +26,9 @@ html {
  * inline ratios fold in the 800/450 aspect, since `--ds-lockup-size` names the height.
  */
 .ds-shell-wordmark {
-  /* One size for the bar, menu and footer. The 16:9 canvas is about 171px wide,
-     with 130 × 36px visible after trimming. Keep it within the fixed phone bar. */
-  --ds-lockup-size: 96px;
+  /* One size for the bar, menu and footer. The 16:9 canvas is about 135px wide,
+     with 103 × 29px visible after trimming — balanced ~50% height inside the fixed bar. */
+  --ds-lockup-size: 76px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;

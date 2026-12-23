@@ -713,7 +713,7 @@ body:has(.ds-records) .ds-reading-progress {
   .ds-records .ds-night-doc__top {
     display: block;
     min-height: 0;
-    padding: var(--ds-space-3) var(--ds-space-4) 0;
+    padding: calc(var(--bs-topbar-h) + var(--ds-space-5)) var(--ds-space-6) 0;
   }
 
   .ds-records .ds-night-doc__top .ds-night-card,
@@ -732,7 +732,10 @@ body:has(.ds-records) .ds-reading-progress {
     content: none;
   }
 
-  .ds-records .ds-archive-head .ds-archive-head__title,
+  .ds-records .ds-archive-head .ds-archive-head__title {
+    font-size: var(--ds-text-headline);
+  }
+
   .ds-records .ds-night-tally strong {
     font-size: var(--ds-text-title);
   }
@@ -752,7 +755,7 @@ body:has(.ds-records) .ds-reading-progress {
   }
 
   .ds-records .ds-night-doc__sheet {
-    padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-10);
+    padding: var(--ds-space-3) var(--ds-space-6) var(--ds-space-10);
     background: none;
   }
 
