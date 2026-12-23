@@ -3,7 +3,7 @@
  */
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { brandCore } from '@/ui';
+import { MIN_TOUCH_TARGET, brandCore, radius } from '@/ui';
 import * as tokens from '@/ui/tokens';
 import { ExploreFloatingChrome } from '../ExploreFloatingChrome';
 
@@ -200,17 +200,54 @@ describe('ExploreFloatingChrome — mast count scope', () => {
           : node.props.style,
       ) ?? {};
 
-    expect(resolveStyle(getByTestId('explore-mast-count')).boxShadow).toBeTruthy();
-    expect(resolveStyle(getByTestId('explore-chip-instruments')).boxShadow).toBeTruthy();
-    const nearMeStyle = resolveStyle(getByTestId('explore-chip-near-me'));
+    const countStyle = resolveStyle(getByTestId('explore-mast-count'));
+    expect(countStyle.boxShadow).toBeTruthy();
+    expect(countStyle.minHeight).toBe(36);
+    expect(countStyle.borderRadius).toBe(radius.full);
+
+    const actionsPill = getByTestId('explore-mast-actions');
+    const actionsPillStyle = resolveStyle(actionsPill);
+    expect(actionsPillStyle.boxShadow).toBeTruthy();
+    expect(actionsPillStyle.minHeight).toBe(36);
+    expect(actionsPillStyle.borderRadius).toBe(radius.full);
+    expect(actionsPillStyle.borderWidth).toBe(1);
+
+    const instrumentsBtn = getByTestId('explore-chip-instruments');
+    const instrumentsStyle = resolveStyle(instrumentsBtn);
+    expect(instrumentsStyle.width).toBe(36);
+    expect(instrumentsStyle.height).toBe(34);
+    expect(
+      (instrumentsStyle.height as number) +
+        instrumentsBtn.props.hitSlop.top +
+        instrumentsBtn.props.hitSlop.bottom,
+    ).toBeGreaterThanOrEqual(44);
+    expect(
+      (instrumentsStyle.width as number) +
+        instrumentsBtn.props.hitSlop.left +
+        instrumentsBtn.props.hitSlop.right,
+    ).toBeGreaterThanOrEqual(44);
+
+    const nearMeBtn = getByTestId('explore-chip-near-me');
+    const nearMeStyle = resolveStyle(nearMeBtn);
     expect(nearMeStyle.boxShadow).toBeTruthy();
     expect(nearMeStyle.borderWidth).toBe(1);
-    const findPlaceStyle = resolveStyle(getByTestId('explore-chip-find-place'));
-    expect(findPlaceStyle.boxShadow).toBeTruthy();
+    expect(nearMeStyle.minHeight).toBe(34);
+    expect(nearMeStyle.borderRadius).toBe(radius.full);
+    expect(
+      (nearMeStyle.minHeight as number) +
+        nearMeBtn.props.hitSlop.top +
+        nearMeBtn.props.hitSlop.bottom,
+    ).toBeGreaterThanOrEqual(Math.min(44, MIN_TOUCH_TARGET));
 
-    await fireEvent.press(getByTestId('explore-chip-near-me'));
+    const findPlaceBtn = getByTestId('explore-chip-find-place');
+    const findPlaceStyle = resolveStyle(findPlaceBtn);
+    expect(findPlaceStyle.boxShadow).toBeTruthy();
+    expect(findPlaceStyle.minHeight).toBe(34);
+    expect(findPlaceStyle.borderRadius).toBe(radius.full);
+
+    await fireEvent.press(nearMeBtn);
     expect(onLocateNearMe).toHaveBeenCalledTimes(1);
-    await fireEvent.press(getByTestId('explore-chip-find-place'));
+    await fireEvent.press(findPlaceBtn);
     expect(onOpenSpatialBar).toHaveBeenCalledTimes(1);
   });
 

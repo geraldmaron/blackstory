@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
-import { themeColors } from '@/ui';
+import { radius, themeColors } from '@/ui';
 import {
   SearchResultCard,
   toSearchResultCardProps,
@@ -117,14 +117,27 @@ describe('SearchResultCard — interaction', () => {
     expect(queryByText('ERA')).toBeNull();
   });
 
-  it('calls onShowOnMap with id and kind from the secondary action without opening the record', async () => {
+  it('calls onShowOnMap with id and kind from the compact inline Map pill without opening the record', async () => {
     const onPress = jest.fn();
     const onShowOnMap = jest.fn();
     const props = toSearchResultCardProps(baseResult({ id: 'ent_42', kind: 'person' }), {
       onPress,
       onShowOnMap,
     });
-    const { getByLabelText } = await render(<SearchResultCard {...props} />);
+    const { getByLabelText, getByTestId } = await render(<SearchResultCard {...props} />);
+    const mapPill = getByTestId('search-result-map-pill');
+    expect(mapPill).toHaveTextContent(/Map/);
+    const pillStyle = StyleSheet.flatten(
+      typeof mapPill.props.style === 'function'
+        ? mapPill.props.style({ pressed: false })
+        : mapPill.props.style,
+    );
+    expect(pillStyle.borderRadius).toBe(radius.full);
+    expect(pillStyle.minHeight).toBe(26);
+    expect(
+      (pillStyle.minHeight as number) + mapPill.props.hitSlop.top + mapPill.props.hitSlop.bottom,
+    ).toBeGreaterThanOrEqual(44);
+
     fireEvent.press(getByLabelText('Show Harriet Tubman on map'));
     expect(onShowOnMap).toHaveBeenCalledWith('ent_42', 'person');
     expect(onPress).not.toHaveBeenCalled();
@@ -155,10 +168,11 @@ describe('SearchResultCard — evidence meter (a tier is an assessment, not a ra
     expect(getAllByLabelText(/Well evidenced/i).length).toBeGreaterThan(0);
   });
 
-  it('renders the grade in words as visible text, not color alone', async () => {
+  it('renders the grade in words as visible text without the 3-bar RecordMeter', async () => {
     const props = toSearchResultCardProps(baseResult({ confidenceTier: 'medium' }));
-    const { getByText } = await render(<SearchResultCard {...props} />);
+    const { getByText, queryByTestId } = await render(<SearchResultCard {...props} />);
     expect(getByText(/Partly evidenced/, { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByTestId('evidence-grade', { includeHiddenElements: true })).toBeNull();
   });
 
   it('draws no meter at all when the server could not grade the record', async () => {
@@ -218,6 +232,8 @@ describe('SearchResultCard — framed kind tile and copper distance badge', () =
     const tileStyle = StyleSheet.flatten(tile.props.style);
     expect(tileStyle.width).toBe(36);
     expect(tileStyle.height).toBe(36);
+    expect(tileStyle.borderWidth).toBe(1);
+    expect(tileStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
     expect(tileStyle.boxShadow).toBeUndefined();
 
     const badge = getByTestId('search-result-distance', { includeHiddenElements: true });

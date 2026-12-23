@@ -10,10 +10,10 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { triggerLightImpact } from '@/lib/haptics';
 import {
-  Button,
   ExhibitFrame,
   LedgerSectionLabel,
   MIN_TOUCH_TARGET,
+  SectionActionPill,
   Text,
   brandCore,
   radius,
@@ -58,15 +58,15 @@ export function FeaturedExhibitsShelf({
     <View style={styles.section} testID="featured-exhibits-shelf">
       <View style={styles.headerRow}>
         <View style={styles.headerLabel}>
-          <LedgerSectionLabel>3D Exhibits</LedgerSectionLabel>
+          <LedgerSectionLabel>Inventions & Models</LedgerSectionLabel>
         </View>
-        <Button
+        <SectionActionPill
+          icon="artifact"
           label="See all"
-          variant="ghost"
-          density="compact"
-          accessibilityLabel="See all 3D exhibits"
-          accessibilityHint="Opens the interactive exhibits gallery"
+          accessibilityLabel="See all inventions and models"
+          accessibilityHint="Opens the interactive inventions and models gallery"
           onPress={handleOpenAll}
+          testID="featured-exhibits-see-all"
         />
       </View>
 
@@ -118,10 +118,15 @@ export function FeaturedExhibitsShelf({
               <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.kicker}>
                 {item.kicker}
               </Text>
-              <Text variant="bodyEmphasis" numberOfLines={2}>
+              <Text variant="bodyEmphasis" numberOfLines={2} style={styles.cardTitle}>
                 {item.title}
               </Text>
-              <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2}>
+              <Text
+                variant="bodySmall"
+                colorRole="inkMuted"
+                numberOfLines={2}
+                style={styles.cardHook}
+              >
                 {item.hook}
               </Text>
               <View style={[styles.ctaRow, { borderTopColor: theme.border }]}>
@@ -171,10 +176,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardDefault: {
-    width: 280,
+    width: 236,
   },
   cardCompact: {
-    width: 248,
+    width: 214,
   },
   mediaInset: {
     paddingTop: space['2'],
@@ -182,7 +187,7 @@ const styles = StyleSheet.create({
   },
   vitrine: {
     width: '100%',
-    aspectRatio: 16 / 9,
+    aspectRatio: 16 / 10,
     backgroundColor: brandCore.ebonyInk,
     overflow: 'hidden',
   },
@@ -192,27 +197,37 @@ const styles = StyleSheet.create({
   },
   bodyDefault: {
     padding: space['3'],
-    gap: space['2'],
+    gap: space['1'],
   },
   bodyCompact: {
-    paddingHorizontal: space['3'],
-    paddingTop: space['2'],
-    paddingBottom: space['3'],
+    padding: space['3'],
     gap: space['1'],
   },
   kicker: {
+    fontSize: 11,
+    lineHeight: 15,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
+  },
+  cardTitle: {
+    fontSize: 14,
+    lineHeight: 19,
+  },
+  cardHook: {
+    fontSize: 12.5,
+    lineHeight: 17,
   },
   ctaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space['2'],
+    marginTop: space['1'],
     paddingTop: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   ctaText: {
+    fontSize: 12,
+    lineHeight: 16,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },

@@ -83,4 +83,33 @@ describe('frontSafeCover', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('returns the curated public-domain Horn Island cover for Nolan Wells when heroImage is absent or null', () => {
+    const expectedFallback = {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Mississippi_-_Horn_Island_-_DPLA_-_4469e64504bb2b910480a2babeb5a353.jpg',
+      alt: 'Historic 1892 photograph of Horn Island Light Station along the Mississippi Gulf Coast.',
+      credit:
+        'Horn Island Light Station, Mississippi, 1892. U.S. government archival photograph, public domain (National Archives, via Digital Public Library of America / Wikimedia Commons).',
+    };
+
+    expect(
+      frontSafeCover(makeStory({ slug: 'nolan-wells-and-the-weight-of-no-foul-play' })),
+    ).toEqual(expectedFallback);
+    expect(
+      frontSafeCover(
+        makeStory({
+          slug: 'nolan-wells-and-the-weight-of-no-foul-play',
+          heroImage: null as unknown as StoryListItemV1['heroImage'],
+        }),
+      ),
+    ).toEqual(expectedFallback);
+    expect(
+      frontSafeCover(
+        makeStory({
+          slug: 'nolan-wells-and-the-weight-of-no-foul-play',
+          heroImage: SAMPLE_IMAGE,
+        }),
+      ),
+    ).toEqual(SAMPLE_IMAGE);
+  });
 });

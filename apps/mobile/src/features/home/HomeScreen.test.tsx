@@ -14,6 +14,7 @@ let mockAnchor: {
   readonly label: string;
   readonly kind: 'device' | 'place';
 } | null = null;
+let mockCustomMapSource: unknown = null;
 
 jest.mock('expo-status-bar', () => ({
   StatusBar: (props: unknown) => mockStatusBar(props),
@@ -48,7 +49,7 @@ jest.mock('@/features/explore/useExploreMapSource', () => {
   const { DEMO_MAP_SOURCE } = require('@/features/map/demoMapSource');
   return {
     useExploreMapSource: () => ({
-      source: DEMO_MAP_SOURCE,
+      source: mockCustomMapSource ?? DEMO_MAP_SOURCE,
       loadState: { kind: 'ready' },
       usingDemo: true,
       retry: jest.fn(),
@@ -125,6 +126,7 @@ describe('HomeScreen', () => {
   beforeEach(() => {
     mockFocused = true;
     mockAnchor = null;
+    mockCustomMapSource = null;
     mockPush.mockClear();
     mockLocateNearMe.mockReset();
     mockHydrateSpatialIfGranted.mockClear();
@@ -141,6 +143,9 @@ describe('HomeScreen', () => {
     expect(screen.queryByTestId('home-pillars-grid')).toBeNull();
     expect(screen.getByTestId('home-field-walk')).toBeTruthy();
     expect(screen.getByTestId('home-featured-story')).toBeTruthy();
+    expect(screen.getByTestId('home-all-stories-pill')).toBeTruthy();
+    expect(screen.queryByTestId('evidence-grade')).toBeNull();
+    expect(screen.queryByText(/Proximity on a map is a route, not a cause/)).toBeNull();
     expect(screen.getByText('Presidents')).toBeTruthy();
     expect(screen.getByTestId('home-colophon')).toBeTruthy();
     expect(screen.getByText('Built by Gerald Dagher')).toBeTruthy();
@@ -177,6 +182,9 @@ describe('HomeScreen', () => {
 
     await fireEvent.press(screen.getByTestId('home-search-door'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/archive', params: { view: 'list' } });
+
+    await fireEvent.press(screen.getByTestId('home-all-stories-pill'));
+    expect(mockPush).toHaveBeenCalledWith('/stories');
 
     await fireEvent.press(screen.getByText('Presidents'));
     expect(mockPush).toHaveBeenCalledWith('/presidents');
@@ -222,5 +230,54 @@ describe('HomeScreen', () => {
 
     await fireEvent.press(screen.getByTestId('home-around-you-see-all'));
     expect(mockPush).toHaveBeenCalledWith('/archive');
+  });
+
+  it('renders the tightened Durham walk subtitle and quiet inline source line without RecordMeter', async () => {
+    mockCustomMapSource = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          id: 'ent_research_case_20260902_black-wall-street-parrish-street-durham',
+          geometry: { type: 'Point', coordinates: [-78.901, 35.995] },
+          properties: {
+            entityId: 'ent_research_case_20260902_black-wall-street-parrish-street-durham',
+            kind: 'place',
+            displayName: 'Parrish Street',
+            precision: 'street',
+            oneLineStory: 'Durham Black Wall Street corridor.',
+            confidenceTier: 'medium',
+            evidenceCount: 4,
+          },
+        },
+        {
+          type: 'Feature',
+          id: 'ent_research_case_20260902_mechanics-and-farmers-bank-durham',
+          geometry: { type: 'Point', coordinates: [-78.902, 35.996] },
+          properties: {
+            entityId: 'ent_research_case_20260902_mechanics-and-farmers-bank-durham',
+            kind: 'institution',
+            displayName: 'Mechanics and Farmers Bank',
+            precision: 'institution',
+            oneLineStory: 'Black-owned bank chartered in 1907.',
+            confidenceTier: 'high',
+            evidenceCount: 2,
+          },
+        },
+      ],
+    };
+
+    const screen = await render(<HomeScreen />);
+    const walkSection = screen.getByTestId('home-field-walk');
+
+    expect(
+      within(walkSection).getByText('Four documented records within walking distance in Durham.'),
+    ).toBeTruthy();
+    expect(
+      within(walkSection).queryByText(/Proximity on a map is a route, not a cause/),
+    ).toBeNull();
+    expect(within(walkSection).getByText('Partly evidenced · 4 sources')).toBeTruthy();
+    expect(within(walkSection).getByText('Well evidenced · 2 sources')).toBeTruthy();
+    expect(within(walkSection).queryByTestId('evidence-grade')).toBeNull();
   });
 });

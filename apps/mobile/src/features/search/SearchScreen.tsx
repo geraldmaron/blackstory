@@ -33,6 +33,7 @@ import { Notice } from '@/ui/Notice';
 import { ScreenCanvas } from '@/ui/ScreenCanvas';
 import { Text } from '@/ui/Text';
 import {
+  CHROME_MAX_FONT_SCALE,
   linesForFontScale,
   MIN_TOUCH_TARGET,
   radius,
@@ -88,6 +89,13 @@ import {
 import { BROWSE_CATEGORIES, labelForEntityKind } from './browse-categories';
 import type { SearchResultV1 } from './search-contracts';
 import type { SearchRuntime } from './search-runtime';
+
+const ACTION_PILL_HEIGHT = 34;
+const KIND_PILL_HEIGHT = 32;
+const HEADER_MAP_PILL_HEIGHT = 30;
+const ACTION_PILL_HIT_SLOP = { top: 5, bottom: 5, left: 2, right: 2 } as const;
+const KIND_PILL_HIT_SLOP = { top: 6, bottom: 6, left: 2, right: 2 } as const;
+const HEADER_MAP_PILL_HIT_SLOP = { top: 7, bottom: 7, left: 4, right: 4 } as const;
 
 /** Curated decade buckets for quick era filtering in List view (mirrors Explore quick decades). */
 const ERA_QUICK_OPTIONS = [
@@ -843,78 +851,86 @@ export function SearchScreen({
         maxLength={MAX_RAW_INPUT_LENGTH}
       />
 
-      {spatialBarVisible ? (
-        <SpatialBar
-          surface="paper"
-          onClear={() => setSpatialBarRequested(false)}
-          testIDPrefix="search-spatial-bar"
-        />
-      ) : (
-        <View style={styles.spatialQuickRow} testID="search-spatial-quick-row">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Near me"
-            accessibilityHint="Finds documented history near your current location on this device only"
-            onPress={handleLocateNearMe}
-            testID="search-near-me-button"
-            style={({ pressed }) => [
-              styles.spatialQuickPill,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
-                borderColor: theme.accent,
-              },
-            ]}
-          >
-            <Ionicons
-              name="locate"
-              size={15}
-              color={theme.accent}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            />
-            <Text variant="caption" colorRole="accent" style={styles.spatialQuickPrimaryLabel}>
-              Near me
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Find a place"
-            accessibilityHint="Search nearby records by city, state, or ZIP code"
-            onPress={() => {
-              triggerSelectionHaptic();
-              setSpatialBarRequested(true);
-            }}
-            testID="search-find-place-button"
-            style={({ pressed }) => [
-              styles.spatialQuickPill,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                borderColor: theme.borderControl,
-              },
-            ]}
-          >
-            <Ionicons
-              name="location-outline"
-              size={15}
-              color={theme.inkMuted}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            />
-            <Text variant="caption" colorRole="ink">
-              Find a place
-            </Text>
-          </Pressable>
-        </View>
-      )}
-
-      {/* Always-visible Sort & Filter toolbar */}
+      {/* Row 1: Unified Action Strip (Near me, Find a place, Filters, Sort) */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.toolbarRow}
+        contentContainerStyle={styles.actionStripRow}
         keyboardShouldPersistTaps="handled"
         testID="search-sort-filter-bar"
       >
+        {!spatialBarVisible ? (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Near me"
+              accessibilityHint="Finds documented history near your current location on this device only"
+              onPress={handleLocateNearMe}
+              hitSlop={ACTION_PILL_HIT_SLOP}
+              testID="search-near-me-button"
+              style={({ pressed }) => [
+                styles.actionPill,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
+                  borderColor: theme.accent,
+                },
+              ]}
+            >
+              <Ionicons
+                name="locate"
+                size={14}
+                color={theme.accent}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text
+                variant="caption"
+                colorRole="accent"
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                numberOfLines={chipLines}
+                style={styles.actionPillActiveLabel}
+              >
+                Near me
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Find a place"
+              accessibilityHint="Search nearby records by city, state, or ZIP code"
+              onPress={() => {
+                triggerSelectionHaptic();
+                setSpatialBarRequested(true);
+              }}
+              hitSlop={ACTION_PILL_HIT_SLOP}
+              testID="search-find-place-button"
+              style={({ pressed }) => [
+                styles.actionPill,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.borderControl,
+                },
+              ]}
+            >
+              <Ionicons
+                name="location-outline"
+                size={14}
+                color={theme.inkMuted}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text
+                variant="caption"
+                colorRole="ink"
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                numberOfLines={chipLines}
+                style={styles.actionPillLabel}
+              >
+                Find a place
+              </Text>
+            </Pressable>
+          </>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
@@ -924,9 +940,10 @@ export function SearchScreen({
             triggerSelectionHaptic();
             setFiltersExpanded((open) => !open);
           }}
+          hitSlop={ACTION_PILL_HIT_SLOP}
           testID="search-filters-toggle"
           style={({ pressed }) => [
-            styles.toolbarPill,
+            styles.actionPill,
             {
               backgroundColor:
                 filtersExpanded || filterCount > 0
@@ -941,7 +958,7 @@ export function SearchScreen({
         >
           <Ionicons
             name={filtersExpanded ? 'options' : 'options-outline'}
-            size={15}
+            size={14}
             color={filtersExpanded || filterCount > 0 ? theme.inverseInk : theme.accent}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -949,14 +966,36 @@ export function SearchScreen({
           <Text
             variant="caption"
             colorRole={filtersExpanded || filterCount > 0 ? 'inverseInk' : 'ink'}
+            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
             numberOfLines={chipLines}
-            style={styles.toolbarPillLabel}
+            style={
+              filtersExpanded || filterCount > 0
+                ? styles.actionPillActiveLabel
+                : styles.actionPillLabel
+            }
           >
-            {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
+            Filters
           </Text>
+          {filterCount > 0 ? (
+            <View
+              style={[styles.filterCountBadge, { backgroundColor: theme.accent }]}
+              testID="search-filters-badge"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text
+                variant="meta"
+                colorRole="inverseInk"
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                style={styles.filterCountBadgeText}
+              >
+                {filterCount}
+              </Text>
+            </View>
+          ) : null}
           <Ionicons
             name={filtersExpanded ? 'chevron-up' : 'chevron-down'}
-            size={13}
+            size={12}
             color={filtersExpanded || filterCount > 0 ? theme.inverseInk : theme.inkMuted}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -987,8 +1026,9 @@ export function SearchScreen({
                 accessibilityHint={option.accessibilityHint}
                 accessibilityState={{ checked: isSelected }}
                 onPress={() => handleSelectSort(option.id)}
+                hitSlop={ACTION_PILL_HIT_SLOP}
                 style={({ pressed }) => [
-                  styles.toolbarPill,
+                  styles.actionPill,
                   {
                     backgroundColor: isSelected
                       ? theme.ink
@@ -1010,7 +1050,9 @@ export function SearchScreen({
                 <Text
                   variant="caption"
                   colorRole={isSelected ? 'inverseInk' : 'ink'}
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
                   numberOfLines={chipLines}
+                  style={isSelected ? styles.actionPillActiveLabel : styles.actionPillLabel}
                 >
                   {option.label}
                 </Text>
@@ -1019,6 +1061,14 @@ export function SearchScreen({
           })}
         </View>
       </ScrollView>
+
+      {spatialBarVisible ? (
+        <SpatialBar
+          surface="paper"
+          onClear={() => setSpatialBarRequested(false)}
+          testIDPrefix="search-spatial-bar"
+        />
+      ) : null}
 
       {filtersExpanded ? (
         <ArchiveFilterPanel
@@ -1144,25 +1194,92 @@ export function SearchScreen({
       ) : null}
 
       {showUnifiedResults && unifiedCatalogResults ? (
-        <View>
-          <LedgerSectionLabel
-            ruleAbove
-            meta={
-              spatial.anchor
-                ? `${unifiedCatalogResults.sitedCount} sited${
-                    unifiedCatalogResults.alsoCount > 0
-                      ? ` · ${unifiedCatalogResults.alsoCount} in place`
-                      : ''
-                  }`
-                : `${renderedCards.length} shown`
-            }
-          >
-            {spatial.anchor
-              ? `Nearby · ${spatial.anchor.label}`
-              : filterCount > 0
-                ? 'Filtered archive'
-                : 'Archive'}
-          </LedgerSectionLabel>
+        <View style={styles.resultsHeaderBlock}>
+          <Divider weight="section" />
+          <View style={styles.resultsHeaderRow}>
+            <View
+              style={styles.resultsHeaderLeft}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={`${
+                spatial.anchor
+                  ? `Nearby · ${spatial.anchor.label}`
+                  : filterCount > 0
+                    ? 'Filtered archive'
+                    : 'Archive'
+              }, ${
+                spatial.anchor
+                  ? `${unifiedCatalogResults.sitedCount} sited${
+                      unifiedCatalogResults.alsoCount > 0
+                        ? ` · ${unifiedCatalogResults.alsoCount} in place`
+                        : ''
+                    }`
+                  : `${renderedCards.length.toLocaleString('en-US')} shown`
+              }`}
+            >
+              <Text variant="meta" colorRole="ink" style={styles.resultsHeaderTitle}>
+                {spatial.anchor
+                  ? `Nearby · ${spatial.anchor.label}`
+                  : filterCount > 0
+                    ? 'Filtered archive'
+                    : 'Archive'}
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.resultsHeaderMeta}>
+                {`· ${
+                  spatial.anchor
+                    ? `${unifiedCatalogResults.sitedCount} sited${
+                        unifiedCatalogResults.alsoCount > 0
+                          ? ` · ${unifiedCatalogResults.alsoCount} in place`
+                          : ''
+                      }`
+                    : `${renderedCards.length.toLocaleString('en-US')} shown`
+                }`}
+              </Text>
+            </View>
+            {onShowFilteredMap ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Show on map"
+                accessibilityHint="Switches to the Map view with your current filters and location"
+                hitSlop={HEADER_MAP_PILL_HIT_SLOP}
+                testID="search-show-on-map-pill"
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  onShowFilteredMap();
+                }}
+                style={({ pressed }) => [
+                  styles.headerMapPill,
+                  {
+                    borderColor: theme.borderControl,
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="map-outline"
+                  size={13}
+                  color={theme.accent}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <Text
+                  variant="caption"
+                  colorRole="ink"
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                  style={styles.headerMapPillLabel}
+                >
+                  Show on map
+                </Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={12}
+                  color={theme.inkMuted}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </Pressable>
+            ) : null}
+          </View>
           {spatial.anchor &&
           unifiedCatalogResults.sitedCount === 0 &&
           unifiedCatalogResults.alsoCount > 0 ? (
@@ -1174,38 +1291,70 @@ export function SearchScreen({
                   } of ${spatial.anchor.label}.`}
             </Text>
           ) : null}
-          {onShowFilteredMap ? (
-            <Button
-              label="Show these on the map"
-              variant="ghost"
-              density="compact"
-              onPress={() => {
-                triggerSelectionHaptic();
-                onShowFilteredMap();
-              }}
-              accessibilityHint="Switches to the Map view with your current filters and location"
-            />
-          ) : null}
         </View>
       ) : null}
 
       {showResults ? (
-        <View>
-          <LedgerSectionLabel ruleAbove meta={`${cardData.length} shown`}>
-            Results
-          </LedgerSectionLabel>
-          {filterKind ? (
-            <Button
-              label="Show these on the map"
-              variant="ghost"
-              density="compact"
-              onPress={() => {
-                triggerSelectionHaptic();
-                showCategoryOnMap(filterKind);
-              }}
-              accessibilityHint="Opens Explore with this kind filter applied"
-            />
-          ) : null}
+        <View style={styles.resultsHeaderBlock}>
+          <Divider weight="section" />
+          <View style={styles.resultsHeaderRow}>
+            <View
+              style={styles.resultsHeaderLeft}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={`Results, ${cardData.length.toLocaleString('en-US')} shown`}
+            >
+              <Text variant="meta" colorRole="ink" style={styles.resultsHeaderTitle}>
+                Results
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.resultsHeaderMeta}>
+                {`· ${cardData.length.toLocaleString('en-US')} shown`}
+              </Text>
+            </View>
+            {filterKind ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Show on map"
+                accessibilityHint="Opens Explore with this kind filter applied"
+                hitSlop={HEADER_MAP_PILL_HIT_SLOP}
+                testID="search-show-on-map-pill"
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  showCategoryOnMap(filterKind);
+                }}
+                style={({ pressed }) => [
+                  styles.headerMapPill,
+                  {
+                    borderColor: theme.borderControl,
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="map-outline"
+                  size={13}
+                  color={theme.accent}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <Text
+                  variant="caption"
+                  colorRole="ink"
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                  style={styles.headerMapPillLabel}
+                >
+                  Show on map
+                </Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={12}
+                  color={theme.inkMuted}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </Pressable>
+            ) : null}
+          </View>
           {state.freshness.degraded ? (
             <Notice
               tone="info"
@@ -1301,6 +1450,7 @@ function QuickKindBar({
   readonly filterKind: string | undefined;
   readonly onChangeFilterKind: (kind: string | undefined) => void;
 }) {
+  const theme = useThemeColors();
   const { fontScale } = useWindowDimensions();
   const numberOfLines = linesForFontScale(1, fontScale);
 
@@ -1320,24 +1470,50 @@ function QuickKindBar({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.chipRow}
+      contentContainerStyle={styles.kindStripRow}
       keyboardShouldPersistTaps="handled"
       testID="search-quick-kind-bar"
     >
       {items.map((item) => {
         const selected = filterKind === item.kind;
         return (
-          <Chip
+          <Pressable
             key={item.kind ?? 'all'}
-            label={item.label}
+            accessibilityRole="button"
             accessibilityLabel={selected ? `${item.label}, selected` : item.label}
-            iconName={item.iconName}
-            selected={selected}
+            accessibilityState={{ selected }}
             onPress={() => onChangeFilterKind(item.kind)}
-            numberOfLines={numberOfLines}
-            style={styles.chip}
+            hitSlop={KIND_PILL_HIT_SLOP}
             testID={`search-kind-${item.kind ?? 'all'}`}
-          />
+            style={({ pressed }) => [
+              styles.kindPill,
+              {
+                backgroundColor: selected
+                  ? theme.ink
+                  : pressed
+                    ? theme.surfacePressed
+                    : theme.surface,
+                borderColor: selected ? theme.ink : theme.borderControl,
+                opacity: selected && pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <NavIcon
+              name={item.iconName}
+              size={14}
+              color={selected ? theme.inverseInk : theme.accent}
+              selected={selected}
+            />
+            <Text
+              variant="caption"
+              colorRole={selected ? 'inverseInk' : 'ink'}
+              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+              numberOfLines={numberOfLines}
+              style={selected ? styles.actionPillActiveLabel : styles.actionPillLabel}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
         );
       })}
     </ScrollView>
@@ -2004,35 +2180,123 @@ const styles = StyleSheet.create({
   headerWithResults: {
     marginBottom: space['2'],
   },
-  toolbarRow: {
+  actionStripRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['2'],
-    paddingVertical: space['1'],
+    gap: 6,
+    paddingVertical: 2,
   },
   sortGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['2'],
+    gap: 6,
   },
-  toolbarPill: {
-    minHeight: MIN_TOUCH_TARGET,
+  actionPill: {
+    minHeight: ACTION_PILL_HEIGHT,
     minWidth: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
   },
-  toolbarPillLabel: {
+  actionPillLabel: {
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
+  actionPillActiveLabel: {
+    fontSize: 12.5,
+    lineHeight: 16,
     fontWeight: '600',
+  },
+  filterCountBadge: {
+    minWidth: 16,
+    height: 16,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  filterCountBadgeText: {
+    fontSize: 11,
+    lineHeight: 13,
+    fontWeight: '700',
   },
   toolbarDivider: {
     width: StyleSheet.hairlineWidth,
-    height: 22,
+    height: 18,
+  },
+  kindStripRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 2,
+  },
+  kindPill: {
+    minHeight: KIND_PILL_HEIGHT,
+    minWidth: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  resultsHeaderBlock: {
+    marginTop: space['3'],
+    gap: space['2'],
+  },
+  resultsHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  resultsHeaderLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: 6,
+    rowGap: 2,
+    minWidth: 0,
+  },
+  resultsHeaderTitle: {
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
+  resultsHeaderMeta: {
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
+  headerMapPill: {
+    minHeight: HEADER_MAP_PILL_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  headerMapPillLabel: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '600',
   },
   filterPanel: {
     borderRadius: radius.none,
@@ -2062,27 +2326,6 @@ const styles = StyleSheet.create({
   filterGroupLabel: {
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-  },
-  spatialQuickRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: space['2'],
-  },
-  spatialQuickPill: {
-    minHeight: MIN_TOUCH_TARGET,
-    minWidth: MIN_TOUCH_TARGET,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
-    borderWidth: 1,
-  },
-  spatialQuickPrimaryLabel: {
-    fontWeight: '600',
   },
   activeFiltersBlock: {
     gap: space['1'],

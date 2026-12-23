@@ -8,12 +8,10 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import {
-  Button,
-  CHROME_MAX_FONT_SCALE,
   Divider,
   LedgerSectionLabel,
-  MIN_TOUCH_TARGET,
   NavIcon,
+  SectionActionPill,
   Text,
   radius,
   space,
@@ -73,12 +71,11 @@ export function ContinueReadingShelf({ onOpenRoute, onOpenSaved }: ContinueReadi
         <View style={styles.headerLabel}>
           <LedgerSectionLabel>Continue reading</LedgerSectionLabel>
         </View>
-        <Button
+        <SectionActionPill
+          icon="books"
           label="Library"
-          variant="ghost"
-          density="compact"
-          maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
           accessibilityLabel="Open saved and recent library"
+          accessibilityHint="Opens saved and recent records and stories"
           onPress={handleOpenSaved}
           testID="continue-reading-library-button"
         />
@@ -113,20 +110,33 @@ export function ContinueReadingShelf({ onOpenRoute, onOpenSaved }: ContinueReadi
                 },
               ]}
             >
-              <View style={styles.cardTop}>
-                <NavIcon name={item.kind === 'story' ? 'stories' : 'records'} size={18} />
+              <View
+                style={[
+                  styles.iconBadge,
+                  { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+                ]}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <NavIcon
+                  name={item.kind === 'story' ? 'stories' : 'records'}
+                  size={14}
+                  color={theme.accent}
+                />
+              </View>
+              <View style={styles.cardBody}>
                 <Text variant="bodyEmphasis" numberOfLines={2} style={styles.cardTitle}>
                   {item.title}
                 </Text>
+                <Text
+                  variant="caption"
+                  colorRole="inkMuted"
+                  numberOfLines={1}
+                  style={styles.cardCaption}
+                >
+                  {caption}
+                </Text>
               </View>
-              <Text
-                variant="caption"
-                colorRole="inkMuted"
-                numberOfLines={1}
-                style={styles.cardCaption}
-              >
-                {caption}
-              </Text>
             </Pressable>
           );
         })}
@@ -156,24 +166,37 @@ const styles = StyleSheet.create({
     paddingVertical: space['1'],
   },
   card: {
-    width: 216,
-    minHeight: Math.max(MIN_TOUCH_TARGET, 76),
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.sm,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['2'],
-    justifyContent: 'space-between',
-    gap: space['1'],
-  },
-  cardTop: {
+    width: 184,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: space['2'],
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 6,
+  },
+  iconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  cardBody: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'space-between',
+    gap: 4,
   },
   cardTitle: {
-    flex: 1,
+    fontSize: 13,
+    lineHeight: 17,
   },
   cardCaption: {
-    paddingLeft: 28 + space['2'],
+    fontSize: 11,
+    lineHeight: 14,
   },
 });

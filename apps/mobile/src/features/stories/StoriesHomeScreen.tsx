@@ -21,12 +21,10 @@ import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import {
   Accent,
   ApiStatusBanner,
-  Chip,
   EditorialSkeleton,
   ErrorState,
   LedgerRow,
   LedgerSectionLabel,
-  MIN_TOUCH_TARGET,
   NavIcon,
   Notice,
   ScreenCanvas,
@@ -36,7 +34,6 @@ import {
   space,
   useScreenScrollInsets,
   useThemeColors,
-  type NavIconName,
 } from '@/ui';
 import { ARCHIVE_LIST_HREF } from '@/shell/mobile-nav';
 import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
@@ -57,25 +54,26 @@ const SORT_OPTIONS: readonly { readonly id: StorySortOrder; readonly label: stri
   { id: 'title', label: 'A to Z' },
 ];
 
+type IonName = keyof typeof Ionicons.glyphMap;
+
 const FORMAT_OPTIONS: readonly {
   readonly id: StoryFormatFilter;
   readonly label: string;
-  readonly icon: NavIconName;
 }[] = [
-  { id: 'all', label: 'All', icon: 'stories' },
-  { id: 'chapter', label: 'Chapters', icon: 'story' },
-  { id: 'entry', label: 'Shorter pieces', icon: 'publication' },
+  { id: 'all', label: 'All' },
+  { id: 'chapter', label: 'Chapters' },
+  { id: 'entry', label: 'Shorter pieces' },
 ];
 
 const QUICK_JUMPS: readonly {
   readonly id: string;
   readonly label: string;
-  readonly icon: NavIconName;
+  readonly icon: IonName;
   readonly href: string;
 }[] = [
-  { id: 'presidents', label: 'Presidents', icon: 'institution', href: '/presidents' },
-  { id: 'themes', label: 'Themes', icon: 'collection', href: '/themes' },
-  { id: 'exhibits', label: '3D Exhibits', icon: 'artifact', href: '/exhibits' },
+  { id: 'presidents', label: 'Presidents', icon: 'business-outline', href: '/presidents' },
+  { id: 'themes', label: 'Themes', icon: 'layers-outline', href: '/themes' },
+  { id: 'exhibits', label: 'Inventions & Models', icon: 'cube-outline', href: '/exhibits' },
 ];
 
 function countLabel(stories: readonly StoryListItemV1[]): string {
@@ -133,6 +131,7 @@ function QuickJumpStrip() {
           key={jump.id}
           accessibilityRole="button"
           accessibilityLabel={`Browse ${jump.label}`}
+          hitSlop={8}
           onPress={() => {
             triggerLightImpact();
             router.push(jump.href as never);
@@ -142,20 +141,30 @@ function QuickJumpStrip() {
             styles.jumpPill,
             {
               backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-              borderColor: theme.borderControl,
+              borderColor: theme.border,
             },
           ]}
           testID={`stories-jump-${jump.id}`}
         >
-          <View style={styles.iconSlot}>
-            <NavIcon name={jump.icon} size={15} color={theme.accent} />
-          </View>
-          <Text variant="caption" colorRole="ink">
+          <Ionicons
+            name={jump.icon}
+            size={14}
+            color={theme.accent}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
+          <Text
+            variant="caption"
+            colorRole="ink"
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.4}
+            style={styles.pillLabel}
+          >
             {jump.label}
           </Text>
           <Ionicons
             name="chevron-forward"
-            size={13}
+            size={12}
             color={theme.inkMuted}
             accessibilityElementsHidden
             importantForAccessibility="no"
@@ -353,59 +362,102 @@ export function StoriesHomeScreen() {
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.horizontalRow}
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel="Sort stories"
                     testID="stories-sort-bar"
                   >
-                    <View
-                      style={styles.toolbarLabel}
-                      accessibilityElementsHidden
-                      importantForAccessibility="no-hide-descendants"
-                    >
-                      <Ionicons name="swap-vertical-outline" size={14} color={theme.inkMuted} />
-                      <Text variant="meta" colorRole="inkMuted" style={styles.toolbarLabelText}>
-                        Sort
-                      </Text>
-                    </View>
-                    {SORT_OPTIONS.map((option) => (
-                      <Chip
-                        key={option.id}
-                        label={option.label}
-                        role="radio"
-                        selected={sortOrder === option.id}
-                        accessibilityLabel={`Sort by ${option.label}`}
-                        onPress={() => {
-                          if (sortOrder !== option.id) {
-                            triggerSelectionHaptic();
-                            setSortOrder(option.id);
-                          }
-                        }}
-                        testID={`stories-sort-${option.id}`}
-                      />
-                    ))}
+                    {SORT_OPTIONS.map((option) => {
+                      const selected = sortOrder === option.id;
+                      return (
+                        <Pressable
+                          key={option.id}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: selected }}
+                          accessibilityLabel={`Sort by ${option.label}`}
+                          hitSlop={8}
+                          onPress={() => {
+                            if (sortOrder !== option.id) {
+                              triggerSelectionHaptic();
+                              setSortOrder(option.id);
+                            }
+                          }}
+                          style={({ pressed }) => [
+                            styles.filterPill,
+                            {
+                              backgroundColor: selected
+                                ? theme.ink
+                                : pressed
+                                  ? theme.surfacePressed
+                                  : theme.surface,
+                              borderColor: selected ? theme.ink : theme.border,
+                              opacity: selected && pressed ? 0.85 : 1,
+                            },
+                          ]}
+                          testID={`stories-sort-${option.id}`}
+                        >
+                          <Text
+                            variant="caption"
+                            colorRole={selected ? 'inverseInk' : 'ink'}
+                            numberOfLines={1}
+                            maxFontSizeMultiplier={1.4}
+                            style={styles.pillLabel}
+                          >
+                            {option.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
                   </ScrollView>
                   {showFormatFilter ? (
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
                       contentContainerStyle={styles.horizontalRow}
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel="Filter by story format"
                       testID="stories-format-filter"
                     >
-                      {FORMAT_OPTIONS.map((option) => (
-                        <Chip
-                          key={option.id}
-                          label={option.label}
-                          role="radio"
-                          iconName={option.icon}
-                          selected={effectiveFormat === option.id}
-                          accessibilityLabel={`Show ${option.label}`}
-                          onPress={() => {
-                            if (formatFilter !== option.id) {
-                              triggerSelectionHaptic();
-                              setFormatFilter(option.id);
-                            }
-                          }}
-                          testID={`stories-format-${option.id}`}
-                        />
-                      ))}
+                      {FORMAT_OPTIONS.map((option) => {
+                        const selected = effectiveFormat === option.id;
+                        return (
+                          <Pressable
+                            key={option.id}
+                            accessibilityRole="radio"
+                            accessibilityState={{ checked: selected }}
+                            accessibilityLabel={`Show ${option.label}`}
+                            hitSlop={8}
+                            onPress={() => {
+                              if (formatFilter !== option.id) {
+                                triggerSelectionHaptic();
+                                setFormatFilter(option.id);
+                              }
+                            }}
+                            style={({ pressed }) => [
+                              styles.filterPill,
+                              {
+                                backgroundColor: selected
+                                  ? theme.ink
+                                  : pressed
+                                    ? theme.surfacePressed
+                                    : theme.surface,
+                                borderColor: selected ? theme.ink : theme.border,
+                                opacity: selected && pressed ? 0.85 : 1,
+                              },
+                            ]}
+                            testID={`stories-format-${option.id}`}
+                          >
+                            <Text
+                              variant="caption"
+                              colorRole={selected ? 'inverseInk' : 'ink'}
+                              numberOfLines={1}
+                              maxFontSizeMultiplier={1.4}
+                              style={styles.pillLabel}
+                            >
+                              {option.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
                     </ScrollView>
                   ) : null}
                 </View>
@@ -526,31 +578,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['2'],
   },
-  toolbarLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
-    paddingRight: space['1'],
-  },
-  toolbarLabelText: {
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
   jumpPill: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: 34,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  iconSlot: {
-    width: 18,
-    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: space['3'],
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  filterPill: {
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space['3'],
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pillLabel: {
+    fontSize: 12.5,
+    lineHeight: 16,
   },
   browseGroup: {
     borderRadius: radius.none,

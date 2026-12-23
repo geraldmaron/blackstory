@@ -11,7 +11,6 @@ import {
   StyleSheet,
   View,
   type LayoutChangeEvent,
-  type ViewStyle,
 } from 'react-native';
 import {
   CHROME_MAX_FONT_SCALE,
@@ -19,7 +18,6 @@ import {
   brandCore,
   space,
   radius,
-  MIN_TOUCH_TARGET,
   themeColors,
   useAnnounceOnChange,
   useFloatShadowStyle,
@@ -28,13 +26,19 @@ import {
 } from '@/ui';
 import { hasActiveFilters, type FilterState } from '@/lib/route-params';
 import { SpatialBar } from '@/lib/spatial';
-import { exploreContentInset, useExploreChromeColors } from './explore-chrome';
+import { useExploreChromeColors } from './explore-chrome';
 import { formatExploreCountLabel } from './explore-count-label';
 import { activeFilterCount } from './active-filter-chips';
 import { shouldShowSparseViewportCoach, SPARSE_VIEWPORT_COACH_COPY } from './sparse-viewport-coach';
 
-const ICON_SIZE = 18;
-const GHOST_SIZE = MIN_TOUCH_TARGET;
+const MAST_HEIGHT = 36;
+const MAST_PIN_ICON_SIZE = 14;
+const MAST_ACTION_ICON_SIZE = 16;
+const MAST_ACTION_WIDTH = 36;
+const SPATIAL_PILL_HEIGHT = 34;
+const SPATIAL_ICON_SIZE = 14;
+const MAST_ACTION_HIT_SLOP = { top: 6, bottom: 6, left: 4, right: 4 } as const;
+const SPATIAL_PILL_HIT_SLOP = { top: 5, bottom: 5, left: 4, right: 4 } as const;
 
 export type ExploreFloatingChromeProps = {
   /** Viewport-scoped visible count — same source as the records rail list. */
@@ -71,16 +75,16 @@ export type ExploreFloatingChromeProps = {
   readonly onOpenColorKey?: () => void;
 };
 
-function GhostIconButton({
+function MastActionSegment({
   ref,
   icon,
   accessibilityLabel,
   onPress,
   selected,
   badgeCount,
+  edge,
   testID,
   chrome,
-  floatShadow,
 }: {
   readonly ref?: Ref<View>;
   readonly icon: keyof typeof Ionicons.glyphMap;
@@ -88,9 +92,9 @@ function GhostIconButton({
   readonly onPress: () => void;
   readonly selected?: boolean;
   readonly badgeCount?: number;
+  readonly edge?: 'first' | 'last';
   readonly testID?: string;
   readonly chrome: ReturnType<typeof useExploreChromeColors>;
-  readonly floatShadow: ViewStyle;
 }) {
   const showBadge = typeof badgeCount === 'number' && badgeCount > 0;
   return (
@@ -100,25 +104,28 @@ function GhostIconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: Boolean(selected) }}
       onPress={onPress}
+      hitSlop={MAST_ACTION_HIT_SLOP}
       testID={testID}
       style={({ pressed }) => [
-        styles.ghostBtn,
-        floatShadow,
+        styles.actionSegment,
+        edge === 'first' ? styles.actionSegmentFirst : null,
+        edge === 'last' ? styles.actionSegmentLast : null,
         {
           backgroundColor: selected
             ? chrome.mapGhostActive
             : pressed
               ? chrome.mapGhostPressed
-              : chrome.mapGhostBg,
-          borderColor: selected ? chrome.mapAccent : chrome.mapGhostBorder,
+              : 'transparent',
           opacity: pressed ? 0.92 : 1,
         },
       ]}
     >
       <Ionicons
         name={icon}
-        size={ICON_SIZE}
+        size={MAST_ACTION_ICON_SIZE}
         color={selected ? chrome.mapGhostActiveInk : chrome.mapInk}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
       />
       {showBadge ? (
         <View
@@ -223,18 +230,14 @@ export function ExploreFloatingChrome({
         >
           <Ionicons
             name="location"
-            size={ICON_SIZE}
+            size={MAST_PIN_ICON_SIZE}
             color={chrome.mapAccent}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
           {/* Deliberately no `numberOfLines`: this chip shares a fixed-width row
-              with four icon buttons that do not scale, so on one line the text
-              box shrinks until the release total is truncated away ("4,154 /
-              4,161" reads "4,154 /..." at accessibility-extra-large and
-              "4,154..." one size up) — dropping the very number the chip exists
-              to show (explore-count-label.ts). Wrapping trades a taller chip for
-              keeping both counts at every Dynamic Type size. */}
+              with the grouped actions pill, so on one line the text box shrinks
+              until the release total is truncated away at large Dynamic Type sizes. */}
           <Text
             variant="caption"
             maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
@@ -244,16 +247,31 @@ export function ExploreFloatingChrome({
           </Text>
         </View>
 
-        <View style={styles.actions}>
-          <GhostIconButton
+        <View
+          style={[
+            styles.actionsPill,
+            floatShadow,
+            {
+              backgroundColor: chrome.mapGhostBg,
+              borderColor: chrome.mapGhostBorder,
+            },
+          ]}
+          testID="explore-mast-actions"
+        >
+          <MastActionSegment
             icon="search-outline"
             accessibilityLabel="Open search"
             onPress={() => onOpenSearch?.()}
+            edge="first"
             testID="explore-chip-search"
             chrome={chrome}
-            floatShadow={floatShadow}
           />
-          <GhostIconButton
+          <View
+            style={[styles.actionDivider, { backgroundColor: chrome.mapGhostBorder }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+          <MastActionSegment
             ref={instrumentsToggleRef}
             icon="options-outline"
             accessibilityLabel={
@@ -268,15 +286,19 @@ export function ExploreFloatingChrome({
             badgeCount={filtersActive && !instrumentsOpen ? filterCount : undefined}
             testID="explore-chip-instruments"
             chrome={chrome}
-            floatShadow={floatShadow}
           />
-          <GhostIconButton
+          <View
+            style={[styles.actionDivider, { backgroundColor: chrome.mapGhostBorder }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+          <MastActionSegment
             icon="globe-outline"
             accessibilityLabel="Reset to national view"
             onPress={onNationalView}
+            edge="last"
             testID="explore-chip-national"
             chrome={chrome}
-            floatShadow={floatShadow}
           />
         </View>
       </View>
@@ -286,16 +308,17 @@ export function ExploreFloatingChrome({
           <SpatialBar surface="map" onClear={onClearSpatial} testIDPrefix="explore-spatial-bar" />
         </View>
       ) : onLocateNearMe ? (
-        <View style={styles.nearMeRow} pointerEvents="box-none" testID="explore-near-me-row">
+        <View style={styles.spatialRow} pointerEvents="box-none" testID="explore-near-me-row">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={spatialLocating ? 'Finding your location' : 'Near me'}
             accessibilityHint="Finds documented history near your current location on this device only"
             disabled={spatialLocating}
             onPress={onLocateNearMe}
+            hitSlop={SPATIAL_PILL_HIT_SLOP}
             testID="explore-chip-near-me"
             style={({ pressed }) => [
-              styles.nearMePill,
+              styles.spatialPill,
               floatShadow,
               {
                 backgroundColor: pressed ? nearMePressedBg : nearMeBg,
@@ -308,7 +331,7 @@ export function ExploreFloatingChrome({
             ) : (
               <Ionicons
                 name="locate"
-                size={16}
+                size={SPATIAL_ICON_SIZE}
                 color={nearMeInk}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
@@ -317,7 +340,7 @@ export function ExploreFloatingChrome({
             <Text
               variant="caption"
               maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-              style={[styles.nearMeLabel, { color: nearMeInk }]}
+              style={[styles.spatialLabel, { color: nearMeInk }]}
             >
               {spatialLocating ? 'Locating...' : 'Near me'}
             </Text>
@@ -329,9 +352,10 @@ export function ExploreFloatingChrome({
               accessibilityLabel="Find a place"
               accessibilityHint="Opens place search by city, state, or ZIP code"
               onPress={onOpenSpatialBar}
+              hitSlop={SPATIAL_PILL_HIT_SLOP}
               testID="explore-chip-find-place"
               style={({ pressed }) => [
-                styles.nearMePill,
+                styles.spatialPill,
                 floatShadow,
                 {
                   backgroundColor: pressed ? chrome.mapGhostPressed : chrome.mapGhostBg,
@@ -341,7 +365,7 @@ export function ExploreFloatingChrome({
             >
               <Ionicons
                 name="location-outline"
-                size={16}
+                size={SPATIAL_ICON_SIZE}
                 color={chrome.mapInkMuted}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
@@ -349,7 +373,7 @@ export function ExploreFloatingChrome({
               <Text
                 variant="caption"
                 maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-                style={{ color: chrome.mapInk }}
+                style={[styles.spatialSecondaryLabel, { color: chrome.mapInk }]}
               >
                 Find a place
               </Text>
@@ -393,35 +417,61 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: Z_LAYER.overlay,
-    paddingHorizontal: exploreContentInset,
+    paddingHorizontal: 14,
+    gap: 8,
   },
   mastRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space['2'],
-    minHeight: MIN_TOUCH_TARGET,
+    gap: 8,
   },
   countChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
+    gap: 5,
     flexShrink: 1,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
     borderWidth: 1,
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: MAST_HEIGHT,
     justifyContent: 'center',
   },
   countInline: {
-    letterSpacing: 0.3,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.2,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
     flexShrink: 1,
   },
+  actionsPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: MAST_HEIGHT,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  actionSegment: {
+    width: MAST_ACTION_WIDTH,
+    height: MAST_HEIGHT - 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionSegmentFirst: {
+    borderTopLeftRadius: radius.full,
+    borderBottomLeftRadius: radius.full,
+  },
+  actionSegmentLast: {
+    borderTopRightRadius: radius.full,
+    borderBottomRightRadius: radius.full,
+  },
+  actionDivider: {
+    width: StyleSheet.hairlineWidth,
+    height: 18,
+  },
   sparseCoach: {
-    marginTop: space['2'],
     alignSelf: 'flex-start',
     maxWidth: '88%',
     paddingHorizontal: space['3'],
@@ -429,52 +479,45 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
   },
-  nearMeRow: {
-    marginTop: space['2'],
+  spatialRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: space['2'],
+    gap: 8,
   },
-  nearMePill: {
+  spatialPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
+    minHeight: SPATIAL_PILL_HEIGHT,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: radius.full,
     borderWidth: 1,
   },
-  nearMeLabel: {
+  spatialLabel: {
+    fontSize: 12.5,
+    lineHeight: 16,
     fontWeight: '600',
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
   },
-  spatialWrap: {
-    marginTop: space['2'],
+  spatialSecondaryLabel: {
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontWeight: '500',
+    letterSpacing: 0.1,
   },
+  spatialWrap: {},
   sparseCoachText: {
     letterSpacing: 0.2,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['2'],
-  },
-  ghostBtn: {
-    width: GHOST_SIZE,
-    height: GHOST_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
   },
   filterBadge: {
     position: 'absolute',
     top: 2,
     right: 2,
-    minWidth: 16,
-    height: 16,
+    minWidth: 15,
+    height: 15,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',

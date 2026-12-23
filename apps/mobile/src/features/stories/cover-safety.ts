@@ -16,6 +16,7 @@ import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 const FRONT_SAFE_SLUGS: ReadonlySet<string> = new Set([
   'the-count', // The first page of the Constitution.
   'buying-a-home', // A 1937 Home Owners' Loan Corporation map.
+  'nolan-wells-and-the-weight-of-no-foul-play', // 1892 Horn Island Light Station archival photo.
 ]);
 
 /** Collections whose covers are all of one safe kind. */
@@ -24,12 +25,26 @@ const FRONT_SAFE_COLLECTIONS: ReadonlySet<string> = new Set([
 ]);
 
 type Covered = Pick<StoryListItemV1, 'slug' | 'collection' | 'heroImage'>;
+type StoryCover = NonNullable<Covered['heroImage']>;
+
+/**
+ * Curated public-domain fallback covers for front-safe stories whose release record omits
+ * `heroImage`.
+ */
+const CURATED_FALLBACK_COVERS: Readonly<Record<string, StoryCover>> = {
+  'nolan-wells-and-the-weight-of-no-foul-play': {
+    url: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Mississippi_-_Horn_Island_-_DPLA_-_4469e64504bb2b910480a2babeb5a353.jpg',
+    alt: 'Historic 1892 photograph of Horn Island Light Station along the Mississippi Gulf Coast.',
+    credit:
+      'Horn Island Light Station, Mississippi, 1892. U.S. government archival photograph, public domain (National Archives, via Digital Public Library of America / Wikimedia Commons).',
+  },
+};
 
 /** The item's cover when it may be shown on a front screen, otherwise undefined. */
 export function frontSafeCover(item: Covered): Covered['heroImage'] {
-  if (!item.heroImage) return undefined;
   const safe =
     FRONT_SAFE_SLUGS.has(item.slug) ||
     (item.collection !== undefined && FRONT_SAFE_COLLECTIONS.has(item.collection.id));
-  return safe ? item.heroImage : undefined;
+  if (!safe) return undefined;
+  return item.heroImage ?? CURATED_FALLBACK_COVERS[item.slug];
 }

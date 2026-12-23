@@ -146,7 +146,7 @@ describe('StoriesHomeScreen', () => {
   });
 
   it('opens a story at its site path and offers quick jumps plus Browse rows', async () => {
-    const { getByTestId, getByText } = await render(<StoriesHomeScreen />);
+    const { getByTestId, getByText, queryByText } = await render(<StoriesHomeScreen />);
     await fireEvent.press(getByText('Buying a Home'));
     expect(mockPush).toHaveBeenCalledWith('/stories/buying-a-home');
 
@@ -156,15 +156,25 @@ describe('StoriesHomeScreen', () => {
     await fireEvent.press(getByTestId('stories-jump-themes'));
     expect(mockPush).toHaveBeenCalledWith('/themes');
 
+    expect(getByText('Inventions & Models')).toBeTruthy();
+    expect(queryByText('3D Exhibits')).toBeNull();
     await fireEvent.press(getByTestId('stories-jump-exhibits'));
     expect(mockPush).toHaveBeenCalledWith('/exhibits');
   });
 
-  it('sorts stories by Oldest and A to Z with selection haptics', async () => {
-    const { getByTestId, getAllByTestId, getByText } = await render(<StoriesHomeScreen />);
+  it('sorts stories by Oldest and A to Z with selection haptics and clean sort pills', async () => {
+    const { getByTestId, getAllByTestId, getByText, queryByText } = await render(
+      <StoriesHomeScreen />,
+    );
+
+    expect(queryByText('Sort')).toBeNull();
+    expect(getByTestId('stories-sort-newest').props.accessibilityState).toEqual({
+      checked: true,
+    });
 
     await fireEvent.press(getByTestId('stories-sort-title'));
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    expect(getByTestId('stories-sort-title').props.accessibilityState).toEqual({ checked: true });
     expect(getByTestId('stories-filtered-list')).toBeTruthy();
     expect(getByText('Sorted A to Z')).toBeTruthy();
 
@@ -176,6 +186,7 @@ describe('StoriesHomeScreen', () => {
 
     await fireEvent.press(getByTestId('stories-sort-oldest'));
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);
+    expect(getByTestId('stories-sort-oldest').props.accessibilityState).toEqual({ checked: true });
     expect(getByText('Oldest first')).toBeTruthy();
 
     const cardsOldest = getAllByTestId(/^story-card-/);

@@ -7,7 +7,7 @@
  * - "Start with one place" curated field walk rising above the fold beneath the hero
  * - Continue reading shelf (shown only for returning readers)
  * - Lead Story spotlight
- * - 3D Exhibits vitrine shelf
+ * - Inventions & Models vitrine shelf
  * - Presidents, Collections, Methodology, and quiet Memorial rows (P-01 / P-04)
  * - Quiet footer colophon with About, Methodology, and Contact links
  */
@@ -31,13 +31,13 @@ import {
   ApiStatusBanner,
   Button,
   Divider,
-  EvidenceGrade,
   LedgerRow,
   LedgerSectionLabel,
   Logo,
   MIN_TOUCH_TARGET,
   NavIcon,
   ScreenCanvas,
+  SectionActionPill,
   Text,
   brandCore,
   classifyLayoutSize,
@@ -53,6 +53,7 @@ import { useThemeName } from '@/ui/tokens';
 import { ARCHIVE_LIST_HREF } from '@/shell/mobile-nav';
 import { parseEntityId } from '@/lib/route-params';
 import { triggerLightImpact, triggerSelectionHaptic, triggerWarningHaptic } from '@/lib/haptics';
+import { evidenceLabel } from '@/lib/evidence-words';
 import {
   formatDistanceAccessibility,
   formatDistanceMiles,
@@ -90,6 +91,11 @@ function WalkCard({
   const metaLine = [stop.stepLabel, eraLabel !== 'Undated' ? eraLabel : kindLabel]
     .filter(Boolean)
     .join(' · ');
+  const sourceSummary = feature.properties.confidenceTier
+    ? evidenceLabel(feature.properties.confidenceTier, feature.properties.evidenceCount)
+    : typeof feature.properties.evidenceCount === 'number' && feature.properties.evidenceCount > 0
+      ? `${feature.properties.evidenceCount} ${feature.properties.evidenceCount === 1 ? 'source' : 'sources'}`
+      : null;
 
   return (
     <Pressable
@@ -117,7 +123,7 @@ function WalkCard({
             { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
           ]}
         >
-          <NavIcon name={navIconForEntityKind(feature.kind)} size={18} selected />
+          <NavIcon name={navIconForEntityKind(feature.kind)} size={15} selected />
         </View>
         <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.walkKicker}>
           {metaLine}
@@ -135,15 +141,31 @@ function WalkCard({
       <Text
         variant="bodySmall"
         colorRole="inkMuted"
-        numberOfLines={linesForFontScale(3, fontScale, 4)}
+        numberOfLines={linesForFontScale(2, fontScale, 3)}
         style={styles.walkSummary}
       >
         {feature.properties.oneLineStory}
       </Text>
 
       <View style={[styles.walkFooter, { borderTopColor: theme.border }]}>
-        {feature.properties.confidenceTier ? (
-          <EvidenceGrade tier={feature.properties.confidenceTier} />
+        {sourceSummary ? (
+          <View style={styles.walkSourceLine}>
+            <Ionicons
+              name="document-text-outline"
+              size={12}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
+            <Text
+              variant="caption"
+              colorRole="inkMuted"
+              numberOfLines={1}
+              style={styles.walkSourceText}
+            >
+              {sourceSummary}
+            </Text>
+          </View>
         ) : (
           <View />
         )}
@@ -153,7 +175,7 @@ function WalkCard({
           </Text>
           <Ionicons
             name="chevron-forward"
-            size={14}
+            size={13}
             color={theme.accent}
             accessibilityElementsHidden
             importantForAccessibility="no"
@@ -558,7 +580,7 @@ export function HomeScreen() {
               </View>
               <Text variant="caption" colorRole="inkMuted">
                 {walk.isCuratedDurham
-                  ? 'Four documented records within walking distance in Durham. Proximity on a map is a route, not a cause.'
+                  ? 'Four documented records within walking distance in Durham.'
                   : 'Documented places from the current release. Tap any record to inspect its claims and primary sources.'}
               </Text>
               <ScrollView
@@ -592,15 +614,16 @@ export function HomeScreen() {
                     Featured story
                   </LedgerSectionLabel>
                 </View>
-                <Button
+                <SectionActionPill
+                  icon="stories"
                   label="All stories"
-                  variant="ghost"
-                  density="compact"
+                  accessibilityLabel="See all stories"
+                  accessibilityHint="Opens the Stories reading collection"
                   onPress={() => {
                     triggerSelectionHaptic();
                     router.push('/stories');
                   }}
-                  accessibilityLabel="See all stories"
+                  testID="home-all-stories-pill"
                 />
               </View>
               <FeaturedStoryCard
@@ -610,7 +633,7 @@ export function HomeScreen() {
             </View>
           ) : null}
 
-          {/* 3D Interactive Exhibits */}
+          {/* Inventions & Models */}
           <FeaturedExhibitsShelf
             compact
             onOpenExhibit={(entityId) => {
@@ -872,7 +895,7 @@ const styles = StyleSheet.create({
     paddingVertical: space['1'],
   },
   walkCard: {
-    width: 264,
+    width: 224,
     borderWidth: StyleSheet.hairlineWidth,
     borderTopWidth: 2,
     borderRadius: radius.none,
@@ -886,8 +909,8 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   walkEmblem: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
@@ -895,25 +918,45 @@ const styles = StyleSheet.create({
   },
   walkKicker: {
     flex: 1,
+    fontSize: 11,
+    lineHeight: 15,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   walkTitle: {
     flexShrink: 1,
+    fontSize: 15,
+    lineHeight: 20,
   },
   walkSummary: {
     flex: 1,
+    fontSize: 13,
+    lineHeight: 18,
   },
   walkFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space['2'],
     paddingTop: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  walkSourceLine: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  walkSourceText: {
+    flexShrink: 1,
+    fontSize: 11.5,
+    lineHeight: 15,
   },
   walkOpenCue: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
     gap: 2,
   },
   groupedPlate: {

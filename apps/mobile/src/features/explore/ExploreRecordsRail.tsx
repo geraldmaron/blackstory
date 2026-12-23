@@ -23,7 +23,6 @@ import {
   linesForFontScale,
   NavIcon,
   navIconForEntityKind,
-  RecordMeter,
   Text,
   space,
   radius,
@@ -144,7 +143,7 @@ const RecordRow = memo(function RecordRow({
           styles.kindGlyph,
           {
             borderColor: selected ? theme.accent : theme.border,
-            borderWidth: selected ? 1 : StyleSheet.hairlineWidth,
+            borderWidth: 1,
             backgroundColor: theme.surfaceRaised,
           },
         ]}
@@ -152,7 +151,12 @@ const RecordRow = memo(function RecordRow({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <NavIcon name={navIconForEntityKind(feature.kind)} size={18} selected={selected} />
+        <NavIcon
+          name={navIconForEntityKind(feature.kind)}
+          size={16}
+          color={theme.accent}
+          selected={selected}
+        />
       </View>
       <View style={styles.rowText}>
         <View style={styles.rowTitleLine}>
@@ -176,19 +180,42 @@ const RecordRow = memo(function RecordRow({
           ) : null}
         </View>
         {story.caption ? (
-          <Text variant="caption" colorRole="inkMuted" numberOfLines={titleLines}>
+          <Text
+            variant="caption"
+            colorRole="inkMuted"
+            numberOfLines={titleLines}
+            style={styles.rowMeta}
+          >
             {story.caption}
           </Text>
         ) : null}
         {snippet ? (
-          <Text variant="caption" colorRole="ink" numberOfLines={titleLines}>
+          <Text
+            variant="caption"
+            colorRole="ink"
+            numberOfLines={titleLines}
+            style={styles.rowSummary}
+          >
             {snippet}
           </Text>
         ) : null}
-        {/* The grade in words; the bars beside the row are its glyph. */}
-        <Text variant="caption" colorRole="inkMuted">
-          {evidenceLabel(story.confidenceTier, story.sourceCount)}
-        </Text>
+        <View style={styles.evidenceLine} testID="explore-record-evidence-line">
+          <Ionicons
+            name="document-text-outline"
+            size={12}
+            color={theme.inkMuted}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+          <Text
+            variant="caption"
+            colorRole="inkMuted"
+            numberOfLines={titleLines}
+            style={styles.rowMeta}
+          >
+            {evidenceLabel(story.confidenceTier, story.sourceCount)}
+          </Text>
+        </View>
       </View>
       <View style={styles.rowTrailing}>
         {selected ? (
@@ -203,11 +230,6 @@ const RecordRow = memo(function RecordRow({
             importantForAccessibility="no-hide-descendants"
           />
         ) : null}
-        <RecordMeter
-          tier={story.confidenceTier}
-          {...(story.sourceCount !== undefined ? { sourceCount: story.sourceCount } : {})}
-          decorative
-        />
         <Ionicons
           name="chevron-forward"
           size={16}
@@ -666,7 +688,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -684,6 +706,23 @@ const styles = StyleSheet.create({
   rowTitle: {
     flex: 1,
     flexShrink: 1,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  rowSummary: {
+    fontSize: 12.5,
+    lineHeight: 17,
+  },
+  rowMeta: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    flexShrink: 1,
+  },
+  evidenceLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 1,
   },
   distancePill: {
     paddingHorizontal: space['2'],

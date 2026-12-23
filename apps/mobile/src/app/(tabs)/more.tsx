@@ -51,7 +51,7 @@ const QUICK_DESTINATIONS: readonly QuickDestination[] = [
   },
   {
     id: 'exhibits',
-    title: '3D Exhibits',
+    title: 'Inventions & Models',
     summary: 'Interactive patent models and spatial plates',
     icon: 'artifact',
     route: '/exhibits',

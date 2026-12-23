@@ -45,6 +45,7 @@ export {
 } from './EntityMark';
 export { Logo, logoClearSpaceDp, type LogoProps } from './Logo';
 export { ListRow, type ListRowProps, type ListRowDensity } from './ListRow';
+export { SectionActionPill, type SectionActionPillProps } from './SectionActionPill';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export {
   ScreenCanvas,

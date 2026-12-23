@@ -78,7 +78,7 @@ describe('MoreScreen', () => {
     expect(featuredStyle.overflow).toBe('hidden');
 
     expect(getByText('Saved & recent')).toBeTruthy();
-    expect(getByText('3D Exhibits')).toBeTruthy();
+    expect(getByText('Inventions & Models')).toBeTruthy();
     expect(getByText('Watch the opening')).toBeTruthy();
     expect(getByText('Support & contact')).toBeTruthy();
 
@@ -110,7 +110,7 @@ describe('MoreScreen', () => {
   it('routes featured destinations and switches appearance preference', async () => {
     const { getByText, getByTestId } = await render(<MoreScreen />);
 
-    await fireEvent.press(getByText('3D Exhibits'));
+    await fireEvent.press(getByText('Inventions & Models'));
     expect(mockPush).toHaveBeenCalledWith('/exhibits');
 
     await fireEvent.press(getByText('Support & contact'));

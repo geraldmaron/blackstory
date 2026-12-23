@@ -1,24 +1,22 @@
 /**
- * History / search result row: kind glyph, KIND · ERA slug, title, one story line,
- * copper "Show on map". Compact Ledger density — no fact-grid wall or numbered index.
+ * History / search result row: kind glyph, uppercase KIND · ERA · STATUS kicker,
+ * 15px bold title, 2-line summary, quiet inline source line, and compact Map pill.
  *
- * The row draws the shared evidence meter when the result carries a grade. A search row used to
- * be the one place in the app that showed a record with no assessment beside it, which asked the
- * reader to weigh a result while withholding how well it is sourced. The meter here is the same
- * component and the same vocabulary Explore's rail and the record page use, so a record reads the
- * same wherever it appears. A grade is an assessment; the banned per-record COUNT stays off the
- * search contract entirely (`packages/public-contracts/src/v1/search.ts`).
+ * The row draws the evidence grade in plain words beside a subtle document icon
+ * when the result carries a grade, so a record reads the same wherever it appears
+ * without the 3-bar meter. A grade is an assessment; the banned per-record COUNT
+ * stays off the search contract entirely (`packages/public-contracts/src/v1/search.ts`).
  */
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { type ConfidenceTier } from '@repo/public-contracts/evidence';
-import { evidenceMeterLabel } from '@/lib/evidence-words';
+import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
 import {
-  Button,
   Divider,
-  LedgerRow,
+  linesForFontScale,
+  MIN_TOUCH_TARGET,
   NavIcon,
   navIconForEntityKind,
-  EvidenceGrade,
   Text,
   radius,
   space,
@@ -28,6 +26,7 @@ import { recordEraLabel, recordKindLabel, recordStatusLabel } from '../record-fa
 import type { SearchResultV1 } from './search-contracts';
 
 const KIND_TILE_SIZE = 36;
+const MAP_PILL_HIT_SLOP = { top: 9, bottom: 9, left: 6, right: 6 } as const;
 
 export interface SearchResultCardProps {
   readonly id: string;
@@ -100,6 +99,7 @@ export function SearchResultCard({
   position,
 }: SearchResultCardProps) {
   const theme = useThemeColors();
+  const { fontScale } = useWindowDimensions();
   const body = summary?.trim() || explanation;
   const kindLabel = recordKindLabel(kind);
   const eraLabel = recordEraLabel({ eraBuckets: eraBuckets ?? [] });
@@ -111,106 +111,245 @@ export function SearchResultCard({
   const accessibilitySlug = [distanceA11y, kindLabel, eraLabel, statusLabel]
     .filter(Boolean)
     .join(', ');
-  // The row is one accessible element, so the meter is decorative and the sentence it would have
-  // spoken is composed into the row's own label — the same handling Explore's rail uses. Nesting a
-  // second accessible node inside the row would drop that sentence, not add it.
+  // The row is one accessible element, so the inline source line is decorative when spoken on the
+  // row and the sentence it represents is composed into the row's own label.
   const evidenceSentence =
     confidenceTier !== undefined ? ` ${evidenceMeterLabel(confidenceTier)}.` : '';
   const positionSentence = position
     ? ` ${position.index + 1} of ${position.total}${position.partial ? ' loaded' : ''}.`
     : '';
+  const accessibilityLabel = `${displayName}. ${accessibilitySlug}. ${body}${evidenceSentence}${positionSentence}`;
+  const hasFooterRow = Boolean(onShowOnMap);
+
+  const evidenceLine =
+    confidenceTier !== undefined ? (
+      <View
+        style={styles.evidenceLine}
+        testID="search-result-evidence-meter"
+        accessibilityElementsHidden={hasFooterRow}
+        importantForAccessibility={hasFooterRow ? 'no-hide-descendants' : 'auto'}
+      >
+        <Ionicons
+          name="document-text-outline"
+          size={12}
+          color={theme.inkMuted}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+        <Text variant="caption" colorRole="inkMuted" style={styles.evidenceText}>
+          {evidenceLabel(confidenceTier)}
+        </Text>
+      </View>
+    ) : null;
+
+  const mainContent = (
+    <View style={styles.row}>
+      <View
+        style={[
+          styles.kindTile,
+          { borderColor: theme.border, backgroundColor: theme.surfaceRaised },
+        ]}
+        testID="search-result-kind-tile"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <NavIcon name={navIconForEntityKind(kind)} size={17} color={theme.accent} />
+      </View>
+      <View style={styles.textColumn}>
+        {slug || distanceLabel ? (
+          <View style={styles.kickerRow}>
+            {slug ? (
+              <Text
+                variant="meta"
+                colorRole="inkMuted"
+                numberOfLines={linesForFontScale(1, fontScale)}
+                style={styles.kicker}
+              >
+                {slug}
+              </Text>
+            ) : (
+              <View />
+            )}
+            {distanceLabel ? (
+              <View
+                style={[
+                  styles.distanceBadge,
+                  { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
+                ]}
+                testID="search-result-distance"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                  {distanceLabel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+        <Text
+          variant="bodyEmphasis"
+          numberOfLines={linesForFontScale(2, fontScale, 4)}
+          style={styles.title}
+        >
+          {displayName}
+        </Text>
+        <Text
+          variant="bodySmall"
+          colorRole="inkMuted"
+          numberOfLines={linesForFontScale(2, fontScale, 4)}
+          style={styles.summary}
+        >
+          {body}
+        </Text>
+        {!hasFooterRow ? evidenceLine : null}
+      </View>
+      {onPress ? (
+        <Ionicons
+          name="chevron-forward"
+          size={16}
+          color={theme.inkSubtle}
+          style={styles.chevron}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      ) : null}
+    </View>
+  );
 
   return (
     <View>
-      <LedgerRow
-        title={displayName}
-        slug={slug}
-        summary={body}
-        leading={
-          <View
-            style={[
-              styles.kindTile,
-              { borderColor: theme.border, backgroundColor: theme.surfaceRaised },
-            ]}
-            testID="search-result-kind-tile"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <NavIcon name={navIconForEntityKind(kind)} size={18} />
-          </View>
-        }
-        onPress={onPress ? () => onPress(id) : undefined}
-        {...(confidenceTier !== undefined || distanceLabel
-          ? {
-              // The grade as its glyph and its words, plus honest distance for sited nearby records.
-              secondaryAction: (
-                <View style={styles.secondaryMeta}>
-                  {distanceLabel ? (
-                    <View
-                      style={[
-                        styles.distanceBadge,
-                        { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
-                      ]}
-                      testID="search-result-distance"
-                      accessibilityElementsHidden
-                      importantForAccessibility="no-hide-descendants"
-                    >
-                      <Text variant="meta" colorRole="accent" style={styles.distanceText}>
-                        {distanceLabel}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {confidenceTier !== undefined ? (
-                    <View testID="search-result-evidence-meter">
-                      <EvidenceGrade tier={confidenceTier} />
-                    </View>
-                  ) : null}
-                </View>
-              ),
-            }
-          : {})}
-        showChevron={Boolean(onPress)}
-        accessibilityLabel={`${displayName}. ${accessibilitySlug}. ${body}${evidenceSentence}${positionSentence}`}
-        showDivider={!onShowOnMap}
-      />
+      {onPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          onPress={() => onPress(id)}
+          android_ripple={{ color: theme.border }}
+          style={({ pressed }) => [
+            styles.cardPressable,
+            hasFooterRow ? styles.cardPressableWithFooter : null,
+            { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
+          ]}
+        >
+          {mainContent}
+        </Pressable>
+      ) : (
+        <View
+          accessibilityLabel={accessibilityLabel}
+          style={[styles.cardPressable, hasFooterRow ? styles.cardPressableWithFooter : null]}
+        >
+          {mainContent}
+        </View>
+      )}
       {onShowOnMap ? (
-        <>
-          <View style={styles.secondary}>
-            <Button
-              label="Show on map"
-              variant="ghost"
-              density="compact"
-              accessibilityLabel={`Show ${displayName} on map`}
-              onPress={() => onShowOnMap(id, kind)}
+        <View style={styles.footerRow}>
+          {evidenceLine ?? <View />}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Show ${displayName} on map`}
+            onPress={() => onShowOnMap(id, kind)}
+            hitSlop={MAP_PILL_HIT_SLOP}
+            testID="search-result-map-pill"
+            style={({ pressed }) => [
+              styles.mapPill,
+              {
+                borderColor: theme.borderControl,
+                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+              },
+            ]}
+          >
+            <Ionicons
+              name="location-outline"
+              size={12}
+              color={theme.accent}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
             />
-          </View>
-          <Divider />
-        </>
+            <Text variant="caption" colorRole="ink" style={styles.mapPillLabel}>
+              Map
+            </Text>
+          </Pressable>
+        </View>
       ) : null}
+      <Divider />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  cardPressable: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    paddingHorizontal: space['3'],
+    paddingVertical: 12,
+  },
+  cardPressableWithFooter: {
+    paddingBottom: 6,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space['2'],
+  },
   kindTile: {
     width: KIND_TILE_SIZE,
     height: KIND_TILE_SIZE,
     borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 2,
+    flexShrink: 0,
   },
-  secondaryMeta: {
+  textColumn: {
+    flex: 1,
+    gap: 3,
+    minWidth: 0,
+  },
+  kickerRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: space['2'],
+  },
+  kicker: {
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
+  title: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '700',
+  },
+  summary: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  chevron: {
+    marginTop: 4,
+    flexShrink: 0,
+  },
+  evidenceLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+    flexShrink: 1,
+  },
+  evidenceText: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    flexShrink: 1,
   },
   distanceBadge: {
     paddingHorizontal: space['2'],
     paddingVertical: 2,
     borderRadius: radius.full,
     borderWidth: 1,
+    flexShrink: 0,
   },
   distanceText: {
     fontVariant: ['tabular-nums'],
@@ -218,12 +357,30 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  secondary: {
-    alignItems: 'flex-start',
-    // LedgerRow text column starts at paddingHorizontal (12) + kindTile (36) + gap (8) = 56.
-    // Compact ghost Button adds paddingHorizontal (12), so paddingLeft = 44 aligns the label flush.
-    paddingLeft: KIND_TILE_SIZE + space['2'],
-    paddingBottom: space['1'],
-    marginTop: -space['1'],
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+    paddingLeft: space['3'] + KIND_TILE_SIZE + space['2'],
+    paddingRight: space['3'],
+    paddingBottom: 12,
+  },
+  mapPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minHeight: 26,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  mapPillLabel: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '600',
   },
 });

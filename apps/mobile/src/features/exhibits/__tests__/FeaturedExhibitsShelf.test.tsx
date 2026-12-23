@@ -10,10 +10,11 @@ import { FeaturedExhibitsShelf } from '../FeaturedExhibitsShelf';
 import { FEATURED_EXHIBITS } from '../catalog';
 
 const mockPush = jest.fn();
+const mockSetOptions = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
-  useNavigation: () => ({ setOptions: jest.fn() }),
+  useNavigation: () => ({ setOptions: mockSetOptions }),
 }));
 
 jest.mock('react-native-safe-area-context', () => {
@@ -45,8 +46,9 @@ describe('FeaturedExhibitsShelf', () => {
   it('renders all three bundled Blender exhibits on ink vitrine plates with crop marks', async () => {
     const screen = await render(<FeaturedExhibitsShelf />);
 
-    expect(screen.getByText('3D Exhibits')).toBeTruthy();
+    expect(screen.getByText('Inventions & Models')).toBeTruthy();
     expect(screen.getByText('See all')).toBeTruthy();
+    expect(screen.queryByText('3D Exhibits')).toBeNull();
 
     for (const item of FEATURED_EXHIBITS) {
       expect(screen.getByText(item.title)).toBeTruthy();
@@ -80,7 +82,7 @@ describe('FeaturedExhibitsShelf', () => {
   it('navigates to /exhibits when tapping See all', async () => {
     const screen = await render(<FeaturedExhibitsShelf />);
 
-    await fireEvent.press(screen.getByLabelText('See all 3D exhibits'));
+    await fireEvent.press(screen.getByLabelText('See all inventions and models'));
     expect(mockPush).toHaveBeenCalledWith('/exhibits');
   });
 
@@ -94,7 +96,7 @@ describe('FeaturedExhibitsShelf', () => {
     await fireEvent.press(screen.getByTestId('featured-exhibit-card-traffic-signal'));
     expect(onOpenExhibit).toHaveBeenCalledWith('inv_morgan_traffic_signal');
 
-    await fireEvent.press(screen.getByLabelText('See all 3D exhibits'));
+    await fireEvent.press(screen.getByLabelText('See all inventions and models'));
     expect(onOpenAll).toHaveBeenCalledTimes(1);
     expect(mockPush).not.toHaveBeenCalled();
   });
@@ -103,13 +105,21 @@ describe('FeaturedExhibitsShelf', () => {
 describe('ExhibitsGalleryScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    mockSetOptions.mockClear();
   });
 
   it('renders all three live interactive exhibits and opens full sourced records', async () => {
     const screen = await render(<ExhibitsGalleryScreen isOnline={false} />);
 
-    expect(screen.getByText('Spatial Exhibits')).toBeTruthy();
+    expect(mockSetOptions).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Inventions & Models',
+        headerTitle: 'Inventions & Models',
+      }),
+    );
     expect(screen.getByText('Patent & spatial models')).toBeTruthy();
+    expect(screen.getByText('Inventions & Models')).toBeTruthy();
+    expect(screen.queryByText('3D Exhibits')).toBeNull();
     expect(screen.queryByText('Blender Exhibits')).toBeNull();
     expect(screen.getByTestId('cabinet-bed-exhibit')).toBeTruthy();
     expect(screen.getByTestId('traffic-signal-exhibit')).toBeTruthy();

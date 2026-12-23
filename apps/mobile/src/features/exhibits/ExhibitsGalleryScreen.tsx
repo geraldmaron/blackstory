@@ -32,8 +32,8 @@ export function ExhibitsGalleryScreen({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: '3D Exhibits',
-      headerTitle: '3D Exhibits',
+      title: 'Inventions & Models',
+      headerTitle: 'Inventions & Models',
       headerBackTitle: 'Archive',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
@@ -52,8 +52,8 @@ export function ExhibitsGalleryScreen({
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} testID="exhibits-gallery-screen">
         <ScreenHeader
-          kicker="Spatial Exhibits"
-          title="Patent & spatial models"
+          kicker="Patent & spatial models"
+          title="Inventions & Models"
           dek="Interactive 3D patent models and spatial plates rendered from primary filings and historical records."
           dense={false}
         />

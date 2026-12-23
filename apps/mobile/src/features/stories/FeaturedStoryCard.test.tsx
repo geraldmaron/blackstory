@@ -1,8 +1,8 @@
 /**
- * FeaturedStoryCard — flat-matte editorial plate with cover-safe `ExhibitFrame` + `Receipt`
- * when cleared, resized Wikimedia Commons thumbnails with original-URL fallback, dignified
- * text-led broadsheet plate with copper accent bar otherwise, light impact haptic on press,
- * and Dynamic Type scaling.
+ * FeaturedStoryCard — flat-matte editorial plate with compact horizontal cover frame when
+ * front-safe, resized Wikimedia Commons thumbnails with original-URL fallback, dignified text-led
+ * broadsheet plate with copper accent bar otherwise, light impact haptic on press, and Dynamic
+ * Type scaling.
  */
 import * as Haptics from 'expo-haptics';
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
@@ -84,19 +84,19 @@ describe('FeaturedStoryCard', () => {
     resetTestWindowSize();
   });
 
-  it('renders a framed archival cover, resized Commons thumbnail, and credit receipt', async () => {
+  it('renders a compact horizontal cover frame with resized Commons thumbnail and no multi-line credit dump', async () => {
     const onPress = jest.fn();
-    const { getByTestId, getByText, queryByTestId } = await render(
+    const { getByTestId, getByText, queryByTestId, queryByText } = await render(
       <FeaturedStoryCard story={COVER_SAFE_STORY} onPress={onPress} />,
     );
 
     expect(getByTestId('featured-story-cover-frame')).toBeTruthy();
-    expect(getByTestId('exhibit-crop-marks', { includeHiddenElements: true })).toBeTruthy();
     expect(getByTestId('expo-image')).toBeTruthy();
     expect(mockExpoImageProps[0]?.source).toBe(
       'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Constitution_of_the_United_States.jpg/960px-Constitution_of_the_United_States.jpg',
     );
-    expect(getByText('National Archives and Records Administration')).toBeTruthy();
+    expect(queryByTestId('exhibit-crop-marks', { includeHiddenElements: true })).toBeNull();
+    expect(queryByText('National Archives and Records Administration')).toBeNull();
     expect(queryByTestId('featured-story-accent-bar', { includeHiddenElements: true })).toBeNull();
 
     expect(getByTestId('featured-story-title')).toBeTruthy();
@@ -157,6 +157,6 @@ describe('FeaturedStoryCard', () => {
     const { getByTestId } = await render(
       <FeaturedStoryCard story={TEXT_ONLY_STORY} onPress={jest.fn()} />,
     );
-    expect(getByTestId('featured-story-summary').props.numberOfLines).toBeGreaterThan(3);
+    expect(getByTestId('featured-story-summary').props.numberOfLines).toBeGreaterThan(2);
   });
 });

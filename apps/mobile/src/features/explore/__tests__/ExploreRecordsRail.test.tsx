@@ -216,8 +216,8 @@ describe('ExploreRecordsRail', () => {
     expect(pillStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
   });
 
-  it('frames row kind emblems in a 34x34 tile that highlights in copper when selected', async () => {
-    const { getAllByTestId } = await render(
+  it('frames row kind emblems in a 34x34 warm tinted tile and shows quiet inline evidence without bars', async () => {
+    const { getAllByTestId, getByText, queryByLabelText } = await render(
       <ExploreRecordsRail
         features={[feature('ent_a', 'Howard Theatre'), feature('ent_b', 'Lincoln Theatre')]}
         selectedId="ent_a"
@@ -232,7 +232,18 @@ describe('ExploreRecordsRail', () => {
     expect(selectedStyle.height).toBe(34);
     expect(selectedStyle.borderColor).toBe(themeColors.light.accent);
     expect(selectedStyle.borderWidth).toBe(1);
+    expect(selectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
     expect(unselectedStyle.borderColor).toBe(themeColors.light.border);
+    expect(unselectedStyle.borderWidth).toBe(1);
+    expect(unselectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+
+    const evidenceLines = getAllByTestId('explore-record-evidence-line', {
+      includeHiddenElements: true,
+    });
+    expect(evidenceLines).toHaveLength(2);
+    expect(evidenceLines[0]).toHaveTextContent(/Well evidenced · 2 sources/);
+    expect(getByText('Howard Theatre')).toBeTruthy();
+    expect(queryByLabelText(/^Evidence:/)).toBeNull();
   });
 });
 

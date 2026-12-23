@@ -2,12 +2,11 @@
  * Featured story plate for the Stories tab home (docs/ui/DESIGN.md sections 7.3, 9.3).
  *
  * Renders on a flat-matte archival surface plate with a 2px ink top rule:
- * - Front-safe cover present: 16:10 archival cover inside `ExhibitFrame` (compact crop marks,
- *   visible credit receipt), followed by mono ERA · PLACE, Outfit headline, Newsreader dek, and
- *   a copper "Read story" action row.
+ * - Front-safe cover present: crisp 168pt horizontal cover frame across the top of the card with a
+ *   1px bottom hairline, followed by a tidy metadata kicker line, 18px Outfit headline, 2-line
+ *   Newsreader dek, and a compact copper read pill. Full image credits belong inside the reader.
  * - No front-safe cover: authoritative text-led editorial broadsheet plate with a 3px copper
- *   vertical accent bar, mono FEATURED CHAPTER + ERA · PLACE strip, Outfit headline, Newsreader
- *   dek, and copper "Read story" action row. Zero harm imagery is ever shown on the front index.
+ *   vertical accent bar. Zero harm imagery is ever shown on the front index.
  */
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,10 +15,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import {
   EntityMark,
-  ExhibitFrame,
   MIN_TOUCH_TARGET,
-  NavIcon,
-  Receipt,
   Text,
   linesForFontScale,
   radius,
@@ -70,7 +66,7 @@ function FeaturedCoverImage({
     styles.coverFrame,
     {
       backgroundColor: theme.surfaceRaised,
-      borderColor: theme.border,
+      borderBottomColor: theme.border,
     },
   ];
 
@@ -83,7 +79,7 @@ function FeaturedCoverImage({
   }
 
   return (
-    <View style={frameStyle}>
+    <View style={frameStyle} testID="featured-story-cover-frame">
       {!isLoaded ? (
         <View
           accessibilityElementsHidden
@@ -130,40 +126,65 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
     <View style={styles.copyColumn}>
       <View style={styles.metaStrip} testID="featured-story-meta">
         {!cover ? (
-          <View style={styles.metaPill}>
-            <View style={styles.iconSlot}>
-              <NavIcon name="story" size={13} color={theme.accent} />
-            </View>
-            <Text variant="meta" colorRole="accent" style={styles.kicker}>
-              {kickerLabel}
-            </Text>
-          </View>
+          <Text variant="meta" colorRole="accent" style={styles.kickerText}>
+            {kickerLabel}
+          </Text>
+        ) : null}
+        {!cover && (era || page.placeLabel) ? (
+          <Text
+            variant="meta"
+            colorRole="inkMuted"
+            style={styles.metaText}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            ·
+          </Text>
         ) : null}
         {era ? (
-          <View style={styles.metaPill}>
-            <View style={styles.iconSlot}>
-              <NavIcon name="time" size={13} color={theme.inkMuted} />
-            </View>
+          <View style={styles.metaItem}>
+            <Ionicons
+              name="calendar-outline"
+              size={12}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <Text
               variant="meta"
               colorRole="inkMuted"
               numberOfLines={linesForFontScale(1, fontScale, 2)}
-              style={styles.metaSlug}
+              style={styles.metaText}
             >
               {era}
             </Text>
           </View>
         ) : null}
+        {era && page.placeLabel ? (
+          <Text
+            variant="meta"
+            colorRole="inkMuted"
+            style={styles.metaText}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            ·
+          </Text>
+        ) : null}
         {page.placeLabel ? (
-          <View style={styles.metaPill}>
-            <View style={styles.iconSlot}>
-              <NavIcon name="place" size={13} color={theme.inkMuted} />
-            </View>
+          <View style={styles.metaItem}>
+            <Ionicons
+              name="location-outline"
+              size={12}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <Text
               variant="meta"
               colorRole="inkMuted"
               numberOfLines={linesForFontScale(1, fontScale, 2)}
-              style={styles.metaSlug}
+              style={styles.metaText}
             >
               {page.placeLabel}
             </Text>
@@ -174,7 +195,8 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
       <Text
         variant="headline"
         isHeading
-        numberOfLines={linesForFontScale(3, fontScale, 5)}
+        numberOfLines={linesForFontScale(2, fontScale, 4)}
+        style={styles.headline}
         testID="featured-story-title"
       >
         {page.title}
@@ -184,7 +206,8 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
         <Text
           variant="editorial"
           colorRole="inkMuted"
-          numberOfLines={linesForFontScale(3, fontScale, 5)}
+          numberOfLines={linesForFontScale(2, fontScale, 4)}
+          style={styles.dek}
           testID="featured-story-summary"
         >
           {page.summary}
@@ -192,21 +215,26 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
       ) : null}
 
       <View style={[styles.ctaRow, { borderTopColor: theme.border }]}>
-        <View style={styles.ctaLead}>
-          <View style={styles.iconSlot}>
-            <NavIcon name="story" size={14} color={theme.accent} />
-          </View>
+        <View
+          style={[
+            styles.ctaPill,
+            {
+              backgroundColor: theme.surfaceSunken,
+              borderColor: theme.border,
+            },
+          ]}
+        >
           <Text variant="caption" colorRole="accent" style={styles.ctaText}>
             {readLabel}
           </Text>
+          <Ionicons
+            name="chevron-forward"
+            size={13}
+            color={theme.accent}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
         </View>
-        <Ionicons
-          name="chevron-forward"
-          size={15}
-          color={theme.accent}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-        />
       </View>
     </View>
   );
@@ -228,21 +256,14 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
       testID="featured-story-card"
     >
       {cover ? (
-        <View style={styles.coverLayout}>
-          <ExhibitFrame
-            kind="photograph"
-            variant="compact"
-            receipt={<Receipt source={cover.credit} />}
-            testID="featured-story-cover-frame"
-          >
-            <FeaturedCoverImage
-              url={cover.url}
-              width={cover.width}
-              alt={cover.alt}
-              title={page.title}
-            />
-          </ExhibitFrame>
-          {editorialBody}
+        <View>
+          <FeaturedCoverImage
+            url={cover.url}
+            width={cover.width}
+            alt={cover.alt}
+            title={page.title}
+          />
+          <View style={styles.coverBody}>{editorialBody}</View>
         </View>
       ) : (
         <View style={styles.textPlateLayout} testID="featured-story-text-plate">
@@ -265,23 +286,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.none,
     borderWidth: StyleSheet.hairlineWidth,
     borderTopWidth: 2,
-    padding: space['4'],
-  },
-  coverLayout: {
-    gap: space['3'],
+    overflow: 'hidden',
   },
   coverFrame: {
     width: '100%',
-    aspectRatio: 16 / 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    height: 168,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  coverBody: {
+    padding: 14,
   },
   textPlateLayout: {
     flexDirection: 'row',
     alignItems: 'stretch',
     gap: space['3'],
+    padding: 14,
   },
   accentBar: {
     width: 3,
@@ -289,52 +311,63 @@ const styles = StyleSheet.create({
   },
   copyColumn: {
     flex: 1,
-    gap: space['2'],
+    gap: 6,
   },
   metaStrip: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    columnGap: space['3'],
+    columnGap: 6,
     rowGap: space['1'],
   },
-  metaPill: {
+  metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'],
     flexShrink: 1,
   },
-  iconSlot: {
-    width: 16,
-    height: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  kicker: {
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-  },
-  metaSlug: {
+  kickerText: {
+    fontSize: 11,
+    lineHeight: 15,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
+  },
+  metaText: {
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
     flexShrink: 1,
+  },
+  headline: {
+    fontSize: 18,
+    lineHeight: 23,
+    fontWeight: '700',
+  },
+  dek: {
+    fontSize: 13.5,
+    lineHeight: 19,
   },
   ctaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginTop: space['1'],
     paddingTop: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  ctaLead: {
+  ctaPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'],
+    paddingHorizontal: space['3'],
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   ctaText: {
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    letterSpacing: 0.3,
   },
 });

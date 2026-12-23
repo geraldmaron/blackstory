@@ -14,7 +14,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { TransportError } from '@/data';
 import type { MapFeatureCollection } from '@/features/map/demoMapSource';
 import { resetSpatialState } from '@/lib/spatial';
-import { MIN_TOUCH_TARGET } from '@/ui';
+import { MIN_TOUCH_TARGET, radius } from '@/ui';
 import { SearchScreen } from '../SearchScreen';
 import {
   buildRuntime,
@@ -156,8 +156,16 @@ describe('SearchScreen — result rendering', () => {
     resolveNext(page());
 
     const chip = await waitFor(() => getByLabelText('People'));
-    const chipStyle = StyleSheet.flatten(chip.props.style);
-    expect(chipStyle.minHeight).toBe(MIN_TOUCH_TARGET);
+    const chipStyle = StyleSheet.flatten(
+      typeof chip.props.style === 'function'
+        ? chip.props.style({ pressed: false })
+        : chip.props.style,
+    );
+    expect(chipStyle.minHeight).toBe(32);
+    expect(chipStyle.borderRadius).toBe(radius.full);
+    expect(
+      (chipStyle.minHeight as number) + chip.props.hitSlop.top + chip.props.hitSlop.bottom,
+    ).toBeGreaterThanOrEqual(44);
     // The label-only "All" chip was 31pt wide on the simulator.
     expect(chipStyle.minWidth).toBe(MIN_TOUCH_TARGET);
     // jest-expo runs as iOS, where this control used to be hidden in favor of the native glyph.
@@ -353,8 +361,20 @@ describe('SearchScreen — era filter, lenses, and map-only facet notice', () =>
     expect(getByText('Hayti Heritage Center')).toBeTruthy();
     expect(queryByText('Houston Landmark')).toBeNull();
 
-    await fireEvent.press(getByLabelText('Show filtered records on map'));
+    const headerMapPill = getByTestId('search-show-on-map-pill');
+    expect(headerMapPill).toHaveTextContent(/Show on map/);
+    const headerMapPillStyle = StyleSheet.flatten(
+      typeof headerMapPill.props.style === 'function'
+        ? headerMapPill.props.style({ pressed: false })
+        : headerMapPill.props.style,
+    );
+    expect(headerMapPillStyle.minHeight).toBe(30);
+    expect(headerMapPillStyle.borderRadius).toBe(radius.full);
+    await fireEvent.press(headerMapPill);
     expect(onShowFilteredMap).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(getByLabelText('Show filtered records on map'));
+    expect(onShowFilteredMap).toHaveBeenCalledTimes(2);
 
     await fireEvent.press(getByText('Clear all'));
     expect(onFiltersChange).toHaveBeenCalledWith({});
@@ -580,10 +600,25 @@ describe('SearchScreen — always-visible sort & filter toolbar', () => {
     expect(queryByTestId('search-filters-panel')).toBeNull();
 
     const toggle = getByTestId('search-filters-toggle');
-    expect(StyleSheet.flatten(toggle.props.style).minHeight).toBe(MIN_TOUCH_TARGET);
-    expect(StyleSheet.flatten(getByTestId('search-sort-alpha').props.style).minHeight).toBe(
-      MIN_TOUCH_TARGET,
+    const toggleStyle = StyleSheet.flatten(
+      typeof toggle.props.style === 'function'
+        ? toggle.props.style({ pressed: false })
+        : toggle.props.style,
     );
+    expect(toggleStyle.minHeight).toBe(34);
+    expect(toggleStyle.borderRadius).toBe(radius.full);
+    expect(
+      (toggleStyle.minHeight as number) + toggle.props.hitSlop.top + toggle.props.hitSlop.bottom,
+    ).toBeGreaterThanOrEqual(44);
+
+    const alphaSort = getByTestId('search-sort-alpha');
+    const alphaStyle = StyleSheet.flatten(
+      typeof alphaSort.props.style === 'function'
+        ? alphaSort.props.style({ pressed: false })
+        : alphaSort.props.style,
+    );
+    expect(alphaStyle.minHeight).toBe(34);
+    expect(alphaStyle.borderRadius).toBe(radius.full);
 
     // Open the inline Filters panel and apply Evidence grade (Strong) + State (PA).
     await fireEvent.press(toggle);
@@ -593,14 +628,18 @@ describe('SearchScreen — always-visible sort & filter toolbar', () => {
     expect(getByText('Partial')).toBeTruthy();
 
     await fireEvent.press(getByTestId('search-panel-confidence-high'));
-    expect(getByText('Filters (1)')).toBeTruthy();
+    expect(getByTestId('search-filters-badge', { includeHiddenElements: true })).toHaveTextContent(
+      '1',
+    );
     expect(getByText('Allen Chapel AME')).toBeTruthy();
     expect(getByText('National Museum of African American History')).toBeTruthy();
     expect(queryByText('Zora Neale Hurston House')).toBeNull();
     expect(queryByText('Banneker Marker')).toBeNull();
 
     await fireEvent.press(getByTestId('search-panel-state-PA'));
-    expect(getByText('Filters (2)')).toBeTruthy();
+    expect(getByTestId('search-filters-badge', { includeHiddenElements: true })).toHaveTextContent(
+      '2',
+    );
     expect(getByText('Allen Chapel AME')).toBeTruthy();
     expect(queryByText('National Museum of African American History')).toBeNull();
   });
