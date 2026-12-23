@@ -113,6 +113,7 @@ export function RelatedSection({
     <EntityEditionPanel
       kicker="Connected"
       title={SECTION_HEADINGS.related}
+      icon="git-network-outline"
       testID="entity-connected-section"
     >
       {relatedNeighbors.length === 0 ? (

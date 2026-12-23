@@ -8,10 +8,10 @@
  * shared meter. The vocabulary sentence is gone: it addressed the archive, not the reader.
  */
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import { RecordMeter, Text, space } from '@/ui';
+import { RecordMeter, Text, radius, space, useThemeColors } from '@/ui';
 import { EntityEditionPanel } from '../EntityEditionPanel';
-import { RecordBeatRow } from '../RecordBeatRow';
 import { formatIsoDate, humanizeToken, recordMaturityLabel } from '../format';
 import type { Entity } from '../types';
 
@@ -32,83 +32,185 @@ export type ProvenanceSectionProps = {
 };
 
 export function ProvenanceSection({ entity }: ProvenanceSectionProps) {
+  const theme = useThemeColors();
   const coverage = coverageLevel(entity.researchCoverage);
 
   return (
     <EntityEditionPanel
       kicker="Provenance"
       title="How complete this record is"
+      icon="shield-checkmark-outline"
       testID="entity-provenance-section"
     >
-      <View style={styles.rows}>
-        <RecordBeatRow
-          label="Research"
-          value={recordMaturityLabel(entity.recordMaturity)}
-          testID="entity-provenance-maturity"
-        />
-        <RecordBeatRow
-          label="Coverage"
-          value={humanizeToken(entity.researchCoverage || 'unknown')}
-          testID="entity-provenance-coverage"
-          {...(coverage
-            ? {
-                trailing: (
-                  <RecordMeter
-                    coverage={coverage}
-                    decorative
-                    testID="entity-provenance-coverage-meter"
-                  />
-                ),
-              }
-            : {})}
-        />
-      </View>
+      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={styles.metricGrid}>
+          <View
+            style={[
+              styles.metricTile,
+              { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+            ]}
+            testID="entity-provenance-maturity"
+          >
+            <View style={styles.metricLabelRow}>
+              <Ionicons
+                name="document-text-outline"
+                size={12}
+                color={theme.accent}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text variant="meta" colorRole="inkMuted" style={styles.metricLabel}>
+                Research
+              </Text>
+            </View>
+            <Text variant="bodySmall" colorRole="ink" style={styles.metricValue}>
+              {recordMaturityLabel(entity.recordMaturity)}
+            </Text>
+          </View>
 
-      <View style={styles.rows}>
-        {entity.revision.releaseId ? (
-          <RecordBeatRow
-            label="Release"
-            valueNode={
-              <Text variant="meta" colorRole="inkMuted" style={styles.dataValue}>
+          <View
+            style={[
+              styles.metricTile,
+              { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+            ]}
+            testID="entity-provenance-coverage"
+          >
+            <View style={styles.metricLabelRow}>
+              <Ionicons
+                name="analytics-outline"
+                size={12}
+                color={theme.accent}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text variant="meta" colorRole="inkMuted" style={styles.metricLabel}>
+                Coverage
+              </Text>
+            </View>
+            <View style={styles.coverageValueRow}>
+              <Text variant="bodySmall" colorRole="ink" style={styles.metricValue}>
+                {humanizeToken(entity.researchCoverage || 'unknown')}
+              </Text>
+              {coverage ? (
+                <RecordMeter
+                  coverage={coverage}
+                  decorative
+                  testID="entity-provenance-coverage-meter"
+                />
+              ) : null}
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.metaList, { borderTopColor: theme.border }]}>
+          {entity.revision.releaseId ? (
+            <View style={styles.metaRow} testID="entity-provenance-release">
+              <Ionicons
+                name="layers-outline"
+                size={12}
+                color={theme.inkMuted}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text variant="caption" colorRole="inkSubtle" style={styles.metaKey}>
+                Release
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.dataValue} numberOfLines={1}>
                 {entity.revision.releaseId}
               </Text>
-            }
-            testID="entity-provenance-release"
-          />
-        ) : null}
-        <RecordBeatRow
-          label="Updated"
-          valueNode={
+            </View>
+          ) : null}
+          <View style={styles.metaRow} testID="entity-provenance-updated">
+            <Ionicons
+              name="time-outline"
+              size={12}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <Text variant="caption" colorRole="inkSubtle" style={styles.metaKey}>
+              Updated
+            </Text>
             <Text variant="meta" colorRole="inkMuted" style={styles.dataValue}>
               {tracked(entity.revision.recordUpdatedAt)}
             </Text>
-          }
-          testID="entity-provenance-updated"
-        />
-        <RecordBeatRow
-          label="Generated"
-          valueNode={
+          </View>
+          <View style={styles.metaRow} testID="entity-provenance-generated">
+            <Ionicons
+              name="git-commit-outline"
+              size={12}
+              color={theme.inkMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <Text variant="caption" colorRole="inkSubtle" style={styles.metaKey}>
+              Generated
+            </Text>
             <Text variant="meta" colorRole="inkMuted" style={styles.dataValue}>
               {tracked(entity.revision.generatedAt)}
             </Text>
-          }
-          testID="entity-provenance-generated"
-        />
+          </View>
+        </View>
       </View>
     </EntityEditionPanel>
   );
 }
 
 const styles = StyleSheet.create({
-  rows: {
-    flexDirection: 'column',
+  card: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.sm,
+    padding: space['2'],
     gap: space['2'],
+  },
+  metricGrid: {
+    flexDirection: 'row',
+    gap: space['2'],
+  },
+  metricTile: {
+    flex: 1,
+    minWidth: 0,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.sm,
+    paddingHorizontal: space['2'],
+    paddingVertical: space['2'],
+    gap: 4,
+  },
+  metricLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  metricLabel: {
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  metricValue: {
+    fontWeight: '600',
+  },
+  coverageValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    flexWrap: 'wrap',
+  },
+  metaList: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: space['2'],
+    gap: 5,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     minWidth: 0,
   },
+  metaKey: {
+    width: 66,
+    flexShrink: 0,
+  },
   dataValue: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 'auto',
+    flex: 1,
     minWidth: 0,
   },
 });

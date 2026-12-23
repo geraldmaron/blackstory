@@ -58,6 +58,8 @@ export type PrecisionPlateProps = {
   readonly mark?: PrecisionMark;
   /** Optional short heading paired with the plate (for example "Documented site"). */
   readonly label?: string;
+  /** Optional record-specific precision caption folded into the compact plate. */
+  readonly caption?: string;
   /** Compact horizontal layout for inline record map captions; stacked full layout by default. */
   readonly compact?: boolean;
   readonly testID?: string;
@@ -67,12 +69,13 @@ export function PrecisionPlate({
   precision,
   mark,
   label,
+  caption,
   compact = false,
   testID,
 }: PrecisionPlateProps) {
   const theme = useThemeColors();
   const resolvedMark = mark ?? precisionMarkFor(precision);
-  const honestyLine = PRECISION_HONESTY_LINES[resolvedMark];
+  const honestyLine = caption ?? PRECISION_HONESTY_LINES[resolvedMark];
   const alt = PRECISION_ALT_TEXT[resolvedMark];
 
   if (compact) {
@@ -96,7 +99,7 @@ export function PrecisionPlate({
               {label}
             </Text>
           ) : null}
-          <Text variant="caption" colorRole="inkMuted">
+          <Text variant="caption" colorRole="inkMuted" style={styles.compactCaption}>
             {honestyLine}
           </Text>
         </View>
@@ -141,20 +144,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
-    padding: space['2'],
-    gap: space['3'],
+    paddingHorizontal: space['2'],
+    paddingVertical: 6,
+    gap: space['2'],
   },
   compactPlate: {
-    width: 96,
+    width: 48,
     flexShrink: 0,
+    borderRadius: radius.sm,
+    overflow: 'hidden',
   },
   compactCopy: {
     flex: 1,
     minWidth: 0,
-    gap: space['1'],
+    gap: 2,
   },
   compactLabel: {
-    letterSpacing: 1,
+    letterSpacing: 0.6,
     textTransform: 'uppercase',
+  },
+  compactCaption: {
+    fontSize: 11.5,
+    lineHeight: 15.5,
   },
 });

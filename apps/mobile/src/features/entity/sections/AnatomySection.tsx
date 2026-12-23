@@ -108,11 +108,17 @@ function useOpenInMaps(entity: Entity) {
  * Dark-mode precision-ring card so the light-paper Blender artwork never pops out as a cream
  * rectangle on Obsidian Ink. Shares the exact honesty vocabulary from `PrecisionPlate`.
  */
-function DarkPrecisionPlateCard({ precision }: { readonly precision?: string }) {
+function DarkPrecisionPlateCard({
+  precision,
+  caption,
+}: {
+  readonly precision?: string;
+  readonly caption?: string;
+}) {
   const theme = useThemeColors();
   const mark = precisionMarkFor(precision);
-  const honestyLine = PRECISION_HONESTY_LINES[mark];
-  const plateHeight = Math.round(96 / PRECISION_PLATE_ASPECT_RATIO);
+  const honestyLine = caption ?? PRECISION_HONESTY_LINES[mark];
+  const plateHeight = Math.round(48 / PRECISION_PLATE_ASPECT_RATIO);
 
   return (
     <View
@@ -145,7 +151,7 @@ function DarkPrecisionPlateCard({ precision }: { readonly precision?: string }) 
         )}
       </View>
       <View style={styles.darkPrecisionCopy}>
-        <Text variant="caption" colorRole="inkMuted">
+        <Text variant="caption" colorRole="inkMuted" style={styles.darkPrecisionText}>
           {honestyLine}
         </Text>
       </View>
@@ -172,18 +178,16 @@ export function RecordMapSection({ entity, onBackToMap }: AnatomySectionProps) {
         {...(place ? { onOpenInMaps: () => void open('view') } : {})}
       />
 
-      {/* A sentence, so it is set in the body face. Mono is for data and citations. */}
-      {place?.precisionCaption ? (
-        <Text variant="bodySmall" colorRole="inkMuted">
-          {place.precisionCaption}
-        </Text>
-      ) : null}
-
       {place ? (
         themeName === 'dark' ? (
-          <DarkPrecisionPlateCard precision={place.precision} />
+          <DarkPrecisionPlateCard precision={place.precision} caption={place.precisionCaption} />
         ) : (
-          <PrecisionPlate precision={place.precision} compact testID="record-precision-plate" />
+          <PrecisionPlate
+            precision={place.precision}
+            caption={place.precisionCaption}
+            compact
+            testID="record-precision-plate"
+          />
         )
       ) : null}
 
@@ -234,7 +238,12 @@ export function AnatomySection({ entity }: Pick<AnatomySectionProps, 'entity'>) 
   const facts = factsFor(entity);
 
   return (
-    <EntityEditionPanel kicker="Facts" title="Record at a glance" testID="entity-anatomy-section">
+    <EntityEditionPanel
+      kicker="Facts"
+      title="Record at a glance"
+      icon="information-circle-outline"
+      testID="entity-anatomy-section"
+    >
       <View style={styles.factsList} accessibilityLabel="Record at a glance">
         {facts.map((fact) => (
           <RecordBeatRow
@@ -291,11 +300,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
-    padding: space['2'],
-    gap: space['3'],
+    paddingHorizontal: space['2'],
+    paddingVertical: 6,
+    gap: space['2'],
   },
   darkPrecisionPlate: {
-    width: 96,
+    width: 48,
     flexShrink: 0,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
@@ -318,25 +328,29 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   darkDot: {
-    width: 12,
-    height: 12,
+    width: 8,
+    height: 8,
     borderRadius: radius.full,
   },
   darkRing: {
-    width: 26,
-    height: 26,
+    width: 16,
+    height: 16,
     borderRadius: radius.full,
-    borderWidth: 2,
+    borderWidth: 1.5,
   },
   darkOutline: {
-    width: 44,
-    height: 28,
+    width: 24,
+    height: 15,
     borderRadius: radius.sm,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderStyle: 'dashed',
   },
   darkPrecisionCopy: {
     flex: 1,
     minWidth: 0,
+  },
+  darkPrecisionText: {
+    fontSize: 11.5,
+    lineHeight: 15.5,
   },
 });

@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Image as RNImage,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -52,6 +53,7 @@ import {
 import { useThemeName } from '@/ui/tokens';
 import { ARCHIVE_LIST_HREF } from '@/shell/mobile-nav';
 import { parseEntityId } from '@/lib/route-params';
+import { openInAppWeb } from '@/lib/in-app-browser';
 import { triggerLightImpact, triggerSelectionHaptic, triggerWarningHaptic } from '@/lib/haptics';
 import { evidenceLabel } from '@/lib/evidence-words';
 import {
@@ -75,6 +77,12 @@ import {
 } from '@/features/stories';
 import { useStoryList } from '@/features/stories/use-stories';
 import { selectHomeWalk, type HomeWalkStop } from './home-walk';
+
+const GD_MARK = {
+  light: require('../../../assets/maker/gd-mark-light.png') as number,
+  dark: require('../../../assets/maker/gd-mark-dark.png') as number,
+};
+const MAKER_URL = 'https://geralddagher.com';
 
 function WalkCard({
   stop,
@@ -655,79 +663,96 @@ export function HomeScreen() {
               ]}
               accessibilityRole="list"
             >
-              <LedgerRow
-                title="Presidents"
-                summary="12-area impact scorecards for every U.S. president"
-                leading={<NavIcon name="institution" size={20} />}
-                showChevron
-                showDivider
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/presidents' as never);
-                }}
-              />
-              <LedgerRow
-                title="Law"
-                summary="Statutes and court rulings, in plain language"
-                leading={<NavIcon name="law" size={20} />}
-                showChevron
-                showDivider
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/law' as never);
-                }}
-              />
-              <LedgerRow
-                title="Banned books"
-                summary="Documented challenges, with the reports cited"
-                leading={<NavIcon name="books" size={20} />}
-                showChevron
-                showDivider
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/books' as never);
-                }}
-              />
-              <LedgerRow
-                title="Themes"
-                summary="Policy-impact collections with primary evidence"
-                leading={<NavIcon name="collection" size={20} />}
-                showChevron
-                showDivider
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/themes' as never);
-                }}
-              />
-              <LedgerRow
-                title="How BlackStory works"
-                summary="How records are researched, verified, and graded"
-                leading={<NavIcon name="methodology" size={20} />}
-                showChevron
-                showDivider
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/methodology' as never);
-                }}
-              />
-              <LedgerRow
-                title="Memorial"
-                summary="Names, held quietly"
-                leading={<NavIcon name="memorial" size={20} />}
-                showChevron
-                showDivider={false}
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push('/memorial' as never);
-                }}
-              />
+              {[
+                {
+                  title: 'Presidents',
+                  summary: '12-area impact scorecards for every U.S. president',
+                  icon: 'institution' as const,
+                  href: '/presidents',
+                },
+                {
+                  title: 'Law',
+                  summary: 'Statutes and court rulings, in plain language',
+                  icon: 'law' as const,
+                  href: '/law',
+                },
+                {
+                  title: 'Banned books',
+                  summary: 'Documented challenges, with the reports cited',
+                  icon: 'books' as const,
+                  href: '/books',
+                },
+                {
+                  title: 'Themes',
+                  summary: 'Policy-impact collections with primary evidence',
+                  icon: 'collection' as const,
+                  href: '/themes',
+                },
+                {
+                  title: 'How BlackStory works',
+                  summary: 'How records are researched, verified, and graded',
+                  icon: 'methodology' as const,
+                  href: '/methodology',
+                },
+                {
+                  title: 'Memorial',
+                  summary: 'Names, held quietly',
+                  icon: 'memorial' as const,
+                  href: '/memorial',
+                },
+              ].map((item, idx, arr) => (
+                <LedgerRow
+                  key={item.href}
+                  density="compact"
+                  title={item.title}
+                  summary={item.summary}
+                  leading={
+                    <View
+                      style={[
+                        styles.menuIconBadge,
+                        {
+                          backgroundColor: theme.surfaceRaised,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    >
+                      <NavIcon name={item.icon} size={15} color={theme.accent} />
+                    </View>
+                  }
+                  showChevron
+                  showDivider={idx < arr.length - 1}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    router.push(item.href as never);
+                  }}
+                />
+              ))}
             </View>
           </View>
 
           <View style={[styles.colophon, { borderTopColor: theme.border }]} testID="home-colophon">
-            <Text variant="caption" colorRole="inkMuted">
-              Built by Gerald Dagher
-            </Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Built by Gerald Dagher"
+              accessibilityHint="Opens geralddagher.com in the browser"
+              onPress={() => {
+                triggerSelectionHaptic();
+                void openInAppWeb(MAKER_URL);
+              }}
+              style={({ pressed }) => [styles.makerRow, { opacity: pressed ? 0.72 : 1 }]}
+              testID="home-maker-credit"
+            >
+              <RNImage
+                source={themeName === 'dark' ? GD_MARK.dark : GD_MARK.light}
+                style={styles.makerMark}
+                resizeMode="contain"
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
+              <Text variant="caption" colorRole="inkMuted">
+                Built by Gerald Dagher
+              </Text>
+            </Pressable>
             <View style={styles.colophonLinks}>
               {[
                 { label: 'About', href: '/about' },
@@ -1011,10 +1036,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['1'],
     paddingVertical: space['1'],
   },
+  menuIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   colophon: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: space['3'],
     gap: space['1'],
+  },
+  makerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    alignSelf: 'flex-start',
+    minHeight: 32,
+  },
+  makerMark: {
+    width: 24,
+    height: 24,
   },
   colophonLinks: {
     flexDirection: 'row',

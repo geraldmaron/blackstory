@@ -92,9 +92,7 @@ describe('AnatomySection', () => {
     const pinned = normalizeEntity(fullEntityFixture('place'))!;
     const pinnedRender = await render(<RecordMapSection entity={pinned} />);
     expect(pinnedRender.getByTestId('record-precision-plate')).toBeTruthy();
-    expect(
-      pinnedRender.getByText('The ring identifies an area. Its center does not locate a building.'),
-    ).toBeTruthy();
+    expect(pinnedRender.getByText(/Location precision: Neighborhood/)).toBeTruthy();
 
     const unpinned = normalizeEntity(minimalEntityFixture('place'))!;
     const unpinnedRender = await render(<RecordMapSection entity={unpinned} />);
@@ -149,9 +147,7 @@ describe('AnatomySection', () => {
       const plateStyle = StyleSheet.flatten(plate.props.style);
       expect(plateStyle.backgroundColor).toBe(themeColors.dark.surface);
       expect(plateStyle.borderColor).toBe(themeColors.dark.border);
-      expect(
-        getByText('The ring identifies an area. Its center does not locate a building.'),
-      ).toBeTruthy();
+      expect(getByText(/Location precision: Neighborhood/)).toBeTruthy();
     } finally {
       schemeSpy.mockRestore();
     }
