@@ -48,7 +48,7 @@ export function SelectionBar({
       <p className="ds-selection-bar__count" aria-live="polite">
         <strong>{selectedCount.toLocaleString()}</strong>{' '}
         {selectedCount === 1 ? 'entity' : 'entities'} selected
-        {allMatchesSelected ? ' — every match in this filter' : ''}
+        {allMatchesSelected ? ' · every match in this filter' : ''}
       </p>
 
       {canEscalate ? (

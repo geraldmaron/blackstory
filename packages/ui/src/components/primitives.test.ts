@@ -47,6 +47,7 @@ test('FilterButton shows a count only when the filter is set', () => {
   );
   const set = renderToStaticMarkup(createElement(FilterButton, { count: 2 }, 'Era'));
   assert.match(set, /ds-button--secondary ds-filter-button/);
+  assert.match(set, /<span class="ds-filter-button__label">Era<\/span>/);
   assert.match(set, /ds-filter-button__count">2<span class="ds-visually-hidden"> selected/);
 });
 

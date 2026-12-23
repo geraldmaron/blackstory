@@ -31,6 +31,15 @@ test('the figure number is never the address', () => {
   assert.doesNotMatch(frame({ number: '03' }), /id="(fig-)?0?3"/);
 });
 
+test('a numbered figure exhibit omits the redundant Figure kind token', () => {
+  const numbered = frame({ kind: 'figure', number: 'D-18', basis: '1926 to 1986' });
+  assert.match(numbered, /<span>Fig\. D-18<\/span><span>1926 to 1986<\/span>/);
+  assert.doesNotMatch(numbered, /<span>Figure<\/span>/);
+
+  const unnumbered = frame({ kind: 'figure', basis: '1926 to 1986' });
+  assert.match(unnumbered, /<span>Figure<\/span><span>1926 to 1986<\/span>/);
+});
+
 test('a compact exhibit has no label and so no dangling aria reference', () => {
   const html = frame({ variant: 'compact', number: '03' });
   assert.doesNotMatch(html, /ds-exhibit__label/);

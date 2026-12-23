@@ -17,6 +17,7 @@ import {
   faMapLocationDot,
 } from '@fortawesome/free-solid-svg-icons';
 import {
+  EXACT_RANK,
   eraLabel,
   fromLightRows,
   kindLabel,
@@ -26,6 +27,7 @@ import {
   type LightRow,
 } from '../../lib/night/lights';
 import { precisionInWords } from '../../lib/map-experience/geo-precision';
+import { RecordPrecision } from '../map-experience/precision-diagram';
 import { useNightStage } from '../night/NightStage';
 import { StudioMapCanvas, type StudioCameraPreset } from '../studio/StudioMapCanvas';
 import type { StudioNearbySite } from '../studio/studio-data';
@@ -65,9 +67,17 @@ export function DossierMapBento({
   const [mapExpanded, setMapExpanded] = useState(false);
   const [activeSiteId, setActiveSiteId] = useState<string | null>(null);
   const [hoveredSiteId, setHoveredSiteId] = useState<string | null>(null);
-  // Respect P-03 precision: start wider for city/county/state records
-  const defaultPreset: StudioCameraPreset =
-    light.rank >= 4 ? 'sanctuary' : light.rank >= 2 ? 'district' : 'coast';
+  // Respect P-03 precision: exact site gets sanctuary, area/city/county/state stay wider
+  const precision = RANK_PRECISION[light.rank] ?? 'city';
+  const isExact = light.rank >= EXACT_RANK;
+  const defaultPreset: StudioCameraPreset = isExact
+    ? 'sanctuary'
+    : light.rank >= 3
+      ? 'district'
+      : 'coast';
+  const angleModes: readonly StudioCameraPreset[] = isExact
+    ? ['sanctuary', 'district', 'coast']
+    : ['district', 'coast'];
   const [preset, setPreset] = useState<StudioCameraPreset>(defaultPreset);
 
   useEffect(() => {
@@ -113,7 +123,7 @@ export function DossierMapBento({
 
   const latLabel = `${Math.abs(light.c[1]).toFixed(4)}° ${light.c[1] >= 0 ? 'N' : 'S'}`;
   const lngLabel = `${Math.abs(light.c[0]).toFixed(4)}° ${light.c[0] >= 0 ? 'E' : 'W'}`;
-  const precisionText = precisionInWords(RANK_PRECISION[light.rank] ?? 'city');
+  const precisionText = precisionInWords(precision);
 
   if (mapExpanded) {
     return (
@@ -132,7 +142,7 @@ export function DossierMapBento({
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div style={{ display: 'inline-flex', gap: 4 }} role="group" aria-label="Map angle">
-                {(['sanctuary', 'district', 'coast'] as const).map((mode) => (
+                {angleModes.map((mode) => (
                   <button
                     key={mode}
                     type="button"
@@ -161,6 +171,7 @@ export function DossierMapBento({
             <StudioMapCanvas
               primaryName={title}
               primaryCoords={light.c}
+              precision={precision}
               nearbySites={nearbySites}
               activeSiteId={activeSiteId}
               hoveredSiteId={hoveredSiteId}
@@ -173,9 +184,17 @@ export function DossierMapBento({
 
           <div
             className="bs-cell-bar"
-            style={{ borderTop: '1px solid var(--bs-rule-dark)', borderBottom: 0 }}
+            style={{
+              borderTop: '1px solid var(--bs-rule-dark)',
+              borderBottom: 0,
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
           >
-            <span className="bs-cell-meta">{precisionText}</span>
+            <div className="bs-cell-meta">
+              <span>{precisionText}</span>
+              {!quiet ? <RecordPrecision precision={precision} /> : null}
+            </div>
             <span className="bs-cell-meta">Geographic proximity only</span>
           </div>
         </div>
@@ -278,6 +297,7 @@ export function DossierMapBento({
           <StudioMapCanvas
             primaryName={title}
             primaryCoords={light.c}
+            precision={precision}
             nearbySites={nearbySites}
             activeSiteId={activeSiteId}
             hoveredSiteId={hoveredSiteId}
@@ -290,9 +310,17 @@ export function DossierMapBento({
 
         <div
           className="bs-cell-bar"
-          style={{ borderTop: '1px solid var(--bs-rule-dark)', borderBottom: 0 }}
+          style={{
+            borderTop: '1px solid var(--bs-rule-dark)',
+            borderBottom: 0,
+            flexWrap: 'wrap',
+            gap: 8,
+          }}
         >
-          <span className="bs-cell-meta">{precisionText}</span>
+          <div className="bs-cell-meta">
+            <span>{precisionText}</span>
+            {!quiet ? <RecordPrecision precision={precision} /> : null}
+          </div>
           <span className="bs-cell-meta">
             {nearbySites.length > 0 ? `${nearbySites.length} nearby` : 'Placed record'}
           </span>

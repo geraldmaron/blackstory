@@ -17,6 +17,12 @@ import {
 import { placeDiscoveryReturn } from '../../../lib/discovery/discovery-state';
 import { precisionInWords } from '../../../lib/map-experience/geo-precision';
 import { EvidenceList } from '../../../components/evidence/EvidenceList';
+import { RecordAuthoritySeals } from '../../../components/patterns/RecordAuthoritySeals';
+import {
+  cameraViewForPreset,
+  isAreaPrecision,
+  maxZoomForPrecision,
+} from '../../../components/studio/StudioMapCanvas';
 import { EntityRecordView, mapPrecisionFor, typedConnections } from './EntityRecordPage';
 
 void React;
@@ -156,7 +162,7 @@ test('the pager appears only when the reader arrived from a list', () => {
   assert.doesNotMatch(direct, /rel="prev"|rel="next"|Back to the list/);
   assert.match(
     direct,
-    /<nav class="bs-dossier-crumb" aria-label="Breadcrumb"><a href="\/records">.*?Records<\/a>/s,
+    /<nav class="bs-dossier-crumb" aria-label="Breadcrumb"><a href="\/archive">.*?Archive<\/a>/s,
   );
 });
 
@@ -434,4 +440,140 @@ test('a president entity page links to and embeds the presidential profile beat'
     html,
     /id="presidential-profile".*\/presidents\/barack-obama.*Read the full presidential profile/s,
   );
+});
+
+test('when light is present, place and precision are not duplicated and area precision uses a ring', () => {
+  const church = seed('ent_15th_st_church_001');
+  const cityLight = {
+    i: 0,
+    id: church.id,
+    name: church.displayName,
+    c: [POINT.lng, POINT.lat] as const,
+    first: 1841,
+    last: 1841,
+    kind: String(church.kind),
+    place: church.jurisdictionLabel,
+    rank: 2,
+    quiet: false,
+    href: `/entity/${church.id}`,
+    claims: church.claims.length,
+    sources: 2,
+  };
+  const html = render({ ...church, locationPrecision: 'city' }, { point: POINT, light: cityLight });
+
+  // Place is printed beneath the H1 via light.place, so it is omitted from the top meta kicker.
+  const kickerMatch = html.match(/<p class="bs-kicker">([^<]+)<\/p>/);
+  assert.ok(kickerMatch, 'top meta kicker present');
+  assert.ok(
+    !kickerMatch[1]!.includes(church.jurisdictionLabel),
+    'place is omitted from meta kicker when light.place is shown',
+  );
+  assert.match(html, /class="bs-bento__place"/);
+
+  // Precision is rendered once beside the map with the methodology link, not in Archival file.
+  assert.equal(html.match(/id="location-key"/g)?.length, 1);
+  assert.match(html, /\/methodology#how-a-point-is-drawn/);
+  assert.doesNotMatch(html, />Map precision</);
+  assert.equal(html.match(/City-level location/g)?.length, 1);
+
+  // Area-level precision renders a ring mark instead of a pinpoint dot.
+  assert.match(html, /data-precision="city"/);
+  assert.match(html, /data-precision-mark="ring"/);
+});
+
+test('StudioMapCanvas precision helpers cap zoom for area precisions and allow full zoom for exact sites', () => {
+  assert.equal(isAreaPrecision('site'), false);
+  assert.equal(isAreaPrecision('exact'), false);
+  assert.equal(isAreaPrecision('address'), false);
+  assert.equal(isAreaPrecision('institution'), false);
+  for (const p of [
+    'city',
+    'neighborhood',
+    'county',
+    'state',
+    'region',
+    'district',
+    'corridor',
+    'locality',
+  ]) {
+    assert.equal(isAreaPrecision(p), true, `${p} is area precision`);
+    assert.ok(
+      cameraViewForPreset('sanctuary', p).zoom <= maxZoomForPrecision(p),
+      `${p} caps sanctuary zoom`,
+    );
+    assert.ok(
+      cameraViewForPreset('sanctuary', p).zoom < 14,
+      `${p} stays below street-level building zoom`,
+    );
+  }
+  assert.equal(cameraViewForPreset('sanctuary', 'site').zoom, 16.1);
+});
+
+test('Why it is included deduplicates notes that repeat a printed claim statement or overlap it', () => {
+  const church = seed('ent_15th_st_church_001');
+  const firstClaim = church.claims[0]!;
+  const html = render({
+    ...church,
+    notabilityBasis: [
+      {
+        basis: 'primary',
+        note: `${firstClaim.predicate.replace(/_/g, ' ')}: ${firstClaim.object}`,
+      },
+      {
+        basis: 'secondary',
+        note: firstClaim.object,
+      },
+      {
+        basis: 'distinct',
+        note: 'Preserved congregation minutes document 19th-century abolitionist organizing.',
+      },
+    ] as never,
+  });
+  assert.match(
+    html,
+    /Preserved congregation minutes document 19th-century abolitionist organizing\./,
+  );
+  assert.equal(
+    html.split('Preserved congregation minutes document 19th-century abolitionist organizing.')
+      .length,
+    2,
+  );
+  // The repeated claim note should not appear inside the Archival file inclusion list.
+  const fileStart = html.indexOf('Archival file');
+  assert.ok(fileStart > 0);
+  const archivalSlice = html.slice(fileStart);
+  assert.ok(!archivalSlice.includes(firstClaim.object));
+});
+
+test('RecordAuthoritySeals omits redundant domain when issuer equals domain', () => {
+  const html = renderToStaticMarkup(
+    <RecordAuthoritySeals
+      items={[
+        {
+          id: 'c1',
+          statement: 'Claim one',
+          source: {
+            publisher: 'smithsonianmag.com',
+            title: 'Article one',
+            href: 'https://www.smithsonianmag.com/history/example/',
+          },
+          level: 'high',
+        },
+        {
+          id: 'c2',
+          statement: 'Claim two',
+          source: {
+            publisher: 'Library of Congress',
+            title: 'Manuscript two',
+            href: 'https://www.loc.gov/item/example/',
+          },
+          level: 'high',
+        },
+      ]}
+    />,
+  );
+  // smithsonianmag.com appears once (as issuer), not a second time as .ds-seal__domain.
+  assert.equal(html.match(/smithsonianmag\.com/g)?.length, 1);
+  // Library of Congress still shows its distinct loc.gov domain.
+  assert.match(html, /class="ds-seal__domain">loc\.gov</);
 });

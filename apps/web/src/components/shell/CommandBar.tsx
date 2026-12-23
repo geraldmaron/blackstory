@@ -110,7 +110,7 @@ export function CommandBar({
   }, [searchOpen, closeSearch]);
 
   // Globe routes (`/`, `/near`) carry the live 3D globe controls in the top bar.
-  // Non-globe routes keep the solid matte bar with the theme switch visible for Archive Paper.
+  // Non-globe routes keep the solid matte bar with fixed-register reading surfaces.
   const night = isNightPath(pathname);
   const globeRoute = pathname === '/' || pathname === '/near';
   const showHoldStill = globeRoute;
@@ -156,7 +156,7 @@ export function CommandBar({
 
               <div className="ds-bar__tools">
                 <NearLink
-                  className="ds-night-btn is-primary ds-bar__near"
+                  className={cx('ds-night-btn ds-bar__near', pathname !== '/' && 'is-primary')}
                   current={pathname === '/near'}
                 >
                   <LocateGlyph />

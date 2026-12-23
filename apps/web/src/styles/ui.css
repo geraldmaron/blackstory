@@ -1581,7 +1581,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   text-decoration: none;
 }
 
-.bs-prose a {
+.bs-prose a:not(.ds-button, .bs-btn) {
   color: var(--bs-folio-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1612,9 +1612,9 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-location-key {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-  align-items: center;
-  gap: var(--ds-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ds-space-2);
   margin: 0;
   line-height: var(--ds-leading-body);
 }
@@ -2507,13 +2507,14 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-pres-calculus__pill {
   margin: 0;
-  padding: calc(var(--ds-space-1) + 1px) var(--ds-space-3);
-  border-radius: 999px;
-  background: var(--ds-reg-paper-dune);
-  border: 1px solid rgba(12, 12, 12, 0.1);
-  font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: var(--ds-text-caption);
+  padding: var(--ds-space-1) 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
   font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--bs-folio-muted);
 }
 
@@ -2541,13 +2542,12 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ds-space-2) - 1px);
-  padding: var(--ds-space-1) calc(var(--ds-space-2) + 2px) var(--ds-space-1)
-    calc(var(--ds-space-1) + 2px);
-  border-radius: 999px;
+  padding: 2px var(--ds-space-2) 2px var(--ds-space-1);
+  border-radius: 0;
   font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-caption);
   font-weight: 500;
-  border: 1px solid rgba(12, 12, 12, 0.1);
+  border: 1px solid rgba(12, 12, 12, 0.08);
 }
 
 .bs-vec-pill-num {
@@ -2557,7 +2557,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   min-width: 24px;
   height: 20px;
   padding: 0 calc(var(--ds-space-1) + 1px);
-  border-radius: 999px;
+  border-radius: 0;
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
   font-weight: 700;
@@ -2707,7 +2707,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   min-height: 36px;
   padding: 0 calc(var(--ds-space-3) + 1px);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   background: transparent;
   color: var(--bs-folio-muted);
   font-family: var(--ds-font-sans), system-ui, sans-serif;
@@ -2874,7 +2874,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   height: 100%;
   background: var(--ds-reg-white);
   border: 1px solid rgba(12, 12, 12, 0.11);
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
   color: var(--bs-folio-text);
   transition: border-color 160ms ease;
@@ -3287,7 +3287,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   flex-direction: column;
   background: var(--ds-reg-white);
   border: 1px solid rgba(12, 12, 12, 0.11);
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -5005,14 +5005,14 @@ header.ds-bar .ds-bar__search-input::placeholder {
 .bs-memorial-wall {
   display: block;
   position: relative;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--bs-topbar-h, 56px));
   overflow: clip;
   background: var(--ds-reg-ink-deep);
 }
 
 .bs-memorial-wall .ds-memorial-stage {
   width: 100%;
-  height: 115svh;
+  height: calc(100svh - var(--bs-topbar-h, 56px));
 }
 
 .bs-memorial-wall .ds-memorial-wall {
@@ -6094,7 +6094,7 @@ main.ds-records {
     top: auto;
     right: auto;
     left: 50%;
-    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-4));
     transform: translateX(-50%);
     z-index: 50; /* local: bottom-center thumb-zone pill toggles List ↔ Map */
     display: inline-flex;
@@ -6126,7 +6126,7 @@ main.ds-records {
     position: fixed;
     top: auto;
     right: var(--ds-space-3);
-    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 148px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
     z-index: 20; /* local: mobile map zoom controls sit over map, below drawer pill and sheet */
     display: grid;
   }
@@ -6164,7 +6164,7 @@ main.ds-records {
     right: var(--ds-space-3);
     left: var(--ds-space-3);
     width: auto;
-    bottom: calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 66px) !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 70px) !important;
     transform: none !important;
   }
 
@@ -6291,7 +6291,63 @@ main.ds-records {
   min-height: 36px !important;
   padding: 0 calc(var(--ds-space-2) + 2px) !important;
   font-size: var(--ds-text-caption) !important;
-  border-radius: 6px !important;
+  border-radius: var(--ds-radius-sm) !important;
+}
+
+/* Responsive Stories lead card + clamped sibling summaries */
+.bs-story-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-space-6);
+}
+
+@media (min-width: 48rem) {
+  .bs-story-card--lead-cover {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.bs-story-card__summary--clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Books filter & sort rails: wrap on desktop, single-row horizontal scroll on mobile */
+.bs-books-filter-rail,
+.bs-books-sort-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-4);
+}
+
+.bs-books-sort-rail {
+  gap: calc(var(--ds-space-1) + 2px);
+  margin-bottom: var(--ds-space-7);
+}
+
+@media (max-width: 47.99rem) {
+  .bs-books-filter-rail,
+  .bs-books-sort-rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: var(--ds-space-1);
+  }
+
+  .bs-books-filter-rail::-webkit-scrollbar,
+  .bs-books-sort-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bs-books-filter-rail > *,
+  .bs-books-sort-rail > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }
 
 .ds-records-toolbar__fa {
@@ -6777,6 +6833,8 @@ header.ds-bar .ds-menu__link:focus-visible {
   grid-template-columns: repeat(3, minmax(0, auto));
   box-sizing: border-box;
   border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
   background: var(--ds-surface);
 }
 
@@ -7034,11 +7092,13 @@ header.ds-bar .ds-menu__link:focus-visible {
   display: inline-flex;
   box-sizing: border-box;
   border: 1px solid var(--ds-border-control);
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
   background: var(--ds-surface);
 }
 
 .bs-dx-seg {
-  min-height: 2.625rem;
+  min-height: 2.25rem;
   padding: var(--ds-space-1) var(--ds-space-3);
   border: 0;
   border-right: 1px solid var(--ds-border);

@@ -24,6 +24,8 @@ export type StudioCameraPreset = 'sanctuary' | 'district' | 'coast';
 export type StudioMapCanvasProps = {
   readonly primaryName: string;
   readonly primaryCoords: readonly [number, number];
+  /** Stored public precision (e.g. 'site', 'city', 'neighborhood', 'county', 'state'). */
+  readonly precision?: string;
   readonly nearbySites: readonly StudioNearbySite[];
   readonly activeSiteId: string | null;
   /** Hovered/focused nearby site: highlights the pin without moving the camera. */
@@ -33,6 +35,54 @@ export type StudioMapCanvasProps = {
   readonly interactive?: boolean;
   readonly className?: string;
 };
+
+const EXACT_PRECISIONS = new Set(['exact', 'site', 'address', 'institution']);
+const AREA_PRECISIONS = new Set([
+  'area',
+  'campus',
+  'city',
+  'neighborhood',
+  'county',
+  'state',
+  'country',
+  'region',
+  'district',
+  'corridor',
+  'locality',
+]);
+
+/** True when stored precision represents an area rather than a building or street-level site (P-03). */
+export function isAreaPrecision(precision?: string): boolean {
+  if (!precision) return false;
+  const normalized = precision.trim().toLowerCase();
+  if (EXACT_PRECISIONS.has(normalized)) return false;
+  return AREA_PRECISIONS.has(normalized);
+}
+
+/** Maximum camera zoom permitted for the given precision so area records never look like building pins. */
+export function maxZoomForPrecision(precision?: string): number {
+  if (!isAreaPrecision(precision)) return 18;
+  const normalized = precision!.trim().toLowerCase();
+  if (normalized === 'campus') return 13.5;
+  if (normalized === 'neighborhood' || normalized === 'district' || normalized === 'corridor') {
+    return 12.5;
+  }
+  if (normalized === 'county') return 9.5;
+  if (normalized === 'state' || normalized === 'region' || normalized === 'country') return 7.5;
+  return 11.2;
+}
+
+/** Translucent area ring radius in meters, scaled to the stored precision band. */
+export function areaRingRadiusMeters(precision?: string): number {
+  const normalized = precision?.trim().toLowerCase() ?? 'city';
+  if (normalized === 'campus') return 450;
+  if (normalized === 'neighborhood' || normalized === 'district' || normalized === 'corridor') {
+    return 1200;
+  }
+  if (normalized === 'county') return 14000;
+  if (normalized === 'state' || normalized === 'region' || normalized === 'country') return 45000;
+  return 3500;
+}
 
 const PRESET_VIEWS: Readonly<
   Record<
@@ -45,16 +95,31 @@ const PRESET_VIEWS: Readonly<
   coast: { zoom: 11.4, pitch: 44, bearing: 10 },
 };
 
-/** Build a small circular polygon around `[lng, lat]` for the vertical 3D sanctuary light shaft. */
+/** Resolve camera parameters for a preset, capped to area scale for area-level precisions. */
+export function cameraViewForPreset(
+  preset: StudioCameraPreset,
+  precision?: string,
+): { readonly zoom: number; readonly pitch: number; readonly bearing: number } {
+  const base = PRESET_VIEWS[preset];
+  if (!isAreaPrecision(precision)) return base;
+  const cap = maxZoomForPrecision(precision);
+  return {
+    zoom: Math.min(base.zoom, cap),
+    pitch: cap <= 10 ? 24 : Math.min(base.pitch, 42),
+    bearing: base.bearing,
+  };
+}
+
+/** Build a circular polygon around `[lng, lat]` for either the 3D sanctuary shaft or a P-03 area ring. */
 function beaconPolygon(
   center: readonly [number, number],
   radiusMeters: number,
+  steps = 20,
 ): [number, number][] {
   const latRad = (center[1] * Math.PI) / 180;
   const dLat = radiusMeters / 111320;
   const dLng = radiusMeters / (111320 * Math.cos(latRad));
   const ring: [number, number][] = [];
-  const steps = 20;
   for (let i = 0; i <= steps; i += 1) {
     const theta = (i / steps) * Math.PI * 2;
     ring.push([center[0] + Math.cos(theta) * dLng, center[1] + Math.sin(theta) * dLat]);
@@ -99,6 +164,7 @@ function reducedMotion(): boolean {
 export function StudioMapCanvas({
   primaryName,
   primaryCoords,
+  precision,
   nearbySites,
   activeSiteId,
   hoveredSiteId = null,
@@ -111,6 +177,8 @@ export function StudioMapCanvas({
   const mapRef = useRef<MapLibreMap | null>(null);
   const readyRef = useRef(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const areaMode = isAreaPrecision(precision);
+  const maxZoom = maxZoomForPrecision(precision);
 
   // Mount MapLibre 3D instance once
   useEffect(() => {
@@ -132,7 +200,7 @@ export function StudioMapCanvas({
         const gl = (await import('maplibre-gl')).default;
         if (cancelled) return;
 
-        const initial = PRESET_VIEWS[preset];
+        const initial = cameraViewForPreset(preset, precision);
         map = new gl.Map({
           container,
           style: buildStudioMapStyle(),
@@ -140,9 +208,9 @@ export function StudioMapCanvas({
           zoom: initial.zoom,
           pitch: initial.pitch,
           bearing: initial.bearing,
-          minZoom: 9,
-          maxZoom: 18,
-          maxPitch: 75,
+          minZoom: areaMode ? 5 : 9,
+          maxZoom,
+          maxPitch: areaMode ? 50 : 75,
           interactive,
           attributionControl: { compact: true },
           canvasContextAttributes: { antialias: true },
@@ -179,21 +247,72 @@ export function StudioMapCanvas({
           });
 
           const beamSrc = live.getSource('studio-beam') as GeoJSONSource | undefined;
-          beamSrc?.setData({
-            type: 'FeatureCollection',
-            features: [
-              {
-                type: 'Feature',
-                geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 9)] },
-                properties: { halo: 0, h: 115 },
+          if (areaMode) {
+            beamSrc?.setData({ type: 'FeatureCollection', features: [] });
+            live.setLayoutProperty('studio-primary-pin', 'visibility', 'none');
+            live.setLayoutProperty('studio-primary-pool', 'visibility', 'none');
+            live.setLayoutProperty('studio-primary-label', 'text-anchor', 'center');
+            live.setLayoutProperty('studio-primary-label', 'text-offset', [0, 0]);
+
+            const ringRadius = areaRingRadiusMeters(precision);
+            live.addSource('studio-area-ring', {
+              type: 'geojson',
+              data: {
+                type: 'FeatureCollection',
+                features: [
+                  {
+                    type: 'Feature',
+                    geometry: {
+                      type: 'Polygon',
+                      coordinates: [beaconPolygon(primaryCoords, ringRadius, 64)],
+                    },
+                    properties: { name: primaryName, precision: precision ?? 'area' },
+                  },
+                ],
               },
+            });
+            live.addLayer(
               {
-                type: 'Feature',
-                geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 22)] },
-                properties: { halo: 1, h: 95 },
+                id: 'studio-area-ring-fill',
+                type: 'fill',
+                source: 'studio-area-ring',
+                paint: {
+                  'fill-color': '#D68149',
+                  'fill-opacity': 0.14,
+                },
               },
-            ],
-          });
+              'studio-primary-label',
+            );
+            live.addLayer(
+              {
+                id: 'studio-area-ring-stroke',
+                type: 'line',
+                source: 'studio-area-ring',
+                paint: {
+                  'line-color': '#D68149',
+                  'line-width': 2.2,
+                  'line-opacity': 0.85,
+                },
+              },
+              'studio-primary-label',
+            );
+          } else {
+            beamSrc?.setData({
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 9)] },
+                  properties: { halo: 0, h: 115 },
+                },
+                {
+                  type: 'Feature',
+                  geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 22)] },
+                  properties: { halo: 1, h: 95 },
+                },
+              ],
+            });
+          }
 
           const nearbySrc = live.getSource('studio-nearby') as GeoJSONSource | undefined;
           nearbySrc?.setData({
@@ -244,7 +363,7 @@ export function StudioMapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || activeSiteId) return;
-    const view = PRESET_VIEWS[preset];
+    const view = cameraViewForPreset(preset, precision);
     if (reducedMotion()) {
       map.jumpTo({
         center: [primaryCoords[0], primaryCoords[1]],
@@ -261,7 +380,7 @@ export function StudioMapCanvas({
         duration: 950,
       });
     }
-  }, [preset, primaryCoords, activeSiteId]);
+  }, [preset, precision, primaryCoords, activeSiteId]);
 
   // Sync hovered/active pin highlight without moving the camera
   useEffect(() => {
@@ -292,7 +411,7 @@ export function StudioMapCanvas({
 
     if (!target) {
       arcSrc?.setData({ type: 'FeatureCollection', features: [] });
-      const view = PRESET_VIEWS[preset];
+      const view = cameraViewForPreset(preset, precision);
       if (reducedMotion()) {
         map.jumpTo({
           center: [primaryCoords[0], primaryCoords[1]],
@@ -328,33 +447,41 @@ export function StudioMapCanvas({
 
     const midLng = (primaryCoords[0] + target.coords[0]) / 2;
     const midLat = (primaryCoords[1] + target.coords[1]) / 2;
-    const zoom =
+    const rawZoom =
       target.miles < 1.8 ? 14.3 : target.miles < 4.5 ? 12.7 : target.miles < 8.5 ? 11.6 : 10.9;
+    const zoom = Math.min(rawZoom, maxZoom);
 
     if (reducedMotion()) {
-      map.jumpTo({ center: [midLng, midLat], zoom, pitch: 54, bearing: -16 });
+      map.jumpTo({ center: [midLng, midLat], zoom, pitch: areaMode ? 36 : 54, bearing: -16 });
     } else {
       map.flyTo({
         center: [midLng, midLat],
         zoom,
-        pitch: 56,
+        pitch: areaMode ? 36 : 56,
         bearing: target.bearingDeg > 180 ? -24 : 18,
         speed: 1.15,
         curve: 1.25,
         essential: true,
       });
     }
-  }, [activeSiteId, nearbySites, primaryCoords, preset]);
+  }, [activeSiteId, nearbySites, primaryCoords, preset, precision, maxZoom, areaMode]);
 
   const activeSite = nearbySites.find((s) => s.id === activeSiteId);
 
   return (
-    <div className={`st-map-shell ${className}`} data-status={status}>
+    <div
+      className={`st-map-shell ${className}`}
+      data-status={status}
+      data-precision={precision ?? 'exact'}
+      data-precision-mark={areaMode ? 'ring' : 'dot'}
+    >
       <div
         ref={containerRef}
         className="st-map-canvas"
         role="region"
-        aria-label={`3D map centered on ${primaryName}`}
+        aria-label={
+          areaMode ? `Area map centered on ${primaryName}` : `3D map centered on ${primaryName}`
+        }
       />
 
       {status === 'fallback' ? (
@@ -399,8 +526,30 @@ export function StudioMapCanvas({
               stroke="rgba(247,243,238,0.1)"
               strokeWidth="1"
             />
-            <circle cx="300" cy="210" r="72" fill="url(#st-beacon-fall)" />
-            <circle cx="300" cy="210" r="7" fill="#F7F3EE" stroke="#D68149" strokeWidth="3" />
+            {areaMode ? (
+              <circle
+                cx="300"
+                cy="210"
+                r="68"
+                fill="rgba(214, 129, 73, 0.16)"
+                stroke="#D68149"
+                strokeWidth="2.5"
+                data-precision-mark="ring"
+              />
+            ) : (
+              <>
+                <circle cx="300" cy="210" r="72" fill="url(#st-beacon-fall)" />
+                <circle
+                  cx="300"
+                  cy="210"
+                  r="7"
+                  fill="#F7F3EE"
+                  stroke="#D68149"
+                  strokeWidth="3"
+                  data-precision-mark="dot"
+                />
+              </>
+            )}
           </svg>
           <div className="st-map-fallback__meta">
             <span>{primaryName}</span>

@@ -39,7 +39,8 @@ test('linkStatus dead with an archived copy links to it and still discloses the 
       trySearchingFor: 'Try searching for: "Rosewood massacre grand jury report 1923 Florida"',
     }),
   );
-  assert.match(html, /Original link unavailable — archived copy/);
+  assert.match(html, /Original link unavailable · archived copy/);
+  assert.doesNotMatch(html, /—/);
   assert.match(
     html,
     /href="https:\/\/web\.archive\.org\/web\/1\/https:\/\/gazette\.example\/story\/1"/,
@@ -53,7 +54,11 @@ test('linkStatus drifted flags content-changed-since-capture for research review
     createElement(Citation, { source: 'County Clerk', linkStatus: 'drifted' }),
   );
   assert.match(html, /Content may have changed since capture/);
-  assert.match(html, /evidentiary anchor/);
+  assert.match(
+    html,
+    /Flagged for research review\. The original capture remains the evidentiary anchor/,
+  );
+  assert.doesNotMatch(html, /—/);
 });
 
 test('linkStatus alive/redirected renders no degraded block', () => {

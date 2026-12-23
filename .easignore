@@ -1,0 +1,23 @@
+# Exclude non-mobile monorepo folders and heavy media/renders from EAS Build uploads.
+# Keeps apps/mobile/ and shared workspace packages/ intact.
+.git/
+node_modules/
+apps/web/
+apps/admin/
+apps/api-public/
+apps/worker/
+production/
+brand/
+docs/
+scripts/
+.impeccable/
+Claude outputs/
+.github/
+.agents/
+.claude/
+.codex/
+.cursor/
+.vscode/
+tmp/
+*.log
+.DS_Store

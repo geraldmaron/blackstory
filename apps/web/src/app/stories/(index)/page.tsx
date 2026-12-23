@@ -60,10 +60,14 @@ function ChapterCard({
     <Link
       href={storyHref(item)}
       prefetch={false}
+      className={
+        lead && showCover
+          ? 'bs-story-card bs-story-card--lead bs-story-card--lead-cover'
+          : lead
+            ? 'bs-story-card bs-story-card--lead'
+            : 'bs-story-card'
+      }
       style={{
-        display: 'grid',
-        gridTemplateColumns: lead && showCover ? 'minmax(0, 1.1fr) minmax(0, 1fr)' : '1fr',
-        gap: 24,
         background: 'var(--bs-folio-surface)',
         border: '1px solid var(--bs-folio-rule-strong)',
         borderTop: lead ? '3px solid var(--bs-copper)' : '1px solid var(--bs-folio-rule-strong)',
@@ -73,7 +77,7 @@ function ChapterCard({
         gridColumn: lead ? '1 / -1' : undefined,
       }}
     >
-      {showCover && item.heroImage ? (
+      {safeCover ? (
         <div
           style={{
             aspectRatio: lead ? '16 / 10' : '16 / 9',
@@ -84,8 +88,8 @@ function ChapterCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */}
           <img
-            src={item.heroImage.url}
-            alt={item.heroImage.alt || item.title}
+            src={safeCover.url}
+            alt={safeCover.alt || item.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         </div>
@@ -122,6 +126,7 @@ function ChapterCard({
             {item.title}
           </h2>
           <p
+            className={lead ? undefined : 'bs-story-card__summary--clamped'}
             style={{
               margin: 0,
               fontFamily: 'var(--ds-font-editorial), Georgia, serif',

@@ -27,7 +27,7 @@ export const metadata: Metadata = buildStaticPageMetadata({
   path: '/presidents',
   title: 'Presidents',
   description:
-    'Every U.S. president, ordered from most recent to oldest, evaluated across 12 documented impact vectors on Black Americans with transparent scoring calculus and primary sources.',
+    'Every U.S. president, ordered from most recent to oldest, evaluated across 12 documented impact areas on Black Americans with transparent scoring calculus and primary sources.',
 });
 
 export default async function PresidentsPage() {
@@ -67,7 +67,7 @@ export default async function PresidentsPage() {
           </p>
           <h1 className="bs-opener__title">Presidents</h1>
           <p className="bs-opener__lede">
-            Every U.S. president evaluated across 12 documented impact vectors affecting Black
+            Every U.S. president evaluated across 12 documented impact areas affecting Black
             Americans: freedom, voting, civil rights, policing and incarceration, courts, housing
             and land, education and HBCUs, labor, federal funding, military protection, executive
             representation, and health. Every score is transparent, un-cancelled, and linked to
@@ -75,8 +75,8 @@ export default async function PresidentsPage() {
           </p>
           <div className="bs-opener__meta">
             <span>{items.length} documented presidents</span>
-            <span>{IMPACT_VECTORS.length} impact vectors</span>
-            <span>{totalCitedActs} sourced vector assessments</span>
+            <span>{IMPACT_VECTORS.length} impact areas</span>
+            <span>{totalCitedActs} sourced area assessments</span>
             <span>
               {totalEnslavers} enslaved people ({inOfficeEnslavers} in office)
             </span>

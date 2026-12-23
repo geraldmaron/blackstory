@@ -65,7 +65,7 @@ export function Citation({
           <div>
             <p className="ds-notice__title">
               {archivedHref
-                ? 'Original link unavailable — archived copy'
+                ? 'Original link unavailable · archived copy'
                 : `Link dead${deadAsOfDate ? ` as of ${deadAsOfDate}` : ''}`}
             </p>
             <div className="ds-notice__body">
@@ -92,8 +92,8 @@ export function Citation({
             <div className="ds-notice__body">
               <p>
                 This link is reachable, but its current content no longer matches what was captured.
-                Flagged for research review — the original capture remains the evidentiary anchor
-                for this citation.
+                Flagged for research review. The original capture remains the evidentiary anchor for
+                this citation.
               </p>
             </div>
           </div>
