@@ -113,6 +113,13 @@ Owner decisions on the rebuilt wall (2026-11-12): a pressed name holds until the
 it; wall names carry no year, which appears only when a name comes forward or is pressed; and
 entries such as "Unidentified Man" come forward like any other name.
 
+## Amendment, 2026-12-23 (owner decision: Night Stage spatial register)
+
+The owner amended P-06 to align `apps/web` and `apps/mobile` onto the two-register architecture of `docs/ui/redesign-2026-12.md`:
+
+- **Spatial surfaces** (the live 3D map, `/`, `/near`, mobile `Nearby` tab, and map-linked story ribbons) may use **Night Glass** (translucent dark obsidian glass backed by an >= 80% ink scrim with solid matte fallback under OS Reduce Transparency), **3D building extrusions** at street zoom, and **luminous copper/sand precision pins** (with quiet paper-white non-pulsing pins for harm-adjacent records per P-04).
+- **Reading surfaces** (Record monographs, Stories body, Data, Method, Archive lists) remain strictly **flat matte** Archive Paper / Obsidian Ink. Official brand lockup artwork rules, WCAG 2.2 AA contrast, and P-01 through P-05 remain unchanged.
+
 ## Change control
 
 Amendments to this register require an explicit owner decision. Accessibility or performance defects may be fixed without amending the register when equivalence is preserved and verified on the real Memorial surface.

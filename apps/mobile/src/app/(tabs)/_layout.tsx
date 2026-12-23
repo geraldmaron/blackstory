@@ -1,12 +1,11 @@
 /**
- * The five primary tabs: Home, Archive, Stories, Data, More.
+ * The four primary tabs: Nearby, Archive, Stories, More (docs/ui/redesign-2026-12.md §5).
  *
- * Names come straight from `MOBILE_PRIMARY_TABS`, with `home` mapped onto Expo Router's
+ * Names come straight from `MOBILE_PRIMARY_TABS`, with `nearby` mapped onto Expo Router's
  * root `index` tab screen (`/`).
  *
- * `explore`, `records`, `search` and `history` are registered but hidden: each was a tab or a
- * tab root once and still arrives as a deep link and as restored navigation state. Each
- * redirects into the Archive and keeps the reader's query.
+ * `data`, `explore`, `records`, `search` and `history` are registered but hidden (`href: null`)
+ * so `/data` and legacy deep links all resolve cleanly.
  */
 import { Tabs } from 'expo-router';
 
@@ -21,7 +20,7 @@ export default function TabLayout() {
       {MOBILE_PRIMARY_TABS.map((tab, index) => (
         <Tabs.Screen
           key={tab.id}
-          name={tab.id === 'home' ? 'index' : tab.id}
+          name={tab.id === 'nearby' ? 'index' : tab.id}
           options={{
             title: tab.label,
             tabBarIcon: editionTabIcon(tab.icon),
@@ -30,6 +29,7 @@ export default function TabLayout() {
           }}
         />
       ))}
+      <Tabs.Screen name="data" options={{ href: null }} />
       <Tabs.Screen name="explore" options={{ href: null }} />
       <Tabs.Screen name="records" options={{ href: null }} />
       <Tabs.Screen name="search" options={{ href: null }} />

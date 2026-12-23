@@ -54,6 +54,9 @@ export const confidenceColors = ${json(tokens.confidence)} as const;
 /** Map plate roles, read from the web \`--ds-map-*\` custom properties (tokens.css). */
 export const mapColors = ${json(tokens.map)} as const;
 
+/** Night Stage spatial tokens, read from web \`--ds-night-*\` custom properties (tokens.css). */
+export const nightStage = ${json(tokens.nightStage)} as const;
+
 export type ThemeName = keyof typeof themeColors;
 // Widened to plain string per field: the light/dark objects share the same
 // key set but different literal hex values per key, and a type meant to

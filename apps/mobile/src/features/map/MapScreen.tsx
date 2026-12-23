@@ -41,6 +41,7 @@ import {
   ENTITY_SELECTED_PULSE_DURATION_MS,
   entitySelectedPulseLayerStyle,
   entitySelectedPulseStaticLayerStyle,
+  nightGlowLayerStyle,
   placeLeaderLayerStyle,
   placeTokenHitLayerStyle,
   placeTokenLabelLayerStyle,
@@ -267,7 +268,7 @@ export function MapScreen({
   const activeThemeName = useThemeName();
   const colorScheme: MapColorScheme = colorSchemeProp ?? activeThemeName;
   const plate = useMemo(() => plateForScheme(colorScheme), [colorScheme]);
-  const chrome = useMapPlateChrome();
+  const chrome = useMapPlateChrome(colorScheme);
 
   const cameraRef = useRef<CameraRef>(null);
   const sourceRef = useRef<GeoJSONSourceRef>(null);
@@ -594,6 +595,15 @@ export function MapScreen({
           cluster={false}
           onPress={handleSourcePress}
         >
+          {/* Luminous radial glow under sited pins on the Night Stage (static, zero rAF). */}
+          {plate.scheme === 'dark' ? (
+            <Layer
+              id="entity-night-glow"
+              type="circle"
+              filter={pointFilter as never}
+              style={layerStyle(nightGlowLayerStyle(plate))}
+            />
+          ) : null}
           {/* Precision-encoded record marks: solid copper dot (site) or open copper ring (area). */}
           <Layer id="entity-points" type="circle" filter={pointFilter as never} style={pinStyle} />
           {clustering ? (

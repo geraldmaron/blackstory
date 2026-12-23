@@ -33,8 +33,8 @@ const DRAWN_MARKS = ['ui/EntityMark.tsx', 'features/explore/MapColorKey.tsx'];
 const MAP_PAINT = /^features\/map\//;
 
 describe('component tokens', () => {
-  it('the radius scale is 0, 8 and full', () => {
-    expect(radius).toEqual({ none: 0, sm: 8, full: 999 });
+  it('the radius scale is 0, 8, 14 (Night Glass panels) and full', () => {
+    expect(radius).toEqual({ none: 0, sm: 8, md: 14, full: 999 });
   });
 
   it('no component hard-codes a corner radius', () => {
@@ -51,10 +51,16 @@ describe('component tokens', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('nothing imports glass, blur or a gradient', () => {
-    const offenders = FILES.filter(({ source }) =>
-      /expo-glass-effect|expo-blur|expo-linear-gradient|BlurView/.test(source),
+  it('glass is scoped strictly to NightGlassSurface; no gradients or arbitrary blurs', () => {
+    const glassAllowed = ['ui/NightGlassSurface.tsx'];
+    const glassOffenders = FILES.filter(({ name }) => !glassAllowed.includes(name))
+      .filter(({ source }) => /expo-glass-effect/.test(source))
+      .map(({ name }) => name);
+    expect(glassOffenders).toEqual([]);
+
+    const bannedOffenders = FILES.filter(({ source }) =>
+      /expo-blur|expo-linear-gradient|BlurView/.test(source),
     ).map(({ name }) => name);
-    expect(offenders).toEqual([]);
+    expect(bannedOffenders).toEqual([]);
   });
 });

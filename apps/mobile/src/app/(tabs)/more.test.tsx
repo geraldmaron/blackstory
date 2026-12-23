@@ -134,9 +134,11 @@ describe('MoreScreen', () => {
     expect(getAllByTestId('ionicon-open-outline', { includeHiddenElements: true })).toHaveLength(
       webRows.length,
     );
-    // 4 quick destinations + native section rows render push chevrons; web rows do not.
+    // Featured grid tiles (`data`, `memorial`) are deduplicated from the list sections below.
+    const featuredIds = new Set(['data', 'memorial', 'exhibits', 'saved']);
+    const visibleNativeRows = nativeRows.filter((row) => !featuredIds.has(row.id));
     expect(getAllByTestId('ionicon-chevron-forward', { includeHiddenElements: true })).toHaveLength(
-      4 + nativeRows.length,
+      2 + visibleNativeRows.length,
     );
 
     await fireEvent.press(getByText(webRows[0]!.title));

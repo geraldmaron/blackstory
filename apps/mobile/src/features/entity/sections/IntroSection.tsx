@@ -37,9 +37,12 @@ function isDisplayablePlaceLabel(label: string): boolean {
   return !/^(united states of america|united states|u\.s\.a\.|u\.s\.|usa)$/iu.test(trimmed);
 }
 
-/** Builds intro meta row: kind · place · era · framing label. */
+/** Builds intro meta row: kind (omitting generic "other") · place · era · framing label. */
 export function buildIntroMetaLine(entity: Entity): string {
-  const parts: string[] = [humanizeToken(entity.kind)];
+  const parts: string[] = [];
+  if (entity.kind.trim().toLowerCase() !== 'other') {
+    parts.push(humanizeToken(entity.kind));
+  }
   if (isDisplayablePlaceLabel(entity.jurisdictionLabel)) {
     parts.push(entity.jurisdictionLabel.trim());
   } else if (isDisplayablePlaceLabel(entity.locationLabel)) {

@@ -20,9 +20,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
 
 import {
+  Accent,
   linesForFontScale,
   NavIcon,
   navIconForEntityKind,
+  resolveFontFamily,
   Text,
   space,
   radius,
@@ -468,17 +470,42 @@ export function ExploreRecordsRail({
               importantForAccessibility="no-hide-descendants"
             />
             <View style={styles.peekInviteText}>
-              <Text variant="bodyEmphasis" numberOfLines={headerLines} style={styles.rowLabel}>
-                {placesSummary}
-              </Text>
-              <Text
-                variant="meta"
-                colorRole={spatialAnchor ? 'accent' : 'inkMuted'}
-                numberOfLines={headerLines}
-                style={styles.rowLabel}
-              >
-                {spatialAnchor ? `Nearby · ${spatialAnchor.label}` : 'Pull up for places'}
-              </Text>
+              {spatialAnchor ? (
+                <>
+                  <Text variant="bodyEmphasis" numberOfLines={headerLines} style={styles.rowLabel}>
+                    {placesSummary}
+                  </Text>
+                  <Text
+                    variant="meta"
+                    colorRole="accent"
+                    numberOfLines={headerLines}
+                    style={styles.rowLabel}
+                  >
+                    {`Nearby · ${spatialAnchor.label}`}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text
+                    variant="title"
+                    isHeading={false}
+                    numberOfLines={headerLines}
+                    style={[styles.rowLabel, styles.peekBrandHeadline]}
+                  >
+                    History, pinned to <Accent>place.</Accent>
+                  </Text>
+                  <Text
+                    variant="caption"
+                    colorRole="inkMuted"
+                    numberOfLines={linesForFontScale(2, fontScale, 2)}
+                    style={styles.rowLabel}
+                  >
+                    {total > 0
+                      ? `${placesSummary} of Black American history · Pull up to browse`
+                      : 'A sourced archive of Black American history'}
+                  </Text>
+                </>
+              )}
             </View>
           </Pressable>
           {onExpandMap ? (
@@ -491,21 +518,17 @@ export function ExploreRecordsRail({
               style={({ pressed }) => [
                 styles.fullMapButton,
                 {
-                  borderColor: theme.borderControl,
-                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
+                  backgroundColor: pressed ? theme.surfacePressed : 'transparent',
                 },
               ]}
             >
               <Ionicons
                 name="expand-outline"
-                size={15}
-                color={theme.ink}
+                size={18}
+                color={theme.inkMuted}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               />
-              <Text variant="meta" colorRole="ink" numberOfLines={1}>
-                Full map
-              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -513,7 +536,9 @@ export function ExploreRecordsRail({
     [
       headerCount.accessibilityLabel,
       headerCount.railInline,
+      fontScale,
       headerLines,
+      total,
       listHost,
       onExpandMap,
       onExpandSheet,
@@ -523,8 +548,8 @@ export function ExploreRecordsRail({
       spatialAnchor,
       theme.accent,
       theme.border,
-      theme.borderControl,
       theme.ink,
+      theme.inkMuted,
       theme.surfacePressed,
       theme.surfaceRaised,
     ],
@@ -630,8 +655,13 @@ const styles = StyleSheet.create({
   },
   peekInviteText: {
     flex: 1,
-    gap: 1,
+    gap: 2,
     minWidth: 0,
+  },
+  peekBrandHeadline: {
+    fontFamily: resolveFontFamily('editorial', '500'),
+    fontWeight: '500',
+    letterSpacing: -0.25,
   },
   fullMapButton: {
     flexDirection: 'row',

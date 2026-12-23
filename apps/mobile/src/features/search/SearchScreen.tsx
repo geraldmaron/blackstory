@@ -836,9 +836,6 @@ export function SearchScreen({
       style={[styles.header, showResults || showUnifiedResults ? styles.headerWithResults : null]}
     >
       <ApiStatusBanner compact />
-      <Text variant="bodySmall" colorRole="inkMuted">
-        Every documented person, place, event and institution. Browse by kind, or search by name.
-      </Text>
 
       <SearchField
         value={draft}
@@ -1030,26 +1027,25 @@ export function SearchScreen({
                 style={({ pressed }) => [
                   styles.actionPill,
                   {
-                    backgroundColor: isSelected
-                      ? theme.ink
-                      : pressed
-                        ? theme.surfacePressed
+                    backgroundColor: pressed
+                      ? theme.surfacePressed
+                      : isSelected
+                        ? theme.surfaceRaised
                         : theme.surface,
-                    borderColor: isSelected ? theme.ink : theme.borderControl,
-                    opacity: isSelected && pressed ? 0.85 : 1,
+                    borderColor: isSelected ? theme.accent : theme.borderControl,
                   },
                 ]}
               >
                 <Ionicons
                   name={isSelected ? option.activeIcon : option.icon}
                   size={14}
-                  color={isSelected ? theme.inverseInk : theme.inkMuted}
+                  color={isSelected ? theme.accent : theme.inkMuted}
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
                 />
                 <Text
                   variant="caption"
-                  colorRole={isSelected ? 'inverseInk' : 'ink'}
+                  colorRole={isSelected ? 'accent' : 'ink'}
                   maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
                   numberOfLines={chipLines}
                   style={isSelected ? styles.actionPillActiveLabel : styles.actionPillLabel}
@@ -1236,7 +1232,7 @@ export function SearchScreen({
                 }`}
               </Text>
             </View>
-            {onShowFilteredMap ? (
+            {onShowFilteredMap && (filterCount > 0 || Boolean(spatial.anchor)) ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Show on map"

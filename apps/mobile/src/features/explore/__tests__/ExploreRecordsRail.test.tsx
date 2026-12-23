@@ -72,7 +72,7 @@ describe('ExploreRecordsRail', () => {
       />,
     );
     expect(getByTestId('explore-records-rail')).toBeTruthy();
-    expect(getByText('Pull up for places')).toBeTruthy();
+    expect(getByText(/History, pinned to/)).toBeTruthy();
     expect(getByLabelText(/Nearby, 1 pinned/)).toBeTruthy();
     expect(getByLabelText(/Howard Theatre/)).toBeTruthy();
   });
@@ -89,7 +89,7 @@ describe('ExploreRecordsRail', () => {
     // Screen readers still hear the full count on the header…
     expect(getByLabelText('Nearby, 1 nearby, 1,365 in release')).toBeTruthy();
     // …but the visible invite is place-forward (count lives in the floating mast).
-    expect(getByText('Pull up for places')).toBeTruthy();
+    expect(getByText(/History, pinned to/)).toBeTruthy();
     expect(queryByText('1 · 1,365 in release')).toBeNull();
   });
 
@@ -167,9 +167,9 @@ describe('ExploreRecordsRail', () => {
       />,
     );
 
-    expect(getByText('2 places')).toBeTruthy();
-    expect(getByText('Pull up for places')).toBeTruthy();
-    expect(getByText('Full map')).toBeTruthy();
+    expect(getByText(/History, pinned to/)).toBeTruthy();
+    expect(getByText(/2 places of Black American history/)).toBeTruthy();
+    expect(getByTestId('explore-map-expand')).toBeTruthy();
 
     await fireEvent.press(getByLabelText('Pull up for places'));
     expect(onExpandSheet).toHaveBeenCalledTimes(1);

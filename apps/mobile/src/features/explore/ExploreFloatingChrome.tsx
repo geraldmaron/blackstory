@@ -14,14 +14,14 @@ import {
 } from 'react-native';
 import {
   CHROME_MAX_FONT_SCALE,
+  Logo,
+  NightGlassSurface,
   Text,
-  brandCore,
+  nightStage,
   space,
   radius,
-  themeColors,
   useAnnounceOnChange,
   useFloatShadowStyle,
-  useThemeName,
   Z_LAYER,
 } from '@/ui';
 import { hasActiveFilters, type FilterState } from '@/lib/route-params';
@@ -32,7 +32,6 @@ import { activeFilterCount } from './active-filter-chips';
 import { shouldShowSparseViewportCoach, SPARSE_VIEWPORT_COACH_COPY } from './sparse-viewport-coach';
 
 const MAST_HEIGHT = 36;
-const MAST_PIN_ICON_SIZE = 14;
 const MAST_ACTION_ICON_SIZE = 16;
 const MAST_ACTION_WIDTH = 36;
 const SPATIAL_PILL_HEIGHT = 34;
@@ -123,7 +122,7 @@ function MastActionSegment({
       <Ionicons
         name={icon}
         size={MAST_ACTION_ICON_SIZE}
-        color={selected ? chrome.mapGhostActiveInk : chrome.mapInk}
+        color={selected ? nightStage.sand : nightStage.paper}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
@@ -166,13 +165,11 @@ export function ExploreFloatingChrome({
   instrumentsToggleRef,
 }: ExploreFloatingChromeProps) {
   const chrome = useExploreChromeColors();
-  const themeName = useThemeName();
   const floatShadow = useFloatShadowStyle();
-  const isDark = themeName === 'dark';
-  const nearMeBg = isDark ? brandCore.copperPin : chrome.mapGhostActive;
-  const nearMePressedBg = isDark ? themeColors.dark.accent : chrome.mapGhostPressed;
-  const nearMeInk = isDark ? brandCore.ebonyInk : chrome.mapGhostActiveInk;
-  const nearMeBorder = isDark ? brandCore.copperPin : chrome.mapAccent;
+  const nearMeBg = nightStage.ember;
+  const nearMePressedBg = nightStage.sand;
+  const nearMeInk = nightStage.ink;
+  const nearMeBorder = nightStage.ember;
   const filtersActive = hasActiveFilters(filters);
   const filterCount = activeFilterCount(filters);
   const countLabel = formatExploreCountLabel({
@@ -213,49 +210,24 @@ export function ExploreFloatingChrome({
       onLayout={onLayout}
     >
       <View style={styles.mastRow} pointerEvents="box-none">
-        <View
-          style={[
-            styles.countChip,
-            floatShadow,
-            {
-              // Solid, like every map control: a map label must not show through the count.
-              backgroundColor: chrome.mapGhostBg,
-              borderColor: chrome.mapAccent,
-            },
-          ]}
+        <NightGlassSurface
+          radiusKey="full"
+          style={[styles.countChip, floatShadow]}
           accessible
           accessibilityRole="text"
           accessibilityLabel={countLabel.accessibilityLabel}
           testID="explore-mast-count"
         >
-          <Ionicons
-            name="location"
-            size={MAST_PIN_ICON_SIZE}
-            color={chrome.mapAccent}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-          {/* Deliberately no `numberOfLines`: this chip shares a fixed-width row
-              with the grouped actions pill, so on one line the text box shrinks
-              until the release total is truncated away at large Dynamic Type sizes. */}
-          <Text
-            variant="caption"
-            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-            style={[styles.countInline, { color: chrome.mapAccent }]}
-          >
-            {countLabel.railInline}
-          </Text>
-        </View>
+          <View style={styles.brandLockupCrop}>
+            <View style={styles.brandLockupScale}>
+              <Logo variant="lockup" size={120} forceScheme="dark" />
+            </View>
+          </View>
+        </NightGlassSurface>
 
-        <View
-          style={[
-            styles.actionsPill,
-            floatShadow,
-            {
-              backgroundColor: chrome.mapGhostBg,
-              borderColor: chrome.mapGhostBorder,
-            },
-          ]}
+        <NightGlassSurface
+          radiusKey="full"
+          style={[styles.actionsPill, floatShadow]}
           testID="explore-mast-actions"
         >
           <MastActionSegment
@@ -267,7 +239,7 @@ export function ExploreFloatingChrome({
             chrome={chrome}
           />
           <View
-            style={[styles.actionDivider, { backgroundColor: chrome.mapGhostBorder }]}
+            style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
@@ -288,7 +260,7 @@ export function ExploreFloatingChrome({
             chrome={chrome}
           />
           <View
-            style={[styles.actionDivider, { backgroundColor: chrome.mapGhostBorder }]}
+            style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
@@ -300,7 +272,7 @@ export function ExploreFloatingChrome({
             testID="explore-chip-national"
             chrome={chrome}
           />
-        </View>
+        </NightGlassSurface>
       </View>
 
       {spatialBarOpen ? (
@@ -358,22 +330,22 @@ export function ExploreFloatingChrome({
                 styles.spatialPill,
                 floatShadow,
                 {
-                  backgroundColor: pressed ? chrome.mapGhostPressed : chrome.mapGhostBg,
-                  borderColor: chrome.mapGhostBorder,
+                  backgroundColor: pressed ? nightStage.glass : nightStage.glassFill,
+                  borderColor: nightStage.glassRim,
                 },
               ]}
             >
               <Ionicons
                 name="location-outline"
                 size={SPATIAL_ICON_SIZE}
-                color={chrome.mapInkMuted}
+                color={nightStage.sand}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               />
               <Text
                 variant="caption"
                 maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-                style={[styles.spatialSecondaryLabel, { color: chrome.mapInk }]}
+                style={[styles.spatialSecondaryLabel, { color: nightStage.paper }]}
               >
                 Find a place
               </Text>
@@ -427,24 +399,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   countChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
     flexShrink: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    borderWidth: 1,
     minHeight: MAST_HEIGHT,
+    height: MAST_HEIGHT,
     justifyContent: 'center',
+    paddingHorizontal: 10,
   },
-  countInline: {
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.2,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-    flexShrink: 1,
+  brandLockupCrop: {
+    height: MAST_HEIGHT,
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+    marginHorizontal: -6,
+  },
+  brandLockupScale: {
+    transform: [{ scale: 0.84 }],
   },
   actionsPill: {
     flexDirection: 'row',

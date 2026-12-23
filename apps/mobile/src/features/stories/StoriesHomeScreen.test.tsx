@@ -156,7 +156,7 @@ describe('StoriesHomeScreen', () => {
     await fireEvent.press(getByTestId('stories-jump-themes'));
     expect(mockPush).toHaveBeenCalledWith('/themes');
 
-    expect(getByText('Inventions & Models')).toBeTruthy();
+    expect(getByText('Exhibits')).toBeTruthy();
     expect(queryByText('3D Exhibits')).toBeNull();
     await fireEvent.press(getByTestId('stories-jump-exhibits'));
     expect(mockPush).toHaveBeenCalledWith('/exhibits');

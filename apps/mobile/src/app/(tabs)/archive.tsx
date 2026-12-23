@@ -25,6 +25,7 @@ import {
   DevMenuHeaderButton,
   Segmented,
   Text,
+  nightStage,
   space,
   useThemeColors,
   useThemeName,
@@ -35,9 +36,9 @@ const VIEWS = [
   { id: 'list', label: 'List' },
 ] as const;
 
-/** Anything but `list` is the map, so a malformed link still opens the Archive. */
+/** Anything but `map` is the clean catalog list, since Tab 1 (`Nearby`) owns the live 3D map. */
 export function parseArchiveView(raw: unknown): ArchiveView {
-  return (Array.isArray(raw) ? raw[0] : raw) === 'list' ? 'list' : 'map';
+  return (Array.isArray(raw) ? raw[0] : raw) === 'map' ? 'map' : 'list';
 }
 
 export default function ArchiveTabScreen() {
@@ -75,12 +76,39 @@ export default function ArchiveTabScreen() {
     router.setParams(filterStateToRouteParams(next));
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.canvas }]}>
-      {focused ? <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} /> : null}
+    <View style={[styles.root, { backgroundColor: isMapView ? nightStage.ink : theme.canvas }]}>
+      {focused ? (
+        <StatusBar style={isMapView || themeName === 'dark' ? 'light' : 'dark'} />
+      ) : null}
       <View style={[styles.bar, { paddingTop: insets.top + space['2'] }]}>
-        <Text variant="title" isHeading maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>
-          Archive
-        </Text>
+        <View style={styles.titleBlock}>
+          {!isMapView ? (
+            <View style={styles.kickerRow}>
+              <View
+                style={[styles.kickerTick, { backgroundColor: theme.accentGraphic }]}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text
+                variant="meta"
+                colorRole="accent"
+                numberOfLines={1}
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                style={styles.kicker}
+              >
+                BlackStory
+              </Text>
+            </View>
+          ) : null}
+          <Text
+            variant={isMapView ? 'title' : 'headline'}
+            isHeading
+            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+            style={isMapView ? { color: nightStage.paper } : undefined}
+          >
+            Archive
+          </Text>
+        </View>
         {__DEV__ ? <DevMenuHeaderButton /> : null}
         <Segmented
           options={VIEWS}
@@ -130,10 +158,28 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: space['2'],
     paddingHorizontal: space['4'],
     paddingBottom: space['2'],
+  },
+  titleBlock: {
+    gap: space['1'],
+  },
+  kickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  kickerTick: {
+    width: 3,
+    height: 12,
+  },
+  kicker: {
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
   },
 });

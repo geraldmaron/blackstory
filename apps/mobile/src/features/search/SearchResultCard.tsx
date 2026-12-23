@@ -253,20 +253,20 @@ export function SearchResultCard({
             style={({ pressed }) => [
               styles.mapPill,
               {
-                borderColor: theme.borderControl,
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                borderColor: 'transparent',
+                backgroundColor: pressed ? theme.surfacePressed : 'transparent',
               },
             ]}
           >
             <Ionicons
               name="location-outline"
-              size={12}
+              size={14}
               color={theme.accent}
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
             />
-            <Text variant="caption" colorRole="ink" style={styles.mapPillLabel}>
-              Map
+            <Text variant="caption" colorRole="accent" style={styles.mapPillLabel}>
+              Locate
             </Text>
           </Pressable>
         </View>

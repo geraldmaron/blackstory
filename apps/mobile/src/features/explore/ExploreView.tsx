@@ -33,6 +33,7 @@ import {
   ScreenCanvas,
   Z_LAYER,
   duration,
+  nightStage,
   space,
   useAccessibilityFocus,
   useBackDismiss,
@@ -72,6 +73,7 @@ import {
 } from '@/lib/haptics';
 import {
   formatDistanceAccessibility,
+  hydrateSpatialIfGranted,
   locateNearMe,
   partitionFeaturesByAnchor,
   placeHeadingName,
@@ -193,6 +195,10 @@ export function ExploreView({
   // Explore is the landing tab (`(tabs)/index.tsx` redirects straight here), so the map source
   // going `ready` with a real (non-demo, in a Release build) `GET /v1/map` payload is this app's
   // "first useful content" milestone.
+  useEffect(() => {
+    void hydrateSpatialIfGranted();
+  }, []);
+
   useEffect(() => {
     if (loadState.kind === 'ready') markPerf('first_useful_content');
   }, [loadState.kind]);
@@ -639,7 +645,7 @@ export function ExploreView({
   ) : null;
 
   return (
-    <ScreenCanvas edges={edges}>
+    <ScreenCanvas edges={edges} style={{ backgroundColor: nightStage.ink }}>
       <ApiStatusBanner compact />
 
       <View style={styles.panes} testID="explore-panes">
@@ -653,6 +659,7 @@ export function ExploreView({
           <MapScreen
             source={filteredMapSource}
             loadState={loadState}
+            colorScheme="dark"
             onRetry={onRetryMap}
             reduceMotion={reduceMotion}
             selectedEntityId={state.selectedId}
@@ -663,6 +670,7 @@ export function ExploreView({
             }
             cameraCommand={cameraCommand}
             showAttribution={false}
+            showZoomControls={twoPane}
             accessibilityLabel={EXPLORE_MAP_ACCESSIBILITY_LABEL}
             accessibilityHint={exploreMapAccessibilityHint(
               mapImmersive ? 'immersive' : twoPane ? 'pane' : 'sheet',
@@ -710,6 +718,7 @@ export function ExploreView({
             bottom={attributionBottom}
             visible={attributionVisible}
             reduceMotion={reduceMotion}
+            colorScheme="dark"
             compact
           />
 

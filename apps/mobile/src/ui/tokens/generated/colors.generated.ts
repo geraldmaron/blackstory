@@ -177,6 +177,23 @@ export const mapColors = {
   }
 } as const;
 
+/** Night Stage spatial tokens, read from web `--ds-night-*` custom properties (tokens.css). */
+export const nightStage = {
+  "ink": "#0a0908",
+  "indigo": "#1a243d",
+  "mahogany": "#861701",
+  "glass": "#191512",
+  "glassDeep": "#100e0c",
+  "sand": "#e9bf85",
+  "ember": "#d68149",
+  "light": "#f3d5a5",
+  "glassFill": "rgba(16, 14, 12, 0.84)",
+  "glassRim": "rgba(247, 243, 238, 0.14)",
+  "paper": "#F7F3EE",
+  "paperMuted": "#C4B9AA",
+  "quiet": "#C4B9AA"
+} as const;
+
 export type ThemeName = keyof typeof themeColors;
 // Widened to plain string per field: the light/dark objects share the same
 // key set but different literal hex values per key, and a type meant to

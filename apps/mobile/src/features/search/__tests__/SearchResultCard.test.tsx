@@ -126,7 +126,7 @@ describe('SearchResultCard — interaction', () => {
     });
     const { getByLabelText, getByTestId } = await render(<SearchResultCard {...props} />);
     const mapPill = getByTestId('search-result-map-pill');
-    expect(mapPill).toHaveTextContent(/Map/);
+    expect(mapPill).toHaveTextContent(/Locate/);
     const pillStyle = StyleSheet.flatten(
       typeof mapPill.props.style === 'function'
         ? mapPill.props.style({ pressed: false })

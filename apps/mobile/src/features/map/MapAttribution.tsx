@@ -28,6 +28,8 @@ export type MapAttributionProps = {
   readonly visible?: boolean;
   readonly reduceMotion?: boolean;
   readonly compact?: boolean;
+  /** Optional explicit scheme override (e.g. `'dark'` on the Night Stage). */
+  readonly colorScheme?: 'light' | 'dark';
 };
 
 export function MapAttribution({
@@ -36,9 +38,10 @@ export function MapAttribution({
   visible = true,
   reduceMotion = false,
   compact = false,
+  colorScheme,
 }: MapAttributionProps = {}) {
   const [expanded, setExpanded] = useState(false);
-  const chrome = useMapPlateChrome();
+  const chrome = useMapPlateChrome(colorScheme);
   const lines = compact ? MAP_ATTRIBUTION_LINES_COMPACT : MAP_ATTRIBUTION_LINES;
   const visibleText = lines.join(' · ');
   const fullAttributionLabel = `Map data ${MAP_ATTRIBUTION_LINES.join(', ')}`;

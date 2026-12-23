@@ -259,6 +259,15 @@ export function EntityDetailScreen({
           Something missing or wrong?
         </Text>
         <View style={styles.correctionsActions}>
+          {onBackToExplore ? (
+            <Button
+              label="Explore nearby"
+              variant="secondary"
+              density="compact"
+              onPress={onBackToExplore}
+              testID="entity-explore-nearby-button"
+            />
+          ) : null}
           <Button
             label="Report a correction"
             variant="secondary"

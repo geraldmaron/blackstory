@@ -18,9 +18,11 @@ describe('formatEvidenceScoreLabel', () => {
 });
 
 describe('humanizeToken', () => {
-  it('title-cases snake_case tokens', () => {
+  it('title-cases snake_case and kebab-case tokens', () => {
     expect(humanizeToken('reputable_secondary')).toBe('Reputable Secondary');
     expect(humanizeToken('founded_by')).toBe('Founded By');
+    expect(humanizeToken('economic-justice')).toBe('Economic Justice');
+    expect(humanizeToken('land-ownership')).toBe('Land Ownership');
     expect(humanizeToken('')).toBe('');
   });
 });

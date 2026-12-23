@@ -48,14 +48,14 @@ beforeEach(() => {
 });
 
 describe('Archive tab', () => {
-  it('opens on the map, and on the list only when the address says list', async () => {
-    expect(parseArchiveView(undefined)).toBe('map');
-    expect(parseArchiveView('timeline')).toBe('map');
-    expect(parseArchiveView(['list'])).toBe('list');
+  it('opens on the list by default, and on the map when the address says map', async () => {
+    expect(parseArchiveView(undefined)).toBe('list');
+    expect(parseArchiveView('timeline')).toBe('list');
+    expect(parseArchiveView(['map'])).toBe('map');
 
     await render(<ArchiveTabScreen />);
-    expect(mockExploreViewSpy).toHaveBeenCalled();
-    expect(mockSearchScreenSpy).not.toHaveBeenCalled();
+    expect(mockSearchScreenSpy).toHaveBeenCalled();
+    expect(mockExploreViewSpy).not.toHaveBeenCalled();
   });
 
   it('names the switch on each segment and marks the current view as selected', async () => {
@@ -89,10 +89,10 @@ describe('Archive tab', () => {
     expect(props.initialQuery).toBeUndefined();
   });
 
-  it('matches StatusBar to the active theme on Map and List, and omits it when unfocused', async () => {
+  it('uses light StatusBar over the Night Stage Map, matches theme on List, and omits it when unfocused', async () => {
+    mockParams = { view: 'map' };
     const { rerender } = await render(<ArchiveTabScreen />);
-    // Default jest-expo theme is light (Day Atlas on Map, Archive Paper on List).
-    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'dark' });
+    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'light' });
 
     mockStatusBar.mockClear();
     mockParams = { view: 'list' };

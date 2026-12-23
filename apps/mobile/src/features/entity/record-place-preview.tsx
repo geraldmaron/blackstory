@@ -94,6 +94,7 @@ export function RecordPlacePreview({
       <MapScreen
         source={source}
         cameraCommand={camera}
+        colorScheme="dark"
         gesturesEnabled={false}
         clustering={false}
         showAttribution={false}
@@ -110,6 +111,7 @@ export function RecordPlacePreview({
       kind="map"
       basis={`${precision} precision`}
       variant={quiet ? 'quiet' : 'full'}
+      ground="ink"
       receipt={<Receipt source={place.label} />}
       testID="record-place-exhibit"
     >
@@ -126,7 +128,7 @@ export function RecordPlacePreview({
         ) : (
           map
         )}
-        <MapAttribution compact style={styles.attributionTopRight} />
+        <MapAttribution compact colorScheme="dark" style={styles.attributionTopRight} />
       </View>
     </ExhibitFrame>
   );

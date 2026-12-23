@@ -25,7 +25,7 @@
  */
 import { StyleSheet } from 'react-native';
 
-import { Text, type TextRole } from '@/ui';
+import { Text, resolveFontFamily, type TextRole } from '@/ui';
 
 export type SectionHeadingLevel = 1 | 2 | 3;
 
@@ -57,13 +57,23 @@ export function SectionHeading({ level, fieldLabel = false, children }: SectionH
     );
   }
   return (
-    <Text variant={VARIANT_BY_LEVEL[level]} isHeading testID={`heading-level-${level}`}>
+    <Text
+      variant={VARIANT_BY_LEVEL[level]}
+      isHeading
+      style={level === 1 ? styles.monographTitle : undefined}
+      testID={`heading-level-${level}`}
+    >
       {children}
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
+  monographTitle: {
+    fontFamily: resolveFontFamily('editorial', '500'),
+    fontWeight: '500',
+    letterSpacing: -0.4,
+  },
   fieldLabel: {
     letterSpacing: 0.6,
     textTransform: 'uppercase',

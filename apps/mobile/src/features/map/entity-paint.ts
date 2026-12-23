@@ -104,26 +104,66 @@ function byTier(steps: readonly [number, number, number]): readonly unknown[] {
   return ['match', ['get', 'tier'], 2, steps[2], 1, steps[1], steps[0]] as const;
 }
 
+function isQuietFeature(): readonly unknown[] {
+  return [
+    'any',
+    ['==', ['get', 'mapTone'], 'quiet'],
+    ['==', ['get', 'mapTone'], 'massacre'],
+    ['==', ['get', 'sensitivityClass'], 'violence'],
+  ] as const;
+}
+
+/**
+ * Luminous radial glow beneath record lights on the Night Stage (web `night-style.ts` `rec-bloom`
+ * parity). Zero idle JS animation; quiet paper-white for harm-adjacent records per P-04.
+ */
+export function nightGlowLayerStyle(plate: MapPlate): Record<string, unknown> {
+  return {
+    circleRadius: byZoom(
+      byMark(PIN_RADIUS_PX * 0.75, RING_RADIUS_PX * 0.6),
+      byMark(PIN_RADIUS_PX * 1.6, RING_RADIUS_PX * 1.1),
+      byMark(PIN_RADIUS_PX * 3.4, RING_RADIUS_PX * 2.0),
+    ),
+    circleColor: ['case', isQuietFeature(), '#C4B9AA', '#E69A5C'],
+    circleBlur: 0.9,
+    circleOpacity:
+      plate.scheme === 'dark'
+        ? [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            MARK_SMALL_ZOOM,
+            ['case', isQuietFeature(), 0.1, 0.14],
+            MARK_MID_ZOOM,
+            ['case', isQuietFeature(), 0.12, 0.24],
+            MARK_FULL_ZOOM,
+            ['case', isQuietFeature(), 0.14, 0.36],
+          ]
+        : 0,
+  };
+}
+
 /**
  * Precision-encoded record marks (web `pinPaint` parity):
- *  - Site (`dot`): solid copper disc + plate-type keyline
+ *  - Site (`dot`): solid copper disc + plate-type keyline (quiet paper-white for P-04 records)
  *  - Area (`ring`): open copper ring
  *  - Zoom ramp: 30% at portrait national zoom -> 55% at state zoom -> 100% at z12
  */
 export function precisionPinLayerStyle(plate: MapPlate): Record<string, unknown> {
+  const dotColor = ['case', isQuietFeature(), '#F7F3EE', plate.markInk];
   return {
     circleRadius: byZoom(
       byMark(PIN_RADIUS_PX * MARK_SMALL_SCALE, RING_RADIUS_PX * MARK_SMALL_SCALE),
       byMark(PIN_RADIUS_PX * MARK_MID_SCALE, RING_RADIUS_PX * MARK_MID_SCALE),
       byMark(PIN_RADIUS_PX, RING_RADIUS_PX),
     ),
-    circleColor: byMark(plate.markInk, 'rgba(0,0,0,0)'),
+    circleColor: byMark(dotColor, 'rgba(0,0,0,0)'),
     circleOpacity: [
       'interpolate',
       ['linear'],
       ['zoom'],
       MARK_SMALL_ZOOM,
-      0.62,
+      0.68,
       MARK_MID_ZOOM + 2,
       ENTITY_POINT_FILL_OPACITY,
     ],
@@ -132,13 +172,13 @@ export function precisionPinLayerStyle(plate: MapPlate): Record<string, unknown>
       byMark(PIN_RING_PX * 0.7, RING_STROKE_PX * 0.65),
       byMark(PIN_RING_PX, RING_STROKE_PX),
     ),
-    circleStrokeColor: byMark(plate.markRing, plate.markInk),
+    circleStrokeColor: byMark(plate.markRing, dotColor),
     circleStrokeOpacity: [
       'interpolate',
       ['linear'],
       ['zoom'],
       MARK_SMALL_ZOOM,
-      0.68,
+      0.72,
       MARK_MID_ZOOM + 2,
       0.95,
     ],

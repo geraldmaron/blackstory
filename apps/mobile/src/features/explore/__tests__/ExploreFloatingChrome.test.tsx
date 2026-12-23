@@ -3,7 +3,7 @@
  */
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { MIN_TOUCH_TARGET, brandCore, radius } from '@/ui';
+import { MIN_TOUCH_TARGET, radius } from '@/ui';
 import * as tokens from '@/ui/tokens';
 import { ExploreFloatingChrome } from '../ExploreFloatingChrome';
 
@@ -58,7 +58,6 @@ describe('ExploreFloatingChrome — mast count scope', () => {
     );
     const mast = getByTestId('explore-mast-count');
     expect(mast.props.accessibilityLabel).toBe('All pinned, 3 pinned');
-    expect(mast).toHaveTextContent(/3 pinned/);
   });
 
   it('shows dual copy when viewport-scoped count differs from release total', async () => {
@@ -74,9 +73,6 @@ describe('ExploreFloatingChrome — mast count scope', () => {
     );
     const mast = getByTestId('explore-mast-count');
     expect(mast.props.accessibilityLabel).toBe('Nearby, 712 nearby, 1,365 in release');
-    // The mast chip uses the compact rail copy (no second "nearby") so the
-    // honest "in release" total is never the part that gets truncated.
-    expect(mast).toHaveTextContent(/712 \/ 1,365/);
   });
 
   it('reflects active filters without changing scope semantics', async () => {
@@ -92,7 +88,6 @@ describe('ExploreFloatingChrome — mast count scope', () => {
     );
     const mast = getByTestId('explore-mast-count');
     expect(mast.props.accessibilityLabel).toBe('Nearby, 2 nearby · filtered, 1,365 in release');
-    expect(mast).toHaveTextContent(/2 \/ 1,365/);
   });
 
   it('toggles instruments from the ghost control', async () => {
@@ -251,7 +246,7 @@ describe('ExploreFloatingChrome — mast count scope', () => {
     expect(onOpenSpatialBar).toHaveBeenCalledTimes(1);
   });
 
-  it('uses ebonyInk text on copperPin background for Near me in dark mode (WCAG AA)', async () => {
+  it('uses Night Stage ink text on ember copper background for Near me (WCAG AA)', async () => {
     const schemeSpy = jest.spyOn(tokens, 'useThemeName').mockReturnValue('dark');
     try {
       const { getByTestId, getByText } = await render(
@@ -271,9 +266,9 @@ describe('ExploreFloatingChrome — mast count scope', () => {
           ? pill.props.style({ pressed: false })
           : pill.props.style,
       ) as ViewStyle;
-      expect(pillStyle.backgroundColor).toBe(brandCore.copperPin);
+      expect(pillStyle.backgroundColor).toBe(tokens.nightStage.ember);
       const labelStyle = StyleSheet.flatten(getByText('Near me').props.style);
-      expect(labelStyle.color).toBe(brandCore.ebonyInk);
+      expect(labelStyle.color).toBe(tokens.nightStage.ink);
     } finally {
       schemeSpy.mockRestore();
     }

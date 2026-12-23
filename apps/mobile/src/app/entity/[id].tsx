@@ -175,7 +175,7 @@ export default function EntityDetailRoute() {
       : undefined;
     navigation.setOptions({
       title: headerTitle,
-      headerTitle,
+      headerTitle: '',
       headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',

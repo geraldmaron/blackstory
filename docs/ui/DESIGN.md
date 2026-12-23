@@ -1,7 +1,6 @@
-# BlackStory design system: The Exhibit (v13)
+# BlackStory design system: The Exhibit (v13) + Night Stage (2026-12)
 
-**Status:** binding (owner go-ahead 2026-11-23, phase 0 landed the same day). This is the one
-design system. Every phase, 0 to 9, is built: the web in phases 0 to 8 and the app in phase 9 (3b to 9 are not signed off). What
+**Status:** binding (owner go-ahead 2026-11-23; **amended 2026-12-23** to unify `apps/web` and `apps/mobile` onto the two-register architecture in [`redesign-2026-12.md`](./redesign-2026-12.md): **Night Stage** 3D living map + Night Glass floating instruments for spatial discovery, and **Archival Folio** flat matte Paper/Ink + `ExhibitFrame` + `Receipt` for reading surfaces; mobile collapses to 4 primary tabs `Nearby`, `Archive`, `Stories`, `More` with **Near me** always <= 2 taps). Every phase, 0 to 9, is built: the web in phases 0 to 8 and the app in phase 9 (3b to 9 are not signed off). What
 phase 8 could not delete, and who still calls it, is in its row. Section 13 is the plan of record: each row says what was done, what was deferred and what
 was not checked, and a new session starts from the first row not marked done. What waits on the
 owner is section 15.

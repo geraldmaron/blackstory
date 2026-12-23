@@ -17,6 +17,7 @@ export { Accent, Text, type TextProps, type TextRole } from './Text';
 export { Button, type ButtonProps, type ButtonVariant, type ButtonDensity } from './Button';
 export { EXTERNAL_LINK_HINT, externalLinkHint, Link, type LinkProps } from './Link';
 export { Surface, type SurfaceProps } from './Surface';
+export { NightGlassSurface, type NightGlassSurfaceProps } from './NightGlassSurface';
 export { Notice, type NoticeProps, type NoticeTone } from './Notice';
 export { Badge, type BadgeProps } from './Badge';
 export { Divider, type DividerProps } from './Divider';

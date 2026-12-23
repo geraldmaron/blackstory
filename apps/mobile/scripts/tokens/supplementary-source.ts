@@ -30,6 +30,7 @@ export const REM_TO_DP = 16;
 export const RADIUS_PX = {
   none: Number.parseFloat(borders.radiusNone),
   sm: Number.parseFloat(borders.radiusSm),
+  md: Number.parseFloat(borders.radiusMd),
   full: 999,
 } as const;
 

@@ -281,6 +281,60 @@ function openMapTilesArchiveLayers(
         'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 1.0, 12, 1.4],
       },
     },
+    ...(plate.scheme === 'dark'
+      ? [
+          {
+            // Warm copper arterial accent matching web `night-style.ts` (kept faint under record lights).
+            id: 'arterial-warm',
+            type: 'line',
+            source: sourceId,
+            'source-layer': 'transportation',
+            minzoom: 9,
+            filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#D68149',
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.14, 12, 0.28],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 12, 1.5],
+            },
+          },
+          {
+            // 3D extruded city blocks at street zoom (web `night-style.ts` `building` parity).
+            id: 'buildings-3d',
+            type: 'fill-extrusion',
+            source: sourceId,
+            'source-layer': 'building',
+            minzoom: 12,
+            filter: ['!=', ['get', 'hide_3d'], true],
+            paint: {
+              'fill-extrusion-color': [
+                'interpolate',
+                ['linear'],
+                ['coalesce', ['get', 'render_height'], 6],
+                0,
+                '#1F1A16',
+                30,
+                '#2E251F',
+                120,
+                '#45362C',
+                300,
+                '#614B3C',
+              ],
+              'fill-extrusion-height': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                12,
+                0,
+                12.5,
+                ['coalesce', ['get', 'render_height'], 6],
+              ],
+              'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+              'fill-extrusion-opacity': 0.9,
+            },
+          },
+        ]
+      : []),
     {
       // Quiet basemap state labels sit below our Place Tokens in MapLibre's collision
       // stack: states carrying a Place Token claim the spot first, while zero-count

@@ -19,6 +19,7 @@ import {
   Text,
   linesForFontScale,
   radius,
+  resolveFontFamily,
   space,
   useThemeColors,
 } from '@/ui';
@@ -215,15 +216,7 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
       ) : null}
 
       <View style={[styles.ctaRow, { borderTopColor: theme.border }]}>
-        <View
-          style={[
-            styles.ctaPill,
-            {
-              backgroundColor: theme.surfaceSunken,
-              borderColor: theme.border,
-            },
-          ]}
-        >
+        <View style={styles.ctaInline}>
           <Text variant="caption" colorRole="accent" style={styles.ctaText}>
             {readLabel}
           </Text>
@@ -340,9 +333,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   headline: {
-    fontSize: 18,
-    lineHeight: 23,
-    fontWeight: '700',
+    fontFamily: resolveFontFamily('editorial', '500'),
+    fontSize: 21,
+    lineHeight: 26,
+    fontWeight: '500',
+    letterSpacing: -0.25,
   },
   dek: {
     fontSize: 13.5,
@@ -355,14 +350,10 @@ const styles = StyleSheet.create({
     paddingTop: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  ctaPill: {
+  ctaInline: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'],
-    paddingHorizontal: space['3'],
-    paddingVertical: 5,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   ctaText: {
     fontSize: 12,

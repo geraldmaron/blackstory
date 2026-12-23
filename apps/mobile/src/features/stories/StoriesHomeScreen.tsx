@@ -73,7 +73,7 @@ const QUICK_JUMPS: readonly {
 }[] = [
   { id: 'presidents', label: 'Presidents', icon: 'business-outline', href: '/presidents' },
   { id: 'themes', label: 'Themes', icon: 'layers-outline', href: '/themes' },
-  { id: 'exhibits', label: 'Inventions & Models', icon: 'cube-outline', href: '/exhibits' },
+  { id: 'exhibits', label: 'Exhibits', icon: 'cube-outline', href: '/exhibits' },
 ];
 
 function countLabel(stories: readonly StoryListItemV1[]): string {
@@ -141,7 +141,7 @@ function QuickJumpStrip() {
             styles.jumpPill,
             {
               backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-              borderColor: theme.border,
+              borderColor: theme.borderControl,
             },
           ]}
           testID={`stories-jump-${jump.id}`}
@@ -337,8 +337,7 @@ export function StoriesHomeScreen() {
               Stories from the <Accent>archive</Accent>
             </Text>
             <Text variant="bodySmall" colorRole="inkMuted" style={styles.mastheadDek}>
-              Long-form pieces built from the archive. Every one names the records it stands on and
-              cites its sources line by line.
+              Long-form pieces built from the archive, cited line by line.
             </Text>
           </View>
 
@@ -579,14 +578,14 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   jumpPill: {
-    minHeight: 34,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingHorizontal: space['3'],
     paddingVertical: 6,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
   },
   filterPill: {

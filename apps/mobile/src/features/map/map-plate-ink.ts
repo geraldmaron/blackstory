@@ -58,8 +58,9 @@ export function mapPlateChrome(scheme: ThemeName): MapPlateChrome {
 }
 
 /** Theme-reactive hook for map overlay controls (zoom, attribution, Explore mast). */
-export function useMapPlateChrome(): MapPlateChrome {
-  return mapPlateChrome(useThemeName());
+export function useMapPlateChrome(schemeOverride?: ThemeName): MapPlateChrome {
+  const theme = useThemeName();
+  return mapPlateChrome(schemeOverride ?? theme);
 }
 
 /** Legacy dark-plate exports kept for backward-compatible imports. */

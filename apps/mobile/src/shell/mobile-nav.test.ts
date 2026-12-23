@@ -26,19 +26,17 @@ import {
 const allRows = MOBILE_MORE_SECTIONS.flatMap((section) => section.rows);
 
 describe('MOBILE_PRIMARY_TABS', () => {
-  it('is Home, Archive, Stories, Data, More, in that order', () => {
+  it('is Nearby, Archive, Stories, More, in that order', () => {
     expect(MOBILE_PRIMARY_TABS.map((tab) => tab.label)).toEqual([
-      'Home',
+      'Nearby',
       'Archive',
       'Stories',
-      'Data',
       'More',
     ]);
     expect(MOBILE_PRIMARY_TABS.map((tab) => tab.route)).toEqual([
       '/',
       '/archive',
       '/stories',
-      '/data',
       '/more',
     ]);
   });
@@ -63,18 +61,18 @@ describe('MOBILE_PRIMARY_TABS', () => {
     expect(routes).not.toContain('/learn');
   });
 
-  it('takes Stories and Data from the shared catalog', () => {
+  it('takes Stories from the shared catalog', () => {
     for (const tab of MOBILE_PRIMARY_TABS) {
-      // Home, Archive, and More are native shell tabs outside the web destination catalog.
-      if (tab.id === 'home' || tab.id === 'more' || tab.id === 'archive') continue;
+      // Nearby, Archive, and More are native shell tabs outside the web destination catalog.
+      if (tab.id === 'nearby' || tab.id === 'more' || tab.id === 'archive') continue;
       const destination = semanticDestinationByPath(tab.route);
       expect(destination).toBeDefined();
       expect(tab.label).toBe(destination?.label);
     }
   });
 
-  it('registers five tab roots for restore/returnTo allowlists', () => {
-    expect(MOBILE_TAB_ROOTS).toEqual(['/', '/archive', '/stories', '/data', '/more']);
+  it('registers four tab roots for restore/returnTo allowlists', () => {
+    expect(MOBILE_TAB_ROOTS).toEqual(['/', '/archive', '/stories', '/more']);
   });
 });
 
@@ -89,6 +87,7 @@ describe('MOBILE_MORE_SECTIONS', () => {
     expect(MOBILE_MORE_SECTIONS[0]?.rows.map((row) => row.title)).toEqual([
       'Presidents',
       'Law',
+      'Data',
       'Lives',
       'Banned books',
       'Memorial',
@@ -127,8 +126,8 @@ describe('MOBILE_MORE_SECTIONS', () => {
     const privacy = allRows.find((row) => row.id === 'privacy');
     expect(privacy?.destination).toEqual({ kind: 'native', route: '/privacy' });
     expect(allRows.some((row) => row.id === 'law')).toBe(true);
-    // Data is a tab; a tab is not listed again inside More.
-    expect(allRows.some((row) => row.id === 'data')).toBe(false);
+    // Data moved into More when the shell consolidated to 4 tabs (Nearby, Archive, Stories, More).
+    expect(allRows.some((row) => row.id === 'data')).toBe(true);
     expect(allRows.some((row) => row.id === 'about')).toBe(true);
   });
 
