@@ -1,7 +1,17 @@
-# Exclude non-mobile monorepo folders and heavy media/renders from EAS Build uploads.
-# Keeps apps/mobile/ and shared workspace packages/ intact.
+# Exclude non-mobile monorepo folders, local native prebuilds (CNG), and heavy renders.
+# Keeps apps/mobile/ JS/assets and shared workspace packages/ intact.
 .git/
-node_modules/
+**/node_modules/
+**/.next/
+**/.turbo/
+**/.expo/
+**/.cache/
+**/.env
+**/.env.*
+!apps/mobile/.env.example
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/dist/
 apps/web/
 apps/admin/
 apps/api-public/
