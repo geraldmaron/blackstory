@@ -174,7 +174,7 @@ def compose_ex3() -> Path:
   <text x="832" y="774" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{MUTED}">83% D · 15% R</text>
 
   <text x="944" y="764" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" fill="{INK}">2026 House</text>
-  <text x="944" y="782" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{BANK}">85% M · 92–93% W</text>
+  <text x="944" y="782" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{BANK}">85–86% M · 92–93% W</text>
 
   <text x="1220" y="774" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" fill="{INK}">4 empty House slots</text>
   <text x="1220" y="792" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{MUTED}">1 Sen. (ink) · 1 FL Gov. (copper)</text>
@@ -182,8 +182,8 @@ def compose_ex3() -> Path:
   <line x1="56" y1="862" x2="{W - 56}" y2="862" stroke="{RULE}" stroke-width="1.2"/>
   <rect x="56" y="882" width="1488" height="92" rx="3" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>
   <text x="80" y="914" font-family="{SANS}" font-size="15" font-weight="700" fill="{INK}">Measurement note</text>
-  <text x="80" y="940" font-family="{SANS}" font-size="14.5" fill="{MUTED}">1936 to 1964 figures track presidential vote share (Joint Center historical tables via FactCheck.org); 2024 reflects Pew validated presidential voters (Harris 83%, Trump 15%,</text>
-  <text x="80" y="960" font-family="{SANS}" font-size="14.5" fill="{MUTED}">with 21% of Black men); 2026 tracks U.S. House vote share among Black voters in the AP Voter Poll (92% to 93% of Black women, 85% of Black men), not turnout rate.</text>
+  <text x="80" y="940" font-family="{SANS}" font-size="14.5" fill="{MUTED}">1936–1964 track presidential vote share (Joint Center via FactCheck.org; pre-1965 shares reflect voters outside the disenfranchised South); 2024 is Pew validated presidential voters</text>
+  <text x="80" y="960" font-family="{SANS}" font-size="14.5" fill="{MUTED}">(Harris 83%, Trump 15%, 21% of Black men); 2026 is preliminary midterm House AP Voter Poll share (92%–93% Black women, 85%–86% Black men), not turnout rate.</text>
 
   <text x="56" y="1028" font-family="{SANS}" font-size="13.5" fill="{LINE}">Archival schematic by BlackStory. Sources: Joint Center; FactCheck.org; Pew Research Center (June 2025); AEI and The CrossCheck analyses of 2026 AP Voter Poll.</text>
 </svg>
@@ -281,13 +281,13 @@ def compose_ex5() -> Path:
   <text x="922" y="776" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" fill="{COPPER}">Congress +19 pts whiter</text>
 
   <text x="1212" y="770" text-anchor="middle" font-family="{SANS}" font-size="13.5" font-weight="700" fill="{INK}">U.S. Pop: ~56% W / ~44% POC</text>
-  <text x="1212" y="790" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" fill="{COPPER}">~+15 pts whiter (Senate: &gt;80% W)</text>
+  <text x="1212" y="790" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" fill="{COPPER}">~+15 pts whiter (Senate: 82% W)</text>
 
   <line x1="56" y1="862" x2="{W - 56}" y2="862" stroke="{RULE}" stroke-width="1.2"/>
   <rect x="56" y="882" width="1488" height="92" rx="3" fill="{SURFACE}" stroke="{RULE}" stroke-width="1.2"/>
   <text x="80" y="914" font-family="{SANS}" font-size="15" font-weight="700" fill="{INK}">How to read the chamber floors against the country</text>
   <text x="80" y="940" font-family="{SANS}" font-size="14.5" fill="{MUTED}">Each 100-tile floor scales the 535 voting seats of Congress to 100 seats (copper = Black voting members, teal = Hispanic, AAPI, and Native voting members, limestone = non-Hispanic</text>
-  <text x="80" y="960" font-family="{SANS}" font-size="14" fill="{MUTED}">White). Front bars show U.S. population; copper strips mark the gap. *2027 uses DemList's Dec. 4 count (pre-LA runoff, AK uncalled; Joint Center Dec. 12: 67 Black voting).</text>
+  <text x="80" y="960" font-family="{SANS}" font-size="14" fill="{MUTED}">White). Front bars show U.S. population; copper strips mark the gap. *2027 uses DemList Dec. 4 (all 100 Senate seats incl. Peltola; LA's 2 Dec. 12 runoffs went to white GOP; JC: 67 Black).</text>
 
   <text x="56" y="1028" font-family="{SANS}" font-size="13.5" fill="{LINE}">Archival schematic by BlackStory. Sources: Pew Research Center (2017, March 2025); U.S. House Historian; U.S. Census Bureau; Joint Center (Dec. 12, 2026) and DemList (Dec. 4, 2026).</text>
 </svg>
