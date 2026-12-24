@@ -16,6 +16,7 @@
 import React, { type ComponentProps } from 'react';
 import Link from 'next/link';
 import { ExhibitFrame, Receipt, Segmented, buttonClassName } from '@repo/ui';
+import { ExpandableExhibit } from '../../patterns/ExpandableExhibit';
 import { RecordCite } from '../../patterns/RecordCite';
 import { dedupeSources, humanSourceLabel } from '../SourceFootnote';
 import type { FigureScope } from './figure-coverage';
@@ -141,118 +142,129 @@ export function FigureBody({
   );
 
   return (
-    <section
-      className={inPlace ? 'ds-figure ds-figure--embed' : 'ds-figure'}
-      data-view={view}
-      aria-labelledby={`${id}-finding`}
+    <ExpandableExhibit
+      disabled={quiet}
+      variant="toolbar"
+      title={data.title}
+      label={`Expand figure ${id} fullscreen`}
     >
-      <header className="ds-figure__head">
-        {scope ? (
-          <p className="ds-figure__change">
-            <strong>{scope.label}.</strong> {scope.note}
-            {data.focusReading ? ` ${data.focusReading}` : null}
-          </p>
-        ) : null}
-        <Heading id={`${id}-finding`} className="ds-figure__title">
-          {data.headline}
-        </Heading>
-        <p className="ds-figure__subtitle">{data.title}</p>
-      </header>
-      {views.length < 2 ? null : inPlace ? (
-        <Segmented
-          className="ds-figure__switch"
-          label={`View of figure ${id}`}
-          name={`view-${id}`}
-          value={view}
-          options={views.map((option) => ({ value: option, label: VIEW_LABEL[option] }))}
-        />
-      ) : (
-        <Segmented
-          className="ds-figure__switch"
-          label={`View of figure ${id}`}
-          value={view}
-          linkAs={ViewLink}
-          options={views.map((option) => ({
-            value: option,
-            label: VIEW_LABEL[option],
-            href: hrefs[option],
-          }))}
-        />
-      )}
-      <ExhibitFrame
-        id={id}
-        kind="figure"
-        number={id}
-        basis={scope ? `${scope.label} · ${data.basis}` : data.basis}
-        {...(quiet ? { variant: 'quiet' as const } : {})}
-        receipt={
-          <div className="ds-figure__receipt">
-            {manySources ? limits : null}
-            {sources.map((source, index) => (
-              <Receipt
-                key={source.url}
-                source={humanSourceLabel(source.label)}
-                href={source.url}
-                action={
-                  index === 0 ? (
-                    <RecordCite
-                      title={`${data.title} (figure ${id})`}
-                      url={citeUrl}
-                      {...(data.revised === undefined ? {} : { published: data.revised })}
-                      accessed={accessed}
-                    />
-                  ) : undefined
-                }
-              />
-            ))}
-            {manySources ? null : limits}
-            {asOf ? <p className="ds-figure__limits">{asOf}</p> : null}
-            {(inPlace ? views.includes('portrait') : view === 'portrait') ? (
-              <p className="ds-figure__limits ds-figure__screen" data-figure-view="portrait">
-                The Portrait follows the forms of W.E.B. Du Bois’s data portraits for the 1900 Paris
-                Exposition. It is drawn from the same rows as Plain and Numbers.
-              </p>
-            ) : null}
-            {data.chapterHref || elsewhere ? (
-              <p className="ds-figure__limits ds-figure__screen">
-                {data.chapterHref ? (
-                  <Link href={data.chapterHref} prefetch={false}>
-                    Read the chapter
-                  </Link>
-                ) : null}
-                {data.chapterHref && elsewhere ? <span aria-hidden="true"> · </span> : null}
-                {elsewhere ? (
-                  <Link href={elsewhere.href} prefetch={false}>
-                    {elsewhere.label}
-                  </Link>
-                ) : null}
-              </p>
+      <section
+        className={inPlace ? 'ds-figure ds-figure--embed' : 'ds-figure'}
+        data-view={view}
+        aria-labelledby={`${id}-finding`}
+      >
+        <header className="ds-figure__head">
+          {scope ? (
+            <p className="ds-figure__change">
+              <strong>{scope.label}.</strong> {scope.note}
+              {data.focusReading ? ` ${data.focusReading}` : null}
+            </p>
+          ) : null}
+          <Heading id={`${id}-finding`} className="ds-figure__title">
+            {data.headline}
+          </Heading>
+          <p className="ds-figure__subtitle">{data.title}</p>
+        </header>
+        {views.length < 2 ? null : inPlace ? (
+          <Segmented
+            className="ds-figure__switch"
+            label={`View of figure ${id}`}
+            name={`view-${id}`}
+            value={view}
+            options={views.map((option) => ({ value: option, label: VIEW_LABEL[option] }))}
+          />
+        ) : (
+          <Segmented
+            className="ds-figure__switch"
+            label={`View of figure ${id}`}
+            value={view}
+            linkAs={ViewLink}
+            options={views.map((option) => ({
+              value: option,
+              label: VIEW_LABEL[option],
+              href: hrefs[option],
+            }))}
+          />
+        )}
+        <ExhibitFrame
+          id={id}
+          kind="figure"
+          number={id}
+          basis={scope ? `${scope.label} · ${data.basis}` : data.basis}
+          {...(quiet ? { variant: 'quiet' as const } : {})}
+          receipt={
+            <div className="ds-figure__receipt">
+              {manySources ? limits : null}
+              {sources.map((source, index) => (
+                <Receipt
+                  key={source.url}
+                  source={humanSourceLabel(source.label)}
+                  href={source.url}
+                  action={
+                    index === 0 ? (
+                      <RecordCite
+                        title={`${data.title} (figure ${id})`}
+                        url={citeUrl}
+                        {...(data.revised === undefined ? {} : { published: data.revised })}
+                        accessed={accessed}
+                      />
+                    ) : undefined
+                  }
+                />
+              ))}
+              {manySources ? null : limits}
+              {asOf ? <p className="ds-figure__limits">{asOf}</p> : null}
+              {(inPlace ? views.includes('portrait') : view === 'portrait') ? (
+                <p className="ds-figure__limits ds-figure__screen" data-figure-view="portrait">
+                  The Portrait follows the forms of W.E.B. Du Bois’s data portraits for the 1900
+                  Paris Exposition. It is drawn from the same rows as Plain and Numbers.
+                </p>
+              ) : null}
+              {data.chapterHref || elsewhere ? (
+                <p className="ds-figure__limits ds-figure__screen">
+                  {data.chapterHref ? (
+                    <Link href={data.chapterHref} prefetch={false}>
+                      Read the chapter
+                    </Link>
+                  ) : null}
+                  {data.chapterHref && elsewhere ? <span aria-hidden="true"> · </span> : null}
+                  {elsewhere ? (
+                    <Link href={elsewhere.href} prefetch={false}>
+                      {elsewhere.label}
+                    </Link>
+                  ) : null}
+                </p>
+              ) : null}
+            </div>
+          }
+        >
+          <div className="ds-figure__object">
+            {inPlace ? (
+              views.map((option) => (
+                <div key={option} data-figure-view={option}>
+                  {option === 'portrait'
+                    ? data.portrait
+                    : option === 'plain'
+                      ? data.plain
+                      : numbers}
+                </div>
+              ))
+            ) : view === 'portrait' ? (
+              <>
+                <div className="ds-figure__screen">{data.portrait}</div>
+                <div className="ds-figure__print">{data.plain}</div>
+              </>
+            ) : view === 'plain' ? (
+              data.plain
+            ) : (
+              numbers
+            )}
+            {data.definitionChange ? (
+              <p className="ds-figure__change">{data.definitionChange}</p>
             ) : null}
           </div>
-        }
-      >
-        <div className="ds-figure__object">
-          {inPlace ? (
-            views.map((option) => (
-              <div key={option} data-figure-view={option}>
-                {option === 'portrait' ? data.portrait : option === 'plain' ? data.plain : numbers}
-              </div>
-            ))
-          ) : view === 'portrait' ? (
-            <>
-              <div className="ds-figure__screen">{data.portrait}</div>
-              <div className="ds-figure__print">{data.plain}</div>
-            </>
-          ) : view === 'plain' ? (
-            data.plain
-          ) : (
-            numbers
-          )}
-          {data.definitionChange ? (
-            <p className="ds-figure__change">{data.definitionChange}</p>
-          ) : null}
-        </div>
-      </ExhibitFrame>
-    </section>
+        </ExhibitFrame>
+      </section>
+    </ExpandableExhibit>
   );
 }
