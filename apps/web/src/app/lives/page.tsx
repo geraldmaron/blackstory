@@ -73,6 +73,7 @@ export default async function LivesIndexPage({
                 key={region.slug}
                 className="bs-btn bs-btn--sm"
                 href={`${LIVES_EXPLORER_PATH}?area=${region.slug}`}
+                prefetch={false}
                 title={region.summary}
               >
                 {region.name}

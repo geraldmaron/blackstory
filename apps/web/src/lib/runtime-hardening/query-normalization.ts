@@ -29,6 +29,7 @@ import {
   EXPLORE_PAGE_PARAM_ALLOWLIST,
   LAW_PAGE_PARAM_ALLOWLIST,
   LIVES_EXPLORER_PARAM_ALLOWLIST,
+  LIVES_PAGE_PARAM_ALLOWLIST,
   PLACE_PAGE_PARAM_ALLOWLIST,
   SEARCH_PAGE_PARAM_ALLOWLIST,
   TRACKING_QUERY_KEYS,
@@ -137,6 +138,9 @@ export function getAllowedQueryParamsForPath(pathname: string): readonly string[
   }
   if (path.startsWith('/data/')) {
     return DATA_FIGURE_PAGE_PARAM_ALLOWLIST;
+  }
+  if (path === '/lives') {
+    return LIVES_PAGE_PARAM_ALLOWLIST;
   }
   if (path === '/lives/explorer') {
     return LIVES_EXPLORER_PARAM_ALLOWLIST;
@@ -259,6 +263,13 @@ export function normalizeQueryString(
     books.sort();
     return books.toString();
   }
+  if (path === '/lives') {
+    const milestone = firstString(bag.milestone)?.toLowerCase();
+    // 'home' is the default milestone; canonicalize only non-default milestone questions.
+    return milestone && ['place', 'school', 'education', 'work', 'count'].includes(milestone)
+      ? `milestone=${milestone}`
+      : '';
+  }
   if (path === '/lives/explorer') {
     const lives = new URLSearchParams();
     const area = firstString(bag.area);
@@ -267,6 +278,8 @@ export function normalizeQueryString(
     if (race && /^[a-z-]{1,20}$/i.test(race)) lives.set('race', race.toLowerCase());
     const decade = firstString(bag.decade);
     if (decade && /^\d{4}s?$/.test(decade)) lives.set('decade', decade);
+    const view = firstString(bag.view)?.toLowerCase();
+    if (view && /^[a-z0-9,:-]{1,80}$/.test(view)) lives.set('view', view);
     lives.sort();
     return lives.toString();
   }

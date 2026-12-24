@@ -685,3 +685,34 @@ test('the front page keeps no query: the trial switch is gone', () => {
   assert.equal(normalizeQueryString('/', { opening: '1' }), '');
   assert.equal(normalizeQueryString('/', { opening: '1', utm_source: 'x', state: 'dc' }), '');
 });
+
+test('/lives preserves non-default milestone questions and strips default or junk params', () => {
+  assert.equal(normalizeQueryString('/lives', { milestone: 'place' }), 'milestone=place');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'school' }), 'milestone=school');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'education' }), 'milestone=education');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'work' }), 'milestone=work');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'count' }), 'milestone=count');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'home' }), '');
+  assert.equal(normalizeQueryString('/lives', { milestone: 'bogus', utm_source: 'x' }), '');
+  assert.equal(
+    needsQueryNormalizationRedirect(new URL('https://example.test/lives?milestone=place')),
+    false,
+  );
+  assert.equal(
+    needsQueryNormalizationRedirect(new URL('https://example.test/lives?milestone=home')),
+    true,
+  );
+});
+
+test('/lives/explorer preserves area, race, decade, and figure view params', () => {
+  assert.equal(
+    normalizeQueryString('/lives/explorer', {
+      area: 'deep-south',
+      race: 'black',
+      decade: '1960',
+      view: 'd-01:portrait',
+      utm_medium: 'email',
+    }),
+    'area=deep-south&decade=1960&race=black&view=d-01%3Aportrait',
+  );
+});
