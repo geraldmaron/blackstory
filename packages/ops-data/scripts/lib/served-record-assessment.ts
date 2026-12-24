@@ -7,7 +7,7 @@
  * publication; those stay with the reviewed axes in research.entity_verification_state.
  */
 import { isValidTopicId } from '@repo/domain';
-import { citationPublisher } from './entity-content-audit.ts';
+import { independentPublishers } from './entity-content-audit.ts';
 import {
   KINDS_REQUIRING_IMPACT_STATEMENT,
   KINDS_REQUIRING_TWO_PARAGRAPHS,
@@ -36,23 +36,6 @@ export type ServedAssessment = {
   readonly scoreVersion: typeof DEPTH_SCORE_VERSION;
   readonly independentPublishers: number;
 };
-
-const BRIDGE_HOST = /(^|\.)(wikipedia|wikidata)\.org$/u;
-/** One agency on several hosts is one publisher: npgallery.nps.gov does not corroborate nps.gov. */
-const SINGLE_PUBLISHER_DOMAINS = ['nps.gov', 'loc.gov'] as const;
-
-export function independentPublishers(claims: unknown): number {
-  if (!Array.isArray(claims)) return 0;
-  const publishers = new Set<string>();
-  for (const claim of claims) {
-    const host = citationPublisher(claim);
-    if (host === null || BRIDGE_HOST.test(host) || /^wiki(pedia|data)(_api)?$/u.test(host))
-      continue;
-    const agency = SINGLE_PUBLISHER_DOMAINS.find((d) => host === d || host.endsWith(`.${d}`));
-    publishers.add(agency ?? host);
-  }
-  return publishers.size;
-}
 
 const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 

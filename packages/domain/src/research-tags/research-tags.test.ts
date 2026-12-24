@@ -13,7 +13,7 @@ test('validates static and dynamic operational tags', () => {
   assert.equal(isValidOperationalTag('state:exhausted'), true);
   assert.equal(isValidOperationalTag('priority:flagship'), true);
   assert.equal(isValidOperationalTag('wave:2026-12-nrhp-01'), true);
-  assert.equal(isValidOperationalTag('rubric:v3'), true);
+  assert.equal(isValidOperationalTag('rubric:v4'), true);
 
   assert.equal(isValidOperationalTag('civil-rights'), false);
   assert.equal(isValidOperationalTag('wave:bad'), false);
@@ -26,7 +26,7 @@ test('mergeOperationalTags replaces derived tier/gap/rubric while preserving wor
       'tier:T0-stub',
       'gap:single-source',
       'gap:no-context',
-      'rubric:v2',
+      'rubric:v3',
       'priority:flagship',
       'wave:2026-11-pilot-01',
     ],
@@ -46,7 +46,7 @@ test('mergeOperationalTags replaces derived tier/gap/rubric while preserving wor
   assert.ok(merged.includes('wave:2026-12-pilot-02'));
   assert.equal(merged.includes('tier:T0-stub'), false);
   assert.equal(merged.includes('gap:single-source'), false);
-  assert.equal(merged.includes('rubric:v2'), false);
+  assert.equal(merged.includes('rubric:v3'), false);
 });
 
 test('mergeOperationalTags preserves holds and does not mark held records skip-stable', () => {
@@ -60,27 +60,27 @@ test('mergeOperationalTags preserves holds and does not mark held records skip-s
 
 test('shouldSkipEnrichmentWave skips stable current-rubric records and reopens outdated rubrics', () => {
   assert.deepEqual(
-    shouldSkipEnrichmentWave(['tier:T2-corroborated', 'state:skip-stable', 'rubric:v3']),
+    shouldSkipEnrichmentWave(['tier:T2-corroborated', 'state:skip-stable', 'rubric:v4']),
     { skip: true, reason: 'stable_tier' },
   );
   assert.deepEqual(
-    shouldSkipEnrichmentWave(['tier:T2-corroborated', 'state:skip-stable', 'rubric:v2']),
+    shouldSkipEnrichmentWave(['tier:T2-corroborated', 'state:skip-stable', 'rubric:v3']),
     { skip: false, reason: 'rubric_outdated' },
   );
 });
 
 test('shouldSkipEnrichmentWave respects exhausted cooldown and holds', () => {
-  assert.deepEqual(shouldSkipEnrichmentWave(['tier:T1-thin', 'state:exhausted', 'rubric:v3']), {
+  assert.deepEqual(shouldSkipEnrichmentWave(['tier:T1-thin', 'state:exhausted', 'rubric:v4']), {
     skip: true,
     reason: 'exhausted_cooldown',
   });
   assert.deepEqual(
-    shouldSkipEnrichmentWave(['tier:T1-thin', 'state:exhausted', 'rubric:v3'], {
+    shouldSkipEnrichmentWave(['tier:T1-thin', 'state:exhausted', 'rubric:v4'], {
       exhaustedCooldownExpired: true,
     }),
     { skip: false, reason: 'eligible' },
   );
-  assert.deepEqual(shouldSkipEnrichmentWave(['tier:T0-stub', 'state:needs-opus', 'rubric:v3']), {
+  assert.deepEqual(shouldSkipEnrichmentWave(['tier:T0-stub', 'state:needs-opus', 'rubric:v4']), {
     skip: true,
     reason: 'needs_opus',
   });

@@ -142,3 +142,16 @@ test('the publisher accepts only a pass on file for this exact text under the cu
   // A hold on the same text stands even beside a pass: a second draw does not clear it.
   assert.equal(assessWebCheck('r', textHash, [pass, { ...pass, decision: 'reject' }]).ok, false);
 });
+
+test('rewording cannot outrun an earlier finding', () => {
+  const prior = [
+    'high: "Founded in 1882." The archive says 1881. Source: "1881" (https://a.example)',
+  ];
+  const verdict = { pagesOpened: 3, findings: [], couldNotCheck: [] };
+  assert.equal(webCheckOutcome(verdict, prior).usable, false);
+  const answered = (status: string) =>
+    webCheckOutcome({ ...verdict, priorFindings: [{ number: 1, status }] }, prior);
+  assert.match(answered('still_present').holds[0]!, /^still present: high: "Founded in 1882/u);
+  assert.deepEqual(answered('stated_as_disagreement').holds, []);
+  assert.deepEqual(answered('cut').holds, []);
+});

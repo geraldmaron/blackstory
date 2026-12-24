@@ -27,6 +27,7 @@ import {
   assessServedRecord,
 } from './lib/served-record-assessment.ts';
 import { connectWithDeadline, normalizePgConnectionString } from './lib/pg-connection.ts';
+import { HOLD_RETRY_DAYS, assertHoldReason } from './lib/hold-reasons.ts';
 import { WEB_CHECK_POLICY } from './lib/web-fact-check.ts';
 
 export type TruthAxis = 'unchecked' | 'wrong' | 'unresolved' | 'supported';
@@ -91,6 +92,7 @@ export async function recordVerificationStates(
 ): Promise<{ readonly updated: number; readonly belowFloor: Record<string, readonly string[]> }> {
   const belowFloor: Record<string, readonly string[]> = {};
   if (input.entityIds.length === 0) return { updated: 0, belowFloor };
+  if (input.eligibility === 'hold') assertHoldReason(input.holdReason);
   const floorVersion = input.floorVersion ?? FLOOR_VERSION;
   const policyVersion = input.policyVersion ?? WEB_CHECK_POLICY;
 
@@ -142,7 +144,9 @@ export async function recordVerificationStates(
     const verifiedAt = isVerifiedGood ? now.toISOString() : null;
     const expiresAt = isVerifiedGood
       ? new Date(now.getTime() + expiryDays * 86_400_000).toISOString()
-      : null;
+      : input.eligibility === 'hold' && !input.holdReason?.startsWith('human:')
+        ? new Date(now.getTime() + HOLD_RETRY_DAYS * 86_400_000).toISOString()
+        : null;
     const contentHash = live ? computeServedContentHash(live) : null;
     const evidenceHash = evidenceDigestFor(evById.get(id) ?? []);
     await client.query(
@@ -170,12 +174,13 @@ export async function recordVerificationStates(
            ) AS x
          ),
          hold_reason = CASE
-           WHEN EXCLUDED.truth = 'supported' AND EXCLUDED.depth = 'adequate' AND EXCLUDED.eligibility = 'eligible'
+           WHEN EXCLUDED.truth = 'supported' AND EXCLUDED.eligibility = 'eligible'
              THEN NULL
            ELSE EXCLUDED.hold_reason
          END,
          hold_cycles = CASE
-           WHEN EXCLUDED.truth = 'supported' AND EXCLUDED.depth = 'adequate' AND EXCLUDED.eligibility = 'eligible'
+           -- A clean publish ends the hold count even when the record is still below the floor.
+           WHEN EXCLUDED.truth = 'supported' AND EXCLUDED.eligibility = 'eligible'
              THEN 0
            WHEN $15::boolean
              THEN research.entity_verification_state.hold_cycles + 1
@@ -208,7 +213,7 @@ export async function recordVerificationStates(
 
 /**
  * Verified-good records whose served text, claims, pin or captured evidence no longer match what
- * was verified. The selector reopens these; without this comparison the stored hashes do nothing.
+ * was verified, and holds AI can retry whose captured evidence changed. The selector reopens these; without this comparison the stored hashes do nothing.
  */
 export async function findDriftedVerified(client: Pick<pg.Pool, 'query'>): Promise<string[]> {
   const rows = await client.query<{
@@ -221,10 +226,11 @@ export async function findDriftedVerified(client: Pick<pg.Pool, 'query'>): Promi
     projection: Record<string, unknown> | null;
     content_hash: string | null;
     evidence_hash: string | null;
+    eligibility: string;
     evidence: { content_hash: string | null }[] | null;
   }>(
     `SELECT re.entity_id, re.display_name, re.summary, re.lat, re.lng, re.claims, re.projection,
-            evs.content_hash, evs.evidence_hash,
+            evs.content_hash, evs.evidence_hash, evs.eligibility,
             (SELECT jsonb_agg(jsonb_build_object('content_hash', ev.content_hash))
                FROM research.entity_evidence ev
               WHERE ev.entity_id = re.entity_id AND ev.status = 'captured') AS evidence
@@ -232,12 +238,13 @@ export async function findDriftedVerified(client: Pick<pg.Pool, 'query'>): Promi
        JOIN published.active_release a ON a.id = 'active'
        JOIN published.release_entities re
          ON re.release_id = a.release_id AND re.entity_id = evs.entity_id
-      WHERE evs.truth = 'supported' AND evs.depth = 'adequate' AND evs.eligibility = 'eligible'`,
+      WHERE (evs.truth = 'supported' AND evs.depth = 'adequate' AND evs.eligibility = 'eligible')
+         OR (evs.eligibility = 'hold' AND COALESCE(evs.hold_reason, '') NOT LIKE 'human:%')`,
   );
   return rows.rows
     .filter(
       (row) =>
-        row.content_hash !== computeServedContentHash(row) ||
+        (row.eligibility !== 'hold' && row.content_hash !== computeServedContentHash(row)) ||
         row.evidence_hash !== evidenceDigestFor(row.evidence ?? []),
     )
     .map((row) => row.entity_id);

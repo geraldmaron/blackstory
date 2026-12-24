@@ -72,3 +72,24 @@ test('evaluateAutoPromoteFloor enforces raised floor and routes living/law kinds
   assert.equal(livingPerson.meetsVerifiedGoodFloor, true);
   assert.equal(livingPerson.autoPromoteEligible, false);
 });
+
+test('a named shrink allows a shorter summary and still protects context and sources', () => {
+  const live = {
+    entityId: 'nrhp-1',
+    kind: 'place',
+    displayName: 'Test Site',
+    summary: 'X'.repeat(500),
+    historicalContext: 'Y'.repeat(200),
+    claims: [
+      { citationHref: 'https://npgallery.nps.gov/1' },
+      { citationHref: 'https://loc.gov/2' },
+    ],
+  };
+  const both = ['https://npgallery.nps.gov/1', 'https://loc.gov/2'];
+  const check = (draft: EnrichmentDraft, draftSourceUrls: string[]) =>
+    checkLiveNonRegression({ live, draft, draftSourceUrls, allowContradictionShrink: true });
+  const short = { summary: 'A'.repeat(220) };
+  assert.equal(check(sampleDraft(short), both).ok, true);
+  assert.equal(check(sampleDraft({ ...short, historicalContext: null }), both).ok, false);
+  assert.equal(check(sampleDraft(short), both.slice(0, 1)).ok, false);
+});

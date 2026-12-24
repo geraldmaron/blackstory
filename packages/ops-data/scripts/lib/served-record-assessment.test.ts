@@ -4,7 +4,8 @@ import { TOPIC_REGISTRY } from '@repo/domain';
 import { computeServedContentHash, findDriftedVerified } from '../record-verification-state.ts';
 import { evidenceDigestFor } from './entity-enrichment-fetch.ts';
 import { buildEnrichmentSelectorQuery } from './entity-enrichment-selector.ts';
-import { assessServedRecord, independentPublishers } from './served-record-assessment.ts';
+import { independentPublishers } from './entity-content-audit.ts';
+import { assessServedRecord } from './served-record-assessment.ts';
 
 const cite = (citationHref: string) => ({ predicate: 'p', object: 'o', citationHref });
 const projection = {
@@ -83,7 +84,7 @@ test('selector: score bounds, reopened ids and freshly held records', () => {
   assert.match(scored.sql, /depthScore\}'\)::numeric <= \$\d+/u);
   assert.ok(scored.params.includes(20) && scored.params.includes(59));
   const reopened = buildEnrichmentSelectorQuery({ skipVerifiedGood: true, reopenEntityIds: ['x'] });
-  assert.equal(reopened.sql.match(/re\.entity_id = ANY/gu)?.length, 2);
+  assert.equal(reopened.sql.match(/re\.entity_id = ANY/gu)?.length, 3);
   const held = buildEnrichmentSelectorQuery({ onlyHeldForSecondaryReview: true });
   assert.match(held.sql, /OR evs\.entity_id IS NOT NULL/u);
 });

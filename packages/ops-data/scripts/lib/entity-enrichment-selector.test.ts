@@ -170,7 +170,7 @@ test('evaluateEnrichmentCandidacy skips stable and exhausted operational tags ev
   const stable = evaluateEnrichmentCandidacy({
     ledger: freshLedger({
       lastEnrichedAt: ninetyDaysAgo,
-      tags: ['tier:T2-corroborated', 'state:skip-stable', 'rubric:v3'],
+      tags: ['tier:T2-corroborated', 'state:skip-stable', 'rubric:v4'],
     }),
     staleDays: 30,
   });
@@ -180,7 +180,7 @@ test('evaluateEnrichmentCandidacy skips stable and exhausted operational tags ev
     ledger: freshLedger({
       lastEnrichedAt: null,
       updatedAt: ninetyDaysAgo,
-      tags: ['tier:T1-thin', 'state:exhausted', 'rubric:v3'],
+      tags: ['tier:T1-thin', 'state:exhausted', 'rubric:v4'],
     }),
     exhaustedCooldownDays: 180,
   });

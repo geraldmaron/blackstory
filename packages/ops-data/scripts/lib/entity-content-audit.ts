@@ -108,6 +108,23 @@ export function countDistinctSources(claims: unknown): number {
   return publishers.size;
 }
 
+const BRIDGE_HOST = /(^|\.)(wikipedia|wikidata)\.org$/u;
+/** One agency on several hosts is one publisher: npgallery.nps.gov does not corroborate nps.gov. */
+const SINGLE_PUBLISHER_DOMAINS = ['nps.gov', 'loc.gov'] as const;
+
+export function independentPublishers(claims: unknown): number {
+  if (!Array.isArray(claims)) return 0;
+  const publishers = new Set<string>();
+  for (const claim of claims) {
+    const host = citationPublisher(claim);
+    if (host === null || BRIDGE_HOST.test(host) || /^wiki(pedia|data)(_api)?$/u.test(host))
+      continue;
+    const agency = SINGLE_PUBLISHER_DOMAINS.find((d) => host === d || host.endsWith(`.${d}`));
+    publishers.add(agency ?? host);
+  }
+  return publishers.size;
+}
+
 /** Case-kind related entries, used by the law spec's case-reference check. */
 function countCaseReferences(related: unknown): number {
   if (!Array.isArray(related)) return 0;
@@ -226,7 +243,9 @@ export function auditProjection(
   const gaps: GapTag[] = [];
   const bridgeOnly = allClaimsAreBridge(projection.claims);
   if (bridgeOnly) gaps.push('gap:bridge-only');
-  if (distinctSourceCount < 2) gaps.push('gap:single-source');
+  // Wikipedia and a second host of the same agency corroborate nothing.
+  const uncorroborated = independentPublishers(projection.claims) < 2;
+  if (uncorroborated) gaps.push('gap:single-source');
   if (narrativeParagraphs === 0) gaps.push('gap:no-context');
   if (hasAiOrPosterProse(summary, historicalContext)) gaps.push('gap:ai-prose');
   if (hasBadTopics(projection.topicIds)) gaps.push('gap:bad-topics');
@@ -248,7 +267,7 @@ export function auditProjection(
     bridgeOnly ||
     distinctSourceCount === 0 ||
     gaps.includes('gap:bad-name') ||
-    (gaps.includes('gap:single-source') && gaps.includes('gap:no-context'))
+    (distinctSourceCount < 2 && gaps.includes('gap:no-context'))
   ) {
     tier = 'tier:T0-stub';
   } else if (

@@ -27,7 +27,6 @@ function summaryInBounds(draft: { summary?: unknown; bestEffort?: unknown }): bo
 const DRY_RUN = process.env.DRY_RUN !== '0';
 const APPLY = process.env.APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY === '1';
 const INCLUDE_BEST_EFFORT = process.argv.includes('--include-best-effort');
-const ALLOW_CONTRADICTION_SHRINK = process.argv.includes('--allow-contradiction-shrink');
 
 function flag(name: string, fallback: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -38,6 +37,8 @@ const ENTITY_IDS = flag('entity-ids', '')
   .split(',')
   .map((id) => id.trim())
   .filter((id) => id.length > 0);
+/** Records a recorded finding forced to cut. Named one by one, never batch-wide. */
+const ALLOW_SHRINK_IDS = new Set(flag('allow-shrink-ids', '').split(',').filter(Boolean));
 const LANES = flag('lanes', '')
   .split(',')
   .map((lane) => lane.trim())
@@ -288,7 +289,7 @@ async function main(): Promise<void> {
         live: liveSnapshot,
         draft: draft as unknown as EnrichmentDraft,
         draftSourceUrls: evidenceCitations.map((c) => c.sourceUrl),
-        allowContradictionShrink: ALLOW_CONTRADICTION_SHRINK,
+        allowContradictionShrink: ALLOW_SHRINK_IDS.has(row.entity_id),
       });
       if (!regression.ok) {
         skipped.push({
@@ -368,9 +369,11 @@ async function main(): Promise<void> {
             ? draft.extendedNarrative
             : undefined,
         impactStatement:
-          typeof draft.impactStatement === 'string' && draft.impactStatement.trim().length > 0
-            ? draft.impactStatement
-            : undefined,
+          draft.impactStatement === null
+            ? ''
+            : typeof draft.impactStatement === 'string' && draft.impactStatement.trim().length > 0
+              ? draft.impactStatement
+              : undefined,
         topicIds: Array.isArray(draft.topicIds) ? draft.topicIds : undefined,
         // An empty draft era list means the excerpt supplied no dates. Preserve previously
         // sourced eras; update eraBuckets only when the draft provides a nonempty list.

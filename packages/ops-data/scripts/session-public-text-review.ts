@@ -329,6 +329,7 @@ async function webApply(): Promise<void> {
     {
       id: string;
       checkKey: string;
+      priorFindings?: readonly string[];
       verdict: unknown;
       reviewerActorId?: string;
       reviewerFamily?: string;
@@ -337,11 +338,12 @@ async function webApply(): Promise<void> {
   for (const line of readJsonl<{
     id: string;
     checkKey: string;
+    priorFindings?: readonly string[];
     verdict: unknown;
     reviewerActorId?: string;
     reviewerFamily?: string;
   }>(join(workDir, 'web-check.jsonl'))) {
-    if (webCheckOutcome(line.verdict).usable) latest.set(line.id, line);
+    if (webCheckOutcome(line.verdict, line.priorFindings).usable) latest.set(line.id, line);
   }
   const ids = [...latest.keys()];
   await withDb(async (client) => {
@@ -367,7 +369,7 @@ async function webApply(): Promise<void> {
           report.skipped.push(line.id);
           continue;
         }
-        const outcome = webCheckOutcome(line.verdict);
+        const outcome = webCheckOutcome(line.verdict, line.priorFindings);
         const passed = outcome.holds.length === 0;
         (passed ? report.passed : report.held).push(line.id);
         if (!write) continue;

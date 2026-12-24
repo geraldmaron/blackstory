@@ -10,6 +10,7 @@ import {
 } from '@repo/domain';
 
 import { FLOOR_VERSION } from './enrichment-non-regression.ts';
+import { HOLD_RETRY_DAYS } from './hold-reasons.ts';
 
 export const DEFAULT_STALE_DAYS = 30;
 export const DEFAULT_EXHAUSTED_COOLDOWN_DAYS = 180;
@@ -196,12 +197,15 @@ export function buildEnrichmentSelectorQuery(
       queryParams.push(maxHoldCycles);
       verificationClause = `\n      AND evs.entity_id IS NOT NULL
       AND (evs.eligibility = 'hold' OR evs.truth IN ('wrong', 'unresolved'))
+      AND COALESCE(evs.hold_reason, '') NOT LIKE 'human:%'
       AND evs.hold_cycles < $${queryParams.length}::int`;
     } else {
       queryParams.push(floorVersion);
       const floorParam = queryParams.length;
       queryParams.push(maxHoldCycles);
       const holdParam = queryParams.length;
+      queryParams.push(HOLD_RETRY_DAYS);
+      const retryParam = queryParams.length;
       verificationClause = `\n      AND NOT (
         evs.entity_id IS NOT NULL
         AND evs.truth = 'supported'
@@ -215,7 +219,13 @@ export function buildEnrichmentSelectorQuery(
       AND NOT (
         evs.entity_id IS NOT NULL
         AND evs.eligibility = 'hold'
-        AND evs.hold_cycles >= $${holdParam}::int
+        AND (evs.hold_reason LIKE 'human:%'
+          OR (evs.hold_cycles >= $${holdParam}::int
+            AND evs.updated_at > now() - make_interval(days => $${retryParam}::int)${
+              reopenParam > 0
+                ? `\n            AND NOT (re.entity_id = ANY($${reopenParam}::text[]))`
+                : ''
+            }))
       )`;
     }
   }

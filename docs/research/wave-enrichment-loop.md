@@ -16,7 +16,7 @@ read `.env` files or secret values.
 | Store | Purpose |
 |---|---|
 | `research.entity_verification_state` | Standing 3-axis verdict (`truth`, `depth`, `eligibility`) bound to `content_hash`, `evidence_hash`, `floor_version`, `reviewer_actors`, `hold_cycles`, and `expires_at`. Replaces unverified `state:skip-stable` for skip decisions. |
-| `research.entity_enrichment.notes.tags` | Operational tags (`tier:*`, `gap:*`, `state:*`, `wave:*`, `rubric:v3`). Internal only; never projected to `published.release_entities`. |
+| `research.entity_enrichment.notes.tags` | Operational tags (`tier:*`, `gap:*`, `state:*`, `wave:*`, `rubric:v4`). Internal only; never projected to `published.release_entities`. |
 | `~/.cache/blackstory/waves/<batch-id>/wave-log.jsonl` | Append-only wave metrics outside the repo (persists across reboots). |
 | `~/.cache/blackstory/waves/<batch-id>/verdict-cache.jsonl` | Persistent claim-review cache keyed by `packetHash` + reviewer actor so retries skip unchanged claims. |
 | `~/.cache/blackstory/waves/<batch-id>/web-check.jsonl` | Persistent web-check cache keyed by `webCheckKey(textHash)`. |
@@ -50,6 +50,46 @@ Two tiers prevent both thin stubs and LLM padding:
   - Full cross-vendor claim review + public-text review + open-web fact check (0 high/medium/name/unconfirmed holds).
   - Valid `eraBuckets` and 2–4 valid `TOPIC_REGISTRY` tags.
   - **Auto-promote holdbacks (routed to secondary review even if Sol/Gemini passes):** living or unknown-status persons, superlatives (`first`/`only`/`largest`), single-host-only rows, or any contradiction against existing live prose.
+
+## Who Resolves What
+
+Owner decision, 2026-12-23: AI resolves the bulk of every wave in the session. A person sees only
+the closed list below. Fewer holds come from finishing the work, never from a weaker check.
+
+| Pass | Who | Does |
+|---|---|---|
+| Primary | fresh drafter; another vendor reviews | claim review, text review, web check |
+| Secondary | fresh corrector, at most 2 cycles | fixes each finding; the same gates run again |
+| Tertiary | fresh Opus resolver, 1 cycle | for each blocked statement: correct it, state the disagreement with both sources, or cut it; the same gates run again |
+
+- **No model can vote a finding away.** Only changed text or new evidence clears one. Each web check
+  receives every earlier contradiction for that record and must answer it, so rewording a wrong
+  statement does not get it a fresh draw.
+- **Unconfirmed statements are cut, not excused.** Attribution does not clear one.
+- **A contradiction with live text is corrected in the session,** because a hold leaves the wrong
+  text live. Replace the live value only when its own source does not say it or an official record
+  of the subject settles it. Otherwise state both values. An auditor that did not draft it must
+  agree, and the old text, new text and sources are saved before publishing
+  (`research_export_live`).
+- **A cut may shorten a summary** for records named in `allowShrinkIds`. It may not drop context,
+  impact or independent sources.
+- **Use `historicalContext` for all narrative.** `extendedNarrative` is not reviewed or published.
+
+Every record ends in one of three states:
+
+| State | Recorded as | Next |
+|---|---|---|
+| Published | `supported`, `eligible`, depth graded from the served record | reopens on change or expiry |
+| Kept live | hold reason `kept_live:` (the draft is no better and no finding contradicts live text) or `retry:` (a technical block) | AI retries on new evidence or after 180 days |
+| Human | hold reason `human:privacy`, `human:identity`, `human:wrongdoing` or `human:unresolved-contradiction` | waits for the owner |
+
+`human:unresolved-contradiction` needs a failed tertiary pass. `record-verification-state.ts` refuses
+any other hold reason. Report when more than 10% of a wave is `human:unresolved-contradiction` or
+more than 20% is kept live: that is a fault in the rules or the evidence, and it never forces a
+publish.
+
+When the web checker cannot open pages (`agy`), give it pages with `research_fetch_pages`. Pages from
+a site the record already cites, and Wikipedia, are dropped. A record with no page left is not checked.
 
 ## Dates, Tags and Score
 
@@ -93,7 +133,7 @@ Each question has one field that answers it. Do not infer one from another.
    - **Secondary review loop on held rows (max 2 cycles, fresh subagents):**
      - Hand each held record's exact findings + evidence to a fresh correcting subagent (never the orchestrator, never resumed).
      - Re-run `research_enrich_apply` -> `research_apply_landscape` -> `research_stage_batch` reusing the same `workDir` (`verdict-cache.jsonl` skips unchanged claims).
-     - Any row still held after 2 cycles gets stamped via `research_record_verification({ entityIds, truth: "unresolved", depth: "hollow", eligibility: "hold", holdReason, incrementHoldCycles: true, apply: true })`.
+     - Any row still held after 2 cycles goes to the tertiary resolver. What it cannot settle is stamped via `research_record_verification({ entityIds, truth: "unresolved", fromServed: true, eligibility: "hold", holdReason, incrementHoldCycles: true, apply: true })` with a reason from "Who Resolves What".
 3. **Checkpoint every 100 records (2 waves):**
    Stop and tune if first-pass validator pass rate `< 85%`, misattached/thin holdout `> 15%`, or review hold rate `> 15%`.
 4. **Single session-end cutover (once per 500-record batch):**

@@ -142,6 +142,7 @@ export function buildSelectWaveCommand(input: {
 
 export function buildApplyLandscapeCommand(input: {
   readonly entityIds?: readonly string[] | undefined;
+  readonly allowShrinkIds?: readonly string[] | undefined;
   readonly lanes?: readonly string[] | undefined;
   readonly apply?: boolean | undefined;
 }): ResearchOpCommand {
@@ -152,6 +153,8 @@ export function buildApplyLandscapeCommand(input: {
   if (input.lanes && input.lanes.length > 0) {
     args.push(`--lanes=${input.lanes.join(',')}`);
   }
+  if (input.allowShrinkIds && input.allowShrinkIds.length > 0)
+    args.push(`--allow-shrink-ids=${input.allowShrinkIds.join(',')}`);
   return {
     script: 'packages/ops-data/scripts/apply-enrichment-to-landscape.ts',
     args,
@@ -159,6 +162,28 @@ export function buildApplyLandscapeCommand(input: {
       input.apply === true
         ? { DRY_RUN: '0', APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY: '1' }
         : { DRY_RUN: '1' },
+  };
+}
+
+export function buildExportLiveCommand(input: {
+  readonly entityIds: readonly string[];
+  readonly outPath: string;
+}): ResearchOpCommand {
+  return {
+    script: 'packages/ops-data/scripts/export-live-records.ts',
+    args: [`--entity-ids=${input.entityIds.join(',')}`, `--out=${input.outPath}`],
+    env: {},
+  };
+}
+
+export function buildFetchPagesCommand(input: {
+  readonly leadsPath: string;
+  readonly outPath: string;
+}): ResearchOpCommand {
+  return {
+    script: 'packages/ops-data/scripts/fetch-outside-pages.ts',
+    args: [`--leads=${input.leadsPath}`, `--out=${input.outPath}`],
+    env: {},
   };
 }
 
@@ -213,6 +238,7 @@ export function buildRecordVerificationCommand(input: {
   readonly holdReason?: string | undefined;
   readonly incrementHoldCycles?: boolean | undefined;
   readonly livingOrActive?: boolean | undefined;
+  readonly fromServed?: boolean | undefined;
   readonly apply?: boolean | undefined;
 }): ResearchOpCommand {
   const args = [
@@ -226,6 +252,7 @@ export function buildRecordVerificationCommand(input: {
   if (input.holdReason) args.push(`--hold-reason=${input.holdReason}`);
   if (input.incrementHoldCycles === true) args.push('--increment-hold-cycles');
   if (input.livingOrActive === true) args.push('--living-or-active');
+  if (input.fromServed === true) args.push('--from-served');
   if (input.apply === true) args.push('--apply');
   return {
     script: 'packages/ops-data/scripts/record-verification-state.ts',
@@ -371,11 +398,34 @@ export function registerResearchOpsTools(
         'Run apply-enrichment-to-landscape.ts (dry-run by default) to build single-fact summaryClaims on landscape rows before research_stage_batch.',
       inputSchema: {
         entityIds: z.array(SAFE_ID).max(150).optional(),
+        allowShrinkIds: z.array(SAFE_ID).max(20).optional(),
         lanes: z.array(SAFE_SLUG).max(20).optional(),
         apply: z.boolean().optional(),
       },
     },
     async (input) => formatToolResponse(await executor(buildApplyLandscapeCommand(input))),
+  );
+
+  server.registerTool(
+    'research_export_live',
+    {
+      title: 'Export live record text and citations',
+      description:
+        'Run export-live-records.ts (read only). Writes the current live text to a new file outside the repo: the drafting baseline and the before-copy for corrections.',
+      inputSchema: { entityIds: z.array(SAFE_ID).min(1).max(100), outPath: z.string().min(1) },
+    },
+    async (input) => formatToolResponse(await executor(buildExportLiveCommand(input))),
+  );
+
+  server.registerTool(
+    'research_fetch_pages',
+    {
+      title: 'Fetch outside pages for a web check',
+      description:
+        'Run fetch-outside-pages.ts on a {entityId: [url]} file. The output is webCheckPagesPath for research_stage_batch, needed when the web checker (agy) cannot open pages.',
+      inputSchema: { leadsPath: z.string().min(1), outPath: z.string().min(1) },
+    },
+    async (input) => formatToolResponse(await executor(buildFetchPagesCommand(input))),
   );
 
   server.registerTool(
@@ -418,9 +468,17 @@ export function registerResearchOpsTools(
         eligibility: z.enum(['unchecked', 'hold', 'eligible']),
         reviewerActor: SAFE_SLUG.optional(),
         reviewerFamily: z.enum(['anthropic', 'openai', 'google']).optional(),
-        holdReason: z.string().min(1).max(500).optional(),
+        holdReason: z
+          .string()
+          .min(1)
+          .max(500)
+          .describe(
+            'Required for a hold. Starts with "kept_live: ", "retry: " or "human:<privacy|identity|wrongdoing|unresolved-contradiction>: ".',
+          )
+          .optional(),
         incrementHoldCycles: z.boolean().optional(),
         livingOrActive: z.boolean().optional(),
+        fromServed: z.boolean().optional(),
         apply: z.boolean().optional(),
       },
     },
