@@ -1252,6 +1252,28 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "constitutioncenter.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "National Constitution Center",
+      "basis": {
+        "wikidata": "Q538275",
+        "officialWebsite": "http://constitutioncenter.org",
+        "authorityIds": {
+          "lcnaf": "n88050744",
+          "viaf": "124437015",
+          "isni": "0000000404159676",
+          "ror": "01aj86x04",
+          "grid": "grid.447150.3",
+          "imls": "8404200647"
+        },
+        "instanceOf": ["Q163740", "Q33506"]
+      },
+      "reviewedBy": "Claude (target50 wave, 2026-12-24)",
+      "reviewedAt": "2026-12-24T08:05:17.189Z",
+      "verifiedAt": "2026-12-24T08:03:58.701Z"
+    },
+    {
       "host": "crdl.usg.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "library",

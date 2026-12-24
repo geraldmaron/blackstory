@@ -407,12 +407,22 @@ async function main(): Promise<void> {
       if (plan.seedFromLive) {
         const liveRow = liveById.get(row.entity_id)!;
         const firstUrl = plan.evidenceCitations[0]?.sourceUrl ?? null;
+        // The candidate row's run_id is a foreign key; curated records have no source program of
+        // their own, so this run exists only to own their staging rows.
+        await client.query(
+          `INSERT INTO research.source_program_runs
+             (id, lane, source_program_id, source_program_name, retrieved_at, rows_fetched,
+              candidate_count, summary)
+           VALUES ('curated-live-enrichment', 'other', 'curated-live',
+                   'Curated live records', now(), 0, 0, '{}'::jsonb)
+           ON CONFLICT (id) DO NOTHING`,
+        );
         await client.query(
           `INSERT INTO research.landscape_candidates
              (id, run_id, lane, source_program_id, source_item_id, display_name, kind, summary,
               lat, lng, canonical_url, research_lane_only, status, provenance, payload, discovered_at)
            VALUES ($1, 'curated-live-enrichment', 'curated-live-enrichment', 'curated-live', $1,
-                   $2, $3, $4, $5, $6, $7, false, 'accepted', '{}'::jsonb, $8::jsonb, now())
+                   $2, $3, $4, $5, $6, $7, true, 'accepted', '{}'::jsonb, $8::jsonb, now())
            ON CONFLICT (id) DO UPDATE SET
              summary = EXCLUDED.summary,
              payload = research.landscape_candidates.payload || EXCLUDED.payload,

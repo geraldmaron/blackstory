@@ -463,8 +463,12 @@ async function collectRestoredClaimSources(row: CandidateRow): Promise<EvidenceR
         city: row.payload.city,
         county: row.payload.county,
         state: row.payload.state,
+        // Only the national-law rule needs it here; other kinds keep the gate they have.
+        ...(row.payload.kind === 'law' || row.payload.kind === 'case'
+          ? { kind: row.payload.kind }
+          : {}),
       },
-      { title: row.display_name },
+      { title: row.display_name, pageTitle: htmlTitle(page.html) },
     );
     const status: 'captured' | 'quarantined' =
       quality.usable && identity.corroborated ? 'captured' : 'quarantined';
@@ -503,6 +507,11 @@ async function collectRestoredClaimSources(row: CandidateRow): Promise<EvidenceR
  * Fetch externally supplied search leads through the full name, place and focus checks. Search
  * rank is a candidate-selection signal and does not establish subject identity or entailment.
  */
+function htmlTitle(html: string): string | undefined {
+  const raw = /<title[^>]{0,200}>([^<]{1,400})</iu.exec(html)?.[1]?.trim();
+  return raw === undefined || raw.length === 0 ? undefined : raw;
+}
+
 async function collectWebSearchLeads(
   row: CandidateRow,
   leadsByEntity: ReadonlyMap<string, readonly string[]>,
@@ -522,8 +531,12 @@ async function collectWebSearchLeads(
         city: row.payload.city,
         county: row.payload.county,
         state: row.payload.state,
+        // Only the national-law rule needs it here; other kinds keep the gate they have.
+        ...(row.payload.kind === 'law' || row.payload.kind === 'case'
+          ? { kind: row.payload.kind }
+          : {}),
       },
-      { title: row.display_name },
+      { title: row.display_name, pageTitle: htmlTitle(page.html) },
     );
     const status: 'captured' | 'quarantined' =
       quality.usable && identity.corroborated ? 'captured' : 'quarantined';

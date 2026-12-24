@@ -654,3 +654,42 @@ describe('placeExpectationFromProjection (repo-f85hp)', () => {
     );
   });
 });
+
+describe('national laws and cases are identified by name, not by the District', () => {
+  const act = { kind: 'law', city: 'Washington', state: 'District of Columbia' };
+  const grutter = { ...act, kind: 'case', displayName: 'Grutter v. Bollinger' };
+  const act1866 = { ...act, displayName: 'Civil Rights Act of 1866' };
+  const page =
+    'The Civil Rights Act of 1866 declared all persons born in the country to be citizens. ' +
+    'Congress passed the Civil Rights Act of 1866 over a veto. The Civil Rights Act of 1866 ' +
+    'came before the Fourteenth Amendment.';
+
+  it('accepts a page about the act that never names Washington', () => {
+    assert.equal(checkSubjectIdentity(page, act1866).corroborated, true);
+    assert.equal(
+      checkSubjectIdentity(page, act1866, { pageTitle: 'Civil Rights Act of 1866' }).corroborated,
+      true,
+    );
+  });
+
+  it('rejects the companion case and a different act', () => {
+    const gratz =
+      'Gratz v. Bollinger was decided with Grutter v. Bollinger. Grutter v. Bollinger upheld the ' +
+      'law school policy. Unlike Grutter v. Bollinger, this policy awarded points.';
+    assert.equal(
+      checkSubjectIdentity(gratz, grutter, {
+        title: 'Grutter v. Bollinger',
+        pageTitle: 'Gratz v. Bollinger | Case summary',
+      }).corroborated,
+      false,
+    );
+    const later = page.replaceAll('1866', '1964');
+    assert.equal(checkSubjectIdentity(later, act1866).corroborated, false);
+  });
+
+  it('still requires place for a state law and for a building in the District', () => {
+    const kansas = { ...act1866, city: 'Topeka', state: 'Kansas' };
+    assert.equal(checkSubjectIdentity(page, kansas).corroborated, false);
+    assert.equal(checkSubjectIdentity(page, { ...act1866, kind: 'place' }).corroborated, false);
+  });
+});
