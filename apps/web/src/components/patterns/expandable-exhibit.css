@@ -63,7 +63,7 @@
   position: absolute;
   top: var(--ds-space-2);
   right: var(--ds-space-2);
-  z-index: 5;
+  z-index: 5; /* local: expand button above exhibit surface inside .ds-expandable */
 }
 
 .ds-expandable__body {
@@ -79,14 +79,14 @@ html[data-exhibit-fullscreen='true'] footer {
 
 html[data-exhibit-fullscreen='true'] .bs-folio,
 html[data-exhibit-fullscreen='true'] main {
-  z-index: 950;
+  z-index: var(--ds-z-exhibit-fullscreen);
 }
 
 /* Inline-expanded container (for live stateful exhibits without portal duplication) */
 .ds-expandable--open {
   position: fixed;
   inset: 0;
-  z-index: 950;
+  z-index: var(--ds-z-exhibit-fullscreen);
   width: 100vw;
   height: 100dvh;
   display: flex;
@@ -115,7 +115,7 @@ html[data-exhibit-fullscreen='true'] main {
 .ds-expandable-modal {
   position: fixed;
   inset: 0;
-  z-index: 950;
+  z-index: var(--ds-z-exhibit-fullscreen);
   width: 100vw;
   height: 100dvh;
   display: flex;

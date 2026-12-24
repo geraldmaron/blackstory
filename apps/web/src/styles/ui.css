@@ -4895,7 +4895,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 .bs-ribbon--fullscreen {
   position: fixed;
   inset: 0;
-  z-index: 950;
+  z-index: var(--ds-z-exhibit-fullscreen);
   width: 100vw;
   height: 100dvh;
   border: none;
@@ -4992,7 +4992,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-ribbon__tip {
   position: absolute;
-  z-index: 6;
+  z-index: 6; /* local: hover tooltip above placard and canvas inside .bs-ribbon__viewport */
   pointer-events: none;
   max-width: 260px;
   padding: var(--ds-space-2) var(--ds-space-3);
@@ -5049,7 +5049,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   top: var(--ds-space-3);
   width: 296px;
   min-height: 388px;
-  z-index: 4;
+  z-index: 4; /* local: placard overlay above canvas inside .bs-ribbon__viewport */
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-2);
@@ -5261,7 +5261,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   right: var(--ds-space-3);
   top: var(--ds-space-3);
   width: 196px;
-  z-index: 4;
+  z-index: 4; /* local: domain filter rail above canvas inside .bs-ribbon__viewport */
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-1);
@@ -5470,7 +5470,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-ribbon__ticks-dots {
   position: relative;
-  z-index: 2;
+  z-index: 2; /* local: tick markers above scrub track inside .bs-ribbon__ticks */
   width: 100%;
   display: flex;
   justify-content: space-between;
