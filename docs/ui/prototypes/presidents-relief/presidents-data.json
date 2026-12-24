@@ -1,0 +1,4214 @@
+{
+  "vectors": [
+    {
+      "key": "freedom",
+      "label": "Freedom & Emancipation",
+      "shortLabel": "Freedom"
+    },
+    {
+      "key": "voting",
+      "label": "Voting & Franchise",
+      "shortLabel": "Voting"
+    },
+    {
+      "key": "civil_rights",
+      "label": "Civil Rights Law",
+      "shortLabel": "Civil Rights"
+    },
+    {
+      "key": "justice",
+      "label": "Policing & Incarceration",
+      "shortLabel": "Justice"
+    },
+    {
+      "key": "courts",
+      "label": "Federal Courts & Judiciary",
+      "shortLabel": "Courts"
+    },
+    {
+      "key": "housing",
+      "label": "Housing, Land & Wealth",
+      "shortLabel": "Housing"
+    },
+    {
+      "key": "education",
+      "label": "Education & HBCUs",
+      "shortLabel": "Education"
+    },
+    {
+      "key": "labor",
+      "label": "Labor & Opportunity",
+      "shortLabel": "Labor"
+    },
+    {
+      "key": "funding",
+      "label": "Federal Funding & Investment",
+      "shortLabel": "Funding"
+    },
+    {
+      "key": "military",
+      "label": "Military & Protection",
+      "shortLabel": "Military"
+    },
+    {
+      "key": "representation",
+      "label": "Executive Representation",
+      "shortLabel": "Cabinet"
+    },
+    {
+      "key": "health",
+      "label": "Health & Safety Net",
+      "shortLabel": "Health"
+    }
+  ],
+  "presidents": [
+    {
+      "order": 1,
+      "slug": "george-washington",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 16.8,
+      "structuralNet": -81,
+      "equalNet": -58,
+      "documentedCount": 4,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 12.4,
+        "statutory_judicial": 4.4,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 2,
+      "slug": "john-adams",
+      "era": "founding_antebellum",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 2,
+      "structuralHarm": 0,
+      "structuralNet": 10,
+      "equalNet": 8,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 2,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 3,
+      "slug": "thomas-jefferson",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 5.5,
+      "structuralNet": -27,
+      "equalNet": -33,
+      "documentedCount": 3,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3.7,
+        "executive_admin": 1.7,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": 0,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 4,
+      "slug": "james-madison",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 4.1,
+      "structuralNet": -20,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 4.1,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 5,
+      "slug": "james-monroe",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 6.1,
+      "structuralNet": -29,
+      "equalNet": -33,
+      "documentedCount": 3,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 3.2,
+        "statutory_judicial": 0,
+        "executive_admin": 2.8,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -1,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 6,
+      "slug": "john-quincy-adams",
+      "era": "founding_antebellum",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 0,
+      "structuralHarm": 0,
+      "structuralNet": 0,
+      "equalNet": 0,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 7,
+      "slug": "andrew-jackson",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 8.5,
+      "structuralNet": -41,
+      "equalNet": -67,
+      "documentedCount": 4,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3.2,
+        "executive_admin": 3.9000000000000004,
+        "symbolic_conduct": 1.3
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 8,
+      "slug": "martin-van-buren",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_before_office",
+      "structuralAdv": 0,
+      "structuralHarm": 3,
+      "structuralNet": -15,
+      "equalNet": -25,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 2.4,
+        "symbolic_conduct": 0.6
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 9,
+      "slug": "william-henry-harrison",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_before_office",
+      "structuralAdv": 0,
+      "structuralHarm": 0.6,
+      "structuralNet": -3,
+      "equalNet": -8,
+      "documentedCount": 1,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.6
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 10,
+      "slug": "john-tyler",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 5.7,
+      "structuralNet": -28,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 4,
+        "executive_admin": 1.7,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 11,
+      "slug": "james-k-polk",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 5.7,
+      "structuralNet": -28,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 4,
+        "executive_admin": 1.7,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 12,
+      "slug": "zachary-taylor",
+      "era": "founding_antebellum",
+      "enslavementFlag": "enslaved_in_office",
+      "structuralAdv": 0,
+      "structuralHarm": 1.6,
+      "structuralNet": -8,
+      "equalNet": -25,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 1.5
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 13,
+      "slug": "millard-fillmore",
+      "era": "founding_antebellum",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 0,
+      "structuralHarm": 8.2,
+      "structuralNet": -40,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 6.4,
+        "statutory_judicial": 0,
+        "executive_admin": 1.8,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 14,
+      "slug": "franklin-pierce",
+      "era": "founding_antebellum",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 0,
+      "structuralHarm": 8.2,
+      "structuralNet": -40,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 6.4,
+        "statutory_judicial": 0,
+        "executive_admin": 1.8,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 15,
+      "slug": "james-buchanan",
+      "era": "founding_antebellum",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 0,
+      "structuralHarm": 7.6,
+      "structuralNet": -37,
+      "equalNet": -33,
+      "documentedCount": 2,
+      "eraApplicableCount": 6,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 5.2,
+        "statutory_judicial": 0,
+        "executive_admin": 2.4,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "housing",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "structurally_excluded",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 16,
+      "slug": "abraham-lincoln",
+      "era": "civil_war_reconstruction",
+      "enslavementFlag": "did_not_enslave",
+      "structuralAdv": 16.1,
+      "structuralHarm": 0,
+      "structuralNet": 57,
+      "equalNet": 39,
+      "documentedCount": 5,
+      "eraApplicableCount": 9,
+      "tierAdv": {
+        "constitutional": 13.600000000000001,
+        "statutory_judicial": 1.9,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.6
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "civil_rights",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": 1,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "reconstruction_statutory",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 17,
+      "slug": "andrew-johnson",
+      "era": "civil_war_reconstruction",
+      "enslavementFlag": "enslaved_before_office",
+      "structuralAdv": 0,
+      "structuralHarm": 19.2,
+      "structuralNet": -68,
+      "equalNet": -44,
+      "documentedCount": 4,
+      "eraApplicableCount": 9,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 15.4,
+        "statutory_judicial": 3.7,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "education",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "reconstruction_statutory",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 18,
+      "slug": "ulysses-s-grant",
+      "era": "civil_war_reconstruction",
+      "enslavementFlag": "enslaved_before_office",
+      "structuralAdv": 15.5,
+      "structuralHarm": 0,
+      "structuralNet": 55,
+      "equalNet": 39,
+      "documentedCount": 4,
+      "eraApplicableCount": 9,
+      "tierAdv": {
+        "constitutional": 12,
+        "statutory_judicial": 3,
+        "executive_admin": 0.5,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "civil_rights",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "reconstruction_statutory",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 19,
+      "slug": "rutherford-b-hayes",
+      "era": "civil_war_reconstruction",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0.3,
+      "structuralHarm": 4.9,
+      "structuralNet": -16,
+      "equalNet": -11,
+      "documentedCount": 3,
+      "eraApplicableCount": 9,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.3
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 4.9,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 20,
+      "slug": "james-a-garfield",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0.9,
+      "structuralHarm": 0,
+      "structuralNet": 3,
+      "equalNet": 10,
+      "documentedCount": 2,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.8999999999999999
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 21,
+      "slug": "chester-a-arthur",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 1.7,
+      "structuralHarm": 0,
+      "structuralNet": 5,
+      "equalNet": 10,
+      "documentedCount": 2,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 1.1,
+        "symbolic_conduct": 0.6
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "civil_rights",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 22,
+      "slug": "grover-cleveland",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 4.6,
+      "structuralNet": -15,
+      "equalNet": -15,
+      "documentedCount": 3,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3.7,
+        "executive_admin": 0.9,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": -1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 23,
+      "slug": "benjamin-harrison",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 4.5,
+      "structuralHarm": 0,
+      "structuralNet": 14,
+      "equalNet": 25,
+      "documentedCount": 4,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 2.9,
+        "executive_admin": 0.5,
+        "symbolic_conduct": 1.1
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 24,
+      "slug": "william-mckinley",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 1.9,
+      "structuralNet": -6,
+      "equalNet": -15,
+      "documentedCount": 3,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 1,
+        "symbolic_conduct": 1
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": -1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "representation",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 25,
+      "slug": "theodore-roosevelt",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 3,
+      "structuralNet": -10,
+      "equalNet": -10,
+      "documentedCount": 2,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 26,
+      "slug": "william-howard-taft",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 1.7,
+      "structuralNet": -5,
+      "equalNet": -15,
+      "documentedCount": 2,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 1,
+        "symbolic_conduct": 0.6
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 27,
+      "slug": "woodrow-wilson",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 6.9,
+      "structuralNet": -22,
+      "equalNet": -30,
+      "documentedCount": 3,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 4.6,
+        "statutory_judicial": 0,
+        "executive_admin": 1,
+        "symbolic_conduct": 1.2
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 28,
+      "slug": "warren-g-harding",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0.5,
+      "structuralHarm": 0,
+      "structuralNet": 2,
+      "equalNet": 5,
+      "documentedCount": 2,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.5
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 0,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "justice",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 29,
+      "slug": "calvin-coolidge",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 1.5,
+      "structuralHarm": 0,
+      "structuralNet": 5,
+      "equalNet": 10,
+      "documentedCount": 3,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0.9,
+        "symbolic_conduct": 0.6
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": 0,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 30,
+      "slug": "herbert-hoover",
+      "era": "jim_crow",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0,
+      "structuralHarm": 5.6,
+      "structuralNet": -18,
+      "equalNet": -25,
+      "documentedCount": 3,
+      "eraApplicableCount": 10,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3.2,
+        "executive_admin": 2.3,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "not_applicable",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "representation",
+          "state": -1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "not_applicable",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "land_grant_charter_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 31,
+      "slug": "franklin-d-roosevelt",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 2.3,
+      "structuralHarm": 7.5,
+      "structuralNet": -15,
+      "equalNet": -4,
+      "documentedCount": 6,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 2.2,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 7,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.5
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "courts",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "housing",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": -1,
+          "tier": "constitutional"
+        }
+      ],
+      "fiscalRegime": "new_deal_pre_hea_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 32,
+      "slug": "harry-s-truman",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 12,
+      "structuralHarm": 2.9,
+      "structuralNet": 25,
+      "equalNet": 25,
+      "documentedCount": 6,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 4.8,
+        "statutory_judicial": 3.3,
+        "executive_admin": 4,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 2.9,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": -1,
+          "tier": "statutory_judicial"
+        }
+      ],
+      "fiscalRegime": "new_deal_pre_hea_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 33,
+      "slug": "dwight-d-eisenhower",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 10.8,
+      "structuralHarm": 3,
+      "structuralNet": 21,
+      "equalNet": 17,
+      "documentedCount": 6,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 4.8,
+        "statutory_judicial": 5.199999999999999,
+        "executive_admin": 0.9,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "education",
+          "state": 0,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "labor",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "new_deal_pre_hea_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 34,
+      "slug": "john-f-kennedy",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 6.2,
+      "structuralHarm": 0.5,
+      "structuralNet": 16,
+      "equalNet": 21,
+      "documentedCount": 6,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 3,
+        "executive_admin": 2.6,
+        "symbolic_conduct": 0.6
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.5
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "justice",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "courts",
+          "state": 0,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "housing",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "new_deal_pre_hea_era",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 35,
+      "slug": "lyndon-b-johnson",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 35.8,
+      "structuralHarm": 0,
+      "structuralNet": 99,
+      "equalNet": 75,
+      "documentedCount": 10,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 31,
+        "statutory_judicial": 2,
+        "executive_admin": 2.7,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "civil_rights",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "justice",
+          "state": 0,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "housing",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "education",
+          "state": 2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "labor",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": 2,
+          "tier": "constitutional"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 36,
+      "slug": "richard-nixon",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 6.2,
+      "structuralHarm": 4.9,
+      "structuralNet": 4,
+      "equalNet": 13,
+      "documentedCount": 7,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 3.3,
+        "executive_admin": 2.9,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 4.800000000000001,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "courts",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": 1,
+          "tier": "statutory_judicial"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 37,
+      "slug": "gerald-ford",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 5.9,
+      "structuralHarm": 0.5,
+      "structuralNet": 15,
+      "equalNet": 13,
+      "documentedCount": 4,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 5.4,
+        "executive_admin": 0.5,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0.5
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": -1,
+          "tier": "symbolic_conduct"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 38,
+      "slug": "jimmy-carter",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 10,
+      "structuralHarm": 0,
+      "structuralNet": 28,
+      "equalNet": 38,
+      "documentedCount": 5,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 7.3,
+        "executive_admin": 2.7,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "education",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 39,
+      "slug": "ronald-reagan",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 1.9,
+      "structuralHarm": 10.1,
+      "structuralNet": -23,
+      "equalNet": -17,
+      "documentedCount": 7,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 1.9,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 5.2,
+        "statutory_judicial": 4.9,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "justice",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "courts",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "education",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "health",
+          "state": -1,
+          "tier": "statutory_judicial"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 40,
+      "slug": "george-h-w-bush",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 1.4,
+      "structuralHarm": 1,
+      "structuralNet": 1,
+      "equalNet": 4,
+      "documentedCount": 5,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 1.4,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 1,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "justice",
+          "state": -1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "courts",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 41,
+      "slug": "bill-clinton",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 8.3,
+      "structuralHarm": 6.6,
+      "structuralNet": 5,
+      "equalNet": 21,
+      "documentedCount": 7,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 5.3,
+        "executive_admin": 3,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 5.2,
+        "statutory_judicial": 1.4,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": -2,
+          "tier": "constitutional"
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "education",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": -1,
+          "tier": "statutory_judicial"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": null,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 42,
+      "slug": "george-w-bush",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 7.4,
+      "structuralHarm": 3,
+      "structuralNet": 12,
+      "equalNet": 17,
+      "documentedCount": 7,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 6.4,
+        "executive_admin": 1,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "civil_rights",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "justice",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "courts",
+          "state": -1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "education",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": -1,
+          "tier": "statutory_judicial"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": 638785400,
+      "annualizedEdBaselineRealUsd": null,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 43,
+      "slug": "barack-obama",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 19.2,
+      "structuralHarm": 0,
+      "structuralNet": 53,
+      "equalNet": 63,
+      "documentedCount": 9,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 4.4,
+        "statutory_judicial": 9.5,
+        "executive_admin": 5.4,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "justice",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "education",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": 1,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": 2,
+          "tier": "constitutional"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": 588773470,
+      "annualizedEdBaselineRealUsd": 415042340,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0
+    },
+    {
+      "order": 44,
+      "slug": "joe-biden",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 16.8,
+      "structuralHarm": 0,
+      "structuralNet": 46,
+      "equalNet": 71,
+      "documentedCount": 9,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 5.3,
+        "executive_admin": 11.6,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "civil_rights",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "courts",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "education",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "funding",
+          "state": 2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": 2,
+          "tier": "executive_admin"
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": 694646408,
+      "annualizedEdBaselineRealUsd": 484117070,
+      "isolatedEmergencyRealUsd": 3078716154,
+      "isolatedDebtDischargeRealUsd": 1824424388
+    },
+    {
+      "order": 45,
+      "slug": "donald-trump",
+      "era": "modern",
+      "enslavementFlag": "post_emancipation",
+      "structuralAdv": 0.9,
+      "structuralHarm": 10.2,
+      "structuralNet": -26,
+      "equalNet": -38,
+      "documentedCount": 8,
+      "eraApplicableCount": 12,
+      "tierAdv": {
+        "constitutional": 0,
+        "statutory_judicial": 0,
+        "executive_admin": 0.9,
+        "symbolic_conduct": 0
+      },
+      "tierHarm": {
+        "constitutional": 0,
+        "statutory_judicial": 3.2,
+        "executive_admin": 6.9,
+        "symbolic_conduct": 0
+      },
+      "cells": [
+        {
+          "vector": "freedom",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "voting",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "civil_rights",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "justice",
+          "state": 0,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "courts",
+          "state": -2,
+          "tier": "statutory_judicial"
+        },
+        {
+          "vector": "housing",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "education",
+          "state": 1,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "labor",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "funding",
+          "state": -2,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "military",
+          "state": "no_documented_action",
+          "tier": null
+        },
+        {
+          "vector": "representation",
+          "state": 0,
+          "tier": "executive_admin"
+        },
+        {
+          "vector": "health",
+          "state": "no_documented_action",
+          "tier": null
+        }
+      ],
+      "fiscalRegime": "modern_hbcu_audited",
+      "annualizedNcsesRealUsd": 398239019,
+      "annualizedEdBaselineRealUsd": 432078922,
+      "isolatedEmergencyRealUsd": 660790313,
+      "isolatedDebtDischargeRealUsd": 0
+    }
+  ],
+  "modernFiscal": [
+    {
+      "slug": "joe-biden",
+      "label": "Joe Biden",
+      "span": "FY 2021 to FY 2024 (4 FYs)",
+      "ncsesFyCount": 4,
+      "annualizedNcsesRealUsd": 694646408,
+      "avgNcsesShareNddPct": 0.0717,
+      "edBaselineFyCount": 4,
+      "annualizedEdBaselineRealUsd": 484117070,
+      "isolatedEmergencyRealUsd": 3078716154,
+      "isolatedDebtDischargeRealUsd": 1824424388,
+      "attributionNote": "FY 2021 Title III & $1.6B Capital Financing discharge were enacted Dec. 2020 under Trump and executed by ED in 2021; ARP HEERF III ($2.7B) enacted March 2021."
+    },
+    {
+      "slug": "donald-trump",
+      "label": "Donald Trump (45th)",
+      "span": "FY 2017 to FY 2020 (4 FYs)",
+      "ncsesFyCount": 4,
+      "annualizedNcsesRealUsd": 398239019,
+      "avgNcsesShareNddPct": 0.0477,
+      "edBaselineFyCount": 4,
+      "annualizedEdBaselineRealUsd": 432078922,
+      "isolatedEmergencyRealUsd": 660790313,
+      "isolatedDebtDischargeRealUsd": 0,
+      "attributionNote": "First term audited series. Signed FUTURE Act (Dec. 2019) making $85M/yr Part F mandatory funding permanent and CARES Act HEERF I ($562M). Second term FY 2025+ outturns pending."
+    },
+    {
+      "slug": "barack-obama",
+      "label": "Barack Obama",
+      "span": "FY 2009 to FY 2016 (8 FYs)",
+      "ncsesFyCount": 8,
+      "annualizedNcsesRealUsd": 588773470,
+      "avgNcsesShareNddPct": 0.0736,
+      "edBaselineFyCount": 1,
+      "annualizedEdBaselineRealUsd": 415042340,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0,
+      "attributionNote": "NCSES series spans all 8 FYs (FY 2009 to FY 2010 include ARRA stimulus). ED Title III Phase 1 baseline covers FY 2016; signed SAFRA (2010) authorizing $85M/yr Part F through FY 2019."
+    },
+    {
+      "slug": "george-w-bush",
+      "label": "George W. Bush",
+      "span": "FY 2008 (1 FY in Phase 1)",
+      "ncsesFyCount": 1,
+      "annualizedNcsesRealUsd": 638785400,
+      "avgNcsesShareNddPct": 0.0877,
+      "edBaselineFyCount": 0,
+      "isolatedEmergencyRealUsd": 0,
+      "isolatedDebtDischargeRealUsd": 0,
+      "attributionNote": "Phase 1 audited NCSES series starts at FY 2008; signed CCRAA (2007) creating initial $85M/yr mandatory HBCU funding. FY 2001 to FY 2007 backfill scheduled for Phase 2."
+    }
+  ]
+}
