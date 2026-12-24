@@ -2,7 +2,9 @@
  * Fetches the pages a web check will judge from, for a reviewer that cannot open pages itself.
  * The runner fetches, so a page's text is what the site served and not what a model remembers.
  *
- *   ... fetch-outside-pages.ts --leads=<{entityId: [url]} json> --out=<abs path>
+ *   ... fetch-outside-pages.ts --leads=<{entityId: [url]} json> --out=<abs path> [--base=<earlier out>]
+ *
+ * --base keeps every page an earlier run fetched and adds to it.
  *
  * The output is what research-batch.ts takes as --web-check-pages. Writes no database rows.
  */
@@ -18,12 +20,17 @@ const out = flag('out');
 if (!isAbsolute(out)) throw new Error('--leads and an absolute --out are required');
 const leads = JSON.parse(readFileSync(flag('leads'), 'utf8')) as Record<string, string[]>;
 
-const pages: Record<string, { url: string; text: string }[]> = {};
+const base = flag('base');
+const pages: Record<string, { url: string; text: string }[]> = base
+  ? (JSON.parse(readFileSync(base, 'utf8')) as Record<string, { url: string; text: string }[]>)
+  : {};
 const failed: Record<string, string> = {};
 await mapPool(
   Object.entries(leads).flatMap(([id, urls]) => {
-    pages[id] = [];
-    return [...new Set(urls)].filter((url) => !isWikipediaHost(url)).map((url) => ({ id, url }));
+    const have = new Set((pages[id] ??= []).map((page) => page.url));
+    return [...new Set(urls)]
+      .filter((url) => !isWikipediaHost(url) && !have.has(url))
+      .map((url) => ({ id, url }));
   }),
   async ({ id, url }) => {
     try {

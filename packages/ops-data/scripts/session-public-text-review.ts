@@ -47,6 +47,7 @@ import {
   WEB_CHECK_MODEL,
   loadWebCheckReviews,
   webCheckKey,
+  needsMorePages,
   webCheckOutcome,
 } from './lib/web-fact-check.ts';
 
@@ -330,6 +331,7 @@ async function webApply(): Promise<void> {
       id: string;
       checkKey: string;
       priorFindings?: readonly string[];
+      suppliedUrls?: readonly string[];
       verdict: unknown;
       reviewerActorId?: string;
       reviewerFamily?: string;
@@ -339,6 +341,7 @@ async function webApply(): Promise<void> {
     id: string;
     checkKey: string;
     priorFindings?: readonly string[];
+    suppliedUrls?: readonly string[];
     verdict: unknown;
     reviewerActorId?: string;
     reviewerFamily?: string;
@@ -358,7 +361,12 @@ async function webApply(): Promise<void> {
       const onFile = new Set(
         (await loadWebCheckReviews(client, ids)).map((r) => `${r.entityId} ${r.checkKey}`),
       );
-      const report = { passed: [] as string[], held: [] as string[], skipped: [] as string[] };
+      const report = {
+        passed: [] as string[],
+        held: [] as string[],
+        needsMorePages: [] as string[],
+        skipped: [] as string[],
+      };
       for (const line of latest.values()) {
         const current = packets.find((packet) => packet.entityId === line.id);
         if (
@@ -367,6 +375,11 @@ async function webApply(): Promise<void> {
           onFile.has(`${line.id} ${line.checkKey}`)
         ) {
           report.skipped.push(line.id);
+          continue;
+        }
+        const suppliedPages = (line.suppliedUrls?.length ?? 0) > 0;
+        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages)) {
+          report.needsMorePages.push(line.id);
           continue;
         }
         const outcome = webCheckOutcome(line.verdict, line.priorFindings);

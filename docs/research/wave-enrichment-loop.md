@@ -90,6 +90,9 @@ publish.
 
 When the web checker cannot open pages (`agy`), give it pages with `research_fetch_pages`. Pages from
 a site the record already cites, and Wikipedia, are dropped. A record with no page left is not checked.
+When that checker finds nothing wrong but cannot confirm a statement, the pages fell short, not the
+text: look for pages on those exact statements, add them with `basePath`, and check again. Pages are
+only ever added. Cut a statement after two such rounds.
 
 ## Dates, Tags and Score
 

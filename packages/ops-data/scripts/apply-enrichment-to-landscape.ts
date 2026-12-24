@@ -416,9 +416,12 @@ async function main(): Promise<void> {
           `UPDATE research.landscape_candidates
               SET summary = $2,
                   payload = payload || $3::jsonb,
+                  -- Enriching a live record never renames it; some candidates still carry the
+                  -- register's inverted name ("Simms, Lucy F., School").
+                  display_name = COALESCE($4, display_name),
                   updated_at = now()
             WHERE id = $1`,
-          [row.entity_id, summary, payloadPatch],
+          [row.entity_id, summary, payloadPatch, liveById.get(row.entity_id)?.display_name ?? null],
         );
       }
     }

@@ -179,10 +179,15 @@ export function buildExportLiveCommand(input: {
 export function buildFetchPagesCommand(input: {
   readonly leadsPath: string;
   readonly outPath: string;
+  readonly basePath?: string | undefined;
 }): ResearchOpCommand {
   return {
     script: 'packages/ops-data/scripts/fetch-outside-pages.ts',
-    args: [`--leads=${input.leadsPath}`, `--out=${input.outPath}`],
+    args: [
+      `--leads=${input.leadsPath}`,
+      `--out=${input.outPath}`,
+      ...(input.basePath ? [`--base=${input.basePath}`] : []),
+    ],
     env: {},
   };
 }
@@ -423,7 +428,11 @@ export function registerResearchOpsTools(
       title: 'Fetch outside pages for a web check',
       description:
         'Run fetch-outside-pages.ts on a {entityId: [url]} file. The output is webCheckPagesPath for research_stage_batch, needed when the web checker (agy) cannot open pages.',
-      inputSchema: { leadsPath: z.string().min(1), outPath: z.string().min(1) },
+      inputSchema: {
+        leadsPath: z.string().min(1),
+        outPath: z.string().min(1),
+        basePath: z.string().min(1).optional(),
+      },
     },
     async (input) => formatToolResponse(await executor(buildFetchPagesCommand(input))),
   );

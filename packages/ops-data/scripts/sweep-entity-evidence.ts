@@ -1198,6 +1198,14 @@ async function main(): Promise<void> {
                        WHEN entity_enrichment.notes ? 'draft'
                          THEN jsonb_build_object('draft', entity_enrichment.notes -> 'draft')
                        ELSE '{}'::jsonb
+                     END ||
+                     -- New evidence does not undo the last grade or the record's wave history.
+                     CASE
+                       WHEN jsonb_typeof(entity_enrichment.notes) = 'object'
+                         THEN jsonb_strip_nulls(jsonb_build_object(
+                           'tags', entity_enrichment.notes -> 'tags',
+                           'triage', entity_enrichment.notes -> 'triage'))
+                       ELSE '{}'::jsonb
                      END,
              updated_at = now()`,
           [

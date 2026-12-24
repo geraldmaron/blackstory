@@ -334,6 +334,27 @@ export function webCheckOutcome(verdict: unknown, prior: readonly string[] = [])
   };
 }
 
+/**
+ * True when a reviewer limited to supplied pages found nothing wrong and only lacked a page for
+ * some statements. That is a gap in the pages, not a finding on the text, so it holds the record
+ * without going on the ledger and may be checked again once pages are added.
+ */
+export function needsMorePages(verdict: unknown, prior: readonly string[], supplied: boolean) {
+  const { usable, holds } = webCheckOutcome(verdict, prior);
+  return (
+    supplied &&
+    usable &&
+    holds.length > 0 &&
+    holds.every((hold) => hold.startsWith('unconfirmed: '))
+  );
+}
+
+/** Pages may only be added between checks. Swapping one out would be a second draw. */
+export function pagesWereAdded(before: readonly string[], now: readonly string[]): boolean {
+  const current = new Set(now);
+  return current.size > new Set(before).size && before.every((url) => current.has(url));
+}
+
 export type RunWebChecksOptions = {
   readonly backend?: ReviewerBackend;
   readonly model?: string;

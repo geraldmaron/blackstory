@@ -69,7 +69,10 @@ import {
   runWebChecks,
   webCheckKey,
   webCheckOutcome,
+  needsMorePages,
+  pagesWereAdded,
   priorFindingsToAnswer,
+  usableOutsidePages,
   WEB_CHECK_PRIOR_FINDINGS_SQL,
   type WebCheckSuppliedPage,
 } from './lib/web-fact-check.ts';
@@ -372,6 +375,8 @@ export async function webCheckHolds(
   );
   const file = join(workDir, 'web-check.jsonl');
   const key = (id: unknown, checkKey: unknown): string => `${String(id)} ${String(checkKey)}`;
+  const strings = (value: unknown): readonly string[] =>
+    Array.isArray(value) ? value.map(String) : [];
   const priorFor = (id: string): readonly string[] =>
     priorFindingsToAnswer(options.priorFindings?.get(id) ?? []);
   const settle = (id: string, verdict: unknown, from: string): void => {
@@ -382,10 +387,12 @@ export async function webCheckHolds(
     console.log(`${id}: ${outcome.holds.length > 0 ? 'held' : 'passed'}${from}`);
     for (const note of outcome.notes) console.log(`  note ${note}`);
   };
-  const standing = new Map<string, unknown>();
+  const pageUrls = (id: string, citedUrls: readonly string[]): readonly string[] =>
+    usableOutsidePages(citedUrls, options.suppliedPagesByEntity?.get(id) ?? []).map((p) => p.url);
+  const standing = new Map<string, Record<string, unknown>>();
   for (const line of jsonlIfPresent(file)) {
     if (webCheckOutcome(line.verdict, line.priorFindings as string[] | undefined).usable)
-      standing.set(key(line.id, line.checkKey), line.verdict);
+      standing.set(key(line.id, line.checkKey), line);
   }
   // The text packets hold the exact text and citations the text review just approved.
   const todo = (jsonl(join(workDir, 'text-packets.jsonl')) as unknown as PublicTextPacket[])
@@ -402,7 +409,13 @@ export async function webCheckHolds(
     .filter((record) => {
       const before = standing.get(key(record.id, webCheckKey(record.textHash)));
       if (before === undefined) return true;
-      settle(record.id, before, ' before, record unchanged');
+      const earlierPages = strings(before.suppliedUrls);
+      if (
+        needsMorePages(before.verdict, strings(before.priorFindings), earlierPages.length > 0) &&
+        pagesWereAdded(earlierPages, pageUrls(record.id, record.citedUrls))
+      )
+        return true;
+      settle(record.id, before.verdict, ' before, record unchanged');
       return false;
     });
   await runWebChecks(
@@ -414,6 +427,7 @@ export async function webCheckHolds(
         textHash: record.textHash,
         checkKey: webCheckKey(record.textHash),
         priorFindings: record.priorFindings ?? [],
+        suppliedUrls: pageUrls(record.id, record.citedUrls),
         ...(reviewerActorId !== undefined ? { reviewerActorId } : {}),
         ...(options.family !== undefined ? { reviewerFamily: options.family } : {}),
         verdict: verdict ?? null,
