@@ -840,9 +840,6 @@ export function DataConditionsExplorer({
                       <h3 className="bs-dx__track-title">{track.title}</h3>
                     </div>
                     <div className="bs-dx__track-links">
-                      <span className="bs-dx__live-kpi">
-                        {formatTrackReadout(track, focusYear, effectiveMode, sharedIndexBase?.year)}
-                      </span>
                       {!hasWindowData ? (
                         <span className="bs-dx__mode-note">Outside active window</span>
                       ) : chartMode === 'gap' && hasComparison ? (
@@ -857,6 +854,9 @@ export function DataConditionsExplorer({
                       <a href={`#${track.figureId}`} className="bs-dx__fig-link">
                         {track.figureId}
                       </a>
+                    </div>
+                    <div className="bs-dx__live-kpi">
+                      {formatTrackReadout(track, focusYear, effectiveMode, sharedIndexBase?.year)}
                     </div>
                   </header>
 
