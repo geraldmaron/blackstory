@@ -176,6 +176,21 @@ export function buildExportLiveCommand(input: {
   };
 }
 
+export function buildStagePersonCommand(input: {
+  readonly inputPath: string;
+  readonly approvedBy: string;
+  readonly apply?: boolean | undefined;
+}): ResearchOpCommand {
+  return {
+    script: 'packages/ops-data/scripts/stage-person-file.ts',
+    args: [`--file=${input.inputPath}`],
+    env: {
+      PERSON_REVIEW_APPROVED_BY: input.approvedBy,
+      ...(input.apply === true ? { DRY_RUN: '0', APPLY: '1' } : { DRY_RUN: '1' }),
+    },
+  };
+}
+
 export function buildFetchPagesCommand(input: {
   readonly leadsPath: string;
   readonly outPath: string;
@@ -420,6 +435,21 @@ export function registerResearchOpsTools(
       inputSchema: { entityIds: z.array(SAFE_ID).min(1).max(100), outPath: z.string().min(1) },
     },
     async (input) => formatToolResponse(await executor(buildExportLiveCommand(input))),
+  );
+
+  server.registerTool(
+    'research_stage_person',
+    {
+      title: 'Stage a new deceased person the owner asked for',
+      description:
+        'Run stage-person-file.ts (dry-run by default) on a JSON array of person records with quoted evidence. Stages only; research_stage_batch still reviews and publishes.',
+      inputSchema: {
+        inputPath: z.string().min(1),
+        approvedBy: z.string().trim().min(3).max(160),
+        apply: z.boolean().optional(),
+      },
+    },
+    async (input) => formatToolResponse(await executor(buildStagePersonCommand(input))),
   );
 
   server.registerTool(

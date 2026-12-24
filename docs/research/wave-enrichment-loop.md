@@ -94,6 +94,19 @@ When that checker finds nothing wrong but cannot confirm a statement, the pages 
 text: look for pages on those exact statements, add them with `basePath`, and check again. Pages are
 only ever added. Cut a statement after two such rounds.
 
+## Draft Short
+
+The first wave under tertiary review passed 0 of 34 first drafts, because long drafts carried details
+only one source states. Draft from facts that two independent publishers share, or that an official
+record states. Give drafters the live text and its citations so a sourced fact is not dropped by
+accident. Stop near 400 characters when the shared facts run out; the floor is 300.
+
+## New People
+
+`research_stage_person` stages a deceased person the owner asked for, from a file with two or more
+quoted sources. Pin the documented birthplace city, not a museum or hall of fame. The record then
+goes through the same claim, text and web review as any other.
+
 ## Dates, Tags and Score
 
 Each question has one field that answers it. Do not infer one from another.

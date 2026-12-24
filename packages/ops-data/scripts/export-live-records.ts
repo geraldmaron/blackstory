@@ -24,7 +24,12 @@ try {
             re.projection->>'impactStatement' AS impact_statement,
             re.projection->>'livingStatus' AS living_status,
             re.projection->'topicIds' AS topic_ids, re.projection->'eraBuckets' AS era_buckets,
-            re.projection->>'recordUpdatedAt' AS record_updated_at, re.claims
+            re.projection->>'recordUpdatedAt' AS record_updated_at, re.claims,
+            re.projection->'location' AS location, re.projection->>'locationLabel' AS location_label,
+            re.projection->>'jurisdictionLabel' AS jurisdiction_label,
+            re.projection->'primaryImage' AS primary_image, re.projection->'visit' AS visit,
+            re.projection->>'status' AS status, re.projection->'keywords' AS keywords,
+            re.projection->'notabilityBasis' AS notability_basis, re.related
        FROM published.release_entities re
        JOIN published.active_release a ON a.id = 'active' AND a.release_id = re.release_id
       WHERE re.entity_id = ANY($1::text[]) ORDER BY re.entity_id`,
