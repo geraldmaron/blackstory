@@ -886,7 +886,7 @@ export function buildReleaseSourceFromLandscape(
  * registry index entry it was found through. Comparing hosts would reject exactly the records
  * that had the most research done on them.
  */
-function documentKey(url: string | null | undefined): string | null {
+export function documentKey(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);

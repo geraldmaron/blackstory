@@ -4,6 +4,7 @@
  * APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY=1. Use --entity-ids to scope the batch, then review
  * through the incremental publisher.
  */
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import {
   checkLiveNonRegression,
@@ -14,6 +15,7 @@ import {
   SUMMARY_MAX_CHARS,
   type EnrichmentDraft,
 } from './lib/entity-enrichment-llm.ts';
+import { documentKey } from './lib/incremental-publish.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 
 /** A ledger draft passes bounds if it's in-band, or below-band with a valid bestEffort flag. */
@@ -131,12 +133,20 @@ function buildEvidenceCitations(
  * single-fact claim. Review checks each sentence of the public text against a claim, so a
  * summary resting on six passages of one document needs all six, not the longest.
  */
-function buildSummaryClaims(
+export function buildSummaryClaims(
   draft: NonNullable<EnrichedRow['notes']['draft']>,
   docsById: ReadonlyMap<string, EvidenceDocRow>,
   kept: readonly EvidenceCitation[],
+  canonicalUrl: string | null,
 ): { object: string; citationHref: string }[] {
-  const seen = new Set(kept.map((citation) => citation.quote));
+  // The publisher skips an evidence citation on the record's own canonical document, so a quote
+  // kept only there would vanish and leave its sentence with no claim.
+  const canonical = canonicalUrl === null ? null : documentKey(canonicalUrl);
+  const seen = new Set(
+    kept
+      .filter((citation) => canonical === null || documentKey(citation.sourceUrl) !== canonical)
+      .map((citation) => citation.quote),
+  );
   const claims: { object: string; citationHref: string }[] = [];
   for (const entry of [
     ...citationEntries(draft.summaryCitations),
@@ -197,13 +207,13 @@ async function main(): Promise<void> {
   // Load existing landscape rows and live published rows so we can:
   // (1) catch live-vs-draft regressions before staging, and
   // (2) seed a staging row for curated live entities that have no landscape_candidates row yet.
-  const existingLandscape = new Set(
+  const existingLandscape = new Map(
     (
-      await pool.query<{ id: string }>(
-        `SELECT id FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
+      await pool.query<{ id: string; canonical_url: string | null }>(
+        `SELECT id, canonical_url FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
         [entityIds],
       )
-    ).rows.map((r) => r.id),
+    ).rows.map((r) => [r.id, r.canonical_url]),
   );
   type LiveReleaseRow = {
     readonly entity_id: string;
@@ -307,7 +317,14 @@ async function main(): Promise<void> {
       keywords: Array.isArray(draft.keywords) ? draft.keywords.length : 0,
       seedFromLive: !existingLandscape.has(row.entity_id),
       evidenceCitations,
-      summaryClaims: buildSummaryClaims(draft, docsById, evidenceCitations),
+      summaryClaims: buildSummaryClaims(
+        draft,
+        docsById,
+        evidenceCitations,
+        existingLandscape.has(row.entity_id)
+          ? (existingLandscape.get(row.entity_id) ?? null)
+          : (evidenceCitations[0]?.sourceUrl ?? null),
+      ),
     });
   }
 
@@ -436,7 +453,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
