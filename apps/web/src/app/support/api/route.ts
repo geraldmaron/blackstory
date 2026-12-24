@@ -36,7 +36,14 @@ const TOPIC_LABELS: Readonly<Record<string, string>> = {
   memorial_or_record: 'Suggest a name or record',
 };
 
-const SIMPLE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function isSimpleEmail(value: string): boolean {
+  if (value.length === 0 || value.length > 254 || /\s/.test(value)) return false;
+  const at = value.indexOf('@');
+  if (at <= 0 || at !== value.lastIndexOf('@')) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.indexOf('.');
+  return dot > 0 && dot < domain.length - 1 && !domain.endsWith('.');
+}
 
 function jsonError(status: number, error: string, detail?: string): Response {
   return NextResponse.json({ error, ...(detail ? { detail } : {}) }, { status });
@@ -101,7 +108,7 @@ export async function POST(request: Request): Promise<Response> {
     if (message.length > 2500) {
       return jsonError(400, 'validation_failed', 'Message must be 2,500 characters or fewer.');
     }
-    if (replyEmail && !SIMPLE_EMAIL.test(replyEmail)) {
+    if (replyEmail && !isSimpleEmail(replyEmail)) {
       return jsonError(
         400,
         'validation_failed',

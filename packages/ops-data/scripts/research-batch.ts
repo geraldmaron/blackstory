@@ -45,7 +45,7 @@
  * alone, and so does a record the publisher's own gates skip.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -153,12 +153,16 @@ export function firstJson(stdout: string): Record<string, unknown> {
 
 /** Appends eligible ids to a deduplicated cutover manifest in the work dir. */
 export function recordStagedReadyIds(filePath: string, ids: readonly string[]): string[] {
-  const existing = existsSync(filePath)
-    ? readFileSync(filePath, 'utf8')
-        .split(/\r?\n/u)
-        .map((line) => line.trim())
-        .filter(Boolean)
-    : [];
+  let raw = '';
+  try {
+    raw = readFileSync(filePath, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  const existing = raw
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const merged = [...new Set([...existing, ...ids.map((id) => id.trim()).filter(Boolean)])];
   writeFileSync(filePath, `${merged.join('\n')}\n`);
   return merged;

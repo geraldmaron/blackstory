@@ -16,6 +16,7 @@ import type {
   PresidentialScorecardRecord,
 } from './presidential-scoring.js';
 import { computePresidentialScore } from './presidential-scoring.js';
+import { trimChars } from '../strings/trim-chars.js';
 
 export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
   // ===========================================================================
@@ -2353,9 +2354,6 @@ export function presidentSlugForEntity(entity: {
   readonly displayName: string;
 }): string | undefined {
   if (String(entity.kind) !== 'person') return undefined;
-  const slug = entity.displayName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  const slug = trimChars(entity.displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-');
   return slug in PRESIDENTIAL_SCORECARD_MAP ? slug : undefined;
 }
