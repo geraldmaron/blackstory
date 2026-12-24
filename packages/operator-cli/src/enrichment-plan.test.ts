@@ -187,3 +187,140 @@ test('targetIsAbove refuses to plan work for a target already reached', () => {
   assert.equal(targetIsAbove('deep_research', 'grounded'), false);
   assert.equal(targetIsAbove('reference', 'reference'), false);
 });
+
+test('planEnrichment prepends unused, fit Source Library leads and skips already-used or unfit collections', () => {
+  const houseHistorian = {
+    policyId: 'collection-house-historian-baic',
+    policyVersion: '1',
+    collection: 'U.S. House Historian: Black Americans in Congress',
+    organizationId: 'org_house',
+    publisher: 'Office of the Historian, U.S. House of Representatives',
+    domains: ['history.house.gov'],
+    matchReasons: [],
+    guidance: {
+      schemaVersion: '1.0.0' as const,
+      subjects: ['Black political history', 'U.S. Congress', 'Reconstruction'],
+      geography: ['United States'],
+      periods: ['Reconstruction', 'All periods'],
+      documentTypes: ['historical_compilation', 'institutional_biography'],
+      searchMethods: ['Search Biographical Directory profile.'],
+      suitableEvidenceNeeds: [
+        'record_fact',
+        'biographical_fact',
+        'chronology',
+        'community_identity',
+      ],
+      limitations: ['Verify incoming Congress separately.'],
+      provenance: ['https://history.house.gov/Exhibitions-and-Publications/BAIC/'],
+      accessConditions: 'Public.',
+      preservationConditions: 'Federal work.',
+      reviewStatus: 'reviewed' as const,
+      reviewedAt: '2026-12-22T14:00:00Z',
+      reviewedBy: 'test',
+    },
+    claimFitness: [
+      {
+        sourceClass: 'historical_compilation',
+        claimClass: 'record_fact',
+        fitness: 'authoritative' as const,
+        limitations: [],
+      },
+    ],
+  };
+
+  const georgiaEncyclopedia = {
+    policyId: 'collection-new-georgia-encyclopedia',
+    policyVersion: '1',
+    collection: 'New Georgia Encyclopedia',
+    organizationId: 'org_nge',
+    publisher: 'New Georgia Encyclopedia',
+    domains: ['www.georgiaencyclopedia.org'],
+    matchReasons: [],
+    guidance: {
+      schemaVersion: '1.0.0' as const,
+      subjects: ['Georgia history', 'Reconstruction', 'Black political history'],
+      geography: ['Georgia'],
+      periods: ['Reconstruction'],
+      documentTypes: ['institutional_biography'],
+      searchMethods: ['Search signed entries.'],
+      suitableEvidenceNeeds: ['biographical_fact', 'historical_synthesis', 'chronology'],
+      limitations: ['Secondary synthesis.'],
+      provenance: ['https://www.georgiaencyclopedia.org/'],
+      accessConditions: 'Public.',
+      preservationConditions: 'Copyrighted.',
+      reviewStatus: 'reviewed' as const,
+      reviewedAt: '2026-12-22T14:00:00Z',
+      reviewedBy: 'test',
+    },
+    claimFitness: [
+      {
+        sourceClass: 'encyclopedia_reference',
+        claimClass: 'historical_synthesis',
+        fitness: 'strong' as const,
+        limitations: [],
+      },
+    ],
+  };
+
+  const nara = {
+    policyId: 'collection-nara-black-history',
+    policyVersion: '1',
+    collection: 'National Archives African American research portal',
+    organizationId: 'org_nara',
+    publisher: 'National Archives',
+    domains: ['www.archives.gov'],
+    matchReasons: [],
+    guidance: {
+      schemaVersion: '1.0.0' as const,
+      subjects: ['Black political history', 'Reconstruction'],
+      geography: ['United States'],
+      periods: ['All periods'],
+      documentTypes: ['archival_manuscript'],
+      searchMethods: ['Search archival records.'],
+      suitableEvidenceNeeds: ['record_fact', 'chronology', 'lived_experience'],
+      limitations: ['Inspect original document.'],
+      provenance: ['https://www.archives.gov/research/african-americans'],
+      accessConditions: 'Public.',
+      preservationConditions: 'Federal.',
+      reviewStatus: 'reviewed' as const,
+      reviewedAt: '2026-12-22T14:00:00Z',
+      reviewedBy: 'test',
+    },
+    claimFitness: [
+      {
+        sourceClass: 'archival_manuscript',
+        claimClass: 'record_fact',
+        fitness: 'strong' as const,
+        limitations: [],
+      },
+    ],
+  };
+
+  const result = plan([deficit('no_primary_or_archival_receipt')], {
+    subjectName: 'Jefferson Franklin Long',
+    stateHint: 'Georgia',
+    periodHint: 'Reconstruction',
+    subjectTerms: ['Black political history', 'Reconstruction'],
+    sourceLibraryCollections: [houseHistorian, georgiaEncyclopedia, nara],
+    existingEvidenceUrls: [
+      'https://www.georgiaencyclopedia.org/articles/history-archaeology/black-legislators-during-reconstruction/',
+    ],
+    existingDocumentTypes: ['institutional_biography'],
+  });
+
+  // Georgia Encyclopedia was already used -> skipped as already_used_host.
+  assert.ok(
+    result.skippedSourceLibraryCollections?.some(
+      (s) =>
+        s.policyId === 'collection-new-georgia-encyclopedia' && s.reason === 'already_used_host',
+    ),
+  );
+  // NARA adds an unused document type (archival_manuscript) and leads the queries.
+  assert.equal(result.queries[0]?.policyId, 'collection-nara-black-history');
+  assert.match(result.queries[0]?.query ?? '', /site:www\.archives\.gov/u);
+  assert.match(result.queries[0]?.seeking ?? '', /archival_manuscript/u);
+  // Existing fallback template queries remain intact after Source Library leads (additive, never closed-world).
+  assert.ok(
+    result.queries.some((q) => q.policyId === undefined && q.query.includes('finding aid')),
+  );
+});

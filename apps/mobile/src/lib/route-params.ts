@@ -426,6 +426,8 @@ export function filterStateToRouteParams(filters: FilterState): Record<string, s
 const ALLOWED_STATIC_ROUTES = [
   ...MOBILE_TAB_ROOTS,
   MOBILE_LEGACY_SEARCH_ROUTE,
+  // Data moved from a primary tab into More's featured grid; `/data` remains a safe internal route.
+  '/data',
   // Tabs until the Archive merged them; still valid in a stored `returnTo` or last route.
   '/explore',
   '/records',

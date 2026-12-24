@@ -1,0 +1,37 @@
+{
+  "id": "air-cooling-unit",
+  "entityIds": [
+    "inv_jones_numero_air_cooling"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Joseph A. Numero and Frederick M. Jones put an engine, refrigerating machinery and blowers in one case that could be fastened under a truck or railroad car. Air from the cargo space was drawn down, cooled and sent back.",
+  "citation": {
+    "label": "Joseph A. Numero and Frederick M. Jones, US patent 2,303,857 (1942)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US2303857A/en"
+  },
+  "note": "The near side is cut away and some parts are moved or simplified. The second blower, automatic defrosting valve action, water pan, humidifier and electrical controls are not shown. The truck body, colors, arrows and timing are illustrative.",
+  "videoFile": "air-cooling-unit.mp4",
+  "posterStepId": "air-circulating",
+  "videoAriaLabel": "A refrigeration unit rising to the underside of a truck floor, being fastened, and circulating air through its cooling coils",
+  "steps": [
+    {
+      "id": "lowered",
+      "title": "One removable unit",
+      "caption": "The whole unit sits below the truck floor, ready to be raised. The copper cooling coils are in an insulated chamber, apart from the engine at right."
+    },
+    {
+      "id": "clamped",
+      "title": "Fastened underneath",
+      "caption": "The case is up against the floor and held by bolts and nuts. Its chambers line up with two ducts that open into the truck."
+    },
+    {
+      "id": "air-circulating",
+      "title": "Air circulating",
+      "caption": "A blower draws air from the ends of the truck, down over the cold coils and across the bottom of the chamber. It then pushes the cooled air up into the truck."
+    }
+  ]
+}

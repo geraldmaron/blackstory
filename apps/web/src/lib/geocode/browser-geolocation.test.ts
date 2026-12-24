@@ -4,7 +4,13 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { requestBrowserLocation, type GeolocationApi } from './browser-geolocation';
+import {
+  FALLBACK_GEOLOCATION_TIMEOUT_MS,
+  GEOLOCATION_FAILSAFE_BUFFER_MS,
+  PRIMARY_GEOLOCATION_TIMEOUT_MS,
+  requestBrowserLocation,
+  type GeolocationApi,
+} from './browser-geolocation';
 
 function fakeSuccess(latitude: number, longitude: number): GeolocationApi {
   return {
@@ -83,4 +89,22 @@ test('never retries after permission_denied', async () => {
   const outcome = await requestBrowserLocation(deniedGeo);
   assert.equal(count, 1);
   assert.deepEqual(outcome, { ok: false, reason: 'permission_denied' });
+});
+
+test('keeps total primary + fallback timeout budget responsive (under 10s, avoiding ~21s stalls)', async () => {
+  const timeouts: (number | undefined)[] = [];
+  const timeoutGeo: GeolocationApi = {
+    getCurrentPosition(_onSuccess, onError, options) {
+      timeouts.push(options?.timeout);
+      onError({ code: 3, message: 'timeout' });
+    },
+  };
+  const outcome = await requestBrowserLocation(timeoutGeo);
+  assert.deepEqual(outcome, { ok: false, reason: 'timeout' });
+  assert.deepEqual(timeouts, [PRIMARY_GEOLOCATION_TIMEOUT_MS, FALLBACK_GEOLOCATION_TIMEOUT_MS]);
+  const worstCaseMs =
+    PRIMARY_GEOLOCATION_TIMEOUT_MS +
+    FALLBACK_GEOLOCATION_TIMEOUT_MS +
+    GEOLOCATION_FAILSAFE_BUFFER_MS * 2;
+  assert.ok(worstCaseMs <= 10_000, `expected worst-case timeout <= 10000ms, got ${worstCaseMs}ms`);
 });

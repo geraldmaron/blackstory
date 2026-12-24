@@ -22,7 +22,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { mapPool } from '../../operator-cli/src/map-pool.ts';
-import { runCodexExec } from './lib/codex-exec.ts';
+import {
+  DEFAULT_BACKEND_MODELS,
+  reviewerActorIdFor,
+  runReviewerExec,
+  type ReviewerBackend,
+} from './lib/reviewer-exec.ts';
 import { connectWithDeadline, normalizePgConnectionString } from './lib/pg-connection.ts';
 import { buildReleaseSourceFromLandscape } from './lib/incremental-publish.ts';
 import { loadReviewClaims, recordDecision } from './lib/claim-review-ledger.ts';
@@ -162,7 +167,13 @@ async function prepare(): Promise<void> {
 }
 
 async function review(): Promise<void> {
-  const model = flag('model', 'gpt-6.1-sol');
+  const rawBackend = flag('backend', 'codex').trim().toLowerCase();
+  if (rawBackend !== 'codex' && rawBackend !== 'agy' && rawBackend !== 'claude') {
+    throw new Error(`Unsupported --backend="${rawBackend}"; expected codex, agy, or claude`);
+  }
+  const backend: ReviewerBackend = rawBackend;
+  const model = flag('model', DEFAULT_BACKEND_MODELS[backend]);
+  const reviewerActorId = flag('reviewer-actor', reviewerActorIdFor(backend, model));
   const concurrency = Number(flag('concurrency', '4'));
   const packets = readJsonl<PublicTextPacket>(packetsPath);
   const schemaPath = join(workDir, 'text-schema.json');
@@ -173,11 +184,12 @@ async function review(): Promise<void> {
     async (packet) => {
       const output = join(workDir, `text-${packet.entityId}.json`);
       if (existsSync(output)) rmSync(output);
-      // Isolate each codex invocation in an empty per-record directory so untrusted sourceText
+      // Isolate each reviewer invocation in an empty per-record directory so untrusted sourceText
       // cannot instruct the read-only sandbox to inspect sibling packets or cached verdicts.
-      const isolatedDir = join(workDir, 'codex-text', packet.entityId);
+      const isolatedDir = join(workDir, `${backend}-text`, packet.entityId);
       mkdirSync(isolatedDir, { recursive: true });
-      const result = await runCodexExec({
+      const result = await runReviewerExec({
+        backend,
         model,
         workDir: isolatedDir,
         schemaPath,
@@ -186,7 +198,7 @@ async function review(): Promise<void> {
         timeoutMs: 20 * 60_000,
       });
       if (result.status !== 0 || !existsSync(output)) {
-        console.error(`${packet.entityId}: codex failed; no verdict`);
+        console.error(`${packet.entityId}: ${backend} failed; no verdict`);
         return undefined;
       }
       const verdict = JSON.parse(readFileSync(output, 'utf8')) as PublicTextVerdict;
@@ -194,7 +206,7 @@ async function review(): Promise<void> {
       return JSON.stringify({
         entityId: packet.entityId,
         textHash: packet.textHash,
-        reviewerActorId: `codex-review:${model}`,
+        reviewerActorId,
         verdict,
       });
     },
@@ -303,13 +315,32 @@ async function apply(): Promise<void> {
 async function webApply(): Promise<void> {
   const write = process.env.DRY_RUN === '0' && process.env.PUBLIC_TEXT_REVIEW_APPLY === '1';
   const drafter = { actorId: flag('drafter-actor'), modelFamily: flag('drafter-family') };
-  if (!providerOf(drafter.modelFamily) || providerOf(drafter.modelFamily) === 'openai') {
+  const reviewerFamily = flag('reviewer-family', 'openai');
+  const reviewerActorId = flag('reviewer-actor', `codex-web-check:${WEB_CHECK_MODEL}`);
+  if (
+    !providerOf(drafter.modelFamily) ||
+    !providerOf(reviewerFamily) ||
+    providerOf(drafter.modelFamily) === providerOf(reviewerFamily)
+  ) {
     throw new Error('Drafter and web checker must be known, different providers');
   }
-  const latest = new Map<string, { id: string; checkKey: string; verdict: unknown }>();
-  for (const line of readJsonl<{ id: string; checkKey: string; verdict: unknown }>(
-    join(workDir, 'web-check.jsonl'),
-  )) {
+  const latest = new Map<
+    string,
+    {
+      id: string;
+      checkKey: string;
+      verdict: unknown;
+      reviewerActorId?: string;
+      reviewerFamily?: string;
+    }
+  >();
+  for (const line of readJsonl<{
+    id: string;
+    checkKey: string;
+    verdict: unknown;
+    reviewerActorId?: string;
+    reviewerFamily?: string;
+  }>(join(workDir, 'web-check.jsonl'))) {
     if (webCheckOutcome(line.verdict).usable) latest.set(line.id, line);
   }
   const ids = [...latest.keys()];
@@ -340,6 +371,13 @@ async function webApply(): Promise<void> {
         const passed = outcome.holds.length === 0;
         (passed ? report.passed : report.held).push(line.id);
         if (!write) continue;
+        const lineActor = line.reviewerActorId ?? reviewerActorId;
+        const lineFamily = line.reviewerFamily ?? reviewerFamily;
+        if (!providerOf(lineFamily) || providerOf(drafter.modelFamily) === providerOf(lineFamily)) {
+          throw new Error(
+            `Web check verdict for ${line.id} used same/unknown provider (${lineFamily}) as drafter (${drafter.modelFamily})`,
+          );
+        }
         await recordDecision(client, {
           first: {
             row: rows.get(line.id) as never,
@@ -355,7 +393,7 @@ async function webApply(): Promise<void> {
             ...outcome.holds.map((finding) => ({ finding, disposition: 'holds' })),
             ...outcome.notes.map((finding) => ({ finding, disposition: 'noted' })),
           ],
-          reviewer: { actorId: `codex-web-check:${WEB_CHECK_MODEL}`, modelFamily: 'openai' },
+          reviewer: { actorId: lineActor, modelFamily: lineFamily },
           profile: { id: String(profiles[0]!.id), version: String(profiles[0]!.version) },
           artifact: {
             type: WEB_CHECK_ARTIFACT,
@@ -363,7 +401,7 @@ async function webApply(): Promise<void> {
             contentHash: line.checkKey,
             extensions: { entityId: line.id, textHash: current.textHash },
             independenceBasis:
-              `${WEB_CHECK_MODEL} (openai) checked the exact name and public text drafted by ` +
+              `${lineActor} (${lineFamily}) checked the exact name and public text drafted by ` +
               `${drafter.actorId} (${drafter.modelFamily}) against pages on the open web outside ` +
               "the record's own sources.",
           },

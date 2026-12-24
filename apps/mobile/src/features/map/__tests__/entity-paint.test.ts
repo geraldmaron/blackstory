@@ -15,10 +15,46 @@ import {
   ENTITY_SELECTED_PULSE_STATIC_SCALE,
   entitySelectedPulseLayerStyle,
   entitySelectedPulseStaticLayerStyle,
+  placeTokenHitLayerStyle,
+  placeTokenLabelLayerStyle,
+  precisionPinLayerStyle,
+  precisionSelectedLayerStyle,
   pulseEaseInOut,
 } from '../entity-paint';
-import { DIGNITY_PALETTE } from '../dignity-palette';
+import { DIGNITY_PALETTE, plateForScheme } from '../dignity-palette';
 import { MARKER_ZOOM_SCALE_STOPS } from '../marker-size';
+
+/**
+ * Recursively asserts that `["zoom"]` never appears below the top-level
+ * `step` or `interpolate` input slot — MapLibre Native throws an
+ * `NSInvalidArgumentException` if `["zoom"]` is nested inside `format`, `case`,
+ * arithmetic, or a filter.
+ */
+function assertNoNestedZoomExpression(expr: unknown, isTopLevel = true): void {
+  if (!Array.isArray(expr)) {
+    if (expr && typeof expr === 'object') {
+      for (const value of Object.values(expr)) {
+        assertNoNestedZoomExpression(value, false);
+      }
+    }
+    return;
+  }
+  const op = expr[0];
+  if (op === 'zoom') {
+    throw new Error('Found ["zoom"] outside a top-level step/interpolate input.');
+  }
+  if (isTopLevel && op === 'step' && Array.isArray(expr[1]) && expr[1][0] === 'zoom') {
+    for (let i = 2; i < expr.length; i += 1) assertNoNestedZoomExpression(expr[i], false);
+    return;
+  }
+  if (isTopLevel && op === 'interpolate' && Array.isArray(expr[2]) && expr[2][0] === 'zoom') {
+    for (let i = 3; i < expr.length; i += 1) assertNoNestedZoomExpression(expr[i], false);
+    return;
+  }
+  for (const item of expr) {
+    assertNoNestedZoomExpression(item, false);
+  }
+}
 
 describe('entity paint hierarchy', () => {
   it('keeps unclustered fills readable on the dark plate without going fully opaque', () => {
@@ -34,6 +70,9 @@ describe('entity paint hierarchy', () => {
     expect(JSON.stringify(ENTITY_SELECTED_LAYER_STYLE.circleRadius)).toContain(
       String(ENTITY_SELECTED_RADIUS_OFFSET),
     );
+  });
+  it('uses a dignified muted charcoal ink for massacre/atrocity rather than an alarm red hue (P-04)', () => {
+    expect(DIGNITY_PALETTE.kindMassacre).toBe('#5A5550');
   });
 });
 
@@ -91,6 +130,25 @@ describe('selected pulse ring', () => {
     const staticJson = JSON.stringify(staticStyle.circleRadius);
     for (const [, zoomScale] of MARKER_ZOOM_SCALE_STOPS) {
       expect(staticJson).toContain(String(zoomScale * ENTITY_SELECTED_PULSE_STATIC_SCALE));
+    }
+  });
+});
+
+describe('MapLibre Native expression safety', () => {
+  it('never nests ["zoom"] below a top-level step or interpolate in any paint style', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const plate = plateForScheme(scheme);
+      const styles = [
+        precisionPinLayerStyle(plate),
+        precisionSelectedLayerStyle(plate),
+        placeTokenHitLayerStyle(plate),
+        placeTokenLabelLayerStyle(plate),
+      ];
+      for (const style of styles) {
+        for (const value of Object.values(style)) {
+          expect(() => assertNoNestedZoomExpression(value, true)).not.toThrow();
+        }
+      }
     }
   });
 });

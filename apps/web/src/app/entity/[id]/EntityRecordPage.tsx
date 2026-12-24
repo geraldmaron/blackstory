@@ -23,7 +23,7 @@ import { CabinetBedExhibit } from '../../../components/entity/cabinet-bed-exhibi
 import { SchematicExhibit } from '../../../components/entity/schematic-exhibit';
 import { PresidentialProfileVectors } from '../../../components/presidents/PresidentialProfileVectors';
 import '../../../components/presidents/presidents-profile.css';
-import { EXHIBIT_MEDIA_BASE } from '../../../lib/exhibit-media';
+import { EXHIBIT_MEDIA_BASE, exhibitVideoSrc } from '../../../lib/exhibit-media';
 import {
   buildPresidentialEraContext,
   type PresidentialContextEntry,
@@ -258,9 +258,12 @@ export function EntityRecordView({
   const quiet = isQuietRecord(entity);
   const mapPrecision = mapPrecisionFor(entity);
 
+  const hasLightPlace = Boolean(light?.place?.trim());
   const meta = [
     anatomy.kindLabel,
-    ...(place && place.toLowerCase() !== entity.displayName.toLowerCase() ? [place] : []),
+    ...(place && !hasLightPlace && place.toLowerCase() !== entity.displayName.toLowerCase()
+      ? [place]
+      : []),
     ...(status ? [status] : []),
   ];
 
@@ -314,7 +317,10 @@ export function EntityRecordView({
     {
       label: 'Where' as const,
       value: whereValue,
-      detail: point ? precisionInWords(mapPrecision) : 'No public map location',
+      // When the map bento is shown (`light`), precision lives once beside the map.
+      ...(!light
+        ? { detail: point ? precisionInWords(mapPrecision) : 'No public map location' }
+        : {}),
     },
     {
       label: 'When' as const,
@@ -368,7 +374,7 @@ export function EntityRecordView({
     ? { href: returns.listHref, label: 'Back to the list' }
     : fromNarrowedMap
       ? { href: returns.mapHref, label: 'Back to the map' }
-      : { href: '/records', label: 'Records' };
+      : { href: '/archive', label: 'Archive' };
 
   /* Body beats. */
   const neighborsById = new Map((entity.relatedNeighbors ?? []).map((n) => [n.id, n] as const));
@@ -409,20 +415,31 @@ export function EntityRecordView({
   /* The record file. */
   const gaps = gapsFor(entity, evidence.length);
   /* A reviewed inclusion note that restates the lede or a printed claim adds nothing. */
-  const printed = new Set(
-    [entity.summary, ...shownClaims.map((claim) => claim.object)].map((text) =>
-      text.trim().replace(/\.$/, '').toLowerCase(),
-    ),
-  );
+  const normalizeNote = (text: string) =>
+    text.trim().replace(/\s+/gu, ' ').replace(/\.$/u, '').toLowerCase();
+  const printedList = [
+    entity.summary,
+    ...shownClaims.flatMap((claim) => [claim.object, statementFor(claim.predicate, claim.object)]),
+  ]
+    .map(normalizeNote)
+    .filter((text) => text.length > 0);
+  const printed = new Set(printedList);
+  const isAlreadyPrinted = (note: string): boolean => {
+    const normalized = normalizeNote(note);
+    if (normalized.length === 0 || printed.has(normalized)) return true;
+    return printedList.some(
+      (existing) =>
+        (existing.length >= 20 && normalized.includes(existing)) ||
+        (normalized.length >= 20 && existing.includes(normalized)),
+    );
+  };
   const inclusion = [
     ...new Set((entity.notabilityBasis ?? []).map((basis) => basis.note.trim())),
-  ].filter(
-    (note) =>
-      note.length > 0 && readable(note) && !printed.has(note.replace(/\.$/, '').toLowerCase()),
-  );
+  ].filter((note) => note.length > 0 && readable(note) && !isAlreadyPrinted(note));
   const updated = formatRecordDate(entity.revision.recordUpdatedAt);
   const file: RecordFileRow[] = [
-    ...(point && !quiet
+    // When the map bento is rendered (`light`), precision + methodology link sit beside the map.
+    ...(point && !quiet && !light
       ? [
           {
             label: 'Map precision',
@@ -605,7 +622,11 @@ export function EntityRecordView({
         if (!mediaBase) return null;
         return (
           <RecordBeat id={schematic.sectionId} title={schematic.title}>
-            <SchematicExhibit exhibit={schematic} mediaBase={mediaBase} />
+            <SchematicExhibit
+              exhibit={schematic}
+              mediaBase={mediaBase}
+              videoSrc={quiet ? undefined : exhibitVideoSrc(schematic.id)}
+            />
           </RecordBeat>
         );
       })()}

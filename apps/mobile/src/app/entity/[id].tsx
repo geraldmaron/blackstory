@@ -19,8 +19,11 @@
  * not-found state is exercised identically whichever way this route is entered.
  */
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
 
+import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
 import { parseEntityId } from '@/lib/route-params';
 import {
   createRuntimeEntityDataDeps,
@@ -31,8 +34,18 @@ import {
   useOrderedEntityIds,
   type EntityDataDeps,
 } from '@/features/entity';
+import { useReaderLibrary } from '@/features/saved';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
-import { Button, CHROME_MAX_FONT_SCALE, ScreenCanvas } from '@/ui';
+import {
+  CHROME_MAX_FONT_SCALE,
+  MIN_TOUCH_TARGET,
+  ScreenCanvas,
+  Text,
+  radius,
+  space,
+  useThemeColors,
+  useThemeName,
+} from '@/ui';
 
 function compactHeaderTitle(title: string): string {
   const trimmed = title.trim();
@@ -73,37 +86,113 @@ export default function EntityDetailRoute() {
   const readyEntity = deps && state.kind === 'ready' ? state.result.entity : undefined;
   const headerTitle = readyEntity ? compactHeaderTitle(readyEntity.displayName) : 'Record';
   const orderedIds = useOrderedEntityIds(entityId ?? '', deps, readyEntity);
+  const { isSaved, toggleSaved, recordRecent } = useReaderLibrary();
+  const theme = useThemeColors();
+  const themeName = useThemeName();
+
+  const readyEntityId = readyEntity?.id;
+  const readyEntityName = readyEntity?.displayName;
+  const readyEntitySubtitle = readyEntity
+    ? readyEntity.locationLabel || readyEntity.jurisdictionLabel || undefined
+    : undefined;
+  const saved = readyEntityId ? isSaved('entity', readyEntityId) : false;
+
+  useEffect(() => {
+    if (!readyEntityId || !readyEntityName) return;
+    recordRecent({
+      id: readyEntityId,
+      kind: 'entity',
+      title: readyEntityName,
+      subtitle: readyEntitySubtitle,
+      route: `/entity/${readyEntityId}`,
+    });
+  }, [readyEntityId, readyEntityName, readyEntitySubtitle, recordRecent]);
 
   useLayoutEffect(() => {
-    // Share lives in the stack header (a persistent affordance), not as an orphan full-width
-    // button stranded after ~9 screens of content.
+    // Bookmark and Share live in the stack header as persistent affordances.
     const headerRight = readyEntity
       ? () => (
-          <Button
-            label="Share"
-            variant="ghost"
-            density="compact"
-            maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-            loading={shareBusy}
-            accessibilityLabel={`Share ${readyEntity.displayName}`}
-            onPress={() => {
-              setShareBusy(true);
-              void shareEntity(readyEntity.id, readyEntity.displayName).finally(() =>
-                setShareBusy(false),
-              );
-            }}
-          />
+          <View style={styles.headerActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove saved record' : 'Save record'}
+              accessibilityState={{ selected: saved }}
+              onPress={() => {
+                if (saved) {
+                  triggerLightImpact();
+                } else {
+                  triggerSuccessHaptic();
+                }
+                toggleSaved({
+                  id: readyEntity.id,
+                  kind: 'entity',
+                  title: readyEntity.displayName,
+                  subtitle: readyEntity.locationLabel || readyEntity.jurisdictionLabel || undefined,
+                  route: `/entity/${readyEntity.id}`,
+                });
+              }}
+              style={({ pressed }) => [
+                styles.bookmarkButton,
+                pressed ? { backgroundColor: theme.surfacePressed } : undefined,
+              ]}
+              testID="entity-save-button"
+            >
+              <Ionicons
+                name={saved ? 'bookmark' : 'bookmark-outline'}
+                size={22}
+                color={saved ? theme.accent : theme.ink}
+                accessibilityElementsHidden
+              />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Share ${readyEntity.displayName}`}
+              accessibilityState={{ busy: shareBusy, disabled: shareBusy }}
+              disabled={shareBusy}
+              hitSlop={8}
+              onPress={() => {
+                setShareBusy(true);
+                void shareEntity(readyEntity.id, readyEntity.displayName).finally(() =>
+                  setShareBusy(false),
+                );
+              }}
+              style={({ pressed }) => [
+                styles.shareButton,
+                pressed ? { backgroundColor: theme.surfacePressed } : undefined,
+                shareBusy ? { opacity: 0.5 } : undefined,
+              ]}
+            >
+              <Text
+                variant="bodySmall"
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                style={{ color: themeName === 'dark' ? theme.ink : theme.accent }}
+              >
+                Share
+              </Text>
+            </Pressable>
+          </View>
         )
       : undefined;
     navigation.setOptions({
       title: headerTitle,
-      headerTitle,
+      headerTitle: '',
       headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
       headerRight,
     });
-  }, [navigation, headerTitle, readyEntity, shareBusy]);
+  }, [
+    navigation,
+    headerTitle,
+    readyEntity,
+    shareBusy,
+    saved,
+    toggleSaved,
+    theme.accent,
+    theme.ink,
+    theme.surfacePressed,
+    themeName,
+  ]);
 
   if (!entityId) {
     // Unknown/malformed/unsafe id — safe-default fallback, never a raw render of the input.
@@ -121,6 +210,11 @@ export default function EntityDetailRoute() {
         }
         onOpenEntity={(neighborId) => router.push(`/entity/${neighborId}`)}
         onOpenStory={(slug) => router.push(`/stories/${slug}`)}
+        onMethodologyPress={() => router.push('/methodology')}
+        onReportCorrection={(targetId) =>
+          router.push({ pathname: '/corrections/submit', params: { entityId: targetId } })
+        }
+        onContactSupport={() => router.push('/support')}
         sessionNav={
           entityId && readyEntity ? (
             <EntitySessionNavHost currentId={entityId} orderedIds={orderedIds} />
@@ -130,3 +224,25 @@ export default function EntityDetailRoute() {
     </ScreenCanvas>
   );
 }
+
+const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+  },
+  bookmarkButton: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shareButton: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

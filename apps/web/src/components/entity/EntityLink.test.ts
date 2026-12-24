@@ -19,10 +19,11 @@ test('EntityLink renders a quiet entity href with ds-entity-link class', () => {
   assert.match(html, /Paul Laurence Dunbar High School/);
 });
 
-test('EntityLinkDiscoveryHint renders muted discovery copy', () => {
+test('EntityLinkDiscoveryHint renders muted discovery copy without an em dash', () => {
   const html = renderToStaticMarkup(createElement(EntityLinkDiscoveryHint));
   assert.match(html, /class="ds-entity-link-hint"/);
-  assert.match(html, /Record names link onward/);
+  assert.match(html, /Record names link onward\. Click to keep learning\./);
+  assert.doesNotMatch(html, /—/);
 });
 
 test('resolveEntityLabel prefers map labels and humanizes ids when missing', () => {

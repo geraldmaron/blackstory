@@ -13,6 +13,7 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { BRAND_ASSETS } from '@repo/config';
 import { ShellWordmark } from '@repo/ui';
 import { NAV_SECTIONS } from '../../lib/nav/destination-registry';
+import { LocateGlyph, NearLink } from '../night/NearLink';
 import { DestinationIcon } from '../patterns/DestinationIcon';
 
 void React;
@@ -87,6 +88,16 @@ export function PhoneMenuSheet({
         </header>
 
         <nav className="ds-menu-sheet__nav" aria-label="Menu">
+          <div className="ds-menu-sheet__near-wrap">
+            <NearLink
+              className="ds-menu-sheet__near"
+              current={pathname === '/near'}
+              onSelect={onClose}
+            >
+              <LocateGlyph />
+              <span>Near me</span>
+            </NearLink>
+          </div>
           {NAV_SECTIONS.map((section) =>
             section.items.length === 0 ? (
               <div key={section.id} className="ds-menu-sheet__solo-wrap">
@@ -140,11 +151,8 @@ export function PhoneMenuSheet({
 
         <footer className="ds-menu-sheet__foot">
           <div className="ds-menu-sheet__util">
-            <Link prefetch={false} href="/sources" onClick={onClose}>
-              Sources
-            </Link>
             <Link prefetch={false} href="/corrections" onClick={onClose}>
-              Corrections
+              Report an error
             </Link>
             <Link prefetch={false} href="/submit" onClick={onClose}>
               Submit a lead

@@ -9,19 +9,16 @@
  * `Share` API (no new dependency).
  */
 import { Share } from 'react-native';
+import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
 import { parseEntityId } from '@/lib/route-params';
 
 /**
  * The live public site. Every share hands this URL to someone who may not have the app.
- *
- * It was `blackbook.app`, the pre-rebrand working name — a domain that resolves to registrar
- * parking rather than to this product (checked 2026-09-07). Every record shared from the app
- * handed out a link to a page that is not BlackStory.
  */
 export const CANONICAL_WEB_ORIGIN = 'https://blackstory.app';
 
 /** Builds the canonical, shareable web URL for an entity. Returns `undefined` for an id that
- * does not pass the same validation the route itself applies — never builds a share URL from
+ * does not pass the same validation the route itself applies, so a share URL is never built from
  * an unvalidated string. */
 export function buildCanonicalEntityUrl(entityId: string): string | undefined {
   const validated = parseEntityId(entityId);
@@ -33,17 +30,21 @@ export type ShareResult = 'shared' | 'dismissed' | 'unavailable' | 'invalid-id';
 
 /** Invokes the native share sheet with the canonical URL. `message` carries the URL text too
  * (not just `url`) because Android's `Share.share` ignores the `url` field entirely and only
- * ever surfaces `message`. */
+ * ever surfaces `message`. Uses plain, dignified text without em dashes. */
 export async function shareEntity(entityId: string, displayName: string): Promise<ShareResult> {
   const url = buildCanonicalEntityUrl(entityId);
   if (!url) return 'invalid-id';
+  triggerLightImpact();
   try {
+    const cleanName = displayName.trim();
+    const message = cleanName.length > 0 ? `${cleanName}\n${url}` : url;
     const result = await Share.share({
-      message: `${displayName} — ${url}`,
+      message,
       url,
-      title: displayName,
+      title: cleanName || 'BlackStory',
     });
     if (result.action === Share.dismissedAction) return 'dismissed';
+    triggerSuccessHaptic();
     return 'shared';
   } catch {
     return 'unavailable';

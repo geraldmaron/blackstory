@@ -1,0 +1,37 @@
+{
+  "id": "steam-lubricator",
+  "entityIds": [
+    "inv_mccoy_steam_lubricator"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Elijah McCoy’s oil cup used steam pressure to open its own valve. Steam pushed a small piston up, the valve lifted, and oil could run down the central tube. A spring closed the valve when the pressure fell.",
+  "citation": {
+    "label": "Elijah McCoy, US patent 129,843 (1872)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US129843A/en"
+  },
+  "note": "The near side is cut away. The cylinder wall, oil level, lift of the valve, colors and arrows are illustrative. The patent does not explain how the oil gets past the piston at the bottom of the rod.",
+  "videoFile": "steam-lubricator.mp4",
+  "posterStepId": "steam-lifts",
+  "videoAriaLabel": "A cutaway oil cup whose valve is shut by a spring, lifted by steam, and then limited by a thumb-screw",
+  "steps": [
+    {
+      "id": "valve-shut",
+      "title": "Valve shut",
+      "caption": "The copper rod carries a valve at the top and a piston at the bottom. The spring holds the rod down, so the valve closes the tube and no oil passes."
+    },
+    {
+      "id": "steam-lifts",
+      "title": "Steam lifts the valve",
+      "caption": "Steam presses on the piston and compresses the spring. The valve rises off the tube and oil enters."
+    },
+    {
+      "id": "flow-set",
+      "title": "Flow regulated",
+      "caption": "The thumb-screw in the cover is turned down. It stops the valve at a lower lift, so less oil passes."
+    }
+  ]
+}

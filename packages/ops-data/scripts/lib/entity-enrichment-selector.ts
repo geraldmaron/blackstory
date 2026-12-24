@@ -9,16 +9,24 @@ import {
   type OperationalTag,
 } from '@repo/domain';
 
+import { FLOOR_VERSION } from './enrichment-non-regression.ts';
+
 export const DEFAULT_STALE_DAYS = 30;
 export const DEFAULT_EXHAUSTED_COOLDOWN_DAYS = 180;
+export const DEFAULT_MAX_HOLD_CYCLES = 2;
 
 /** Tags excluded by default on routine enrichment waves when tag filtering is enabled. */
 export const DEFAULT_WAVE_EXCLUDED_TAGS: readonly OperationalTag[] = [
-  'state:skip-stable',
   'state:held-living',
   'state:held-selfpub',
   'state:held-identity',
   'state:needs-opus',
+];
+
+/** Legacy tag exclusion list kept for callers that explicitly opt into deterministic skip-stable. */
+export const LEGACY_WAVE_EXCLUDED_TAGS: readonly OperationalTag[] = [
+  'state:skip-stable',
+  ...DEFAULT_WAVE_EXCLUDED_TAGS,
 ];
 
 export type EntityEnrichmentSelectorParams = {
@@ -45,6 +53,30 @@ export type EntityEnrichmentSelectorParams = {
   readonly excludeTags?: readonly OperationalTag[];
   /** Exclude `state:exhausted` rows updated within this many days. Only added when supplied. */
   readonly exhaustedCooldownDays?: number;
+  /**
+   * When true, joins `research.entity_verification_state` and skips any record that is already
+   * verified known-good (`truth='supported' AND depth='adequate' AND eligibility='eligible'`) at
+   * `floorVersion` and unexpired, plus records that have hit `maxHoldCycles` or an explicit hold.
+   */
+  readonly skipVerifiedGood?: boolean;
+  /** Floor version required for a verified-good skip (defaults to FLOOR_VERSION). */
+  readonly floorVersion?: string;
+  /** Skip held rows that have already exhausted this many secondary-review cycles (default 2). */
+  readonly maxHoldCycles?: number;
+  /** Select ONLY rows currently in secondary-review hold with `hold_cycles < maxHoldCycles`. */
+  readonly onlyHeldForSecondaryReview?: boolean;
+  /** Verified records whose content or evidence changed since; never skipped as verified-good. */
+  readonly reopenEntityIds?: readonly string[];
+  /** Keep only records whose stored depth score (`notes.triage.depthScore`) is at least this. */
+  readonly minScore?: number;
+  /** Keep only records whose stored depth score is at most this. Unscored records are excluded. */
+  readonly maxScore?: number;
+  /** Exclude listing-only lanes (e.g. `greenbook`) unless explicitly requested. */
+  readonly excludeLanes?: readonly string[];
+  /** Order by high-impact editorial priority (law/case/invention/hbcu/curated first) rather than id. */
+  readonly prioritizeByImpact?: boolean;
+  /** Prefer entities that already have captured evidence in research.entity_evidence ahead of unswept rows. */
+  readonly preferCapturedEvidence?: boolean;
 };
 
 export type BuiltEnrichmentSelectorQuery = {
@@ -100,6 +132,26 @@ export function buildEnrichmentSelectorQuery(
     ...missingFieldClauses,
   ];
 
+  const reopen = params.reopenEntityIds ?? [];
+  let reopenParam = 0;
+  if (reopen.length > 0) {
+    queryParams.push(reopen);
+    reopenParam = queryParams.length;
+    inclusionReasons.push(`re.entity_id = ANY($${reopenParam}::text[])`);
+  }
+  // A held record was drafted moments ago, so the staleness window would hide it for a month.
+  if (params.onlyHeldForSecondaryReview) inclusionReasons.push('evs.entity_id IS NOT NULL');
+
+  let scoreClause = '';
+  for (const [bound, operator] of [
+    [params.minScore, '>='],
+    [params.maxScore, '<='],
+  ] as const) {
+    if (bound === undefined) continue;
+    queryParams.push(bound);
+    scoreClause += `\n      AND (ee.notes #>> '{triage,depthScore}')::numeric ${operator} $${queryParams.length}::numeric`;
+  }
+
   let laneClause = '';
   if (lanes.length > 0) {
     queryParams.push(lanes);
@@ -127,14 +179,76 @@ export function buildEnrichmentSelectorQuery(
       )`;
   }
 
+  let excludeLanesClause = '';
+  if (params.excludeLanes && params.excludeLanes.length > 0) {
+    queryParams.push(params.excludeLanes);
+    excludeLanesClause = `\n      AND COALESCE(lc.lane, '') <> ALL($${queryParams.length}::text[])`;
+  }
+
+  let verificationJoin = '';
+  let verificationClause = '';
+  if (params.skipVerifiedGood || params.onlyHeldForSecondaryReview) {
+    verificationJoin =
+      '\n    LEFT JOIN research.entity_verification_state evs ON evs.entity_id = re.entity_id';
+    const floorVersion = params.floorVersion ?? FLOOR_VERSION;
+    const maxHoldCycles = params.maxHoldCycles ?? DEFAULT_MAX_HOLD_CYCLES;
+    if (params.onlyHeldForSecondaryReview) {
+      queryParams.push(maxHoldCycles);
+      verificationClause = `\n      AND evs.entity_id IS NOT NULL
+      AND (evs.eligibility = 'hold' OR evs.truth IN ('wrong', 'unresolved'))
+      AND evs.hold_cycles < $${queryParams.length}::int`;
+    } else {
+      queryParams.push(floorVersion);
+      const floorParam = queryParams.length;
+      queryParams.push(maxHoldCycles);
+      const holdParam = queryParams.length;
+      verificationClause = `\n      AND NOT (
+        evs.entity_id IS NOT NULL
+        AND evs.truth = 'supported'
+        AND evs.depth = 'adequate'
+        AND evs.eligibility = 'eligible'
+        AND evs.floor_version = $${floorParam}::text
+        AND (evs.expires_at IS NULL OR evs.expires_at > now())${
+          reopenParam > 0 ? `\n        AND NOT (re.entity_id = ANY($${reopenParam}::text[]))` : ''
+        }
+      )
+      AND NOT (
+        evs.entity_id IS NOT NULL
+        AND evs.eligibility = 'hold'
+        AND evs.hold_cycles >= $${holdParam}::int
+      )`;
+    }
+  }
+
   /**
    * Exclude recently swept empty results with an AND condition. Missing-field OR branches would
    * otherwise reselect them indefinitely because acquisition does not set last_enriched_at.
    */
-  const retrySkippedClause = `\n      AND NOT (
+  const retrySkippedClause = params.skipVerifiedGood
+    ? ''
+    : `\n      AND NOT (
         ee.status = 'skipped'
         AND ee.updated_at > now() - make_interval(days => $${staleDaysParamIndex}::int)
       )`;
+
+  const capturedSortPrefix = params.preferCapturedEvidence
+    ? `CASE WHEN EXISTS (
+        SELECT 1 FROM research.entity_evidence ev
+        WHERE ev.entity_id = re.entity_id AND ev.status = 'captured'
+      ) THEN 0 ELSE 1 END,
+      `
+    : '';
+  const orderByClause = params.prioritizeByImpact
+    ? `${capturedSortPrefix}CASE
+        WHEN re.kind IN ('law', 'case', 'invention', 'movement') THEN 1
+        WHEN COALESCE(lc.lane, '') IN ('hbcu', 'divine-nine', 'civil-rights-leaders') THEN 2
+        WHEN lc.lane IS NULL THEN 3
+        WHEN lc.lane = 'nrhp-black-heritage' THEN 4
+        WHEN lc.lane = 'dc-sites' THEN 5
+        ELSE 6
+      END,
+      re.entity_id`
+    : `${capturedSortPrefix}re.entity_id`;
 
   const sql = `
     WITH active AS (
@@ -144,11 +258,11 @@ export function buildEnrichmentSelectorQuery(
     FROM published.release_entities re
     JOIN active a ON re.release_id = a.release_id
     LEFT JOIN research.entity_enrichment ee ON ee.entity_id = re.entity_id
-    LEFT JOIN research.landscape_candidates lc ON lc.id = re.entity_id
+    LEFT JOIN research.landscape_candidates lc ON lc.id = re.entity_id${verificationJoin}
     WHERE (
       ${inclusionReasons.join('\n      OR ')}
-    )${laneClause}${requireTagsClause}${excludeTagsClause}${exhaustedClause}${retrySkippedClause}
-    ORDER BY re.entity_id
+    )${laneClause}${excludeLanesClause}${requireTagsClause}${excludeTagsClause}${exhaustedClause}${scoreClause}${verificationClause}${retrySkippedClause}
+    ORDER BY ${orderByClause}
   `;
 
   return { sql, params: queryParams };

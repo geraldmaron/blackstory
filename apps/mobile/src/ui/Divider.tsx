@@ -1,19 +1,30 @@
 /**
- * Purely decorative hairline separator. Hidden from assistive tech
- * (importantForAccessibility="no", accessibilityElementsHidden) since a
- * visual rule between rows carries no independent semantic content — the
- * surrounding rows' own accessibility labels/order already convey structure.
+ * Purely decorative rule separator (`docs/ui/DESIGN.md` section 7.4):
+ * a 1px hairline (`theme.border`) separates rows; a 2px ink rule (`theme.ink`)
+ * opens a section. Hidden from assistive tech since visual rules carry no
+ * independent semantic content.
  */
-import { View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 import { useThemeColors } from './tokens';
+
+export type DividerWeight = 'hairline' | 'section';
 
 export type DividerProps = ViewProps & {
   orientation?: 'horizontal' | 'vertical';
+  /** `'hairline'` separates items (default); `'section'` draws a 2px ink section rule. */
+  weight?: DividerWeight;
 };
 
-export function Divider({ orientation = 'horizontal', style, ...rest }: DividerProps) {
+export function Divider({
+  orientation = 'horizontal',
+  weight = 'hairline',
+  style,
+  ...rest
+}: DividerProps) {
   const theme = useThemeColors();
   const isHorizontal = orientation === 'horizontal';
+  const thickness = weight === 'section' ? 2 : StyleSheet.hairlineWidth;
+  const color = weight === 'section' ? theme.ink : theme.border;
 
   return (
     <View
@@ -21,9 +32,9 @@ export function Divider({ orientation = 'horizontal', style, ...rest }: DividerP
       importantForAccessibility="no-hide-descendants"
       style={[
         {
-          backgroundColor: theme.border,
-          width: isHorizontal ? '100%' : 1,
-          height: isHorizontal ? 1 : '100%',
+          backgroundColor: color,
+          width: isHorizontal ? '100%' : thickness,
+          height: isHorizontal ? thickness : '100%',
         },
         style,
       ]}

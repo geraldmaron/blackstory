@@ -1,0 +1,37 @@
+{
+  "id": "railway-telegraph",
+  "entityIds": [
+    "inv_woods_railway_telegraphy"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Granville T. Woods used the telegraph wires beside a railway to reach a moving train. The wires and the car’s metal roof acted like the two plates of a condenser, so signals crossed the air between them without a connecting wire.",
+  "citation": {
+    "label": "Granville T. Woods, US patent 373,383 (1887)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US373383A/en"
+  },
+  "note": "The patent’s figures are circuit diagrams. The table, instrument shapes, car, track, distances and colors are simplified. Teal marks the path of a signal, which could not be seen. The plates are drawn flat; the patent prefers nested cylinders. Not every wire in the circuit is shown.",
+  "videoFile": "railway-telegraph.mp4",
+  "posterStepId": "across-the-gap",
+  "videoAriaLabel": "A telegraph signal passing from a station to trackside wires, across the air to a railway car’s metal roof, and down to a receiver",
+  "steps": [
+    {
+      "id": "key-down",
+      "title": "Sent from the station",
+      "caption": "The operator closes the key. The signal passes from the lowest plate to metal plates set in the four telegraph wires and travels along the wires."
+    },
+    {
+      "id": "across-the-gap",
+      "title": "Across the gap",
+      "caption": "The signal crosses the air to the copper-colored metal roof as the car rolls beside the wires. Nothing touches."
+    },
+    {
+      "id": "in-the-car",
+      "title": "Heard in the car",
+      "caption": "From the roof the circuit runs through a condenser and a telephone receiver to the axle and the ground. The listener hears a buzz broken up by the sender’s key."
+    }
+  ]
+}

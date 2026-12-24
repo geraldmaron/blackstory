@@ -9,6 +9,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { LayoutAnimation, Platform, UIManager, View } from 'react-native';
+import { triggerSelectionHaptic } from '@/lib/haptics';
 import { Button, duration, space } from '@/ui';
 import { useReduceMotion } from '@/features/explore/useReduceMotion';
 
@@ -50,6 +51,7 @@ export function ExpandableSection({ previewCount, items, itemLabel }: Expandable
   const hiddenCount = Math.max(0, totalCount - previewCount);
 
   function handleToggle() {
+    triggerSelectionHaptic();
     // Animate the height change so the inserted/removed cards ease in instead of snapping the
     // scroll position — unless the user has asked for reduced motion.
     if (!reduceMotion) {

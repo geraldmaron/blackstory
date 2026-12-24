@@ -390,10 +390,21 @@ const NAV_SECTION_SPEC: readonly {
   },
   {
     id: 'stories',
-    items: [['stories', 'Essays & chapters'], ['presidents'], ['methodology'], ['about']],
-    own: ['/faq', '/sources', '/errata'],
+    items: [['stories', 'Essays & chapters'], ['presidents']],
   },
   { id: 'memorial', items: [] },
+  {
+    id: 'about',
+    items: [
+      ['about', 'About BlackStory'],
+      ['methodology'],
+      ['faq'],
+      ['sources'],
+      ['errata'],
+      ['support', 'Contact'],
+    ],
+    own: ['/submit', '/corrections'],
+  },
 ];
 
 const requireDestination = (id: string): Destination => {

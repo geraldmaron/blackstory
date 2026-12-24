@@ -1,11 +1,13 @@
-# Extensible Wave Enrichment & Staging Loop
+# Extensible Wave Enrichment & Auto-Promote Loop (500-Record Batches)
 
-Vendor-neutral operating procedure for strengthening weak live records in 50-record waves, staging
-all reviewed work without touching `published.release_entities` or CDN (`--stage-only`), and
-running a tuning checkpoint every **100 records (2 waves)**.
+Vendor-flexible operating procedure for strengthening and verifying live records in **500-record
+batches** (executed as ten 50-record waves with automatic tuning checkpoints every 100 records),
+auto-promoting high-confidence passes, running held records through a bounded 2-cycle secondary
+review with fresh subagents, and never revisiting verified-good records until content, evidence,
+floor version (`floor:v4`), or expiry changes.
 
-Works identically in **Claude Code** (`.mcp.json`), **Codex** (`.codex/config.toml`), and
-**Antigravity** (`~/.gemini/config/mcp_config.json`) via the `blackstory-operator` MCP server
+Works identically in **Claude Code** (`.mcp.json`), **Antigravity** (`~/.gemini/config/mcp_config.json`),
+and **Codex** (`.codex/config.toml`) via the `blackstory-operator` MCP server
 (`scripts/start-operator-mcp-op.sh`). Credentials stay inside the MCP server process; agents never
 read `.env` files or secret values.
 
@@ -13,78 +15,87 @@ read `.env` files or secret values.
 
 | Store | Purpose |
 |---|---|
+| `research.entity_verification_state` | Standing 3-axis verdict (`truth`, `depth`, `eligibility`) bound to `content_hash`, `evidence_hash`, `floor_version`, `reviewer_actors`, `hold_cycles`, and `expires_at`. Replaces unverified `state:skip-stable` for skip decisions. |
 | `research.entity_enrichment.notes.tags` | Operational tags (`tier:*`, `gap:*`, `state:*`, `wave:*`, `rubric:v3`). Internal only; never projected to `published.release_entities`. |
-| `/tmp/blackstory-waves/wave-log.jsonl` | Append-only metrics, one JSON line per wave, read at every 100-record tuning check-in. |
-| `/tmp/blackstory-waves/stage/verdict-cache.jsonl` | Persistent Sol verdict cache keyed by `packetHash` + reviewer so retries skip unchanged claims. |
-| `/tmp/blackstory-waves/stage/staged-ready-ids.txt` | Deduplicated cutover manifest of publisher-verified IDs waiting for site rollout. |
+| `~/.cache/blackstory/waves/<batch-id>/wave-log.jsonl` | Append-only wave metrics outside the repo (persists across reboots). |
+| `~/.cache/blackstory/waves/<batch-id>/verdict-cache.jsonl` | Persistent claim-review cache keyed by `packetHash` + reviewer actor so retries skip unchanged claims. |
+| `~/.cache/blackstory/waves/<batch-id>/web-check.jsonl` | Persistent web-check cache keyed by `webCheckKey(textHash)`. |
 
-## Model Routing
+## Vendor-Flexible Model Routing (<= 10 Subagents Active)
 
-| Stage | Model / Tool | Concurrency & Batch Size |
+Never lock to a single vendor. When Sol/GPT (`codex`) is unavailable, set
+`REVIEWER_UNAVAILABLE_BACKENDS=codex` (or pass `--reviewer-backend=agy` / `--reviewer-backend=claude`).
+Cross-vendor independence (`providerOf(drafter) !== providerOf(reviewer)`) is enforced mechanically
+in `lib/reviewer-exec.ts`, `claim-review-ledger.ts`, and `session-public-text-review.ts`.
+
+| Stage | When Codex/Sol is available | When Sol/GPT is unavailable | Concurrency cap |
+|---|---|---|---|
+| Select, sweep, prepare, validate, non-regression, stage | `blackstory-operator` MCP / scripts (`$0`) | Same (`$0`) | 1 call/step (<=5 NRHP PDFs/call) |
+| Web lead discovery (missing / bridge-only / misattached) | **Sonnet** subagents (URLs + identity note only) | **Sonnet** subagents (URLs + identity note only) | <= 4 parallel subagents (6–8 clustered rows each) |
+| Drafting & corrections (fresh subagents, never resumed) | **Sonnet** (`anthropic`) | **Sonnet** (`anthropic`) or **Gemini Neon** (`google`) | <= 6 parallel subagents (8–10 rows each) |
+| Claim & public-text review (`research-batch.ts`) | `codex` (`gpt-6.1-sol`, `openai`) | `agy` (`gemini-4-neon-medium`, `google`) for Claude drafts; `claude` (`claude-sonnet-5-5`, `anthropic`) for Gemini drafts | **1** `research-batch.ts` process at a time (4 internal parallel calls) |
+| Open-web fact check (`research-batch.ts`) | `codex` (`web_search=live`) | `claude` (`WebSearch`+`WebFetch`) for Gemini drafts; OR runner-fetched outside pages + `agy` (`--web-check-pages=...`) for Claude drafts | Inside `research-batch.ts` |
+| Secondary review & high-risk blind audit | Fresh **Sonnet** corrector + **Opus** / **Neon** blind audit | Fresh **Sonnet** corrector + cross-vendor **Neon** / **Opus** audit | <= 4 correctors + <= 2 auditors (**peak <= 10 subagents total**) |
+
+## Raised Quality Floor (`floor:v4`)
+
+Two tiers prevent both thin stubs and LLM padding:
+
+- **Thin / Listing (`>= 160` chars):** may remain live if labeled, never earns a skip-until-changed stamp, stays queued for future evidence.
+- **Verified Known-Good (`floor:v4`, earns auto-promote + skip-until-changed):**
+  - `summary >= 300` chars (target `400–800`), `historicalContext >= 180` chars.
+  - For `law`, `case`, `invention`: `impactStatement >= 40` chars; for `law`, `case`, `invention`, `movement`: `>= 2` narrative paragraphs (`historicalContext` + `extendedNarrative`).
+  - `>= 2` independent non-Wikipedia/non-Wikidata publishers (except uncontradicted facts from a cited official primary record).
+  - Passes `checkLiveNonRegression` against `published.release_entities` (no silent shrinkage or context/source drop).
+  - Full cross-vendor claim review + public-text review + open-web fact check (0 high/medium/name/unconfirmed holds).
+  - Valid `eraBuckets` and 2–4 valid `TOPIC_REGISTRY` tags.
+  - **Auto-promote holdbacks (routed to secondary review even if Sol/Gemini passes):** living or unknown-status persons, superlatives (`first`/`only`/`largest`), single-host-only rows, or any contradiction against existing live prose.
+
+## Dates, Tags and Score
+
+Each question has one field that answers it. Do not infer one from another.
+
+| Question | Field | Set by |
 |---|---|---|
-| Grade, select, prepare, sweep, validate, stage | `blackstory-operator` MCP scripts (`$0`) | 1 call/step (keep NRHP PDF sweeps `<=5` rows/call to stay under 3m MCP timeout) |
-| Draft from captured evidence (~85–90% of rows) | **Haiku** (Claude Code) or **Gemini Flash** (Antigravity) | Parallel workers, 10–12 rows/worker |
-| Web lead discovery (missing / `gap:bridge-only` / bad capture) | **Sonnet** | Parallel workers, 6–8 clustered rows/worker (URLs + identity note only; never draft directly) |
-| Independent claim & public-text review | **Codex `gpt-6.1-sol`** (via `research_stage_batch`) | 4 parallel calls (built-in) |
-| Escalations & 100-record tuning review | **Opus** or **Gemini 4 Neon** | Bounded to held rows & `wave-log.jsonl` |
+| When did readers last see a change? | `projection.recordUpdatedAt` | the publisher |
+| When was it last drafted? | `entity_enrichment.last_enriched_at` | `research_enrich_apply`, published or not |
+| When was it last graded? | `entity_enrichment.notes.triage.auditedAt` | `research_audit`; publishing regrades the record |
+| When was it last verified, and until when? | `entity_verification_state.verified_at`, `expires_at` | `record-verification-state.ts` |
+| Which wave touched it? | the `wave:YYYY-MM-label` tag | `waveTag` on `research_audit` or `research_stage_batch` |
 
-## One 50-Record Wave (7 MCP Verbs)
+- **Depth score:** `notes.triage.depthScore`, 0 to 100, with `depthScoreVersion`. Sources 40,
+  narrative 35, classification 15, connections and image 10. No independent publisher caps it at 25
+  and one publisher at 59. Hosts of one agency (`nps.gov`, `npgallery.nps.gov`) are one publisher.
+  Weights and caps are in `lib/served-record-assessment.ts`; bump the version when one changes.
+- **Thresholds:** `research_select_wave({ minScore, maxScore })`. Unscored records do not match a
+  bound, so run `research_audit({ apply: true })` over the catalog after a version change.
+- **The score is not a truth measure.** It orders work. It never clears a hold, publishes a record
+  or stands in for the reviewed axes.
+- **Verified-good is graded, not assumed.** After publishing, depth and expiry come from the served
+  record (`--from-served`). A published record under `floor:v4` is stamped `hollow` and stays queued.
+- **Changes reopen a record.** The selector compares the stored content and evidence hashes with
+  what is live and reopens a mismatch before its expiry.
 
-Run **2 waves (100 records) per orchestrator session**, then stop for a tuning check-in.
+## Running a 500-Record Batch (10 Waves x 50)
 
-1. **Select:** `research_select_wave({ tiers: ["tier:T0-stub", "tier:T1-thin"], limit: 50 })`
-   - Automatically excludes `state:skip-stable`, active holds (`state:held-*`, `state:needs-opus`), and `state:exhausted` within 180-day cooldown.
-2. **Reuse captured evidence first:** `research_enrich_prepare({ entityIds })`
-   - Separates rows that already have captured evidence (typically 85–90% of NRHP/DC/HBCU) from rows missing evidence.
-3. **Sweep only missing rows:**
-   - Deterministic sweep: `research_sweep({ entityIds: missingIds, apply: true })` (chunks of `<=5` for NRHP PDFs, `<=15` for HTML).
-   - For rows still missing a non-Wikipedia source, dispatch Sonnet web-lead workers (6–8 clustered rows each) returning `{ [entityId]: string[] }` leads, then re-run `research_sweep({ entityIds, websearchLeadsPath, apply: true })`.
-   - Rows that still yield no second citable source after sweep + 1 Sonnet pass get `state:exhausted` (180-day cooldown).
-4. **Draft in parallel (fresh subagents, never resumed):**
-   - Split prompts into shards of 10–12 rows.
-   - Rules enforced by `validateEnrichmentResponse`: 160–1200 char summary (target 250–650), verbatim quotes never spanning `…`, 2–4 `topicIds` from `allowedTopicIds`, historical names containing `"Negro"`/`"Colored"` wrapped in double quotes, `historicalContext: null` when evidence doesn't support a distinct paragraph, `bestEffort: true` + reason if stored evidence omits the subject or is a wrong-place namesake (hold those out of staging).
-5. **Apply validated drafts:** `research_enrich_apply({ inputPath, apply: true })`
-6. **Stage onto landscape:** `research_apply_landscape({ entityIds: readyIds, apply: true })`
-7. **Capture, Sol review, and stage for cutover:**
-   `research_stage_batch({ entityIds: readyIds, workDir: "/tmp/blackstory-waves/stage", drafterActor, drafterFamily, apply: true, correct: true })`
-   - Defaults to `--stage-only`: writes both ledgers, verifies the publisher dry-run gate, and appends eligible IDs to `/tmp/blackstory-waves/stage/staged-ready-ids.txt` without touching live release or CDN.
-
-## `wave-log.jsonl` Schema
-
-Append one JSON line per wave to `/tmp/blackstory-waves/wave-log.jsonl`:
-
-```json
-{
-  "waveId": "wave-2026-12-03",
-  "date": "2026-12-11",
-  "harness": "claude-code",
-  "drafterModel": "claude-haiku-4-5",
-  "selected": 50,
-  "alreadyEvidenced": 44,
-  "sweptNew": 3,
-  "drafted": 47,
-  "firstPassValid": 45,
-  "bestEffortHeldOut": 3,
-  "stagedReady": 41,
-  "solClaimRejected": 1,
-  "solTextHeld": 2,
-  "notes": "2 non-registry topic hits (rosenwald-schools); 1 namesake quarantined"
-}
-```
-
-## 100-Record Tuning Checkpoint
-
-After every **2 waves (100 records)**, stop and inspect the last 2 lines of `wave-log.jsonl` plus held/rejected rows. Pause and tune before continuing if **any** trigger fires:
-
-1. **First-pass validator pass rate `< 85%`** → fix prompt or schema drift.
-2. **`bestEffort` / bad-evidence holdout `> 15%`** → fix upstream collector/namesake filter before sweeping more of that lane.
-3. **Sol claim or public-text rejection rate `> 10%`** → tighten drafting-to-review alignment (single-fact claims, dated-source tense).
-4. **Recurring missing `TOPIC_REGISTRY` tag** → log for `TOPIC_REGISTRY` v2 cleanup.
-
-## Single Cutover (At Site Rollout)
-
-Once all desired waves are staged in `/tmp/blackstory-waves/stage/staged-ready-ids.txt`:
-
-1. Run `publish-release-entities-incremental.ts --republish --correct` dry-run over `staged-ready-ids.txt` to catch any row that drifted while staged, then apply once.
-2. Dispatch `publish-release-catalog-artifacts.yml` once.
-3. Purge Cloudflare once alongside the frontend deploy.
+1. **Select 500 prioritized records:**
+   `research_select_wave({ limit: 500, waveSize: 50 })`
+   - Automatically skips records verified good at `floor:v4` (unexpired), holds at `hold_cycles >= 2`, `state:exhausted` in 180-day cooldown, and listing-only `greenbook` rows.
+   - Prioritizes high-impact kinds first: `law/case/invention/movement` -> `hbcu/divine-nine` -> curated live (`ent_*`/`gap_*`) -> `nrhp-black-heritage` -> `dc-sites` -> `other`.
+2. **Per 50-record wave (repeat up to 10 waves per batch):**
+   - **Reuse captured evidence first:** `research_enrich_prepare({ entityIds })` (now supports curated live records with no prior `landscape_candidates` row).
+   - **Sweep only missing rows:** `research_sweep({ entityIds: missingIds, apply: true })`, then <=4 Sonnet web-lead subagents for rows still lacking a citable non-Wikipedia source; assess new hosts (`source-register.ts` / `source-assess.ts`) before drafting.
+   - **Draft in parallel (<=6 fresh Sonnet subagents, 8–10 rows each):** self-check with `session-enrich-apply.ts --check-only`, then `research_enrich_apply({ inputPath, apply: true })`.
+   - **Stage with non-regression guard:** `research_apply_landscape({ entityIds: readyIds, apply: true })` (automatically seeds curated live entities and blocks regressions against live prose).
+   - **Review & auto-promote clean passes:**
+     `research_stage_batch({ entityIds: readyIds, workDir, drafterActor, drafterFamily, reviewerBackend: "auto", apply: true, correct: true, allowPublish: true, deferCatalogRepublish: true })`
+     - Clean, low-risk, multi-source passes publish directly to `published.release_entities` and stamp `research.entity_verification_state` as `supported / adequate / eligible` (730d historical, 180d living/active).
+   - **Secondary review loop on held rows (max 2 cycles, fresh subagents):**
+     - Hand each held record's exact findings + evidence to a fresh correcting subagent (never the orchestrator, never resumed).
+     - Re-run `research_enrich_apply` -> `research_apply_landscape` -> `research_stage_batch` reusing the same `workDir` (`verdict-cache.jsonl` skips unchanged claims).
+     - Any row still held after 2 cycles gets stamped via `research_record_verification({ entityIds, truth: "unresolved", depth: "hollow", eligibility: "hold", holdReason, incrementHoldCycles: true, apply: true })`.
+3. **Checkpoint every 100 records (2 waves):**
+   Stop and tune if first-pass validator pass rate `< 85%`, misattached/thin holdout `> 15%`, or review hold rate `> 15%`.
+4. **Single session-end cutover (once per 500-record batch):**
+   - Dispatch `publish-release-catalog-artifacts.yml` once (`gh workflow run publish-release-catalog-artifacts.yml --ref main -f force=true`).
+   - Purge Cloudflare once so readers see all newly promoted records.

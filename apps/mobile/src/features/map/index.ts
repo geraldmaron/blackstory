@@ -26,8 +26,29 @@ export {
   ENTITY_SELECTED_INNER_LAYER_STYLE,
   ENTITY_CLUSTER_RADIUS_EXPR,
   assertNoHeatmapRegister,
+  precisionPinLayerStyle,
+  precisionSelectedLayerStyle,
+  placeTokenHitLayerStyle,
+  placeTokenLabelLayerStyle,
+  placeLeaderLayerStyle,
   type MapStyleSpec,
 } from './mapStyle';
+export { plateForScheme, type MapColorScheme, type MapPlate } from './dignity-palette';
+export {
+  buildPlaceMapData,
+  precisionBandFor,
+  recordMarkFor,
+  precisionsWithMark,
+  zoomForLocationPrecision,
+  abbreviatePlaceCount,
+  placeTier,
+  STATE_ANCHORS,
+  PLACE_LEVEL_MIN_ZOOM,
+  type PlaceLevel,
+  type PrecisionBand,
+  type RecordMark,
+  type PlaceMapData,
+} from './place-map';
 export {
   classifyMapError,
   MAP_FAILURE_COPY,

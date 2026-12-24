@@ -9,9 +9,18 @@
  * provenance (layout-only, same reasoning as intro/anatomy), maps hand-off, and optional
  * session navigation footer.
  */
-import { useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { ErrorState, screenScrollInsets, space, useThemeColors } from '@/ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Button,
+  EditorialSkeleton,
+  ErrorState,
+  Text,
+  radius,
+  screenScrollInsets,
+  space,
+  useThemeColors,
+} from '@/ui';
 import { markPerf } from '@/lib/perf-marks';
 import type { EntityDetailState } from './useEntityDetail';
 import { CiteButton } from '@/features/cite/CiteButton';
@@ -46,6 +55,8 @@ export type EntityDetailScreenProps = {
   /** Opens a published story by slug — the record's "Cited in" beat is the only caller. */
   readonly onOpenStory?: (slug: string) => void;
   readonly onMethodologyPress?: () => void;
+  readonly onReportCorrection?: (entityId: string) => void;
+  readonly onContactSupport?: () => void;
   /** Optional session Previous / Next / Random footer (web EntitySessionNav parity). */
   readonly sessionNav?: ReactNode;
 };
@@ -59,44 +70,75 @@ export function EntityDetailScreen({
   onOpenEntity,
   onOpenStory,
   onMethodologyPress,
+  onReportCorrection,
+  onContactSupport,
   sessionNav,
 }: EntityDetailScreenProps) {
   const theme = useThemeColors();
   const canvasStyle = { flex: 1, backgroundColor: theme.canvas };
-  // Every non-scrolling state (loading + the three terminal states) centers its single element so
+  // The three terminal non-scrolling states center their single element so
   // they no longer visibly jump between top-left and center as the screen transitions.
   const centeredStateStyle = [
     canvasStyle,
     { alignItems: 'center' as const, justifyContent: 'center' as const, padding: space['8'] },
   ];
 
+  const [refreshOriginState, setRefreshOriginState] = useState<EntityDetailState | null>(null);
+  if (refreshOriginState !== null && state !== refreshOriginState && state.kind !== 'loading') {
+    setRefreshOriginState(null);
+  }
+  const refreshing =
+    refreshOriginState !== null && (state === refreshOriginState || state.kind === 'loading');
+
+  const activeState =
+    refreshing && state.kind === 'loading' && refreshOriginState?.kind === 'ready'
+      ? refreshOriginState
+      : state;
+
   // Hooks run unconditionally, ahead of the early returns below, per the rules of hooks. `ready`
   // is every state that falls through to the real record render (i.e. neither loading nor one of
   // the three terminal non-record states).
   const ready =
-    state.kind !== 'loading' &&
-    state.kind !== 'not-found' &&
-    state.kind !== 'offline-no-cache' &&
-    state.kind !== 'error';
+    activeState.kind !== 'loading' &&
+    activeState.kind !== 'not-found' &&
+    activeState.kind !== 'offline-no-cache' &&
+    activeState.kind !== 'error';
   useEffect(() => {
     if (ready) markPerf('entity_detail_loaded');
   }, [ready]);
 
-  if (state.kind === 'loading') {
+  function handleRefresh() {
+    if (!onRetry) return;
+    setRefreshOriginState(activeState);
+    onRetry();
+  }
+
+  if (activeState.kind === 'loading') {
     return (
       <View
-        style={centeredStateStyle}
+        style={[
+          canvasStyle,
+          {
+            paddingHorizontal: screenScrollInsets.paddingHorizontal,
+            paddingTop: screenScrollInsets.paddingTop,
+            paddingBottom: screenScrollInsets.paddingBottom,
+          },
+        ]}
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel="Loading record"
         testID="entity-loading-state"
       >
-        <ActivityIndicator size="large" />
+        <EditorialSkeleton
+          variant="record"
+          label="Loading record"
+          testID="entity-loading-skeleton"
+        />
       </View>
     );
   }
 
-  if (state.kind === 'not-found') {
+  if (activeState.kind === 'not-found') {
     return (
       <View style={centeredStateStyle} testID="entity-not-found-state">
         <NotPublicState onBackToExplore={onBackToExplore} />
@@ -104,7 +146,7 @@ export function EntityDetailScreen({
     );
   }
 
-  if (state.kind === 'offline-no-cache') {
+  if (activeState.kind === 'offline-no-cache') {
     return (
       <View style={centeredStateStyle} testID="entity-offline-no-cache-state">
         <ErrorState
@@ -116,19 +158,19 @@ export function EntityDetailScreen({
     );
   }
 
-  if (state.kind === 'error') {
+  if (activeState.kind === 'error') {
     return (
       <View style={centeredStateStyle} testID="entity-error-state">
         <ErrorState
           title={GENERIC_ERROR_COPY.title}
-          description={state.message || GENERIC_ERROR_COPY.description}
+          description={activeState.message || GENERIC_ERROR_COPY.description}
           retry={onRetry ? { label: GENERIC_ERROR_COPY.retry, onPress: onRetry } : undefined}
         />
       </View>
     );
   }
 
-  const { entity, freshness } = state.result;
+  const { entity, freshness } = activeState.result;
   const mapSection = (
     <RecordMapSection
       entity={entity}
@@ -136,8 +178,9 @@ export function EntityDetailScreen({
     />
   );
 
-  // Phone order (docs/ui/DESIGN.md section 9.1): exhibit, name, summary, facts, claims, map,
-  // the rest. The photograph leads; with none, the map does.
+  // Phone order: always lead with the subject (IntroSection) above any map plate so a reader
+  // immediately sees who/what the record is. Without a photograph, the map plate follows the intro;
+  // with one, the map follows claims.
   return (
     <ScrollView
       testID="entity-detail-screen"
@@ -146,8 +189,19 @@ export function EntityDetailScreen({
         paddingHorizontal: screenScrollInsets.paddingHorizontal,
         paddingTop: screenScrollInsets.paddingTop,
         paddingBottom: screenScrollInsets.paddingBottom,
-        gap: space['5'],
+        gap: space['6'],
       }}
+      refreshControl={
+        onRetry ? (
+          <RefreshControl
+            testID="entity-detail-refresh-control"
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={theme.accent}
+            colors={[theme.accent]}
+          />
+        ) : undefined
+      }
     >
       {freshness.degraded || entity.sensitivity ? (
         <View style={{ gap: space['2'] }}>
@@ -156,7 +210,8 @@ export function EntityDetailScreen({
         </View>
       ) : null}
 
-      <IntroSection entity={entity} {...(entity.primaryImage ? {} : { lead: mapSection })} />
+      <IntroSection entity={entity} />
+      {!entity.primaryImage ? mapSection : null}
       {/* The page's date is its last revision; the subject's years never enter a citation. */}
       <CiteButton
         source={{
@@ -193,7 +248,57 @@ export function EntityDetailScreen({
       />
       <ProvenanceSection entity={entity} />
       <HowToReadThisRecord {...(onMethodologyPress ? { onMethodologyPress } : {})} />
+      <View
+        style={[
+          styles.correctionsFooter,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+        testID="entity-corrections-footer"
+      >
+        <Text variant="bodyEmphasis" isHeading={false}>
+          Something missing or wrong?
+        </Text>
+        <View style={styles.correctionsActions}>
+          {onBackToExplore ? (
+            <Button
+              label="Explore nearby"
+              variant="secondary"
+              density="compact"
+              onPress={onBackToExplore}
+              testID="entity-explore-nearby-button"
+            />
+          ) : null}
+          <Button
+            label="Report a correction"
+            variant="secondary"
+            density="compact"
+            onPress={() => onReportCorrection?.(entity.id)}
+            testID="entity-report-correction-button"
+          />
+          <Button
+            label="Contact Gerald"
+            variant="ghost"
+            density="compact"
+            onPress={() => onContactSupport?.()}
+            testID="entity-contact-gerald-button"
+          />
+        </View>
+      </View>
       {sessionNav ?? null}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  correctionsFooter: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.sm,
+    padding: space['3'],
+    gap: space['2'],
+  },
+  correctionsActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
+  },
+});

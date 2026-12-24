@@ -48,6 +48,9 @@
     "mobile:ios:release": "./scripts/mobile-ios-release.sh",
     "mobile:ios:verify": "./scripts/mobile-ios-release.sh --verify-only",
     "mobile:ios:launch": "./scripts/mobile-ios-release.sh --launch-only",
+    "mobile:android:release": "./scripts/mobile-android-release.sh",
+    "mobile:android:verify": "./scripts/mobile-android-release.sh --verify-only",
+    "mobile:android:launch": "./scripts/mobile-android-release.sh --launch-only",
     "dev:mobile": "./scripts/dev-mobile.sh",
     "dev:mobile:verify": "./scripts/dev-mobile.sh --verify-only",
     "dev:mobile:start": "./scripts/dev-mobile.sh --start",
@@ -58,10 +61,10 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:^",
-    "opentype.js": "^2.0.0",
-    "prettier": "^3.10.1",
-    "sharp": ">=0.35.0",
-    "tsx": "^4.23.15",
+    "opentype.js": "^2.0.2",
+    "prettier": "^3.10.3",
+    "sharp": ">=0.35.6",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3"
   },
   "pnpm": {
@@ -69,7 +72,7 @@
       "uuid": ">=14.0.0",
       "@hono/node-server": ">=2.0.0",
       "postcss": ">=8.5.23",
-      "sharp": ">=0.35.0",
+      "sharp": ">=0.35.6",
       "fast-uri": ">=4.1.3",
       "hono": ">=4.12.34",
       "ip-address": ">=10.3.1",

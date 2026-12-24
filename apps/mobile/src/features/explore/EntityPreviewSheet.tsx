@@ -42,7 +42,8 @@ import { featureMetaLine, type PreviewMetaFeature } from './explore-meta';
 import { kindFamilyEncodingFor, isKnownMapKindFamily } from '@/features/map/kind-encoding';
 import type { MapFeatureStoryCitation } from '@/features/map/demoMapSource';
 import { recordKindLabel } from '@/features/record-facts/record-facts';
-import { openExternalMaps } from '@/features/entity/maps-handoff';
+import { openExternalMaps, supportsWalkingDirections } from '@/features/entity/maps-handoff';
+import { triggerLightImpact } from '@/lib/haptics';
 
 export type EntityPreviewPreviewFeature = PreviewMetaFeature & {
   readonly entityId: string;
@@ -105,6 +106,7 @@ function MetaChip({
   readonly label: string;
   readonly color: string;
 }) {
+  const { fontScale } = useWindowDimensions();
   return (
     <View
       style={styles.metaChip}
@@ -112,7 +114,12 @@ function MetaChip({
       importantForAccessibility="no-hide-descendants"
     >
       <Ionicons name={icon} size={14} color={color} />
-      <Text variant="caption" colorRole="inkMuted" numberOfLines={1} style={styles.metaChipLabel}>
+      <Text
+        variant="caption"
+        colorRole="inkMuted"
+        numberOfLines={linesForFontScale(1, fontScale, 2)}
+        style={styles.metaChipLabel}
+      >
         {label}
       </Text>
     </View>
@@ -189,6 +196,7 @@ export function EntityPreviewSheet({
     mapCoords.length === 2 &&
     Number.isFinite(mapCoords[0]) &&
     Number.isFinite(mapCoords[1]);
+  const canWalk = hasPublicCoords && supportsWalkingDirections(selected.properties.precision);
   const hasMetaChips = Boolean(
     storyMeta.where || storyMeta.era || storyMeta.evidence || storyMeta.status,
   );
@@ -197,11 +205,25 @@ export function EntityPreviewSheet({
 
   async function handleOpenInMaps() {
     if (!hasPublicCoords || !mapCoords) return;
+    triggerLightImpact();
     const [lng, lat] = mapCoords;
     await openExternalMaps({
       lat,
       lng,
       label: selected.label,
+    });
+  }
+
+  async function handleWalkDirections() {
+    if (!hasPublicCoords || !mapCoords || !canWalk) return;
+    triggerLightImpact();
+    const [lng, lat] = mapCoords;
+    await openExternalMaps({
+      lat,
+      lng,
+      label: selected.label,
+      precision: selected.properties.precision,
+      travelMode: 'walk',
     });
   }
 
@@ -220,6 +242,9 @@ export function EntityPreviewSheet({
                 styles.kindGlyph,
                 { borderColor: theme.border, backgroundColor: theme.surfaceRaised },
               ]}
+              testID="entity-preview-kind-plate"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
             >
               <NavIcon name={navIconForEntityKind(feature.kind)} size={20} selected />
             </View>
@@ -235,10 +260,19 @@ export function EntityPreviewSheet({
               accessibilityHint="Swipe through controls to open the full place or close this preview."
               style={styles.headerText}
             >
-              <Text variant="meta" colorRole="accent" numberOfLines={1} style={styles.kicker}>
+              <Text
+                variant="meta"
+                colorRole="accent"
+                numberOfLines={linesForFontScale(1, fontScale, 2)}
+                style={styles.kicker}
+              >
                 Pinned here
               </Text>
-              <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+              <Text
+                variant="caption"
+                colorRole="inkMuted"
+                numberOfLines={linesForFontScale(1, fontScale, 2)}
+              >
                 {kindLabel}
                 {storyMeta.status ? ` · ${storyMeta.status}` : ''}
               </Text>
@@ -324,7 +358,7 @@ export function EntityPreviewSheet({
                   <Text
                     variant="caption"
                     colorRole="inkMuted"
-                    numberOfLines={1}
+                    numberOfLines={linesForFontScale(1, fontScale, 2)}
                     style={styles.metaChipLabel}
                   >
                     {storyMeta.evidence}
@@ -339,7 +373,12 @@ export function EntityPreviewSheet({
               <Text variant="meta" colorRole="inkMuted" style={styles.linkedKicker}>
                 Linked
               </Text>
-              <Text variant="caption" colorRole="ink" numberOfLines={1} style={styles.linkedThemes}>
+              <Text
+                variant="caption"
+                colorRole="ink"
+                numberOfLines={linesForFontScale(1, fontScale, 2)}
+                style={styles.linkedThemes}
+              >
                 {linkedThemes.join(' · ')}
               </Text>
             </View>
@@ -364,10 +403,18 @@ export function EntityPreviewSheet({
                       : {})}
                     style={({ pressed }) => [styles.citedItem, { opacity: pressed ? 0.75 : 1 }]}
                   >
-                    <Text variant="caption" colorRole="ink" numberOfLines={1}>
+                    <Text
+                      variant="caption"
+                      colorRole="ink"
+                      numberOfLines={linesForFontScale(1, fontScale, 2)}
+                    >
                       {story.title}
                     </Text>
-                    <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                    <Text
+                      variant="caption"
+                      colorRole="inkMuted"
+                      numberOfLines={linesForFontScale(1, fontScale, 2)}
+                    >
                       {story.relation}
                     </Text>
                   </Pressable>
@@ -376,24 +423,49 @@ export function EntityPreviewSheet({
             </View>
           ) : null}
 
-          <Button
-            label="Open place"
-            variant="accent"
-            onPress={() => onOpenEntity(feature.entityId)}
-            accessibilityLabel={`Open place for ${feature.label}`}
+          <View
+            style={[styles.actionDivider, { backgroundColor: theme.border }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            testID="entity-preview-action-divider"
           />
-          {hasPublicCoords ? (
-            <Button
-              label="Open in maps"
-              variant="secondary"
-              density="compact"
-              onPress={() => {
-                void handleOpenInMaps();
-              }}
-              accessibilityLabel={`Open ${feature.label} in Maps at public precision`}
-              accessibilityHint="Opens Apple Maps or Google Maps with this place"
-            />
-          ) : null}
+
+          <View style={styles.actionBar} testID="entity-preview-actions">
+            <View style={styles.primaryAction}>
+              <Button
+                label="Open place"
+                variant="accent"
+                onPress={() => onOpenEntity(feature.entityId)}
+                accessibilityLabel={`Open place for ${feature.label}`}
+              />
+            </View>
+            {canWalk ? (
+              <Button
+                label="Walk"
+                variant="secondary"
+                density="compact"
+                onPress={() => {
+                  void handleWalkDirections();
+                }}
+                accessibilityLabel={`Walking directions to ${selected.label}`}
+                accessibilityHint="Opens walking directions in Maps to this documented area or site"
+                testID="entity-preview-walk-button"
+              />
+            ) : null}
+            {hasPublicCoords ? (
+              <Button
+                label="Maps"
+                variant="secondary"
+                density="compact"
+                onPress={() => {
+                  void handleOpenInMaps();
+                }}
+                accessibilityLabel={`Open ${feature.label} in Maps at public precision`}
+                accessibilityHint="Opens Apple Maps or Google Maps with this place"
+                testID="entity-preview-maps-button"
+              />
+            ) : null}
+          </View>
         </View>
       </ExploreChromeFrame>
     </View>
@@ -417,12 +489,13 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   kindGlyph: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   headerText: {
     flex: 1,
@@ -492,7 +565,8 @@ const styles = StyleSheet.create({
   linkedKicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 10,
+    fontSize: 11,
+    lineHeight: 15,
   },
   linkedThemes: {
     flexShrink: 1,
@@ -509,6 +583,22 @@ const styles = StyleSheet.create({
     gap: space['2'],
     justifyContent: 'space-between',
     minHeight: MIN_TOUCH,
+  },
+  actionDivider: {
+    height: StyleSheet.hairlineWidth,
+    width: '100%',
+    marginTop: space['1'],
+  },
+  actionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: space['2'],
+    paddingTop: space['1'],
+  },
+  primaryAction: {
+    flex: 1,
+    minWidth: 132,
   },
   close: {
     minHeight: MIN_TOUCH,

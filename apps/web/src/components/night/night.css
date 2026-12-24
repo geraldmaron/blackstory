@@ -1845,10 +1845,8 @@ html:has(.ds-night-near) {
   }
 }
 
-/* Between the phone bar and a wide one the four tabs take the row: "Near me" is its glyph
-   alone. Up to 72rem, because the tabs with their glyphs, the search field and the tools are
-   61rem by themselves: any narrower and they crushed the lockup's own box. */
-@media (max-width: 71.9375rem) {
+/* On narrow phones the header has room for the crosshair glyph alone. */
+@media (max-width: 47.9375rem) {
   .ds-bar[data-world='night'] .ds-bar__near {
     justify-content: center;
     width: 2.75rem;
@@ -1891,7 +1889,7 @@ html:has(.ds-night-near) {
 
   .ds-bar[data-world='night']
     .ds-bar__search-region:not(:focus-within, :has(.ds-bar__search-input:not(:placeholder-shown))) {
-    width: 7.25rem;
+    width: 11rem;
   }
 
   .ds-bar[data-world='night'] .ds-bar__tabs {
@@ -1914,8 +1912,15 @@ html:has(.ds-night-near) {
     display: none;
   }
 
+  /* Keep 1-tap Near me reachable on narrow phones as a 44x44 icon control (sr-only label). */
   .ds-bar[data-world='night'] .ds-bar__near {
-    display: none;
+    display: inline-flex;
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
   }
 
   .ds-bar[data-world='night'] .ds-bar__group {
@@ -1935,6 +1940,19 @@ html:has(.ds-night-near) {
   .ds-night .maplibregl-ctrl-bottom-right {
     top: calc(var(--night-bar) + var(--ds-space-16));
     bottom: auto;
+  }
+
+  /* On narrow phones the hero pins near the top so Headline, intro, Primary CTAs, and
+     Direct Entry doors all land cleanly above the fold instead of leaving a 360px void. */
+  .ds-night-scene--hero .ds-night-pin {
+    align-items: flex-start;
+    padding-top: calc(var(--night-bar) + var(--ds-space-4));
+  }
+
+  /* On the home globe route on phones, Near me is already the primary hero button and the top
+     action in the mobile menu, so hide the unlabeled crosshair icon in the narrow top bar. */
+  .ds-bar[data-world='night'][data-globe='true'] .ds-bar__near {
+    display: none;
   }
 
   .ds-night-pin {

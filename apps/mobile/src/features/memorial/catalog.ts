@@ -30,16 +30,29 @@ function isSnapshot(value: unknown): value is MemorialCatalogSnapshot {
 }
 
 function normalizeEntry(raw: MemorialNameEntry): MemorialNameEntry {
+  const cleanName = plainDashCopy(raw.name);
+  const year = typeof raw.year === 'number' && Number.isInteger(raw.year) ? raw.year : undefined;
+  const placeLabel =
+    typeof raw.placeLabel === 'string' && raw.placeLabel.trim()
+      ? plainDashCopy(raw.placeLabel)
+      : undefined;
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim()
+      : `${cleanName.toLowerCase()}|${year ?? ''}|${(placeLabel ?? '').toLowerCase()}`;
   return {
-    name: plainDashCopy(raw.name),
+    id,
+    name: cleanName,
+    ...(year !== undefined ? { year } : {}),
+    ...(placeLabel ? { placeLabel } : {}),
+    ...(typeof raw.alternateNote === 'string' && raw.alternateNote.trim()
+      ? { alternateNote: plainDashCopy(raw.alternateNote) }
+      : {}),
     ...(typeof raw.entityId === 'string' && raw.entityId.trim()
       ? { entityId: raw.entityId.trim() }
       : {}),
     ...(typeof raw.locationLabel === 'string' && raw.locationLabel.trim()
       ? { locationLabel: plainDashCopy(raw.locationLabel) }
-      : {}),
-    ...(typeof raw.placeLabel === 'string' && raw.placeLabel.trim()
-      ? { placeLabel: plainDashCopy(raw.placeLabel) }
       : {}),
     ...(isFiniteCoord(raw.lat) && isFiniteCoord(raw.lng) ? { lat: raw.lat, lng: raw.lng } : {}),
     ...(typeof raw.locationPrecision === 'string' && raw.locationPrecision.trim()
@@ -84,7 +97,13 @@ export function filterMemorialNames(
   const q = query.trim().toLowerCase();
   if (q.length === 0) return names;
   return names.filter((row) => {
-    const haystack = [row.name, row.placeLabel ?? '', row.locationLabel ?? '']
+    const haystack = [
+      row.name,
+      row.year !== undefined ? String(row.year) : '',
+      row.placeLabel ?? '',
+      row.alternateNote ?? '',
+      row.locationLabel ?? '',
+    ]
       .join(' ')
       .toLowerCase();
     return haystack.includes(q);

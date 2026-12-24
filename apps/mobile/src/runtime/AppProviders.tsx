@@ -12,8 +12,10 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { createMobileQueryClient, mobileDehydrateOptions } from '@/data';
 import type { SyncResult } from '@/data';
+import { ReaderLibraryProvider } from '@/features/saved/reader-library';
 import { initializeObservability } from '@/observability';
 import { DEFAULT_API_BASE_URL, resolveApiBaseUrl } from '@/security';
+import { ThemePreferenceProvider } from '@/ui/tokens/theme-preference';
 
 import { getAppRuntime, type AppRuntime } from './create-app-runtime';
 
@@ -185,11 +187,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
     return () => subscription.remove();
   }, [runtime, injected, applyBootstrapSync]);
 
-  if (!runtime) {
-    return <QueryClientProvider client={bootstrapQueryClient}>{children}</QueryClientProvider>;
-  }
-
-  return (
+  const content = !runtime ? (
+    <QueryClientProvider client={bootstrapQueryClient}>{children}</QueryClientProvider>
+  ) : (
     <AppRuntimeContext.Provider value={runtime}>
       <BootstrapRefreshContext.Provider value={refreshBootstrapSyncNow}>
         <PersistQueryClientProvider
@@ -203,5 +203,11 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
         </PersistQueryClientProvider>
       </BootstrapRefreshContext.Provider>
     </AppRuntimeContext.Provider>
+  );
+
+  return (
+    <ThemePreferenceProvider store={injected?.store}>
+      <ReaderLibraryProvider store={injected?.store}>{content}</ReaderLibraryProvider>
+    </ThemePreferenceProvider>
   );
 }

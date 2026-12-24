@@ -1,0 +1,37 @@
+{
+  "id": "electret-microphone",
+  "entityIds": [
+    "inv_west_sessler_electret_microphone"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "James E. West and Gerhard M. Sessler stretched thin plastic film between two perforated metal plates. The film was an electret, a material that holds its electric polarization for years, so the device needed no outside bias voltage.",
+  "citation": {
+    "label": "Gerhard M. Sessler and James E. West, US patent 3,118,022 (1964)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US3118022A/en"
+  },
+  "note": "The patent draws this device as an earphone and says the same structure can also work as a microphone, which is the use shown in the last step. The case is cut in half. The film is drawn far thicker than it was, its movement and the gaps beside it are exaggerated, two films stand in for the four in the patent, and the plates have fewer holes.",
+  "videoFile": "electret-microphone.mp4",
+  "posterStepId": "sound",
+  "videoAriaLabel": "Cutaway of the Sessler and West transducer coming together from its parts, then its film bowing as sound arrives",
+  "steps": [
+    {
+      "id": "parts",
+      "title": "The parts",
+      "caption": "Two electret films, in copper, lie on either side of a thin metal layer. Clamp rings, perforated metal plates and a plastic case fit above and below them."
+    },
+    {
+      "id": "assembled",
+      "title": "Assembled",
+      "caption": "The rings clamp the edge of the film and hold it taut between the two plates. Three separate leads connect to the two plates and the metal layer."
+    },
+    {
+      "id": "sound",
+      "title": "Sound arrives",
+      "caption": "Sound, in teal, passes through the holes and bows the film. As the film moves between the plates, the voltage on the leads changes with it."
+    }
+  ]
+}

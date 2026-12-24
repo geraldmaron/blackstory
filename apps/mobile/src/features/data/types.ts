@@ -51,6 +51,8 @@ export type DataGroupedBarSeries = {
   readonly unit: DataValueUnit;
   readonly series: readonly DataGroupedBarSeriesDef[];
   readonly points: readonly DataGroupedBarPoint[];
+  /** Optional complete series shown in the accessible View table when the compact strip samples benchmark years. */
+  readonly tablePoints?: readonly DataGroupedBarPoint[];
   readonly sources: readonly DataSourceRef[];
 };
 

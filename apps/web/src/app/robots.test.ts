@@ -16,5 +16,9 @@ test('robots.txt disallows query-string crawl traps and private prefixes for eve
     assert.notEqual(pattern, '/records');
     assert.notEqual(pattern, '/explore');
     assert.notEqual(pattern, '/records?');
+    assert.notEqual(pattern, '/law');
+    assert.notEqual(pattern, '/stories');
+    assert.notEqual(pattern, '/books');
+    assert.notEqual(pattern, '/data');
   }
 });

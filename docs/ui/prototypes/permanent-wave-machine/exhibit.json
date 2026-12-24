@@ -1,0 +1,23 @@
+{
+  "id": "permanent-wave-machine",
+  "entityIds": ["inv_joyner_permanent_wave_machine"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Marjorie S. Joyner’s machine hung electric curling irons from one dome. A second ring of clamps on cords could grip the irons and take their weight off the patron’s head.",
+  "citation": {
+    "label": "Marjorie S. Joyner, US patent 1,693,515 (1928)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US1693515A/en"
+  },
+  "note": "Twelve irons and clamps are drawn; the patent’s plate has twenty openings. The stand is shortened, the dome is cut open, and the view moves closer after the first step. The patron, the hair and its wrappings are left out. Colors and motion are illustrative.",
+  "videoFile": "permanent-wave-machine.mp4",
+  "posterStepId": "iron-drawn-down",
+  "videoAriaLabel": "Joyner’s waving machine on its wheeled stand, then a closer view as one iron is drawn down, opened, and hung from a clamp on a cord",
+  "steps": [
+    { "id": "whole-machine", "title": "The whole machine", "caption": "A dome on a wheeled stand carries two rings: electric curling irons on wires inside, and clamps on cords outside. The dome is cut open to show the wires fanning out from one cable." },
+    { "id": "iron-drawn-down", "title": "An iron drawn down", "caption": "One iron, in copper, is lower on its lengthened wire, with its jaws open to take a wrapped lock of hair. Take-up devices on the wires, the small dark beads, set their length." },
+    { "id": "clamp-takes-weight", "title": "The clamp takes the weight", "caption": "The iron has closed, and a clamp grips it. The iron now hangs from the clamp and its cord, and its own wire is slack." }
+  ]
+}

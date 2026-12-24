@@ -32,6 +32,7 @@ export function ClaimsSection({ claims, isOnline }: ClaimsSectionProps) {
     <EntityEditionPanel
       kicker="Claims"
       title={SECTION_HEADINGS.claims}
+      icon="checkmark-done-outline"
       testID="entity-claims-section"
     >
       {claims.length === 0 ? (

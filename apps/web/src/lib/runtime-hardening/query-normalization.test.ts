@@ -465,10 +465,14 @@ test('atlas catalog query is stripped so cache-busting cannot fork the origin', 
   );
 });
 
-test('the lights feed keeps one record id and drops every other parameter', () => {
+test('the lights feed keeps one record id or a valid batch of ids and drops every other parameter', () => {
   assert.equal(normalizeQueryString('/atlas/lights', { x: '1', utm_source: 'bot' }), '');
   assert.equal(normalizeQueryString('/atlas/lights', { id: 'ent_a-1', x: '1' }), 'id=ent_a-1');
   assert.equal(normalizeQueryString('/atlas/lights', { id: 'a b/../c' }), '');
+  assert.equal(
+    normalizeQueryString('/atlas/lights', { ids: 'ent_a-1,ent_b-2,bad/id', x: '1' }),
+    'ids=ent_a-1,ent_b-2',
+  );
   assert.equal(
     needsQueryNormalizationRedirect(new URL('https://example.com/atlas/lights?x=1')),
     true,

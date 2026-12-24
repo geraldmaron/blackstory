@@ -1,0 +1,37 @@
+{
+  "id": "carbon-process",
+  "entityIds": [
+    "inv_latimer_carbon_process"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "Lewis H. Latimer’s process sealed each thin blank for a lamp conductor inside a cardboard envelope before it was charred. The cardboard shrank at about the same rate as the blank, so the blank was less likely to break or distort.",
+  "citation": {
+    "label": "Lewis H. Latimer, US patent 252,386 (1882)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US252386A/en"
+  },
+  "note": "The envelope at left is enlarged, and the one lifted sheet is there only to show the blank. The patent gives no figure for the shrinkage and no temperature; the amount shown is ours. The blank stays copper so it can be followed. A real one would turn to black carbon.",
+  "videoFile": "carbon-process.mp4",
+  "posterStepId": "carbonize",
+  "videoAriaLabel": "A looped blank closed between two cardboard sheets, envelopes stacked between plates in a cutaway box, and the charred envelope and blank shrunk together",
+  "steps": [
+    {
+      "id": "enclose",
+      "title": "Enclose",
+      "caption": "The blank, in copper, lies between two sheets of cardboard. At right, the first envelopes are laid on plates inside a heatproof box, drawn with its near wall removed."
+    },
+    {
+      "id": "stack",
+      "title": "Stack",
+      "caption": "The envelope is closed. Envelopes and plates fill the box under a perforated cover and a layer of sand. Their weight presses the blanks flat, and the sand keeps air out."
+    },
+    {
+      "id": "carbonize",
+      "title": "Carbonize",
+      "caption": "Heat drives gas up past the plates and out through the sand. The dark line at left marks the original size: the envelope and the blank have shrunk together."
+    }
+  ]
+}

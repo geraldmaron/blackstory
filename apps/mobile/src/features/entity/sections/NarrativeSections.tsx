@@ -23,6 +23,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
       <EntityEditionPanel
         kicker="Relevance"
         title={SECTION_HEADINGS.relevance}
+        icon="sparkles-outline"
         testID="entity-relevance-section"
       >
         {entity.relevanceExplanation.trim().length > 0 ? (
@@ -35,6 +36,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
       <EntityEditionPanel
         kicker="Context"
         title={SECTION_HEADINGS.context}
+        icon="library-outline"
         testID="entity-context-section"
       >
         {entity.historicalContext.trim().length > 0 ? (
@@ -48,6 +50,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
         <EntityEditionPanel
           kicker="Reading"
           title={SECTION_HEADINGS.furtherReading}
+          icon="reader-outline"
           testID="entity-reading-section"
         >
           <Text variant="editorial">{narrative}</Text>

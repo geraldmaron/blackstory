@@ -28,7 +28,12 @@ export function StatusSection({ entity }: StatusSectionProps) {
     entity.kind === 'event' ? SECTION_HEADINGS.statusEvent : SECTION_HEADINGS.statusRecord;
 
   return (
-    <EntityEditionPanel kicker="Status" title={statusHeading} testID="entity-status-section">
+    <EntityEditionPanel
+      kicker="Status"
+      title={statusHeading}
+      icon="flag-outline"
+      testID="entity-status-section"
+    >
       {entity.kind === 'event' ? (
         <View style={{ gap: space['2'] }}>
           {entity.eventWindow ? (

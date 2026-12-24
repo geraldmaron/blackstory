@@ -91,7 +91,10 @@ export async function applyLaneSignificanceRefusal(
         SET status = 'no-lane-significance',
             model_id = $2,
             evidence_digest = $3,
-            notes = $4::jsonb,
+            notes = COALESCE((SELECT jsonb_object_agg(kept.key, kept.value)
+                                FROM jsonb_each(CASE WHEN jsonb_typeof(notes) = 'object'
+                                                     THEN notes ELSE '{}'::jsonb END) AS kept
+                               WHERE kept.key IN ('tags', 'triage')), '{}'::jsonb) || $4::jsonb,
             last_enriched_at = now(),
             updated_at = now()
       WHERE entity_id = $1`,
@@ -124,7 +127,11 @@ export async function applyEnrichmentResult(
             model_id = $3,
             cost_usd = CASE WHEN cost_usd IS NULL OR $4::numeric IS NULL THEN NULL ELSE cost_usd + $4 END,
             fields_written = $5,
-            notes = $6::jsonb,
+            -- Keep the grading history; a new draft replaces only the drafting fields.
+            notes = COALESCE((SELECT jsonb_object_agg(kept.key, kept.value)
+                                FROM jsonb_each(CASE WHEN jsonb_typeof(notes) = 'object'
+                                                     THEN notes ELSE '{}'::jsonb END) AS kept
+                               WHERE kept.key IN ('tags', 'triage')), '{}'::jsonb) || $6::jsonb,
             last_enriched_at = now(),
             updated_at = now()
       WHERE entity_id = $1`,

@@ -62,12 +62,17 @@ export const PUBLIC_DOCUMENT_CDN_CACHE_CONTROL =
  * registry, which already excludes endpoints and everything under `/admin`), and never a
  * correction receipt, whose URL is the only thing protecting it.
  */
+function isPrivateStoryPreviewPath(pathname: string): boolean {
+  return pathname === '/stories/preview' || pathname.startsWith('/stories/preview/');
+}
+
 export function isPublicDocumentCacheable(request: NextRequest): boolean {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   if (isUncacheableDiscoveryDocument(request)) return false;
   const pathname = request.nextUrl.pathname;
   if (pathname.startsWith('/exhibits/')) return false;
   if (pathname.startsWith('/corrections/status')) return false;
+  if (isPrivateStoryPreviewPath(pathname)) return false;
   if (pathname === '/design-system' || pathname.startsWith('/design-system/')) return false;
   if (pathname === '/_studio' || pathname.startsWith('/_studio/')) return false;
   return surfaceClassFor(pathname) !== null;
@@ -92,6 +97,13 @@ function isUncacheableDiscoveryDocument(request: NextRequest): boolean {
 }
 
 function applyPublicDocumentCdnCache(request: NextRequest, response: NextResponse): NextResponse {
+  // Private token-gated story previews must never enter any shared or browser cache across any
+  // status class (200 document/RSC, 3xx redirect, or 4xx/5xx error).
+  if (isPrivateStoryPreviewPath(request.nextUrl.pathname)) {
+    response.headers.set('Cache-Control', 'private, no-store');
+    response.headers.set('Vercel-CDN-Cache-Control', 'no-store');
+    return response;
+  }
   // A maintenance 503 or a crawler 403 decided here is not a document. Vercel would not keep
   // either status anyway; this just keeps the header off responses that were never candidates.
   if (response.status >= 400) return response;

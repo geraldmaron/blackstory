@@ -1,0 +1,37 @@
+{
+  "id": "plasma-preservation",
+  "entityIds": [
+    "new_inv_blood_plasma_preservation"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "In 1940, Charles R. Drew and John Scudder worked on a program that sent blood plasma to Britain. Plasma was separated from the cells, combined in batches, tested, thinned with sterile saline and sealed for shipping.",
+  "citation": {
+    "label": "Becoming “the Father of the Blood Bank,” 1938-1941, Charles R. Drew Papers",
+    "source": "National Library of Medicine",
+    "href": "https://profiles.nlm.nih.gov/spotlight/bg/feature/blood"
+  },
+  "note": "The bottles, crate and copper lines are ours and show where the plasma goes, not real equipment. The source we used has no drawing of the apparatus. The tests for bacteria and the added antibacterial are not shown. Drew did not discover the use of plasma in place of whole blood; this is the program’s process, not a patented device.",
+  "videoFile": "plasma-preservation.mp4",
+  "posterStepId": "pool",
+  "videoAriaLabel": "Eight bottles with settled cells, their plasma combined in one flask, then thinned with saline and sealed in three bottles",
+  "steps": [
+    {
+      "id": "separate",
+      "title": "Separate",
+      "caption": "The cells, dark, lie at the bottom of eight bottles, with the plasma, tan, above them. This was done by letting the blood settle or by spinning it."
+    },
+    {
+      "id": "pool",
+      "title": "Pool",
+      "caption": "Plasma from the eight bottles is combined in one flask, and the cells stay behind. The National Library of Medicine gives eight bottles as the average for one batch."
+    },
+    {
+      "id": "seal",
+      "title": "Thin and seal",
+      "caption": "The pooled plasma and sterile saline go into shipping bottles, which are sealed. Plasma keeps longer than whole blood without refrigeration."
+    }
+  ]
+}

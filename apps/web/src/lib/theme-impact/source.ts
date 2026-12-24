@@ -118,6 +118,54 @@ export type EntityCrossReferenceSurface = {
   readonly packetLabel: string;
 };
 
+const crossRefsByPackets = new WeakMap<
+  readonly ThemeImpactPacket[],
+  ReadonlyMap<string, readonly EntityCrossReferenceSurface[]>
+>();
+
+function indexEntityCrossReferences(
+  packets: readonly ThemeImpactPacket[],
+): ReadonlyMap<string, readonly EntityCrossReferenceSurface[]> {
+  const existing = crossRefsByPackets.get(packets);
+  if (existing !== undefined) return existing;
+
+  const byTheme = new Map<string, ThemeImpactPacket[]>();
+  for (const packet of packets) {
+    let list = byTheme.get(packet.themeId);
+    if (list === undefined) {
+      list = [];
+      byTheme.set(packet.themeId, list);
+    }
+    list.push(packet);
+  }
+
+  const byEntity = new Map<string, EntityCrossReferenceSurface[]>();
+  for (const themeId of THEME_IMPACT_THEME_IDS) {
+    const themeTitle = getThemeCatalogEntry(themeId)?.title;
+    if (!themeTitle) continue;
+    for (const packet of byTheme.get(themeId) ?? []) {
+      const entityId = packet.entityBinding?.entityId;
+      if (!entityId) continue;
+      let list = byEntity.get(entityId);
+      if (list === undefined) {
+        list = [];
+        byEntity.set(entityId, list);
+      }
+      const view = liveToView(packet);
+      list.push({
+        kind: 'theme_packet',
+        themeId,
+        themeTitle,
+        questionId: view.questionId,
+        packetLabel: view.question,
+      });
+    }
+  }
+
+  crossRefsByPackets.set(packets, byEntity);
+  return byEntity;
+}
+
 /**
  * Resolve every surface `entityId` appears on. `deps` is test-only dependency injection
  * (defaults to the real readers); production callers should never pass it.
@@ -130,10 +178,21 @@ export async function resolveEntityCrossReferences(
     readonly getThemeTitle?: (themeId: string) => string | undefined;
   },
 ): Promise<readonly EntityCrossReferenceSurface[]> {
-  const listPackets = deps?.listPackets ?? listThemeImpactPacketViews;
-  const themeIds = deps?.themeIds ?? THEME_IMPACT_THEME_IDS;
+  if (deps === undefined) {
+    if (!shouldAttemptLiveReads()) return [];
+    try {
+      const packets = await listReleasePacketsCached();
+      return indexEntityCrossReferences(packets).get(entityId) ?? [];
+    } catch (error) {
+      logReadFailure('resolveEntityCrossReferences', error);
+      return [];
+    }
+  }
+
+  const listPackets = deps.listPackets ?? listThemeImpactPacketViews;
+  const themeIds = deps.themeIds ?? THEME_IMPACT_THEME_IDS;
   const getThemeTitle =
-    deps?.getThemeTitle ?? ((themeId: string) => getThemeCatalogEntry(themeId)?.title);
+    deps.getThemeTitle ?? ((themeId: string) => getThemeCatalogEntry(themeId)?.title);
 
   const surfaces: EntityCrossReferenceSurface[] = [];
 

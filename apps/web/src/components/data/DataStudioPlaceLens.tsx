@@ -112,17 +112,55 @@ function tierForValue(val: number | undefined, maxPos: number, metric: PlaceMetr
   return 't1';
 }
 
-const PLACE_FINDINGS: Readonly<Record<PlaceMetric, string>> = {
-  shift2000:
-    'Between 2000 and 2020, Black population share rose fastest in Minnesota (+3.5 pp), Nevada (+3.0 pp), Delaware (+2.9 pp), and Georgia (+2.3 pp) while declining sharply in D.C. (-18.6 pp), South Carolina (-4.5 pp), and legacy northern metros.',
-  shift2010:
-    'From 2010 to 2020, return-migration and suburban growth continued across the Sunbelt and Mid-Atlantic while older industrial states and D.C. saw declining Black share.',
-  vra: 'Across ten Southern states tracked by the U.S. Commission on Civil Rights (1968), nonwhite voter registration surged within two years of the 1965 Voting Rights Act, led by Mississippi (6.7% to 59.8%, +53.1 pp).',
-  books:
-    'Reported challenges to Black-authored and Black-history books in the PEN America and ALA catalogs concentrate heavily in Florida, Texas, Missouri, Utah, and Pennsylvania.',
-  archive:
-    'Reflects BlackStory current published record density by jurisdiction (strongest today in Virginia, D.C., New York, and Georgia), not the absence of Black history in lower-count states.',
-};
+function buildPlaceFinding(
+  metric: PlaceMetric,
+  topGainers: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+  topDecliners: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+  topSingle: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+): string {
+  const listPos = (
+    items: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+  ) =>
+    items
+      .slice(0, 4)
+      .map((item) => `${item.state.name} (+${item.val.toFixed(1)} pp)`)
+      .join(', ');
+  const listNeg = (
+    items: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+  ) =>
+    items
+      .slice(0, 3)
+      .map((item) => `${item.state.name} (${item.val.toFixed(1)} pp)`)
+      .join(', ');
+  const listNames = (
+    items: readonly { readonly state: ExplorerStateRecord; readonly val: number }[],
+  ) =>
+    items
+      .slice(0, 4)
+      .map((item) => `${item.state.name} (${item.val})`)
+      .join(', ');
+
+  switch (metric) {
+    case 'shift2000':
+      return topGainers.length > 0 && topDecliners.length > 0
+        ? `From 2000 to 2020, Black population share rose most in ${listPos(topGainers)}, while declining most in ${listNeg(topDecliners)}.`
+        : 'Census change in Black population share by state, 2000 to 2020.';
+    case 'shift2010':
+      return topGainers.length > 0 && topDecliners.length > 0
+        ? `From 2010 to 2020, Black population share rose most in ${listPos(topGainers)}, while declining most in ${listNeg(topDecliners)}.`
+        : 'Census change in Black population share by state, 2010 to 2020.';
+    case 'vra':
+      return 'Nonwhite voter registration rose sharply across most of the ten Southern states tracked by the U.S. Commission on Civil Rights (1968) within two years of the 1965 Voting Rights Act, led by Mississippi (an estimated 6.7% to 59.8%, +53.1 pp; 41.1% unadjusted).';
+    case 'books':
+      return topSingle.length > 0
+        ? `Reported book challenges in the PEN America and ALA catalogs (unique titles, not normalized per capita and subject to state reporting transparency) currently lead in ${listNames(topSingle)}.`
+        : 'Reported challenges to Black-authored and Black-history books in the PEN America and ALA catalogs (unique titles; reflects reporting coverage as well as challenge activity).';
+    case 'archive':
+      return topSingle.length > 0
+        ? `BlackStory catalog layer (not a federal agency series): current published records lead in ${listNames(topSingle)}. Lower counts reflect cataloging progress, not the absence of Black history.`
+        : 'BlackStory catalog layer (not a federal agency series): reflects current published record density, not the absence of Black history.';
+  }
+}
 
 export function DataStudioPlaceLens({
   states,
@@ -171,6 +209,28 @@ export function DataStudioPlaceLens({
   const maxPos = useMemo(
     () => values.reduce((top, item) => (item.val > top ? item.val : top), 1),
     [values],
+  );
+  const maxAbsShift = useMemo(
+    () => values.reduce((top, item) => Math.max(top, Math.abs(item.val)), 1),
+    [values],
+  );
+  const maxAbsShift2000 = useMemo(
+    () =>
+      states.reduce(
+        (top, s) =>
+          s.shift2000to2020 !== undefined ? Math.max(top, Math.abs(s.shift2000to2020)) : top,
+        1,
+      ),
+    [states],
+  );
+  const maxAbsShift2010 = useMemo(
+    () =>
+      states.reduce(
+        (top, s) =>
+          s.shift2010to2020 !== undefined ? Math.max(top, Math.abs(s.shift2010to2020)) : top,
+        1,
+      ),
+    [states],
   );
   const maxArchive = useMemo(
     () => states.reduce((top, s) => Math.max(top, s.archiveCount), 1),
@@ -233,7 +293,9 @@ export function DataStudioPlaceLens({
         ))}
       </div>
 
-      <p className="bs-dx__takeaway">{PLACE_FINDINGS[metric]}</p>
+      <p className="bs-dx__takeaway">
+        {buildPlaceFinding(metric, topGainers, topDecliners, topSingle)}
+      </p>
 
       <div className="bs-dx-place__grid">
         {metric === 'vra' && vraRows.length > 0 ? (
@@ -379,12 +441,36 @@ export function DataStudioPlaceLens({
                             : 'bs-dx-meter__fill bs-dx-meter__fill--neg'
                         }
                         style={{
-                          width: `${Math.min(100, (Math.abs(selected.shift2000to2020) / Math.max(3.5, maxPos)) * 100)}%`,
+                          width: `${Math.min(100, (Math.abs(selected.shift2000to2020) / maxAbsShift2000) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {selected.shift2010to2020 !== undefined ? (
+                  <div className="bs-dx-meter">
+                    <div className="bs-dx-meter__head">
+                      <span>Black share shift (2010-2020)</span>
+                      <strong>
+                        {selected.shift2010to2020 >= 0 ? '+' : ''}
+                        {selected.shift2010to2020.toFixed(1)} pp
+                      </strong>
+                    </div>
+                    <div className="bs-dx-meter__track">
+                      <span
+                        className={
+                          selected.shift2010to2020 >= 0
+                            ? 'bs-dx-meter__fill bs-dx-meter__fill--pos'
+                            : 'bs-dx-meter__fill bs-dx-meter__fill--neg'
+                        }
+                        style={{
+                          width: `${Math.min(100, (Math.abs(selected.shift2010to2020) / maxAbsShift2010) * 100)}%`,
                         }}
                       />
                     </div>
                     <a href="#D-05" className="bs-dx-meter__link">
-                      Figure D-05
+                      Figure D-05 (largest 2010-2020 movers)
                     </a>
                   </div>
                 ) : null}
@@ -473,7 +559,7 @@ export function DataStudioPlaceLens({
                             <span className="bs-dx-rank-bar" aria-hidden="true">
                               <span
                                 style={{
-                                  width: `${Math.min(100, (item.val / maxPos) * 100)}%`,
+                                  width: `${Math.min(100, (item.val / maxAbsShift) * 100)}%`,
                                 }}
                               />
                             </span>
@@ -501,7 +587,7 @@ export function DataStudioPlaceLens({
                             <span className="bs-dx-rank-bar bs-dx-rank-bar--neg" aria-hidden="true">
                               <span
                                 style={{
-                                  width: `${Math.min(100, (Math.abs(item.val) / 6) * 100)}%`,
+                                  width: `${Math.min(100, (Math.abs(item.val) / maxAbsShift) * 100)}%`,
                                 }}
                               />
                             </span>

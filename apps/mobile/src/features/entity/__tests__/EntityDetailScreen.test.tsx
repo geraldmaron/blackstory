@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { EntityDetailScreen } from '../EntityDetailScreen';
 import { normalizeEntity } from '../normalize';
 import type { EntityDetailState } from '../useEntityDetail';
@@ -98,9 +98,17 @@ describe('EntityDetailScreen — non-ready states', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a loading indicator while resolving', async () => {
+  it('shows the editorial loading skeleton while resolving', async () => {
     const { getByTestId } = await render(<EntityDetailScreen state={{ kind: 'loading' }} />);
-    expect(getByTestId('entity-loading-state')).toBeTruthy();
+    const container = getByTestId('entity-loading-state');
+    expect(container).toBeTruthy();
+    expect(container.props.accessibilityRole).toBe('progressbar');
+    expect(container.props.accessibilityLabel).toBe('Loading record');
+
+    const skeleton = getByTestId('entity-loading-skeleton');
+    expect(skeleton).toBeTruthy();
+    expect(skeleton.props.accessibilityRole).toBe('progressbar');
+    expect(skeleton.props.accessibilityLabel).toBe('Loading record');
   });
 });
 
@@ -232,8 +240,20 @@ describe('EntityDetailScreen — maps hand-off', () => {
     expect(getAllByLabelText(/Open Historic Dunbar neighborhood in Maps/).length).toBeGreaterThan(
       0,
     );
+    expect(getByTestId('entity-walk-directions-button')).toBeTruthy();
     fireEvent.press(getByLabelText(/View Full Fixture Record \(place\) on the national map/));
     expect(onBackToMap).toHaveBeenCalledWith('ent_place_full_001');
+  });
+
+  it('omits Walking directions on city-precision records while keeping Open in maps (P-03)', async () => {
+    const cityRaw = { ...fullEntityFixture('place'), locationPrecision: 'city' };
+    const { queryByTestId, getAllByLabelText } = await render(
+      <EntityDetailScreen state={readyState(cityRaw)} />,
+    );
+    expect(getAllByLabelText(/Open Historic Dunbar neighborhood in Maps/).length).toBeGreaterThan(
+      0,
+    );
+    expect(queryByTestId('entity-walk-directions-button')).toBeNull();
   });
 
   it('omits Open in maps when there is no public geoAnchor, but still offers View on national map', async () => {
@@ -310,12 +330,14 @@ describe('EntityDetailScreen: phone order and receipts', () => {
     expect(getAllByTestId('evidence-grade').length).toBeGreaterThan(0);
   });
 
-  it('leads with the map when the record has no photograph', async () => {
-    const { queryByTestId, getAllByTestId } = await render(
+  it('places IntroSection above the map plate even when the record has no photograph', async () => {
+    const { queryByTestId, getAllByTestId, toJSON } = await render(
       <EntityDetailScreen state={readyState(entityWithUnclearedImageRights())} />,
     );
     expect(queryByTestId('entity-photograph')).toBeNull();
     expect(getAllByTestId('entity-map-section')).toHaveLength(1);
+    const tree = JSON.stringify(toJSON());
+    expect(tree.indexOf('entity-intro-section')).toBeLessThan(tree.indexOf('entity-map-section'));
   });
 });
 
@@ -381,5 +403,106 @@ describe('Additional Blender schematic exhibits', () => {
     expect(screen.getByTestId('hayti-corridor-exhibit')).toBeTruthy();
     expect(screen.getAllByTestId('expo-image')).toHaveLength(3);
     expect(screen.getByText(/Illustrative orthographic schematic/)).toBeTruthy();
+  });
+});
+
+describe('EntityDetailScreen — pull-to-refresh', () => {
+  it('wires RefreshControl when onRetry is provided and resets refreshing when state updates', async () => {
+    const onRetry = jest.fn();
+    const initial = readyState(fullEntityFixture('place'));
+    const { getByTestId, rerender } = await render(
+      <EntityDetailScreen state={initial} onRetry={onRetry} />,
+    );
+
+    const refreshControl = getByTestId('entity-detail-screen').props.refreshControl;
+    expect(refreshControl.props.refreshing).toBe(false);
+
+    await act(async () => {
+      refreshControl.props.onRefresh();
+    });
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(getByTestId('entity-detail-screen').props.refreshControl.props.refreshing).toBe(true);
+
+    const refreshed = readyState(fullEntityFixture('place'));
+    await rerender(<EntityDetailScreen state={refreshed} onRetry={onRetry} />);
+    expect(getByTestId('entity-detail-screen').props.refreshControl.props.refreshing).toBe(false);
+  });
+
+  it('keeps refreshing spinner visible across loading transition after pull-to-refresh', async () => {
+    const onRetry = jest.fn();
+    const initial = readyState(fullEntityFixture('place'));
+    const { getByTestId, queryByTestId, rerender } = await render(
+      <EntityDetailScreen state={initial} onRetry={onRetry} />,
+    );
+
+    await act(async () => {
+      getByTestId('entity-detail-screen').props.refreshControl.props.onRefresh();
+    });
+    expect(getByTestId('entity-detail-screen').props.refreshControl.props.refreshing).toBe(true);
+
+    await rerender(<EntityDetailScreen state={{ kind: 'loading' }} onRetry={onRetry} />);
+    expect(queryByTestId('entity-loading-state')).toBeNull();
+    expect(getByTestId('entity-detail-screen').props.refreshControl.props.refreshing).toBe(true);
+
+    await rerender(
+      <EntityDetailScreen state={readyState(fullEntityFixture('place'))} onRetry={onRetry} />,
+    );
+    expect(getByTestId('entity-detail-screen').props.refreshControl.props.refreshing).toBe(false);
+  });
+
+  it('omits RefreshControl when onRetry is not provided', async () => {
+    const { getByTestId } = await render(
+      <EntityDetailScreen state={readyState(fullEntityFixture('place'))} />,
+    );
+    expect(getByTestId('entity-detail-screen').props.refreshControl).toBeUndefined();
+  });
+});
+
+describe('EntityDetailScreen — methodology, corrections footer, and Android video', () => {
+  it('wires native methodology, correction report, and support callbacks', async () => {
+    const onMethodologyPress = jest.fn();
+    const onReportCorrection = jest.fn();
+    const onContactSupport = jest.fn();
+    const { getByTestId, getByText } = await render(
+      <EntityDetailScreen
+        state={readyState(fullEntityFixture('place'))}
+        onMethodologyPress={onMethodologyPress}
+        onReportCorrection={onReportCorrection}
+        onContactSupport={onContactSupport}
+      />,
+    );
+
+    await fireEvent.press(getByText('Read the methodology'));
+    expect(onMethodologyPress).toHaveBeenCalledTimes(1);
+
+    expect(getByTestId('entity-corrections-footer')).toBeTruthy();
+    expect(getByText('Something missing or wrong?')).toBeTruthy();
+    await fireEvent.press(getByTestId('entity-report-correction-button'));
+    expect(onReportCorrection).toHaveBeenCalledWith('ent_place_full_001');
+
+    await fireEvent.press(getByTestId('entity-contact-gerald-button'));
+    expect(onContactSupport).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets surfaceType="textureView" on Android inline exhibit videos', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    try {
+      const goode = { ...minimalEntityFixture('invention'), id: 'inv_goode_cabinet_bed' };
+      const goodeScreen = await render(<EntityDetailScreen state={readyState(goode)} />);
+      expect(
+        goodeScreen.getByLabelText('Goode’s desk unfolding into a bed').props.surfaceType,
+      ).toBe('textureView');
+
+      const morgan = { ...minimalEntityFixture('invention'), id: 'inv_morgan_traffic_signal' };
+      const morganScreen = await render(<EntityDetailScreen state={readyState(morgan)} />);
+      expect(
+        morganScreen.getByLabelText(
+          'Morgan’s three-position traffic signal moving through flow, clearance, and reverse',
+        ).props.surfaceType,
+      ).toBe('textureView');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
+    }
   });
 });

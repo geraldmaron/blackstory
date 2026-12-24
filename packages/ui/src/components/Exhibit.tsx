@@ -74,7 +74,7 @@ export function ExhibitFrame({
       {showLabel ? (
         <p id={labelId} className="ds-exhibit__label">
           {number ? <span>Fig. {number}</span> : null}
-          <span>{KIND_LABEL[kind]}</span>
+          {!(kind === 'figure' && Boolean(number)) ? <span>{KIND_LABEL[kind]}</span> : null}
           {basis ? <span>{basis}</span> : null}
         </p>
       ) : null}

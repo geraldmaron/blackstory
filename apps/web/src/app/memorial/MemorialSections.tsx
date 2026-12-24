@@ -1,13 +1,15 @@
 /**
- * Complete accessible remembrance list below the Memorial wall.
- * Clean typographic roll grouped by initial, with zero counters, zero bento tiles, zero icon chrome.
+ * Still, equal-footing handwritten remembrance ledger for `/memorial`.
+ *
+ * Every person is keyed by composite identity (`id`) so same-name victims across decades
+ * and enslaved-era single-name victims are never silently erased. Each name renders in one
+ * of three curated, calm handwriting faces synchronized identically with native mobile.
  */
 import React from 'react';
 import Link from 'next/link';
 import {
-  memorialNamePlace,
-  memorialNameYear,
-  memorialNamesByInitial,
+  memorialEntriesByInitial,
+  memorialHandFontVar,
 } from '../../components/patterns/memorial-wall/memorial-names';
 import {
   MEMORIAL_CONTENT_NOTE,
@@ -25,16 +27,18 @@ export type MemorialSectionsProps = {
 };
 
 export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsProps = {}) {
-  const groups = memorialNamesByInitial();
-  const anyLinked = groups.some((group) => group.names.some((name) => entityLinksByName[name]));
+  const groups = memorialEntriesByInitial();
+  const anyLinked = groups.some((group) =>
+    group.entries.some((entry) => entityLinksByName[entry.name]),
+  );
 
   return (
-    <div className="bs-memorial-list-inner">
-      <article aria-labelledby="memorial-names-heading" id="memorial-names" tabIndex={-1}>
-        <header>
-          <h2 className="bs-memorial-wall__kicker" id="memorial-names-heading">
-            Names
-          </h2>
+    <div className="bs-memorial-ledger">
+      <article aria-labelledby="memorial-heading" id="memorial-names" tabIndex={-1}>
+        <header className="bs-memorial-head">
+          <h1 className="bs-memorial-title" id="memorial-heading">
+            Memorial
+          </h1>
           <div className="bs-memorial-held">
             {MEMORIAL_HELD_MESSAGE_LINES.map((line) => (
               <p key={line}>{line}</p>
@@ -63,29 +67,43 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
                 key={group.letter}
                 aria-labelledby={`${id}-heading`}
               >
-                <h3
-                  className="bs-memorial-letter"
-                  id={`${id}-heading`}
-                  aria-label={`${group.letter}: ${group.names.length} ${group.names.length === 1 ? 'name' : 'names'}`}
-                >
-                  {group.letter}
-                </h3>
+                <div className="bs-memorial-slab-head">
+                  <h3
+                    className="bs-memorial-letter"
+                    id={`${id}-heading`}
+                    aria-label={`${group.letter}: ${group.entries.length} ${group.entries.length === 1 ? 'name' : 'names'}`}
+                  >
+                    {group.letter}
+                  </h3>
+                  <span className="bs-memorial-slab-rule" aria-hidden="true" />
+                </div>
                 <ul className="bs-memorial-names">
-                  {group.names.map((name) => {
-                    const year = memorialNameYear(name);
-                    const place = memorialNamePlace(name);
-                    const entityId = entityLinksByName[name];
+                  {group.entries.map((entry) => {
+                    const entityId = entityLinksByName[entry.name];
+                    const handVar = memorialHandFontVar(entry.name);
                     return (
-                      <li className="bs-memorial-entry ds-memorial-index__entry" key={name}>
-                        <span className="bs-memorial-name ds-memorial-index__name">
-                          {entityId ? <Link href={`/entity/${entityId}`}>{name}</Link> : name}
+                      <li className="bs-memorial-entry ds-memorial-index__entry" key={entry.id}>
+                        <span
+                          className="bs-memorial-name ds-memorial-index__name"
+                          style={{ fontFamily: `${handVar}, cursive` }}
+                        >
+                          {entityId ? (
+                            <Link href={`/entity/${entityId}`}>{entry.name}</Link>
+                          ) : (
+                            entry.name
+                          )}
                         </span>
-                        {year || place ? (
+                        {entry.year !== undefined || entry.place ? (
                           <span className="bs-memorial-meta">
-                            {year}
-                            {year && place ? <span aria-hidden="true"> · </span> : null}
-                            {place}
+                            {entry.year}
+                            {entry.year !== undefined && entry.place ? (
+                              <span aria-hidden="true"> · </span>
+                            ) : null}
+                            {entry.place}
                           </span>
+                        ) : null}
+                        {entry.alternateNote ? (
+                          <span className="bs-memorial-alt">{entry.alternateNote}</span>
                         ) : null}
                       </li>
                     );
@@ -102,14 +120,14 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
 
         <footer className="bs-memorial-foot">
           <p style={{ margin: 0 }}>{MEMORIAL_LIST_NOTE}</p>
-          <p style={{ margin: 0 }}>
-            This memorial is national. It is not drawn from any one place’s record, and each name
-            stands on its own, not as a link to a map pin.
-          </p>
+          <p style={{ margin: 0 }}>Each name stands on its own, never as a map pin or a counter.</p>
           <p style={{ margin: 0 }}>{MEMORIAL_PROVENANCE}</p>
           <nav className="bs-memorial-foot-links" aria-label="Related pages">
             <Link href="/submit" prefetch={false}>
               Submit a name
+            </Link>
+            <Link href="/support" prefetch={false}>
+              Contact Gerald
             </Link>
             <Link href="/methodology" prefetch={false}>
               How names are held

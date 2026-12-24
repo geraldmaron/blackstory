@@ -1,0 +1,37 @@
+{
+  "id": "shoe-lasting-machine",
+  "entityIds": [
+    "inv_matzeliger_lasting_machine"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Jan Earnst Matzeliger’s machine gripped the edge of a shoe upper, pulled it up and over a foot-shaped last, and held it there while a driver set a tack. It then moved the last one step and repeated the action.",
+  "citation": {
+    "label": "Jan Earnst Matzeliger, US patent 274,207 (1883)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US274207A/en"
+  },
+  "note": "This isolates one stitch of a much larger machine. The cams, drive wheel, feeding spurs, leather guide, smoothing roller, tack distributor and the twisting motion used at the heel and toe are left out. The jaws are drawn closed throughout. The supports, proportions, colors and timing are simplified.",
+  "videoFile": "shoe-lasting-machine.mp4",
+  "posterStepId": "draw-over",
+  "videoAriaLabel": "Pinchers gripping the edge of a shoe upper, drawing it over an upturned last, and holding it while a tack is driven",
+  "steps": [
+    {
+      "id": "grip",
+      "title": "Grip",
+      "caption": "The last is held sole up. The copper pinchers have closed on the standing edge of the leather upper. Tacks already hold the finished part of the edge."
+    },
+    {
+      "id": "draw-over",
+      "title": "Draw over",
+      "caption": "The pinchers rise and move in over the sole, stretching the leather across the edge of the last. A spring on their shank limits the pull."
+    },
+    {
+      "id": "tack",
+      "title": "Tack",
+      "caption": "The pinchers lower the leather onto the last and hold it down. Just behind them, the driver comes down its tube and drives a tack."
+    }
+  ]
+}

@@ -51,6 +51,7 @@ import {
   safeFetchPageResult,
   type SafeFetchedPage,
 } from './lib/safe-fetch.ts';
+import type { SourceLibraryCollectionWithDomains } from '../src/source-library.ts';
 import {
   archivedCopies,
   encyclopediaHosts,
@@ -67,6 +68,7 @@ import {
   quotedFacts,
   rankLeads,
   searchQuery,
+  sourceLibraryLeadTargets,
   suppliedLeads,
 } from './lib/source-leads.ts';
 import { hostLineageKey, isWikipediaHost } from './lib/tier1-sources.ts';
@@ -81,6 +83,11 @@ type Row = {
   readonly note?: string;
   readonly canonicalUrl?: string;
   readonly leadUrls?: readonly string[];
+  readonly usedUrls?: readonly string[];
+  readonly usedDocumentTypes?: readonly string[];
+  readonly triedPolicyIds?: readonly string[];
+  readonly assertionClasses?: readonly string[];
+  readonly period?: string;
 };
 type Verdict = {
   readonly sameSubject?: boolean;
@@ -109,6 +116,11 @@ const STOP = Number(flag('stop', 'Infinity'));
 const SUPPLIED = suppliedLeads(
   flag('search-results') ? readFileSync(flag('search-results'), 'utf8') : '',
 );
+const SOURCE_LIBRARY: readonly SourceLibraryCollectionWithDomains[] = flag('source-library')
+  ? (JSON.parse(
+      readFileSync(flag('source-library'), 'utf8'),
+    ) as SourceLibraryCollectionWithDomains[])
+  : [];
 const USER_AGENT = 'history-source-fetcher/1.0';
 const MAX_OPENS = 12;
 const MIN_FACTS = 2;
@@ -339,10 +351,13 @@ async function findArticle(row: Row, known: string): Promise<SafeFetchedPage | u
   return undefined;
 }
 
-async function encyclopediaLeads(row: Row): Promise<readonly HopCandidate[]> {
+async function encyclopediaLeads(
+  row: Row,
+  alreadyUsedUrls: readonly string[],
+): Promise<readonly HopCandidate[]> {
   const query = encodeURIComponent(row.displayName.replace(/["“”()]/gu, ' ').trim());
   const perHost = await Promise.all(
-    encyclopediaHosts(row.state).map((host) =>
+    encyclopediaHosts(row.state, alreadyUsedUrls).map((host) =>
       getJson(row.id, `https://${host}/wp-json/wp/v2/search?search=${query}&per_page=4&type=post`),
     ),
   );
@@ -478,7 +493,17 @@ async function findSources(row: Row): Promise<void> {
     limit: number,
     searched = false,
   ): Promise<void> => {
-    const queue = rankLeads(leads, row, searched);
+    const alreadyUsedUrls = [...(row.usedUrls ?? []), ...sources.map((s) => s.url)];
+    const { preferredHosts, usedHosts } = sourceLibraryLeadTargets(SOURCE_LIBRARY, {
+      assertionClasses: row.assertionClasses ?? ['record_fact', 'biographical_fact'],
+      usedUrls: alreadyUsedUrls,
+      usedDocumentTypes: row.usedDocumentTypes,
+      triedPolicyIds: row.triedPolicyIds,
+      state: row.state,
+      period: row.period,
+      subjectTerms: [row.displayName, ...(row.kind ? [row.kind] : [])],
+    });
+    const queue = rankLeads(leads, row, searched, { preferredHosts, usedHosts });
     for (let at = 0; at < queue.length && opens < limit && !enough(); at += 3) {
       await Promise.all(queue.slice(at, at + 3).map((lead) => consider(lead.url)));
     }
@@ -494,9 +519,10 @@ async function findSources(row: Row): Promise<void> {
     }
   }
   if (!enough()) {
+    const alreadyUsedUrls = [...(row.usedUrls ?? []), ...sources.map((s) => s.url)];
     const [article, encyclopedias] = await Promise.all([
       findArticle(row, known),
-      encyclopediaLeads(row),
+      encyclopediaLeads(row, alreadyUsedUrls),
     ]);
     const references = article ? extractReferenceLinks(article.html, article.finalUrl) : [];
     if (article) read.push(article.text);

@@ -1,0 +1,23 @@
+{
+  "id": "home-security-system",
+  "entityIds": ["inv_brown_home_security"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Marie Van Brittan Brown and Albert L. Brown joined a television camera at the front door to a screen in another room. The person inside could see a visitor, move the camera, and release the lock.",
+  "citation": {
+    "label": "Marie Van Brittan Brown and Albert L. Brown, US patent 3,482,037 (1969)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US3482037A/en"
+  },
+  "note": "The visitor and occupant are left out, and the rooms are reduced to a door, a wall and a stand. The camera’s rear cover is off. The outlined field of view, the signal line, colors and motion are illustrative. The microphones, speakers, recorder and alarm are not shown working.",
+  "videoFile": "home-security-system.mp4",
+  "posterStepId": "camera-lowered",
+  "videoAriaLabel": "A camera cabinet moving down the inside of a front door past covered peepholes, with a screen unit in another room, and the door unlocking",
+  "steps": [
+    { "id": "camera-at-top", "title": "Camera at the top", "caption": "Seen from inside, the camera cabinet, in copper, looks out through the highest of four lensed holes in the door. The teal frame outlines its view. The picture goes by radio to the screen at left." },
+    { "id": "camera-lowered", "title": "Camera lowered", "caption": "A motor has driven the cabinet down a toothed rack to the third hole for a lower view. The two holes above are covered again by plates that swing aside only while the camera is there." },
+    { "id": "door-unlocked", "title": "Door unlocked", "caption": "The lock button on the screen unit has drawn back the bolt, and the door is open. Opening the door parts a plug at its top corner, which cuts the power to the camera, so the screen is dark." }
+  ]
+}

@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import {
   confidencePalettes,
   mapPalettes,
+  nightStage,
   statusPalettes,
   themePalettes,
   themes,
@@ -68,3 +69,16 @@ for (const theme of themes) {
     assert.deepEqual(drift, [], `${theme} drift:\n${drift.join('\n')}`);
   });
 }
+
+test('nightStage colors.ts matches --ds-night-* in tokens.css', () => {
+  const drift: string[] = [];
+  for (const [key, value] of Object.entries(nightStage)) {
+    const cssName = `ds-night-${kebab(key)}`;
+    const match = css.match(new RegExp(`--${cssName}:\\s*([^;]+);`));
+    const actual = match?.[1]?.trim().toLowerCase();
+    if (actual !== value.toLowerCase()) {
+      drift.push(`--${cssName}: colors.ts ${value}, tokens.css ${actual}`);
+    }
+  }
+  assert.deepEqual(drift, [], `nightStage drift:\n${drift.join('\n')}`);
+});

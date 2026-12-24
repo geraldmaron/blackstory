@@ -253,19 +253,28 @@ describe('destination registry · id lookup', () => {
 });
 
 describe('destination registry · the main menu', () => {
-  it('has three streamlined sections; panels hold the approved links, in order', () => {
+  it('has four streamlined sections; panels hold the approved links, in order', () => {
     assert.deepEqual(
       NAV_SECTIONS.map((section) => [section.label, section.href, section.items.length]),
       [
         ['Archive', '/archive', 5],
-        ['Reading', '/stories', 4],
+        ['Reading', '/stories', 2],
         ['Memorial', '/memorial', 0],
+        ['About', '/about', 6],
       ],
     );
     const panel = (id: string) =>
       NAV_SECTIONS.find((section) => section.id === id)!.items.map((item) => item.label);
     assert.deepEqual(panel('archive'), ['All records', 'Law', 'Banned books', 'Data', 'Lives']);
-    assert.deepEqual(panel('stories'), ['Essays & chapters', 'Presidents', 'Methodology', 'About']);
+    assert.deepEqual(panel('stories'), ['Essays & chapters', 'Presidents']);
+    assert.deepEqual(panel('about'), [
+      'About BlackStory',
+      'Methodology',
+      'Questions',
+      'Source library',
+      'Errata',
+      'Contact',
+    ]);
   });
 
   it('every panel link is a destination', () => {
@@ -291,10 +300,11 @@ describe('destination registry · the main menu', () => {
     assert.equal(at('/stories/x'), 'stories');
     assert.equal(at('/presidents'), 'stories');
     assert.equal(at('/presidents/abraham-lincoln'), 'stories');
-    assert.equal(at('/methodology'), 'stories');
-    assert.equal(at('/about'), 'stories');
-    assert.equal(at('/faq'), 'stories');
-    assert.equal(at('/errata'), 'stories');
+    assert.equal(at('/methodology'), 'about');
+    assert.equal(at('/about'), 'about');
+    assert.equal(at('/faq'), 'about');
+    assert.equal(at('/errata'), 'about');
+    assert.equal(at('/support'), 'about');
     assert.equal(at('/memorial'), 'memorial');
     assert.equal(at('/privacy'), null);
   });

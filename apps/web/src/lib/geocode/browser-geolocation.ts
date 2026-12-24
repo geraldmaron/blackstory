@@ -46,16 +46,23 @@ export type PositionOptionsLike = {
   readonly maximumAge?: number;
 };
 
+/** Responsive primary timeout: Wi-Fi / fused OS location settles in <300ms when available. */
+export const PRIMARY_GEOLOCATION_TIMEOUT_MS = 5_000;
+/** Bounded fallback timeout so total worst-case wait stays under 10s instead of chaining ~21s. */
+export const FALLBACK_GEOLOCATION_TIMEOUT_MS = 4_000;
+/** Failsafe buffer above the DOM timeout for browsers that ignore `PositionOptions.timeout`. */
+export const GEOLOCATION_FAILSAFE_BUFFER_MS = 500;
+
 /**
  * Fast, reliable default: standard accuracy (`enableHighAccuracy: false`) resolves via OS Wi-Fi /
  * fused network location in <300ms on laptops and indoor phones without stalling on a cold GPS
  * hardware lock, and accepts a 5-minute OS cache. If standard accuracy times out or is unavailable,
- * `requestBrowserLocation` automatically falls back to high accuracy (and vice versa if a caller
- * explicitly requests high accuracy), while never retrying after `permission_denied`.
+ * `requestBrowserLocation` falls back once to the opposite accuracy mode within a tight timeout
+ * budget, while never retrying after `permission_denied`.
  */
 const DEFAULT_OPTIONS: PositionOptionsLike = {
   enableHighAccuracy: false,
-  timeout: 8_000,
+  timeout: PRIMARY_GEOLOCATION_TIMEOUT_MS,
   maximumAge: 300_000,
 };
 
@@ -82,7 +89,7 @@ function getPositionOnce(
     // Guard against browsers/OS location services that ignore the DOM `timeout` option and hang.
     const failsafe = setTimeout(
       () => finish({ ok: false, reason: 'timeout' }),
-      (options.timeout ?? 8_000) + 1_500,
+      (options.timeout ?? PRIMARY_GEOLOCATION_TIMEOUT_MS) + GEOLOCATION_FAILSAFE_BUFFER_MS,
     );
     geolocation.getCurrentPosition(
       (position) => {
@@ -107,10 +114,10 @@ function getPositionOnce(
 }
 
 /**
- * Requests the browser's current position with a two-stage accuracy fallback. `geolocation` is
- * `undefined` on browsers/contexts where the API doesn't exist (or where a Permissions-Policy has
- * disabled it) — that resolves to `{ ok: false, reason: 'unsupported' }` rather than throwing, so
- * the caller can always fall through to manual place search.
+ * Requests the browser's current position with a bounded two-stage accuracy fallback.
+ * `geolocation` is `undefined` on browsers/contexts where the API does not exist (or where a
+ * Permissions-Policy disables it), resolving to `{ ok: false, reason: 'unsupported' }` rather
+ * than throwing, so the caller can fall through to manual place search.
  */
 export async function requestBrowserLocation(
   geolocation: GeolocationApi | undefined,
@@ -127,7 +134,10 @@ export async function requestBrowserLocation(
   }
   const fallbackOptions: PositionOptionsLike = {
     enableHighAccuracy: !primaryOptions.enableHighAccuracy,
-    timeout: Math.max(primaryOptions.timeout ?? 8_000, 10_000),
+    timeout: Math.min(
+      primaryOptions.timeout ?? PRIMARY_GEOLOCATION_TIMEOUT_MS,
+      FALLBACK_GEOLOCATION_TIMEOUT_MS,
+    ),
     maximumAge: primaryOptions.enableHighAccuracy ? 300_000 : 60_000,
   };
   return getPositionOnce(geolocation, fallbackOptions);

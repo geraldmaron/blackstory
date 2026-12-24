@@ -21,6 +21,7 @@ const ARTICLE_MEDIA_IMG_SRC = [
   'https://www.archives.gov',
 ];
 const ARCHIVAL_MEDIA_SRC = ['https://tile.loc.gov'];
+const EXHIBIT_VIDEO_ORIGIN = 'https://media.blackstory.app';
 // Click-to-load story video embeds; mirrors STORY_VIDEO_FRAME_SRC in apps/web csp.ts.
 const STORY_VIDEO_FRAME_SRC = [
   'https://www.youtube-nocookie.com',
@@ -113,7 +114,7 @@ function buildContentSecurityPolicy(options = {}) {
     'script-src': scriptSrc,
     'style-src': styleSrc,
     'img-src': imgSrc,
-    'media-src': ["'self'", ...ARCHIVAL_MEDIA_SRC],
+    'media-src': ["'self'", ...ARCHIVAL_MEDIA_SRC, EXHIBIT_VIDEO_ORIGIN],
     'font-src': DEFAULT_FONT_SRC,
     'connect-src': resolvedConnectSrc,
     'frame-src': STORY_VIDEO_FRAME_SRC,

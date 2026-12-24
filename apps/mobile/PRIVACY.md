@@ -2,20 +2,21 @@
 
 - **Bead**: `black-book-mobile-010` (MOB-010)
 - **Scope**: `apps/mobile` (the native iOS/Android reader)
+- **Contacts**: `gerald@blackstory.app` / `support@blackstory.app`
 - **Invariant**: mobile privacy invariant 7 (`docs/mobile/mobile-app-epic.md`,
   `docs/mobile/security/threat-model.md`) — **no ad SDKs, no tracking, no
   analytics beyond privacy-safe observability (MOB-018); no query text,
   correction content, precise location, citation URLs, or sensitive entity
-  classifications in logs or crash reports.**
+  classifications in logs or remote crash reports.**
 
 This is a human-readable inventory, **not** an iOS `PrivacyInfo.xcprivacy`
 manifest. The exact `xcprivacy` "reason code" syntax (`NSPrivacyAccessedAPITypes`,
-`NSPrivacyCollectedDataTypes`) is generated at build time — Expo's
-`apple.privacyManifestAggregationEnabled` is already `true` in
-`ios/Podfile.properties.json`, so each pod contributes its own privacy manifest
-and Expo aggregates them. This document is the authoritative human review that
-those aggregated declarations must match; MOB-020 confirms the final aggregated
-`PrivacyInfo.xcprivacy` before store submission.
+`NSPrivacyCollectedDataTypes`) is generated at build time by `expo prebuild`
+from `ios.privacyManifests` in `apps/mobile/app.config.ts` and aggregated pod
+manifests (`UserDefaults` `CA92.1`, `SystemBootTime` `35F9.1`, `FileTimestamp`
+`C617.1`, `NSPrivacyCollectedDataTypes: []`, `NSPrivacyTracking: false`). This
+document is the authoritative human review that those declarations must match;
+MOB-020 confirms the final exported Xcode Privacy Report before store submission.
 
 ## Native SDK inventory (data-collection implications)
 
@@ -23,11 +24,20 @@ those aggregated declarations must match; MOB-020 confirms the final aggregated
 |---|---|---|---|
 | `expo` / `expo-modules-core` | Expo runtime | None user-identifying | No |
 | `expo-constants` | Read build/config values | None | No |
-| `expo-device` | Read device model/OS for compatibility/UX | Coarse device model + OS version (on-device; not transmitted by this app except as request metadata) — **does not request any runtime permission** | No |
+| `expo-device` | Read device model/OS for compatibility/UX | Coarse device model + OS version (on-device; does not request any runtime permission) | No |
+| `expo-location` | Optional foreground `"When In Use"` location for `"Near me"` and place-label resolution | Coordinates stay strictly in memory on-device and are **never** sent to BlackStory servers or persisted to disk/logs. Place labels resolve locally via platform OS geocoders (iOS `CLGeocoder` / Android `Geocoder`). Always-location, background location, and motion permissions are explicitly disabled (`false` in `app.config.ts`). | No |
+| `expo-secure-store` | On-device Keychain / Keystore storage for small local values | Stores per-install search-key salt (`bs.search_salt`), opaque correction receipt token (`bs.correction_receipt`), and normalized recent-search terms (`features/search/recent-searches.ts`) strictly on-device; never transmitted to BlackStory or third parties | No |
+| `expo-sqlite` | On-device SQLite cache and reader library | Stores cached public release records, bookmarked items (`reader.saved_v1`), and recently viewed items (`reader.recent_v1`) locally on-device. Schema excludes query text, correction content, and precise location. | No |
+| `@maplibre/maplibre-react-native` | Native Explore vector map renderer | Requests public vector tiles and font glyphs from OpenFreeMap (`tiles.openfreemap.org`, or an explicitly configured self-hosted `MAP_PMTILES_URL` / `MAP_VECTOR_TILE_URL`; zero tile requests when `MAP_BASEMAP_ENABLED=false`) | No |
+| `expo-video` | Exhibit and opening video playback | Plays bundled/public exhibit video assets (`OpeningFilmPlayer`, schematic/cabinet-bed exhibits); no telemetry transmitted | No |
 | `expo-image` | Image rendering + cache | Fetches already-public media URLs; on-device cache only | No |
+| `expo-haptics` | Local tactile feedback | None | No |
+| `expo-clipboard` | Copy-to-clipboard on explicit user tap | Writes user-selected citation/receipt/link to local clipboard; does not read clipboard in the background | No |
+| `@react-native-community/netinfo` | Connectivity state for offline/degraded UI | Reads on-device network reachability only; nothing transmitted | No |
 | `expo-linking` / `expo-router` | Deep-link routing (allowlisted, MOB-008) | None | No |
-| `expo-web-browser` / `expo-splash-screen` / `expo-status-bar` / `expo-system-ui` / `expo-symbols` / `expo-glass-effect` / `expo-font` / `@expo-google-fonts/*` | UI / fonts / chrome | None user-identifying (fonts are bundled, not fetched) | No |
-| `react-native`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-screens`, `react-native-safe-area-context`, `react-native-worklets` | RN runtime / animation / navigation | None | No |
+| `expo-updates` | OTA JS bundle checks in preview/production (`enabled: false` in dev) | Standard HTTPS update check against `u.expo.dev`; no user-identifying payload | No |
+| `expo-web-browser` / `expo-splash-screen` / `expo-status-bar` / `expo-system-ui` / `expo-symbols` / `expo-glass-effect` / `expo-linear-gradient` / `expo-font` / `@expo-google-fonts/*` / `@expo/ui` / `@expo/vector-icons` | UI / bundled fonts / chrome / external citation links | None user-identifying (fonts are bundled, not fetched) | No |
+| `react-native`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-screens`, `react-native-safe-area-context`, `react-native-worklets`, `@gorhom/bottom-sheet` | RN runtime / animation / navigation / sheets | None | No |
 
 ## Client attestation (no Firebase App Check)
 
@@ -42,8 +52,9 @@ against a client registry, no Firebase App Check token, no
 
 Crash and performance signals are emitted to the **dev console only** in
 `__DEV__` builds via `src/observability/crash-reporter.ts`. Every value passes
-through `src/security/log-redaction.ts` first. There is no remote crash SDK,
-no session replay, and no user-behavior analytics product linked.
+through `src/security/log-redaction.ts` first. Production builds emit nothing
+from this layer, and there is no remote crash SDK, no session replay, and no
+user-behavior analytics product linked.
 
 ## Explicit confirmations (invariant 7)
 
@@ -56,16 +67,32 @@ no session replay, and no user-behavior analytics product linked.
   ad SDK, or third-party analytics/attribution SDK is present anywhere in
   `apps/mobile/src`.
 - **No third-party tracking / attribution SDK.**
-- **No accounts, no push, no social, no background location** at launch
-  (non-goals) — so there are no credentials, contacts, notification tokens, or
-  location streams to collect.
+- **No accounts, no push notifications, no social features, no background
+  location** — optional `"When In Use"` location is strictly foreground and
+  on-device (`CLGeocoder` / Android `Geocoder`); coordinates are never sent to
+  BlackStory.
 
 ## Permissions footprint (least privilege — MOB-010 item 3)
 
-`app.config.ts` declares **no** `ios.infoPlist` permission usage strings and
-**no** `android.permissions` entries. No dependency requires camera, photo
-library, contacts, microphone, calendar, location, or notification permissions
-(verified: no such package is in `package.json`). The merged native manifests
-therefore request only the OS baseline (internet access). Any future permission
-addition is a review-blocking manifest diff (threat-model T8; enforced in
-MOB-019 CI).
+`app.config.ts` declares **only** foreground `"When In Use"` location for the
+optional `"Near me"` action (`ios.infoPlist.NSLocationWhenInUseUsageDescription`
+and `expo-location`'s `locationWhenInUsePermission`), and explicitly sets:
+
+- `locationAlwaysAndWhenInUsePermission: false`
+- `locationAlwaysPermission: false`
+- `motionUsagePermission: false`
+- `isIosBackgroundLocationEnabled: false`
+- `isAndroidBackgroundLocationEnabled: false`
+
+so `expo prebuild` does **not** inject `NSLocationAlwaysAndWhenInUseUsageDescription`,
+`NSLocationAlwaysUsageDescription`, `NSMotionUsageDescription`, background
+location modes, or Android background location/activity permissions.
+
+No dependency requests camera, microphone, contacts, calendar, photo library,
+Bluetooth, or notification permissions. Any future permission addition is a
+review-blocking manifest diff (threat-model T8; enforced in MOB-019 CI).
+
+## Privacy contact
+
+Questions or privacy requests: `gerald@blackstory.app` or `support@blackstory.app`
+(also published at `https://blackstory.app/privacy` and `https://blackstory.app/support`).

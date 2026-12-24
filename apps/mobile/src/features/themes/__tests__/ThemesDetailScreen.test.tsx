@@ -22,13 +22,13 @@ jest.mock('expo-image', () => {
 });
 
 describe('ThemesDetailScreen', () => {
-  it('renders redlining packets with method stance', async () => {
-    const { getByText, getAllByText, getByTestId, getByLabelText } = await render(
+  it('renders redlining packets with method stance and no redundant brand lockup or priority code', async () => {
+    const { getByText, getAllByText, queryByLabelText, queryByText } = await render(
       <ThemesDetailScreen themeId="redlining" />,
     );
     expect(getByText(/Housing segregation/i)).toBeTruthy();
-    expect(getByTestId('edition-brand-header')).toBeTruthy();
-    expect(getByLabelText('BlackStory')).toBeTruthy();
+    expect(queryByLabelText('BlackStory')).toBeNull();
+    expect(queryByText(/Priority P/i)).toBeNull();
     expect(getAllByText(/Juxtaposition, not causation/i).length).toBeGreaterThan(0);
     expect(getAllByText('Packet').length).toBeGreaterThan(0);
   });

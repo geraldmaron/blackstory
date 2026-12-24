@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { cabinetBed as exhibit } from '@repo/public-contracts/cabinet-bed';
 import { ExhibitFrame, Receipt, Segmented } from '@repo/ui';
 import { CABINET_MEDIA as base } from '../../lib/exhibit-media';
+import { CABINET_VIDEO } from '../../lib/invention-exhibit-media';
 import { useReducedMotion } from '../../lib/motion/use-reduced-motion';
 import './cabinet-bed-exhibit.css';
 
@@ -74,7 +75,7 @@ export function CabinetBedExhibit() {
               muted
               preload="none"
               poster={base + '/desk.webp'}
-              src={base + '/cabinet-bed.mp4'}
+              src={CABINET_VIDEO}
               width={960}
               height={540}
               aria-label="Goode’s desk unfolding into a bed"

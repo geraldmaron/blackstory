@@ -101,7 +101,7 @@ export function isPublicRecordPath(pathname: string): boolean {
 export function getAllowedQueryParamsForPath(pathname: string): readonly string[] {
   const path = normalizePathname(pathname);
   if (path === '/atlas/catalog') return ['v'];
-  if (path === '/atlas/lights') return ['id'];
+  if (path === '/atlas/lights') return ['id', 'ids'];
   if (path === '/stories/mosaic-credits') return ['page'];
   if (path === '/search') {
     return SEARCH_PAGE_PARAM_ALLOWLIST;
@@ -191,9 +191,19 @@ export function normalizeQueryString(
     return version === '3' || version === '4' ? `v=${version}` : '';
   }
   if (path === '/atlas/lights') {
-    // One record's id, in the catalog's own alphabet, or nothing.
+    // One record's id or a bounded batch of record ids, in the catalog's own alphabet.
     const id = firstString(bag.id);
-    return id && /^[\w-]{1,200}$/.test(id) ? `id=${id}` : '';
+    if (id !== undefined) {
+      return /^[\w-]{1,200}$/.test(id) ? `id=${id}` : '';
+    }
+    const ids = firstString(bag.ids);
+    if (ids === undefined) return '';
+    const valid = ids
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => /^[\w-]{1,200}$/.test(part))
+      .slice(0, 100);
+    return valid.length > 0 ? `ids=${valid.join(',')}` : '';
   }
 
   if (path === ARCHIVE_PATH) return normalizeArchiveQuery(bag);

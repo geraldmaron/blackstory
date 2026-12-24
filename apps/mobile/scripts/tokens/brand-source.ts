@@ -124,6 +124,23 @@ export type ShadowLayer = {
 };
 export type ShadowRole = Record<'sheet' | 'lift' | 'float', ShadowLayer[]>;
 
+/** Night Stage spatial tokens, read from `--ds-night-*` in packages/ui/src/styles/tokens.css. */
+export type NightStageRole = Record<
+  'ink' | 'indigo' | 'mahogany' | 'glass' | 'glassDeep' | 'sand' | 'ember' | 'light',
+  string
+> & {
+  /** 82% obsidian backing for Night Glass pills/sheets (guarantees >= 7:1 AA/AAA text contrast). */
+  glassFill: string;
+  /** Hairline light-facing edge on Night Glass panels. */
+  glassRim: string;
+  /** Quiet paper-white ink on Night Stage surfaces. */
+  paper: string;
+  /** Muted secondary ink on Night Stage surfaces. */
+  paperMuted: string;
+  /** Quiet harm-adjacent pin color (P-04). */
+  quiet: string;
+};
+
 export type BrandTokens = {
   core: BrandCoreColors;
   typography: BrandTypographyFamilies;
@@ -134,6 +151,7 @@ export type BrandTokens = {
   };
   confidence: { light: ConfidenceRole; dark: ConfidenceRole };
   map: { light: MapRole; dark: MapRole };
+  nightStage: NightStageRole;
   shadows: { light: ShadowRole; dark: ShadowRole };
 };
 
@@ -182,8 +200,30 @@ function parseShadow(name: string, value: string): ShadowLayer[] {
   return layers;
 }
 
-/** Reads the map plate roles and the sheet/lift/float shadows from the web tokens.css. */
-function loadWebTokens(): Pick<BrandTokens, 'map' | 'shadows'> {
+const NIGHT_CSS_NAMES: Record<
+  'ink' | 'indigo' | 'mahogany' | 'glass' | 'glassDeep' | 'sand' | 'ember' | 'light',
+  string
+> = {
+  ink: 'ink',
+  indigo: 'indigo',
+  mahogany: 'mahogany',
+  glass: 'glass',
+  glassDeep: 'glass-deep',
+  sand: 'sand',
+  ember: 'ember',
+  light: 'light',
+};
+
+function readSingleCssVar(css: string, name: string): string {
+  const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!match?.[1]) {
+    throw new Error(`generate-brand-tokens: missing --${name} in tokens.css.`);
+  }
+  return match[1].trim();
+}
+
+/** Reads the map plate roles, night stage tokens, and sheet/lift/float shadows from web tokens.css. */
+function loadWebTokens(): Pick<BrandTokens, 'map' | 'nightStage' | 'shadows'> {
   const css = readFileSync(UI_TOKENS_CSS, 'utf8');
   const map = { light: {} as MapRole, dark: {} as MapRole };
   for (const [role, cssName] of Object.entries(MAP_ROLE_CSS_NAMES) as [keyof MapRole, string][]) {
@@ -191,6 +231,21 @@ function loadWebTokens(): Pick<BrandTokens, 'map' | 'shadows'> {
     map.light[role] = value.light;
     map.dark[role] = value.dark;
   }
+  const nightBase = {} as Record<keyof typeof NIGHT_CSS_NAMES, string>;
+  for (const [role, cssName] of Object.entries(NIGHT_CSS_NAMES) as [
+    keyof typeof NIGHT_CSS_NAMES,
+    string,
+  ][]) {
+    nightBase[role] = readSingleCssVar(css, `ds-night-${cssName}`);
+  }
+  const nightStage: NightStageRole = {
+    ...nightBase,
+    glassFill: 'rgba(16, 14, 12, 0.84)',
+    glassRim: 'rgba(247, 243, 238, 0.14)',
+    paper: '#F7F3EE',
+    paperMuted: '#C4B9AA',
+    quiet: '#C4B9AA',
+  };
   const shadows = { light: {} as ShadowRole, dark: {} as ShadowRole };
   for (const level of ['sheet', 'lift', 'float'] as const) {
     const name = `ds-shadow-${level}`;
@@ -198,7 +253,7 @@ function loadWebTokens(): Pick<BrandTokens, 'map' | 'shadows'> {
     shadows.light[level] = parseShadow(name, value.light);
     shadows.dark[level] = parseShadow(name, value.dark);
   }
-  return { map, shadows };
+  return { map, nightStage, shadows };
 }
 
 function readBrandCssVars(css: string): Record<string, string> {

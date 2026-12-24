@@ -22,7 +22,7 @@ export const LAW_CATALOG = {
 } as const;
 
 export const LAW_ABOUT = {
-  title: 'How to read this room',
+  title: 'How to read this collection',
   lede: 'Entries cite official sources and saved copies. A status label says where the law or ruling stands now. It doesn’t predict what happens next.',
 } as const;
 

@@ -6,7 +6,7 @@
 
 export const DATA_INTRO = {
   kicker: 'Numbers',
-  lede: 'The national census picture, plus published figures on wealth, housing, justice, health, work and voting. Every chart names its source.',
+  lede: 'Core national figures from the Census and federal agencies on population, wealth, housing, justice, health, work and voting. Every chart names its source.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
@@ -50,14 +50,14 @@ export const DATA_SECTION_COPY = {
     index: '04',
     kicker: 'U.S. Census',
     title: 'Who owns their home',
-    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2024.',
+    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2025.',
   },
   justice: {
     link: 'Justice',
     index: '05',
     kicker: 'BJS · USSC',
     title: 'Imprisonment and federal drug sentences',
-    lede: 'Imprisonment rates and federal cocaine sentencing averages. They give context for the drug-policy eras.',
+    lede: 'Imprisonment rates and post-2010 federal cocaine sentencing averages (paired crack/powder figures begin in FY2014).',
   },
   health: {
     link: 'Health',

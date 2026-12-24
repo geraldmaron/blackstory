@@ -6,7 +6,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { MIN_TOUCH_TARGET, space, useThemeColors } from './tokens';
+import { MIN_TOUCH_TARGET, space, useThemeColors, useThemeName } from './tokens';
 
 const ICON_SIZE = 22;
 const VISUAL_SIZE = 36;
@@ -26,6 +26,7 @@ export function BackControl({
   testID,
 }: BackControlProps) {
   const theme = useThemeColors();
+  const themeName = useThemeName();
 
   return (
     <Pressable
@@ -45,7 +46,7 @@ export function BackControl({
       <Ionicons
         name="chevron-back"
         size={ICON_SIZE}
-        color={theme.accent}
+        color={themeName === 'dark' ? theme.ink : theme.accent}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />

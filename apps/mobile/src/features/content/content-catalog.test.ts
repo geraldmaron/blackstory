@@ -111,4 +111,26 @@ describe('CONTENT_CATALOG', () => {
     expect(listCatalogEntries('faq').length).toBe(1);
     expect(listCatalogEntries('support').length).toBe(1);
   });
+
+  it('uses canonical @blackstory.app contacts and never leaks personal email addresses', () => {
+    const serialized = JSON.stringify(CONTENT_CATALOG);
+    expect(serialized).not.toMatch(/me@geralddagher\.com/);
+
+    const terms = findCatalogEntry('terms', 'terms');
+    const termsText = (terms?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
+    expect(termsText).toContain('corrections@blackstory.app');
+
+    const support = findCatalogEntry('support', 'support');
+    const supportText = (support?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
+    expect(supportText).toContain('gerald@blackstory.app');
+  });
+
+  it('states honestly that recent searches, saved bookmarks, and optional When In Use location stay on device', () => {
+    const privacy = findCatalogEntry('privacy', 'privacy');
+    const privacyText = (privacy?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
+    expect(privacyText).toMatch(/recent searches/i);
+    expect(privacyText).toMatch(/saved bookmarks/i);
+    expect(privacyText).toMatch(/stay on your device/i);
+    expect(privacyText).toMatch(/When In Use/);
+  });
 });

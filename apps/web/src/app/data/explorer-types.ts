@@ -146,6 +146,7 @@ export type ExplorerSystemComparison = {
   readonly startPrimary: number;
   readonly endPrimary: number;
   readonly startComparison?: number;
+  readonly startComparisonYear?: number;
   readonly endComparison?: number;
   readonly headlineDelta: string;
 };

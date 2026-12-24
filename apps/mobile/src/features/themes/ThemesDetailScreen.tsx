@@ -10,8 +10,8 @@ import {
   LedgerSectionLabel,
   Notice,
   RecordFactStrip,
-  EditionBrandHeader,
   ScreenCanvas,
+  ScreenHeader,
   Text,
   screenScrollInsets,
   space,
@@ -175,8 +175,8 @@ export function ThemesDetailScreen({ themeId }: ThemesDetailScreenProps) {
   return (
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <EditionBrandHeader
-          kicker={`${THEMES_DETAIL.introKicker} · ${row.priorityLabel}`}
+        <ScreenHeader
+          kicker={THEMES_DETAIL.introKicker}
           title={row.title}
           dek={row.lede}
           compact
@@ -213,8 +213,11 @@ export function ThemesDetailScreen({ themeId }: ThemesDetailScreenProps) {
             <Text variant="caption" colorRole="inkMuted">
               {THEMES_DETAIL.packetsLede}
             </Text>
-            {packets.map((packet) => (
-              <PacketBlock key={`${packet.themeId}-${packet.questionId}`} packet={packet} />
+            {packets.map((packet, index) => (
+              <PacketBlock
+                key={`${packet.themeId}-${packet.questionId}-${index}`}
+                packet={packet}
+              />
             ))}
           </>
         )}

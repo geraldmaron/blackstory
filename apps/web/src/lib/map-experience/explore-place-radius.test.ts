@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ExploreMapFeature } from './build-explore-map-source';
 import {
+  ARCHIVE_RADIUS_PRESETS,
   closestFeatures,
   emptyRadiusStatusMessage,
   exploreRadiusPresetById,
@@ -14,6 +15,7 @@ import {
   mapBoundsForRadius,
   matchesRadiusStatusMessage,
   placeOnlyStatusMessage,
+  radiusMilesForPreset,
 } from './explore-place-radius';
 import { kindFamilyFor } from './kind-encoding';
 
@@ -90,4 +92,14 @@ test('status copy distinguishes All from finite radius empties', () => {
     matchesRadiusStatusMessage({ count: 1, placeLabel: 'Tulsa', radiusLabel: '5 miles' }),
     '1 documented record within 5 miles of Tulsa.',
   );
+});
+
+test('archive spatial radius presets include 1mi, 5mi, 25mi, 50mi, and all', () => {
+  assert.deepEqual(
+    ARCHIVE_RADIUS_PRESETS.map((preset) => preset.id),
+    ['1mi', '5mi', '25mi', '50mi', 'all'],
+  );
+  assert.equal(Math.round(radiusMilesForPreset('1mi')!), 1);
+  assert.equal(Math.round(radiusMilesForPreset('25mi')!), 25);
+  assert.equal(radiusMilesForPreset('all'), null);
 });

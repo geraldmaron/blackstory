@@ -24,8 +24,10 @@ describe('Chip', () => {
     expect(chip.props.accessibilityState).toEqual({ selected: true });
     const style = StyleSheet.flatten(chip.props.style);
     expect(style.backgroundColor).toBe(themeColors.light.ink);
-    expect(style.minHeight).toBe(MIN_TOUCH_TARGET);
-    expect(style.minWidth).toBe(MIN_TOUCH_TARGET);
+    expect(style.minHeight + 2 * Number(chip.props.hitSlop ?? 0)).toBeGreaterThanOrEqual(
+      MIN_TOUCH_TARGET,
+    );
+    expect(style.minWidth).toBeGreaterThanOrEqual(44);
     expect(getByTestId('chip-check', hidden)).toBeTruthy();
   });
 

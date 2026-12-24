@@ -30,8 +30,8 @@ export function MemorialNameFinder({ letters }: { readonly letters: readonly str
       if (!section) continue;
       let shown = 0;
       for (const entry of section.querySelectorAll<HTMLElement>('.ds-memorial-index__entry')) {
-        const name = entry.querySelector('.ds-memorial-index__name')?.textContent ?? '';
-        const match = !active || memorialNameMatches(name, query);
+        const text = entry.textContent ?? '';
+        const match = !active || memorialNameMatches(text, query);
         entry.hidden = !match;
         if (match) shown += 1;
       }

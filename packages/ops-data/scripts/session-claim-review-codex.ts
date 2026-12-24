@@ -29,7 +29,13 @@ import {
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mapPool } from '../../operator-cli/src/map-pool.ts';
-import { runCodexExec } from './lib/codex-exec.ts';
+import {
+  BACKEND_PROVIDER,
+  DEFAULT_BACKEND_MODELS,
+  reviewerActorIdFor,
+  runReviewerExec,
+  type ReviewerBackend,
+} from './lib/reviewer-exec.ts';
 import {
   REVIEWER_OUTPUT_SCHEMA,
   buildReviewerPrompt,
@@ -72,14 +78,20 @@ async function main(): Promise<void> {
     .map((line) => JSON.parse(line) as ReviewPacket);
   const out = flag('out');
   const workDir = resolve(flag('work-dir'));
-  const model = flag('model', 'gpt-6.1-sol');
+  const rawBackend = flag('backend', 'codex').trim().toLowerCase();
+  if (rawBackend !== 'codex' && rawBackend !== 'agy' && rawBackend !== 'claude') {
+    throw new Error(`Unsupported --backend="${rawBackend}"; expected codex, agy, or claude`);
+  }
+  const backend: ReviewerBackend = rawBackend;
+  const model = flag('model', DEFAULT_BACKEND_MODELS[backend]);
+  const reviewerFamily = flag('reviewer-family', BACKEND_PROVIDER[backend]);
   const size = Number(flag('batch-size', '3'));
   const maxChars = Number(flag('max-prompt-chars', '300000'));
   if (workDir === REPO_ROOT || workDir.startsWith(`${REPO_ROOT}/`)) {
     throw new Error('--work-dir must be outside the repository so the reviewer cannot read it');
   }
   mkdirSync(workDir, { recursive: true });
-  const reviewerActorId = `codex-review:${model}`;
+  const reviewerActorId = flag('reviewer-actor', reviewerActorIdFor(backend, model));
   const schemaPath = join(workDir, 'verdict-schema.json');
   writeFileSync(schemaPath, JSON.stringify(REVIEWER_OUTPUT_SCHEMA));
 
@@ -93,7 +105,8 @@ async function main(): Promise<void> {
     async (batch, index) => {
       const outputPath = join(workDir, `batch-${index + 1}.json`);
       if (existsSync(outputPath)) rmSync(outputPath);
-      const result = await runCodexExec({
+      const result = await runReviewerExec({
+        backend,
         model,
         workDir,
         schemaPath,
@@ -103,7 +116,7 @@ async function main(): Promise<void> {
       });
       if (result.status !== 0 || !existsSync(outputPath)) {
         console.error(
-          `batch ${index + 1}: codex failed (status ${result.status}); ${result.stderr.slice(-400)}`,
+          `batch ${index + 1}: ${backend} failed (status ${result.status}); ${result.stderr.slice(-400)}`,
         );
         return { verdicts: [] as Verdict[], missing: batch.map((packet) => packet.packetId) };
       }
@@ -142,7 +155,7 @@ async function main(): Promise<void> {
   );
   if (missing.length > 0) console.log(`No verdict (re-run these): ${missing.join(', ')}`);
   console.log(
-    `Apply with CLAIM_REVIEW_REVIEWER_ACTOR_ID=${reviewerActorId} CLAIM_REVIEW_REVIEWER_MODEL_FAMILY=openai`,
+    `Apply with CLAIM_REVIEW_REVIEWER_ACTOR_ID=${reviewerActorId} CLAIM_REVIEW_REVIEWER_MODEL_FAMILY=${reviewerFamily}`,
   );
 }
 

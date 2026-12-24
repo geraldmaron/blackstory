@@ -303,7 +303,7 @@ export function DataTable<Row>({
       <table className="ds-datatable__table">
         <caption className="ds-datatable__caption">
           {caption}
-          {virtualized ? ` — ${rows.length.toLocaleString()} rows, scrolled in a window` : ''}
+          {virtualized ? ` · ${rows.length.toLocaleString()} rows, scrolled in a window` : ''}
         </caption>
         <thead className="ds-datatable__head">
           <tr>

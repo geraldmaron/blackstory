@@ -1,0 +1,23 @@
+{
+  "id": "squirt-gun",
+  "entityIds": ["inv_johnson_squirt_gun"],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Lonnie G. Johnson’s squirt gun stored pressure before it was fired. A sliding hand pump packed air in above the water, and the trigger opened a valve that let the air push out a continuous stream.",
+  "citation": {
+    "label": "Lonnie G. Johnson, US patent 4,591,071 (1986)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US4591071A/en"
+  },
+  "note": "This is the gun drawn in the 1986 patent, not the toy later sold in stores. The near half is removed. The two sound generators are left out except for the water-driven wheel. The water level, arrows, colors and motion are illustrative.",
+  "videoFile": "squirt-gun.mp4",
+  "posterStepId": "shoot",
+  "videoAriaLabel": "A cutaway of Johnson’s squirt gun as its hand pump draws in air, compresses it into the gun, and the trigger releases a stream of water",
+  "steps": [
+    { "id": "draw-air", "title": "Draw air", "caption": "The grip and pump cylinder, in copper, are forward. Outside air has slipped past a flexible seal into the cylinder. Water fills the handle and the bottom of the gun, with air above it." },
+    { "id": "compress-air", "title": "Compress air", "caption": "The grip has been pulled back. The air in the cylinder has pushed through a one-way valve into the hollow gun, including the scope-shaped reservoir on top. Repeating the stroke raises the pressure." },
+    { "id": "shoot", "title": "Shoot", "caption": "The trigger has opened the valve above the handle. Compressed air pushes water up the tube, past a small wheel and along the barrel to the nozzle. The water level drops." }
+  ]
+}

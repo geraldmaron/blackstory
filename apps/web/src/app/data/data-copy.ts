@@ -8,10 +8,10 @@ import type { FigureId } from '../../components/data/figures/registry';
 import { METHODOLOGY_SOURCE_LIBRARY_HREF } from '../methodology/methodology-copy';
 
 export const DATA_PAGE_DESCRIPTION =
-  'Census counts of the Black population by decade, how class and conditions compared across race from the 1870s, and published wealth, housing, credit, justice, health, work and voting indicators. Every figure names the series behind it and shows the numbers.';
+  'Census counts of the Black population by decade, how class and conditions compared across race from the 1870s, and published wealth, housing, credit, justice, health, work, education and voting indicators. Every figure names the series behind it and shows the numbers.';
 
 export const DATA_INTRO = {
-  lede: 'Census counts from 1790 to 2020, then wealth, housing, justice, health, work and the vote as each agency published them.',
+  lede: 'Census counts from 1790 to 2020, then wealth, housing, justice, health, work, education and the vote as each source published them.',
 } as const;
 
 /** The sections in order. Each id is an anchor on the page and a deep link. */
@@ -36,7 +36,7 @@ export const DATA_SECTION_COPY = {
   },
   gaps: {
     title: 'Measured gaps',
-    lede: 'Wealth, housing, justice, health, work and the vote, as agencies published them. These series don’t line up with the census decades. Each one keeps its own place and period.',
+    lede: 'Wealth, housing, justice, health, work, education and the vote, as each agency or scholarly source published them. These series don’t line up with the census decades. Each one keeps its own place and period.',
   },
   reading: {
     title: 'How to read these figures',
@@ -122,7 +122,7 @@ export const DATA_SOURCE_LIBRARY_HANDOFF = {
 export const DATA_READING_RULES = [
   {
     title: 'Published, not derived',
-    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it.',
+    body: 'Every numbered figure below is published by the agency or scholarly source named beneath it; nothing in them is drawn from the archive of records or interpolated between reported years. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it. Catalog-density and book-challenge layers in the studio above are labeled separately.',
   },
   {
     title: 'Comparison, never cause',

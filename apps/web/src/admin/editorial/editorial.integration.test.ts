@@ -16,6 +16,7 @@ import { listTags, mergeTags, saveTag, setAssetTags } from './tags-store';
 import { publishStory, rollbackStory } from './publish';
 import { seedActiveRelease } from './release-fixture';
 import { archiveStory, unarchiveStory } from './story-management';
+import { createPreviewToken, readStoryPreviewByToken, revokePreviewToken } from './preview-tokens';
 import type { StoryDraft } from '@repo/schemas';
 const connection = process.env.BLACKSTORY_TEST_DATABASE_URL;
 test(
@@ -725,6 +726,76 @@ test(
         [published.releaseId, primaryTag.id, storyId],
       );
       assert.equal(relAssignments.rows.length, 1);
+    } finally {
+      await __resetPostgresPoolForTests();
+    }
+  },
+);
+
+test(
+  'private story preview tokens resolve when valid and return null when unknown, revoked, or expired',
+  { skip: !connection },
+  async () => {
+    const pool = getPostgresPool();
+    const uid = randomUUID();
+    const storyId = `test_preview_${randomUUID()}`;
+    const slug = `preview-behavioral-${randomUUID()}`;
+    const actor = { uid, email: 'preview-test@example.test', role: 'admin' as const };
+    try {
+      await pool.query(
+        'INSERT INTO auth.users(id,raw_app_meta_data) VALUES($1,\'{"app_role":"admin"}\')',
+        [uid],
+      );
+      const draft: StoryDraft = {
+        id: storyId,
+        slug,
+        title: 'Fake preview behavioral fixture',
+        summary: 'Fake draft used to verify preview token lookup semantics.',
+        format: 'entry',
+        publishedAt: '2026-12-21',
+        eraLabel: 'Test era',
+        placeLabel: 'Isolated test DB',
+        body: [{ type: 'paragraph', text: 'Unpublished fake body paragraph.' }],
+        references: [],
+        tags: [],
+        relatedEntityIds: [],
+        contributors: [],
+      };
+      const saved = await saveStory(actor, draft, 0, 'Create fake preview draft');
+
+      // 1. Valid fake token resolves the saved revision.
+      const created = await createPreviewToken(actor, storyId, saved.revision, {
+        label: 'valid-fake',
+        ttlHours: 24,
+      });
+      const validHit = await readStoryPreviewByToken(created.token);
+      assert.ok(validHit !== null);
+      assert.equal(validHit.storyId, storyId);
+      assert.equal(validHit.slug, slug);
+      assert.equal(validHit.revision, saved.revision);
+      assert.equal(validHit.draft.title, draft.title);
+
+      // 2. Unknown fake token returns null.
+      assert.equal(await readStoryPreviewByToken(`unknown-fake-${randomUUID()}`), null);
+
+      // 3. Revoked-after-valid immediately stops resolving.
+      const revoked = await revokePreviewToken(actor, storyId, created.summary.id);
+      assert.equal(revoked.revoked, true);
+      assert.equal(await readStoryPreviewByToken(created.token), null);
+
+      // 4. Expired fake token returns null.
+      const expiring = await createPreviewToken(actor, storyId, saved.revision, {
+        label: 'expired-fake',
+        ttlHours: 1,
+      });
+      assert.ok((await readStoryPreviewByToken(expiring.token)) !== null);
+      await pool.query(
+        `UPDATE reference.story_preview_tokens
+         SET expires_at = now() - interval '1 minute'
+         WHERE id = $1::uuid`,
+        [expiring.summary.id],
+      );
+      assert.equal(await readStoryPreviewByToken(expiring.token), null);
     } finally {
       await __resetPostgresPoolForTests();
     }

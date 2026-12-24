@@ -1,13 +1,13 @@
 /**
- * Privacy policy page sections for the BlackStory website: scope, what the
- * site may process, explicit non-collection rules, optional location,
- * corrections intake, and the published contact.
+ * Privacy policy page sections for the BlackStory website and mobile app:
+ * scope, what the site and mobile app may process, explicit non-collection
+ * rules, optional location, corrections intake, and the published contact.
  *
- * Two speakers, kept distinct on purpose. The site states what the software does
- * ("the site never asks you to sign in"); Gerald Dagher states what he will and
- * will not do with what the software holds ("I do not sell them"). There is no
- * institution here, and an institutional "we" on a privacy page would be the one
- * lie a reader has no way to check.
+ * Two speakers, kept distinct on purpose. The site and app state what the
+ * software does ("the site never asks you to sign in"); Gerald Dagher states
+ * what he will and will not do with what the software holds ("I do not sell
+ * them"). There is no institution here, and an institutional "we" on a
+ * privacy page would be the one lie a reader has no way to check.
  */
 import React from 'react';
 import { SUPPORT_CONTACT } from '../../lib/config/contact';
@@ -22,6 +22,7 @@ const PAGE_SECTIONS: readonly {
 }[] = [
   { id: 'scope', label: 'Scope' },
   { id: 'web', label: 'Website' },
+  { id: 'mobile', label: 'Mobile app' },
   { id: 'not-collected', label: 'Not collected' },
   { id: 'location', label: 'Location' },
   { id: 'integrity', label: 'Abuse checks' },
@@ -62,10 +63,43 @@ const WEB_INVENTORY = [
   },
 ] as const;
 
+const MOBILE_INVENTORY = [
+  {
+    id: 'mobile-reading',
+    term: 'Public reading',
+    definition:
+      'The BlackStory mobile app (iOS and Android) requires no sign-in and carries no advertising, analytics, or attribution SDKs. Published records are fetched over HTTPS from BlackStory.',
+  },
+  {
+    id: 'mobile-location',
+    term: 'Optional "Near me" location',
+    definition:
+      'Asking for "Near me" requests optional "When In Use" location permission on your device. Coordinates stay strictly in memory on the phone and are never sent to BlackStory. Place labels resolve locally through Apple or Google operating-system geocoders. Background location, always-on location, and motion tracking are turned off.',
+  },
+  {
+    id: 'mobile-recent-searches',
+    term: 'Recent searches (SecureStore)',
+    definition:
+      'Recent search terms you enter in the mobile app are stored locally on the phone in the operating system’s encrypted key store (SecureStore) so your history stays on your device. Nothing in that store is sent to BlackStory for profiling or advertising.',
+  },
+  {
+    id: 'mobile-bookmarks',
+    term: 'Bookmarks and offline cache (SQLite)',
+    definition:
+      'Saved bookmarks, recently opened records, and cached catalog pages live in a local SQLite database on the phone. They stay on the device and are cleared when the app is uninstalled.',
+  },
+  {
+    id: 'mobile-map-tiles',
+    term: 'Map tiles and fonts (OpenFreeMap)',
+    definition:
+      'When the Explore basemap is shown, the mobile app requests public vector map tiles and font files directly from OpenFreeMap (tiles.openfreemap.org) to draw roads, water, and place labels.',
+  },
+] as const;
+
 const NOT_COLLECTED_RULES = [
-  'There are no user accounts. Nothing on this site asks you to make one.',
+  'There are no user accounts. Nothing on this site or in the mobile app asks you to make one.',
   'No advertising, no ad identifiers, and no tracking prompts.',
-  'I don’t sell personal information, and the site does no cross-context behavioral advertising.',
+  'I don’t sell personal information, and neither the site nor the mobile app does cross-context behavioral advertising.',
 ] as const;
 
 function InventoryLedger({
@@ -96,16 +130,17 @@ export function PrivacySections() {
     <>
       <ContentsList sections={PAGE_SECTIONS} />
 
-      <PageSection id="scope" title="BlackStory public website">
+      <PageSection id="scope" title="BlackStory website and mobile app">
         <p className="ds-trust-copy">
           This policy describes how BlackStory handles information on{' '}
-          <span className="ds-phrase-nowrap">blackstory.app</span>. It covers what the site does
-          now. It isn’t a promise about features that don’t exist yet.
+          <span className="ds-phrase-nowrap">blackstory.app</span> and in the BlackStory mobile app
+          (iOS and Android). It covers what the software does now. It isn’t a promise about features
+          that don’t exist yet.
         </p>
         <p className="ds-trust-copy">
           Data controller: <strong>Gerald Dagher</strong> (individual).
         </p>
-        <p className="ds-trust-meta">Last updated: August 2026</p>
+        <p className="ds-trust-meta">Last updated: December 2026</p>
       </PageSection>
 
       <PageSection id="web" title="What this site may process">
@@ -119,6 +154,14 @@ export function PrivacySections() {
           <Link href="/methodology">methodology</Link> and the{' '}
           <Link href="/corrections">corrections lane</Link>.
         </p>
+      </PageSection>
+
+      <PageSection id="mobile" title="BlackStory mobile app (iOS and Android)">
+        <p className="ds-trust-copy">
+          The native app reads the same public archive with no account and no tracking. Optional
+          location, recent searches, and saved bookmarks stay on your phone.
+        </p>
+        <InventoryLedger items={MOBILE_INVENTORY} label="Mobile app data inventory" />
       </PageSection>
 
       <PageSection id="not-collected" title="What I don’t collect">
@@ -135,9 +178,12 @@ export function PrivacySections() {
 
       <PageSection id="location" title="Location is never required">
         <p className="ds-trust-copy">
-          Location lookup starts only after you press a labeled control; the page never requests
-          device location automatically. You can always browse by state or search by place name
-          instead.
+          Location lookup starts only after you press a labeled control; neither the website nor the
+          mobile app requests device location automatically. On the website, lookup goes to the U.S.
+          Census Bureau public geocoder; in the mobile app, &ldquo;When In Use&rdquo; coordinates
+          stay on the phone and place labels resolve through Apple or Google operating-system
+          geocoders, never sent to BlackStory. You can always browse by state or search by place
+          name instead.
         </p>
       </PageSection>
 

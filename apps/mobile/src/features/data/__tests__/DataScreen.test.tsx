@@ -1,7 +1,10 @@
 /**
  * DataScreen smoke tests: web `/data` copy, fixture metrics, degraded Census, nav CTAs.
  */
+import * as Haptics from 'expo-haptics';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { space } from '@/ui';
 import { DataScreen } from '../DataScreen';
 
 const mockPush = jest.fn();
@@ -24,13 +27,14 @@ jest.mock('react-native-safe-area-context', () => {
 
 describe('DataScreen', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     mockPush.mockClear();
   });
 
   it('renders Data title and lede matching web intent', async () => {
     const { getByText } = await render(<DataScreen />);
     expect(getByText('Data behind the archive')).toBeTruthy();
-    expect(getByText(/The national census picture, plus published figures/)).toBeTruthy();
+    expect(getByText(/Core national figures from the Census and federal agencies/)).toBeTruthy();
   });
 
   it('draws the census share figure with its highest, lowest and latest readings', async () => {
@@ -42,31 +46,51 @@ describe('DataScreen', () => {
       ),
     ).toBeTruthy();
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
-    expect(getAllByText(/United States · 1900 to 2024/).length).toBeGreaterThan(0);
-    expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
+    expect(getAllByText(/United States · 1900 to 2025/).length).toBeGreaterThan(0);
+    expect(getByText(/United States \(federal\) · FY2014 to FY2025/)).toBeTruthy();
+    expect(getByText(/Bundled core figures \(12 series\) as of December 23, 2026/)).toBeTruthy();
+    expect(
+      getByText(
+        '2000: Census added multiracial reporting, creating a break in single-race series.',
+      ),
+    ).toBeTruthy();
     expect(queryByText('Census timeline not on this release yet')).toBeNull();
   });
 
-  it('opens every figure in Plain, with Numbers one tap away and its sources as the receipt', async () => {
+  it('shows each figure directly with an optional data table toggle and sources as the receipt', async () => {
     const { getAllByTestId, queryAllByTestId, getAllByLabelText } = await render(<DataScreen />);
-    const plain = getAllByLabelText(/^Plain, View of /);
-    expect(plain.length).toBeGreaterThan(0);
-    for (const segment of plain) {
-      expect(segment.props.accessibilityState).toEqual({ selected: true });
+    const toggles = getAllByTestId('data-figure-table-toggle');
+    expect(toggles.length).toBeGreaterThan(0);
+    for (const toggle of toggles) {
+      expect(toggle.props.accessibilityState).toEqual({ expanded: false });
     }
     expect(queryAllByTestId('data-figure-numbers')).toHaveLength(0);
-    expect(getAllByTestId('exhibit-receipt').length).toBe(plain.length);
+    expect(getAllByTestId('exhibit-receipt').length).toBe(toggles.length);
 
-    await fireEvent.press(getAllByLabelText(/^Numbers, View of /)[0]!);
+    await fireEvent.press(toggles[0]!);
     expect(getAllByTestId('data-figure-numbers')).toHaveLength(1);
     // The table speaks each value with its label.
-    // The first figure is the census share; its Numbers view lists every census.
+    // The first figure is the census share; its table lists every census.
     expect(getAllByLabelText('1790: 19.3% · 757,208')).toHaveLength(1);
     expect(getAllByLabelText('2020: 12.4% · 41,104,200')).toHaveLength(1);
   });
 
-  it('says the caution on comparisons once, with no status of its own data feed', async () => {
-    const { getAllByText, queryByText } = await render(<DataScreen />);
+  it('collapses the reading guide by default and expands to show the comparison caution once', async () => {
+    const { getAllByText, getByTestId, queryByTestId, queryByText } = await render(<DataScreen />);
+
+    expect(getByTestId('data-orientation-disclosure')).toBeTruthy();
+    expect(getByTestId('data-orientation-toggle').props.accessibilityState).toEqual({
+      expanded: false,
+    });
+    expect(queryByTestId('data-orientation-body')).toBeNull();
+    expect(queryByText(/don’t show that one caused the other/)).toBeNull();
+
+    await fireEvent.press(getByTestId('data-orientation-toggle'));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    expect(getByTestId('data-orientation-toggle').props.accessibilityState).toEqual({
+      expanded: true,
+    });
+    expect(getByTestId('data-orientation-body')).toBeTruthy();
     expect(getAllByText(/don’t show that one caused the other/)).toHaveLength(1);
     expect(queryByText(/single cause|prove a cause/)).toBeNull();
     expect(queryByText(/did not vanish/)).toBeNull();
@@ -76,6 +100,12 @@ describe('DataScreen', () => {
     expect(queryByText(/fixture/i)).toBeNull();
     expect(queryByText('Deferred')).toBeNull();
     expect(queryByText('Feed status')).toBeNull();
+  });
+
+  it('frames every data figure on an editorial plate and groups next-step links', async () => {
+    const { getAllByTestId, getByTestId } = await render(<DataScreen />);
+    expect(getAllByTestId('data-figure-plate').length).toBeGreaterThan(0);
+    expect(getByTestId('data-next-group')).toBeTruthy();
   });
 
   it('renders fixture wealth values in proportion bars', async () => {
@@ -114,7 +144,7 @@ describe('DataScreen', () => {
     expect(
       getByLabelText(/Lowest before the Act: Mississippi, 6\.7% before and 59\.8% after/),
     ).toBeTruthy();
-    await fireEvent.press(getByLabelText(`Numbers, View of ${title}`));
+    await fireEvent.press(getByLabelText(`View data table for ${title}`));
     expect(getAllByLabelText('Mississippi: 6.7% before · 59.8% after')).toHaveLength(1);
   });
 
@@ -132,12 +162,16 @@ describe('DataScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/methodology');
   });
 
-  it('shows a link to each figure section and presses one without error', async () => {
-    const { getByLabelText } = await render(<DataScreen />);
+  it('shows a horizontal jump rail for each figure section and fires selection haptic on tap', async () => {
+    const { getByLabelText, getByTestId } = await render(<DataScreen />);
+    const rail = getByTestId('data-jump-rail');
+    expect(rail.props.horizontal).toBe(true);
+    expect(StyleSheet.flatten(rail.props.contentContainerStyle).paddingRight).toBe(space['4']);
     for (const name of ['Population', 'Wealth', 'Housing', 'Justice', 'Health', 'Work', 'Voting']) {
       expect(getByLabelText(`${name} section`)).toBeTruthy();
     }
     // The scroll itself is checked on the simulator; jest has no layout to scroll to.
     await fireEvent.press(getByLabelText('Voting section'));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   });
 });

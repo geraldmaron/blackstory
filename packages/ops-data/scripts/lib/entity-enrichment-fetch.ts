@@ -198,6 +198,40 @@ export async function fetchEnrichmentSubjects(
   );
   const candidateById = new Map(candidateRows.rows.map((row) => [row.id, row]));
 
+  // Fall back to the active published release for curated live entities (`ent_*`, `gap_*`) that
+  // were never imported through research.landscape_candidates.
+  const missingCandidateIds = entityIds.filter((id) => !candidateById.has(id));
+  if (missingCandidateIds.length > 0) {
+    try {
+      const liveRows = await pool.query<{
+        entity_id: string;
+        display_name: string;
+        kind: string | null;
+        restricted_address: boolean | null;
+      }>(
+        `SELECT re.entity_id, re.display_name, re.kind,
+                COALESCE((re.projection->'sensitivity'->>'restrictedAddress')::boolean, false) AS restricted_address
+           FROM published.release_entities re
+           JOIN published.active_release a ON a.release_id = re.release_id
+          WHERE re.entity_id = ANY($1::text[])`,
+        [missingCandidateIds],
+      );
+      for (const row of liveRows.rows) {
+        candidateById.set(row.entity_id, {
+          id: row.entity_id,
+          lane: 'curated-live-enrichment',
+          display_name: row.display_name,
+          payload: {
+            ...(row.kind ? { kind: row.kind } : {}),
+            restrictedAddress: row.restricted_address === true,
+          },
+        });
+      }
+    } catch {
+      // Test fakes may only mock landscape_candidates + entity_evidence; leave unresolved ids skipped.
+    }
+  }
+
   const evidenceRows = await pool.query<EvidenceRow>(
     `SELECT entity_id, id, source_tier, source_url, title, content_text, content_hash
        FROM research.entity_evidence

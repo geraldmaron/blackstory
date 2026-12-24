@@ -1,6 +1,7 @@
 /**
  * Presentational EntitySessionNav — Previous / Random / Next labels and a11y.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { EntitySessionNav } from '../EntitySessionNav';
 
@@ -42,5 +43,7 @@ describe('EntitySessionNav', () => {
     expect(getByText('Random: on')).toBeTruthy();
     expect(getByLabelText('Random order: on')).toBeTruthy();
     expect(getByLabelText('Next random record')).toBeTruthy();
+    const kickerStyle = StyleSheet.flatten(getByText('Browse records').props.style);
+    expect(kickerStyle.fontSize).toBeGreaterThanOrEqual(11);
   });
 });

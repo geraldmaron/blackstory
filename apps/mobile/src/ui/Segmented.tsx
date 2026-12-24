@@ -4,8 +4,13 @@
  */
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { triggerSelectionHaptic } from '@/lib/haptics';
+
 import { Text } from './Text';
 import { CHROME_MAX_FONT_SCALE, MIN_TOUCH_TARGET, radius, space, useThemeColors } from './tokens';
+
+const SEGMENT_VISUAL_HEIGHT = 30;
+const SEGMENT_HIT_SLOP = Math.max(0, Math.ceil((MIN_TOUCH_TARGET - SEGMENT_VISUAL_HEIGHT) / 2));
 
 export type SegmentedOption<T extends string> = {
   readonly id: T;
@@ -44,14 +49,21 @@ export function Segmented<T extends string>({
             accessibilityRole="button"
             accessibilityLabel={`${option.label}, ${accessibilityLabel}`}
             accessibilityState={{ selected }}
-            onPress={() => onChange(option.id)}
+            hitSlop={SEGMENT_HIT_SLOP}
+            onPress={() => {
+              if (option.id !== value) {
+                triggerSelectionHaptic();
+              }
+              onChange(option.id);
+            }}
             style={[styles.segment, selected ? { backgroundColor: theme.ink } : undefined]}
             testID={testID ? `${testID}-${option.id}` : undefined}
           >
             <Text
-              variant="bodyEmphasis"
+              variant="caption"
               colorRole={selected ? 'inverseInk' : 'ink'}
               maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+              style={styles.label}
             >
               {option.label}
             </Text>
@@ -67,14 +79,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.full,
+    padding: 2,
     overflow: 'hidden',
   },
   segment: {
-    minHeight: MIN_TOUCH_TARGET,
-    minWidth: MIN_TOUCH_TARGET * 1.5,
-    paddingHorizontal: space['4'],
+    minHeight: 30,
+    minWidth: 52,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  label: {
+    fontWeight: '600',
   },
 });

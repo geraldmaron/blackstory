@@ -1,0 +1,37 @@
+{
+  "id": "illusion-transmitter",
+  "entityIds": [
+    "inv_thomas_illusion_transmitter"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Valerie L. Thomas used a curved mirror to form an image of an object in space, sent that image by television signal, and used a second curved mirror far away to form it again as an illusion standing in front of the mirror.",
+  "citation": {
+    "label": "Valerie L. Thomas, US patent 4,229,761 (1980)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US4229761A/en"
+  },
+  "note": "The mirrors are cut in half, and the two stations, which could be far apart, are drawn side by side. The stands are ours; the patent leaves them out. Two light paths stand in for many. The outlined cube marks where the patent says a viewer sees the illusion. It is not a solid object.",
+  "videoFile": "illusion-transmitter.mp4",
+  "posterStepId": "illusion",
+  "videoAriaLabel": "Light from a cube reflecting off a curved mirror into a camera, a signal passing to a second station, and an outlined cube appearing in front of a second mirror",
+  "steps": [
+    {
+      "id": "capture",
+      "title": "Capture",
+      "caption": "Light from the cube, in copper, reflects from the curved mirror and comes together at the camera. The image there is smaller than the cube and upside down."
+    },
+    {
+      "id": "transmit",
+      "title": "Transmit",
+      "caption": "The camera’s signal goes through a processor to a transmitter and on to the second station. There, another processor passes it up to a projector."
+    },
+    {
+      "id": "illusion",
+      "title": "Illusion",
+      "caption": "The projector sends the upside-down image to the second mirror. The reflected light comes together farther out, where a viewer sees an upright illusion of the cube."
+    }
+  ]
+}

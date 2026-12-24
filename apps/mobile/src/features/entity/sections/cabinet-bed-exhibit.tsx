@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { cabinetBed as exhibit } from '@repo/public-contracts/cabinet-bed';
-import { ExhibitFrame, Image, Receipt, Segmented, Text, space, useReduceMotion } from '@/ui';
+import { ExhibitFrame, Receipt, Segmented, Text, useReduceMotion } from '@/ui';
 import { CitationLink } from '../CitationLink';
 import { EntityEditionPanel } from '../EntityEditionPanel';
+import { SchematicStepDeck, type SchematicStepSlide } from './schematic-exhibit';
 
 const stills = {
   desk: require('../../../../assets/exhibits/cabinet-bed/desk.webp'),
@@ -18,7 +19,9 @@ function CabinetBedFilm({ onFailure }: { onFailure: () => void }) {
     require('../../../../assets/exhibits/cabinet-bed/cabinet-bed.mp4'),
     (video) => {
       video.muted = true;
+      video.loop = true;
       video.audioMixingMode = 'mixWithOthers';
+      video.play();
     },
   );
   useEventListener(player, 'statusChange', ({ status }) => {
@@ -29,6 +32,7 @@ function CabinetBedFilm({ onFailure }: { onFailure: () => void }) {
       player={player}
       nativeControls
       contentFit="contain"
+      {...(Platform.OS === 'android' ? { surfaceType: 'textureView' as const } : {})}
       accessibilityLabel="Goode’s desk unfolding into a bed"
       style={styles.film}
     />
@@ -41,9 +45,13 @@ export function CabinetBedExhibit({ isOnline }: { isOnline: boolean }) {
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<'animation' | 'steps'>('animation');
   const still = reduced || failed;
-  // Fractional image heights can leave iOS a fraction of a point short of the last caption line.
-  const [width, setWidth] = useState(0);
-  const stillRatio = width ? width / Math.round((width * 9) / 16) : 16 / 9;
+  const slides: SchematicStepSlide[] = exhibit.steps.map(({ id, title, caption }) => ({
+    id,
+    title,
+    caption,
+    source: stills[id],
+  }));
+
   return (
     <EntityEditionPanel kicker={exhibit.label} title={exhibit.title} testID="cabinet-bed-exhibit">
       <Text variant="editorial">{exhibit.description}</Text>
@@ -72,20 +80,7 @@ export function CabinetBedExhibit({ isOnline }: { isOnline: boolean }) {
         }
       >
         {still || mode === 'steps' ? (
-          <View style={styles.steps} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-            {exhibit.steps.map(({ id, title, caption }) => (
-              <View key={id} style={styles.step}>
-                <Image
-                  source={stills[id]}
-                  alt={title}
-                  aspectRatio={stillRatio}
-                  contentFit="contain"
-                  fallback={{ shape: 'book', kindLabel: 'Diagram' }}
-                />
-                <Text variant="bodySmall">{caption}</Text>
-              </View>
-            ))}
-          </View>
+          <SchematicStepDeck exhibitTitle="Cabinet bed" steps={slides} reducedMotion={reduced} />
         ) : (
           <CabinetBedFilm onFailure={() => setFailed(true)} />
         )}
@@ -96,6 +91,4 @@ export function CabinetBedExhibit({ isOnline }: { isOnline: boolean }) {
 
 const styles = StyleSheet.create({
   film: { width: '100%', aspectRatio: 16 / 9 },
-  steps: { gap: space['4'] },
-  step: { gap: space['2'] },
 });

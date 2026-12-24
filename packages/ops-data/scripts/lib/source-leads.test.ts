@@ -14,6 +14,7 @@ import {
   quotedFacts,
   rankLeads,
   searchQuery,
+  sourceLibraryLeadTargets,
   suppliedLeads,
 } from './source-leads.ts';
 
@@ -179,4 +180,102 @@ test('supplied search results are leads keyed by row, ranked like any other', ()
     ),
     ['https://www.nps.gov/people/ida-b-wells.htm', 'https://example.org/x'],
   );
+});
+
+test('sourceLibraryLeadTargets excludes already-used hosts and boosts unused fit collections in rankLeads', () => {
+  const georgiaHostsAfterUse = encyclopediaHosts('Georgia', [
+    'https://www.georgiaencyclopedia.org/articles/history-archaeology/black-legislators-during-reconstruction/',
+  ]);
+  assert.equal(new Set(georgiaHostsAfterUse).has('www.georgiaencyclopedia.org'), false);
+
+  const { targets, preferredHosts, usedHosts } = sourceLibraryLeadTargets(
+    [
+      {
+        policyId: 'collection-house-historian-baic',
+        policyVersion: '1',
+        collection: 'U.S. House Historian: Black Americans in Congress',
+        organizationId: 'org_house',
+        publisher: 'U.S. House Historian',
+        domains: ['history.house.gov'],
+        matchReasons: [],
+        guidance: {
+          schemaVersion: '1.0.0',
+          subjects: ['Black political history', 'Reconstruction'],
+          geography: ['United States'],
+          periods: ['Reconstruction'],
+          documentTypes: ['historical_compilation'],
+          searchMethods: ['Search Biographical Directory.'],
+          suitableEvidenceNeeds: ['record_fact', 'biographical_fact'],
+          limitations: [],
+          provenance: ['https://history.house.gov/'],
+          accessConditions: 'Public.',
+          preservationConditions: 'Federal.',
+          reviewStatus: 'reviewed',
+          reviewedAt: '2026-12-22T14:00:00Z',
+          reviewedBy: 'test',
+        },
+        claimFitness: [
+          {
+            sourceClass: 'historical_compilation',
+            claimClass: 'record_fact',
+            fitness: 'authoritative',
+            limitations: [],
+          },
+        ],
+      },
+      {
+        policyId: 'collection-new-georgia-encyclopedia',
+        policyVersion: '1',
+        collection: 'New Georgia Encyclopedia',
+        organizationId: 'org_nge',
+        publisher: 'New Georgia Encyclopedia',
+        domains: ['www.georgiaencyclopedia.org'],
+        matchReasons: [],
+        guidance: {
+          schemaVersion: '1.0.0',
+          subjects: ['Georgia history', 'Reconstruction'],
+          geography: ['Georgia'],
+          periods: ['Reconstruction'],
+          documentTypes: ['institutional_biography'],
+          searchMethods: ['Search Georgia entries.'],
+          suitableEvidenceNeeds: ['record_fact', 'biographical_fact'],
+          limitations: [],
+          provenance: ['https://www.georgiaencyclopedia.org/'],
+          accessConditions: 'Public.',
+          preservationConditions: 'Copyrighted.',
+          reviewStatus: 'reviewed',
+          reviewedAt: '2026-12-22T14:00:00Z',
+          reviewedBy: 'test',
+        },
+        claimFitness: [
+          {
+            sourceClass: 'encyclopedia_reference',
+            claimClass: 'record_fact',
+            fitness: 'strong',
+            limitations: [],
+          },
+        ],
+      },
+    ],
+    {
+      assertionClasses: ['record_fact'],
+      usedUrls: ['https://www.georgiaencyclopedia.org/articles/jefferson-long'],
+      state: 'Georgia',
+    },
+  );
+
+  assert.deepEqual(
+    targets.map((t) => t.policyId),
+    ['collection-house-historian-baic'],
+  );
+  const ranked = rankLeads(
+    [
+      lead('https://www.georgiaencyclopedia.org/articles/jefferson-long-2', 'Jefferson Long'),
+      lead('https://history.house.gov/People/Detail/17121', 'Jefferson Long'),
+    ],
+    { displayName: 'Jefferson Long' },
+    false,
+    { preferredHosts, usedHosts },
+  );
+  assert.equal(ranked[0]?.url, 'https://history.house.gov/People/Detail/17121');
 });

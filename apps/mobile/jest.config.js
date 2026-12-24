@@ -20,10 +20,18 @@ module.exports = {
     // added a line here, which is a mirror of the package's own exports map and drifts the same
     // way every other mirror in this repo has.
     '^@repo/public-contracts/(.+)$': path.join(publicContractsSrc, '$1.ts'),
+    '^@repo/domain/presidents$': path.resolve(
+      __dirname,
+      '../../packages/domain/src/presidents/index.ts',
+    ),
     // file: linked public-contracts has no nested node_modules in CI; resolve zod from mobile.
     '^zod$': require.resolve('zod'),
     // Expo Video patches its native player prototype on import, including on non-video records.
     '^expo-video$': path.join(__dirname, 'test/mocks/expo-video.js'),
+    // Haptics, SF Symbols, and CoreLocation have no native runtime under Jest; suites override per case.
+    '^expo-haptics$': path.join(__dirname, 'test/mocks/expo-haptics.js'),
+    '^expo-location$': path.join(__dirname, 'test/mocks/expo-location.js'),
+    '^expo-symbols$': path.join(__dirname, 'test/mocks/expo-symbols.js'),
     // Reanimated boots a native Worklets runtime on import, which does not exist under Jest.
     '^react-native-reanimated$': path.join(__dirname, 'test/mocks/react-native-reanimated.js'),
     // MapLibre ships untransformed native-component modules, so importing it under Jest throws

@@ -27,11 +27,49 @@ test('the association keeps web API routes out of the app', () => {
   const [detail] = aasa.applinks.details;
   assert.equal(detail?.appID, '4Q2XU7D33G.app.blackstory.mobile');
   assert.deepEqual(detail?.paths, [...UNIVERSAL_LINK_PATHS]);
-  for (const excluded of ['/search/api/*', '/corrections/api/*', '/submit/api/*']) {
+  for (const excluded of [
+    '/search/api/*',
+    '/corrections/api/*',
+    '/submit/api/*',
+    '/history/api/*',
+    '/locate/api/*',
+  ]) {
     assert.ok(
       detail?.paths.includes(`NOT ${excluded}`),
       `${excluded} must be excluded from universal links`,
     );
+  }
+  const paths = detail?.paths ?? [];
+  assert.ok(
+    paths.indexOf('NOT /history/api/*') < paths.indexOf('/history/*'),
+    'NOT /history/api/* must precede /history/* in AASA order',
+  );
+  assert.ok(
+    paths.indexOf('NOT /corrections/api/*') < paths.indexOf('/corrections/*'),
+    'NOT /corrections/api/* must precede /corrections/* in AASA order',
+  );
+  for (const expected of [
+    '/archive',
+    '/records',
+    '/data',
+    '/law',
+    '/law/*',
+    '/books',
+    '/books/*',
+    '/memorial',
+    '/presidents',
+    '/presidents/*',
+    '/themes',
+    '/themes/*',
+    '/faq',
+    '/privacy',
+    '/terms',
+    '/support',
+    '/submit',
+    '/corrections',
+    '/corrections/*',
+  ]) {
+    assert.ok(paths.includes(expected), `${expected} must be included in universal links`);
   }
 });
 

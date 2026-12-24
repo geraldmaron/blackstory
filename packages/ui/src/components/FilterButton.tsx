@@ -29,7 +29,7 @@ export function FilterButton({
       aria-haspopup="dialog"
       {...rest}
     >
-      <span>{children}</span>
+      <span className="ds-filter-button__label">{children}</span>
       {count > 0 ? (
         <span className="ds-filter-button__count">
           {count}

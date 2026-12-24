@@ -27,7 +27,7 @@ export const metadata: Metadata = buildStaticPageMetadata({
   path: '/presidents',
   title: 'Presidents',
   description:
-    'Every U.S. president, ordered from most recent to oldest, evaluated across 12 documented impact vectors on Black Americans with transparent scoring calculus and primary sources.',
+    'Every U.S. president, ordered from most recent to oldest, evaluated across 12 documented impact areas on Black Americans with transparent scoring calculus and primary sources.',
 });
 
 export default async function PresidentsPage() {
@@ -55,7 +55,7 @@ export default async function PresidentsPage() {
 
   return (
     <main id="main" className="bs-surface bs-surface--obsidian">
-      <header className="bs-opener">
+      <header className="bs-opener bs-opener--compact">
         <div className="bs-opener__inner">
           <p className="bs-kicker">
             <FontAwesomeIcon
@@ -63,20 +63,17 @@ export default async function PresidentsPage() {
               className="bs-ico bs-ico--copper"
               aria-hidden="true"
             />
-            <span>Presidential Archive · Most Recent to Oldest</span>
+            <span>Presidential Archive</span>
           </p>
           <h1 className="bs-opener__title">Presidents</h1>
           <p className="bs-opener__lede">
-            Every U.S. president evaluated across 12 documented impact vectors affecting Black
-            Americans: freedom, voting, civil rights, policing and incarceration, courts, housing
-            and land, education and HBCUs, labor, federal funding, military protection, executive
-            representation, and health. Every score is transparent, un-cancelled, and linked to
-            primary sources.
+            Every U.S. president evaluated across 12 documented areas affecting Black Americans,
+            with un-cancelled advances and harms linked to primary sources.
           </p>
           <div className="bs-opener__meta">
-            <span>{items.length} documented presidents</span>
-            <span>{IMPACT_VECTORS.length} impact vectors</span>
-            <span>{totalCitedActs} sourced vector assessments</span>
+            <span>{items.length} presidents</span>
+            <span>{IMPACT_VECTORS.length} impact areas</span>
+            <span>{totalCitedActs} sourced assessments</span>
             <span>
               {totalEnslavers} enslaved people ({inOfficeEnslavers} in office)
             </span>
@@ -85,17 +82,6 @@ export default async function PresidentsPage() {
       </header>
       <div className="bs-dissolve" aria-hidden="true" />
       <div className="bs-folio">
-        <div className="bs-folio__bar">
-          <span className="bs-kicker bs-kicker--light" style={{ margin: 0 }}>
-            Presidential Impact Index
-          </span>
-          <div className="bs-folio__bar-meta">
-            <span>Most recent first</span>
-            <span aria-hidden="true">·</span>
-            <span>{items.length} presidents</span>
-          </div>
-        </div>
-
         <div className="bs-folio__layout bs-folio__layout--wide">
           {items.length === 0 ? (
             <Notice tone="note" title="No president entries are available right now">

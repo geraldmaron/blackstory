@@ -22,8 +22,9 @@ import {
 import { fetchLocateByAddress } from '../../lib/geocode/locate-client';
 import type { ExploreMapFeature } from '../../lib/map-experience/build-explore-map-source';
 import {
-  EXPLORE_RADIUS_PRESETS,
+  ARCHIVE_RADIUS_PRESETS,
   exploreRadiusPresetById,
+  type ExploreRadiusPreset,
   type ExploreRadiusPresetId,
 } from '../../lib/map-experience/explore-place-radius';
 import {
@@ -63,6 +64,16 @@ export type PlaceControlProps = {
   readonly className?: string;
   /** States and towns to offer while typing (`place-suggest.ts`); without it, none are. */
   readonly suggestPlace?: (typed: string) => readonly PlaceSuggestion[];
+  /** Custom in-memory record suggestions (used by `/archive` over the NightStage feed). */
+  readonly suggestRecords?: ((typed: string) => readonly CatalogRecordSuggestion[]) | undefined;
+  /** Radius chips to show when `placed` is true (defaults to 1 mi, 5 mi, 25 mi, 50 mi, Any). */
+  readonly radiusPresets?: readonly ExploreRadiusPreset[];
+  /** External alert text (such as a geolocation error), always rendered with `role="alert"`. */
+  readonly alertMessage?: string | null;
+  /** External polite status text (such as "Finding your location..."). */
+  readonly statusMessage?: string | null;
+  /** Omit the privacy disclosure in compact map overlay bars where vertical room is tight. */
+  readonly compact?: boolean;
 };
 
 type Status =
@@ -91,6 +102,11 @@ export function PlaceControl({
   offersRecords = true,
   className,
   suggestPlace,
+  suggestRecords,
+  radiusPresets = ARCHIVE_RADIUS_PRESETS,
+  alertMessage = null,
+  statusMessage = null,
+  compact = false,
 }: PlaceControlProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -107,10 +123,11 @@ export function PlaceControl({
   }, [autoFocus]);
 
   const deferred = useDeferredValue(query);
-  const suggestions = useMemo(
-    () => (deferred.trim().length < 2 ? [] : suggestCatalogRecords(deferred, catalogFeatures, 5)),
-    [deferred, catalogFeatures],
-  );
+  const suggestions = useMemo(() => {
+    if (deferred.trim().length < 2) return [];
+    if (suggestRecords) return suggestRecords(deferred);
+    return suggestCatalogRecords(deferred, catalogFeatures, 5);
+  }, [deferred, catalogFeatures, suggestRecords]);
   const areas = useMemo(
     () => (suggestPlace ? suggestPlace(deferred) : []),
     [deferred, suggestPlace],
@@ -155,7 +172,9 @@ export function PlaceControl({
       return;
     }
     // A record named exactly is grounded in published coordinates: no geocoder round trip.
-    const exact = suggestCatalogRecords(text, catalogFeatures, 1)[0];
+    const exact = (
+      suggestRecords ? suggestRecords(text) : suggestCatalogRecords(text, catalogFeatures, 1)
+    )[0];
     if (exact && exact.displayName.toLowerCase() === text.toLowerCase()) {
       pickRecord(exact);
       return;
@@ -195,9 +214,11 @@ export function PlaceControl({
   }
 
   const loading = status.kind === 'loading';
+  const resolvedAlert = status.kind === 'error' ? status.message : alertMessage;
+  const resolvedStatus = loading ? 'Looking up that place...' : (statusMessage ?? '');
 
   return (
-    <div className={cx('ds-place', className)}>
+    <div className={cx('ds-place', compact && 'ds-place--compact', className)}>
       <form
         className="ds-place__field"
         role="search"
@@ -383,8 +404,14 @@ export function PlaceControl({
       ) : null}
 
       <p className="ds-place__status" id={statusId} role="status" aria-live="polite">
-        {loading ? 'Looking up that place…' : status.kind === 'error' ? status.message : ''}
+        {resolvedStatus}
       </p>
+
+      {resolvedAlert ? (
+        <p className="ds-place__alert" role="alert">
+          {resolvedAlert}
+        </p>
+      ) : null}
 
       {placed ? (
         <Segmented
@@ -392,7 +419,7 @@ export function PlaceControl({
           label="Distance from the place"
           name="explore-radius"
           value={radiusId}
-          options={EXPLORE_RADIUS_PRESETS.map((preset) => ({
+          options={radiusPresets.map((preset) => ({
             value: preset.id,
             label: preset.id === 'all' ? 'Any' : preset.label,
           }))}
@@ -400,14 +427,16 @@ export function PlaceControl({
         />
       ) : null}
 
-      <details className="ds-place__privacy">
-        <summary>How location works</summary>
-        <p>
-          Your device location is asked for only when you press a locate button, and it stays in
-          this browser. A typed place goes to the U.S. Census geocoder to find its state, county and
-          city, then is discarded.
-        </p>
-      </details>
+      {compact ? null : (
+        <details className="ds-place__privacy">
+          <summary>How location works</summary>
+          <p>
+            Your device location is asked for only when you press a locate button, and it stays in
+            this browser. A typed place goes to the U.S. Census geocoder to find its state, county
+            and city, then is discarded.
+          </p>
+        </details>
+      )}
     </div>
   );
 }

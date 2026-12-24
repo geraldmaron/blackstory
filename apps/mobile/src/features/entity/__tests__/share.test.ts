@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { Share } from 'react-native';
 import { buildCanonicalEntityUrl, CANONICAL_WEB_ORIGIN, shareEntity } from '../share';
 
@@ -23,10 +24,11 @@ describe('buildCanonicalEntityUrl', () => {
 
 describe('shareEntity', () => {
   afterEach(() => {
+    jest.clearAllMocks();
     jest.restoreAllMocks();
   });
 
-  it('shares the canonical https URL, never a blackstory:// deep link', async () => {
+  it('shares the canonical https URL in plain prose with zero em dashes and triggers haptics', async () => {
     const spy = jest
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: Share.sharedAction } as never);
@@ -34,23 +36,32 @@ describe('shareEntity', () => {
     expect(result).toBe('shared');
     const [payload] = spy.mock.calls[0]!;
     expect(payload.url).toBe('https://blackstory.app/entity/ent_valid_001');
-    expect(payload.message).toContain('https://blackstory.app/entity/ent_valid_001');
+    expect(payload.message).toBe('Valid Entity\nhttps://blackstory.app/entity/ent_valid_001');
+    expect(payload.message).not.toContain('—');
     expect(payload.url).not.toMatch(/^blackstory:/);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+      Haptics.NotificationFeedbackType.Success,
+    );
   });
 
-  it('reports invalid-id without calling Share.share for an unvalidatable id', async () => {
+  it('reports invalid-id without calling Share.share or haptics for an unvalidatable id', async () => {
     const spy = jest
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: Share.sharedAction } as never);
     const result = await shareEntity('../bad', 'Bad');
     expect(result).toBe('invalid-id');
     expect(spy).not.toHaveBeenCalled();
+    expect(Haptics.impactAsync).not.toHaveBeenCalled();
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   });
 
-  it('reports dismissed when the user dismisses the share sheet', async () => {
+  it('reports dismissed when the user dismisses the share sheet without firing success haptic', async () => {
     jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction } as never);
     const result = await shareEntity('ent_valid_001', 'Valid Entity');
     expect(result).toBe('dismissed');
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   });
 
   it('reports unavailable rather than throwing when Share.share rejects', async () => {

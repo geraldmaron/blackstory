@@ -36,6 +36,8 @@ export type LedgerRowProps = {
   readonly showChevron?: boolean;
   /** Secondary trailing action (e.g. Show on map). */
   readonly secondaryAction?: ReactNode;
+  /** Compact density for grouped collection/navigation menus. */
+  readonly density?: 'default' | 'compact';
 };
 
 export function LedgerRow({
@@ -51,8 +53,10 @@ export function LedgerRow({
   showDivider = true,
   showChevron = false,
   secondaryAction,
+  density = 'default',
 }: LedgerRowProps) {
   const theme = useThemeColors();
+  const compact = density === 'compact';
   // Clamps grow with the OS text size; see `large-type.ts`.
   const { fontScale } = useWindowDimensions();
   const label =
@@ -64,27 +68,33 @@ export function LedgerRow({
     (showChevron && onPress ? (
       <Ionicons
         name="chevron-forward"
-        size={18}
+        size={compact ? 15 : 18}
         color={theme.inkMuted}
         accessibilityElementsHidden
       />
     ) : null);
 
   const content = (
-    <View style={styles.row}>
+    <View style={[styles.row, compact ? styles.rowCompact : null]}>
       {indexLabel ? (
         <Text variant="meta" colorRole="inkSubtle" style={styles.index}>
           {indexLabel}
         </Text>
       ) : null}
-      {leading ? <View style={styles.leading}>{leading}</View> : null}
-      <View style={styles.textColumn}>
+      {leading ? (
+        <View style={[styles.leading, compact ? styles.leadingCompact : null]}>{leading}</View>
+      ) : null}
+      <View style={[styles.textColumn, compact ? styles.textColumnCompact : null]}>
         {slug ? (
           <Text variant="meta" colorRole="inkMuted" numberOfLines={linesForFontScale(1, fontScale)}>
             {slug}
           </Text>
         ) : null}
-        <Text variant="bodyEmphasis" numberOfLines={linesForFontScale(2, fontScale, 4)}>
+        <Text
+          variant={compact ? 'bodySmall' : 'bodyEmphasis'}
+          style={compact ? styles.compactTitle : undefined}
+          numberOfLines={linesForFontScale(2, fontScale, 4)}
+        >
           {title}
         </Text>
         {summary ? (
@@ -96,14 +106,18 @@ export function LedgerRow({
           <Text
             variant="caption"
             colorRole="inkMuted"
-            numberOfLines={linesForFontScale(2, fontScale, 4)}
+            numberOfLines={linesForFontScale(compact ? 1 : 2, fontScale, 4)}
           >
             {summary}
           </Text>
         ) : null}
         {secondaryAction ? <View style={styles.secondary}>{secondaryAction}</View> : null}
       </View>
-      {trailingContent ? <View style={styles.trailing}>{trailingContent}</View> : null}
+      {trailingContent ? (
+        <View style={[styles.trailing, compact ? styles.trailingCompact : null]}>
+          {trailingContent}
+        </View>
+      ) : null}
     </View>
   );
 
@@ -118,6 +132,7 @@ export function LedgerRow({
           android_ripple={{ color: theme.border }}
           style={({ pressed }) => [
             styles.pressable,
+            compact ? styles.pressableCompact : null,
             // Press steps down the Archive Paper ladder (surface → surfacePressed).
             { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
           ]}
@@ -125,7 +140,10 @@ export function LedgerRow({
           {content}
         </Pressable>
       ) : (
-        <View accessibilityLabel={label} style={styles.pressable}>
+        <View
+          accessibilityLabel={label}
+          style={[styles.pressable, compact ? styles.pressableCompact : null]}
+        >
           {content}
         </View>
       )}
@@ -141,10 +159,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['3'],
     paddingVertical: space['2'],
   },
+  pressableCompact: {
+    paddingVertical: 7,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: space['2'],
+  },
+  rowCompact: {
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  leadingCompact: {
+    paddingTop: 0,
+  },
+  textColumnCompact: {
+    gap: 1,
+  },
+  compactTitle: {
+    fontWeight: '600',
+  },
+  trailingCompact: {
+    paddingTop: 0,
   },
   index: {
     minWidth: 28,

@@ -3,7 +3,9 @@
  * non-color checkmark mark, fact strips. BottomSheetFlatList is mocked as a
  * passthrough FlatList host for RNTL.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { themeColors } from '@/ui';
 
 jest.mock('@gorhom/bottom-sheet', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -70,7 +72,7 @@ describe('ExploreRecordsRail', () => {
       />,
     );
     expect(getByTestId('explore-records-rail')).toBeTruthy();
-    expect(getByText('Pull up for places')).toBeTruthy();
+    expect(getByText(/History, pinned to/)).toBeTruthy();
     expect(getByLabelText(/Nearby, 1 pinned/)).toBeTruthy();
     expect(getByLabelText(/Howard Theatre/)).toBeTruthy();
   });
@@ -87,7 +89,7 @@ describe('ExploreRecordsRail', () => {
     // Screen readers still hear the full count on the header…
     expect(getByLabelText('Nearby, 1 nearby, 1,365 in release')).toBeTruthy();
     // …but the visible invite is place-forward (count lives in the floating mast).
-    expect(getByText('Pull up for places')).toBeTruthy();
+    expect(getByText(/History, pinned to/)).toBeTruthy();
     expect(queryByText('1 · 1,365 in release')).toBeNull();
   });
 
@@ -151,6 +153,97 @@ describe('ExploreRecordsRail', () => {
     ).toBeNull();
     const row = getByLabelText(/Howard Theatre/);
     expect(row.props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
+  });
+
+  it('shows the live place count and pull-up invite alongside Full map and wires both controls', async () => {
+    const onExpandSheet = jest.fn();
+    const onExpandMap = jest.fn();
+    const { getByLabelText, getByTestId, getByText } = await render(
+      <ExploreRecordsRail
+        features={[feature('ent_a', 'Howard Theatre'), feature('ent_b', 'Lincoln Theatre')]}
+        onSelect={() => undefined}
+        onExpandSheet={onExpandSheet}
+        onExpandMap={onExpandMap}
+      />,
+    );
+
+    expect(getByText(/History, pinned to/)).toBeTruthy();
+    expect(getByText(/2 places of Black American history/)).toBeTruthy();
+    expect(getByTestId('explore-map-expand')).toBeTruthy();
+
+    await fireEvent.press(getByLabelText('Pull up for places'));
+    expect(onExpandSheet).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(getByTestId('explore-map-expand'));
+    expect(onExpandMap).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Nearby with mileage pills for sited records and Also on the record in [Place] with no mileage for city/county', async () => {
+    const sited = feature('ent_site', 'Hayti Heritage Center');
+    const city = feature('ent_city', 'Durham Civic Record');
+    const { getByText, getByTestId, getAllByTestId, getByLabelText } = await render(
+      <ExploreRecordsRail
+        features={[sited, city]}
+        spatialAnchor={{
+          lat: 35.994,
+          lng: -78.8986,
+          label: 'Durham, NC',
+          kind: 'device',
+          city: 'Durham',
+          statePostalCode: 'NC',
+        }}
+        distanceByEntityId={new Map([['ent_site', '0.4 mi']])}
+        distanceA11yByEntityId={new Map([['ent_site', '0.4 miles away']])}
+        alsoInPlaceStartIndex={1}
+        alsoInPlaceHeading="Also on the record in Durham, NC"
+        onSelect={() => undefined}
+      />,
+    );
+
+    expect(getByText('Nearby · Durham, NC')).toBeTruthy();
+    expect(getByTestId('explore-also-in-place-header')).toBeTruthy();
+    expect(getByText('Also on the record in Durham, NC')).toBeTruthy();
+    // Only the sited record gets a distance pill.
+    const pills = getAllByTestId('explore-record-distance', { includeHiddenElements: true });
+    expect(pills).toHaveLength(1);
+    expect(pills[0]).toHaveTextContent('0.4 mi');
+    expect(getByLabelText(/Hayti Heritage Center/).props.accessibilityLabel).toContain(
+      '0.4 miles away',
+    );
+    expect(getByLabelText(/Durham Civic Record/).props.accessibilityLabel).not.toContain('miles');
+    const pillStyle = StyleSheet.flatten(pills[0]!.props.style);
+    expect(pillStyle.borderColor).toBe(themeColors.light.accent);
+    expect(pillStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+  });
+
+  it('frames row kind emblems in a 34x34 warm tinted tile and shows quiet inline evidence without bars', async () => {
+    const { getAllByTestId, getByText, queryByLabelText } = await render(
+      <ExploreRecordsRail
+        features={[feature('ent_a', 'Howard Theatre'), feature('ent_b', 'Lincoln Theatre')]}
+        selectedId="ent_a"
+        onSelect={() => undefined}
+      />,
+    );
+    const tiles = getAllByTestId('explore-record-kind-tile', { includeHiddenElements: true });
+    expect(tiles).toHaveLength(2);
+    const selectedStyle = StyleSheet.flatten(tiles[0]!.props.style);
+    const unselectedStyle = StyleSheet.flatten(tiles[1]!.props.style);
+    expect(selectedStyle.width).toBe(34);
+    expect(selectedStyle.height).toBe(34);
+    expect(selectedStyle.borderColor).toBe(themeColors.light.accent);
+    expect(selectedStyle.borderWidth).toBe(1);
+    expect(selectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(unselectedStyle.borderColor).toBe(themeColors.light.border);
+    expect(unselectedStyle.borderWidth).toBe(1);
+    expect(unselectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+
+    const evidenceLines = getAllByTestId('explore-record-evidence-line', {
+      includeHiddenElements: true,
+    });
+    expect(evidenceLines).toHaveLength(2);
+    expect(evidenceLines[0]).toHaveTextContent(/Well evidenced · 2 sources/);
+    expect(getByText('Howard Theatre')).toBeTruthy();
+    expect(queryByLabelText(/^Evidence:/)).toBeNull();
   });
 });
 

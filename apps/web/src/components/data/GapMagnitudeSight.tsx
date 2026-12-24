@@ -25,6 +25,8 @@ export function GapMagnitudeSight({ series }: { readonly series: DataPageRacePai
   // compare by length on one scale. Capped so a very large ratio stays legible.
   const unitCount = Math.min(Math.ceil(ratio), 24);
   const primaryIsLarger = series.primary.value >= series.comparison.value;
+  const larger = primaryIsLarger ? series.primary : series.comparison;
+  const smaller = primaryIsLarger ? series.comparison : series.primary;
   const groups = [
     { point: series.primary, units: primaryIsLarger ? ratio : 1, tone: 'hi' as const },
     { point: series.comparison, units: primaryIsLarger ? 1 : ratio, tone: 'lo' as const },
@@ -35,7 +37,7 @@ export function GapMagnitudeSight({ series }: { readonly series: DataPageRacePai
     <div
       className="ds-ratio"
       role="img"
-      aria-label={`${series.comparison.label} to ${series.primary.label}: ${ratioText} to 1`}
+      aria-label={`${larger.label} to ${smaller.label}: ${ratioText} to 1`}
     >
       <p className="ds-ratio__number" aria-hidden="true">
         <span className="ds-ratio__value">{ratioText}</span>

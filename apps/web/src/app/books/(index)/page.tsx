@@ -111,7 +111,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+              <div className="bs-books-filter-rail">
                 <Link
                   href={buildBooksBrowseHref({ ...view, state: 'all' })}
                   prefetch={false}
@@ -139,7 +139,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                     </Link>
                   );
                 })}
-                {view.state !== 'all' || view.q || view.author ? (
+                {view.state !== 'all' || Boolean(view.q) || view.author !== 'all' ? (
                   <Link href="/books" prefetch={false} className="bs-btn bs-btn--sm bs-btn--light">
                     <FontAwesomeIcon icon={faXmark} className="bs-ico" aria-hidden="true" />
                     <span>Clear filters</span>
@@ -147,7 +147,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                 ) : null}
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 28 }}>
+              <div className="bs-books-sort-rail">
                 {BOOKS_SORT_PRESETS.map((preset) => {
                   const active = view.sort === preset.sort && view.dir === preset.dir;
                   return (

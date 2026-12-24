@@ -50,10 +50,15 @@ const SAFE_SLUG = z
 
 export function buildAuditCommand(input: {
   readonly limit?: number | undefined;
+  readonly entityIds?: readonly string[] | undefined;
+  readonly waveTag?: string | undefined;
   readonly apply?: boolean | undefined;
 }): ResearchOpCommand {
   const args: string[] = [];
   if (input.limit !== undefined) args.push(`--limit=${input.limit}`);
+  if (input.entityIds && input.entityIds.length > 0)
+    args.push(`--entity-ids=${input.entityIds.join(',')}`);
+  if (input.waveTag) args.push(`--wave-tag=${input.waveTag}`);
   return {
     script: 'packages/ops-data/scripts/audit-entity-content.ts',
     args,
@@ -111,11 +116,23 @@ export function buildSelectWaveCommand(input: {
   readonly tiers?: readonly string[] | undefined;
   readonly lanes?: readonly string[] | undefined;
   readonly limit?: number | undefined;
+  readonly waveSize?: number | undefined;
+  readonly onlyHeld?: boolean | undefined;
+  readonly includeGreenbook?: boolean | undefined;
+  readonly floorVersion?: string | undefined;
+  readonly minScore?: number | undefined;
+  readonly maxScore?: number | undefined;
 }): ResearchOpCommand {
   const args: string[] = [];
   if (input.tiers && input.tiers.length > 0) args.push(`--tiers=${input.tiers.join(',')}`);
   if (input.lanes && input.lanes.length > 0) args.push(`--lanes=${input.lanes.join(',')}`);
   if (input.limit !== undefined) args.push(`--limit=${input.limit}`);
+  if (input.waveSize !== undefined) args.push(`--wave-size=${input.waveSize}`);
+  if (input.onlyHeld === true) args.push('--only-held');
+  if (input.includeGreenbook === true) args.push('--include-greenbook');
+  if (input.floorVersion) args.push(`--floor-version=${input.floorVersion}`);
+  if (input.minScore !== undefined) args.push(`--min-score=${input.minScore}`);
+  if (input.maxScore !== undefined) args.push(`--max-score=${input.maxScore}`);
   return {
     script: 'packages/ops-data/scripts/select-enrichment-wave.ts',
     args,
@@ -150,9 +167,16 @@ export function buildStageBatchCommand(input: {
   readonly workDir: string;
   readonly drafterActor: string;
   readonly drafterFamily: 'anthropic' | 'openai' | 'google';
+  readonly reviewerBackend?: 'auto' | 'codex' | 'agy' | 'claude' | undefined;
+  readonly reviewerModel?: string | undefined;
+  readonly webCheckBackend?: 'auto' | 'codex' | 'agy' | 'claude' | undefined;
+  readonly webCheckModel?: string | undefined;
+  readonly webCheckPagesPath?: string | undefined;
   readonly apply?: boolean | undefined;
   readonly correct?: boolean | undefined;
   readonly allowPublish?: boolean | undefined;
+  readonly deferCatalogRepublish?: boolean | undefined;
+  readonly waveTag?: string | undefined;
   readonly max?: number | undefined;
 }): ResearchOpCommand {
   const args = [
@@ -161,14 +185,52 @@ export function buildStageBatchCommand(input: {
     `--drafter-actor=${input.drafterActor}`,
     `--drafter-family=${input.drafterFamily}`,
   ];
+  if (input.reviewerBackend) args.push(`--reviewer-backend=${input.reviewerBackend}`);
+  if (input.reviewerModel) args.push(`--reviewer-model=${input.reviewerModel}`);
+  if (input.webCheckBackend) args.push(`--web-check-backend=${input.webCheckBackend}`);
+  if (input.webCheckModel) args.push(`--web-check-model=${input.webCheckModel}`);
+  if (input.webCheckPagesPath) args.push(`--web-check-pages=${input.webCheckPagesPath}`);
   if (input.max !== undefined) args.push(`--max=${input.max}`);
+  if (input.waveTag) args.push(`--wave-tag=${input.waveTag}`);
   if (input.apply === true) args.push('--apply');
   if (input.correct === true) args.push('--correct');
   if (input.allowPublish !== true) args.push('--stage-only');
+  if (input.deferCatalogRepublish === true) args.push('--defer-catalog-republish');
   return {
     script: 'packages/ops-data/scripts/research-batch.ts',
     args,
     env: {},
+  };
+}
+
+export function buildRecordVerificationCommand(input: {
+  readonly entityIds: readonly string[];
+  readonly truth: 'unchecked' | 'wrong' | 'unresolved' | 'supported';
+  readonly depth: 'unchecked' | 'listing_only' | 'hollow' | 'adequate';
+  readonly eligibility: 'unchecked' | 'hold' | 'eligible';
+  readonly reviewerActor?: string | undefined;
+  readonly reviewerFamily?: 'anthropic' | 'openai' | 'google' | undefined;
+  readonly holdReason?: string | undefined;
+  readonly incrementHoldCycles?: boolean | undefined;
+  readonly livingOrActive?: boolean | undefined;
+  readonly apply?: boolean | undefined;
+}): ResearchOpCommand {
+  const args = [
+    `--ids=${input.entityIds.join(',')}`,
+    `--truth=${input.truth}`,
+    `--depth=${input.depth}`,
+    `--eligibility=${input.eligibility}`,
+  ];
+  if (input.reviewerActor) args.push(`--reviewer-actor=${input.reviewerActor}`);
+  if (input.reviewerFamily) args.push(`--reviewer-family=${input.reviewerFamily}`);
+  if (input.holdReason) args.push(`--hold-reason=${input.holdReason}`);
+  if (input.incrementHoldCycles === true) args.push('--increment-hold-cycles');
+  if (input.livingOrActive === true) args.push('--living-or-active');
+  if (input.apply === true) args.push('--apply');
+  return {
+    script: 'packages/ops-data/scripts/record-verification-state.ts',
+    args,
+    env: input.apply === true ? { DRY_RUN: '0' } : { DRY_RUN: '1' },
   };
 }
 
@@ -228,6 +290,8 @@ export function registerResearchOpsTools(
         'Run audit-entity-content.ts (dry-run by default). Computes tier:*, gap:*, and skip tags.',
       inputSchema: {
         limit: z.number().int().min(1).max(10000).optional(),
+        entityIds: z.array(SAFE_ID).max(500).optional(),
+        waveTag: SAFE_SLUG.optional(),
         apply: z.boolean().optional(),
       },
     },
@@ -237,13 +301,20 @@ export function registerResearchOpsTools(
   server.registerTool(
     'research_select_wave',
     {
-      title: 'Select next enrichment wave using operational tags and skip rules',
+      title:
+        'Select next enrichment batch (up to 500, chunked into waves) using standing verification state',
       description:
-        'Run select-enrichment-wave.ts to return the next N eligible entity IDs (automatically skips state:skip-stable, holds, escalations, and exhausted rows in cooldown).',
+        'Run select-enrichment-wave.ts to return up to 500 eligible entity IDs (and pre-chunked waves of 50), skipping verified-good records at the current floor, exhausted rows in cooldown, and holds past max cycles.',
       inputSchema: {
         tiers: z.array(z.enum(['tier:T0-stub', 'tier:T1-thin'])).optional(),
         lanes: z.array(SAFE_SLUG).max(20).optional(),
-        limit: z.number().int().min(1).max(200).optional(),
+        limit: z.number().int().min(1).max(500).optional(),
+        waveSize: z.number().int().min(1).max(100).optional(),
+        onlyHeld: z.boolean().optional(),
+        includeGreenbook: z.boolean().optional(),
+        floorVersion: SAFE_SLUG.optional(),
+        minScore: z.number().min(0).max(100).optional(),
+        maxScore: z.number().min(0).max(100).optional(),
       },
     },
     async (input) => formatToolResponse(await executor(buildSelectWaveCommand(input))),
@@ -310,20 +381,49 @@ export function registerResearchOpsTools(
   server.registerTool(
     'research_stage_batch',
     {
-      title: 'Capture, review (Sol), and stage a batch for cutover',
+      title: 'Capture, cross-vendor review, and stage or auto-promote a batch',
       description:
-        'Run research-batch.ts. Forces --stage-only by default (no live publish or CDN republish) unless allowPublish=true.',
+        'Run research-batch.ts with pluggable cross-vendor reviewer (auto/codex/agy/claude). Forces --stage-only unless allowPublish=true; pass deferCatalogRepublish=true inside a 500-record batch to rebuild CDN once at session end.',
       inputSchema: {
         entityIds: z.array(SAFE_ID).min(1).max(50),
         workDir: z.string().min(1),
         drafterActor: SAFE_SLUG,
         drafterFamily: z.enum(['anthropic', 'openai', 'google']),
+        reviewerBackend: z.enum(['auto', 'codex', 'agy', 'claude']).optional(),
+        reviewerModel: SAFE_SLUG.optional(),
+        webCheckBackend: z.enum(['auto', 'codex', 'agy', 'claude']).optional(),
+        webCheckModel: SAFE_SLUG.optional(),
+        webCheckPagesPath: z.string().min(1).optional(),
         apply: z.boolean().optional(),
         correct: z.boolean().optional(),
         allowPublish: z.boolean().optional(),
+        deferCatalogRepublish: z.boolean().optional(),
+        waveTag: SAFE_SLUG.optional(),
         max: z.number().int().min(1).max(50).optional(),
       },
     },
     async (input) => formatToolResponse(await executor(buildStageBatchCommand(input))),
+  );
+
+  server.registerTool(
+    'research_record_verification',
+    {
+      title: 'Record standing verification or hold state for entities',
+      description:
+        'Run record-verification-state.ts (dry-run by default) to stamp verified-good records or durable secondary-review holds in research.entity_verification_state.',
+      inputSchema: {
+        entityIds: z.array(SAFE_ID).min(1).max(500),
+        truth: z.enum(['unchecked', 'wrong', 'unresolved', 'supported']),
+        depth: z.enum(['unchecked', 'listing_only', 'hollow', 'adequate']),
+        eligibility: z.enum(['unchecked', 'hold', 'eligible']),
+        reviewerActor: SAFE_SLUG.optional(),
+        reviewerFamily: z.enum(['anthropic', 'openai', 'google']).optional(),
+        holdReason: z.string().min(1).max(500).optional(),
+        incrementHoldCycles: z.boolean().optional(),
+        livingOrActive: z.boolean().optional(),
+        apply: z.boolean().optional(),
+      },
+    },
+    async (input) => formatToolResponse(await executor(buildRecordVerificationCommand(input))),
   );
 }

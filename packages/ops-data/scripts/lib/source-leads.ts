@@ -3,6 +3,10 @@
  * and when a subject has enough. No network here, so the rules can be tested.
  */
 import {
+  selectUnusedSourceLibraryCollections,
+  type SourceLibraryCollectionWithDomains,
+} from '../../src/source-library.ts';
+import {
   documentKey,
   isDocumentLikeUrl,
   relevanceScore,
@@ -39,10 +43,93 @@ export const ENCYCLOPEDIA_SEARCHES: readonly { readonly host: string; readonly s
     { host: 'philadelphiaencyclopedia.org', state: 'Pennsylvania' },
   ];
 
-export function encyclopediaHosts(state: string | undefined): readonly string[] {
+export function encyclopediaHosts(
+  state: string | undefined,
+  usedUrls?: readonly string[] | undefined,
+): readonly string[] {
+  const used = new Set(
+    (usedUrls ?? [])
+      .map((url) => hostLineageKey(originalUrl(url))?.replace(/^www\./u, ''))
+      .filter((host): host is string => host !== undefined),
+  );
   return ENCYCLOPEDIA_SEARCHES.filter(
-    (entry) => !state || entry.state === undefined || entry.state === state,
+    (entry) =>
+      (!state || entry.state === undefined || entry.state === state) &&
+      !used.has(entry.host.replace(/^www\./u, '')),
   ).map((entry) => entry.host);
+}
+
+export type SourceLibraryLeadTarget = {
+  readonly policyId: string;
+  readonly collection: string;
+  readonly host: string;
+  readonly documentTypes: readonly string[];
+  readonly searchMethods: readonly string[];
+  readonly reasons: readonly string[];
+};
+
+/**
+ * Derive prioritized, unused Source Library lead hosts for a row from its open evidence needs,
+ * excluding collections whose host/organization is already used or already tried.
+ */
+export function sourceLibraryLeadTargets(
+  collections: readonly SourceLibraryCollectionWithDomains[],
+  input: {
+    readonly assertionClasses: readonly string[];
+    readonly usedUrls?: readonly string[] | undefined;
+    readonly usedOrganizationIds?: readonly string[] | undefined;
+    readonly usedDocumentTypes?: readonly string[] | undefined;
+    readonly triedPolicyIds?: readonly string[] | undefined;
+    readonly state?: string | undefined;
+    readonly period?: string | undefined;
+    readonly subjectTerms?: readonly string[] | undefined;
+    readonly preferDifferentDocumentType?: boolean | undefined;
+    readonly limit?: number | undefined;
+  },
+): {
+  readonly targets: readonly SourceLibraryLeadTarget[];
+  readonly preferredHosts: ReadonlySet<string>;
+  readonly usedHosts: ReadonlySet<string>;
+} {
+  const selection = selectUnusedSourceLibraryCollections({
+    collections,
+    assertionClasses: input.assertionClasses,
+    usedUrls: input.usedUrls,
+    usedOrganizationIds: input.usedOrganizationIds,
+    usedDocumentTypes: input.usedDocumentTypes,
+    triedPolicyIds: input.triedPolicyIds,
+    geography: input.state,
+    period: input.period,
+    subjectTerms: input.subjectTerms,
+    preferDifferentDocumentType: input.preferDifferentDocumentType,
+    limit: input.limit ?? 5,
+  });
+  const targets: SourceLibraryLeadTarget[] = [];
+  const preferredHosts = new Set<string>();
+  for (const rec of selection.recommendations) {
+    const primaryHost = rec.entry.domains[0];
+    if (!primaryHost) continue;
+    const normalized = primaryHost.replace(/^www\./u, '').toLowerCase();
+    preferredHosts.add(normalized);
+    targets.push({
+      policyId: rec.entry.policyId,
+      collection: rec.entry.collection,
+      host: primaryHost,
+      documentTypes: rec.documentTypes,
+      searchMethods: rec.entry.guidance.searchMethods,
+      reasons: rec.reasons,
+    });
+  }
+  const usedHosts = new Set(
+    (input.usedUrls ?? [])
+      .map((url) =>
+        hostLineageKey(originalUrl(url))
+          ?.replace(/^www\./u, '')
+          .toLowerCase(),
+      )
+      .filter((host): host is string => host !== undefined),
+  );
+  return { targets, preferredHosts, usedHosts };
 }
 
 const ARCHIVED = /^https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\/(https?:\/\/.+)$/iu;
@@ -101,8 +188,17 @@ const NEVER_A_SOURCE =
 
 const MAX_ONE_WORD_LEADS = 3;
 
+export type RankLeadsOptions = {
+  /** Normalized hostnames (without www.) of unused, fit Source Library collections to prioritize. */
+  readonly preferredHosts?: ReadonlySet<string> | undefined;
+  /** Normalized hostnames (without www.) already attached to this entity, deprioritized for independence. */
+  readonly usedHosts?: ReadonlySet<string> | undefined;
+};
+
 /**
  * Best first: names the subject, then an accepted host, then one page per host before seconds.
+ * When Source Library guidance is supplied, unused fit collection hosts rank ahead of generic hits
+ * and already-used hosts rank behind fresh hosts.
  * `searched` leads are a web search's answer with no snippet, so the namesake cut has nothing to read:
  * they are all kept, the unnamed ones last and in the search's own order.
  */
@@ -110,6 +206,7 @@ export function rankLeads(
   candidates: readonly HopCandidate[],
   subject: HopSubject,
   searched = false,
+  options?: RankLeadsOptions,
 ): readonly HopCandidate[] {
   const tokens = subjectTokens(subject);
   const seen = new Set<string>();
@@ -135,7 +232,16 @@ export function rankLeads(
         (named === 0 || !isCitableHost(candidate.url) || (weakLeft -= 1) < 0)
       )
         return [];
-      const score = named * 3 + nearby + (isCitableHost(candidate.url) ? 4 : 0) - (weak ? 20 : 0);
+      const bareHost = host.replace(/^www\./u, '').toLowerCase();
+      const libraryBoost = options?.preferredHosts?.has(bareHost) ? 6 : 0;
+      const usedPenalty = options?.usedHosts?.has(bareHost) ? -8 : 0;
+      const score =
+        named * 3 +
+        nearby +
+        (isCitableHost(candidate.url) ? 4 : 0) +
+        libraryBoost +
+        usedPenalty -
+        (weak ? 20 : 0);
       return [{ candidate, host, score }];
     })
     .sort((a, b) => b.score - a.score)

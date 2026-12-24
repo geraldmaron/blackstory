@@ -8,7 +8,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { OPERATIONAL_TAG_RUBRIC_VERSION } from '@repo/domain';
+import { OPERATIONAL_TAG_RUBRIC_VERSION, isValidOperationalTag, type WaveTag } from '@repo/domain';
+import { assessServedRecord, type ServedAssessment } from './lib/served-record-assessment.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 import {
   auditProjection,
@@ -31,11 +32,24 @@ function flag(name: string, fallback: string): string {
 
 /** 0 means every entity in the active release. */
 const LIMIT = Number.parseInt(flag('limit', '0'), 10);
+/** Regrade only these records (for example right after they publish). */
+const ENTITY_IDS = flag('entity-ids', '')
+  .split(',')
+  .map((id) => id.trim())
+  .filter(Boolean);
+/** Records which wave touched the records, as `wave:YYYY-MM-label`. Needs --entity-ids. */
+const WAVE_TAG = flag('wave-tag', '');
+if (WAVE_TAG && (!WAVE_TAG.startsWith('wave:') || !isValidOperationalTag(WAVE_TAG)))
+  throw new Error('--wave-tag must look like wave:2026-12-label');
+if (WAVE_TAG && ENTITY_IDS.length === 0) throw new Error('--wave-tag needs --entity-ids');
 /** Optional offline JSON snapshot path (canonical index or projection array); never writes DB. */
 const FROM_SNAPSHOT = flag('from-snapshot', '');
 
 type ReleaseRow = {
   readonly entity_id: string;
+  readonly kind: string;
+  readonly summary: string | null;
+  readonly claims: unknown;
   readonly projection: Record<string, unknown> | null;
   readonly existing_tags?: unknown;
 };
@@ -110,22 +124,28 @@ async function main(): Promise<void> {
     if (!releaseId) throw new Error('no active release');
 
     const rows = await pool.query<ReleaseRow>(
-      `SELECT re.entity_id, re.projection, ee.notes -> 'tags' AS existing_tags
+      `SELECT re.entity_id, re.kind, re.summary, re.claims, re.projection, ee.notes -> 'tags' AS existing_tags
          FROM published.release_entities re
          LEFT JOIN research.entity_enrichment ee ON ee.entity_id = re.entity_id
         WHERE re.release_id = $1
+          AND (cardinality($2::text[]) = 0 OR re.entity_id = ANY($2::text[]))
         ORDER BY re.entity_id
         ${LIMIT > 0 ? 'LIMIT ' + String(LIMIT) : ''}`,
-      [releaseId],
+      [releaseId, ENTITY_IDS],
     );
 
     const audits: EntityContentAudit[] = [];
     const unauditable: string[] = [];
+    const servedById = new Map<string, ServedAssessment>();
     for (const row of rows.rows) {
+      servedById.set(row.entity_id, assessServedRecord(row));
       const audit =
         row.projection === null
           ? null
-          : auditProjection(row.projection, { existingTags: asStringArray(row.existing_tags) });
+          : auditProjection(row.projection, {
+              existingTags: asStringArray(row.existing_tags),
+              ...(WAVE_TAG ? { waveTag: WAVE_TAG as WaveTag } : {}),
+            });
       if (audit === null) unauditable.push(row.entity_id);
       else audits.push(audit);
     }
@@ -180,6 +200,8 @@ async function main(): Promise<void> {
             tags: audit.tags,
             failedChecks: audit.result.failedCheckIds,
             distinctSourceCount: audit.distinctSourceCount,
+            depthScore: servedById.get(audit.entityId)?.score ?? null,
+            depthReasons: servedById.get(audit.entityId)?.depthReasons ?? [],
           })),
         },
         null,
@@ -217,6 +239,9 @@ async function main(): Promise<void> {
               specVersion: audit.result.specVersion,
               failedChecks: audit.result.failedCheckIds,
               distinctSourceCount: audit.distinctSourceCount,
+              depthScore: servedById.get(audit.entityId)?.score ?? null,
+              depthScoreVersion: servedById.get(audit.entityId)?.scoreVersion ?? null,
+              independentPublishers: servedById.get(audit.entityId)?.independentPublishers ?? null,
               auditedAt: generatedAt,
             },
           }),

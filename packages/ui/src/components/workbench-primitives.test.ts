@@ -169,4 +169,30 @@ test('SelectionBar announces the count only, not the controls beside it', () => 
   );
   assert.match(html, /<p class="ds-selection-bar__count" aria-live="polite">/);
   assert.doesNotMatch(html, /role="region"[^>]*aria-live/);
+
+  const allMatches = renderToStaticMarkup(
+    createElement(SelectionBar, {
+      selectedCount: 40,
+      matchCount: 40,
+      allMatchesSelected: true,
+      onClear: () => {},
+    }),
+  );
+  assert.match(allMatches, / · every match in this filter/);
+  assert.doesNotMatch(allMatches, /—/);
+});
+
+test('DataTable virtualized caption separates count without an em dash', () => {
+  type Row = { id: string; name: string };
+  const html = renderToStaticMarkup(
+    createElement(DataTable<Row>, {
+      caption: 'Catalog rows',
+      rows: [{ id: 'ent_1', name: 'Bethel AME' }],
+      columns: [{ id: 'name', header: 'Name', cell: (row: Row) => row.name }],
+      rowKey: (row: Row) => row.id,
+      virtualizeAbove: 0,
+    }),
+  );
+  assert.match(html, /Catalog rows · 1 rows, scrolled in a window/);
+  assert.doesNotMatch(html, /—/);
 });

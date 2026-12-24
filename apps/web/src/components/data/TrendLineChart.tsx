@@ -60,7 +60,8 @@ export function skippedYears(
     if (jump < 2 || jump > 3) continue;
     const annualBefore = index >= 2 && years[index - 1]! - years[index - 2]! === 1;
     const annualAfter = index + 1 < years.length && years[index + 1]! - years[index]! === 1;
-    if (annualBefore || annualAfter) out.push({ after: index - 1, before: index });
+    // Only mark a hole *inside* an annual run (not a decennial-to-annual cadence switch like 2000->2003).
+    if (annualBefore && annualAfter) out.push({ after: index - 1, before: index });
   }
   return out;
 }

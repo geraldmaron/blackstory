@@ -9,18 +9,18 @@ import { NAV_SECTIONS, navSectionFor } from '../../lib/nav/destination-registry'
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), 'utf8');
 
-test('the shared menu sections are Archive, Reading and Memorial, in that order, from the registry', () => {
+test('the shared menu sections are Archive, Reading, Memorial and About, in that order, from the registry', () => {
   assert.deepEqual(
     NAV_SECTIONS.map((tab) => tab.label),
-    ['Archive', 'Reading', 'Memorial'],
+    ['Archive', 'Reading', 'Memorial', 'About'],
   );
   assert.deepEqual(
     NAV_SECTIONS.map((tab) => tab.href),
-    ['/archive', '/stories', '/memorial'],
+    ['/archive', '/stories', '/memorial', '/about'],
   );
 });
 
-test('a record, near, law, books, and data belong to Archive; presidents and trust pages to Reading', () => {
+test('a record, near, law, books, and data belong to Archive; presidents to Reading; trust and contact to About', () => {
   const currentTabFor = (path: string) => navSectionFor(path)?.href ?? null;
   assert.equal(currentTabFor('/'), null);
   assert.equal(currentTabFor('/near'), '/archive');
@@ -38,8 +38,10 @@ test('a record, near, law, books, and data belong to Archive; presidents and tru
   assert.equal(currentTabFor('/presidents'), '/stories');
   assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/stories');
   assert.equal(currentTabFor('/stories/x'), '/stories');
-  assert.equal(currentTabFor('/faq'), '/stories');
-  assert.equal(currentTabFor('/methodology'), '/stories');
+  assert.equal(currentTabFor('/about'), '/about');
+  assert.equal(currentTabFor('/faq'), '/about');
+  assert.equal(currentTabFor('/methodology'), '/about');
+  assert.equal(currentTabFor('/support'), '/about');
   assert.equal(currentTabFor('/memorial'), '/memorial');
   assert.equal(currentTabFor('/privacy'), null);
 });

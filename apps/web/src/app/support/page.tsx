@@ -14,7 +14,14 @@ import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
 import { Button, PageHeader } from '@repo/ui';
 import { parentCrumb, PageFrame, PageSection } from '../../components/page';
 import { TrustLinks, TrustMast, TrustSheet } from '../../components/trust';
-import { SUPPORT_CONTACT } from '../../lib/config/contact';
+import {
+  CORRECTIONS_CONTACT,
+  INFO_CONTACT,
+  SECURITY_CONTACT,
+  SUPPORT_CONTACT,
+} from '../../lib/config/contact';
+import { CONTACTS } from '@repo/config';
+import { ContactMessageForm, CopyEmailButton } from './ContactMessageForm';
 import '../utility.css';
 import './support.css';
 
@@ -22,9 +29,9 @@ void React;
 
 export const metadata: Metadata = buildStaticPageMetadata({
   path: '/support',
-  title: 'Support',
+  title: 'Contact & Support',
   description:
-    'How to report a correction, read the BlackStory trust documentation, and reach the person who runs it.',
+    'Send a message, report a correction, read the BlackStory trust documentation, or reach the person who runs it.',
 });
 
 export default function SupportPage() {
@@ -38,7 +45,7 @@ export default function SupportPage() {
             display
             crumb={parentCrumb('/support')}
             linkAs={Link}
-            title="How to get an answer"
+            title="Contact & support"
             dek="One person runs BlackStory and reads everything that comes in."
           />
         </TrustMast>
@@ -46,24 +53,35 @@ export default function SupportPage() {
     >
       <TrustSheet>
         <div className="ds-support__pair">
-          <PageSection id="record" title="Something in a record is wrong">
+          <PageSection id="message" title="Send a message">
             <p className="ds-trust-lead">
-              File it as a correction. A person reads it against the published sources, and you get
-              a receipt code to check the outcome.
+              Ask a question, share feedback, suggest a name for the memorial, or reach out about
+              partnerships or accessibility.
             </p>
-            <div className="ds-support__action">
-              <Button href="/corrections">Report a correction</Button>
-            </div>
+            <ContactMessageForm />
           </PageSection>
 
-          <PageSection id="contact" title="Anything else">
+          <PageSection id="contact" title="Direct email & corrections">
             <p className="ds-trust-lead">
-              Write to me directly about how the archive is run, a privacy request, or an
-              accessibility barrier that keeps you out of a page.
+              Prefer email? Write directly, or file a structured record correction with a receipt
+              code you can track.
             </p>
-            <p className="ds-support__email">
-              <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>
+            <div className="ds-support__email-row">
+              <p className="ds-support__email">
+                <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>
+              </p>
+              <CopyEmailButton address={SUPPORT_CONTACT} />
+            </div>
+            <p className="ds-trust-note">
+              Other direct addresses, all read in the same inbox: record corrections at{' '}
+              <a href={`mailto:${CORRECTIONS_CONTACT}`}>{CORRECTIONS_CONTACT}</a>, app help at{' '}
+              <a href={`mailto:${CONTACTS.support}`}>{CONTACTS.support}</a>, general and press
+              inquiries at <a href={`mailto:${INFO_CONTACT}`}>{INFO_CONTACT}</a>, and security
+              reports at <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a>.
             </p>
+            <div className="ds-support__action">
+              <Button href="/corrections">Report a record correction</Button>
+            </div>
             <p className="ds-trust-note">
               A reply can take a few days. Most privacy questions are already answered in the{' '}
               <Link href="/privacy">privacy policy</Link>.

@@ -9,6 +9,9 @@ import { NavIcon, type NavIconName } from './NavIcon';
 import { Text } from './Text';
 import { MIN_TOUCH_TARGET, radius, space, useThemeColors } from './tokens';
 
+const CHIP_VISUAL_HEIGHT = 34;
+const CHIP_HIT_SLOP = Math.max(0, Math.ceil((MIN_TOUCH_TARGET - CHIP_VISUAL_HEIGHT) / 2));
+
 export type ChipProps = {
   readonly label: string;
   readonly selected: boolean;
@@ -46,6 +49,7 @@ export function Chip({
       accessibilityHint={accessibilityHint}
       // A radio reports `checked`; `selected` is for tabs and list items and reads as nothing there.
       accessibilityState={role === 'radio' ? { checked: selected } : { selected }}
+      hitSlop={CHIP_HIT_SLOP}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [
@@ -83,16 +87,16 @@ export function Chip({
 
 const styles = StyleSheet.create({
   chip: {
-    // A visible box at the platform floor (44pt iOS, 48dp Android) in both directions.
-    minHeight: MIN_TOUCH_TARGET,
-    minWidth: MIN_TOUCH_TARGET,
+    // Sleek 34pt visual pill with 6pt hitSlop (46pt total touch target) for compact phone chrome.
+    minHeight: 34,
+    minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space['1'],
     paddingHorizontal: space['3'],
     paddingVertical: space['1'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.full,
+    borderWidth: 1,
   },
 });

@@ -71,7 +71,7 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
   for (const required of [
     'D-08',
     'D-09',
-    'D-11',
+    'D-12',
     'D-27',
     'D-28',
     'D-29',
@@ -80,6 +80,7 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
   ] as const) {
     assert.ok(ids.has(required), `expected track ${required}`);
   }
+  assert.ok(!ids.has('D-11'), 'D-12 is national homeownership, never mislabeled D-11');
 
   for (const track of model.tracks) {
     assert.ok(track.points.length >= 2, `${track.figureId} needs >= 2 points`);
@@ -105,7 +106,7 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
 
   assert.equal(model.presets.length, 4);
   for (const preset of model.presets) {
-    assert.ok(preset.trackIds.length >= 2, `${preset.id} needs >= 2 tracks`);
+    assert.ok(preset.trackIds.length >= 1, `${preset.id} needs >= 1 track`);
     for (const id of preset.trackIds) assert.ok(ids.has(id), `${preset.id} unknown track ${id}`);
     assert.ok(
       preset.focusYear >= preset.startYear && preset.focusYear <= preset.endYear,
@@ -115,6 +116,19 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
     assert.ok(!/[\u2013\u2014]/.test(preset.finding), `${preset.id} finding contains dash`);
     assert.ok(!/[\u2013\u2014]/.test(preset.summary), `${preset.id} summary contains dash`);
   }
+  const healthPreset = model.presets.find((p) => p.id === 'health-and-survival');
+  assert.deepEqual(healthPreset?.trackIds, ['D-27']);
+  assert.match(healthPreset?.finding ?? '', /maternal mortality/i);
+  const modernPreset = model.presets.find((p) => p.id === 'justice-and-economy');
+  assert.match(modernPreset?.finding ?? '', /6 to 17 times/);
+  const d12Track = model.tracks.find((t) => t.figureId === 'D-12');
+  assert.ok(d12Track?.breaks.some((b) => b.startYear === 1960));
+  const d28Track = model.tracks.find((t) => t.figureId === 'D-28');
+  assert.ok(d28Track?.breaks.some((b) => b.startYear === 1974));
+  const d30Track = model.tracks.find((t) => t.figureId === 'D-30');
+  assert.ok(d30Track?.breaks.some((b) => b.startYear === 1992));
+  const d31Track = model.tracks.find((t) => t.figureId === 'D-31');
+  assert.ok(d31Track?.breaks.some((b) => b.startYear === 1901 && b.endYear === 1929));
 
   // Decade histogram across 1790..2020
   assert.equal(model.archiveByDecade.length, 24);

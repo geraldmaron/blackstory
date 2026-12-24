@@ -181,5 +181,6 @@ All Blender prototype scripts share `docs/ui/prototypes/bs_blender_kit.py` (flat
 rostrum/orthographic cameras, and deterministic SHA-256 exhibit folder digests). Playback starts
 only on request (`preload="none"`). Switching to Steps releases the player. Reduced motion and
 playback failure show the three captioned stills in a single-column phone stack or responsive
-multi-column desktop grid. Quiet records omit these exhibits. The same compressed stills and clips
+multi-column desktop grid. Quiet records omit these exhibits, except those marked
+`allowOnQuiet`, which show captioned stills and never the animation. The same compressed stills and clips
 ship in the web public directory and the native bundle so saved mobile records work offline.

@@ -41,6 +41,12 @@ export function CensusShareFigure({ timeline }: CensusShareFigureProps) {
       scope={`${timeline.geographyLabel} · ${first.year} to ${last.year}`}
       limits={timeline.caption}
       sources={timeline.sources}
+      {...(timeline.definitionChangeYear === 2000
+        ? {
+            figureNote:
+              '2000: Census added multiracial reporting, creating a break in single-race series.',
+          }
+        : {})}
       plain={
         <View style={styles.block}>
           <View style={styles.callouts}>

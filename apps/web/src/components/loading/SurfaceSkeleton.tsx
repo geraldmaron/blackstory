@@ -135,61 +135,28 @@ export function PresidentsIndexSkeleton() {
       />
       <div className="bs-dissolve" aria-hidden="true" />
       <div className="bs-folio">
-        <div className="bs-folio__bar">
-          <Bar w="168px" h={12} />
-          <Bar w="132px" h={12} />
-        </div>
         <div className="bs-folio__layout bs-folio__layout--wide">
           <div className="bs-pres-shell" aria-hidden="true">
-            {/* Scoring explainer skeleton */}
-            <div className="bs-skel-panel">
-              <div className="bs-skel-row bs-skel-row--between">
-                <Bar w="240px" h={22} />
-                <Bar w="190px" h={26} radius={999} />
-              </div>
-              <Bar w="88%" h={14} />
-              <Bar w="72%" h={14} />
-              <div className="bs-skel-row">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Bar key={i} w="112px" h={28} radius={999} />
-                ))}
-              </div>
+            <div className="bs-skel-row bs-skel-row--between">
+              <Bar w="320px" h={40} radius={8} />
+              <Bar w="220px" h={40} radius={8} />
             </div>
 
-            {/* Controls bar skeleton */}
             <div className="bs-skel-row">
-              <Bar w="148px" h={44} radius={8} />
-              <Bar w="200px" h={44} radius={8} />
               <Bar w="min(320px, 100%)" h={44} radius={8} />
+              <Bar w="180px" h={44} radius={8} />
+              <Bar w="160px" h={44} radius={8} />
             </div>
 
-            {/* 2-column presidential card skeletons */}
-            <div className="bs-pres-grid">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="bs-skel-pres-card">
-                  <div
-                    className="bs-skel-row bs-skel-row--between"
-                    style={{ alignItems: 'flex-start' }}
-                  >
-                    <div className="bs-skel-row" style={{ alignItems: 'flex-start', flex: 1 }}>
-                      <span className="bs-skel bs-skel--paper bs-skel-portrait" />
-                      <div className="bs-skel-stack bs-skel-stack--tight" style={{ flex: 1 }}>
-                        <Bar w="140px" h={12} />
-                        <Bar w="190px" h={24} />
-                        <Bar w="165px" h={12} />
-                      </div>
-                    </div>
-                    <Bar w="110px" h={74} radius={8} />
+            <div className="bs-skel-ledger">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="bs-skel-ledger__row">
+                  <Bar w="44px" h={56} radius={0} />
+                  <div className="bs-skel-stack bs-skel-stack--tight" style={{ flex: 1 }}>
+                    <Bar w="42%" h={18} />
+                    <Bar w="68%" h={12} />
                   </div>
-                  <div className="bs-skel-stack bs-skel-stack--tight">
-                    <Bar w="96%" h={14} />
-                    <Bar w="84%" h={14} />
-                  </div>
-                  <div className="bs-pres-matrix">
-                    {Array.from({ length: 12 }).map((_, idx) => (
-                      <Bar key={idx} w="100%" h={46} radius={7} />
-                    ))}
-                  </div>
+                  <Bar w="76px" h={28} radius={0} />
                 </div>
               ))}
             </div>

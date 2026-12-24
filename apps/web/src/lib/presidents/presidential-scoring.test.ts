@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   IMPACT_VECTORS,
   PRESIDENTIAL_ERAS,
+  classifyInstrumentTier,
   computePresidentialScore,
   extractLatestTermStart,
   sortPresidentsNewestFirst,
@@ -224,5 +225,36 @@ describe('presidential-scoring & 12-vector scorecards', () => {
       'benjamin-harrison',
       'george-washington',
     ]);
+  });
+
+  it('classifies ordered constitutional phrases in linear time without regex backtracking', () => {
+    assert.equal(
+      classifyInstrumentTier({
+        act: 'Abolition of the transatlantic slave trade',
+        role: 'Signed statute',
+      }).tier,
+      'constitutional',
+    );
+    assert.equal(
+      classifyInstrumentTier({
+        act: 'Supreme Court nomination of Roger B. Taney',
+        role: 'Appointed Chief Justice',
+      }).tier,
+      'constitutional',
+    );
+    assert.equal(
+      classifyInstrumentTier({
+        act: 'Slave trade before abolition of tariff',
+        role: 'Signed statute',
+      }).tier,
+      'statutory_judicial',
+    );
+    assert.equal(
+      classifyInstrumentTier({
+        act: 'abolition of '.repeat(5_000),
+        role: 'Address',
+      }).tier,
+      'symbolic_conduct',
+    );
   });
 });

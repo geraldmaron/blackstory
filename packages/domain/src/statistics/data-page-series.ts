@@ -62,14 +62,18 @@ export type DataPageGroupedBarSeries = {
   readonly themeQuestionId?: string;
 };
 
+export const DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION = 2 as const;
+
 export type DataPageIndicatorBundle = {
+  /** Schema vintage so stale pre-audit materialized snapshots are bypassed until rebuilt. */
+  readonly bundleSchemaVersion?: number;
   readonly wealthComparison: DataPageRacePairSeries;
   readonly wealthTrend?: DataPageGroupedBarSeries;
   /** Per-capita wealth ratio, benchmark years 1860 to 2019 (Derenoncourt et al., QJE 2024). */
   readonly wealthRatioLongArc?: DataPageGroupedBarSeries;
   readonly imprisonmentComparison: DataPageRacePairSeries;
   readonly cookHomeownership: DataPageGroupedBarSeries;
-  /** National homeownership by race, decennial 1900-2000 plus ACS 1-year 2005-2024. */
+  /** National homeownership by race, decennial 1900-2000 plus CPS/HVS Table 22 2003-2025. */
   readonly nationalHomeownershipLongArc?: DataPageGroupedBarSeries;
   readonly hmdaDenialRates: DataPageGroupedBarSeries;
   readonly federalDrugSentences: DataPageGroupedBarSeries;
@@ -125,12 +129,12 @@ const FEDERAL_RESERVE_SCF_MEDIANS = {
 
 const BJS_NPS = {
   label: 'Bureau of Justice Statistics, National Prisoner Statistics',
-  url: 'https://bjs.ojp.gov/data-collection/nps',
+  url: 'https://bjs.ojp.gov/data-collection/national-prisoner-statistics-nps-program',
 } as const;
 
 const BJS_PRISONERS_TABLE_6 = {
   label:
-    'Bureau of Justice Statistics, Prisoners in 2023 – Statistical Tables (NCJ 310197), Table 6',
+    'Bureau of Justice Statistics, Prisoners in 2023 - Statistical Tables (NCJ 310197), Table 6',
   url: 'https://bjs.ojp.gov/document/p23st.zip',
 } as const;
 
@@ -142,7 +146,7 @@ const BJS_JAIL_TABLE_10 = {
 // The edition before, whose 2015 to 2020 cells match Table 10 exactly.
 const BJS_JAIL_2023_TABLE_8 = {
   label:
-    'Bureau of Justice Statistics, Jail Inmates in 2023 – Statistical Tables (NCJ 309965), Table 8',
+    'Bureau of Justice Statistics, Jail Inmates in 2023 - Statistical Tables (NCJ 309965), Table 8',
   url: 'https://bjs.ojp.gov/document/ji23st.zip',
 } as const;
 
@@ -176,7 +180,7 @@ const BJS_ADMISSIONS_1926_86 = {
 
 const NHGIS = {
   label: 'IPUMS NHGIS / U.S. Census decennial county tables',
-  url: 'https://www.nhgis.org/citing-nhgis',
+  url: 'https://www.nhgis.org/citation-and-use-nhgis-data',
 } as const;
 
 const ACS = {
@@ -184,9 +188,16 @@ const ACS = {
   url: 'https://www.census.gov/programs-surveys/acs',
 } as const;
 
-const HMDA = {
-  label: 'FFIEC Home Mortgage Disclosure Act Data Browser',
-  url: 'https://ffiec.cfpb.gov/data-browser/',
+const CFPB_HMDA_2023_TABLE_4A = {
+  label:
+    'Consumer Financial Protection Bureau, Mortgage Market Activity and Trends (HMDA data points), Table 4A',
+  url: 'https://files.consumerfinance.gov/f/documents/cfpb_2023-mortgage-market-activity-and-trends_2024-12.pdf',
+} as const;
+
+const CFPB_HMDA_2022_REPORT = {
+  label:
+    'Consumer Financial Protection Bureau, Data Point: 2022 Mortgage Market Activity and Trends',
+  url: 'https://files.consumerfinance.gov/f/documents/cfpb_data-point-mortgage-market-activity-trends_report_2023-09.pdf',
 } as const;
 
 const HUD_CHAS = {
@@ -205,8 +216,15 @@ const DKKS = {
 } as const;
 
 const CENSUS_HISTORICAL_HOUSING = {
-  label: 'U.S. Census Bureau, Historical Census of Housing Tables',
-  url: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
+  label:
+    'U.S. Census Bureau, 2000 Census of Housing: Homeownership by Race (1900 to 1990 via Census volumes & IPUMS NHGIS)',
+  url: 'https://www.census.gov/data/tables/2000/dec/coh-ownershipbyrace.html',
+} as const;
+
+const CENSUS_HVS_TABLE_22 = {
+  label:
+    'U.S. Census Bureau, Current Population Survey / Housing Vacancy Survey, Annual Statistics 2025, Table 22',
+  url: 'https://www.census.gov/housing/hvs/files/annual25/ann25t_22.xlsx',
 } as const;
 
 const NCHS_MATERNAL_MORTALITY = {
@@ -217,7 +235,7 @@ const NCHS_MATERNAL_MORTALITY = {
 const USDA_CENSUS_AGRICULTURE = {
   label:
     'USDA National Agricultural Statistics Service, 2022 Census of Agriculture Highlights: Black Producers',
-  url: 'https://www.nass.usda.gov/Publications/Highlights/2024/Census22_HL_BlackProducers.pdf',
+  url: 'https://www.nass.usda.gov/sites/default/files/publications/Highlights/2024/Census22_HL_BlackProducers.pdf',
 } as const;
 
 const NCES_DIGEST_104_10 = {
@@ -231,9 +249,10 @@ const HOUSE_HISTORIAN_BAIC = {
   url: 'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Data/Black-American-Representatives-and-Senators-by-Congress/',
 } as const;
 
-/** Verified against the published reference figures via domain mappers (2026-07-22). */
+/** Verified against primary published reference tables (updated 2026-12-23). */
 export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
-  generatedAt: '2026-07-22T00:00:00.000Z',
+  bundleSchemaVersion: DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION,
+  generatedAt: '2026-12-23T00:00:00.000Z',
   servedFrom: 'fixture',
   wealthComparison: {
     id: 'wealth-scf-median-nation',
@@ -372,77 +391,82 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
   },
   nationalHomeownershipLongArc: {
     id: 'housing-national-homeownership-nation',
-    title: 'Homeownership by householder race, United States, 1900 to 2024',
+    title: 'Homeownership by householder race, United States, 1900 to 2025',
     caption:
-      'Census Bureau historical tables report the national decennial rate every ten years ' +
-      'through 2000; the American Community Survey reports it every year from 2005 (no ' +
-      'standard one-year estimate was published for 2020). Both spans use the same race ' +
-      'definitions, Black alone and White alone Non-Hispanic, so the national gap runs ' +
-      'continuously across the change in how often it is measured.',
+      'Decennial Census volumes and 100-percent summary files via IPUMS NHGIS (1900, 1930 to 2000; ' +
+      '1910 and 1920 are omitted where one side lacks a verified national primary table), followed ' +
+      'by the Census Bureau Current Population Survey / Housing Vacancy Survey Annual Table 22 ' +
+      '(2003 to 2025). Definitions shift across the century: through 1970, White includes Hispanic ' +
+      'householders, and the 1960 Black figure (38.4%) is the published Nonwhite rate; from 1980, ' +
+      'White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups ' +
+      'reflect single-race ("alone") reporting. The 2025 CPS/HVS average covers eleven months, ' +
+      'excluding October 2025 during the federal funding lapse.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Homeownership rate',
     series: [
       { id: 'black', label: 'Black householder', fill: 'var(--ds-viz-1)' },
-      { id: 'white_nh', label: 'White Non-Hispanic householder', fill: 'var(--ds-viz-2)' },
+      { id: 'white_nh', label: 'White / White non-Hispanic householder', fill: 'var(--ds-viz-2)' },
     ],
     points: [
-      { period: '1900', values: { black: 21.3, white_nh: 48.5 } },
-      { period: '1910', values: { black: 22.5, white_nh: 51 } },
-      { period: '1920', values: { black: 23.4, white_nh: 52.1 } },
-      { period: '1930', values: { black: 23.1, white_nh: 52.7 } },
+      { period: '1900', values: { black: 21.7, white_nh: 49.8 } },
+      { period: '1930', values: { black: 23.9, white_nh: 50.2 } },
       { period: '1940', values: { black: 22.8, white_nh: 45.7 } },
-      { period: '1950', values: { black: 34.9, white_nh: 55.1 } },
-      { period: '1960', values: { black: 38.4, white_nh: 64.9 } },
-      { period: '1970', values: { black: 42, white_nh: 65.3 } },
-      { period: '1980', values: { black: 44.4, white_nh: 67.8 } },
-      { period: '1990', values: { black: 43.3, white_nh: 69.6 } },
-      { period: '2000', values: { black: 46.3, white_nh: 73.1 } },
-      { period: '2005', values: { black: 49.3, white_nh: 74.8 } },
-      { period: '2006', values: { black: 48.9, white_nh: 75.1 } },
-      { period: '2007', values: { black: 48.3, white_nh: 75 } },
-      { period: '2008', values: { black: 47.2, white_nh: 74.3 } },
-      { period: '2009', values: { black: 46.5, white_nh: 73.8 } },
-      { period: '2010', values: { black: 45.8, white_nh: 73 } },
-      { period: '2011', values: { black: 45.4, white_nh: 72.9 } },
-      { period: '2012', values: { black: 45.1, white_nh: 72.8 } },
-      { period: '2013', values: { black: 45.3, white_nh: 72.9 } },
-      { period: '2014', values: { black: 45.7, white_nh: 73.2 } },
-      { period: '2015', values: { black: 46.1, white_nh: 73.4 } },
-      { period: '2016', values: { black: 46.4, white_nh: 73.6 } },
-      { period: '2017', values: { black: 46.3, white_nh: 73.7 } },
-      { period: '2018', values: { black: 46, white_nh: 73.8 } },
-      { period: '2019', values: { black: 45.9, white_nh: 73.9 } },
-      { period: '2021', values: { black: 46.3, white_nh: 74.3 } },
-      { period: '2022', values: { black: 45.8, white_nh: 74.4 } },
-      { period: '2023', values: { black: 45.6, white_nh: 74.2 } },
-      { period: '2024', values: { black: 45.4, white_nh: 74 } },
+      { period: '1950', values: { black: 34.5, white_nh: 57 } },
+      { period: '1960', values: { black: 38.4, white_nh: 64.4 } },
+      { period: '1970', values: { black: 41.5, white_nh: 65.4 } },
+      { period: '1980', values: { black: 44.4, white_nh: 68.5 } },
+      { period: '1990', values: { black: 43.4, white_nh: 69.1 } },
+      { period: '2000', values: { black: 46.3, white_nh: 72.4 } },
+      { period: '2003', values: { black: 48.1, white_nh: 75.4 } },
+      { period: '2004', values: { black: 49.1, white_nh: 76 } },
+      { period: '2005', values: { black: 48.2, white_nh: 75.8 } },
+      { period: '2006', values: { black: 47.9, white_nh: 75.8 } },
+      { period: '2007', values: { black: 47.2, white_nh: 75.2 } },
+      { period: '2008', values: { black: 47.4, white_nh: 75 } },
+      { period: '2009', values: { black: 46.2, white_nh: 74.8 } },
+      { period: '2010', values: { black: 45.4, white_nh: 74.4 } },
+      { period: '2011', values: { black: 44.9, white_nh: 73.8 } },
+      { period: '2012', values: { black: 43.9, white_nh: 73.5 } },
+      { period: '2013', values: { black: 43.1, white_nh: 73.3 } },
+      { period: '2014', values: { black: 43, white_nh: 72.6 } },
+      { period: '2015', values: { black: 42.3, white_nh: 71.9 } },
+      { period: '2016', values: { black: 41.6, white_nh: 71.9 } },
+      { period: '2017', values: { black: 42.3, white_nh: 72.3 } },
+      { period: '2018', values: { black: 42.1, white_nh: 73 } },
+      { period: '2019', values: { black: 42.1, white_nh: 73.3 } },
+      { period: '2020', values: { black: 45.3, white_nh: 75 } },
+      { period: '2021', values: { black: 44.2, white_nh: 74.1 } },
+      { period: '2022', values: { black: 45, white_nh: 74.4 } },
+      { period: '2023', values: { black: 45.7, white_nh: 74.3 } },
+      { period: '2024', values: { black: 45.8, white_nh: 74.2 } },
+      { period: '2025', values: { black: 44.7, white_nh: 74.3 } },
     ],
-    sources: [CENSUS_HISTORICAL_HOUSING, ACS],
+    sources: [CENSUS_HISTORICAL_HOUSING, CENSUS_HVS_TABLE_22],
     themeId: 'redlining',
     themeQuestionId: 'Q3',
   },
   hmdaDenialRates: {
-    id: 'credit-hmda-denial-cook',
-    title: 'Mortgage denial rate by applicant race, Cook County',
+    id: 'credit-hmda-denial-nation',
+    title: 'Mortgage denial rate by applicant race, United States',
     caption:
-      'Share of home mortgage applications denied: denials divided by originations, approvals not accepted, and denials (HMDA actions taken 1 to 3), all loan purposes, for Black and White applicants. County aggregates, not individual lending decisions.',
-    geographyLabel: 'Cook County, Illinois',
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+    geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Denial rate',
     series: [
       { id: 'black', label: 'Black applicants', fill: 'var(--ds-viz-1)' },
-      { id: 'white', label: 'White applicants', fill: 'var(--ds-viz-2)' },
+      { id: 'white', label: 'White non-Hispanic applicants', fill: 'var(--ds-viz-2)' },
     ],
     points: [
-      { period: '2018', values: { black: 41.5, white: 22.8 } },
-      { period: '2019', values: { black: 37.1, white: 18.3 } },
-      { period: '2020', values: { black: 29.1, white: 12.7 } },
-      { period: '2021', values: { black: 29.1, white: 12.4 } },
-      { period: '2022', values: { black: 35.1, white: 18.5 } },
-      { period: '2023', values: { black: 39, white: 22.1 } },
+      { period: '2018', values: { black: 17.4, white: 7.9 } },
+      { period: '2019', values: { black: 15.9, white: 7 } },
+      { period: '2020', values: { black: 18.1, white: 6.9 } },
+      { period: '2021', values: { black: 15.3, white: 6.3 } },
+      { period: '2022', values: { black: 16.8, white: 6.7 } },
+      { period: '2023', values: { black: 17.1, white: 6.8 } },
     ],
-    sources: [HMDA],
+    sources: [CFPB_HMDA_2023_TABLE_4A, CFPB_HMDA_2022_REPORT],
     themeId: 'redlining',
     themeQuestionId: 'Q3',
   },
@@ -450,7 +474,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack. The Fair Sentencing Act of 2010 cut it to 18-to-1.',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% in reported years from FY2016 to FY2024; FY2019 share not transcribed).',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     yAxisLabel: 'Average sentence (months)',
@@ -459,9 +483,17 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
       { id: 'powder', label: 'Powder cocaine', fill: 'var(--ds-viz-2)' },
     ],
     points: [
+      { period: 'FY2014', values: { crack: 87, powder: 73 } },
       { period: 'FY2016', values: { crack: 79, powder: 70 } },
+      { period: 'FY2017', values: { crack: 80, powder: 72 } },
+      { period: 'FY2018', values: { crack: 78, powder: 74 } },
+      { period: 'FY2019', values: { crack: 78, powder: 70 } },
       { period: 'FY2020', values: { crack: 74, powder: 66 } },
+      { period: 'FY2021', values: { crack: 69, powder: 68 } },
+      { period: 'FY2022', values: { crack: 70, powder: 68 } },
       { period: 'FY2023', values: { crack: 60, powder: 68 } },
+      { period: 'FY2024', values: { crack: 68, powder: 64 } },
+      { period: 'FY2025', values: { crack: 70, powder: 68 } },
     ],
     sources: [USSC],
     themeId: 'drug_policy_state',
@@ -486,7 +518,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'health-nchs-maternal-mortality-nation',
     title: 'Maternal mortality rate, 2018 to 2023',
     caption:
-      'Maternal deaths per 100,000 live births during pregnancy or within 42 days of pregnancy, single-race non-Hispanic groups, from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release).',
+      'Maternal deaths per 100,000 live births during pregnancy or within 42 days of pregnancy, single-race non-Hispanic groups, from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release). NCHS restarted the national series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised measured rates relative to earlier decades; the 2021 peak (69.9 Black, 26.6 White) reflects COVID-19 pandemic mortality.',
     geographyLabel: 'United States',
     unit: 'per_100k',
     yAxisLabel: 'Deaths per 100,000 live births',
@@ -506,16 +538,16 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
   },
   blackFarmOperators: {
     id: 'wealth-usda-black-farm-operators-nation',
-    title: 'Black farm operators and farms, 1900 to 2022',
+    title: 'Black farm operators and producers, 1900 to 2022',
     caption:
-      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (a 1974 federal farm definition change lowered small-farm counts from 1978 onward). From 2002 to 2017, USDA expanded demographic counts to multiple operators/producers per farm, and the 2022 point records farms with Black or African American producers alone or in combination.',
+      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (one per farm, including both owners and tenants; in 1920, about three-quarters of the 925,708 operators were tenants and sharecroppers rather than landowners). Total U.S. farms also declined roughly 70% after 1920 (6.45 million to 1.91 million in 1997), while the Black share of U.S. farms fell from 14.4% to 1.0%. A 1974 farm definition change lowered small-farm counts from 1978 onward. From 2002 onward, USDA expanded counts to multiple operators/producers per farm; 2022 shows 41,807 Black-alone producers (1.2% of U.S. producers; 46,738 alone or in combination, 1.4%, operating 32,653 alone-or-in-combination farms or 1.7% of U.S. farms).',
     geographyLabel: 'United States',
     unit: 'count',
-    yAxisLabel: 'Operators or farms',
+    yAxisLabel: 'Operators or producers',
     series: [
       {
         id: 'black',
-        label: 'Black operators / Black-producer farms',
+        label: 'Black operators / producers',
         fill: 'var(--ds-viz-1)',
         tone: 'hi',
       },
@@ -536,7 +568,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
       { period: '2007', values: { black: 41_024 } },
       { period: '2012', values: { black: 44_629 } },
       { period: '2017', values: { black: 45_508 } },
-      { period: '2022', values: { black: 32_700 } },
+      { period: '2022', values: { black: 41_807 } },
     ],
     sources: [USDA_CENSUS_AGRICULTURE],
     themeId: 'wealth_gap',
@@ -1090,18 +1122,23 @@ export function mergeDataPageIndicatorBundle(
       'census-decennial-homeownership-white_nh-nation',
       'nation:US',
     );
-    const acsBlackNation = observationsByMetric(
+    const hvsBlackNation = observationsByMetric(
       rows,
-      'acs-homeownership-rate-black-nation',
+      'hvs-homeownership-rate-black-nation',
       'nation:US',
     );
-    const acsWhiteNhNation = observationsByMetric(
+    const hvsWhiteNhNation = observationsByMetric(
       rows,
-      'acs-homeownership-rate-white_nh-nation',
+      'hvs-homeownership-rate-white_nh-nation',
       'nation:US',
     );
     const decPeriods = [...new Set(decBlack.map((row) => row.referencePeriod))]
-      .filter((period) => decWhiteNh.some((row) => row.referencePeriod === period))
+      .filter(
+        (period) =>
+          period !== '1910' &&
+          period !== '1920' &&
+          decWhiteNh.some((row) => row.referencePeriod === period),
+      )
       .sort();
     const decPoints = decPeriods.map((period) => ({
       period,
@@ -1110,24 +1147,26 @@ export function mergeDataPageIndicatorBundle(
         white_nh: decWhiteNh.find((row) => row.referencePeriod === period)!.estimate,
       },
     }));
-    const acsPeriods = [...new Set(acsBlackNation.map((row) => row.referencePeriod))]
-      .filter((period) => acsWhiteNhNation.some((row) => row.referencePeriod === period))
+    const hvsPeriods = [...new Set(hvsBlackNation.map((row) => row.referencePeriod))]
+      .filter((period) => hvsWhiteNhNation.some((row) => row.referencePeriod === period))
       .sort();
-    const acsPoints = acsPeriods.map((period) => ({
+    const hvsPoints = hvsPeriods.map((period) => ({
       period,
       values: {
-        black: acsBlackNation.find((row) => row.referencePeriod === period)!.estimate,
-        white_nh: acsWhiteNhNation.find((row) => row.referencePeriod === period)!.estimate,
+        black: hvsBlackNation.find((row) => row.referencePeriod === period)!.estimate,
+        white_nh: hvsWhiteNhNation.find((row) => row.referencePeriod === period)!.estimate,
       },
     }));
-    const points = [...decPoints, ...acsPoints];
+    // Require the verified CPS/HVS Table 22 rows before overriding the fixture spine so legacy
+    // pre-audit decennial/synthetic ACS rows in Postgres cannot overwrite verified Table 22 data.
+    const points = hvsPoints.length > 0 ? [...decPoints, ...hvsPoints] : [];
     if (points.length > 0) {
       nationalHomeownershipLongArc = {
         ...nationalHomeownershipLongArc,
         points,
         sources: mergeSources(
           nationalHomeownershipLongArc.sources,
-          [...decBlack, ...decWhiteNh, ...acsBlackNation, ...acsWhiteNhNation].map(
+          [...decBlack, ...decWhiteNh, ...hvsBlackNation, ...hvsWhiteNhNation].map(
             sourceFromObservation,
           ),
         ),
@@ -1136,32 +1175,12 @@ export function mergeDataPageIndicatorBundle(
   }
 
   let hmdaDenialRates = base.hmdaDenialRates;
-  const hmdaBlack = observationsByMetric(rows, 'hmda-denial-rate-black-county', 'county:17031');
-  const hmdaWhite = observationsByMetric(rows, 'hmda-denial-rate-white-county', 'county:17031');
-  if (hmdaBlack.length > 0 && hmdaWhite.length > 0) {
-    const periods = [...new Set(hmdaBlack.map((row) => row.referencePeriod))].sort();
-    hmdaDenialRates = {
-      ...hmdaDenialRates,
-      points: periods.map((period) => ({
-        period,
-        values: {
-          black: hmdaBlack.find((row) => row.referencePeriod === period)?.estimate ?? 0,
-          white: hmdaWhite.find((row) => row.referencePeriod === period)?.estimate ?? 0,
-        },
-      })),
-      sources: mergeSources(
-        hmdaDenialRates.sources,
-        [...hmdaBlack, ...hmdaWhite].map(sourceFromObservation),
-      ),
-    };
-  }
-
-  // The national CFPB series replaces the Cook County figure when the warehouse holds both groups.
+  // National CFPB Table 4A series; keep the national fixture rather than falling back to Cook County.
   const hmdaNation = buildNationalSeries(rows, {
     id: 'credit-hmda-denial-nation',
     title: 'Mortgage denial rate by applicant race, United States',
     caption:
-      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data. Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Denial rate',
@@ -1181,16 +1200,11 @@ export function mergeDataPageIndicatorBundle(
       // The label is the series' own; the link is the row's, never invented here.
       sources: [
         {
-          label:
-            'Consumer Financial Protection Bureau, Mortgage Market Activity and Trends (HMDA data points), Table 4A',
-          url: hmdaNation.sources[0]?.url ?? '',
+          label: CFPB_HMDA_2023_TABLE_4A.label,
+          url: hmdaNation.sources[0]?.url ?? CFPB_HMDA_2023_TABLE_4A.url,
         },
         // The edition before states the 2022 rates in its text (16.8 and 6.7 percent).
-        {
-          label:
-            'Consumer Financial Protection Bureau, Data Point: 2022 Mortgage Market Activity and Trends',
-          url: 'https://files.consumerfinance.gov/f/documents/cfpb_data-point-mortgage-market-activity-trends_report_2023-09.pdf',
-        },
+        CFPB_HMDA_2022_REPORT,
       ].filter((source) => source.url !== ''),
     };
   }
@@ -1335,7 +1349,7 @@ export function mergeDataPageIndicatorBundle(
       id: 'work-bls-unemployment-nation',
       title: 'Unemployment rate, 1972 to 2025',
       caption:
-        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown.',
+        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. Both Black and White series include people of Hispanic origin (unlike the non-Hispanic White series in the poverty and income figures below). The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown.',
       geographyLabel: 'United States',
       unit: 'percent',
       yAxisLabel: 'Unemployment rate',
@@ -1349,7 +1363,7 @@ export function mergeDataPageIndicatorBundle(
     id: 'work-census-poverty-nation',
     title: 'Poverty rate, 1959 to 2025',
     caption:
-      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published). White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Poverty rate',
@@ -1362,6 +1376,7 @@ export function mergeDataPageIndicatorBundle(
       },
     ],
     sources: [CENSUS_POVERTY_TABLE_2],
+    fillYears: true,
   });
   const medianHouseholdIncome = buildNationalSeries(rows, {
     id: 'work-census-median-income-nation',
@@ -1420,7 +1435,7 @@ export function mergeDataPageIndicatorBundle(
           id: 'vote-usccr-registration-south',
           title: 'Registration before and after the Voting Rights Act, ten Southern states',
           caption:
-            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which is left out here.",
+            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which was not covered by Section 5 of the 1965 Act until 1975 and is left out here.",
           geographyLabel: 'Ten Southern states',
           unit: 'percent',
           yAxisLabel: 'Registered, percent of voting-age nonwhite population',
@@ -1461,6 +1476,7 @@ export function mergeDataPageIndicatorBundle(
   return {
     ...base,
     ...Object.fromEntries(Object.entries(optional).filter(([, series]) => series !== undefined)),
+    bundleSchemaVersion: DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION,
     wealthComparison: wealth,
     ...(wealthTrend !== undefined ? { wealthTrend } : {}),
     ...(wealthRatioLongArc !== undefined ? { wealthRatioLongArc } : {}),
@@ -1500,14 +1516,11 @@ export const DATA_PAGE_METRIC_IDS = [
   'census-h5-median-hh-income-white-nh-nation',
   'cps-a1-turnout-black-nation',
   'cps-a1-turnout-white-nation',
-  'cps-a1-turnout-white-incl-hispanic-nation',
   'usccr-black-registration-rate-state',
   'nhgis-homeownership-rate-black-county',
   'nhgis-homeownership-rate-white-county',
   'acs-homeownership-rate-black-county',
   'acs-homeownership-rate-white_nh-county',
-  'hmda-denial-rate-black-county',
-  'hmda-denial-rate-white-county',
   'ussc-average-sentence-months-crack-nation',
   'ussc-average-sentence-months-powder-nation',
   'hud-chas-cost-burden-black-county',
@@ -1515,14 +1528,15 @@ export const DATA_PAGE_METRIC_IDS = [
   'dkks-wealth-ratio-white-black-nation',
   'census-decennial-homeownership-black-nation',
   'census-decennial-homeownership-white_nh-nation',
-  'acs-homeownership-rate-black-nation',
-  'acs-homeownership-rate-white_nh-nation',
+  'hvs-homeownership-rate-black-nation',
+  'hvs-homeownership-rate-white_nh-nation',
 ] as const;
 
 export function isDataPageIndicatorBundle(value: unknown): value is DataPageIndicatorBundle {
   if (value === null || typeof value !== 'object') return false;
   const candidate = value as DataPageIndicatorBundle;
   return (
+    candidate.bundleSchemaVersion === DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION &&
     typeof candidate.generatedAt === 'string' &&
     candidate.wealthComparison !== undefined &&
     candidate.cookHomeownership !== undefined &&

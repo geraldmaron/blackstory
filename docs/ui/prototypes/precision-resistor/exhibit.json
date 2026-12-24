@@ -1,0 +1,37 @@
+{
+  "id": "precision-resistor",
+  "entityIds": [
+    "inv_boykin_precision_resistor"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Otis F. Boykin wound resistance wire on a flat strip in separate sections, reversing the winding direction from one section to the next. The patent says this cancels the inductance of the winding, and the strip could be folded to fit a small tube.",
+  "citation": {
+    "label": "Otis F. Boykin, US patent 2,891,227 (1959)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US2891227A/en"
+  },
+  "note": "The patent says the folded unit may be rolled to fit the tube. It is left flat here so the wire stays visible, which makes the tube look wider than the one in the patent. The number of turns, the colors and the motion are illustrative.",
+  "videoFile": "precision-resistor.mp4",
+  "posterStepId": "wound",
+  "videoAriaLabel": "Copper-colored wire wound on a flat strip in four sections, the strip folding up, and the folded unit inside a cutaway tube",
+  "steps": [
+    {
+      "id": "wound",
+      "title": "Wound flat",
+      "caption": "One wire, in copper, is wound around a flat insulating strip in four sections. Each section is wound the opposite way from the one beside it. The teal arrows show the magnetic direction reversing."
+    },
+    {
+      "id": "folded",
+      "title": "Folded",
+      "caption": "The strip folds between the sections, like a pleat. The two ends of the wire come out at opposite ends of the bundle."
+    },
+    {
+      "id": "sealed",
+      "title": "Sealed in a tube",
+      "caption": "The folded unit sits inside an insulating tube, cut open here. Each end of the wire meets a metal terminal, and wax or varnish seals the ends."
+    }
+  ]
+}

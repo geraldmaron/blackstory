@@ -47,7 +47,10 @@ test('CSP frame-src names exactly the story video providers and tile.loc.gov sta
     directive('frame-src'),
     'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://archive.org',
   );
-  assert.equal(directive('media-src'), "media-src 'self' https://tile.loc.gov");
+  assert.equal(
+    directive('media-src'),
+    "media-src 'self' https://tile.loc.gov https://media.blackstory.app",
+  );
 });
 
 test('CSP includes strict defaults and frame-ancestors none', () => {
@@ -258,7 +261,7 @@ test('CSP grants only the configured auth origin and restricts loopback to devel
   }
 });
 
-test('archival recordings stream from one exact archive host and nothing broader', () => {
+test('recordings and exhibit clips stream from two exact hosts and nothing broader', () => {
   const directives = new Map(
     buildContentSecurityPolicy({ isDev: false, nonce: TEST_NONCE })
       .split(';')
@@ -268,9 +271,14 @@ test('archival recordings stream from one exact archive host and nothing broader
       }),
   );
   const media = directives.get('media-src');
-  assert.deepEqual([...(media ?? [])].sort(), ["'self'", 'https://tile.loc.gov'].sort());
+  assert.deepEqual(
+    [...(media ?? [])].sort(),
+    ["'self'", 'https://media.blackstory.app', 'https://tile.loc.gov'].sort(),
+  );
   // Playing a recording must not widen what scripts may load or where the page may connect.
-  assert.equal(directives.get('script-src')?.has('https://tile.loc.gov'), false);
-  assert.equal(directives.get('connect-src')?.has('https://tile.loc.gov'), false);
+  for (const host of ['https://media.blackstory.app', 'https://tile.loc.gov']) {
+    assert.equal(directives.get('script-src')?.has(host), false);
+    assert.equal(directives.get('connect-src')?.has(host), false);
+  }
   for (const wide of ['https:', '*', 'data:', 'blob:']) assert.equal(media?.has(wide), false);
 });

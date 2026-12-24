@@ -104,13 +104,18 @@ export const BOT_RULES: readonly Rule[] = [
       'Challenge unverified bots on multi-parameter browse, free-text search, per-visit seed, and /data query URLs',
     action: 'managed_challenge',
     // Covers combinatorial multi-param queries across browse surfaces, unbounded single-param
-    // free-text `?q=` queries, per-visit `seed=` URLs, and `/data` + `/presidents` query strings.
+    // free-text `?q=` queries, per-visit `seed=` URLs, and `/data` + `/presidents` query strings
+    // (exempting Next.js App Router client navigations carrying `Rsc: 1` with a lone `_rsc=` query).
     expression:
       '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/lives/explorer"}) and ' +
       '(http.request.uri.query contains "&")) or ' +
       '((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/search"}) and ' +
       '(http.request.uri.query contains "q=")) or ' +
-      '((http.request.uri.path eq "/data" or starts_with(http.request.uri.path, "/data/") or http.request.uri.path eq "/presidents" or starts_with(http.request.uri.path, "/presidents/")) and http.request.uri.query ne "") or ' +
+      '((http.request.uri.path eq "/data" or starts_with(http.request.uri.path, "/data/") or ' +
+      'http.request.uri.path eq "/presidents" or starts_with(http.request.uri.path, "/presidents/")) and ' +
+      'http.request.uri.query ne "" and not (' +
+      'any(http.request.headers["rsc"][*] == "1") and ' +
+      'starts_with(http.request.uri.query, "_rsc=") and not (http.request.uri.query contains "&"))) or ' +
       '(http.request.uri.query contains "seed=")) ' +
       'and not cf.client.bot',
   },

@@ -5,7 +5,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import * as webCopy from '../../../../web/src/app/(night)/retelling-copy';
-import { OPENING_PROVISIONAL, OPENING_SCENES, OPENING_TAGLINE } from './opening-scenes';
+import {
+  OPENING_PROVISIONAL,
+  OPENING_SCENES,
+  OPENING_TAGLINE,
+  OPENING_TRY_TOWNS,
+} from './opening-scenes';
 import { lookUpTown, normalizeTown, TOWN_RESULT_LIMIT, type TownTransport } from './town-lookup';
 
 const WEB_FRONT = join(__dirname, '../../../../web/src/app/(night)');
@@ -49,6 +54,19 @@ describe('opening scenes', () => {
       if (!sentence) continue;
       expect(sentence).not.toMatch(/\d|[—–:!?]/);
     }
+  });
+
+  it('gives each record scene a geographic travel kicker matching its picked city, with no dashes', () => {
+    const records = OPENING_SCENES.filter((scene) => scene.kind === 'record');
+    expect(records.map((scene) => scene.travelLabel)).toEqual([
+      'First stop · Tallahassee, Florida',
+      'Next · Auburn, New York',
+      'Next · Landover, Maryland',
+    ]);
+    for (const scene of records) {
+      expect(scene.travelLabel).not.toMatch(/[—–]/);
+    }
+    expect(OPENING_TRY_TOWNS).toEqual(['Durham', 'Tulsa', 'Harlem', 'Selma']);
   });
 });
 

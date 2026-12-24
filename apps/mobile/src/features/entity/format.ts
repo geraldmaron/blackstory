@@ -16,7 +16,7 @@ export function formatEvidenceScoreLabel(
  * of their own on the wire. */
 export function humanizeToken(value: string): string {
   return value
-    .split('_')
+    .split(/[_-]+/)
     .map((word) => (word.length > 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
     .join(' ');
 }

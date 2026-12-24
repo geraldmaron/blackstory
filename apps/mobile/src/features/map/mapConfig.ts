@@ -38,8 +38,9 @@ export const DEFAULT_MAP_GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{font
  */
 export const DEFAULT_OPENFREEMAP_TILE_SOURCE_URL = 'https://tiles.openfreemap.org/planet';
 
-/** Font stack present on OpenFreeMap; must match glyph PBF filenames. */
+/** Font stacks present on OpenFreeMap; must match glyph PBF filenames. */
 export const MAP_LABEL_TEXT_FONT = ['Noto Sans Regular'] as const;
+export const MAP_LABEL_BOLD_TEXT_FONT = ['Noto Sans Bold'] as const;
 
 type MapExtra = {
   /** HTTPS URL of the self-hosted PMTiles archive on the configured CDN. */
@@ -118,6 +119,13 @@ export const MAP_ATTRIBUTION_LINES: readonly string[] = MAP_PMTILES_URL
 export const MAP_ATTRIBUTION_LINES_COMPACT: readonly string[] = MAP_PMTILES_URL
   ? [OSM_ATTRIBUTION, PROTOMAPS_ATTRIBUTION]
   : [OSM_ATTRIBUTION, OPENFREEMAP_ATTRIBUTION];
+
+/**
+ * Initial contiguous-US camera framing (~0.65 zoom bump above portrait fitBounds
+ * so the opening viewport centers on CONUS rather than Canada and Colombia).
+ */
+export const INITIAL_US_CENTER: readonly [number, number] = [-96.0, 37.8];
+export const INITIAL_US_ZOOM = 2.8;
 
 /**
  * Migration threshold (`docs/decisions-carryover.md`, "Native map render layer" §5,

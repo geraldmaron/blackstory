@@ -9,6 +9,8 @@
  * need Open Library + archive.org img hosts (see BOOK_COVER_IMG_SRC).
  */
 
+import { EXHIBIT_VIDEO_ORIGIN } from '../invention-exhibit-media';
+
 export type CspBuildOptions = {
   /** When true, allow inline styles required by Next.js hydration (default).  */
   allowInlineStyles?: boolean;
@@ -210,7 +212,7 @@ export function buildContentSecurityPolicy(options: CspBuildOptions = {}): strin
     'script-src': scriptSrc,
     'style-src': styleSrc,
     'img-src': imgSrc,
-    'media-src': ["'self'", ...ARCHIVAL_MEDIA_SRC],
+    'media-src': ["'self'", ...ARCHIVAL_MEDIA_SRC, EXHIBIT_VIDEO_ORIGIN],
     'font-src': DEFAULT_FONT_SRC,
     'connect-src': resolvedConnectSrc,
     // Story video embeds only; each provider is named, no wildcards.

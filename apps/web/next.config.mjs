@@ -113,6 +113,11 @@ const nextConfig = {
         source: '/corrections/status/:receiptCode*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
+      {
+        // Unpublished draft previews are token-gated and time-boxed: never index or follow.
+        source: '/stories/preview/:token*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
       // Cache-Control here only reaches the CDN for routes that are NOT dynamically rendered.
       //
       // Measured on Vercel, 2026-08-09: a dynamically rendered route sends Next's own

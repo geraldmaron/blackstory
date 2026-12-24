@@ -186,3 +186,23 @@ test('evaluateEnrichmentCandidacy skips stable and exhausted operational tags ev
   });
   assert.deepEqual(exhaustedFresh, { include: false, reason: 'operational_tag_skip' });
 });
+
+test('buildEnrichmentSelectorQuery guards LEFT JOIN verification skip clauses against SQL NULL three-valued logic', () => {
+  const { sql, params } = buildEnrichmentSelectorQuery({
+    skipVerifiedGood: true,
+    floorVersion: 'floor:v4',
+    maxHoldCycles: 2,
+    excludeLanes: ['greenbook'],
+    prioritizeByImpact: true,
+    preferCapturedEvidence: true,
+  });
+  assert.match(
+    sql,
+    /LEFT JOIN research\.entity_verification_state evs ON evs\.entity_id = re\.entity_id/u,
+  );
+  assert.match(sql, /AND NOT \(\s*evs\.entity_id IS NOT NULL\s*AND evs\.truth = 'supported'/u);
+  assert.match(sql, /AND NOT \(\s*evs\.entity_id IS NOT NULL\s*AND evs\.eligibility = 'hold'/u);
+  assert.match(sql, /FROM research\.entity_evidence ev/u);
+  assert.ok(params.includes('floor:v4'));
+  assert.ok(params.includes(2));
+});

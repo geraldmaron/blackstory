@@ -1,7 +1,7 @@
 /**
  * National homeownership rate by race ingest for Phase 1 observations into
- * reference.statistical_observations. Uses curated decennial (1900-2000)
- * and ACS 1-year (2005-2024) national fixtures.
+ * reference.statistical_observations. Uses verified decennial (1900, 1930-2000)
+ * and CPS/HVS Annual Table 22 (2003-2025) national fixtures.
  *
  * Usage (repo root):
  *   # Dry-run (default)
@@ -18,15 +18,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { createHash } from 'node:crypto';
+import { normalizePgConnectionString } from './lib/pg-connection.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DECENNIAL_FIXTURE = join(
   __dirname,
   '../fixtures/reference-indicators/census-national-homeownership-by-race-1900-2000.csv',
 );
-const DEFAULT_ACS_FIXTURE = join(
+const DEFAULT_HVS_FIXTURE = join(
   __dirname,
-  '../fixtures/reference-indicators/acs-national-homeownership-by-race-2005-2024.csv',
+  '../fixtures/reference-indicators/hvs-national-homeownership-by-race-2003-2025.csv',
 );
 
 interface NationalHomeownershipObservation {
@@ -59,31 +60,6 @@ interface SeriesDefinition {
   readonly externalDataSourceId: string;
   readonly theme: string;
   readonly raceEthnicitySlice: string;
-}
-
-function normalizePgConnectionString(connectionString: string): {
-  readonly connectionString: string;
-  readonly ssl?: { readonly rejectUnauthorized: false };
-} {
-  const isSupabase =
-    /supabase\.(co|com)/i.test(connectionString) ||
-    process.env.DATABASE_SSL === '1' ||
-    process.env.DATABASE_SSL === 'true';
-  if (!isSupabase) return { connectionString };
-  let normalized = connectionString;
-  try {
-    const url = new URL(connectionString);
-    url.searchParams.delete('sslmode');
-    url.searchParams.set('uselibpqcompat', 'true');
-    url.searchParams.set('sslmode', 'require');
-    normalized = url.toString();
-  } catch {
-    normalized = connectionString;
-  }
-  return {
-    connectionString: normalized,
-    ssl: { rejectUnauthorized: false },
-  };
 }
 
 function sha256(data: string): string {
@@ -138,11 +114,10 @@ function parseDecennialCsv(csvText: string): Array<{
   return result;
 }
 
-function parseAcsCsv(csvText: string): Array<{
+function parseHvsCsv(csvText: string): Array<{
   readonly year: number;
   readonly race: string;
   readonly homeownershipRate: number;
-  readonly marginOfError: number;
   readonly sourceUrl: string;
 }> {
   const lines = csvText.split('\n');
@@ -153,18 +128,17 @@ function parseAcsCsv(csvText: string): Array<{
     if (!trimmed || trimmed.startsWith('#')) continue;
 
     const parts = trimmed.split(',');
-    if (parts.length < 5) continue;
+    if (parts.length < 4) continue;
     if (parts[0] === 'year') continue; // header
 
     const year = parseInt(parts[0]!, 10);
     const race = parts[1]!.trim();
     const rate = parseFloat(parts[2]!);
-    const moe = parseFloat(parts[3]!);
-    const sourceUrl = parts[4]!.trim();
+    const sourceUrl = parts[3]!.trim();
 
     if (!Number.isFinite(year) || !Number.isFinite(rate)) continue;
 
-    result.push({ year, race, homeownershipRate: rate, marginOfError: moe, sourceUrl });
+    result.push({ year, race, homeownershipRate: rate, sourceUrl });
   }
 
   return result;
@@ -209,12 +183,11 @@ function buildDecennialObservations(
   return observations;
 }
 
-function buildAcsObservations(
+function buildHvsObservations(
   rows: Array<{
     readonly year: number;
     readonly race: string;
     readonly homeownershipRate: number;
-    readonly marginOfError: number;
     readonly sourceUrl: string;
   }>,
 ): NationalHomeownershipObservation[] {
@@ -222,7 +195,7 @@ function buildAcsObservations(
 
   for (const row of rows) {
     const race = raceSlice(row.race);
-    const metricId = `acs-homeownership-rate-${race}-nation`;
+    const metricId = `hvs-homeownership-rate-${race}-nation`;
     const referencePeriod = `${row.year}`;
     const id = observationId(metricId, referencePeriod);
 
@@ -232,11 +205,10 @@ function buildAcsObservations(
       jurisdictionId: 'nation:US',
       boundaryVersion: 'nation-2020',
       referencePeriod,
-      datasetVintage: `acs-1year-${row.year}`,
+      datasetVintage: `cps-hvs-annual-${row.year}`,
       estimate: row.homeownershipRate,
-      marginOfError: row.marginOfError,
       raceEthnicitySlice: race,
-      source: 'ACS 1-Year Detailed Tables',
+      source: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025, Table 22',
       sourceUrl: row.sourceUrl,
       retrievedAt: new Date().toISOString(),
       contentHash: contentHash({
@@ -255,11 +227,11 @@ function buildSeriesDefinitions(): SeriesDefinition[] {
     {
       metricId: 'census-decennial-homeownership-black-nation',
       metricDefinition:
-        'Homeownership rate for Black householders (decennial Census historical tables)',
-      universe: 'occupied housing units with Black householder',
+        'Homeownership rate for Black householders (decennial Census volumes/NHGIS; 1960 is Nonwhite)',
+      universe: 'occupied housing units with Black (1960 Nonwhite) householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race of Householder',
       sourceVariable: 'homeowner_occupied_black / occupied_black',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -271,11 +243,11 @@ function buildSeriesDefinitions(): SeriesDefinition[] {
     {
       metricId: 'census-decennial-homeownership-white_nh-nation',
       metricDefinition:
-        'Homeownership rate for White Non-Hispanic householders (decennial Census historical tables)',
-      universe: 'occupied housing units with White Non-Hispanic householder',
+        'Homeownership rate for White (incl. Hispanic 1900-1970) and White Non-Hispanic (1980-2000) householders',
+      universe: 'occupied housing units with White / White Non-Hispanic householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race and Hispanic Origin',
       sourceVariable: 'homeowner_occupied_white / occupied_white',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -285,33 +257,33 @@ function buildSeriesDefinitions(): SeriesDefinition[] {
       raceEthnicitySlice: 'white_nh',
     },
     {
-      metricId: 'acs-homeownership-rate-black-nation',
-      metricDefinition:
-        'Homeownership rate for Black or African American alone householders (ACS 1-Year)',
+      metricId: 'hvs-homeownership-rate-black-nation',
+      metricDefinition: 'Homeownership rate for Black alone householders (CPS/HVS Table 22)',
       universe: 'occupied housing units',
       unit: 'percent',
-      sourceDataset: 'ACS 1-Year Detailed Tables',
-      sourceTable: 'B25003B',
-      sourceVariable: 'derived',
+      sourceDataset: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025',
+      sourceTable: 'Table 22',
+      sourceVariable: 'black_alone_homeownership_rate',
       geographyType: 'nation',
       estimateType: 'percentage',
       periodType: 'annual',
-      externalDataSourceId: 'acs-census-api',
+      externalDataSourceId: 'census-historical-housing-tables',
       theme: 'housing',
       raceEthnicitySlice: 'black',
     },
     {
-      metricId: 'acs-homeownership-rate-white_nh-nation',
-      metricDefinition: 'Homeownership rate for White alone Non-Hispanic householders (ACS 1-Year)',
+      metricId: 'hvs-homeownership-rate-white_nh-nation',
+      metricDefinition:
+        'Homeownership rate for Non-Hispanic White alone householders (CPS/HVS Table 22)',
       universe: 'occupied housing units',
       unit: 'percent',
-      sourceDataset: 'ACS 1-Year Detailed Tables',
-      sourceTable: 'B25003H',
-      sourceVariable: 'derived',
+      sourceDataset: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025',
+      sourceTable: 'Table 22',
+      sourceVariable: 'white_non_hispanic_alone_homeownership_rate',
       geographyType: 'nation',
       estimateType: 'percentage',
       periodType: 'annual',
-      externalDataSourceId: 'acs-census-api',
+      externalDataSourceId: 'census-historical-housing-tables',
       theme: 'housing',
       raceEthnicitySlice: 'white_nh',
     },
@@ -351,6 +323,7 @@ async function applyObservations(
            period_type = EXCLUDED.period_type,
            external_data_source_id = EXCLUDED.external_data_source_id,
            theme = EXCLUDED.theme,
+           metadata = EXCLUDED.metadata,
            updated_at = now()`,
         [
           series.metricId,
@@ -367,13 +340,24 @@ async function applyObservations(
           series.theme,
           JSON.stringify({
             raceEthnicitySlice: series.raceEthnicitySlice,
-            methodologyNote: 'National homeownership rate by race, 1900-2024 spine.',
+            methodologyNote: 'National homeownership rate by race, 1900-2025 spine.',
             sourceNote:
-              'Decennial 1900-2000 from Census Bureau historical tables; ACS 1-Year 2005-2024 (no 2020 standard release).',
+              'Decennial 1900 and 1930-2000 from Census volumes/IPUMS NHGIS; CPS/HVS Annual Table 22 for 2003-2025.',
           }),
         ],
       );
     }
+
+    // Remove obsolete unverified 1910 and 1920 decennial observations so live merges never pull them back.
+    await client.query(
+      `DELETE FROM reference.statistical_observations
+       WHERE metric_id IN (
+         'census-decennial-homeownership-black-nation',
+         'census-decennial-homeownership-white_nh-nation'
+       )
+         AND jurisdiction_id = 'nation:US'
+         AND reference_period IN ('1910', '1920')`,
+    );
 
     for (const obs of observations) {
       await client.query(
@@ -425,25 +409,25 @@ async function main(): Promise<void> {
   const apply =
     process.env.INGEST_NATIONAL_HOMEOWNERSHIP_APPLY === '1' && process.env.DRY_RUN !== '1';
   const decennialFixturePath = DEFAULT_DECENNIAL_FIXTURE;
-  const acsFixturePath = DEFAULT_ACS_FIXTURE;
+  const hvsFixturePath = DEFAULT_HVS_FIXTURE;
 
   if (!existsSync(decennialFixturePath)) {
     throw new Error(`Decennial fixture not found: ${decennialFixturePath}`);
   }
-  if (!existsSync(acsFixturePath)) {
-    throw new Error(`ACS fixture not found: ${acsFixturePath}`);
+  if (!existsSync(hvsFixturePath)) {
+    throw new Error(`HVS fixture not found: ${hvsFixturePath}`);
   }
 
   const decennialCsv = readFileSync(decennialFixturePath, 'utf8');
-  const acsCsv = readFileSync(acsFixturePath, 'utf8');
+  const hvsCsv = readFileSync(hvsFixturePath, 'utf8');
 
   const decennialRows = parseDecennialCsv(decennialCsv);
-  const acsRows = parseAcsCsv(acsCsv);
+  const hvsRows = parseHvsCsv(hvsCsv);
 
   const decennialObservations = buildDecennialObservations(decennialRows);
-  const acsObservations = buildAcsObservations(acsRows);
+  const hvsObservations = buildHvsObservations(hvsRows);
 
-  const allObservations = [...decennialObservations, ...acsObservations];
+  const allObservations = [...decennialObservations, ...hvsObservations];
   const byMetric = new Map<string, number>();
   for (const obs of allObservations) {
     byMetric.set(obs.metricId, (byMetric.get(obs.metricId) ?? 0) + 1);
@@ -453,11 +437,11 @@ async function main(): Promise<void> {
   const blackDecennial2000 = decennialObservations.find(
     (o) => o.metricId.includes('black') && o.referencePeriod === '2000',
   );
-  const blackAcs2023 = acsObservations.find(
-    (o) => o.metricId.includes('black') && o.referencePeriod === '2023',
+  const blackHvs2025 = hvsObservations.find(
+    (o) => o.metricId.includes('black') && o.referencePeriod === '2025',
   );
-  const whiteNhAcs2023 = acsObservations.find(
-    (o) => o.metricId.includes('white_nh') && o.referencePeriod === '2023',
+  const whiteNhHvs2025 = hvsObservations.find(
+    (o) => o.metricId.includes('white_nh') && o.referencePeriod === '2025',
   );
 
   const summary: Record<string, unknown> = {
@@ -465,19 +449,19 @@ async function main(): Promise<void> {
     dryRun: !apply,
     fetchedObservations: allObservations.length,
     decennialObservations: decennialObservations.length,
-    acsObservations: acsObservations.length,
+    hvsObservations: hvsObservations.length,
     observationsByMetric: Object.fromEntries([...byMetric.entries()].sort()),
     sanityChecks: {
       blackHomeownership2000: blackDecennial2000?.estimate,
-      blackHomeownership2023: blackAcs2023?.estimate,
-      whiteNhHomeownership2023: whiteNhAcs2023?.estimate,
+      blackHomeownership2025: blackHvs2025?.estimate,
+      whiteNhHomeownership2025: whiteNhHvs2025?.estimate,
       expectedBlack2000Range: '46-47%',
-      expectedBlack2023Range: '45-46%',
-      expectedWhiteNh2023Range: '74%',
+      expectedBlack2025Range: '44-46%',
+      expectedWhiteNh2025Range: '74%',
     },
     fixtures: {
       decennial: decennialFixturePath,
-      acs: acsFixturePath,
+      hvs: hvsFixturePath,
     },
   };
 

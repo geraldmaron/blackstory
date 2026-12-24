@@ -23,7 +23,7 @@ import {
 
 import type { NavIconName } from '@/ui/NavIcon';
 
-export type MobileTabId = 'archive' | 'stories' | 'data' | 'more';
+export type MobileTabId = 'nearby' | 'archive' | 'stories' | 'more';
 
 export type MobileTabDefinition = {
   readonly id: MobileTabId;
@@ -39,7 +39,7 @@ export const ARCHIVE_ROUTE = '/archive' as const;
 /** The Archive as a list: where search lives, and where every legacy find-in-time link lands. */
 export const ARCHIVE_LIST_HREF = { pathname: ARCHIVE_ROUTE, params: { view: 'list' } } as const;
 
-function catalogTab(id: 'stories' | 'data'): MobileTabDefinition {
+function catalogTab(id: 'stories'): MobileTabDefinition {
   const destination = semanticDestinationById(id);
   /* istanbul ignore next -- the catalog is exhaustive; this is a load-bearing assert. */
   if (!destination) throw new Error(`MOBILE_PRIMARY_TABS: no destination for "${id}"`);
@@ -52,17 +52,16 @@ function catalogTab(id: 'stories' | 'data'): MobileTabDefinition {
 }
 
 /**
- * The bottom tab bar: Archive, Stories, Data, More (docs/ui/DESIGN.md section 11).
+ * The bottom tab bar: Nearby, Archive, Stories, More (docs/ui/redesign-2026-12.md §5).
  *
- * Archive is the map with its list and filters, what were the Explore and Records tabs, behind
- * one Map and List switch. It is defined here because the shared catalog still lists the web's
- * `/explore` and `/records` as separate axes until the web merges them (DESIGN.md phase 4b).
- * Search is not a tab: it is the Archive's list view.
+ * Nearby is BlackStory's living 3D Night Stage front door with 0-1 tap spatial discovery.
+ * Archive is the fast catalog list, search, and lenses. Stories is the editorial reading tab.
+ * More elevates Data, Memorial, Inventions & Models, Saved, and Trust/Method.
  */
 export const MOBILE_PRIMARY_TABS: readonly MobileTabDefinition[] = [
-  { id: 'archive', label: 'Archive', route: ARCHIVE_ROUTE, icon: 'explore' },
+  { id: 'nearby', label: 'Nearby', route: '/', icon: 'explore' },
+  { id: 'archive', label: 'Archive', route: ARCHIVE_ROUTE, icon: 'collection' },
   catalogTab('stories'),
-  catalogTab('data'),
   { id: 'more', label: 'More', route: '/more', icon: 'more' },
 ] as const;
 
@@ -99,6 +98,11 @@ type MoreRowPresentation = {
 };
 
 const MORE_PRESENTATION: Readonly<Record<string, MoreRowPresentation>> = Object.freeze({
+  data: {
+    line: 'National census and historical figures, with sources',
+    route: '/data',
+    icon: 'data',
+  },
   presidents: {
     line: 'Every president, in order, with the sources',
     route: '/presidents',
@@ -120,7 +124,7 @@ const MORE_PRESENTATION: Readonly<Record<string, MoreRowPresentation>> = Object.
     line: 'Tell the archive it’s wrong and get a receipt',
     route: '/corrections/submit',
   },
-  support: { line: 'How to get an answer, and how long it takes', route: '/support' },
+  support: { line: 'Email Gerald, report an error, or get help', route: '/support' },
 
   privacy: { line: 'What this app collects, and what it doesn’t', route: '/privacy' },
   terms: { line: 'What using this app means, in plain language', route: '/terms' },

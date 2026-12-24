@@ -39,6 +39,7 @@ export function CitedInSection({ citingStories, onOpenStory }: CitedInSectionPro
     <EntityEditionPanel
       kicker="Cited in"
       title={SECTION_HEADINGS.citedIn}
+      icon="book-outline"
       testID="entity-cited-in-section"
     >
       <Text variant="bodySmall" colorRole="inkMuted">

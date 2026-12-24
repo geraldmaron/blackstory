@@ -140,7 +140,9 @@ export function RecordAuthoritySeals({ items }: { readonly items: readonly Evide
               </span>
               <span className="ds-seal__body">
                 <span className="ds-seal__issuer">{group.issuer}</span>
-                {group.domain ? <span className="ds-seal__domain">{group.domain}</span> : null}
+                {group.domain && group.domain.toLowerCase() !== group.issuer.toLowerCase() ? (
+                  <span className="ds-seal__domain">{group.domain}</span>
+                ) : null}
               </span>
               <span className="ds-seal__meta">
                 <span className="ds-seal__count">
@@ -170,7 +172,7 @@ export function RecordAuthoritySeals({ items }: { readonly items: readonly Evide
                 aria-hidden="true"
               />
               <strong className="ds-seal-drawer__issuer">{active.issuer}</strong>
-              {active.domain ? (
+              {active.domain && active.domain.toLowerCase() !== active.issuer.toLowerCase() ? (
                 <span className="ds-seal-drawer__domain">{active.domain}</span>
               ) : null}
             </div>

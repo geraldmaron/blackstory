@@ -34,7 +34,27 @@
 
 @media (max-width: 47.9375rem) {
   .ds-archive-head {
-    padding-block: var(--ds-space-8) var(--ds-space-6);
+    padding-block: var(--ds-space-5) var(--ds-space-4);
+  }
+
+  .ds-archive-head__dek {
+    margin-top: var(--ds-space-2);
+    font-size: var(--ds-text-body-sm);
+    line-height: 1.4;
+  }
+
+  /* Single-row scrollable collection strip on phones instead of wrapping 5 chips across 3 rows. */
+  .ds-archive-head__lenses {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--ds-space-2);
+    padding-bottom: var(--ds-space-1);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .ds-archive-head__lenses::-webkit-scrollbar {
+    display: none;
   }
 }
 

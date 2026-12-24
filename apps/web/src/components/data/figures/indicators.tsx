@@ -335,7 +335,7 @@ export const D09 = seriesFigure({
     if (extra.series.length !== 1 || values.length < 2) return undefined;
     const said = (value: number) => formatDataPageValue(value, extra.unit);
     const low = Math.min(...values.map((entry) => entry.value));
-    return `White wealth per person was ${said(values[0]!.value)} Black wealth in ${values[0]!.period} and ${said(values.at(-1)!.value)} in ${values.at(-1)!.period}, and never lower than ${said(low)}`;
+    return `White (non-Black pre-1950) wealth per person was ${said(values[0]!.value)} Black wealth in ${values[0]!.period} and ${said(values.at(-1)!.value)} in ${values.at(-1)!.period}; the lowest measured benchmark was ${said(low)}`;
   },
   portrait: ({ rows, extra }) => {
     const def = extra.series[0];
@@ -376,7 +376,10 @@ export const D11 = seriesFigure({
   pick: (bundle) => bundle.hmdaDenialRates,
   form: 'bars',
   size: 'md',
-  headline: timesReading('Lenders denied Black applicants at', 'the White rate'),
+  headline: timesReading(
+    'Unadjusted home-purchase mortgage denial rates for Black applicants were',
+    'the White non-Hispanic rate',
+  ),
 });
 
 export const D12 = seriesFigure({
@@ -417,7 +420,7 @@ export const D16 = seriesFigure({
     const span = ends(data, 'crack', 'powder');
     const months = (end: End) => `${tenth(end.a)} months for crack and ${tenth(end.b)} for powder`;
     return span
-      ? `Federal sentences averaged ${months(span.first)} in ${span.first.period}; in ${span.last.period}, ${months(span.last)}`
+      ? `Federal sentences (unadjusted for drug weight) averaged ${months(span.first)} in ${span.first.period}; in ${span.last.period}, ${months(span.last)}`
       : undefined;
   },
 });
@@ -487,7 +490,11 @@ export const D21 = seriesFigure({
   name: 'Unemployment since 1972',
   pick: (bundle) => bundle.unemploymentRates,
   form: 'lines',
-  headline: timesReading('Black unemployment ran at', 'the White rate'),
+  headline: (data) => {
+    const base = timesReading('Black unemployment ran at', 'the White rate')(data);
+    if (!base) return undefined;
+    return data.rows.at(-1)?.period === '2025' ? `${base} (11-month 2025 average)` : base;
+  },
 });
 
 export const D22 = seriesFigure({
@@ -539,7 +546,8 @@ export const D25 = seriesFigure({
     const { period, values } = rows[0]!;
     const said = (value: number | undefined) =>
       value === undefined ? 'no figure' : formatDataPageValue(value, extra.unit);
-    return `In ${period}, ${said(values.before)} of voting-age nonwhite residents were registered before the Voting Rights Act and ${said(values.after)} after`;
+    const msNote = period === 'Mississippi' ? ' (formula-adjusted; 41.1% unadjusted)' : '';
+    return `In ${period}, an estimated ${said(values.before)} of voting-age nonwhite residents were registered before the Voting Rights Act and ${said(values.after)} after${msNote}`;
   },
   basis: ({ extra }) => extra.geographyLabel,
 });
@@ -575,19 +583,28 @@ export const D27 = seriesFigure({
   name: 'Maternal mortality rate, 2018 to 2023',
   pick: (bundle) => bundle.maternalMortality,
   form: 'lines',
-  headline: timesReading('Black mothers died at', 'the White rate'),
+  headline: timesReading('Black maternal mortality was', 'the White non-Hispanic rate'),
 });
 
 export const D28 = seriesFigure({
   id: 'D-28',
-  name: 'Black farm operators and farms, 1900 to 2022',
+  name: 'Black farm operators and producers, 1900 to 2022',
   pick: (bundle) => bundle.blackFarmOperators,
   form: 'lines',
-  headline: (data) => {
-    const span = singleSeriesEnds(data);
+  headline: ({ rows, extra }) => {
+    const id = extra.series[0]?.id;
+    if (!id) return undefined;
+    const byPeriod = new Map(rows.map((r) => [r.period, r.values[id]]));
+    const peak1920 = byPeriod.get('1920');
+    const ops1997 = byPeriod.get('1997');
+    const prod2022 = byPeriod.get('2022');
+    const said = (value: number) => formatDataPageValue(value, extra.unit);
+    if (peak1920 !== undefined && ops1997 !== undefined && prod2022 !== undefined) {
+      return `Black principal farm operators peaked at ${said(peak1920)} in 1920 and fell to ${said(ops1997)} by 1997; under expanded multi-producer counts, USDA counted ${said(prod2022)} Black-alone producers in 2022`;
+    }
+    const span = singleSeriesEnds({ rows, sources: [], extra });
     if (!span) return undefined;
-    const said = (value: number) => formatDataPageValue(value, span.unit);
-    return `Black farm operators and farms ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
+    return `Black farm operators and producers ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
   },
 });
 

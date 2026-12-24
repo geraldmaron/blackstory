@@ -32,9 +32,23 @@ test('without onLocate the field carries no locate button: the map owns that one
   assert.doesNotMatch(html, /Use my location/);
 });
 
-test('the radius appears only once a place is set', () => {
+test('the radius appears only once a place is set and offers 1 mi, 5 mi, 25 mi, 50 mi, Any', () => {
   assert.doesNotMatch(renderToStaticMarkup(createElement(PlaceControl, BASE)), /radiogroup/);
   const html = renderToStaticMarkup(createElement(PlaceControl, { ...BASE, placed: true }));
   assert.match(html, /role="radiogroup" aria-label="Distance from the place"/);
+  assert.match(html, />1 mi</);
   assert.match(html, />5 mi</);
+  assert.match(html, />25 mi</);
+  assert.match(html, />50 mi</);
+  assert.match(html, />Any</);
+});
+
+test('geolocation or lookup alert messages render with role="alert"', () => {
+  const html = renderToStaticMarkup(
+    createElement(PlaceControl, {
+      ...BASE,
+      alertMessage: 'Location is turned off for this site.',
+    }),
+  );
+  assert.match(html, /role="alert"[^>]*>Location is turned off for this site\.</);
 });

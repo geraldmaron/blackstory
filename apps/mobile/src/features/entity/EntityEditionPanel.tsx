@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Text, space, useThemeColors } from '@/ui';
 import { SectionHeading, type SectionHeadingLevel } from './sections/SectionHeading';
 
@@ -11,6 +12,8 @@ export type EntityEditionPanelProps = {
   readonly kicker: string;
   readonly title: string;
   readonly titleLevel?: SectionHeadingLevel;
+  /** Optional subtle copper icon paired with the mono kicker. */
+  readonly icon?: keyof typeof Ionicons.glyphMap;
   readonly children: ReactNode;
   readonly testID?: string;
 };
@@ -19,6 +22,7 @@ export function EntityEditionPanel({
   kicker,
   title,
   titleLevel = 2,
+  icon,
   children,
   testID,
 }: EntityEditionPanelProps) {
@@ -27,9 +31,20 @@ export function EntityEditionPanel({
   return (
     <View testID={testID} style={styles.panel}>
       <View style={[styles.header, { borderTopColor: theme.ink }]}>
-        <Text variant="meta" colorRole="inkMuted" style={styles.label}>
-          {kicker}
-        </Text>
+        <View style={styles.kickerRow}>
+          {icon ? (
+            <Ionicons
+              name={icon}
+              size={12}
+              color={theme.accent}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+          ) : null}
+          <Text variant="meta" colorRole="inkMuted" style={styles.label}>
+            {kicker}
+          </Text>
+        </View>
         <SectionHeading level={titleLevel}>{title}</SectionHeading>
       </View>
       <View style={styles.body}>{children}</View>
@@ -39,18 +54,23 @@ export function EntityEditionPanel({
 
 const styles = StyleSheet.create({
   panel: {
-    gap: space['3'],
+    gap: space['2'],
   },
   header: {
-    gap: space['1'],
-    paddingTop: space['3'],
+    gap: 3,
+    paddingTop: space['2'],
     borderTopWidth: 2,
   },
+  kickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
   label: {
-    letterSpacing: 1,
+    letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   body: {
-    gap: space['3'],
+    gap: space['2'],
   },
 });

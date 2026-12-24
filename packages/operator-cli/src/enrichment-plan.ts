@@ -2,6 +2,14 @@
  * Planning is deterministic. A lead becomes evidence only after independent retrieval.
  */
 import type { ResearchDeficit, ResearchDeficitCode, ResearchMaturity } from '@repo/domain';
+import {
+  DEFICIT_ASSERTION_CLASSES,
+  DEFICIT_PREFERRED_DOCUMENT_TYPES,
+  selectUnusedSourceLibraryCollections,
+  type SelectedSourceLibraryCollection,
+  type SkippedCollectionReason,
+  type SourceLibraryCollectionWithDomains,
+} from '@repo/ops-data/source-library';
 
 import type {
   EvidenceNeed,
@@ -22,6 +30,10 @@ export type PlannedQuery = {
   readonly query: string;
   /** What kind of document this query is trying to reach. */
   readonly seeking: string;
+  /** Optional Source Library policy that generated this targeted lead query. */
+  readonly policyId?: string | undefined;
+  readonly collectionName?: string | undefined;
+  readonly documentTypes?: readonly string[] | undefined;
 };
 
 export type EnrichmentPlan = {
@@ -33,6 +45,16 @@ export type EnrichmentPlan = {
   readonly queries: readonly PlannedQuery[];
   /** Deficits with no planned remedy, named rather than silently dropped. */
   readonly unaddressedDeficits: readonly ResearchDeficitCode[];
+  /** Unused Source Library collections selected as first-pass leads, when library guidance was provided. */
+  readonly sourceLibraryRecommendations?: readonly SelectedSourceLibraryCollection[] | undefined;
+  /** Source Library collections explicitly skipped (already used, tried, unfit, or wrong geography). */
+  readonly skippedSourceLibraryCollections?:
+    | readonly {
+        readonly policyId: string;
+        readonly collection: string;
+        readonly reason: SkippedCollectionReason;
+      }[]
+    | undefined;
 };
 
 type NeedTemplate = {
@@ -54,10 +76,26 @@ export type PlanContext = {
   readonly subjectName: string;
   /** Where the subject worked or lived, when known — narrows archival and place queries. */
   readonly placeHint?: string | undefined;
+  /** State or broad region for scoping state-specific Source Library collections. */
+  readonly stateHint?: string | undefined;
+  /** Historical era hint (e.g., "Reconstruction", "Civil Rights") for Source Library selection. */
+  readonly periodHint?: string | undefined;
+  /** Topic or kind keywords for matching Source Library collection subjects. */
+  readonly subjectTerms?: readonly string[] | undefined;
   /** Patent numbers already attached, so a technical query does not re-fetch what is held. */
   readonly knownPatentNumbers?: readonly string[] | undefined;
   /** True for records whose subject matter is invention or technology. */
   readonly inventionContext?: boolean | undefined;
+  /** Curated Source Library collections with domains to check for unused fit leads. */
+  readonly sourceLibraryCollections?: readonly SourceLibraryCollectionWithDomains[] | undefined;
+  /** Evidence URLs already captured or cited on this entity (excluded from Source Library leads). */
+  readonly existingEvidenceUrls?: readonly string[] | undefined;
+  /** Organization IDs already cited on this entity (excluded to preserve lineage independence). */
+  readonly existingOrganizationIds?: readonly string[] | undefined;
+  /** Source document types already attached (used to break monoculture deficits). */
+  readonly existingDocumentTypes?: readonly string[] | undefined;
+  /** Source Library policy IDs already tried for this entity (prevents looping on empty collections). */
+  readonly triedPolicyIds?: readonly string[] | undefined;
 };
 
 const q = (needId: string, query: string, seeking: string): PlannedQuery => ({
@@ -330,6 +368,15 @@ export function planEnrichment(input: {
   const queries: PlannedQuery[] = [];
   const unaddressed: ResearchDeficitCode[] = [];
   const seenCodes = new Set<ResearchDeficitCode>();
+  const recommendedByPolicy = new Map<string, SelectedSourceLibraryCollection>();
+  const skippedByKey = new Map<
+    string,
+    {
+      readonly policyId: string;
+      readonly collection: string;
+      readonly reason: SkippedCollectionReason;
+    }
+  >();
 
   for (const deficit of ordered) {
     // One need per deficit CODE, not per occurrence: three claims missing a second lineage is
@@ -364,6 +411,52 @@ export function planEnrichment(input: {
       contradictionSearch: template.contradictionSearch,
       status: 'open',
     });
+
+    // Additive first-pass leads from unused, claim-fit Source Library collections.
+    if (context.sourceLibraryCollections && context.sourceLibraryCollections.length > 0) {
+      const assertionClasses = DEFICIT_ASSERTION_CLASSES[deficit.code] ?? ['record_fact'];
+      const gap = selectUnusedSourceLibraryCollections({
+        collections: context.sourceLibraryCollections,
+        assertionClasses,
+        usedUrls: context.existingEvidenceUrls,
+        usedOrganizationIds: context.existingOrganizationIds,
+        usedDocumentTypes: context.existingDocumentTypes,
+        preferredDocumentTypes: DEFICIT_PREFERRED_DOCUMENT_TYPES[deficit.code],
+        triedPolicyIds: context.triedPolicyIds,
+        geography: context.stateHint ?? context.placeHint,
+        period: context.periodHint,
+        subjectTerms: context.subjectTerms,
+        preferDifferentDocumentType:
+          deficit.code === 'source_type_monoculture' ||
+          deficit.code === 'single_lineage_high_impact_claim' ||
+          deficit.code === 'no_primary_or_archival_receipt',
+        limit: 2,
+      });
+      for (const skipped of gap.skipped) {
+        const key = `${skipped.policyId}:${skipped.reason}`;
+        if (!skippedByKey.has(key)) skippedByKey.set(key, skipped);
+      }
+      for (const rec of gap.recommendations) {
+        if (!recommendedByPolicy.has(rec.entry.policyId)) {
+          recommendedByPolicy.set(rec.entry.policyId, rec);
+        }
+        const primaryDomain = rec.entry.domains[0];
+        const queryText = primaryDomain
+          ? `"${subject}" site:${primaryDomain}`
+          : `"${subject}" "${rec.entry.collection}"`;
+        const docSummary =
+          rec.documentTypes.length > 0 ? rec.documentTypes.join('/') : 'collection record';
+        queries.push({
+          needId,
+          query: queryText,
+          seeking: `${docSummary} via ${rec.entry.collection}`,
+          policyId: rec.entry.policyId,
+          collectionName: rec.entry.collection,
+          documentTypes: rec.documentTypes,
+        });
+      }
+    }
+
     for (const query of template.queries(subject, context)) {
       queries.push({ ...query, needId });
     }
@@ -377,6 +470,12 @@ export function planEnrichment(input: {
     evidenceNeeds,
     queries,
     unaddressedDeficits: unaddressed,
+    ...(context.sourceLibraryCollections !== undefined
+      ? {
+          sourceLibraryRecommendations: [...recommendedByPolicy.values()],
+          skippedSourceLibraryCollections: [...skippedByKey.values()],
+        }
+      : {}),
   };
 }
 

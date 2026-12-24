@@ -1,0 +1,37 @@
+{
+  "id": "far-uv-camera",
+  "entityIds": [
+    "inv_carruthers_far_uv_camera"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "George R. Carruthers’s camera turned invisible far-ultraviolet light into a stream of electrons, then recorded the electrons on film. It was built at the Naval Research Laboratory and operated on the Moon during Apollo 16 in 1972.",
+  "citation": {
+    "label": "George R. Carruthers and Thornton Page, “Far UV Camera/Spectrograph,” Apollo 16 Preliminary Science Report, NASA SP-315 (1972)",
+    "source": "NASA Technical Reports Server",
+    "href": "https://ntrs.nasa.gov/citations/19730013018"
+  },
+  "note": "The section follows NASA’s simplified drawing of the camera, not a patent. Carruthers’s earlier US patent 3,478,216 (1969) covers a related image converter with a different layout. The film rollers, spools and mount details are illustrative, one side support is cut short, and the parts used to record spectra are left out.",
+  "videoFile": "far-uv-camera.mp4",
+  "posterStepId": "ultraviolet-in",
+  "videoAriaLabel": "Cutaway of the Apollo 16 far-ultraviolet camera as light reaches a photocathode, electrons cross to the film, and the film moves on",
+  "steps": [
+    {
+      "id": "ultraviolet-in",
+      "title": "Ultraviolet light in",
+      "caption": "Ultraviolet light, in teal, enters through a clear plate at right. A curved mirror reflects it onto the photocathode, the copper disk."
+    },
+    {
+      "id": "electrons-to-film",
+      "title": "Electrons to film",
+      "caption": "The photocathode gives off electrons where the light lands. A 25,000-volt field pulls them back through the hole in the mirror, and the surrounding magnet keeps them in focus. They pass through a thin membrane and strike the film."
+    },
+    {
+      "id": "film-advance",
+      "title": "Next picture",
+      "caption": "The film moves on to the take-up spool, carrying the exposed frame, in copper. Fresh film is ready for the next exposure."
+    }
+  ]
+}

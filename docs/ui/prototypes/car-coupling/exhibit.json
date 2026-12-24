@@ -1,0 +1,37 @@
+{
+  "id": "car-coupling",
+  "entityIds": [
+    "inv_beard_car_coupling"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "Andrew Jackson Beard’s coupler had a hooked head and a side jaw turning on one pin. A sliding lock held both closed. Turning a rod at the end of the car drew back the lock and opened the head and jaw together.",
+  "citation": {
+    "label": "Andrew Jackson Beard, US patent 594,059 (1897)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US594059A/en"
+  },
+  "note": "The top of each shank and part of each head are cut away to show the lock. The pairing of two couplers, the spacing of the cars, the end beams, the colors and the timing are ours. The patent draws one coupler.",
+  "videoFile": "car-coupling.mp4",
+  "posterStepId": "released",
+  "videoAriaLabel": "Two hooked car couplers locked together, then unlocked and opened, then pulled apart",
+  "steps": [
+    {
+      "id": "locked",
+      "title": "Locked",
+      "caption": "The two hooked heads hold each other. In each coupler, a spring presses the copper lock into a recess in the head and jaw so they cannot turn."
+    },
+    {
+      "id": "released",
+      "title": "Released",
+      "caption": "The rod across the end of each car has turned. Its two levers pull the lock back, and connecting rods swing the head and jaw open in opposite directions."
+    },
+    {
+      "id": "apart",
+      "title": "Apart",
+      "caption": "With heads and jaws open, the cars draw apart. The patent says the couplers join again automatically when the cars are pushed together."
+    }
+  ]
+}

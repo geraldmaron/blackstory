@@ -1,21 +1,24 @@
 /**
- * One figure on the Data screen (docs/ui/DESIGN.md section 9.5, phone): its title, a view switch
- * with Plain as the default and Numbers one tap away, the drawing in a figure exhibit, its
- * sources as the receipt, and its limits in full under it. The app draws no Portrait: none of
- * its figures has a Du Bois form that labels its values legibly at phone width.
+ * One figure on the Data screen (docs/ui/DESIGN.md section 9.5, phone): framed on a flat-matte
+ * editorial surface plate with a 2px ink top rule, its title, the drawing in a figure exhibit,
+ * a compact optional "View table" disclosure for exact row values, its sources as the receipt,
+ * and its limits in full under it.
  */
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ExhibitFrame, Receipt, Segmented, Text, space, useThemeColors } from '@/ui';
+import { triggerSelectionHaptic } from '@/lib/haptics';
+import {
+  CHROME_MAX_FONT_SCALE,
+  ExhibitFrame,
+  Receipt,
+  Text,
+  radius,
+  space,
+  useThemeColors,
+} from '@/ui';
 import type { DataSourceRef } from './types';
-
-type FigureView = 'plain' | 'numbers';
-
-const VIEWS = [
-  { id: 'plain', label: 'Plain' },
-  { id: 'numbers', label: 'Numbers' },
-] as const;
 
 export type DataFigureProps = {
   readonly title: string;
@@ -25,17 +28,21 @@ export type DataFigureProps = {
   readonly limits: string;
   readonly sources: readonly DataSourceRef[];
   readonly plain: ReactNode;
+  readonly figureNote?: string;
   readonly numbers: readonly NumbersRow[];
   readonly testID?: string;
 };
 
 export type NumbersRow = { readonly key: string; readonly label: string; readonly value: string };
 
-/** The Numbers view: the figure's values as rows, each read as "label: value". */
+/** The accessible table view: the figure's values as rows, each read as "label: value". */
 function NumbersTable({ rows }: { readonly rows: readonly NumbersRow[] }) {
   const theme = useThemeColors();
   return (
-    <View testID="data-figure-numbers">
+    <View
+      testID="data-figure-numbers"
+      style={[styles.numbersTable, { borderTopColor: theme.border }]}
+    >
       {rows.map((row, index) => (
         <View
           key={row.key}
@@ -48,7 +55,7 @@ function NumbersTable({ rows }: { readonly rows: readonly NumbersRow[] }) {
               : undefined,
           ]}
         >
-          <Text variant="bodySmall" style={styles.numbersLabel}>
+          <Text variant="caption" style={styles.numbersLabel}>
             {row.label}
           </Text>
           <Text variant="meta">{row.value}</Text>
@@ -64,28 +71,34 @@ export function DataFigure({
   limits,
   sources,
   plain,
+  figureNote,
   numbers,
   testID,
 }: DataFigureProps) {
-  const [view, setView] = useState<FigureView>('plain');
+  const theme = useThemeColors();
+  const [tableOpen, setTableOpen] = useState(false);
 
   return (
-    <View style={styles.figure} testID={testID}>
+    <View
+      style={[
+        styles.plate,
+        {
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
+          borderTopColor: theme.ink,
+        },
+      ]}
+      testID={testID ?? 'data-figure-plate'}
+    >
       <Text variant="title" isHeading>
         {title}
       </Text>
-      <Segmented
-        options={VIEWS}
-        value={view}
-        onChange={setView}
-        accessibilityLabel={`View of ${title}`}
-        testID="data-figure-view"
-      />
+
       <ExhibitFrame
         kind="figure"
         basis={scope}
         receipt={
-          <View>
+          <View style={styles.receipts}>
             {sources.map((source) => (
               <Receipt key={source.url} source={source.label} href={source.url} />
             ))}
@@ -93,22 +106,121 @@ export function DataFigure({
         }
       >
         <View style={styles.object}>
-          {view === 'plain' ? plain : <NumbersTable rows={numbers} />}
+          {plain}
+          {figureNote ? (
+            <Text
+              variant="caption"
+              colorRole="inkMuted"
+              style={styles.figureNote}
+              testID="data-figure-note"
+            >
+              {figureNote}
+            </Text>
+          ) : null}
+
+          {numbers.length > 0 ? (
+            <View style={styles.tableActionRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  tableOpen ? `Hide data table for ${title}` : `View data table for ${title}`
+                }
+                accessibilityState={{ expanded: tableOpen }}
+                hitSlop={8}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setTableOpen((open) => !open);
+                }}
+                style={({ pressed }) => [
+                  styles.tableTogglePill,
+                  {
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
+                    borderColor: theme.border,
+                  },
+                ]}
+                testID="data-figure-table-toggle"
+              >
+                <Ionicons
+                  name="grid-outline"
+                  size={12}
+                  color={theme.accent}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <Text
+                  variant="caption"
+                  colorRole="ink"
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                  style={styles.tableToggleLabel}
+                >
+                  {tableOpen ? 'Hide table' : 'View table'}
+                </Text>
+                <Ionicons
+                  name={tableOpen ? 'chevron-up' : 'chevron-down'}
+                  size={12}
+                  color={theme.inkMuted}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </Pressable>
+            </View>
+          ) : null}
+
+          {tableOpen ? <NumbersTable rows={numbers} /> : null}
         </View>
       </ExhibitFrame>
-      <Text variant="caption" colorRole="inkMuted">
-        {limits}
-      </Text>
+
+      <View style={[styles.limitsBox, { borderTopColor: theme.border }]}>
+        <Text variant="caption" colorRole="inkMuted">
+          {limits}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  figure: {
-    gap: space['3'],
+  plate: {
+    borderRadius: radius.none,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 2,
+    padding: space['3'],
+    gap: space['2'],
   },
   object: {
     padding: space['2'],
+  },
+  figureNote: {
+    marginTop: space['2'],
+  },
+  tableActionRow: {
+    marginTop: space['2'],
+    alignItems: 'flex-start',
+  },
+  tableTogglePill: {
+    minHeight: 28,
+    paddingHorizontal: 10,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  tableToggleLabel: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '600',
+  },
+  numbersTable: {
+    marginTop: space['2'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  receipts: {
+    gap: space['1'],
+  },
+  limitsBox: {
+    paddingTop: space['2'],
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   numbersRow: {
     flexDirection: 'row',

@@ -141,7 +141,7 @@ describe('SearchScreen — the address changing under a mounted screen', () => {
     const releaseCache = fakeReleaseCache('r1');
     const { runtime } = buildRuntime(transport, releaseCache);
 
-    const { rerender, unmount } = await render(<SearchScreen runtime={runtime} />);
+    const { rerender, getByLabelText, unmount } = await render(<SearchScreen runtime={runtime} />);
     await flushMicrotasks(10);
     expect(calls).toHaveLength(0);
 
@@ -152,6 +152,7 @@ describe('SearchScreen — the address changing under a mounted screen', () => {
       timeout: 2000,
     });
     resolveNext(page());
+    await waitFor(() => expect(getByLabelText('1950s, selected')).toBeTruthy());
     await waitFor(() =>
       expect(router.setParams).toHaveBeenCalledWith(
         expect.objectContaining({ q: 'school', era: '1950s' }),

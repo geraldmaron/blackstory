@@ -13,7 +13,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { MapScreen } from '../MapScreen';
-import { DEFAULT_MAP_GLYPHS_URL, MAP_LABEL_TEXT_FONT } from '../mapConfig';
+import { DEFAULT_MAP_GLYPHS_URL, MAP_LABEL_BOLD_TEXT_FONT } from '../mapConfig';
 import { CLUSTER_CAMERA_ZOOM_STEP } from '../clusterCamera';
 import {
   EXPLORE_MAP_VIEW_PADDING,
@@ -143,21 +143,21 @@ describe('MapScreen — ready state', () => {
     expect(style.glyphs?.startsWith('https://')).toBe(true);
   });
 
-  it('uses OpenFreeMap Noto Sans for cluster count labels (not default Open Sans)', async () => {
+  it('uses OpenFreeMap Noto Sans Bold for place token register labels (not default Open Sans)', async () => {
     const { getAllByTestId } = await render(<MapScreen />);
     const layers = getAllByTestId('maplibre-layer');
-    const clusterCount = layers.find((node) => {
+    const tokenLabel = layers.find((node) => {
       const style = JSON.parse(node.props.accessibilityLabel as string) as {
         textField?: unknown;
         textFont?: string[];
       };
       return Boolean(style.textField);
     });
-    expect(clusterCount).toBeTruthy();
-    const style = JSON.parse(clusterCount!.props.accessibilityLabel as string) as {
+    expect(tokenLabel).toBeTruthy();
+    const style = JSON.parse(tokenLabel!.props.accessibilityLabel as string) as {
       textFont?: string[];
     };
-    expect(style.textFont).toEqual([...MAP_LABEL_TEXT_FONT]);
+    expect(style.textFont).toEqual([...MAP_LABEL_BOLD_TEXT_FONT]);
   });
 
   it('renders collapsed attribution that expands to OpenStreetMap + OpenFreeMap copy', async () => {
@@ -201,18 +201,13 @@ describe('MapScreen — ready state', () => {
     expect(camera.initialViewState?.padding).toEqual({ ...EXPLORE_MAP_VIEW_PADDING });
   });
 
-  it('renders copper + paper selection rings when selectedEntityId is set', async () => {
+  it('renders precision-shaped selection and copper pulse layers when selectedEntityId is set', async () => {
     const { getAllByTestId } = await render(<MapScreen selectedEntityId="ent_selected" />);
     const layers = getAllByTestId('maplibre-layer');
-    const strokes = layers
-      .map(
-        (node) =>
-          JSON.parse(node.props.accessibilityLabel as string) as { circleStrokeColor?: string },
-      )
-      .map((style) => style.circleStrokeColor)
-      .filter((color): color is string => typeof color === 'string');
-    expect(strokes).toContain(DIGNITY_PALETTE.selectedAccent);
-    expect(strokes).toContain(DIGNITY_PALETTE.selected);
+    const serialized = layers.map((node) => String(node.props.accessibilityLabel));
+    expect(serialized.some((s) => s.includes(DIGNITY_PALETTE.selectedAccent))).toBe(true);
+    // Selected mark grows 1.6x in its own shape (site disc vs open area ring).
+    expect(serialized.some((s) => s.includes('9.6') && s.includes('11.2'))).toBe(true);
   });
 
   it('mounts the selected pulse ring even with no selection (filter matches nothing, layer stays present)', async () => {
@@ -278,22 +273,24 @@ describe('MapScreen — ready state', () => {
     expect(mockFlyTo).not.toHaveBeenCalled();
   });
 
-  it('uses v6 cluster radius steps (copper aggregate, size not heat)', async () => {
+  it('uses web-aligned place-token hit radius steps (no orange cluster bubble, size not heat)', async () => {
     const { getAllByTestId } = await render(<MapScreen />);
     const layers = getAllByTestId('maplibre-layer');
-    const cluster = layers.find((node) => {
+    const tokenHit = layers.find((node) => {
       const style = JSON.parse(node.props.accessibilityLabel as string) as {
-        circleRadius?: unknown;
+        circleRadius?: unknown[];
+        circleOpacity?: number;
       };
-      return Array.isArray(style.circleRadius);
+      return Array.isArray(style.circleRadius) && style.circleRadius[0] === 'step';
     });
-    expect(cluster).toBeTruthy();
-    const style = JSON.parse(cluster!.props.accessibilityLabel as string) as {
+    expect(tokenHit).toBeTruthy();
+    const style = JSON.parse(tokenHit!.props.accessibilityLabel as string) as {
       circleRadius: unknown[];
-      circleColor: string;
+      circleOpacity: number;
     };
     expect(style.circleRadius).toEqual([...ENTITY_CLUSTER_RADIUS_EXPR]);
-    expect(style.circleColor).toBeTruthy();
+    // Invisible hit target behind register typography (no solid orange cluster disc).
+    expect(style.circleOpacity).toBeLessThanOrEqual(0.05);
   });
 
   it('shows map-canvas-unavailable when onDidFailLoadingMap fires', async () => {
@@ -317,6 +314,16 @@ describe('MapScreen — ready state', () => {
       fireEvent.press(getByTestId('map-attribution-toggle'));
     });
     expect(getByText(/OpenStreetMap contributors/)).toBeTruthy();
+  });
+
+  it('mounts a flat-matte user-location GeoJSON source only when userLocation is provided', async () => {
+    const { getAllByTestId, rerender } = await render(<MapScreen />);
+    expect(getAllByTestId('maplibre-geojson-source')).toHaveLength(1);
+
+    await rerender(<MapScreen userLocation={[-78.8986, 35.994]} />);
+    const sources = getAllByTestId('maplibre-geojson-source');
+    expect(sources).toHaveLength(2);
+    expect(String(sources[1]!.props.accessibilityLabel)).toContain('device-location');
   });
 });
 
@@ -517,5 +524,79 @@ describe('MapScreen — screen reader stand-in', () => {
     );
     expect(mapIndex).toBeGreaterThan(-1);
     expect(siblings.indexOf(summary)).toBeLessThan(mapIndex);
+  });
+});
+
+describe('MapScreen — selection pulse frame loop', () => {
+  type AnimationFrameHost = {
+    requestAnimationFrame: (callback: (time: number) => void) => number;
+    cancelAnimationFrame: (handle: number) => void;
+  };
+  const animGlobal = globalThis as unknown as AnimationFrameHost;
+
+  let nextFrameId: number;
+  let pendingCallback: ((time: number) => void) | null;
+  let rafSpy: jest.SpyInstance;
+  let cafSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    nextFrameId = 1;
+    pendingCallback = null;
+    rafSpy = jest.spyOn(animGlobal, 'requestAnimationFrame').mockImplementation((callback) => {
+      pendingCallback = callback;
+      return nextFrameId++;
+    });
+    cafSpy = jest.spyOn(animGlobal, 'cancelAnimationFrame').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    rafSpy.mockRestore();
+    cafSpy.mockRestore();
+  });
+
+  it('does not schedule requestAnimationFrame when selectedEntityId is undefined', async () => {
+    await render(<MapScreen />);
+    expect(rafSpy).not.toHaveBeenCalled();
+    expect(cafSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not schedule requestAnimationFrame when reduceMotion is true', async () => {
+    await render(<MapScreen selectedEntityId="ent_selected" reduceMotion />);
+    expect(rafSpy).not.toHaveBeenCalled();
+    expect(cafSpy).not.toHaveBeenCalled();
+  });
+
+  it('schedules requestAnimationFrame on selection and cancels on deselect', async () => {
+    const { rerender } = await render(<MapScreen />);
+    expect(rafSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      rerender(<MapScreen selectedEntityId="ent_selected" />);
+    });
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+    expect(pendingCallback).not.toBeNull();
+
+    await act(async () => {
+      pendingCallback?.(0);
+    });
+    expect(rafSpy).toHaveBeenCalledTimes(2);
+    const latestFrameId = rafSpy.mock.results[1]?.value as number;
+
+    await act(async () => {
+      rerender(<MapScreen selectedEntityId={undefined} />);
+    });
+    expect(cafSpy).toHaveBeenCalledWith(latestFrameId);
+    expect(rafSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels the scheduled requestAnimationFrame on unmount', async () => {
+    const { unmount } = await render(<MapScreen selectedEntityId="ent_selected" />);
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+    const scheduledFrameId = rafSpy.mock.results[0]?.value as number;
+
+    await act(async () => {
+      unmount();
+    });
+    expect(cafSpy).toHaveBeenCalledWith(scheduledFrameId);
   });
 });

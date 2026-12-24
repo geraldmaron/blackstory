@@ -1,0 +1,37 @@
+{
+  "id": "dry-scouring",
+  "entityIds": [
+    "inv_jennings_dry_scouring"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Illustrative schematic",
+  "description": "Thomas L. Jennings, a New York tailor, patented a way to clean clothes in 1821. The patent is lost, and no known source says how the method worked. The middle of this picture is left blank for that reason.",
+  "citation": {
+    "label": "Smithsonian Magazine on Thomas L. Jennings’s lost patent",
+    "source": "Smithsonian Magazine",
+    "href": "https://www.smithsonianmag.com/innovation/first-african-american-hold-patent-invented-dry-scouring-180971394/"
+  },
+  "note": "The closed box is not a machine and does not stand for one. It marks a missing record. No source we found shows Jennings’s materials, tools or steps, so none are shown. The coat and its marks are ours.",
+  "videoFile": "dry-scouring.mp4",
+  "posterStepId": "not-recorded",
+  "videoAriaLabel": "A soiled coat on a rail, a blank closed box with the coat out of sight, and the coat clean on the other side",
+  "steps": [
+    {
+      "id": "before",
+      "title": "Before",
+      "caption": "A wool coat with soiled patches, in copper. Jennings was a tailor who was disappointed with the usual ways of cleaning clothes."
+    },
+    {
+      "id": "not-recorded",
+      "title": "Not recorded",
+      "caption": "The coat is out of sight. The Patent Office fire of 1836 destroyed the early patents, and the one for this method has not been recovered."
+    },
+    {
+      "id": "after",
+      "title": "After",
+      "caption": "The coat is clean and its shape is unchanged. The National Inventors Hall of Fame says the method did not harm clothes. That result is all the picture can show."
+    }
+  ]
+}

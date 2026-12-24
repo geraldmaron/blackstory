@@ -58,7 +58,7 @@ export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) 
   const useSharedCache = deps.now === undefined || deps.nextCache !== undefined;
   const sharedReleaseCache = useSharedCache
     ? createReleaseScopedCache<DataPageIndicatorBuild>({
-        kind: 'data-page-indicator-build-v1',
+        kind: 'data-page-indicator-build-v2',
         revalidateSeconds: DATA_PAGE_INDICATORS_REVALIDATE_SECONDS,
         ...(deps.nextCache
           ? { deps: { nextCache: deps.nextCache, memory: indicatorBuildCache } }
@@ -172,12 +172,14 @@ async function loadDataPageIndicatorBuildFromPostgres(
       } = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
       return {
         bundle: {
+          ...snapshot,
+          // Fixture-only series (D-27..D-31) are not queried from Postgres, so always overlay
+          // the code-reviewed fixture definitions AFTER snapshot spread to avoid stale masking.
           ...(maternalMortality ? { maternalMortality } : {}),
           ...(blackFarmOperators ? { blackFarmOperators } : {}),
           ...(highSchoolCompletion ? { highSchoolCompletion } : {}),
           ...(bachelorsAttainment ? { bachelorsAttainment } : {}),
           ...(blackMembersOfCongress ? { blackMembersOfCongress } : {}),
-          ...snapshot,
         },
         builtAt: snapshot.generatedAt,
       };

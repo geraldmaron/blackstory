@@ -1,13 +1,16 @@
 /**
- * Brand navigation glyphs for tabs and menu rows — Ionicons at a fixed 22dp box with copper
- * accent when selected.
+ * Brand navigation glyphs for tabs and menu rows: native Apple SF Symbols on iOS
+ * (via `expo-symbols`) with Ionicons fallback and non-iOS rendering, in a 28dp optical box
+ * with copper accent when selected.
  *
  * The names here are the SEMANTIC ids from `@repo/public-contracts/destinations`, and this file
- * is the only place in the native app allowed to know an Ionicon name. Web maps the same ids to
- * its own glyphs, so the two surfaces cannot end up drawing different pictures for one idea.
+ * is the only place in the native app allowed to know an SF Symbol or Ionicon name. Web maps
+ * the same ids to its own glyphs, so the two surfaces cannot end up drawing different pictures
+ * for one idea.
  */
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { useThemeColors } from './tokens';
 
@@ -51,6 +54,80 @@ export type NavIconName =
   | 'other';
 
 type IonName = keyof typeof Ionicons.glyphMap;
+
+const SF_OUTLINE: Record<NavIconName, SFSymbol> = {
+  explore: 'map',
+  stories: 'book',
+  records: 'list.bullet.rectangle',
+  more: 'ellipsis.circle',
+  search: 'magnifyingglass',
+  about: 'info.circle',
+  questions: 'questionmark.circle',
+  privacy: 'lock.shield',
+  terms: 'doc.plaintext',
+  errata: 'pencil.and.list.clipboard',
+  methodology: 'doc.text.magnifyingglass',
+  correction: 'bubble.left.and.exclamationmark.bubble.right',
+  data: 'chart.bar',
+  books: 'books.vertical',
+  collection: 'square.stack.3d.up',
+  submit: 'paperplane',
+  support: 'lifepreserver',
+  memorial: 'leaf',
+  time: 'clock',
+  evidence: 'checkmark.shield',
+  source: 'link',
+  design: 'paintpalette',
+  home: 'house',
+  story: 'doc.richtext',
+  place: 'mappin.and.ellipse',
+  school: 'graduationcap',
+  event: 'calendar',
+  institution: 'building.columns',
+  person: 'person.crop.circle',
+  law: 'text.book.closed',
+  case: 'briefcase',
+  movement: 'flag',
+  organization: 'person.2',
+  publication: 'newspaper',
+  artifact: 'cube',
+  invention: 'lightbulb',
+  other: 'circle',
+};
+
+const SF_FILLED: Partial<Record<NavIconName, SFSymbol>> = {
+  explore: 'map.fill',
+  stories: 'book.fill',
+  records: 'list.bullet.rectangle.fill',
+  more: 'ellipsis.circle.fill',
+  about: 'info.circle.fill',
+  questions: 'questionmark.circle.fill',
+  privacy: 'lock.shield.fill',
+  terms: 'doc.plaintext.fill',
+  correction: 'bubble.left.and.exclamationmark.bubble.right.fill',
+  data: 'chart.bar.fill',
+  books: 'books.vertical.fill',
+  collection: 'square.stack.3d.up.fill',
+  submit: 'paperplane.fill',
+  support: 'lifepreserver.fill',
+  memorial: 'leaf.fill',
+  time: 'clock.fill',
+  evidence: 'checkmark.shield.fill',
+  design: 'paintpalette.fill',
+  home: 'house.fill',
+  story: 'doc.richtext.fill',
+  school: 'graduationcap.fill',
+  institution: 'building.columns.fill',
+  person: 'person.crop.circle.fill',
+  law: 'text.book.closed.fill',
+  case: 'briefcase.fill',
+  movement: 'flag.fill',
+  organization: 'person.2.fill',
+  publication: 'newspaper.fill',
+  artifact: 'cube.fill',
+  invention: 'lightbulb.fill',
+  other: 'circle.fill',
+};
 
 const OUTLINE: Record<NavIconName, IonName> = {
   explore: 'map-outline',
@@ -96,6 +173,7 @@ const FILLED: Partial<Record<NavIconName, IonName>> = {
   explore: 'map',
   stories: 'book',
   records: 'list',
+  data: 'bar-chart',
   more: 'ellipsis-horizontal',
   search: 'search',
 };
@@ -104,26 +182,48 @@ export type NavIconProps = {
   readonly name: NavIconName;
   readonly size?: number;
   readonly selected?: boolean;
+  /** Optional explicit tint override; defaults to copper when selected, inkMuted when idle. */
+  readonly color?: string;
   readonly accessibilityHidden?: boolean;
 };
+
+/** Resolves the Apple SF Symbol name for a semantic navigation icon. */
+export function sfSymbolForNavIcon(name: NavIconName, selected = false): SFSymbol {
+  return (selected && SF_FILLED[name]) || SF_OUTLINE[name] || 'circle';
+}
 
 export function NavIcon({
   name,
   size = 22,
   selected = false,
+  color,
   accessibilityHidden = true,
 }: NavIconProps) {
   const theme = useThemeColors();
   const glyph = (selected && FILLED[name]) || OUTLINE[name] || 'ellipse-outline';
-  const color = selected ? theme.accent : theme.inkMuted;
+  const symbol = sfSymbolForNavIcon(name, selected);
+  const tintColor = color ?? (selected ? theme.accent : theme.inkMuted);
+  const boxSize = Math.max(28, size);
 
   return (
     <View
-      style={styles.box}
+      style={[styles.box, boxSize > 28 ? { width: boxSize, height: boxSize } : null]}
       accessibilityElementsHidden={accessibilityHidden}
       importantForAccessibility={accessibilityHidden ? 'no-hide-descendants' : 'auto'}
     >
-      <Ionicons name={glyph} size={size} color={color} />
+      {Platform.OS === 'ios' ? (
+        <SymbolView
+          name={symbol}
+          size={size}
+          type="monochrome"
+          weight={selected ? 'semibold' : 'regular'}
+          tintColor={tintColor}
+          resizeMode="scaleAspectFit"
+          fallback={<Ionicons name={glyph} size={size} color={tintColor} />}
+        />
+      ) : (
+        <Ionicons name={glyph} size={size} color={tintColor} />
+      )}
     </View>
   );
 }

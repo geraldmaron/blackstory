@@ -79,7 +79,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     historicalContext:
       'The grant is a receipt for a manufacturing process. Treating it as the invention of the light bulb widens a process patent into a category Latimer did not claim. Hiram Maxim employed him at the United States Electric Lighting Company; that shop is the place this record uses.',
     impactStatement:
-      "Longer-lasting carbon conductors made incandescent light cheaper to run and easier to install, and Latimer went on to supervise installations and to write an early manual on incandescent lighting. His presence in Maxim's and later Edison's shops is the documented answer to the claim that Black workers came late to the electrical industry. None of that requires him to have invented the lamp, and this record does not say he did.",
+      "The patent set out to keep fragile carbons from breaking and distorting in the furnace. The Lemelson-MIT Program credits his filaments with lasting longer than earlier ones and making incandescent light practical and affordable. Latimer went on to supervise installations and to write an early manual on incandescent lighting. His presence in Maxim's and later Edison's shops is the documented answer to the claim that Black workers came late to the electrical industry. None of that requires him to have invented the lamp, and this record does not say he did.",
     contributors: [
       { name: 'Lewis H. Latimer', predicate: 'invented', entityId: 'ent_lewis_latimer_001' },
     ],
@@ -170,7 +170,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_morgan_safety_hood',
     displayName: 'Safety Hood',
     summary:
-      'US 1,090,936, titled "Breathing device," names Garrett A. Morgan, was granted on 24 March 1914, and is assigned to the National Safety Device Company of Oberlin, Ohio. The specification describes a hood that supplies air to the wearer in smoke. It is a breathing device, not a later self-contained gas mask, and it is not the traffic signal patented nine years later. Those are two grants. This record is the hood, associated with Morgan\'s work in Cleveland. The traffic signal is held separately so the two documents stay distinct.',
+      'US 1,090,936, titled "Breathing device," names Garrett A. Morgan, was granted on 24 March 1914, and is assigned to the National Safety Device Company of Oberlin, Ohio. The specification describes a hood with a tube that hangs toward the floor, where the wearer can draw cleaner air. It credits the hood and air tube to Morgan\'s earlier application, filed in 1912, and adds a mouthpiece and a second tube for blowing smoke out of the air tube. It is a breathing device, not a later self-contained gas mask, and it is not the traffic signal patented nine years later. Those are two grants. This record is the hood, associated with Morgan\'s work in Cleveland. The traffic signal is held separately so the two documents stay distinct.',
     historicalContext:
       'The safety hood and the traffic signal are separate contributions. Folding both into "Garrett Morgan invented safety equipment" erases the document each grant actually is. The hood is held here on its own.',
     impactStatement:
@@ -211,7 +211,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_west_sessler_electret_microphone',
     displayName: 'Electret Microphone',
     summary:
-      'US 3,118,022, titled "Electroacoustic transducer," names James E. West and Gerhard M. Sessler and was granted on 14 January 1964. The specification describes an electret microphone. West did not invent it alone: the grant names two inventors, and dropping Sessler would make the document false. The work is associated with Bell Telephone Laboratories in Murray Hill, New Jersey. Sessler is not modeled as a separate catalog person; he is still named on this receipt.',
+      'US 3,118,022, titled "Electroacoustic transducer," names James E. West and Gerhard M. Sessler and was granted on 14 January 1964. The specification describes a transducer built on electret film. It draws the device as an earphone and says the same structure can also work as a microphone. West did not invent it alone: the grant names two inventors, and dropping Sessler would make the document false. The work is associated with Bell Telephone Laboratories in Murray Hill, New Jersey. Sessler is not modeled as a separate catalog person; he is still named on this receipt.',
     historicalContext:
       "Centering West is an editorial choice about who this archive exists to cover. It is not a license to erase the co-inventor the patent prints. Sessler remains named. The pin is Bell Laboratories' Murray Hill campus, the laboratory both accounts name, held at city precision.",
     impactStatement:
@@ -340,7 +340,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_benjamin_gong_signal_chair',
     displayName: 'Gong and Signal Chair',
     summary:
-      'US 386,289, titled "Gong and signal chair for hotels, &c.," names Miriam E. Benjamin and was granted on 17 July 1888. The specification describes a chair with a gong so a seated person could signal an attendant. Henry E. Baker, the patent examiner who compiled a list of Black patentees, carried her grant on that list; women patentees preceding her, including Judy W. Reed in 1884, are documented. His list was a record of what he could confirm, not a census. The work is associated with Washington, D.C.',
+      'US 386,289, titled "Gong and signal chair for hotels, &c.," names Miriam E. Benjamin and was granted on 17 July 1888. The specification describes a chair that called an attendant two ways: pressing a button sounded a gong and turned a ball on the back of the chair to its red side, which stayed in view until the signal was reset. Henry E. Baker, the patent examiner who compiled a list of Black patentees, carried her grant on that list; women patentees preceding her, including Judy W. Reed in 1884, are documented. His list was a record of what he could confirm, not a census. The work is associated with Washington, D.C.',
     historicalContext:
       "Baker's list is a historical document about who he could confirm, not a complete census. This grant is one chair-and-gong device. It is not a claim that Benjamin was the only Black woman to receive a US patent.",
     impactStatement:
@@ -440,7 +440,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_banneker_striking_clock',
     displayName: 'Striking Clock',
     summary:
-      'Benjamin Banneker built a wooden striking clock in the early 1750s on his farm in what is now the Ellicott City area of Maryland. No patent records it. A patent was not available to him in the way it was to later free citizens, and this invention does not need one to be an invention. The clock is known from contemporary accounts of the instrument he made, not from a grant. The pin is the city, not a house.',
+      'Benjamin Banneker built a wooden striking clock in the early 1750s on his farm in what is now the Ellicott City area of Maryland. No patent records it. A patent was not available to him in the way it was to later free citizens, and this invention does not need one to be an invention. The clock is known from accounts of the instrument he made, not from a grant. One, published in 1854 largely from the memories of people who knew him, says it struck the hour. The pin is the city, not a house.',
     historicalContext:
       'Using the absence of a patent as a gap to fill would misstate the 18th century. The clock is the case that an invention record can exist without a Patent Office receipt. Ellicott City is a city-level anchor for the farm country where he worked, not a street address.',
     impactStatement:
@@ -471,6 +471,11 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
         title: 'National Park Service, NAMA Notebook: Benjamin Banneker',
         quote:
           'Then, he used observations and calculations to design a clock made out of wood. He carved the pieces by hand.',
+      },
+      {
+        sourceUrl: 'https://archive.org/details/sketchoflifeofbe00tyso',
+        title: 'Martha Ellicott Tyson, A Sketch of the Life of Benjamin Banneker (1854)',
+        quote: 'Whilst they were conversing his clock struck the hour',
       },
     ],
   },
@@ -784,9 +789,9 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_rillieux_evaporator',
     displayName: 'Multiple-Effect Evaporator',
     summary:
-      'Norbert Rillieux patented a multiple-effect vacuum evaporator for refining sugar, US 4,879, granted in 1846, titled as an improvement in sugar-making. The apparatus evaporates sugarcane juice in stages under vacuum. It is that refining apparatus, not the invention of sugar, and not every later evaporator. Rillieux developed the work in connection with Louisiana sugar production. The pin is New Orleans, at city precision.',
+      'Norbert Rillieux patented multiple-effect evaporation apparatus for refining sugar. US 3,237, dated 26 August 1843, claims a vacuum pan supplied with vapor from another pan, and US 4,879, granted on 10 December 1846, builds on that apparatus. Sugarcane juice evaporates in stages, with the vapor from one pan heating the next. This record is that refining apparatus, not the invention of sugar, and not every later evaporator. Rillieux developed the work in connection with Louisiana sugar production. The pin is New Orleans, at city precision.',
     historicalContext:
-      'The 1840s grant is a process apparatus for sugar refining. Later improvements by other people are not this patent. New Orleans is the city the historical account ties to the sugar work, not a plantation house treated as the invention site.',
+      'The 1843 grant itself says vapor from one vessel had already been used to help heat another, and it does not claim that idea. It claims an arrangement that feeds a vacuum pan that way. Later improvements by other people are not these patents. New Orleans is the city the historical account ties to the sugar work, not a plantation house treated as the invention site.',
     impactStatement:
       'Multiple-effect evaporation cut the fuel and the labor that sugar refining took, and the principle is still standard in industrial evaporation. Rillieux was born in New Orleans to a free woman of color and a white planter-engineer, and the refineries his apparatus made profitable ran on enslaved labor. The record holds the engineering and that fact together, because the period did.',
     contributors: [
@@ -825,6 +830,12 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
         title: 'National Inventors Hall of Fame, Norbert Rillieux',
         quote:
           'To provide a better and safer alternative, Rillieux began by harnessing vapors from boiling sugar cane syrup and passing them through several chambers, in which a series of vacuum pans heat one another in a sequence.',
+      },
+      {
+        sourceUrl: 'https://patents.google.com/patent/US3237A',
+        title: 'US 3,237 (1843), claim 2',
+        quote:
+          'supplies the necessary vapor from the saccharine juice, &c., to complete the evaporation or concentration of the sirup, &c., in the vacuum pan or pans',
       },
     ],
   },
@@ -878,7 +889,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_dean_isa_bus_controller',
     displayName: 'Microcomputer Bus Controller',
     summary:
-      'US 4,528,626 names Mark E. Dean among the inventors of a microcomputer system with bus control, granted in 1985, from work at IBM in Boca Raton, Florida. The grant is a bus-control apparatus. It is not the invention of the personal computer. Other names on the grant stay on the grant. This record is that controller, not a biography of every IBM machine Dean touched. The face of the patent is the bound, not the later slogan.',
+      "US 4,528,626 names Mark E. Dean among the inventors of a microcomputer system with bus control, granted in 1985, from work at IBM in Boca Raton, Florida. The grant covers bus control: a control line and logic that let a processor on a plug-in card take over the computer's shared bus. The part the patent itself calls the bus controller is an Intel chip. The grant is not the invention of the personal computer. Other names on the grant stay on the grant. This record is that bus-control apparatus, not a biography of every IBM machine Dean touched. The face of the patent is the bound, not the later slogan.",
     historicalContext:
       'A bus patent is easy to inflate into "invented the PC." The document is narrower, and the co-inventors it names are part of the receipt. Boca Raton is the city tied to the IBM work, at city precision.',
     impactStatement:
@@ -927,11 +938,11 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_croak_voip_packet',
     displayName: 'End-to-End Network Performance Monitoring',
     summary:
-      'US 7,599,359, titled "Method and apparatus for monitoring end-to-end performance in a network," names Marian Croak and Hossein Eslambolchi and was granted on 6 October 2009, assigned to AT&T. The specification describes measuring how a network performs end to end, which is the problem that had to be answered before voice would carry acceptably over packet networks. The National Inventors Hall of Fame names this grant on Croak\'s 2022 induction for VoIP work. It does not establish that she invented voice over the internet, the internet, or the telephone, and Eslambolchi is named on it beside her.',
+      'US 7,599,359, titled "Method and apparatus for monitoring end-to-end performance in a network," names Marian Croak and Hossein Eslambolchi and was granted on 6 October 2009, assigned to AT&T. The specification describes measuring how a network performs end to end, including the access portions that it says existing monitoring tools typically ignored. The National Inventors Hall of Fame names this grant on Croak\'s 2022 induction for VoIP work. It does not establish that she invented voice over the internet, the internet, or the telephone, and Eslambolchi is named on it beside her.',
     historicalContext:
       'Croak spent three decades filing at Bell Labs and AT&T, so any single grant understates the portfolio while a phrase like "invented VoIP" overstates what any one grant covers. This record holds the document the Hall of Fame itself points at, and holds it at its own scope: a monitoring method, with both inventors named. Murray Hill is the laboratory city the work is tied to, not a filing address treated as the workshop.',
     impactStatement:
-      'Reliable measurement is what let carriers move voice onto packet networks at all, and that shift underlies most calling now, including the video calls that held families and schools together when meeting in person stopped. Croak also worked on a text-to-donate system for charities, which the Hall of Fame records raising $130,000 after Hurricane Katrina in 2005 and $43 million after the 2010 earthquake in Haiti. She is one of the few Black engineers whose telecommunications work is documented at this depth, and the receipts are the reason it can be stated at all.',
+      'Providers were already carrying voice over packet networks, and this method is designed to show them where a call is failing. That move to packet networks underlies most calling now, including the video calls that held families and schools together when meeting in person stopped. Croak also worked on a text-to-donate system for charities, which the Hall of Fame records raising $130,000 after Hurricane Katrina in 2005 and $43 million after the 2010 earthquake in Haiti. She is one of the few Black engineers whose telecommunications work is documented at this depth, and the receipts are the reason it can be stated at all.',
     contributors: [
       { name: 'Marian R. Croak', predicate: 'co_invented', entityId: 'ent_marian_croak_001' },
       { name: 'Hossein Eslambolchi', predicate: 'co_invented' },
@@ -998,7 +1009,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     historicalContext:
       'Baker\'s lists were built from what he could confirm by correspondence, and later research has kept adding names he did not have. "First known" carries that limit forward instead of settling an ordering the surviving record cannot settle. The work is tied to Washington, D.C., the residence the patent itself lists and the city the historical accounts of Reed\'s life use.',
     impactStatement:
-      "A kneader and roller that mixed dough more evenly and kept it covered from dust made a domestic and small-trade task faster for whoever operated it; the record does not show whether the design was manufactured or sold beyond the grant itself. Reed, an illiterate seamstress, signed the application with a mark rather than a signature, a fact documented by the Museum of Food and Drink's Legacy Quilt project, not inferred from the patent.",
+      "A kneader and roller that mixed dough more evenly and kept it covered from dust made a domestic and small-trade task faster for whoever operated it; the record does not show whether the design was manufactured or sold beyond the grant itself. Reed, an illiterate seamstress, signed the application with a mark rather than a signature. The printed patent shows her mark beside her name, and the Museum of Food and Drink's Legacy Quilt project records it too.",
     contributors: [
       { name: 'Judy W. Reed', predicate: 'improved', entityId: 'ent_judy_w_reed_001' },
     ],
@@ -1073,7 +1084,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     historicalContext:
       'Woods\'s own filing lists him residing in Cincinnati, Ohio, assignor to the Woods Electric Company "of same place," and secondary accounts place the founding of that company in Cincinnati as well; he did not relocate to New York City until 1890, three years after this patent issued. This record anchors to Cincinnati rather than the later address. The scope discipline matters because Woods is popularly remembered through the "Black Edison" label and a single "invented the multiplex telegraph" shorthand that widens past what this specific grant claims: a static-conduction system for railway communication, not telegraphy in general and not every later train-signaling patent in his portfolio.',
     impactStatement:
-      "The system let a stationary operator and a moving train exchange messages over ordinary trackside telegraph wire, without new equipment on the line itself, in an era when unreported train positions caused collisions. Thomas Edison challenged Woods's priority in court and lost, then offered Woods a position in Edison's own company; Woods declined it to remain independent. That sequence is what the record supports, not a story of Edison stealing the design. Woods went on to hold roughly sixty patents in total; this filing documents one system inside that body of work, not the whole of it.",
+      "The system let a stationary operator and a moving train exchange messages over ordinary trackside telegraph wire, with metal plates set into the line wires at stations, in an era when unreported train positions caused collisions. Thomas Edison challenged Woods's priority in court and lost, then offered Woods a position in Edison's own company; Woods declined it to remain independent. That sequence is what the record supports, not a story of Edison stealing the design. Woods went on to hold roughly sixty patents in total; this filing documents one system inside that body of work, not the whole of it.",
     contributors: [
       { name: 'Granville T. Woods', predicate: 'invented', entityId: 'ent_granville_woods_001' },
     ],
@@ -1142,11 +1153,11 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_mccoy_steam_lubricator',
     displayName: 'Steam-Engine Lubricator',
     summary:
-      'US 129,843, titled "Improvement in Lubricators for Steam-Engines," names Elijah McCoy and was granted on 23 July 1872. The title itself says improvement, and the specification describes an oil cup with a spring-loaded valve that feeds lubricant to a steam cylinder automatically, without stopping the engine. McCoy assigned the patent to himself and S. C. Hamlin, both of Ypsilanti. The phrase "the real McCoy" is often tied to this line of lubricators, but the derivation is disputed among historians and this record does not state it as settled.',
+      'US 129,843, titled "Improvement in Lubricators for Steam-Engines," names Elijah McCoy and was granted on 23 July 1872. The title itself says improvement, and the specification describes an oil cup with a spring-loaded valve that opens under steam pressure and lets lubricant pass to the steam cylinder. McCoy assigned the patent to himself and S. C. Hamlin, both of Ypsilanti. The phrase "the real McCoy" is often tied to this line of lubricators, but the derivation is disputed among historians and this record does not state it as settled.',
     historicalContext:
       'Ypsilanti is where McCoy lived when this patent issued in 1872; his move to Detroit came a decade later, in 1882, so this record anchors to Ypsilanti rather than the later city. The scope discipline matters twice here: the title\'s own word, improvement, is the bound this record keeps rather than a claim that McCoy invented engine lubrication outright, and the popular etymology of "the real McCoy" is repeated as settled fact far more often than the record supports. The National Inventors Hall of Fame states only that historians believe the phrase grew from his reputation, not that its origin is documented.',
     impactStatement:
-      'An automatic lubricator meant a steam engine no longer had to be stopped to be oiled, and the National Inventors Hall of Fame credits the design with becoming standard equipment on long-distance locomotives, transatlantic ships and factory machinery. McCoy continued refining the lubricator and held more than fifty patents by the time of his death in 1929. Competitors sold inferior copies once the design proved itself, and that reputation contest is the documented context for "the real McCoy." The phrase\'s exact origin remains disputed rather than settled, and this record does not resolve it.',
+      'The National Inventors Hall of Fame says the lubricator let engines be oiled while they ran, and credits the design with becoming standard equipment on long-distance locomotives, transatlantic ships and factory machinery. McCoy continued refining the lubricator and held more than fifty patents by the time of his death in 1929. Competitors sold inferior copies once the design proved itself, and that reputation contest is the documented context for "the real McCoy." The phrase\'s exact origin remains disputed rather than settled, and this record does not resolve it.',
     contributors: [
       { name: 'Elijah McCoy', predicate: 'improved', entityId: 'ent_elijah_mccoy_001' },
     ],
@@ -1176,7 +1187,7 @@ export const INVENTION_COHORT: readonly InventionCohortRecord[] = [
     id: 'inv_miles_elevator_door',
     displayName: 'Elevator Shaft-Door Mechanism',
     summary:
-      'US 371,207, titled "Elevator," names Alexander Miles and was granted on 11 October 1887. The specification describes a mechanism for opening and closing the doors to an elevator shaft: a belt fixed to the cage engages drums at each floor, and spring-backed, roller-guided levers slide the shaft and cage doors open on arrival and shut on departure. It is a shaft-door mechanism, not a claim to the elevator itself, and not a claim to every automatic elevator door built after it. The work is tied to Miles\'s barbershop trade in Duluth, Minnesota.',
+      'US 371,207, titled "Elevator," names Alexander Miles and was granted on 11 October 1887. The specification describes a mechanism that guards the elevator shaft and works the cage doors. A flexible belt fixed to the top and bottom of the cage runs over drums at the head and bottom of the shaft and covers the shaft openings. Rollers on spring-backed levers follow curved grooves at the landing, sliding the cage doors open on arrival and shut on departure, once an operator presses a foot-piece to engage them. It is not a claim to the elevator itself, and not a claim to every automatic elevator door built after it. The work is tied to Miles\'s barbershop trade in Duluth, Minnesota.',
     historicalContext:
       'Two collapses are easy to make here: "Miles invented the elevator," which erases a machine that existed decades before this patent, and "Miles invented the automatic elevator door," which turns one belt-and-lever mechanism into the origin of a whole class of doors that other, later patents also claim. The grant is the narrower shaft-door mechanism the specification actually describes. Duluth is where Miles ran his barbershop in a hotel with its own elevator, the documented tie this record uses for the city, not a filing address treated as a workshop.',
     impactStatement:

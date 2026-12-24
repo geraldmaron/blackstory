@@ -30,16 +30,21 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Edge } from 'react-native-safe-area-context';
 import {
   ApiStatusBanner,
+  NightGlassSurface,
   ScreenCanvas,
+  Text,
   Z_LAYER,
   duration,
+  nightStage,
   space,
   useAccessibilityFocus,
   useBackDismiss,
+  useFloatShadowStyle,
   useThemeColors,
   MIN_TOUCH_TARGET,
   radius,
 } from '@/ui';
+import { hasDismissedWelcome, markWelcomeDismissed } from '@/features/opening';
 import {
   MapAttribution,
   MapScreen,
@@ -52,7 +57,6 @@ import { DEMO_MAP_SOURCE } from '@/features/map';
 import { EntityPreviewSheet } from '@/features/explore';
 import {
   ExploreBottomSheet,
-  EXPLORE_SHEET_FULL,
   EXPLORE_SHEET_HALF,
   EXPLORE_SHEET_PEEK,
 } from '@/features/explore/ExploreBottomSheet';
@@ -64,6 +68,22 @@ import { explorePaneLayout } from '@/features/explore/explore-pane-layout';
 import { attributionBottomAbovePeekSheet } from '@/features/explore/explore-sheet-layout';
 import { useLayoutSize } from '@/ui/layout';
 import type { FilterState } from '@/lib/route-params';
+import {
+  triggerLightImpact,
+  triggerSelectionHaptic,
+  triggerSuccessHaptic,
+  triggerWarningHaptic,
+} from '@/lib/haptics';
+import {
+  formatDistanceAccessibility,
+  hydrateSpatialIfGranted,
+  locateNearMe,
+  partitionFeaturesByAnchor,
+  placeHeadingName,
+  radiusMilesFor,
+  useSpatialState,
+  zoomForSpatialRadius,
+} from '@/lib/spatial';
 import { markPerf } from '@/lib/perf-marks';
 import { exploreReducer, initialExploreState, visibleFeatures } from './explore-controller';
 import { applyFilters, sameFilterState } from './explore-filter';
@@ -132,6 +152,8 @@ export type ExploreViewProps = {
   readonly onOpenColorKey?: () => void;
   /** Optional — Agent C wires Search tab / route. */
   readonly onOpenSearch?: () => void;
+  /** Optional — replay the first-run documentary opening from the welcome guide. */
+  readonly onWatchOpening?: () => void;
   /** Notify the route when filter state should sync to the URL. */
   readonly onFiltersChange?: (filters: FilterState) => void;
   /** Optional — notify the route when selection should sync to `selected`. */
@@ -157,6 +179,7 @@ export function ExploreView({
   onOpenFilters: _onOpenFilters,
   onOpenColorKey: _onOpenColorKey,
   onOpenSearch,
+  onWatchOpening,
   onFiltersChange,
   onSelectionChange,
   focused = true,
@@ -164,6 +187,7 @@ export function ExploreView({
   const osReduceMotion = useReduceMotion();
   const reduceMotion = reduceMotionProp ?? osReduceMotion;
   const theme = useThemeColors();
+  const floatShadow = useFloatShadowStyle();
   const layoutSize = useLayoutSize();
   const paneLayout = explorePaneLayout(layoutSize);
   const twoPane = paneLayout.kind === 'two-pane';
@@ -171,9 +195,16 @@ export function ExploreView({
 
   const allFeatures = useMemo(() => toExploreFeatures(source), [source]);
   const [state, dispatch] = useReducer(exploreReducer, filters, initialExploreState);
+  const spatial = useSpatialState();
+  const [spatialBarRequested, setSpatialBarRequested] = useState(false);
+  const lastSpatialSeqRef = useRef(0);
   // Explore is the landing tab (`(tabs)/index.tsx` redirects straight here), so the map source
   // going `ready` with a real (non-demo, in a Release build) `GET /v1/map` payload is this app's
   // "first useful content" milestone.
+  useEffect(() => {
+    void hydrateSpatialIfGranted();
+  }, []);
+
   useEffect(() => {
     if (loadState.kind === 'ready') markPerf('first_useful_content');
   }, [loadState.kind]);
@@ -191,6 +222,26 @@ export function ExploreView({
   );
   const mapImmersive = cinematic.state === 'engaged';
   const [instrumentsOpen, setInstrumentsOpen] = useState(false);
+  // Compact welcome orientation card on the main screen until dismissed (persisted locally).
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
+  useEffect(() => {
+    let live = true;
+    hasDismissedWelcome().then(
+      (dismissed) => {
+        if (live && !dismissed) setWelcomeVisible(true);
+      },
+      () => {
+        if (live) setWelcomeVisible(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  const handleDismissWelcome = useCallback(() => {
+    setWelcomeVisible(false);
+    void markWelcomeDismissed().catch(() => {});
+  }, []);
   // Single controlled source of truth for the sheet snap (the gesture is
   // authoritative — see `onSnapIndexChange`). A separate `recordsExpanded`
   // boolean used to disagree with the gesture and yank the sheet back to full
@@ -303,17 +354,138 @@ export function ExploreView({
     onSelectionChange?.(state.selectedId ?? null);
   }, [state.selectedId, onSelectionChange]);
 
-  // Catalog = filter facets only (web parity). List further intersects viewport.
+  // Catalog = filter facets only (web parity). List further intersects viewport,
+  // or uses precision-honest spatial partitioning when a spatial anchor is active.
   // Map pins use the catalog so selected chips hide non-matching pins immediately.
   const catalogFeatures = useMemo(
     () => applyFilters(allFeatures, state.filters),
     [allFeatures, state.filters],
   );
-  const listFeatures = useMemo(() => visibleFeatures(allFeatures, state), [allFeatures, state]);
+  const spatialPartition = useMemo(
+    () =>
+      spatial.anchor
+        ? partitionFeaturesByAnchor(catalogFeatures, spatial.anchor, spatial.radiusId)
+        : null,
+    [catalogFeatures, spatial.anchor, spatial.radiusId],
+  );
+  const listFeatures = useMemo<readonly ExploreFeature[]>(() => {
+    if (spatialPartition) {
+      return [
+        ...spatialPartition.nearbySited.map((match) => match.feature),
+        ...spatialPartition.alsoInPlace,
+      ];
+    }
+    return visibleFeatures(allFeatures, state);
+  }, [allFeatures, spatialPartition, state]);
+
+  const distanceByEntityId = useMemo(() => {
+    if (!spatialPartition) return undefined;
+    const map = new Map<string, string>();
+    for (const match of spatialPartition.nearbySited) {
+      map.set(match.feature.entityId, match.distanceLabel);
+    }
+    return map;
+  }, [spatialPartition]);
+
+  const distanceA11yByEntityId = useMemo(() => {
+    if (!spatialPartition) return undefined;
+    const map = new Map<string, string>();
+    for (const match of spatialPartition.nearbySited) {
+      map.set(match.feature.entityId, formatDistanceAccessibility(match.distanceMiles));
+    }
+    return map;
+  }, [spatialPartition]);
+
+  const alsoInPlaceStartIndex =
+    spatialPartition && spatialPartition.alsoInPlace.length > 0
+      ? spatialPartition.nearbySited.length
+      : undefined;
+  const alsoInPlaceHeading =
+    spatial.anchor && alsoInPlaceStartIndex !== undefined
+      ? `Also on the record in ${placeHeadingName(spatial.anchor)}`
+      : undefined;
+  const nearbyEmptyNote = useMemo(() => {
+    if (!spatial.anchor || !spatialPartition) return undefined;
+    if (spatialPartition.nearbySited.length > 0) return undefined;
+    const miles = radiusMilesFor(spatial.radiusId);
+    return miles === null
+      ? `No street-level sites recorded near ${spatial.anchor.label}.`
+      : `No street-level sites within ${miles} ${miles === 1 ? 'mile' : 'miles'} of ${spatial.anchor.label}.`;
+  }, [spatial.anchor, spatial.radiusId, spatialPartition]);
+
   const filteredMapSource = useMemo(
     () => toMapFeatureCollection(catalogFeatures),
     [catalogFeatures],
   );
+
+  // Fly camera once whenever a new spatial anchor or radius is set, strictly clamped to MAP_MAX_ZOOM.
+  useEffect(() => {
+    if (!spatial.anchor) return;
+    if (spatial.anchorSeq === lastSpatialSeqRef.current) return;
+    lastSpatialSeqRef.current = spatial.anchorSeq;
+    dispatch({
+      type: 'cameraCenterRequested',
+      center: [spatial.anchor.lng, spatial.anchor.lat],
+      zoom: zoomForSpatialRadius(spatial.radiusId),
+    });
+  }, [spatial.anchor, spatial.anchorSeq, spatial.radiusId]);
+
+  const spatialBarOpen =
+    spatialBarRequested ||
+    spatial.anchor !== null ||
+    spatial.status === 'locating' ||
+    spatial.status === 'geocoding' ||
+    spatial.errorMessage !== null;
+
+  const spatialAnnouncement = useMemo(() => {
+    if (spatial.status === 'error' && spatial.errorMessage) {
+      return spatial.errorMessage;
+    }
+    if (spatial.anchor && spatial.status === 'idle' && spatial.anchorSeq > 0 && spatialPartition) {
+      const sitedCount = spatialPartition.nearbySited.length;
+      const alsoCount = spatialPartition.alsoInPlace.length;
+      const miles = radiusMilesFor(spatial.radiusId);
+      const radiusPhrase =
+        miles === null ? 'any distance' : `within ${miles} ${miles === 1 ? 'mile' : 'miles'}`;
+      const sitedPhrase = `${sitedCount} ${sitedCount === 1 ? 'site' : 'sites'} ${radiusPhrase}`;
+      const alsoPhrase =
+        alsoCount > 0
+          ? `, plus ${alsoCount} also on the record in ${placeHeadingName(spatial.anchor)}`
+          : '';
+      return `Nearby ${spatial.anchor.label}: ${sitedPhrase}${alsoPhrase}`;
+    }
+    return null;
+  }, [
+    spatial.anchor,
+    spatial.anchorSeq,
+    spatial.errorMessage,
+    spatial.radiusId,
+    spatial.status,
+    spatialPartition,
+  ]);
+
+  const handleLocateNearMe = useCallback(() => {
+    triggerLightImpact();
+    setSpatialBarRequested(true);
+    setInstrumentsOpen(false);
+    void locateNearMe().then((outcome) => {
+      if (outcome.kind === 'ok') {
+        triggerSuccessHaptic();
+      } else {
+        triggerWarningHaptic();
+      }
+    });
+  }, []);
+
+  const handleOpenSpatialBar = useCallback(() => {
+    triggerSelectionHaptic();
+    setSpatialBarRequested(true);
+    setInstrumentsOpen(false);
+  }, []);
+
+  const handleClearSpatial = useCallback(() => {
+    setSpatialBarRequested(false);
+  }, []);
 
   // Drop selection when the active filters hide the selected pin (selected = visible).
   useEffect(() => {
@@ -322,12 +494,11 @@ export function ExploreView({
     dispatch({ type: 'entityDeselected' });
   }, [catalogFeatures, state.selectedId]);
 
-  const scopeLabel = state.viewport ? 'Nearby' : 'All pinned';
+  const scopeLabel = spatial.anchor || state.viewport ? 'Nearby' : 'All pinned';
   // A selection floors the sheet at half; otherwise the gesture-controlled
   // `snapIndex` IS the sheet position. There is no separate boolean that can
   // recompute a different index and fight the drag.
   const sheetSnapIndex = state.selectedId ? Math.max(snapIndex, EXPLORE_SHEET_HALF) : snapIndex;
-  const recordsExpanded = sheetSnapIndex >= EXPLORE_SHEET_HALF;
   // Attribution and floating chrome are meaningless without a live basemap and
   // must not overlay MapScreen's error/loading state (the pill lands on the
   // retry button). Gate both on the map being live; the sheet always stays.
@@ -359,20 +530,6 @@ export function ExploreView({
     });
   }, []);
 
-  const handleToggleRecords = useCallback(() => {
-    if (recordsExpanded) {
-      // Lower the rail. A selection floors the sheet at half, so clear it too —
-      // otherwise the derived floor would immediately re-raise the sheet.
-      if (state.selectedId) {
-        dispatch({ type: 'entityDeselected' });
-      }
-      setSnapIndex(EXPLORE_SHEET_PEEK);
-    } else {
-      setInstrumentsOpen(false);
-      setSnapIndex(EXPLORE_SHEET_FULL);
-    }
-  }, [recordsExpanded, state.selectedId]);
-
   const handleFiltersChange = useCallback(
     (next: FilterState) => {
       // Optimistic local apply so pins / rail / mast update on the same tap as
@@ -401,6 +558,7 @@ export function ExploreView({
    */
   const selectFeature = useCallback(
     (feature: Pick<ExploreFeature, 'entityId' | 'coordinates'>) => {
+      triggerSelectionHaptic();
       if (twoPane) {
         dispatch({ type: 'entitySelectedInPlace', entityId: feature.entityId });
         return;
@@ -430,6 +588,13 @@ export function ExploreView({
     cinematicDispatch({ type: 'engage' });
     setInstrumentsOpen(false);
     setSnapIndex(EXPLORE_SHEET_PEEK);
+  }, []);
+
+  const handleExpandSheet = useCallback(() => {
+    setInstrumentsOpen(false);
+    setSnapIndex((current) =>
+      current <= EXPLORE_SHEET_PEEK ? EXPLORE_SHEET_HALF : EXPLORE_SHEET_PEEK,
+    );
   }, []);
 
   // Immersive -> Browse. Restores the chrome and nothing else.
@@ -475,9 +640,16 @@ export function ExploreView({
       scopeLabel={scopeLabel}
       releaseCount={allFeatures.length}
       filters={state.filters}
+      spatialAnchor={spatial.anchor}
+      distanceByEntityId={distanceByEntityId}
+      distanceA11yByEntityId={distanceA11yByEntityId}
+      alsoInPlaceStartIndex={alsoInPlaceStartIndex}
+      alsoInPlaceHeading={alsoInPlaceHeading}
+      nearbyEmptyNote={nearbyEmptyNote}
       onUserScroll={() => dispatch({ type: 'listScrolled' })}
       onSelect={selectFeature}
       onExpandMap={mapLive && !mapImmersive ? handleEnterImmersiveMap : undefined}
+      onExpandSheet={twoPane ? undefined : handleExpandSheet}
       onHeaderLayout={handleHeaderLayout}
       listHost={twoPane ? 'plain' : 'sheet'}
     />
@@ -499,7 +671,7 @@ export function ExploreView({
   ) : null;
 
   return (
-    <ScreenCanvas edges={edges}>
+    <ScreenCanvas edges={edges} style={{ backgroundColor: nightStage.ink }}>
       <ApiStatusBanner compact />
 
       <View style={styles.panes} testID="explore-panes">
@@ -513,11 +685,18 @@ export function ExploreView({
           <MapScreen
             source={filteredMapSource}
             loadState={loadState}
+            colorScheme="dark"
             onRetry={onRetryMap}
             reduceMotion={reduceMotion}
             selectedEntityId={state.selectedId}
+            userLocation={
+              spatial.anchor?.kind === 'device'
+                ? ([spatial.anchor.lng, spatial.anchor.lat] as const)
+                : null
+            }
             cameraCommand={cameraCommand}
             showAttribution={false}
+            showZoomControls={twoPane}
             accessibilityLabel={EXPLORE_MAP_ACCESSIBILITY_LABEL}
             accessibilityHint={exploreMapAccessibilityHint(
               mapImmersive ? 'immersive' : twoPane ? 'pane' : 'sheet',
@@ -543,6 +722,7 @@ export function ExploreView({
               onPress={handleExitImmersiveMap}
               style={({ pressed }) => [
                 styles.closeControl,
+                floatShadow,
                 {
                   top: space['2'],
                   backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
@@ -550,7 +730,13 @@ export function ExploreView({
                 },
               ]}
             >
-              <Ionicons name="close" size={20} color={theme.ink} />
+              <Ionicons
+                name="close"
+                size={20}
+                color={theme.ink}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
             </Pressable>
           ) : null}
 
@@ -558,6 +744,7 @@ export function ExploreView({
             bottom={attributionBottom}
             visible={attributionVisible}
             reduceMotion={reduceMotion}
+            colorScheme="dark"
             compact
           />
 
@@ -569,14 +756,16 @@ export function ExploreView({
               filters={state.filters}
               showDemoHint={showDemoHint}
               instrumentsOpen={instrumentsOpen}
-              recordsExpanded={twoPane ? true : recordsExpanded}
               onLayout={handleChromeLayout}
               onToggleInstruments={handleToggleInstruments}
               instrumentsToggleRef={instrumentsToggleRef}
-              // No records toggle in the wide layout: the rail is always up, so a control
-              // that claims to raise and lower it would be lying in one of its two states.
-              {...(twoPane ? {} : { onToggleRecords: handleToggleRecords })}
               onOpenSearch={onOpenSearch}
+              onLocateNearMe={handleLocateNearMe}
+              onOpenSpatialBar={handleOpenSpatialBar}
+              onClearSpatial={handleClearSpatial}
+              spatialBarOpen={spatialBarOpen}
+              spatialLocating={spatial.status === 'locating'}
+              spatialAnnouncement={spatialAnnouncement}
               onNationalView={() => dispatch({ type: 'presetRequested', preset: 'national' })}
             />
           ) : null}
@@ -597,9 +786,74 @@ export function ExploreView({
                 features={allFeatures}
                 onFiltersChange={handleFiltersChange}
                 onHide={handleHideInstruments}
-                onOpenPlaceFind={onOpenSearch}
+                onOpenPlaceFind={handleHideInstruments}
               />
             </Animated.View>
+          ) : null}
+
+          {mapLive && !mapImmersive && !instrumentsOpen && !selectedFeature && welcomeVisible ? (
+            <View
+              style={[styles.welcomeAnchor, { bottom: attributionBottom + space['2'] }]}
+              pointerEvents="box-none"
+              testID="explore-welcome-guide"
+            >
+              <NightGlassSurface radiusKey="sm" style={styles.welcomeCard}>
+                <View style={styles.welcomeHead}>
+                  <Text variant="meta" style={[styles.welcomeKicker, { color: nightStage.sand }]}>
+                    WELCOME TO BLACKSTORY
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Dismiss welcome guide"
+                    hitSlop={8}
+                    onPress={handleDismissWelcome}
+                    style={styles.welcomeClose}
+                    testID="explore-welcome-dismiss"
+                  >
+                    <Ionicons name="close" size={16} color={nightStage.paperMuted} />
+                  </Pressable>
+                </View>
+                <Text variant="bodySmall" style={{ color: nightStage.paper }}>
+                  Every light is a sourced piece of Black American history. Tap Near me, open any
+                  pin, or pull up the sheet to browse.
+                </Text>
+                <View style={styles.welcomeActions}>
+                  {onWatchOpening ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Watch the opening introduction"
+                      onPress={() => {
+                        handleDismissWelcome();
+                        onWatchOpening();
+                      }}
+                      style={[
+                        styles.welcomeBtn,
+                        { borderColor: nightStage.ember, backgroundColor: 'transparent' },
+                      ]}
+                      testID="explore-welcome-watch"
+                    >
+                      <Text variant="caption" style={{ color: nightStage.sand, fontWeight: '600' }}>
+                        Watch intro
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Got it, start exploring"
+                    onPress={handleDismissWelcome}
+                    style={[
+                      styles.welcomeBtn,
+                      { borderColor: nightStage.ember, backgroundColor: nightStage.ember },
+                    ]}
+                    testID="explore-welcome-got-it"
+                  >
+                    <Text variant="caption" style={{ color: nightStage.ink, fontWeight: '600' }}>
+                      Got it
+                    </Text>
+                  </Pressable>
+                </View>
+              </NightGlassSurface>
+            </View>
           ) : null}
 
           {twoPane ? null : (
@@ -666,5 +920,47 @@ const styles = StyleSheet.create({
     // covers the mast (including the control that dismisses it). The mast sits
     // above at Z_LAYER.overlay so chrome always wins if Dynamic Type grows it.
     zIndex: Z_LAYER.mapChrome,
+  },
+  welcomeAnchor: {
+    position: 'absolute',
+    left: space['4'],
+    right: space['4'],
+    zIndex: Z_LAYER.mapChrome,
+  },
+  welcomeCard: {
+    padding: space['3'],
+    gap: space['2'],
+  },
+  welcomeHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  welcomeKicker: {
+    letterSpacing: 1.1,
+    fontSize: 11,
+    lineHeight: 14,
+  },
+  welcomeClose: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: space['2'],
+    marginTop: 2,
+  },
+  welcomeBtn: {
+    minHeight: 34,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

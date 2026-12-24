@@ -149,6 +149,32 @@ export const mapPalettes = {
   dark: darkMap,
 } as const;
 
+/**
+ * Night Stage palette (docs/ui/redesign-2026-12.md §8, P-06 amendment 2026-12-23).
+ * Source of truth for `--ds-night-*` in tokens.css and mobile's generated `nightStage`.
+ */
+export type NightStagePalette = {
+  readonly ink: string;
+  readonly indigo: string;
+  readonly mahogany: string;
+  readonly glass: string;
+  readonly glassDeep: string;
+  readonly sand: string;
+  readonly ember: string;
+  readonly light: string;
+};
+
+export const nightStage: NightStagePalette = {
+  ink: '#0a0908',
+  indigo: '#1a243d',
+  mahogany: '#861701',
+  glass: '#191512',
+  glassDeep: '#100e0c',
+  sand: '#e9bf85',
+  ember: '#d68149',
+  light: '#f3d5a5',
+};
+
 export const lightStatus: Record<'warning' | 'dispute' | 'error', StatusPalette> = {
   warning: {
     fg: '#6B4A17',

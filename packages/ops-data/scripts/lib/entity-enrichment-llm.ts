@@ -59,6 +59,10 @@ export type EnrichmentDraft = {
   readonly summaryCitations: readonly Citation[];
   readonly historicalContext: string | null;
   readonly historicalContextCitations: readonly Citation[];
+  readonly extendedNarrative?: string | null;
+  readonly extendedNarrativeCitations?: readonly Citation[];
+  readonly impactStatement?: string | null;
+  readonly impactStatementCitations?: readonly Citation[];
   readonly topicIds: readonly string[];
   readonly eraBuckets: readonly string[];
   readonly keywords: readonly string[];
@@ -109,7 +113,7 @@ export const ENTITY_ENRICHMENT_RESPONSE_SCHEMA = {
       summary: {
         type: 'string',
         description:
-          `Target 250-700 characters (hard bounds ${SUMMARY_MIN_CHARS}-${SUMMARY_MAX_CHARS}), facts only from supplied evidence. ` +
+          `Target 400-800 characters (verified-good floor 300, hard bounds ${SUMMARY_MIN_CHARS}-${SUMMARY_MAX_CHARS}), facts only from supplied evidence. ` +
           'A shorter summary is only accepted with bestEffort:true and a bestEffortReason stating ' +
           'the evidence sweep was exhausted — never omit the flag to sneak under the floor.',
       },
@@ -126,9 +130,22 @@ export const ENTITY_ENRICHMENT_RESPONSE_SCHEMA = {
       summaryCitations: { type: 'array', minItems: 1, items: citationSchema },
       historicalContext: {
         type: ['string', 'null'],
-        description: 'null when evidence does not support a context paragraph beyond the summary.',
+        description:
+          'Target >=180 characters placing the subject in era, community, and historical significance. null only when evidence genuinely does not support a context paragraph beyond the summary.',
       },
       historicalContextCitations: { type: 'array', items: citationSchema },
+      extendedNarrative: {
+        type: ['string', 'null'],
+        description:
+          'Optional second narrative paragraph (required for law, case, invention, movement when evidence supports >=2 paragraphs). null otherwise.',
+      },
+      extendedNarrativeCitations: { type: 'array', items: citationSchema },
+      impactStatement: {
+        type: ['string', 'null'],
+        description:
+          'Explicit impact-on-Black-Americans statement (>=40 chars, required for law, case, and invention when evidence supports it). null otherwise.',
+      },
+      impactStatementCitations: { type: 'array', items: citationSchema },
       topicIds: {
         type: 'array',
         maxItems: 4,
@@ -366,6 +383,10 @@ type RawDraft = {
   readonly summaryCitations?: unknown;
   readonly historicalContext?: unknown;
   readonly historicalContextCitations?: unknown;
+  readonly extendedNarrative?: unknown;
+  readonly extendedNarrativeCitations?: unknown;
+  readonly impactStatement?: unknown;
+  readonly impactStatementCitations?: unknown;
   readonly topicIds?: unknown;
   readonly eraBuckets?: unknown;
   readonly keywords?: unknown;
@@ -604,12 +625,66 @@ export function validateEnrichmentResponse(
     errors.push('historicalContext has prose but no citations');
   }
 
+  const extendedNarrative =
+    payload.extendedNarrative === undefined || payload.extendedNarrative === null
+      ? null
+      : typeof payload.extendedNarrative === 'string'
+        ? payload.extendedNarrative
+        : undefined;
+  if (extendedNarrative === undefined) {
+    errors.push('extendedNarrative must be a string, null, or omitted');
+  }
+  const extendedNarrativeCitations =
+    payload.extendedNarrativeCitations === undefined
+      ? []
+      : parseCitations(payload.extendedNarrativeCitations, errors, 'extendedNarrativeCitations');
+  if (
+    typeof extendedNarrative === 'string' &&
+    extendedNarrative.trim().length > 0 &&
+    extendedNarrativeCitations.length === 0
+  ) {
+    errors.push('extendedNarrative has prose but no citations');
+  }
+
+  const impactStatement =
+    payload.impactStatement === undefined || payload.impactStatement === null
+      ? null
+      : typeof payload.impactStatement === 'string'
+        ? payload.impactStatement
+        : undefined;
+  if (impactStatement === undefined) {
+    errors.push('impactStatement must be a string, null, or omitted');
+  }
+  const impactStatementCitations =
+    payload.impactStatementCitations === undefined
+      ? []
+      : parseCitations(payload.impactStatementCitations, errors, 'impactStatementCitations');
+  if (
+    typeof impactStatement === 'string' &&
+    impactStatement.trim().length > 0 &&
+    impactStatementCitations.length === 0
+  ) {
+    errors.push('impactStatement has prose but no citations');
+  }
+
   const evidenceById = new Map(subject.evidence.map((item) => [item.id, item]));
   validateCitationsAnchor(summaryCitations, evidenceById, 'summaryCitations', errors);
   validateCitationsAnchor(
     historicalContextCitations,
     evidenceById,
     'historicalContextCitations',
+    errors,
+  );
+  validateCitationsAnchor(
+    extendedNarrativeCitations,
+    evidenceById,
+    'extendedNarrativeCitations',
+    errors,
+  );
+  validateCitationsAnchor(
+    impactStatementCitations,
+    evidenceById,
+    'impactStatementCitations',
     errors,
   );
 
@@ -642,15 +717,23 @@ export function validateEnrichmentResponse(
 
   checkNeoVoice(summary, errors, 'summary');
   checkNeoVoice(historicalContext ?? null, errors, 'historicalContext');
+  checkNeoVoice(extendedNarrative ?? null, errors, 'extendedNarrative');
+  checkNeoVoice(impactStatement ?? null, errors, 'impactStatement');
   checkOwnWords(summary, subject, errors, 'summary');
   checkOwnWords(historicalContext, subject, errors, 'historicalContext');
+  checkOwnWords(extendedNarrative, subject, errors, 'extendedNarrative');
+  checkOwnWords(impactStatement, subject, errors, 'impactStatement');
   checkNoRawRegistryVocabulary(summary, errors, 'summary');
   checkNoRawRegistryVocabulary(historicalContext ?? null, errors, 'historicalContext');
+  checkNoRawRegistryVocabulary(extendedNarrative ?? null, errors, 'extendedNarrative');
+  checkNoRawRegistryVocabulary(impactStatement ?? null, errors, 'impactStatement');
   checkNoRawRegistryVocabulary(keywords.join('; '), errors, 'keywords');
 
   if (addressGuardApplies(subject)) {
     checkNoAddressTokens(summary, errors, 'summary');
     checkNoAddressTokens(historicalContext ?? null, errors, 'historicalContext');
+    checkNoAddressTokens(extendedNarrative ?? null, errors, 'extendedNarrative');
+    checkNoAddressTokens(impactStatement ?? null, errors, 'impactStatement');
     checkNoAddressTokens(keywords.join('; '), errors, 'keywords');
   }
 
@@ -668,6 +751,12 @@ export function validateEnrichmentResponse(
         summaryCitations,
         historicalContext: historicalContext === '' ? null : (historicalContext as string | null),
         historicalContextCitations,
+        ...(typeof extendedNarrative === 'string' && extendedNarrative.trim().length > 0
+          ? { extendedNarrative, extendedNarrativeCitations }
+          : {}),
+        ...(typeof impactStatement === 'string' && impactStatement.trim().length > 0
+          ? { impactStatement, impactStatementCitations }
+          : {}),
         topicIds,
         eraBuckets,
         keywords,

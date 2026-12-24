@@ -1,0 +1,37 @@
+{
+  "id": "planter",
+  "entityIds": [
+    "inv_murray_planter"
+  ],
+  "kindFilter": "invention",
+  "sectionId": "how-it-worked",
+  "title": "How it worked",
+  "label": "Modern schematic",
+  "description": "George W. Murray’s planter used its own wheels to shake the seed box. As the machine rolled, gears and a crank moved the hopper from side to side, and seed sifted through its screened bottom. Shovels behind it covered the seed.",
+  "citation": {
+    "label": "George W. Murray, US patent 520,890 (1894)",
+    "source": "Google Patents",
+    "href": "https://patents.google.com/patent/US520890A/en"
+  },
+  "note": "The near wheel, the seat, the draft-bail and part of the frame are left out so the mechanism can be seen. The machine is shown in place instead of rolling forward. Seed size, soil, colors and timing are illustrative.",
+  "videoFile": "planter.mp4",
+  "posterStepId": "shaken-one-way",
+  "videoAriaLabel": "A wheeled planter being put in gear, its copper hopper moving side to side and dropping seed ahead of its shovels",
+  "steps": [
+    {
+      "id": "out-of-gear",
+      "title": "Out of gear",
+      "caption": "The large gear on the axle stands clear of the pinion and the shovels are raised. The copper hopper is still."
+    },
+    {
+      "id": "shaken-one-way",
+      "title": "Shaken to one side",
+      "caption": "A lever has moved the gear against the pinion. The wheels now turn a crank under the hopper, which rocks a slotted lever and pushes the hopper sideways. Seed falls through the screen."
+    },
+    {
+      "id": "shaken-back",
+      "title": "And back again",
+      "caption": "The crank carries the hopper to the other side and more seed is scattered. The lowered shovels are set to cover the seed and stir the soil."
+    }
+  ]
+}
