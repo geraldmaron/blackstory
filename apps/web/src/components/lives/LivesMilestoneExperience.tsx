@@ -375,6 +375,10 @@ function scrubberEra(panel: ReaderPanel): ScrubberEra {
   };
 }
 
+function MilestoneLink(props: React.ComponentProps<typeof Link>) {
+  return <Link {...props} prefetch={false} scroll={false} />;
+}
+
 export function LivesMilestoneExperience({
   bundle,
   milestone,
@@ -393,7 +397,7 @@ export function LivesMilestoneExperience({
       <div className="lives-milestone__picker">
         <Segmented
           label="Choose a life question"
-          linkAs={Link}
+          linkAs={MilestoneLink}
           value={milestone.key}
           options={LIVES_MILESTONES.map((choice) => ({
             value: choice.key,
