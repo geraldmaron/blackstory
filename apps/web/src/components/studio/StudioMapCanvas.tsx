@@ -110,7 +110,7 @@ export function cameraViewForPreset(
   };
 }
 
-/** Build a circular polygon around `[lng, lat]` for either the 3D sanctuary shaft or a P-03 area ring. */
+/** Build a circular ground polygon around `[lng, lat]` for a P-03 coarse-precision area ring. */
 function beaconPolygon(
   center: readonly [number, number],
   radiusMeters: number,
@@ -246,9 +246,7 @@ export function StudioMapCanvas({
             ],
           });
 
-          const beamSrc = live.getSource('studio-beam') as GeoJSONSource | undefined;
           if (areaMode) {
-            beamSrc?.setData({ type: 'FeatureCollection', features: [] });
             live.setLayoutProperty('studio-primary-pin', 'visibility', 'none');
             live.setLayoutProperty('studio-primary-pool', 'visibility', 'none');
             live.setLayoutProperty('studio-primary-label', 'text-anchor', 'center');
@@ -296,22 +294,6 @@ export function StudioMapCanvas({
               },
               'studio-primary-label',
             );
-          } else {
-            beamSrc?.setData({
-              type: 'FeatureCollection',
-              features: [
-                {
-                  type: 'Feature',
-                  geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 9)] },
-                  properties: { halo: 0, h: 115 },
-                },
-                {
-                  type: 'Feature',
-                  geometry: { type: 'Polygon', coordinates: [beaconPolygon(primaryCoords, 22)] },
-                  properties: { halo: 1, h: 95 },
-                },
-              ],
-            });
           }
 
           const nearbySrc = live.getSource('studio-nearby') as GeoJSONSource | undefined;

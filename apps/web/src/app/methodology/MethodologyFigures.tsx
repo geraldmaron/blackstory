@@ -9,6 +9,7 @@ import React from 'react';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 import { GradeMeter } from '../../components/evidence/EvidenceList';
 import { PrecisionDiagram } from '../../components/map-experience/precision-diagram';
+import { ExpandableExhibit } from '../../components/patterns/ExpandableExhibit';
 import { METHODOLOGY_MEDIA } from '../../lib/exhibit-media';
 import { gradeFor, meterLevelFor } from './grade-rule';
 import {
@@ -32,15 +33,36 @@ export function VerificationGateDiagram() {
       <figcaption className="ds-meth-diagram__caption">
         Five gates between a draft and a public page. Any failure stops the record at that gate.
       </figcaption>
-      {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with gate cards. */}
-      <img
-        className="ds-meth-diagram__hero-plate"
-        src={`${METHODOLOGY_MEDIA}/verification-gates.webp`}
-        width={960}
-        height={420}
-        loading="lazy"
-        alt=""
-      />
+      <ExpandableExhibit
+        variant="overlay"
+        title="Five verification gates before publication"
+        label="Expand five verification gates diagram fullscreen"
+        expandedContent={
+          <div className="ds-expandable-modal__media">
+            {/* eslint-disable-next-line @next/next/no-img-element -- Fullscreen local 3D Blender plate */}
+            <img
+              src={`${METHODOLOGY_MEDIA}/verification-gates.webp`}
+              width={960}
+              height={420}
+              alt="Five verification gates between a draft and a public record"
+            />
+            <p className="ds-expandable-modal__caption">
+              Five gates between a draft and a public page. Any failure stops the record at that
+              gate.
+            </p>
+          </div>
+        }
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with gate cards. */}
+        <img
+          className="ds-meth-diagram__hero-plate"
+          src={`${METHODOLOGY_MEDIA}/verification-gates.webp`}
+          width={960}
+          height={420}
+          loading="lazy"
+          alt=""
+        />
+      </ExpandableExhibit>
       <ol className="ds-gate-flow">
         {VERIFICATION_GATES.map((item) => (
           <li key={item.step} className="ds-gate-card">
@@ -116,15 +138,35 @@ export function SourceLadderDiagram() {
       </ol>
       <div className="ds-corrob-split">
         <div className="ds-corrob-col ds-corrob-col--counts">
-          {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible corroboration text. */}
-          <img
-            className="ds-corrob-col__plate"
-            src={`${METHODOLOGY_MEDIA}/corrob-independent.webp`}
-            width={640}
-            height={384}
-            loading="lazy"
-            alt=""
-          />
+          <ExpandableExhibit
+            variant="overlay"
+            title="Independent corroboration lineages"
+            label="Expand independent corroboration diagram fullscreen"
+            expandedContent={
+              <div className="ds-expandable-modal__media">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Fullscreen local 3D Blender plate */}
+                <img
+                  src={`${METHODOLOGY_MEDIA}/corrob-independent.webp`}
+                  width={640}
+                  height={384}
+                  alt="Independent source lineages converging toward corroboration"
+                />
+                <p className="ds-expandable-modal__caption">
+                  Independent source lineages that count toward corroboration.
+                </p>
+              </div>
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible corroboration text. */}
+            <img
+              className="ds-corrob-col__plate"
+              src={`${METHODOLOGY_MEDIA}/corrob-independent.webp`}
+              width={640}
+              height={384}
+              loading="lazy"
+              alt=""
+            />
+          </ExpandableExhibit>
           <p className="ds-corrob-col__head">Counts toward corroboration</p>
           <ul className="ds-corrob-col__list">
             {SOURCE_CORROBORATION_GROUPS.counts.map((item) => (
@@ -133,15 +175,36 @@ export function SourceLadderDiagram() {
           </ul>
         </div>
         <div className="ds-corrob-col ds-corrob-col--bridge">
-          {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible single-lineage text. */}
-          <img
-            className="ds-corrob-col__plate"
-            src={`${METHODOLOGY_MEDIA}/corrob-echo.webp`}
-            width={640}
-            height={384}
-            loading="lazy"
-            alt=""
-          />
+          <ExpandableExhibit
+            variant="overlay"
+            title="Single-lineage discovery leads"
+            label="Expand discovery lead diagram fullscreen"
+            expandedContent={
+              <div className="ds-expandable-modal__media">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Fullscreen local 3D Blender plate */}
+                <img
+                  src={`${METHODOLOGY_MEDIA}/corrob-echo.webp`}
+                  width={640}
+                  height={384}
+                  alt="Echoing sources tracing back to one discovery lead"
+                />
+                <p className="ds-expandable-modal__caption">
+                  Discovery leads trace back to a single lineage and never count toward two
+                  independent sources.
+                </p>
+              </div>
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with visible single-lineage text. */}
+            <img
+              className="ds-corrob-col__plate"
+              src={`${METHODOLOGY_MEDIA}/corrob-echo.webp`}
+              width={640}
+              height={384}
+              loading="lazy"
+              alt=""
+            />
+          </ExpandableExhibit>
           <p className="ds-corrob-col__head">Discovery lead only (never counts toward two)</p>
           <ul className="ds-corrob-col__list">
             {SOURCE_CORROBORATION_GROUPS.discoveryOnly.map((item) => (
@@ -161,15 +224,35 @@ export function CatalogSurfacesDiagram() {
       <figcaption className="ds-meth-diagram__caption">
         One released catalog, three ways in: the Archive list, the Map, and each Record page.
       </figcaption>
-      {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with catalog surface definitions. */}
-      <img
-        className="ds-meth-diagram__hero-plate"
-        src={`${METHODOLOGY_MEDIA}/catalog-surfaces.webp`}
-        width={960}
-        height={420}
-        loading="lazy"
-        alt=""
-      />
+      <ExpandableExhibit
+        variant="overlay"
+        title="One released catalog feeding three views"
+        label="Expand catalog surfaces diagram fullscreen"
+        expandedContent={
+          <div className="ds-expandable-modal__media">
+            {/* eslint-disable-next-line @next/next/no-img-element -- Fullscreen local 3D Blender plate */}
+            <img
+              src={`${METHODOLOGY_MEDIA}/catalog-surfaces.webp`}
+              width={960}
+              height={420}
+              alt="One released catalog feeding the Archive list, the Map, and each Record page"
+            />
+            <p className="ds-expandable-modal__caption">
+              One released catalog, three ways in: the Archive list, the Map, and each Record page.
+            </p>
+          </div>
+        }
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- Local 3D isometric Blender plate paired with catalog surface definitions. */}
+        <img
+          className="ds-meth-diagram__hero-plate"
+          src={`${METHODOLOGY_MEDIA}/catalog-surfaces.webp`}
+          width={960}
+          height={420}
+          loading="lazy"
+          alt=""
+        />
+      </ExpandableExhibit>
     </figure>
   );
 }

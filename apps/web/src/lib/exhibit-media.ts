@@ -10,15 +10,56 @@ export const ATLAS_MEDIA = '/exhibits/atlas-55dddddd67e7';
 export const CABINET_MEDIA = '/exhibits/cabinet-bed-217a6fd5ab58';
 export const HAYTI_CORRIDOR_MEDIA = '/exhibits/hayti-corridor-de95dff68c38';
 export const METHODOLOGY_MEDIA = '/exhibits/methodology-ce77e060d738';
-export const PRESIDENTS_RELIEF_MEDIA = '/exhibits/presidents-relief-f260541a18e8';
+export const PRESIDENTS_RELIEF_MEDIA = '/exhibits/presidents-relief-fac769bc44ff';
 export const TRAFFIC_SIGNAL_MEDIA = '/exhibits/traffic-signal-057ac9c50ded';
 
 const PRESIDENTS_RELIEF_FILES = [
-  'coords.json',
-  'dark-fiscal.webp',
-  'light-fiscal.webp',
-  ...Array.from({ length: 36 }, (_, i) => `dark-${String(i + 1).padStart(2, '0')}.webp`),
-  ...Array.from({ length: 36 }, (_, i) => `light-${String(i + 1).padStart(2, '0')}.webp`),
+  'exhibit-kit.glb',
+  'p-abraham-lincoln.webp',
+  'p-andrew-jackson.webp',
+  'p-andrew-johnson.webp',
+  'p-barack-obama.webp',
+  'p-benjamin-harrison.webp',
+  'p-bill-clinton.webp',
+  'p-calvin-coolidge.webp',
+  'p-chester-a-arthur.webp',
+  'p-donald-trump.webp',
+  'p-dwight-d-eisenhower.webp',
+  'p-franklin-d-roosevelt.webp',
+  'p-franklin-pierce.webp',
+  'p-george-h-w-bush.webp',
+  'p-george-w-bush.webp',
+  'p-george-washington.webp',
+  'p-gerald-ford.webp',
+  'p-grover-cleveland.webp',
+  'p-harry-s-truman.webp',
+  'p-herbert-hoover.webp',
+  'p-james-a-garfield.webp',
+  'p-james-buchanan.webp',
+  'p-james-k-polk.webp',
+  'p-james-madison.webp',
+  'p-james-monroe.webp',
+  'p-jimmy-carter.webp',
+  'p-joe-biden.webp',
+  'p-john-adams.webp',
+  'p-john-f-kennedy.webp',
+  'p-john-quincy-adams.webp',
+  'p-john-tyler.webp',
+  'p-lyndon-b-johnson.webp',
+  'p-martin-van-buren.webp',
+  'p-millard-fillmore.webp',
+  'p-richard-nixon.webp',
+  'p-ronald-reagan.webp',
+  'p-rutherford-b-hayes.webp',
+  'p-theodore-roosevelt.webp',
+  'p-thomas-jefferson.webp',
+  'p-ulysses-s-grant.webp',
+  'p-warren-g-harding.webp',
+  'p-william-henry-harrison.webp',
+  'p-william-howard-taft.webp',
+  'p-william-mckinley.webp',
+  'p-woodrow-wilson.webp',
+  'p-zachary-taylor.webp',
 ];
 
 export const EXHIBIT_MEDIA_BASE: Readonly<Record<string, string>> = {

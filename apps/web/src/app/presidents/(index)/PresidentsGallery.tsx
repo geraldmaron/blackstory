@@ -135,10 +135,12 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
   const [methodOpen, setMethodOpen] = useState(false);
   const [inspectedSlug, setInspectedSlug] = useState<string | null>(null);
   const [focusVector, setFocusVector] = useState<ImpactVectorKey | null>(null);
+  const [tableSlug, setTableSlug] = useState<string | null>(null);
 
   const openInspector = (slug: string, vector: ImpactVectorKey | null = null) => {
     setInspectedSlug(slug);
     setFocusVector(vector);
+    setTableSlug(slug);
   };
 
   const enslavedTotal = useMemo(
@@ -236,6 +238,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
         : undefined;
 
   const showFilterBar = view === 'index' || view === 'plot' || view === 'matrix';
+  const showLensToggle = showFilterBar || view === 'relief';
 
   return (
     <div className="bs-pres-shell">
@@ -291,7 +294,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
           </div>
 
           <div className="bs-pres-toolbar__right">
-            {showFilterBar ? (
+            {showLensToggle ? (
               <div className="bs-pres-view-switch" role="group" aria-label="Scoring weight lens">
                 <button
                   type="button"
@@ -506,7 +509,12 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
 
       {/* Active View */}
       {view === 'relief' ? (
-        <PresidentsReliefExhibit onInspect={(slug) => openInspector(slug, null)} />
+        <PresidentsReliefExhibit
+          items={items}
+          lens={lens}
+          focusedSlug={tableSlug}
+          onInspect={(slug, vec) => openInspector(slug, vec ?? null)}
+        />
       ) : view === 'funding' ? (
         <PresidentsFundingLedger />
       ) : visible.length === 0 ? (
@@ -605,158 +613,171 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
           </table>
         </div>
       ) : (
-        <div className="bs-pres-ledger" role="list" aria-label="Presidents index">
-          {visible.map(({ entry, scorecard }) => {
-            const isSelected = inspectedSlug === entry.slug;
-            const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
-            const isInOfficeEnslaver = scorecard?.enslavementFlag === 'enslaved_in_office';
-            const isPriorEnslaver = scorecard?.enslavementFlag === 'enslaved_before_office';
-            const focusedCell = activeVectorFilter
-              ? scorecard?.cellsByKey[activeVectorFilter]
-              : undefined;
+        <div className="bs-pres-unified">
+          <PresidentsReliefExhibit
+            items={items}
+            lens={lens}
+            focusedSlug={tableSlug}
+            compact
+            onInspect={(slug, vec) => openInspector(slug, vec ?? null)}
+          />
+          <div className="bs-pres-ledger" role="list" aria-label="Presidents index">
+            {visible.map(({ entry, scorecard }) => {
+              const isSelected = inspectedSlug === entry.slug;
+              const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
+              const isInOfficeEnslaver = scorecard?.enslavementFlag === 'enslaved_in_office';
+              const isPriorEnslaver = scorecard?.enslavementFlag === 'enslaved_before_office';
+              const focusedCell = activeVectorFilter
+                ? scorecard?.cellsByKey[activeVectorFilter]
+                : undefined;
 
-            return (
-              <article
-                key={entry.slug}
-                id={`president-${entry.slug}`}
-                role="listitem"
-                className={`bs-pres-ledger__row ${isSelected ? 'bs-pres-ledger__row--selected' : ''}`}
-              >
-                <div className="bs-pres-ledger__main">
-                  <Link
-                    href={entry.href}
-                    prefetch={false}
-                    className="bs-pres-ledger__portrait"
-                    aria-label={`Read full record for ${entry.title}`}
-                  >
-                    {entry.portraitUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
-                      <img
-                        src={entry.portraitUrl}
-                        alt={entry.portraitAlt || entry.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="bs-pres-ledger__numeral">
-                        {String(entry.position).padStart(2, '0')}
-                      </span>
-                    )}
-                  </Link>
-
-                  <div className="bs-pres-ledger__identity">
-                    <div className="bs-pres-ledger__top-line">
-                      <h2 className="bs-pres-ledger__name">
-                        <Link
-                          href={entry.href}
-                          prefetch={false}
-                          className="bs-pres-card__name-link"
-                        >
-                          {entry.title}
-                        </Link>
-                      </h2>
-                      <span className="bs-pres-ledger__term">
-                        {compactOrdinal(entry)} · {entry.eraLabel}
-                      </span>
-                      {isInOfficeEnslaver || isPriorEnslaver ? (
-                        <span
-                          className={`bs-pres-row__enslave ${
-                            isInOfficeEnslaver
-                              ? 'bs-pres-row__enslave--office'
-                              : 'bs-pres-row__enslave--prior'
-                          }`}
-                        >
-                          <FontAwesomeIcon
-                            icon={faUserLock}
-                            className="bs-ico"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {isInOfficeEnslaver ? 'Enslaved in office' : 'Enslaved prior'}
-                          </span>
-                        </span>
-                      ) : null}
-                    </div>
-
-                    {scorecard ? (
-                      <div className="bs-pres-ledger__sub-line">
-                        <div className="bs-pres-micro" aria-hidden="true">
-                          {scorecard.cells.map((cell) => (
-                            <span
-                              key={cell.vector}
-                              className={`bs-pres-micro__seg ${microSegmentClass(cell.state)} ${
-                                activeVectorFilter === cell.vector
-                                  ? 'bs-pres-micro__seg--focus'
-                                  : ''
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="bs-pres-ledger__summary">
-                          {summarizeRecord(scorecard)}
-                        </span>
-                      </div>
-                    ) : null}
-
-                    {focusedCell?.assessment ? (
-                      <p className="bs-pres-ledger__match">
-                        <span
-                          className={`bs-pres-ledger__match-pill ${stateCssClass(focusedCell.state)}`}
-                        >
-                          {focusedCell.shortLabel} {SCORE_SHORT[focusedCell.state]}
-                        </span>
-                        <span>
-                          <strong>{focusedCell.assessment.act}</strong> (
-                          {focusedCell.assessment.year})
-                        </span>
-                      </p>
-                    ) : null}
-                  </div>
-
-                  {score ? (
-                    <div
-                      className="bs-pres-ledger__score"
-                      aria-label={`${lens === 'structural' ? 'Structural' : 'Equal-weight'} score ${formatSignedScore(score.netIndex)}, plus ${score.advances} advances, minus ${score.harms} harms`}
-                    >
-                      <span
-                        className={`bs-pres-ledger__score-num bs-pres-score-num--${score.bandTone}`}
-                      >
-                        {formatSignedScore(score.netIndex)}
-                      </span>
-                      <span className="bs-pres-ledger__score-split">
-                        <span className="bs-pres-split-adv">+{score.advances}</span>
-                        {' / '}
-                        <span className="bs-pres-split-harm">-{score.harms}</span>
-                      </span>
-                      <ScoreBalanceBar score={score} />
-                    </div>
-                  ) : null}
-
-                  <div className="bs-pres-ledger__actions">
-                    {scorecard ? (
-                      <button
-                        type="button"
-                        onClick={() => openInspector(entry.slug, activeVectorFilter)}
-                        aria-haspopup="dialog"
-                        aria-expanded={isSelected}
-                        className={`bs-pres-ledger__inspect ${isSelected ? 'bs-pres-ledger__inspect--active' : ''}`}
-                      >
-                        Inspect
-                      </button>
-                    ) : null}
+              return (
+                <article
+                  key={entry.slug}
+                  id={`president-${entry.slug}`}
+                  role="listitem"
+                  className={`bs-pres-ledger__row ${isSelected ? 'bs-pres-ledger__row--selected' : ''}`}
+                >
+                  <div className="bs-pres-ledger__main">
                     <Link
                       href={entry.href}
                       prefetch={false}
-                      className="bs-pres-ledger__profile"
-                      aria-label={`Open full profile for ${entry.title}`}
+                      className="bs-pres-ledger__portrait"
+                      aria-label={`Read full record for ${entry.title}`}
                     >
-                      <span>Profile</span>
-                      <FontAwesomeIcon icon={faArrowRight} className="bs-ico" aria-hidden="true" />
+                      {entry.portraitUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element -- external archival image; avoids Vercel Image Optimization spend */
+                        <img
+                          src={entry.portraitUrl}
+                          alt={entry.portraitAlt || entry.title}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="bs-pres-ledger__numeral">
+                          {String(entry.position).padStart(2, '0')}
+                        </span>
+                      )}
                     </Link>
+
+                    <div className="bs-pres-ledger__identity">
+                      <div className="bs-pres-ledger__top-line">
+                        <h2 className="bs-pres-ledger__name">
+                          <Link
+                            href={entry.href}
+                            prefetch={false}
+                            className="bs-pres-card__name-link"
+                          >
+                            {entry.title}
+                          </Link>
+                        </h2>
+                        <span className="bs-pres-ledger__term">
+                          {compactOrdinal(entry)} · {entry.eraLabel}
+                        </span>
+                        {isInOfficeEnslaver || isPriorEnslaver ? (
+                          <span
+                            className={`bs-pres-row__enslave ${
+                              isInOfficeEnslaver
+                                ? 'bs-pres-row__enslave--office'
+                                : 'bs-pres-row__enslave--prior'
+                            }`}
+                          >
+                            <FontAwesomeIcon
+                              icon={faUserLock}
+                              className="bs-ico"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {isInOfficeEnslaver ? 'Enslaved in office' : 'Enslaved prior'}
+                            </span>
+                          </span>
+                        ) : null}
+                      </div>
+
+                      {scorecard ? (
+                        <div className="bs-pres-ledger__sub-line">
+                          <div className="bs-pres-micro" aria-hidden="true">
+                            {scorecard.cells.map((cell) => (
+                              <span
+                                key={cell.vector}
+                                className={`bs-pres-micro__seg ${microSegmentClass(cell.state)} ${
+                                  activeVectorFilter === cell.vector
+                                    ? 'bs-pres-micro__seg--focus'
+                                    : ''
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="bs-pres-ledger__summary">
+                            {summarizeRecord(scorecard)}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      {focusedCell?.assessment ? (
+                        <p className="bs-pres-ledger__match">
+                          <span
+                            className={`bs-pres-ledger__match-pill ${stateCssClass(focusedCell.state)}`}
+                          >
+                            {focusedCell.shortLabel} {SCORE_SHORT[focusedCell.state]}
+                          </span>
+                          <span>
+                            <strong>{focusedCell.assessment.act}</strong> (
+                            {focusedCell.assessment.year})
+                          </span>
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {score ? (
+                      <div
+                        className="bs-pres-ledger__score"
+                        aria-label={`${lens === 'structural' ? 'Structural' : 'Equal-weight'} score ${formatSignedScore(score.netIndex)}, plus ${score.advances} advances, minus ${score.harms} harms`}
+                      >
+                        <span
+                          className={`bs-pres-ledger__score-num bs-pres-score-num--${score.bandTone}`}
+                        >
+                          {formatSignedScore(score.netIndex)}
+                        </span>
+                        <span className="bs-pres-ledger__score-split">
+                          <span className="bs-pres-split-adv">+{score.advances}</span>
+                          {' / '}
+                          <span className="bs-pres-split-harm">-{score.harms}</span>
+                        </span>
+                        <ScoreBalanceBar score={score} />
+                      </div>
+                    ) : null}
+
+                    <div className="bs-pres-ledger__actions">
+                      {scorecard ? (
+                        <button
+                          type="button"
+                          onClick={() => openInspector(entry.slug, activeVectorFilter)}
+                          aria-haspopup="dialog"
+                          aria-expanded={isSelected}
+                          className={`bs-pres-ledger__inspect ${isSelected ? 'bs-pres-ledger__inspect--active' : ''}`}
+                        >
+                          Inspect
+                        </button>
+                      ) : null}
+                      <Link
+                        href={entry.href}
+                        prefetch={false}
+                        className="bs-pres-ledger__profile"
+                        aria-label={`Open full profile for ${entry.title}`}
+                      >
+                        <span>Profile</span>
+                        <FontAwesomeIcon
+                          icon={faArrowRight}
+                          className="bs-ico"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
 

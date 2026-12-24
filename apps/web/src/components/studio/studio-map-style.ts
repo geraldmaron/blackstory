@@ -55,7 +55,6 @@ export function buildStudioMapStyle(): StyleSpecification {
       'studio-primary': { type: 'geojson', data: EMPTY },
       'studio-nearby': { type: 'geojson', data: EMPTY },
       'studio-arc': { type: 'geojson', lineMetrics: true, data: EMPTY },
-      'studio-beam': { type: 'geojson', data: EMPTY },
     },
     sky: {
       'sky-color': '#0C0C0C',
@@ -242,30 +241,6 @@ export function buildStudioMapStyle(): StyleSpecification {
           'circle-radius': zoomed(10, 26, 15, 76, 17, 130),
           'circle-blur': 1,
           'circle-opacity': 0.36,
-        },
-      },
-      {
-        id: 'studio-beam-halo',
-        type: 'fill-extrusion',
-        source: 'studio-beam',
-        filter: ['==', ['get', 'halo'], 1],
-        paint: {
-          'fill-extrusion-color': '#D68149',
-          'fill-extrusion-height': ['get', 'h'],
-          'fill-extrusion-opacity': 0.28,
-          'fill-extrusion-vertical-gradient': false,
-        },
-      },
-      {
-        id: 'studio-beam-core',
-        type: 'fill-extrusion',
-        source: 'studio-beam',
-        filter: ['==', ['get', 'halo'], 0],
-        paint: {
-          'fill-extrusion-color': '#F7F3EE',
-          'fill-extrusion-height': ['get', 'h'],
-          'fill-extrusion-opacity': 0.94,
-          'fill-extrusion-vertical-gradient': false,
         },
       },
       {

@@ -1,0 +1,209 @@
+/* Shared flat-matte expandable / fullscreen pattern for 3D, Blender, and archival exhibits.
+ * Token-clean across light and dark themes (`data-theme`), WCAG 2.2 AA focus rings, 44px mobile touch targets. */
+
+.ds-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-height: 32px;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: var(--ds-border-width) solid var(--ds-border-control);
+  border-radius: 4px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ds-expand-btn:hover {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+  background: var(--ds-surface-sunken);
+}
+
+.ds-expand-btn:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.ds-expand-btn--active {
+  background: var(--ds-ink);
+  border-color: var(--ds-ink);
+  color: var(--ds-canvas);
+}
+
+.ds-expand-btn--active:hover {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--ds-canvas);
+}
+
+.ds-expand-btn__ico {
+  width: 0.78rem;
+  height: 0.78rem;
+  flex-shrink: 0;
+}
+
+.ds-expandable {
+  position: relative;
+  min-width: 0;
+}
+
+.ds-expandable__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--ds-space-2);
+}
+
+.ds-expandable__overlay-btn {
+  position: absolute;
+  top: var(--ds-space-2);
+  right: var(--ds-space-2);
+  z-index: 5; /* local: expand button above exhibit surface inside .ds-expandable */
+}
+
+.ds-expandable__body {
+  min-width: 0;
+}
+
+/* Guarantee expanded exhibits sit above the site header/footer regardless of page stacking context. */
+html[data-exhibit-fullscreen='true'] header.ds-bar,
+html[data-exhibit-fullscreen='true'] footer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html[data-exhibit-fullscreen='true'] .bs-folio,
+html[data-exhibit-fullscreen='true'] main {
+  z-index: var(--ds-z-exhibit-fullscreen);
+}
+
+/* Inline-expanded container (for live stateful exhibits without portal duplication) */
+.ds-expandable--open {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-exhibit-fullscreen);
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+  overflow: hidden;
+}
+
+.ds-expandable--open .ds-expandable__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ds-space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ds-expandable--open .ds-expandable__body > * {
+  width: 100%;
+  max-width: 80rem;
+}
+
+/* Portaled full-viewport dialog (escapes CSS container-type / overflow traps cleanly) */
+.ds-expandable-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-exhibit-fullscreen);
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+}
+
+.ds-expandable-modal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  background: var(--ds-surface);
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+  flex-shrink: 0;
+}
+
+.ds-expandable-modal__title {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  color: var(--ds-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.ds-expandable-modal__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ds-space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--ds-space-4);
+}
+
+.ds-expandable-modal__media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-3);
+  width: 100%;
+  max-width: 84rem;
+  margin: auto 0;
+}
+
+.ds-expandable-modal__media img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 11rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: var(--ds-border-width) solid var(--ds-rule);
+  background: var(--ds-surface-sunken);
+}
+
+.ds-expandable-modal__caption {
+  width: 100%;
+  max-width: 64ch;
+  text-align: left;
+}
+
+@media (max-width: 48rem) {
+  .ds-expand-btn {
+    min-height: 44px;
+    padding: var(--ds-space-2) var(--ds-space-3);
+  }
+
+  .ds-expandable--open .ds-expandable__body,
+  .ds-expandable-modal__stage {
+    padding: var(--ds-space-3);
+  }
+
+  .ds-expandable-modal__bar {
+    padding: var(--ds-space-2) var(--ds-space-3);
+  }
+}
+
+@media (scripting: none) {
+  .ds-expand-btn,
+  .ds-expandable__toolbar {
+    display: none;
+  }
+}

@@ -9,6 +9,7 @@ import React from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { StoryImageDoc } from '@repo/schemas';
 import { cx, ExhibitFrame, Receipt } from '@repo/ui';
+import { ExpandableExhibit } from '../patterns/ExpandableExhibit';
 import { StoryImage } from './StoryImage';
 import { storyImageSrc } from './story-image';
 import {
@@ -49,29 +50,56 @@ export function StoryFigure({
         } as CSSProperties)
       : undefined;
   const kind = storyImageKind(image);
+  const quiet = isQuietImage(image);
+  const receipt = (
+    <>
+      {caption ? <p className="ds-story-caption">{caption}</p> : null}
+      <Receipt source={image.credit} detail={RIGHTS_LABEL[image.rightsStatus]} />
+    </>
+  );
+
+  const frame = (
+    <ExhibitFrame
+      id={storyImageId(image)}
+      kind={kind ?? 'photograph'}
+      variant={quiet ? 'quiet' : kind ? 'full' : 'compact'}
+      basis={storyImageBasis(image)}
+      receipt={receipt}
+    >
+      <StoryImage
+        src={storyImageSrc(image.url, width, image.width)}
+        fallbackSrc={image.url}
+        alt={image.alt}
+        {...(image.width ? { width: image.width } : {})}
+        {...(image.height ? { height: image.height } : {})}
+        eager={eager}
+      />
+    </ExhibitFrame>
+  );
+
   return (
     <div className={cx('ds-story-figure', className)} style={sized}>
-      <ExhibitFrame
-        id={storyImageId(image)}
-        kind={kind ?? 'photograph'}
-        variant={isQuietImage(image) ? 'quiet' : kind ? 'full' : 'compact'}
-        basis={storyImageBasis(image)}
-        receipt={
-          <>
-            {caption ? <p className="ds-story-caption">{caption}</p> : null}
-            <Receipt source={image.credit} detail={RIGHTS_LABEL[image.rightsStatus]} />
-          </>
+      <ExpandableExhibit
+        disabled={quiet}
+        variant="overlay"
+        title={image.alt}
+        label={`Expand figure fullscreen: ${image.alt}`}
+        expandedContent={
+          <div className="ds-expandable-modal__media">
+            <StoryImage
+              src={image.url}
+              fallbackSrc={image.url}
+              alt={image.alt}
+              {...(image.width ? { width: image.width } : {})}
+              {...(image.height ? { height: image.height } : {})}
+              eager
+            />
+            <div className="ds-expandable-modal__caption">{receipt}</div>
+          </div>
         }
       >
-        <StoryImage
-          src={storyImageSrc(image.url, width, image.width)}
-          fallbackSrc={image.url}
-          alt={image.alt}
-          {...(image.width ? { width: image.width } : {})}
-          {...(image.height ? { height: image.height } : {})}
-          eager={eager}
-        />
-      </ExhibitFrame>
+        {frame}
+      </ExpandableExhibit>
     </div>
   );
 }

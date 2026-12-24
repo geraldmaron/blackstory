@@ -37,6 +37,8 @@ const FREE_PLAN_RULE_LIMIT = 5;
  * `bs_bot_ai_crawlers`.
  */
 export const AI_BOT_POLICIES = {
+  fight_mode: true,
+  crawler_protection: 'enabled',
   ai_training: 'block',
   ai_user: 'block',
   ai_search: 'disabled',
@@ -48,7 +50,7 @@ const READ_ONLY_BOT_MANAGEMENT_FIELDS = new Set(['using_latest_model', 'stale_zo
 type Rule = {
   readonly ref: string;
   readonly description: string;
-  readonly action: 'block' | 'managed_challenge';
+  readonly action: 'block' | 'managed_challenge' | 'challenge';
   readonly expression: string;
 };
 
@@ -101,13 +103,18 @@ export const BOT_RULES: readonly Rule[] = [
   {
     ref: 'bs_bot_crawl_trap',
     description:
-      'Challenge unverified bots on multi-parameter browse, free-text search, per-visit seed, and /data query URLs',
-    action: 'managed_challenge',
-    // Covers combinatorial multi-param queries across browse surfaces, unbounded single-param
-    // free-text `?q=` queries, per-visit `seed=` URLs, and `/data` + `/presidents` query strings
-    // (exempting Next.js App Router client navigations carrying `Rsc: 1` with a lone `_rsc=` query).
+      'Interactive challenge on multi-param browse/record query traps, free-text search, seed, and /data or /presidents queries',
+    action: 'challenge',
+    // Covers combinatorial multi-param queries across browse and contextual record surfaces,
+    // unbounded single-param free-text `?q=` queries, per-visit `seed=` URLs, and `/data` +
+    // `/presidents` query strings (exempting Next.js App Router client navigations carrying
+    // `Rsc: 1` with a lone `_rsc=` query). Uses Interactive Challenge (`challenge`) because
+    // residential-proxy headless Chrome farms solved `managed_challenge` non-interactively
+    // (observed 2026-12-23).
     expression:
       '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/lives/explorer"}) and ' +
+      '(http.request.uri.query contains "&")) or ' +
+      '((starts_with(http.request.uri.path, "/place/") or starts_with(http.request.uri.path, "/entity/") or starts_with(http.request.uri.path, "/invention/")) and ' +
       '(http.request.uri.query contains "&")) or ' +
       '((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/search"}) and ' +
       '(http.request.uri.query contains "q=")) or ' +
@@ -117,7 +124,7 @@ export const BOT_RULES: readonly Rule[] = [
       'any(http.request.headers["rsc"][*] == "1") and ' +
       'starts_with(http.request.uri.query, "_rsc=") and not (http.request.uri.query contains "&"))) or ' +
       '(http.request.uri.query contains "seed=")) ' +
-      'and not cf.client.bot',
+      'and not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
   },
   {
     ref: 'bs_bot_scripted_clients',
@@ -125,6 +132,16 @@ export const BOT_RULES: readonly Rule[] = [
     action: 'managed_challenge',
     expression:
       `((${uaContainsAny(SCRIPTED_CLIENTS)}) or (http.user_agent eq "")) and ` +
+      'not starts_with(http.request.uri.path, "/api/") and ' +
+      'not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
+  },
+  {
+    ref: 'bs_bot_cloud_and_threat_gate',
+    description:
+      'Interactive challenge for unverified cloud/hosting ASNs and elevated threat-score traffic',
+    action: 'challenge',
+    expression:
+      '((ip.geoip.asnum in {45102 132203 45090 136907 14061 16276 24940 16509 14618 15169 396982 8075 31898 20473 63949 9009 212238}) or (cf.threat_score gt 10)) and ' +
       'not starts_with(http.request.uri.path, "/api/") and ' +
       'not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
   },
@@ -187,10 +204,11 @@ async function main(): Promise<void> {
   const policyChanges = Object.entries(AI_BOT_POLICIES).filter(
     ([key, value]) => botManagement?.[key] !== value,
   );
-  console.log(`\nbot_management.fight_mode: ${String(botManagement?.fight_mode)} (left as is)`);
   for (const [key, value] of Object.entries(AI_BOT_POLICIES)) {
     const now = String(botManagement?.[key]);
-    console.log(`bot_management.${key}: ${now}${now === value ? '' : ` -> ${value}`}`);
+    console.log(
+      `bot_management.${key}: ${now}${now === String(value) ? '' : ` -> ${String(value)}`}`,
+    );
   }
 
   if (!apply) {
@@ -226,9 +244,9 @@ async function main(): Promise<void> {
     await cf('PUT', `${zone}/bot_management`, { ...writable, ...AI_BOT_POLICIES });
   }
   const botAfter = await cf<Record<string, unknown>>('GET', `${zone}/bot_management`);
-  if (botAfter?.fight_mode !== botManagement?.fight_mode) {
+  if (botAfter?.fight_mode !== AI_BOT_POLICIES.fight_mode) {
     throw new Error(
-      `fight_mode changed from ${String(botManagement?.fight_mode)} to ${String(botAfter?.fight_mode)}`,
+      `fight_mode is ${String(botAfter?.fight_mode)}, expected ${String(AI_BOT_POLICIES.fight_mode)}`,
     );
   }
 
@@ -239,8 +257,8 @@ async function main(): Promise<void> {
       `  ${rule.enabled === false ? 'off' : 'on '} ${rule.action.padEnd(17)} ${rule.description}`,
     );
   }
-  console.log('AI bot policies now:');
-  for (const key of ['fight_mode', ...Object.keys(AI_BOT_POLICIES)]) {
+  console.log('Bot & AI policies now:');
+  for (const key of Object.keys(AI_BOT_POLICIES)) {
     console.log(`  ${key}: ${String(botAfter?.[key])}`);
   }
 }
