@@ -368,20 +368,19 @@ still costs an invocation).
 
 | Rule (`ref`) | Action | Matches |
 |---|---|---|
-| `bs_bot_ai_crawlers` | Block | every token in `AI_TRAINING_USER_AGENTS` (`apps/web/src/lib/traffic-class/agent-lists.ts`) |
-| `bs_bot_seo_crawlers` | Block | every token in `SEO_TOOL_USER_AGENTS` (same file): Semrush, Ahrefs, MJ12, DotBot, BLEX, DataForSEO, Seekport, Serpstat, Barkrowler, MegaIndex, SE Ranking |
+| `bs_bot_ai_and_seo_crawlers` | Block | merged `AI_TRAINING_USER_AGENTS` + `SEO_TOOL_USER_AGENTS` (`apps/web/src/lib/traffic-class/agent-lists.ts`), freeing custom rule slot #5 |
 | `bs_bot_scanner_paths` | Block | `/.git*`, `/.env*`, `/wp-*`, `*.php`, `/phpmyadmin`, `/cgi-bin` |
-| `bs_bot_crawl_trap` | Managed challenge | `/records`, `/explore` or `/archive` with `&` in the query, or any address with `seed=` in the query; not a verified bot. `/archive` and `seed=` added and applied 2026-12-04 |
-| `bs_bot_scripted_clients` | Managed challenge | python-requests, Go-http-client, scrapy, headless browsers, empty UA; not `/api/*`, the maintenance bypass, or verified bots (`curl` deliberately allowed) |
+| `bs_bot_crawl_trap` | Interactive challenge (`challenge`) | multi-param browse (`/records`, `/explore`, `/archive`, `/books`, `/law`, `/stories`, `/lives/explorer`) and contextual record (`/place/*`, `/entity/*`, `/invention/*`) queries with `&`; `?q=` free-text search; `seed=`; `/data`, `/data/*`, `/presidents`, `/presidents/*` query URLs (exempting `Rsc: 1` lone `_rsc=`, `x-maintenance-bypass`, and `cf.client.bot`). Upgraded from `managed_challenge` to `challenge` on 2026-12-23 after residential-proxy headless Chrome farms solved `managed_challenge` non-interactively |
+| `bs_bot_scripted_clients` | Managed challenge | python-requests, Go-http-client, scrapy, headless browsers, empty UA; not `/api/*`, `x-maintenance-bypass`, or `cf.client.bot` (`curl` deliberately allowed) |
+| `bs_bot_cloud_and_threat_gate` | Interactive challenge (`challenge`) | unverified cloud/hosting ASNs (Alibaba, Tencent, Huawei, DigitalOcean, OVH, Hetzner, AWS, GCP, Azure, Oracle, Vultr, Linode/Akamai, M247, DataCamp) or `cf.threat_score > 10`; not `/api/*`, `x-maintenance-bypass`, or `cf.client.bot` (added 2026-12-23) |
 
-Plus Cloudflare's **AI bot policies** (Security Settings → Configure AI bot policies), which
-replaced the single "Block AI bots" toggle on 2026-09-15: **Training** and **Agent** are blocked
-on all pages; **Search** stays allowed on purpose, because since Cloudflare's July 2026 taxonomy it
-covers conventional search engines (Googlebot, Bingbot) as well as AI search, so blocking it would
-take the site out of search. The AI search crawlers we refuse (OAI-SearchBot, PerplexityBot,
-Claude-SearchBot, Amzn-SearchBot) are blocked by name in `bs_bot_ai_crawlers` instead. Bot Fight
-Mode is left off. Where the two AI lists disagreed (repo-4wb0e kept Claude-SearchBot and
-Amzn-SearchBot on cached record pages), the owner chose the more restrictive list (2026-09-30).
+Plus Cloudflare's out-of-the-box Free-plan protections (hardened 2026-12-23):
+- **Bot Fight Mode** (`fight_mode: true`) and **JS Detections** (`enable_js: true`) are ON (`api.blackstory.app` is DNS-only/unproxied so mobile API traffic is unaffected).
+- **AI Labyrinth** (`crawler_protection: "enabled"`) is ON to trap unauthorized AI scrapers without affecting SEO or human rendering.
+- **AI bot policies**: **Training** (`ai_training`) and **Agent** (`ai_user` + named `ai_agents`) are blocked zone-wide; **Search** (`ai_search`) stays `disabled` on purpose because since Cloudflare's July 2026 taxonomy it covers Googlebot and Bingbot (unwanted AI search bots stay blocked by name in `bs_bot_ai_and_seo_crawlers`).
+- **Security Level**: `high` (built-in IP reputation challenge for `cf.threat_score > 0`); **Browser Integrity Check**, **Page Shield**, **Leaked Credential Detection**, **URL Normalization (`scope: both`)**, and Managed Response Transform **`remove_x-powered-by_header`** are all ON. **WebSockets** is OFF.
+- **Edge Rate Limit (`http_ratelimit`)**: tightened from 60 to **20 req / 10s** per IP+colo across `/`, API routes, `/archive`, `/records`, `/explore`, `/data*`, `/books`, `/law`, `/stories*`, `/presidents*`, `/lives*`, `/place/*`, `/entity/*`, `/exhibits/*`, and `/corrections*`.
+- **Deliberately kept OFF**: `hotlink_protection` (would break external social/OpenGraph previews such as LinkedIn cards), `is_robots_txt_managed` (app owns `/robots.txt` via `apps/web/src/app/robots.ts`), and Cloudflare `add_security_headers` / HSTS (app owns HSTS and nonce CSP).
 
 All five custom rules use the Free plan's five.
 
