@@ -50,10 +50,15 @@ const SAFE_SLUG = z
 
 export function buildAuditCommand(input: {
   readonly limit?: number | undefined;
+  readonly entityIds?: readonly string[] | undefined;
+  readonly waveTag?: string | undefined;
   readonly apply?: boolean | undefined;
 }): ResearchOpCommand {
   const args: string[] = [];
   if (input.limit !== undefined) args.push(`--limit=${input.limit}`);
+  if (input.entityIds && input.entityIds.length > 0)
+    args.push(`--entity-ids=${input.entityIds.join(',')}`);
+  if (input.waveTag) args.push(`--wave-tag=${input.waveTag}`);
   return {
     script: 'packages/ops-data/scripts/audit-entity-content.ts',
     args,
@@ -115,6 +120,8 @@ export function buildSelectWaveCommand(input: {
   readonly onlyHeld?: boolean | undefined;
   readonly includeGreenbook?: boolean | undefined;
   readonly floorVersion?: string | undefined;
+  readonly minScore?: number | undefined;
+  readonly maxScore?: number | undefined;
 }): ResearchOpCommand {
   const args: string[] = [];
   if (input.tiers && input.tiers.length > 0) args.push(`--tiers=${input.tiers.join(',')}`);
@@ -124,6 +131,8 @@ export function buildSelectWaveCommand(input: {
   if (input.onlyHeld === true) args.push('--only-held');
   if (input.includeGreenbook === true) args.push('--include-greenbook');
   if (input.floorVersion) args.push(`--floor-version=${input.floorVersion}`);
+  if (input.minScore !== undefined) args.push(`--min-score=${input.minScore}`);
+  if (input.maxScore !== undefined) args.push(`--max-score=${input.maxScore}`);
   return {
     script: 'packages/ops-data/scripts/select-enrichment-wave.ts',
     args,
@@ -167,6 +176,7 @@ export function buildStageBatchCommand(input: {
   readonly correct?: boolean | undefined;
   readonly allowPublish?: boolean | undefined;
   readonly deferCatalogRepublish?: boolean | undefined;
+  readonly waveTag?: string | undefined;
   readonly max?: number | undefined;
 }): ResearchOpCommand {
   const args = [
@@ -181,6 +191,7 @@ export function buildStageBatchCommand(input: {
   if (input.webCheckModel) args.push(`--web-check-model=${input.webCheckModel}`);
   if (input.webCheckPagesPath) args.push(`--web-check-pages=${input.webCheckPagesPath}`);
   if (input.max !== undefined) args.push(`--max=${input.max}`);
+  if (input.waveTag) args.push(`--wave-tag=${input.waveTag}`);
   if (input.apply === true) args.push('--apply');
   if (input.correct === true) args.push('--correct');
   if (input.allowPublish !== true) args.push('--stage-only');
@@ -279,6 +290,8 @@ export function registerResearchOpsTools(
         'Run audit-entity-content.ts (dry-run by default). Computes tier:*, gap:*, and skip tags.',
       inputSchema: {
         limit: z.number().int().min(1).max(10000).optional(),
+        entityIds: z.array(SAFE_ID).max(500).optional(),
+        waveTag: SAFE_SLUG.optional(),
         apply: z.boolean().optional(),
       },
     },
@@ -300,6 +313,8 @@ export function registerResearchOpsTools(
         onlyHeld: z.boolean().optional(),
         includeGreenbook: z.boolean().optional(),
         floorVersion: SAFE_SLUG.optional(),
+        minScore: z.number().min(0).max(100).optional(),
+        maxScore: z.number().min(0).max(100).optional(),
       },
     },
     async (input) => formatToolResponse(await executor(buildSelectWaveCommand(input))),
@@ -383,6 +398,7 @@ export function registerResearchOpsTools(
         correct: z.boolean().optional(),
         allowPublish: z.boolean().optional(),
         deferCatalogRepublish: z.boolean().optional(),
+        waveTag: SAFE_SLUG.optional(),
         max: z.number().int().min(1).max(50).optional(),
       },
     },

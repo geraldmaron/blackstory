@@ -72,6 +72,23 @@ describe('applyEnrichmentResult review-sample notes', () => {
     return JSON.parse(captured as string) as Record<string, unknown>;
   }
 
+  it('keeps tags and triage when a new draft lands', async () => {
+    let sql = '';
+    const client = {
+      query: (text: string) => {
+        sql = text;
+        return Promise.resolve({ rows: [], rowCount: 1 });
+      },
+    };
+    await applyEnrichmentResult(client as never, {
+      entityId: 'ent_x_001',
+      attempt: acceptedAttempt,
+      modelId: 'test-model',
+      costUsd: null,
+    });
+    assert.match(sql, /kept\.key IN \('tags', 'triage'\)[\s\S]*\|\| \$6::jsonb/u);
+  });
+
   it('writes notes.reviewSample when sampled', async () => {
     const notes = await captureNotes(true);
     assert.deepEqual(notes.reviewSample, {

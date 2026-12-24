@@ -28,7 +28,7 @@
  *     packages/ops-data/scripts/research-batch.ts --ids=id1,id2 --work-dir=<dir outside the repo> \
  *     --drafter-actor=<who wrote the text> --drafter-family=anthropic \
  *     [--preservation-decisions=<file>] [--max=50] [--apply] [--correct] [--stage-only]
- *     [--web-check-only]
+ *     [--web-check-only] [--wave-tag=wave:YYYY-MM-label]
  *
  * --stage-only (with --apply) runs capture, claim review, both ledgers, and the publisher dry-run
  * gate, then appends eligible ids to <work-dir>/staged-ready-ids.txt and stops before touching
@@ -495,6 +495,7 @@ async function main(): Promise<void> {
       : undefined;
   const deferCatalogRepublish = process.argv.includes('--defer-catalog-republish');
   const decisions = flag('preservation-decisions', '');
+  const waveTag = flag('wave-tag', '');
   if (requested.length === 0 || requested.length > max)
     throw new Error(`${requested.length} ids; this run allows 1 to ${max}`);
   if (workDir.startsWith(REPO_ROOT)) throw new Error('--work-dir must be outside the repository');
@@ -851,13 +852,20 @@ async function main(): Promise<void> {
       [
         `--ids=${published.join(',')}`,
         '--truth=supported',
-        '--depth=adequate',
+        '--from-served',
         '--eligibility=eligible',
         `--reviewer-actor=${reviewer.actorId}`,
         `--reviewer-family=${reviewer.family}`,
         '--apply',
       ],
       { DRY_RUN: '0' },
+    );
+    // Tags, tier and depth score describe the text just replaced until the record is regraded.
+    step(
+      'regrade published records',
+      `${S}/audit-entity-content.ts`,
+      [`--entity-ids=${published.join(',')}`, ...(waveTag ? [`--wave-tag=${waveTag}`] : [])],
+      { DRY_RUN: '0', CONTENT_AUDIT_APPLY: '1' },
     );
   }
 

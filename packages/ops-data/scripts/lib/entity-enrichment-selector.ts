@@ -65,6 +65,12 @@ export type EntityEnrichmentSelectorParams = {
   readonly maxHoldCycles?: number;
   /** Select ONLY rows currently in secondary-review hold with `hold_cycles < maxHoldCycles`. */
   readonly onlyHeldForSecondaryReview?: boolean;
+  /** Verified records whose content or evidence changed since; never skipped as verified-good. */
+  readonly reopenEntityIds?: readonly string[];
+  /** Keep only records whose stored depth score (`notes.triage.depthScore`) is at least this. */
+  readonly minScore?: number;
+  /** Keep only records whose stored depth score is at most this. Unscored records are excluded. */
+  readonly maxScore?: number;
   /** Exclude listing-only lanes (e.g. `greenbook`) unless explicitly requested. */
   readonly excludeLanes?: readonly string[];
   /** Order by high-impact editorial priority (law/case/invention/hbcu/curated first) rather than id. */
@@ -126,6 +132,26 @@ export function buildEnrichmentSelectorQuery(
     ...missingFieldClauses,
   ];
 
+  const reopen = params.reopenEntityIds ?? [];
+  let reopenParam = 0;
+  if (reopen.length > 0) {
+    queryParams.push(reopen);
+    reopenParam = queryParams.length;
+    inclusionReasons.push(`re.entity_id = ANY($${reopenParam}::text[])`);
+  }
+  // A held record was drafted moments ago, so the staleness window would hide it for a month.
+  if (params.onlyHeldForSecondaryReview) inclusionReasons.push('evs.entity_id IS NOT NULL');
+
+  let scoreClause = '';
+  for (const [bound, operator] of [
+    [params.minScore, '>='],
+    [params.maxScore, '<='],
+  ] as const) {
+    if (bound === undefined) continue;
+    queryParams.push(bound);
+    scoreClause += `\n      AND (ee.notes #>> '{triage,depthScore}')::numeric ${operator} $${queryParams.length}::numeric`;
+  }
+
   let laneClause = '';
   if (lanes.length > 0) {
     queryParams.push(lanes);
@@ -182,7 +208,9 @@ export function buildEnrichmentSelectorQuery(
         AND evs.depth = 'adequate'
         AND evs.eligibility = 'eligible'
         AND evs.floor_version = $${floorParam}::text
-        AND (evs.expires_at IS NULL OR evs.expires_at > now())
+        AND (evs.expires_at IS NULL OR evs.expires_at > now())${
+          reopenParam > 0 ? `\n        AND NOT (re.entity_id = ANY($${reopenParam}::text[]))` : ''
+        }
       )
       AND NOT (
         evs.entity_id IS NOT NULL
@@ -233,7 +261,7 @@ export function buildEnrichmentSelectorQuery(
     LEFT JOIN research.landscape_candidates lc ON lc.id = re.entity_id${verificationJoin}
     WHERE (
       ${inclusionReasons.join('\n      OR ')}
-    )${laneClause}${excludeLanesClause}${requireTagsClause}${excludeTagsClause}${exhaustedClause}${verificationClause}${retrySkippedClause}
+    )${laneClause}${excludeLanesClause}${requireTagsClause}${excludeTagsClause}${exhaustedClause}${scoreClause}${verificationClause}${retrySkippedClause}
     ORDER BY ${orderByClause}
   `;
 

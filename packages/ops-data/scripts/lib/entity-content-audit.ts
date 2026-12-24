@@ -231,10 +231,12 @@ export function auditProjection(
   if (hasAiOrPosterProse(summary, historicalContext)) gaps.push('gap:ai-prose');
   if (hasBadTopics(projection.topicIds)) gaps.push('gap:bad-topics');
   if (hasBadDisplayName(displayName)) gaps.push('gap:bad-name');
-  if (Array.isArray(projection.eraBuckets) && projection.eraBuckets.length === 0) {
+  // The release omits an unfilled era or image key, so absent counts as missing.
+  if (!Array.isArray(projection.eraBuckets) || projection.eraBuckets.length === 0) {
     gaps.push('gap:missing-era');
   }
-  if (projection.primaryImage === null) gaps.push('gap:no-image');
+  if (projection.primaryImage === null || projection.primaryImage === undefined)
+    gaps.push('gap:no-image');
   if (Array.isArray(projection.related) && projection.related.length === 0) {
     gaps.push('gap:no-related');
   }

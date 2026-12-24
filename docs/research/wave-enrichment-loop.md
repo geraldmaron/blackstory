@@ -51,6 +51,31 @@ Two tiers prevent both thin stubs and LLM padding:
   - Valid `eraBuckets` and 2–4 valid `TOPIC_REGISTRY` tags.
   - **Auto-promote holdbacks (routed to secondary review even if Sol/Gemini passes):** living or unknown-status persons, superlatives (`first`/`only`/`largest`), single-host-only rows, or any contradiction against existing live prose.
 
+## Dates, Tags and Score
+
+Each question has one field that answers it. Do not infer one from another.
+
+| Question | Field | Set by |
+|---|---|---|
+| When did readers last see a change? | `projection.recordUpdatedAt` | the publisher |
+| When was it last drafted? | `entity_enrichment.last_enriched_at` | `research_enrich_apply`, published or not |
+| When was it last graded? | `entity_enrichment.notes.triage.auditedAt` | `research_audit`; publishing regrades the record |
+| When was it last verified, and until when? | `entity_verification_state.verified_at`, `expires_at` | `record-verification-state.ts` |
+| Which wave touched it? | the `wave:YYYY-MM-label` tag | `waveTag` on `research_audit` or `research_stage_batch` |
+
+- **Depth score:** `notes.triage.depthScore`, 0 to 100, with `depthScoreVersion`. Sources 40,
+  narrative 35, classification 15, connections and image 10. No independent publisher caps it at 25
+  and one publisher at 59. Hosts of one agency (`nps.gov`, `npgallery.nps.gov`) are one publisher.
+  Weights and caps are in `lib/served-record-assessment.ts`; bump the version when one changes.
+- **Thresholds:** `research_select_wave({ minScore, maxScore })`. Unscored records do not match a
+  bound, so run `research_audit({ apply: true })` over the catalog after a version change.
+- **The score is not a truth measure.** It orders work. It never clears a hold, publishes a record
+  or stands in for the reviewed axes.
+- **Verified-good is graded, not assumed.** After publishing, depth and expiry come from the served
+  record (`--from-served`). A published record under `floor:v4` is stamped `hollow` and stays queued.
+- **Changes reopen a record.** The selector compares the stored content and evidence hashes with
+  what is live and reopens a mismatch before its expiry.
+
 ## Running a 500-Record Batch (10 Waves x 50)
 
 1. **Select 500 prioritized records:**
