@@ -51,7 +51,8 @@
     "react-dom": "^19.3.0",
     "styletron-engine-monolithic": "^1.0.0",
     "styletron-react": "^6.1.1",
-    "supercluster": "^9.1.0"
+    "supercluster": "^9.1.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@maplibre/maplibre-gl-style-spec": "24.10.0",
@@ -62,6 +63,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/styletron-react": "^5.0.8",
+    "@types/three": "^0.188.0",
     "tsx": "^4.23.16",
     "typescript": "^5.8.3"
   }
