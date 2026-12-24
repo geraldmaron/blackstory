@@ -77,9 +77,7 @@ export default function ArchiveTabScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: isMapView ? nightStage.ink : theme.canvas }]}>
-      {focused ? (
-        <StatusBar style={isMapView || themeName === 'dark' ? 'light' : 'dark'} />
-      ) : null}
+      {focused ? <StatusBar style={isMapView || themeName === 'dark' ? 'light' : 'dark'} /> : null}
       <View style={[styles.bar, { paddingTop: insets.top + space['2'] }]}>
         <View style={styles.titleBlock}>
           {!isMapView ? (

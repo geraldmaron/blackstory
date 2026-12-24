@@ -189,11 +189,7 @@ export default function MoreScreen() {
         const baseRows = section.rows.filter((row) => !ELEVATED_ROW_IDS.has(row.id));
         const visibleRows =
           section.id === 'read'
-            ? [
-                ...baseRows.slice(0, 1),
-                EXHIBITS_COLLECTION_ROW,
-                ...baseRows.slice(1),
-              ]
+            ? [...baseRows.slice(0, 1), EXHIBITS_COLLECTION_ROW, ...baseRows.slice(1)]
             : baseRows;
         if (visibleRows.length === 0) return null;
         return (

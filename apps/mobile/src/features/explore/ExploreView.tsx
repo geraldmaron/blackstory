@@ -797,15 +797,9 @@ export function ExploreView({
               pointerEvents="box-none"
               testID="explore-welcome-guide"
             >
-              <NightGlassSurface
-                radiusKey="sm"
-                style={styles.welcomeCard}
-              >
+              <NightGlassSurface radiusKey="sm" style={styles.welcomeCard}>
                 <View style={styles.welcomeHead}>
-                  <Text
-                    variant="meta"
-                    style={[styles.welcomeKicker, { color: nightStage.sand }]}
-                  >
+                  <Text variant="meta" style={[styles.welcomeKicker, { color: nightStage.sand }]}>
                     WELCOME TO BLACKSTORY
                   </Text>
                   <Pressable

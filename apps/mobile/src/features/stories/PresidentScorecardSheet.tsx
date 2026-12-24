@@ -421,7 +421,11 @@ export function PresidentScorecardSheet({
                     style={[
                       styles.vectorCard,
                       isFocused
-                        ? { borderLeftWidth: 3, borderLeftColor: theme.accent, paddingLeft: space['3'] }
+                        ? {
+                            borderLeftWidth: 3,
+                            borderLeftColor: theme.accent,
+                            paddingLeft: space['3'],
+                          }
                         : undefined,
                     ]}
                   >

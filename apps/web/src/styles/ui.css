@@ -5856,7 +5856,7 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   left: 0;
   right: 0;
   height: 2px;
-  z-index: 9999;
+  z-index: var(--ds-z-a11y-escape);
   pointer-events: none;
   background: transparent;
 }

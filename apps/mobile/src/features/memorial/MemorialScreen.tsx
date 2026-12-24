@@ -76,10 +76,7 @@ type MemorialNameRowProps = {
   readonly onOpenEntity: (entityId: string) => void;
 };
 
-const MemorialNameRow = memo(function MemorialNameRow({
-  row,
-  onOpenEntity,
-}: MemorialNameRowProps) {
+const MemorialNameRow = memo(function MemorialNameRow({ row, onOpenEntity }: MemorialNameRowProps) {
   const entityId = row.entityId;
   const hasEntity = Boolean(entityId);
   const meta = [
@@ -132,10 +129,7 @@ const MemorialNameRow = memo(function MemorialNameRow({
           triggerLightImpact();
           onOpenEntity(entityId);
         }}
-        style={({ pressed }) => [
-          styles.nameRow,
-          pressed ? styles.nameRowPressed : undefined,
-        ]}
+        style={({ pressed }) => [styles.nameRow, pressed ? styles.nameRowPressed : undefined]}
       >
         {inner}
       </Pressable>
@@ -212,12 +206,7 @@ export function MemorialScreen() {
           </Text>
 
           <View style={styles.searchWrap}>
-            <Ionicons
-              name="search"
-              size={16}
-              color={LEDGER.inkMuted}
-              accessibilityElementsHidden
-            />
+            <Ionicons name="search" size={16} color={LEDGER.inkMuted} accessibilityElementsHidden />
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -250,7 +239,11 @@ export function MemorialScreen() {
   const listEmpty = useMemo(
     () => (
       <View style={styles.emptyWrap}>
-        <EmptyState compact title={MEMORIAL_LIST.emptyTitle} description={MEMORIAL_LIST.emptyBody} />
+        <EmptyState
+          compact
+          title={MEMORIAL_LIST.emptyTitle}
+          description={MEMORIAL_LIST.emptyBody}
+        />
       </View>
     ),
     [],

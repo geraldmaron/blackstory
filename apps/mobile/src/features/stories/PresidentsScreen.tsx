@@ -577,8 +577,7 @@ export function PresidentsScreen() {
 
   const hasActiveFilters = query.trim().length > 0 || filter !== 'all' || sort !== 'newest';
 
-  const currentSortLabel =
-    SORT_OPTIONS.find((opt) => opt.id === sort)?.label ?? 'Most recent';
+  const currentSortLabel = SORT_OPTIONS.find((opt) => opt.id === sort)?.label ?? 'Most recent';
   const currentFilterLabel =
     filter === 'all'
       ? 'All areas'

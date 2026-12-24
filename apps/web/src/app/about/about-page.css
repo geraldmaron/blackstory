@@ -233,14 +233,15 @@
 }
 
 .ds-about-coverage__tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--ds-space-2);
   padding-bottom: var(--ds-space-3);
   border-bottom: 1px solid var(--bs-folio-rule);
 }
 
 .ds-about-coverage__tab {
+  flex: 1 1 6rem;
   min-height: 2.75rem;
   padding: var(--ds-space-1) var(--ds-space-2);
   border: 1px solid var(--ds-border-control);
