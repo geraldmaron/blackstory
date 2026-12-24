@@ -4,6 +4,7 @@ import type { PublicStoryListItemDoc, PublicTagProjectionDoc } from '@repo/schem
 import {
   contributorRoleLabels,
   findPublicTagMatch,
+  resolveContributorAvatarUrl,
   resolvePublicTagSlug,
   slugifyPublicTag,
   storiesForContributor,
@@ -86,5 +87,22 @@ describe('public-taxonomy helpers', () => {
     assert.equal(findPublicTagMatch('Jim Crow Schools', tags)?.slug, 'school-segregation');
     assert.equal(resolvePublicTagSlug('segregated_schools', tags), 'school-segregation');
     assert.equal(resolvePublicTagSlug('Brand New Topic', tags), 'brand-new-topic');
+  });
+
+  it('resolves contributor avatars from CMS first, then verified local portrait, never fake initials', () => {
+    assert.equal(
+      resolveContributorAvatarUrl('gerald-dagher', undefined),
+      '/brand/gerald-dagher-avatar.webp',
+    );
+    assert.equal(
+      resolveContributorAvatarUrl('gerald-dagher', {
+        url: 'https://cdn.example.com/custom.webp',
+        alt: 'Gerald',
+        credit: 'Studio',
+        rightsStatus: 'licensed',
+      }),
+      'https://cdn.example.com/custom.webp',
+    );
+    assert.equal(resolveContributorAvatarUrl('guest-author', undefined), null);
   });
 });

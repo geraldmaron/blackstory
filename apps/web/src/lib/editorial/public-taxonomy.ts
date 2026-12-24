@@ -21,6 +21,7 @@ import {
   contributorRoleLabels,
   fallbackContributorProfile,
   findPublicTagMatch,
+  resolveContributorAvatarUrl,
   resolvePublicTagSlug,
   slugifyPublicTag,
 } from './taxonomy-helpers';
@@ -29,6 +30,7 @@ export {
   contributorRoleLabels,
   fallbackContributorProfile,
   findPublicTagMatch,
+  resolveContributorAvatarUrl,
   resolvePublicTagSlug,
   slugifyPublicTag,
 };

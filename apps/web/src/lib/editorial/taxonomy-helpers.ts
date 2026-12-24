@@ -61,6 +61,24 @@ export function resolvePublicTagSlug(raw: string, tags: readonly PublicTagProjec
   return findPublicTagMatch(raw, tags)?.slug ?? slugifyPublicTag(raw);
 }
 
+const DEFAULT_CONTRIBUTOR_AVATARS: Readonly<Record<string, string>> = {
+  'gerald-dagher': '/brand/gerald-dagher-avatar.webp',
+};
+
+/**
+ * Resolves the public avatar URL for a contributor.
+ * An explicit CMS-released avatar always wins; otherwise falls back only to a verified local
+ * portrait (never a fabricated initials mark).
+ */
+export function resolveContributorAvatarUrl(
+  contributorId: string,
+  avatar?: PublicContributorProjectionDoc['avatar'] | null,
+): string | null {
+  const cmsUrl = avatar?.url?.trim();
+  if (cmsUrl) return cmsUrl;
+  return DEFAULT_CONTRIBUTOR_AVATARS[contributorId.trim().toLowerCase()] ?? null;
+}
+
 /** Synthesizes a minimal fallback contributor profile when a credited author has no release row yet. */
 export function fallbackContributorProfile(
   contributor: Pick<StoryContributorDoc, 'id' | 'name' | 'kind'>,

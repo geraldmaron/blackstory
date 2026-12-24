@@ -9,19 +9,13 @@ import type {
 import {
   contributorRoleLabels,
   fallbackContributorProfile,
+  resolveContributorAvatarUrl,
   resolvePublicTagSlug,
 } from '../../lib/editorial/taxonomy-helpers';
 import { IMPLICIT_AUTHOR_NAME } from '../../lib/stories/byline';
 import './story-attribution.css';
 
 void React;
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'BS';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
 
 function LinkedContributors({
   people,
@@ -36,22 +30,21 @@ function LinkedContributors({
     <>
       {people.map((person, index) => {
         const profile = profiles.get(person.id);
+        const avatarUrl = showAvatar
+          ? resolveContributorAvatarUrl(person.id, profile?.avatar)
+          : null;
         const sep = index === 0 ? null : index === people.length - 1 ? ' and ' : ', ';
         return (
           <React.Fragment key={person.id}>
             {sep}
             <Link href={`/authors/${person.id}`} className="bs-byline__link" prefetch={false}>
-              {showAvatar ? (
+              {avatarUrl ? (
                 <span className="bs-byline__avatar" aria-hidden="true">
-                  {profile?.avatar ? (
-                    /* eslint-disable-next-line @next/next/no-img-element -- released archival portrait */
-                    <img src={profile.avatar.url} alt="" />
-                  ) : (
-                    initials(person.name)
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- verified contributor portrait */}
+                  <img src={avatarUrl} alt="" />
                 </span>
               ) : null}
-              <span>{person.name}</span>
+              <span className="bs-byline__name">{person.name}</span>
             </Link>
           </React.Fragment>
         );
@@ -163,18 +156,20 @@ export function StoryAuthorCards({
       <div className="bs-author-cards">
         {effective.map((credit) => {
           const profile = profiles.get(credit.id) ?? fallbackContributorProfile(credit);
+          const avatarUrl = resolveContributorAvatarUrl(profile.id, profile.avatar);
           const roleLabels = contributorRoleLabels(credit, authorsCount);
           const bioText = profile.shortBio.trim() || profile.biography.trim();
           return (
-            <div key={credit.id} className="bs-author-card">
-              <div className="bs-author-card__avatar" aria-hidden="true">
-                {profile.avatar ? (
-                  /* eslint-disable-next-line @next/next/no-img-element -- released archival portrait */
-                  <img src={profile.avatar.url} alt="" />
-                ) : (
-                  initials(profile.name)
-                )}
-              </div>
+            <div
+              key={credit.id}
+              className={avatarUrl ? 'bs-author-card' : 'bs-author-card bs-author-card--no-avatar'}
+            >
+              {avatarUrl ? (
+                <div className="bs-author-card__avatar" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- verified contributor portrait */}
+                  <img src={avatarUrl} alt="" />
+                </div>
+              ) : null}
               <div>
                 <div className="bs-author-card__head">
                   <Link

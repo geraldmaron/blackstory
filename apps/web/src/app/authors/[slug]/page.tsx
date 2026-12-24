@@ -15,6 +15,7 @@ import {
 import { assertNeverClaimReview } from '@repo/domain';
 import {
   fallbackContributorProfile,
+  resolveContributorAvatarUrl,
   resolvePublicContributor,
   storiesForContributor,
 } from '../../../lib/editorial/public-taxonomy';
@@ -28,13 +29,6 @@ export const dynamic = 'force-dynamic';
 type AuthorPageProps = {
   readonly params: Promise<{ slug: string }>;
 };
-
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'BS';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
 
 async function loadAuthorPageData(slug: string) {
   const [profile, { items: stories }] = await Promise.all([
@@ -86,6 +80,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
   if (!data) notFound();
 
   const { profile, credits } = data;
+  const avatarUrl = resolveContributorAvatarUrl(profile.id, profile.avatar);
   const bioParagraphs = (profile.biography || profile.shortBio)
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -100,7 +95,9 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
     ...(profile.shortBio || profile.biography
       ? { description: profile.shortBio || profile.biography }
       : {}),
-    ...(profile.avatar ? { image: profile.avatar.url } : {}),
+    ...(avatarUrl
+      ? { image: avatarUrl.startsWith('/') ? absolutePublicUrl(avatarUrl) : avatarUrl }
+      : {}),
     ...(profile.links.length > 0 ? { sameAs: profile.links.map((link) => link.url) } : {}),
   };
   assertNeverClaimReview(jsonLd);
@@ -132,15 +129,15 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
             <span>{profile.name}</span>
           </nav>
 
-          <div className="bs-author-hero">
-            <div className="bs-author-hero__avatar" aria-hidden="true">
-              {profile.avatar ? (
-                /* eslint-disable-next-line @next/next/no-img-element -- released archival portrait */
-                <img src={profile.avatar.url} alt="" />
-              ) : (
-                initialsOf(profile.name)
-              )}
-            </div>
+          <div
+            className={avatarUrl ? 'bs-author-hero' : 'bs-author-hero bs-author-hero--no-avatar'}
+          >
+            {avatarUrl ? (
+              <div className="bs-author-hero__avatar" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element -- verified contributor portrait */}
+                <img src={avatarUrl} alt="" />
+              </div>
+            ) : null}
             <div>
               <p className="bs-kicker">
                 <span>
