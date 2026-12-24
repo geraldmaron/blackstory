@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   assessPublicTextReview,
+  completionPrompt,
   providerOf,
   publicTextHash,
   validatePublicTextVerdict,
@@ -157,4 +158,28 @@ test('a rejection no longer counts once a claim for that fact is approved agains
   const { standingRejectedFacts } = await import('./public-text-review.ts');
   assert.deepEqual(standingRejectedFacts(rejections, claims), ['Fact A']);
   assert.deepEqual(standingRejectedFacts(rejections, claims, new Set(['Fact A'])), []);
+});
+
+test('an unfinished approval is sent back with its errors and may still be withdrawn', () => {
+  const packet: PublicTextPacket = {
+    entityId: 'e1',
+    displayName: 'Test Person',
+    textHash: 'a'.repeat(64),
+    text: { summary: 'He founded it in 1901.' },
+    claims: [{ ref: 'C1', object: 'Founded in 1901.', citationHref: 'https://a.example/x' }],
+    sources: [],
+    rejectedFacts: [],
+  };
+  const verdict: PublicTextVerdict = {
+    decision: 'approve',
+    identityConfirmed: true,
+    clauses: [{ text: 'He founded it in 1901.', claimRefs: [], status: 'supported' }],
+    rejectedFactsPresent: [],
+    findings: [],
+  };
+  const checked = validatePublicTextVerdict(packet, verdict);
+  assert.equal(checked.ok, false);
+  const prompt = completionPrompt(packet, verdict, checked.ok ? [] : checked.errors);
+  assert.match(prompt, /clause has no valid claim ref: He founded it in 1901/u);
+  assert.match(prompt, /do not invent a ref/u);
 });

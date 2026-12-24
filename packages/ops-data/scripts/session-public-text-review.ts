@@ -35,6 +35,7 @@ import {
   PUBLIC_TEXT_OUTPUT_SCHEMA,
   PUBLIC_TEXT_REVIEW_ARTIFACT,
   buildPublicTextPrompt,
+  completionPrompt,
   providerOf,
   publicTextHash,
   standingRejectedFacts,
@@ -189,20 +190,31 @@ async function review(): Promise<void> {
       // cannot instruct the read-only sandbox to inspect sibling packets or cached verdicts.
       const isolatedDir = join(workDir, `${backend}-text`, packet.entityId);
       mkdirSync(isolatedDir, { recursive: true });
-      const result = await runReviewerExec({
-        backend,
-        model,
-        workDir: isolatedDir,
-        schemaPath,
-        outputPath: output,
-        prompt: buildPublicTextPrompt(packet),
-        timeoutMs: 20 * 60_000,
-      });
-      if (result.status !== 0 || !existsSync(output)) {
+      const ask = async (prompt: string): Promise<PublicTextVerdict | undefined> => {
+        const result = await runReviewerExec({
+          backend,
+          model,
+          workDir: isolatedDir,
+          schemaPath,
+          outputPath: output,
+          prompt,
+          timeoutMs: 20 * 60_000,
+        });
+        if (result.status !== 0 || !existsSync(output)) return undefined;
+        return JSON.parse(readFileSync(output, 'utf8')) as PublicTextVerdict;
+      };
+      let verdict = await ask(buildPublicTextPrompt(packet));
+      if (verdict === undefined) {
         console.error(`${packet.entityId}: ${backend} failed; no verdict`);
         return undefined;
       }
-      const verdict = JSON.parse(readFileSync(output, 'utf8')) as PublicTextVerdict;
+      // An approval that skips a claim ref is an unfinished answer, not a finding on the text. Ask
+      // once more and take that answer, which may be a request for changes. Never for a rejection.
+      const checked = validatePublicTextVerdict(packet, verdict);
+      if (verdict.decision === 'approve' && !checked.ok) {
+        console.log(`${packet.entityId}: approval incomplete (${checked.errors.join('; ')})`);
+        verdict = (await ask(completionPrompt(packet, verdict, checked.errors))) ?? verdict;
+      }
       console.log(`${packet.entityId}: ${verdict.decision}`);
       return JSON.stringify({
         entityId: packet.entityId,
