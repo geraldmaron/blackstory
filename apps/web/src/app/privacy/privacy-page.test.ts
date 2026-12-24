@@ -40,5 +40,5 @@ test('privacy documents the mobile app on-device practices accurately', () => {
   assert.match(sectionsSource, /Near me/);
   assert.match(sectionsSource, /SecureStore/);
   assert.match(sectionsSource, /SQLite/);
-  assert.match(sectionsSource, /tiles\.openfreemap\.org/);
+  assert.ok(new Set(sectionsSource.split(/[\s()'"]+/)).has('tiles.openfreemap.org'));
 });

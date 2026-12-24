@@ -108,6 +108,11 @@ export const VECTOR_DOMAIN_WEIGHTS: Readonly<Record<ImpactVectorKey, number>> = 
   representation: 0.7,
 };
 
+function containsInOrder(text: string, first: string, second: string): boolean {
+  const firstIndex = text.indexOf(first);
+  return firstIndex !== -1 && text.indexOf(second, firstIndex + first.length) !== -1;
+}
+
 /** Deterministic, inspectable classification of an assessment's legal instrument durability. */
 export function classifyInstrumentTier(
   assessment: Pick<VectorAssessmentInput, 'act' | 'role'>,
@@ -117,7 +122,9 @@ export function classifyInstrumentTier(
   const combined = `${act} ${role}`;
 
   if (
-    /13th amendment|14th amendment|15th amendment|fifteenth amendment|emancipation proclamation|civil rights act of (1866|1875|1964)|voting rights act of 1965|fair housing act|fugitive slave act|kansas-nebraska act|missouri compromise|dred scott|enforcement acts of 1870|ku klux klan act|freedmen's bureau|reconstruction acts|compromise of 1850|compromise of 1877|patient protection and affordable care act|medicare and medicaid act|social security act|executive order 9981|united states colored troops|segregation of federal departments|abolition of.*slave trade|act prohibiting importation of slaves|naturalization act of 1790|field order no\. 15|sherman's|brown v\.|little rock|supreme court.*taney|thurgood marshall|indian removal|annexation of texas|mexican-american war|anti-drug abuse act|violent crime control|omnibus crime control|gi bill|servicemen's readjustment|fha|national housing act|elementary & secondary education act|higher education act of 1965/u.test(
+    containsInOrder(act, 'abolition of', 'slave trade') ||
+    containsInOrder(act, 'supreme court', 'taney') ||
+    /13th amendment|14th amendment|15th amendment|fifteenth amendment|emancipation proclamation|civil rights act of (1866|1875|1964)|voting rights act of 1965|fair housing act|fugitive slave act|kansas-nebraska act|missouri compromise|dred scott|enforcement acts of 1870|ku klux klan act|freedmen's bureau|reconstruction acts|compromise of 1850|compromise of 1877|patient protection and affordable care act|medicare and medicaid act|social security act|executive order 9981|united states colored troops|segregation of federal departments|act prohibiting importation of slaves|naturalization act of 1790|field order no\. 15|sherman's|brown v\.|little rock|thurgood marshall|indian removal|annexation of texas|mexican-american war|anti-drug abuse act|violent crime control|omnibus crime control|gi bill|servicemen's readjustment|fha|national housing act|elementary & secondary education act|higher education act of 1965/u.test(
       act,
     )
   ) {

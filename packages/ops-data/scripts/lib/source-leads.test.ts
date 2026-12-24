@@ -186,7 +186,7 @@ test('sourceLibraryLeadTargets excludes already-used hosts and boosts unused fit
   const georgiaHostsAfterUse = encyclopediaHosts('Georgia', [
     'https://www.georgiaencyclopedia.org/articles/history-archaeology/black-legislators-during-reconstruction/',
   ]);
-  assert.equal(georgiaHostsAfterUse.includes('www.georgiaencyclopedia.org'), false);
+  assert.equal(new Set(georgiaHostsAfterUse).has('www.georgiaencyclopedia.org'), false);
 
   const { targets, preferredHosts, usedHosts } = sourceLibraryLeadTargets(
     [
