@@ -593,27 +593,34 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   color: var(--bs-sand);
 }
 
-/* Buttons: flat matte, 8px radius, crisp borders */
+/* Buttons: flat matte, crisp architectural 4px radius, compact 36px desktop (44px touch) */
 .bs-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--ds-space-2);
-  min-height: 44px;
-  padding: 0 calc(var(--ds-space-4) + 2px);
-  border-radius: var(--bs-radius-ctrl);
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
+  border-radius: 4px;
   border: 1px solid var(--bs-rule-dark-strong);
   background: var(--bs-ink-soft);
   color: var(--bs-text-on-dark);
   font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: var(--ds-text-body-sm);
+  font-size: var(--ds-text-caption);
   font-weight: 500;
+  line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 160ms ease,
     border-color 160ms ease,
     color 160ms ease;
+}
+
+.bs-btn:focus-visible {
+  outline: 2px solid var(--bs-copper);
+  outline-offset: 2px;
 }
 
 .bs-btn:hover {
@@ -647,11 +654,11 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 }
 
 .bs-btn--sm {
-  min-height: 36px;
-  padding: 0 var(--ds-space-3);
+  min-height: 30px;
+  padding: 0 var(--ds-space-2);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1035,60 +1042,57 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-1) var(--ds-space-4);
+  gap: var(--ds-space-2);
 }
 
 .bs-dossier-actions .bs-btn,
-.bs-dossier-actions .ds-cite__toggle {
-  min-height: 2.25rem;
-  padding-inline: var(--ds-space-3);
+.bs-dossier-actions .ds-cite__toggle,
+.bs-dossier-actions .ds-button {
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
+  border-radius: 4px;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .bs-dossier-actions .bs-btn--primary {
-  min-height: 2.5rem;
-  padding-inline: var(--ds-space-4);
-  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
 }
 
 .bs-dossier-actions .bs-btn:not(.bs-btn--primary),
-.bs-dossier-actions .ds-cite__toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--bs-muted-on-dark);
-  font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-weight: 500;
-  letter-spacing: normal;
-  text-transform: none;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+.bs-dossier-actions .ds-cite__toggle,
+.bs-dossier-actions .ds-button {
+  border: 1px solid var(--bs-rule-dark-strong);
+  background: var(--bs-ink-soft);
+  color: var(--bs-text-on-dark);
 }
 
 .bs-dossier-actions .bs-btn:not(.bs-btn--primary):hover,
 .bs-dossier-actions .ds-cite__toggle:hover,
+.bs-dossier-actions .ds-button:hover,
 .bs-dossier-actions .ds-cite[open] .ds-cite__toggle {
+  border-color: var(--bs-copper);
+  background: var(--bs-ink-hover);
   color: var(--bs-sand);
 }
 
-@media (max-width: 47.9375rem), (any-pointer: coarse) {
+@media (max-width: 48rem) {
   .bs-dossier-actions .bs-btn,
-  .bs-dossier-actions .ds-cite__toggle {
-    min-height: 2.75rem;
+  .bs-dossier-actions .ds-cite__toggle,
+  .bs-dossier-actions .ds-button {
+    min-height: 44px;
   }
 }
 
-@media (max-width: 39.9375rem) {
+@media (max-width: 40rem) {
   .bs-dossier-actions {
-    column-gap: var(--ds-space-2);
-  }
-
-  .bs-dossier-actions .bs-btn--primary {
-    padding-inline: var(--ds-space-2);
-  }
-
-  .bs-dossier-actions .bs-btn--primary .bs-ico {
-    display: none;
+    gap: var(--ds-space-2);
   }
 
   .bs-dossier-facts {
@@ -5851,18 +5855,19 @@ header.ds-bar .ds-bar__search-input::placeholder {
   color: var(--bs-muted-on-dark);
 }
 
-/* Ensure Cite button (.ds-button) inside dark Obsidian openers is high-contrast */
+/* Ensure Cite button (.ds-button) inside dark Obsidian openers matches compact button geometry */
 .bs-dossier-obsidian .ds-button,
 .bs-opener .ds-button {
-  min-height: 44px;
-  padding: 0 var(--ds-space-4);
-  border-radius: var(--bs-radius-ctrl);
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
+  border-radius: 4px;
   border: 1px solid var(--bs-rule-dark-strong);
   background: var(--bs-ink-soft);
   color: var(--bs-text-on-dark);
   font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: var(--ds-text-body-sm);
+  font-size: var(--ds-text-caption);
   font-weight: 500;
+  line-height: 1;
 }
 
 .bs-dossier-obsidian .ds-button:hover,
@@ -5873,11 +5878,11 @@ header.ds-bar .ds-bar__search-input::placeholder {
 }
 
 .bs-opener .ds-button {
-  min-height: 36px;
+  min-height: 32px;
   padding: 0 var(--ds-space-3);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
