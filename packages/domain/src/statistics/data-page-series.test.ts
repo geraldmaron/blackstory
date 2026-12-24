@@ -32,8 +32,10 @@ test('fixture bundle carries chart compositions with chapter theme links', () =>
   assert.equal(bundle.imprisonmentComparison.primary.value, 1_218);
   assert.equal(bundle.imprisonmentComparison.comparison.value, 231);
   assert.equal(bundle.imprisonmentComparison.ratioValue, 5.3);
-  assert.equal(bundle.federalDrugSentences.points.length, 3);
-  assert.equal(bundle.hmdaDenialRates.points.at(-1)?.values.black, 39);
+  assert.equal(bundle.federalDrugSentences.points.length, 11);
+  assert.equal(bundle.federalDrugSentences.points.at(-1)?.period, 'FY2025');
+  assert.equal(bundle.hmdaDenialRates.geographyLabel, 'United States');
+  assert.equal(bundle.hmdaDenialRates.points.at(-1)?.values.black, 17.1);
   assert.equal(bundle.cookHomeownership.points[2]?.values.white, 67.2);
 });
 
@@ -50,18 +52,19 @@ test('fixture wealth ratio long arc covers every DKKS benchmark year, 1860 throu
   assert.ok(longArc.points.every((point) => point.period !== '1929'));
 });
 
-test('fixture national homeownership long arc covers 1900 through 2024, decennial then ACS', () => {
+test('fixture national homeownership long arc covers verified decennial 1900 to 2000 then CPS/HVS 2003 to 2025', () => {
   const longArc = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.nationalHomeownershipLongArc;
   if (longArc === undefined) throw new Error('nationalHomeownershipLongArc fixture missing');
-  assert.equal(longArc.points.length, 30);
+  assert.equal(longArc.points.length, 32);
   assert.equal(longArc.points[0]?.period, '1900');
-  assert.equal(longArc.points[0]?.values.black, 21.3);
-  assert.equal(longArc.points[10]?.period, '2000');
-  assert.equal(longArc.points[11]?.period, '2005');
-  // No standard one-year ACS estimate was published for 2020: a real gap, not filled in.
-  assert.ok(longArc.points.every((point) => point.period !== '2020'));
-  assert.equal(longArc.points.at(-1)?.period, '2024');
-  assert.equal(longArc.points.at(-1)?.values.white_nh, 74);
+  assert.equal(longArc.points[0]?.values.black, 21.7);
+  assert.equal(longArc.points[0]?.values.white_nh, 49.8);
+  assert.equal(longArc.points[8]?.period, '2000');
+  assert.equal(longArc.points[8]?.values.white_nh, 72.4);
+  assert.equal(longArc.points[9]?.period, '2003');
+  assert.equal(longArc.points.at(-1)?.period, '2025');
+  assert.equal(longArc.points.at(-1)?.values.black, 44.7);
+  assert.equal(longArc.points.at(-1)?.values.white_nh, 74.3);
 });
 
 test('fixture wealth trend covers every SCF wave from 1989 through 2025', () => {
@@ -208,39 +211,39 @@ test('wealth ratio long arc merge leaves the fixture untouched when no warehouse
   );
 });
 
-test('national homeownership long arc merge concatenates decennial and ACS rows in order', () => {
+test('national homeownership long arc merge concatenates decennial and HVS rows in order', () => {
   const decRow = (referencePeriod: string, metricId: string, estimate: number) => ({
     metricId,
     jurisdictionId: 'nation:US',
     referencePeriod,
     estimate,
     source: 'census-historical-housing-tables',
-    sourceUrl: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
+    sourceUrl: 'https://www.census.gov/data/tables/2000/dec/coh-ownershipbyrace.html',
   });
-  const acsRow = (referencePeriod: string, metricId: string, estimate: number) => ({
+  const hvsRow = (referencePeriod: string, metricId: string, estimate: number) => ({
     metricId,
     jurisdictionId: 'nation:US',
     referencePeriod,
     estimate,
-    source: 'acs-census-api',
-    sourceUrl: 'https://www.census.gov/programs-surveys/acs',
+    source: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025, Table 22',
+    sourceUrl: 'https://www.census.gov/housing/hvs/files/annual25/ann25t_22.xlsx',
   });
   const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
-    decRow('1900', 'census-decennial-homeownership-black-nation', 21.3),
-    decRow('1900', 'census-decennial-homeownership-white_nh-nation', 48.5),
+    decRow('1900', 'census-decennial-homeownership-black-nation', 21.7),
+    decRow('1900', 'census-decennial-homeownership-white_nh-nation', 49.8),
     decRow('2000', 'census-decennial-homeownership-black-nation', 46.3),
-    decRow('2000', 'census-decennial-homeownership-white_nh-nation', 73.1),
-    acsRow('2024', 'acs-homeownership-rate-black-nation', 45.4),
-    acsRow('2024', 'acs-homeownership-rate-white_nh-nation', 74),
+    decRow('2000', 'census-decennial-homeownership-white_nh-nation', 72.4),
+    hvsRow('2025', 'hvs-homeownership-rate-black-nation', 44.7),
+    hvsRow('2025', 'hvs-homeownership-rate-white_nh-nation', 74.3),
   ]);
   const longArc = merged.nationalHomeownershipLongArc;
   if (longArc === undefined) throw new Error('merged nationalHomeownershipLongArc missing');
   assert.deepEqual(
     longArc.points.map((point) => point.period),
-    ['1900', '2000', '2024'],
+    ['1900', '2000', '2025'],
   );
-  assert.equal(longArc.points[2]?.values.black, 45.4);
-  assert.equal(longArc.points[2]?.values.white_nh, 74);
+  assert.equal(longArc.points[2]?.values.black, 44.7);
+  assert.equal(longArc.points[2]?.values.white_nh, 74.3);
 });
 
 test('national homeownership long arc merge skips a decennial period missing one race side', () => {
@@ -250,19 +253,29 @@ test('national homeownership long arc merge skips a decennial period missing one
     referencePeriod,
     estimate,
     source: 'census-historical-housing-tables',
-    sourceUrl: 'https://www.census.gov/topics/housing/homeownership/data/historical.html',
+    sourceUrl: 'https://www.census.gov/data/tables/2000/dec/coh-ownershipbyrace.html',
+  });
+  const hvsRow = (referencePeriod: string, metricId: string, estimate: number) => ({
+    metricId,
+    jurisdictionId: 'nation:US',
+    referencePeriod,
+    estimate,
+    source: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025, Table 22',
+    sourceUrl: 'https://www.census.gov/housing/hvs/files/annual25/ann25t_22.xlsx',
   });
   const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
-    decRow('1900', 'census-decennial-homeownership-black-nation', 21.3),
-    decRow('1900', 'census-decennial-homeownership-white_nh-nation', 48.5),
+    decRow('1900', 'census-decennial-homeownership-black-nation', 21.7),
+    decRow('1900', 'census-decennial-homeownership-white_nh-nation', 49.8),
     // 1910 carries only the Black side: it must not appear with a fabricated white_nh of 0.
-    decRow('1910', 'census-decennial-homeownership-black-nation', 22.5),
+    decRow('1910', 'census-decennial-homeownership-black-nation', 23.3),
+    hvsRow('2025', 'hvs-homeownership-rate-black-nation', 44.7),
+    hvsRow('2025', 'hvs-homeownership-rate-white_nh-nation', 74.3),
   ]);
   const longArc = merged.nationalHomeownershipLongArc;
   if (longArc === undefined) throw new Error('merged nationalHomeownershipLongArc missing');
   assert.deepEqual(
     longArc.points.map((point) => point.period),
-    ['1900'],
+    ['1900', '2025'],
   );
 });
 
@@ -390,7 +403,7 @@ test('Southern registration pairs each state’s two rows and orders states by t
   assert.equal(south.geographyLabel, 'Ten Southern states');
 });
 
-test('mortgage denial is national when both CFPB series have rows, Cook County otherwise', () => {
+test('mortgage denial stays national CFPB Table 4A when merged or on partial rows', () => {
   const national = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
     nationRow('cfpb-hmda-denial-rate-black-nation', '2023', 17.1),
     nationRow('cfpb-hmda-denial-rate-white-nh-nation', '2023', 6.8),
@@ -403,11 +416,12 @@ test('mortgage denial is national when both CFPB series have rows, Cook County o
   assert.deepEqual(national.hmdaDenialRates.points, [
     { period: '2023', values: { black: 17.1, white: 6.8 } },
   ]);
-  // Only one group nationally: the county figure stays.
+  // Only one group nationally: never swaps D-11 back to Cook County; keeps the national fixture.
   const half = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
     nationRow('cfpb-hmda-denial-rate-black-nation', '2023', 17.1),
   ]);
-  assert.equal(half.hmdaDenialRates.geographyLabel, 'Cook County, Illinois');
+  assert.equal(half.hmdaDenialRates.geographyLabel, 'United States');
+  assert.equal(half.hmdaDenialRates.points.at(-1)?.values.black, 17.1);
 });
 
 test('a warehouse row that names its source by a slug is cited under the table’s own name', () => {

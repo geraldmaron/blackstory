@@ -61,8 +61,17 @@ describe('getDataPageModel', () => {
   it('keeps grouped series periods and dual series ids', () => {
     const home = DATA_INDICATOR_FIXTURE_BUNDLE.nationalHomeownership;
     expect(home.points).toHaveLength(6);
+    expect(home.tablePoints).toHaveLength(32);
     expect(home.series.map((s) => s.id)).toEqual(['black', 'white_nh']);
-    expect(home.points[0]?.values.black).toBe(21.3);
+    expect(home.points[0]?.values.black).toBe(21.7);
+    expect(home.points.at(-1)?.period).toBe('2025');
+    expect(home.points.at(-1)?.values.black).toBe(44.7);
+  });
+
+  it('includes 2012 in presidential turnout strip and all 12 elections in View table', () => {
+    const turnout = DATA_INDICATOR_FIXTURE_BUNDLE.presidentialTurnout;
+    expect(turnout.points.some((p) => p.period === '2012')).toBe(true);
+    expect(turnout.tablePoints).toHaveLength(12);
   });
 
   it('gives each health, work and vote series six points with both values', () => {

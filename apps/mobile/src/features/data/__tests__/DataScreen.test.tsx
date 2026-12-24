@@ -46,8 +46,9 @@ describe('DataScreen', () => {
       ),
     ).toBeTruthy();
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
-    expect(getAllByText(/United States · 1900 to 2024/).length).toBeGreaterThan(0);
-    expect(getByText(/United States \(federal\) · FY2016 to FY2023/)).toBeTruthy();
+    expect(getAllByText(/United States · 1900 to 2025/).length).toBeGreaterThan(0);
+    expect(getByText(/United States \(federal\) · FY2014 to FY2025/)).toBeTruthy();
+    expect(getByText(/Bundled agency figures as of December 23, 2026/)).toBeTruthy();
     expect(
       getByText(
         '2000: Census added multiracial reporting, creating a break in single-race series.',

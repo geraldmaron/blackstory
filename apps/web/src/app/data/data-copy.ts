@@ -122,7 +122,7 @@ export const DATA_SOURCE_LIBRARY_HANDOFF = {
 export const DATA_READING_RULES = [
   {
     title: 'Published, not derived',
-    body: 'Every series here is published by the agency named beneath it. Nothing is drawn from the archive of records, and nothing is interpolated between the years an agency reported. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it.',
+    body: 'Every numbered figure below is published by the agency named beneath it; nothing in them is drawn from the archive of records or interpolated between reported years. Where a figure states a multiple or a gap, it is one published value divided by the other, or taken from it. Catalog-density and book-challenge layers in the studio above are labeled separately.',
   },
   {
     title: 'Comparison, never cause',

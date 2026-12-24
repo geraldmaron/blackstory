@@ -14,7 +14,7 @@ import {
   parseLivesSearchParams,
   type RawLivesSearchParams,
 } from '../../lib/lives/lives-url-state';
-import { DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-copy';
+import { DATA_FIGURE_GROUPS, DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-copy';
 import { DataSections } from './DataSections';
 import { loadDataExplorerModel } from './load-data-explorer-model';
 import { loadDataPageModel } from './load-data-page-model';
@@ -46,6 +46,8 @@ export default async function DataPage({
 
   const [model, explorerModel] = await Promise.all([loadDataPageModel(), loadDataExplorerModel()]);
   const latest = model.latestCensus;
+  const hubFigureIds = Object.values(DATA_FIGURE_GROUPS).flat();
+  const drawnFigureCount = hubFigureIds.filter((id) => model.figures.includes(id)).length;
 
   return (
     <main id="main" className="bs-surface bs-surface--obsidian">
@@ -84,7 +86,7 @@ export default async function DataPage({
               Census through {model.populationThrough}
             </span>
             {model.indicatorsAsOf ? <span>Series as of {model.indicatorsAsOf}</span> : null}
-            <span>{model.figures.length} published figures</span>
+            <span>{drawnFigureCount} published figures</span>
             <span>
               <a href="#explorer" style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}>
                 Interactive data studio
@@ -101,7 +103,7 @@ export default async function DataPage({
       <div className="bs-dissolve" aria-hidden="true" />
       <div className="bs-folio">
         <div className="bs-folio__layout bs-folio__layout--wide">
-          <DataConditionsExplorer model={explorerModel} />
+          <DataConditionsExplorer model={explorerModel} figureCount={drawnFigureCount} />
           <DataSections
             figures={model.figures}
             populationThrough={model.populationThrough}

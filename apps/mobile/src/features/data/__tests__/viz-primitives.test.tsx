@@ -46,7 +46,7 @@ describe('SparklineStrip', () => {
       <SparklineStrip series={DATA_INDICATOR_FIXTURE_BUNDLE.nationalHomeownership} />,
     );
     expect(getByText('1900')).toBeTruthy();
-    expect(getByText('2024')).toBeTruthy();
+    expect(getByText('2025')).toBeTruthy();
     expect(getByText('Black householder')).toBeTruthy();
   });
 
@@ -64,10 +64,12 @@ describe('SparklineStrip', () => {
       />,
     );
     expect(
-      getByLabelText('1990: Black householder 37.1%, White Non-Hispanic householder 63.8%'),
+      getByLabelText('1990: Black householder 37.1%, White / White non-Hispanic householder 63.8%'),
     ).toBeTruthy();
     expect(
-      getByLabelText('2000: Black householder not available, White Non-Hispanic householder 66.7%'),
+      getByLabelText(
+        '2000: Black householder not available, White / White non-Hispanic householder 66.7%',
+      ),
     ).toBeTruthy();
     // Both values are printed under each pair of bars.
     expect(getByText('37.1%')).toBeTruthy();

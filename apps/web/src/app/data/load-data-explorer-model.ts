@@ -115,11 +115,16 @@ const TRACK_BREAKS: Partial<Record<FigureId, readonly ExplorerBreak[]>> = {
     { startYear: 2000, endYear: 2020, label: '2000 Census adds multiracial reporting' },
   ],
   'D-09': [{ startYear: 1930, endYear: 1950, label: 'Sparse interwar benchmarks' }],
-  'D-11': [
+  'D-12': [
     {
       startYear: 1970,
-      endYear: 1994,
-      label: 'Shift from Decennial to CPS/ACS White non-Hispanic benchmark',
+      endYear: 1980,
+      label: 'White category shifts from incl. Hispanic to non-Hispanic in 1980',
+    },
+    {
+      startYear: 2000,
+      endYear: 2003,
+      label: 'Shift from decennial census to annual CPS/HVS single-race reporting',
     },
   ],
   'D-21': [{ startYear: 1972, endYear: 1973, label: 'BLS monthly Black rate begins in 1972' }],
@@ -153,22 +158,23 @@ const TRACK_ANNOTATIONS: Partial<Record<FigureId, readonly ExplorerAnnotation[]>
     { year: 1860, label: 'Pre-Emancipation (~56x)' },
     { year: 1980, label: 'Modern plateau (~6x)' },
   ],
-  'D-11': [
+  'D-12': [
     { year: 1960, label: 'Pre-Fair Housing' },
-    { year: 2004, label: '49.7% peak' },
-    { year: 2024, label: '45.7% in 2024' },
+    { year: 2004, label: '49.1% peak' },
+    { year: 2016, label: '41.6% trough' },
+    { year: 2025, label: '44.7% in 2025' },
   ],
   'D-27': [
-    { year: 2021, label: '2021 peak (69.9)' },
+    { year: 2021, label: '2021 pandemic peak (69.9)' },
     { year: 2023, label: '3.5x White rate' },
   ],
   'D-28': [
     { year: 1920, label: '1920 peak (925,708)' },
-    { year: 1982, label: 'Post-1974 drop' },
+    { year: 1997, label: '18,451 principal ops' },
   ],
   'D-29': [
     { year: 1940, label: '7.7% in 1940' },
-    { year: 1980, label: 'Rapid post-Brown gains' },
+    { year: 1980, label: '51.4% in 1980' },
   ],
   'D-30': [{ year: 2023, label: '29.0% in 2023' }],
   'D-31': [
@@ -373,13 +379,13 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
       id: 'wealth-and-land',
       label: 'Land, Home & Wealth',
       finding:
-        'Black farm operators and farms fell 96% from their 1920 peak (925,708 to 32,700 in 2022), while the national Black-White homeownership gap stayed near 28 percentage points across 124 years.',
+        'Black principal farm operators fell from 925,708 in 1920 (14.4% of U.S. farms, mostly tenants) to 18,451 in 1997 (1.0%), while the Black-White homeownership gap stayed near 28 to 30 percentage points through 2025.',
       summary:
-        'Synchronizes agricultural land loss, national homeownership by race, and the White-to-Black per-capita wealth ratio from 1860 to 2024.',
+        'Synchronizes Black farm operator/producer counts, national homeownership by race, and the White-to-Black per-capita wealth ratio from 1860 to 2025.',
       startYear: 1860,
       endYear: 2025,
       focusYear: 1920,
-      trackIds: pickTracks(['D-28', 'D-11', 'D-09'], ['D-28', 'D-11', 'D-09']),
+      trackIds: pickTracks(['D-28', 'D-12', 'D-09'], ['D-28', 'D-12', 'D-09']),
     },
     {
       id: 'education-and-franchise',
@@ -397,13 +403,13 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
       id: 'health-and-survival',
       label: 'Life, Birth & Survival',
       finding:
-        'Black life expectancy gained more than 40 years since 1900, yet Black infant and maternal mortality rates in 2023 remain more than double White rates.',
+        'Black life expectancy gained more than 40 years since 1900 (narrowing the racial gap from 14.6 to 4.1 years), yet Black infant and maternal mortality remain more than double White rates.',
       summary:
         'Aligns life expectancy at birth, infant mortality per 1,000 live births, and CDC/NCHS maternal mortality per 100,000 live births.',
       startYear: 1900,
       endYear: 2024,
-      focusYear: 2021,
-      trackIds: pickTracks(['D-19', 'D-20', 'D-27'], ['D-27', 'D-11', 'D-29']),
+      focusYear: 2023,
+      trackIds: pickTracks(['D-19', 'D-20', 'D-27'], ['D-27', 'D-12', 'D-29']),
     },
     {
       id: 'justice-and-economy',
@@ -415,7 +421,7 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
       startYear: 1980,
       endYear: 2025,
       focusYear: 2013,
-      trackIds: pickTracks(['D-08', 'D-21', 'D-22', 'D-17'], ['D-08', 'D-30', 'D-11']),
+      trackIds: pickTracks(['D-08', 'D-21', 'D-22', 'D-17'], ['D-08', 'D-30', 'D-12']),
     },
   ];
 }
@@ -542,12 +548,12 @@ const SYSTEM_PLATE_SPECS: readonly {
   { figureId: 'D-29', label: 'High school completion (ages 25+)', bucket: 'closing' },
   { figureId: 'D-30', label: "Bachelor's degree attainment (ages 25+)", bucket: 'closing' },
   { figureId: 'D-31', label: 'Black Members of Congress', bucket: 'closing' },
-  { figureId: 'D-11', label: 'National homeownership rate', bucket: 'persistent' },
+  { figureId: 'D-12', label: 'National homeownership rate', bucket: 'persistent' },
   { figureId: 'D-09', label: 'White-to-Black wealth ratio (DKKS)', bucket: 'persistent' },
   { figureId: 'D-08', label: 'Median family net worth (2025 dollars)', bucket: 'persistent' },
   { figureId: 'D-19', label: 'Life expectancy at birth', bucket: 'persistent' },
   { figureId: 'D-22', label: 'Poverty rate', bucket: 'persistent' },
-  { figureId: 'D-28', label: 'Black farm operators and farms', bucket: 'acute' },
+  { figureId: 'D-28', label: 'Black farm operators and producers', bucket: 'acute' },
   { figureId: 'D-27', label: 'Maternal mortality rate', bucket: 'acute' },
   { figureId: 'D-20', label: 'Infant mortality rate', bucket: 'acute' },
   { figureId: 'D-17', label: 'Imprisonment rate per 100,000 adults', bucket: 'acute' },
@@ -578,7 +584,7 @@ function buildSystemPlate(tracks: readonly ExplorerTrack[]): ExplorerSystemCompa
     if (track.figureId === 'D-31') {
       headlineDelta = `1869: ${fmt(startPrimary)} | 1875 peak: 8 | 1901-1928 trough: 0 | ${last.year}: ${fmt(endPrimary)}`;
     } else if (track.figureId === 'D-28') {
-      headlineDelta = `1900: ${fmt(startPrimary)} | 1920 peak: 925,708 | ${last.year}: ${fmt(endPrimary)} (-96% from peak)`;
+      headlineDelta = `1900: ${fmt(startPrimary)} | 1920 peak: 925,708 (14.4% of U.S. farms) | 1997: 18,451 (1.0%) | ${last.year}: ${fmt(endPrimary)} producers (new basis)`;
     } else if (typeof startComparison === 'number' && typeof endComparison === 'number') {
       const startGap = Math.abs(startComparison - startPrimary);
       const endGap = Math.abs(endComparison - endPrimary);
@@ -682,7 +688,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
       bundle?.blackFarmOperators,
     ),
     seriesToTrack(
-      'D-11',
+      'D-12',
       'housing',
       'Homeownership rate (%)',
       'higher_is_better',

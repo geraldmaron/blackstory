@@ -50,7 +50,7 @@ export const DATA_SECTION_COPY = {
     index: '04',
     kicker: 'U.S. Census',
     title: 'Who owns their home',
-    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2024.',
+    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2025.',
   },
   justice: {
     link: 'Justice',

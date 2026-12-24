@@ -376,7 +376,10 @@ export const D11 = seriesFigure({
   pick: (bundle) => bundle.hmdaDenialRates,
   form: 'bars',
   size: 'md',
-  headline: timesReading('Lenders denied Black applicants at', 'the White rate'),
+  headline: timesReading(
+    'Home-purchase mortgage denial rates for Black applicants were',
+    'the White non-Hispanic rate',
+  ),
 });
 
 export const D12 = seriesFigure({
@@ -575,19 +578,28 @@ export const D27 = seriesFigure({
   name: 'Maternal mortality rate, 2018 to 2023',
   pick: (bundle) => bundle.maternalMortality,
   form: 'lines',
-  headline: timesReading('Black mothers died at', 'the White rate'),
+  headline: timesReading('Black maternal mortality was', 'the White non-Hispanic rate'),
 });
 
 export const D28 = seriesFigure({
   id: 'D-28',
-  name: 'Black farm operators and farms, 1900 to 2022',
+  name: 'Black farm operators and producers, 1900 to 2022',
   pick: (bundle) => bundle.blackFarmOperators,
   form: 'lines',
-  headline: (data) => {
-    const span = singleSeriesEnds(data);
+  headline: ({ rows, extra }) => {
+    const id = extra.series[0]?.id;
+    if (!id) return undefined;
+    const byPeriod = new Map(rows.map((r) => [r.period, r.values[id]]));
+    const peak1920 = byPeriod.get('1920');
+    const ops1997 = byPeriod.get('1997');
+    const prod2022 = byPeriod.get('2022');
+    const said = (value: number) => formatDataPageValue(value, extra.unit);
+    if (peak1920 !== undefined && ops1997 !== undefined && prod2022 !== undefined) {
+      return `Black principal farm operators peaked at ${said(peak1920)} in 1920 and fell to ${said(ops1997)} by 1997; under expanded multi-producer counts, USDA counted ${said(prod2022)} Black-alone producers in 2022`;
+    }
+    const span = singleSeriesEnds({ rows, sources: [], extra });
     if (!span) return undefined;
-    const said = (value: number) => formatDataPageValue(value, span.unit);
-    return `Black farm operators and farms ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
+    return `Black farm operators and producers ${moved(span.first.value, span.last.value)} from ${said(span.first.value)} in ${span.first.period} to ${said(span.last.value)} in ${span.last.period}`;
   },
 });
 

@@ -71,7 +71,7 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
   for (const required of [
     'D-08',
     'D-09',
-    'D-11',
+    'D-12',
     'D-27',
     'D-28',
     'D-29',
@@ -80,6 +80,7 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
   ] as const) {
     assert.ok(ids.has(required), `expected track ${required}`);
   }
+  assert.ok(!ids.has('D-11'), 'D-12 is national homeownership, never mislabeled D-11');
 
   for (const track of model.tracks) {
     assert.ok(track.points.length >= 2, `${track.figureId} needs >= 2 points`);

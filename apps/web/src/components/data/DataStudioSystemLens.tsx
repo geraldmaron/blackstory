@@ -18,22 +18,22 @@ const BUCKET_META: readonly {
 }[] = [
   {
     id: 'closing',
-    title: 'Education and representation expanded sharply after 1965, after decades of exclusion',
+    title: 'Education and Congressional representation expanded sharply after mid-century barriers',
     caption:
-      'High school graduation nearly converged, while college attainment and Congressional seats climbed from deep mid-century barriers.',
+      'High school completion nearly converged, while college attainment and Congressional seats climbed after decades of exclusion.',
   },
   {
     id: 'persistent',
-    title: 'Wealth, homeownership, poverty, and life-span gaps persisted across generations',
+    title: 'Wealth, homeownership, poverty, and life-span gaps remained wide across generations',
     caption:
-      'Even where absolute conditions improved, the distance between Black and White households stayed structurally wide.',
+      'Life expectancy and poverty gaps narrowed substantially over the long run, yet racial gaps in wealth, homeownership, and income stayed wide.',
   },
   {
     id: 'acute',
     title:
-      'Agricultural land ownership collapsed, and maternal/infant mortality gaps remain severe',
+      'Deep farm-operator contraction, severe maternal/infant mortality, and high imprisonment',
     caption:
-      'Black farm operator holdings dropped 96% after 1920, and modern Black maternal and infant mortality remain more than double White rates.',
+      'Black share of U.S. farms fell from 14.4% in 1920 to 1.0% by 1997 (1.7% of farms in 2022 under expanded producer counts); maternal and infant mortality remain more than double White rates, and imprisonment stayed 5.3 times the White rate in 2023 despite a 33% drop since 2013.',
   },
 ];
 

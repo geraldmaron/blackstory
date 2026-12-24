@@ -11,8 +11,20 @@ export type GroupedSeriesMetricProps = {
   readonly series: DataGroupedBarSeries;
 };
 
+function hasUnequalYearIntervals(points: readonly { readonly period: string }[]): boolean {
+  if (points.length < 3) return false;
+  if (!points.every((point) => /^\d{4}$/.test(point.period))) return false;
+  const years = points.map((point) => Number(point.period));
+  const firstGap = years[1]! - years[0]!;
+  for (let index = 2; index < years.length; index += 1) {
+    if (years[index]! - years[index - 1]! !== firstGap) return true;
+  }
+  return false;
+}
+
 export function GroupedSeriesMetric({ series }: GroupedSeriesMetricProps) {
-  const numbers = series.points.flatMap((point) =>
+  const tableSource = series.tablePoints ?? series.points;
+  const numbers = tableSource.flatMap((point) =>
     series.series.flatMap((def) => {
       const raw = point.values[def.id];
       return typeof raw === 'number'
@@ -26,7 +38,18 @@ export function GroupedSeriesMetric({ series }: GroupedSeriesMetricProps) {
         : [];
     }),
   );
-  const periods = series.points.map((point) => point.period);
+  const periods = tableSource.map((point) => point.period);
+  const unequal = hasUnequalYearIntervals(series.points);
+  const hasMoreInTable =
+    series.tablePoints !== undefined && series.tablePoints.length > series.points.length;
+  const figureNote =
+    unequal && hasMoreInTable
+      ? 'Selected benchmark years at unequal intervals; open View table for the full series.'
+      : unequal
+        ? 'Selected years at unequal intervals; columns are not spaced by elapsed time.'
+        : hasMoreInTable
+          ? 'Selected periods shown above; open View table for every period.'
+          : undefined;
 
   return (
     <DataFigure
@@ -39,6 +62,7 @@ export function GroupedSeriesMetric({ series }: GroupedSeriesMetricProps) {
         .join(' · ')}
       limits={series.caption}
       sources={series.sources}
+      {...(figureNote ? { figureNote } : {})}
       plain={<SparklineStrip series={series} />}
       numbers={numbers}
     />

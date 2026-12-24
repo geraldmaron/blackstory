@@ -35,6 +35,17 @@ import { RegistrationPairsFigure } from './RegistrationPairsFigure';
 const LINK_KEYS = ['population', 'wealth', 'housing', 'justice', 'health', 'work', 'vote'] as const;
 type LinkKey = (typeof LINK_KEYS)[number];
 
+function formatSnapshotDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function DataScreen() {
   const insets = useScreenScrollInsets();
   const theme = useThemeColors();
@@ -64,6 +75,10 @@ export function DataScreen() {
           dek={DATA_INTRO.lede}
           dense={false}
         />
+
+        <Text variant="meta" colorRole="inkMuted" testID="data-snapshot-date">
+          {`Bundled agency figures as of ${formatSnapshotDate(indicators.generatedAt)}`}
+        </Text>
 
         <ScrollView
           horizontal

@@ -11,6 +11,7 @@ import type { NationalPopulationTimelineRow } from '@repo/domain/statistics/publ
 import { formatSharePct } from './chart-utils';
 import { PopulationByDecadeChart } from './PopulationByDecadeChart';
 import { RacePairComparisonChart } from './RacePairComparisonChart';
+import { GapMagnitudeSight } from './GapMagnitudeSight';
 import { GroupedBarIndicatorChart } from './GroupedBarIndicatorChart';
 import { StatePopulationShiftChart, stateShiftRows } from './StatePopulationShiftChart';
 import { D03 } from './figures/census';
@@ -217,10 +218,9 @@ test('TrendLineChart renders the national homeownership long arc with two named 
   const html = renderToStaticMarkup(createElement(TrendLineChart, { series }));
   assert.match(html, /Homeownership by householder race, United States/);
   assert.match(html, /Black householder/);
-  assert.match(html, /White Non-Hispanic householder/);
+  assert.match(html, /White \/ White non-Hispanic householder/);
   assert.match(html, /1900/);
-  assert.match(html, /2024/);
-  assert.doesNotMatch(html, />2020</); // no standard ACS 1-year release that year
+  assert.match(html, /2025/);
 });
 
 test('a series that ends or starts late is not hatched there; a hole inside a line is, once', () => {
@@ -299,4 +299,39 @@ test('a short annual rate chart keeps its last two year labels apart and its end
   assert.equal(ticks.at(-1), '2024');
   assert.equal(ticks.includes('2023'), false);
   assert.match(html, /ds-end-label__value">566</);
+});
+
+test('GapMagnitudeSight aria-label orders the larger group first on both wealth and imprisonment', () => {
+  const wealthHtml = renderToStaticMarkup(
+    createElement(GapMagnitudeSight, {
+      series: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthComparison,
+    }),
+  );
+  assert.match(wealthHtml, /White non-Hispanic families to Black families: 9\.1 to 1/);
+
+  const prisonHtml = renderToStaticMarkup(
+    createElement(GapMagnitudeSight, {
+      series: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.imprisonmentComparison,
+    }),
+  );
+  assert.match(prisonHtml, /Black adults to White adults: 5\.3 to 1/);
+});
+
+test('D-11, D-27, and D-28 headlines preserve standalone qualifiers and definition breaks', () => {
+  const d11 = FIGURES['D-11'].fromRows(
+    seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.hmdaDenialRates)!,
+  );
+  assert.match(d11.headline, /^Home-purchase mortgage denial rates for Black applicants were/);
+  assert.doesNotMatch(d11.headline, /^Lenders denied/);
+
+  const d27 = FIGURES['D-27'].fromRows(
+    seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.maternalMortality)!,
+  );
+  assert.match(d27.headline, /^Black maternal mortality was/);
+  assert.doesNotMatch(d27.headline, /^Black mothers died/);
+
+  const d28 = FIGURES['D-28'].fromRows(
+    seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators)!,
+  );
+  assert.match(d28.headline, /1920.*1997.*41,807 Black-alone producers in 2022/);
 });

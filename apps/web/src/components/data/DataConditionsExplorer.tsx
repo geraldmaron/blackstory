@@ -153,7 +153,13 @@ function formatTrackReadout(track: ExplorerTrack, focusYear: number): string {
   return 'No observation';
 }
 
-export function DataConditionsExplorer({ model }: { readonly model: DataExplorerModel }) {
+export function DataConditionsExplorer({
+  model,
+  figureCount,
+}: {
+  readonly model: DataExplorerModel;
+  readonly figureCount?: number;
+}) {
   const initialPreset = model.presets[0];
   const [lens, setLens] = useState<StudioLens>('time');
   const [chartMode, setChartMode] = useState<ChartMode>('absolute');
@@ -527,7 +533,7 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                 </button>
               ) : null}
               <a href="#counted" className="bs-dx__fig-link">
-                31 figures
+                {figureCount ?? model.tracks.length} figures
               </a>
             </div>
           </div>
@@ -538,13 +544,29 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
               const comparison = track.series.find((s) => s.role === 'comparison');
               const secondary = track.series.find((s) => s.role === 'secondary');
               const hasComparison = comparison !== undefined;
-              const effectiveMode: ChartMode =
-                chartMode === 'gap' && !hasComparison ? 'absolute' : chartMode;
-
               const inWindow = track.points.filter(
                 (pt) => pt.year >= windowStart && pt.year <= windowEnd,
               );
               const pts = inWindow.length >= 2 ? inWindow : track.points;
+
+              // In indexed mode, require a single shared base year where every plotted series has a
+              // positive value so two lines are never indexed to 100 in different years (or divided by 0).
+              const sharedIndexBase =
+                chartMode === 'indexed'
+                  ? pts.find((q) => {
+                      const pv = q.values[primary.id];
+                      const cv = comparison ? q.values[comparison.id] : undefined;
+                      if (typeof pv !== 'number' || pv <= 0) return false;
+                      if (comparison) return typeof cv === 'number' && cv > 0;
+                      return true;
+                    })
+                  : undefined;
+              const effectiveMode: ChartMode =
+                chartMode === 'gap' && !hasComparison
+                  ? 'absolute'
+                  : chartMode === 'indexed' && !sharedIndexBase
+                    ? 'absolute'
+                    : chartMode;
 
               const transformed = pts.map((pt) => {
                 const pVal = pt.values[primary.id];
@@ -560,23 +582,23 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                     track.adverseDirection === 'higher_is_worse' ? pVal - cVal : cVal - pVal;
                   return { year: pt.year, a: gap, b: undefined };
                 }
-                if (effectiveMode === 'indexed') {
-                  const baseA = pts.find((q) => typeof q.values[primary.id] === 'number')?.values[
-                    primary.id
-                  ];
-                  const baseB =
-                    comparison &&
-                    pts.find((q) => typeof q.values[comparison.id] === 'number')?.values[
-                      comparison.id
-                    ];
+                if (effectiveMode === 'indexed' && sharedIndexBase) {
+                  const baseA = sharedIndexBase.values[primary.id];
+                  const baseB = comparison ? sharedIndexBase.values[comparison.id] : undefined;
                   return {
                     year: pt.year,
                     a:
-                      typeof pVal === 'number' && typeof baseA === 'number' && baseA > 0
+                      pt.year >= sharedIndexBase.year &&
+                      typeof pVal === 'number' &&
+                      typeof baseA === 'number' &&
+                      baseA > 0
                         ? (pVal / baseA) * 100
                         : undefined,
                     b:
-                      typeof cVal === 'number' && typeof baseB === 'number' && baseB > 0
+                      pt.year >= sharedIndexBase.year &&
+                      typeof cVal === 'number' &&
+                      typeof baseB === 'number' &&
+                      baseB > 0
                         ? (cVal / baseB) * 100
                         : undefined,
                   };
@@ -591,15 +613,13 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
               const rawMin = nums.length > 0 ? Math.min(...nums) : 0;
               const rawMax = nums.length > 0 ? Math.max(...nums) : 100;
               const pad = (rawMax - rawMin) * 0.1 || 1;
+              // Zero-anchored y-axis in absolute and gap modes so slopes and gaps are never inflated.
               const yMin =
                 effectiveMode === 'gap'
                   ? Math.min(0, rawMin)
-                  : track.unit === 'percent' &&
-                      rawMin >= 0 &&
-                      rawMin < 20 &&
-                      effectiveMode === 'absolute'
-                    ? 0
-                    : rawMin - pad;
+                  : effectiveMode === 'indexed'
+                    ? Math.max(0, rawMin - pad)
+                    : Math.min(0, rawMin);
               const yMax =
                 effectiveMode === 'gap'
                   ? Math.max(1, rawMax * 1.15)
@@ -607,7 +627,12 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                     ? Math.max(110, rawMax + pad)
                     : rawMax + pad;
               const axisTopLabel = effectiveMode === 'gap' ? yMax : rawMax;
-              const axisBotLabel = effectiveMode === 'gap' ? Math.min(0, rawMin) : rawMin;
+              const axisBotLabel =
+                effectiveMode === 'gap'
+                  ? Math.min(0, rawMin)
+                  : effectiveMode === 'indexed'
+                    ? rawMin
+                    : Math.min(0, rawMin);
               const valToY = (v: number) =>
                 PAD_T + PLOT_H - ((v - yMin) / Math.max(0.001, yMax - yMin)) * PLOT_H;
 
@@ -723,8 +748,10 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                         <span className="bs-dx__mode-note">Zero-anchored gap</span>
                       ) : chartMode === 'gap' && !hasComparison ? (
                         <span className="bs-dx__mode-note">Single-group level</span>
+                      ) : chartMode === 'indexed' && sharedIndexBase ? (
+                        <span className="bs-dx__mode-note">Base {sharedIndexBase.year} = 100</span>
                       ) : chartMode === 'indexed' ? (
-                        <span className="bs-dx__mode-note">Base = 100</span>
+                        <span className="bs-dx__mode-note">No positive baseline (level)</span>
                       ) : null}
                       <a href={`#${track.figureId}`} className="bs-dx__fig-link">
                         {track.figureId}
@@ -1077,7 +1104,7 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
             <div className="bs-dx__lane">
               <div className="bs-dx__lane-head">
                 <h3 className="bs-dx__lane-title">
-                  Synchronized archive density &amp; constitutional / court milestones
+                  BlackStory catalog density (not an agency series) &amp; federal legal milestones
                 </h3>
                 <span className="bs-dx__lane-note">
                   {peakArchiveBucket
@@ -1183,30 +1210,22 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
               </svg>
             </div>
 
-            {/* Synchronized SVG Presidential Vector Balance Ribbon (replaces 30-chip text wall) */}
+            {/* Synchronized neutral presidential term spans (no editorial score colors on /data) */}
             {showPresStrip && overlappingPresidencies.length > 0 ? (
               <div className="bs-dx__lane bs-dx__lane--pres">
                 <div className="bs-dx__lane-head">
                   <h3 className="bs-dx__lane-title">
-                    Concurrent presidencies · documented advance / harm balance (non-causal context)
+                    Presidencies in office · contemporaneous federal context (non-causal)
                   </h3>
-                  <div className="bs-dx__pres-legend" aria-hidden="true">
-                    <span>
-                      <i className="bs-dx__pres-key bs-dx__pres-bar--adv" /> Net advances
-                    </span>
-                    <span>
-                      <i className="bs-dx__pres-key bs-dx__pres-bar--mixed" /> Mixed / baseline
-                    </span>
-                    <span>
-                      <i className="bs-dx__pres-key bs-dx__pres-bar--harm" /> Net harms
-                    </span>
-                  </div>
+                  <Link href="/presidents" className="bs-dx__fig-link">
+                    View presidential record
+                  </Link>
                 </div>
                 <svg
                   className="bs-dx__svg bs-dx__svg--lane"
                   viewBox={`0 0 ${SVG_W} ${PRES_LANE_H}`}
                   role="img"
-                  aria-label="Synchronized presidential terms colored by documented advance and harm balance"
+                  aria-label="Synchronized presidential terms in office for historical time context"
                   onMouseMove={handleSvgMove}
                   onClick={handleSvgClick}
                 >
@@ -1214,10 +1233,6 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                     Terms
                   </text>
                   {overlappingPresidencies.map((pres: ExplorerPresident) => {
-                    const net = pres.acts.reduce((sum, a) => sum + a.score, 0);
-                    const adv = pres.acts.filter((a) => a.score > 0).length;
-                    const harm = pres.acts.filter((a) => a.score < 0).length;
-                    const tone = net > 0 ? 'adv' : net < 0 ? 'harm' : 'mixed';
                     const isSitting = pres.termSpans.some(
                       ([s, e]) => focusYear >= s && focusYear <= e,
                     );
@@ -1235,9 +1250,9 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
                               y={10}
                               width={w}
                               height={20}
-                              className={`bs-dx__pres-bar bs-dx__pres-bar--${tone}${isSitting ? ' bs-dx__pres-bar--sitting' : ''}`}
+                              className={`bs-dx__pres-bar bs-dx__pres-bar--mixed${isSitting ? ' bs-dx__pres-bar--sitting' : ''}`}
                             >
-                              <title>{`${pres.name} (${pres.eraLabel}): +${adv} documented advances / -${harm} harms`}</title>
+                              <title>{`${pres.name} (${pres.eraLabel})`}</title>
                             </rect>
                             {w >= 44 ? (
                               <text
@@ -1341,10 +1356,10 @@ export function DataConditionsExplorer({ model }: { readonly model: DataExplorer
 
       <div className="bs-dx__ledger-bridge">
         <span className="bs-kicker bs-kicker--light">
-          Reference Ledger · All 31 Citable Figures
+          Reference Ledger · {figureCount ?? model.tracks.length} Agency-Published Figures
         </span>
         <span className="bs-dx__muted">
-          Every series below includes its Plain view, downloadable CSV numbers table, agency
+          Every figure below includes its Plain view, downloadable CSV numbers table, agency
           citation, and methodological limits.
         </span>
       </div>
