@@ -18,15 +18,15 @@
     "@repo/public-contracts": "workspace:*",
     "@repo/schemas": "workspace:*",
     "@repo/security": "workspace:*",
-    "@vercel/functions": "^4.0.0",
+    "@vercel/functions": "^4.0.5",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@repo/testing": "workspace:*",
     "@repo/typescript-config": "workspace:^",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3"
   }
 }

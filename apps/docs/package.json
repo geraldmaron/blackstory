@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "next": "^16.4.6",
+    "next": "^16.5.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "rehype-autolink-headings": "^7.1.0",
@@ -24,8 +24,8 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:^",
-    "@types/node": "^22.20.7",
-    "@types/react": "^19.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.8.3"
   }
