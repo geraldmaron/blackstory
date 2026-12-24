@@ -233,24 +233,25 @@
 }
 
 .ds-about-coverage__tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-space-2);
   padding-bottom: var(--ds-space-3);
   border-bottom: 1px solid var(--bs-folio-rule);
 }
 
 .ds-about-coverage__tab {
-  min-height: 2.25rem;
-  padding: 0 var(--ds-space-3);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-2);
   border: 1px solid var(--ds-border-control);
   background: transparent;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -289,7 +290,7 @@
   grid-template-columns: minmax(0, 1fr) 5.5rem 2.75rem;
   align-items: center;
   gap: var(--ds-space-3);
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: var(--ds-space-2) var(--ds-space-2);
   color: var(--ds-ink);
   text-decoration: none;

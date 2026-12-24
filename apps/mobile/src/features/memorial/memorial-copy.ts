@@ -1,36 +1,36 @@
 /**
- * User-facing copy for native Memorial. Dignity-first; incomplete by design. No em dashes.
+ * User-facing copy for native Memorial, aligned verbatim with `apps/web/src/app/memorial/memorial-copy.ts`.
+ * Dignity-first; incomplete by design. No em dashes.
  */
 export const MEMORIAL_INTRO = {
-  kicker: 'MEMORIAL',
   title: 'Memorial',
 } as const;
 
-export const MEMORIAL_WALL = {
-  holdStill: 'Hold still',
-  holdStillHint: 'Stops the memorial wall names from fading or advancing',
-} as const;
-
-export const MEMORIAL_BODY = [
-  'This memorial isn’t a complete roll call and doesn’t pretend to be. It holds these names so they’re harder to lose under the next news cycle.',
-  'When a name links to a published place record, you can open it or see the location in Maps, no sharper than the record’s public precision.',
+export const MEMORIAL_HELD_MESSAGE_LINES = [
+  'Say their names.',
+  'Some made the news. Most never did.',
+  "Every one of them was somebody's family.",
+  'This list is not finished.',
 ] as const;
 
+export const MEMORIAL_CONTENT_NOTE =
+  'This memorial holds the names of people killed or harmed by police violence and racial terror. Each entry gives a name, a year, and a place, and no description of what happened.';
+
+export const MEMORIAL_PROVENANCE =
+  'Sources for these names: The Guardian, The Counted; The Washington Post, Fatal Force; the Southern Poverty Law Center, Civil Rights Memorial; cases documented by the NAACP and the Equal Justice Initiative; and Wikipedia’s lists of lynching victims and of unarmed African Americans killed by law enforcement. BlackStory, Memorial.';
+
 export const MEMORIAL_LIST = {
-  title: 'Full list',
-  lede: 'Alphabetical. Search by name. Linked rows open a published record when one exists.',
-  searchPlaceholder: 'Search names…',
+  title: 'Names',
+  lede: 'Alphabetical. Search by name, year, or place. Where this archive also holds a record, the name opens it.',
+  searchPlaceholder: 'Find a name, year, or place…',
   emptyTitle: 'No names matched',
   emptyBody: 'Try a broader spelling or clear the search.',
-  note: 'This list is incomplete and always will be. If a name belongs here and it’s missing, use Submit to send the evidence.',
-  seedNote:
-    'This list is stored on your device. Record and map links appear where a record has been published.',
+  note: 'This list is incomplete and always will be. If a name belongs here and is missing, use Submit to send the evidence, or contact Gerald directly.',
+  standaloneNote: 'Each name stands on its own, never as a map pin or a counter.',
 } as const;
 
 export const MEMORIAL_ACTIONS = {
-  openRecord: 'Open place record',
-  openMaps: 'Open in Maps',
-  methodology: 'Methodology',
-  submit: 'Submit a lead',
+  methodology: 'How names are held',
+  submit: 'Submit a name',
   submitHint: 'Opens contribution and correction options',
 } as const;

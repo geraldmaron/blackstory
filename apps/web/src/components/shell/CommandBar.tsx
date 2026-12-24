@@ -155,6 +155,14 @@ export function CommandBar({
               </div>
 
               <div className="ds-bar__tools">
+                <Link
+                  href="/support"
+                  prefetch={false}
+                  className="ds-bar__contact"
+                  aria-current={pathname === '/support' ? 'page' : undefined}
+                >
+                  Contact
+                </Link>
                 <NearLink className="ds-night-btn ds-bar__near" current={pathname === '/near'}>
                   <LocateGlyph />
                   <span>Near me</span>

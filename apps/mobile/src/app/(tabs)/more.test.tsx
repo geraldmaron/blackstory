@@ -77,10 +77,13 @@ describe('MoreScreen', () => {
     expect(featuredStyle.borderRadius).toBe(radius.sm);
     expect(featuredStyle.overflow).toBe('hidden');
 
+    expect(getByText('About BlackStory')).toBeTruthy();
+    expect(getByText('Watch the opening')).toBeTruthy();
+    expect(getByText('Contact & support')).toBeTruthy();
+    expect(getByTestId('more-memorial-row')).toBeTruthy();
     expect(getByText('Saved & recent')).toBeTruthy();
     expect(getByText('Inventions & Models')).toBeTruthy();
-    expect(getByText('Watch the opening')).toBeTruthy();
-    expect(getByText('Support & contact')).toBeTruthy();
+    expect(getByText('Data')).toBeTruthy();
 
     for (const section of MOBILE_MORE_SECTIONS) {
       expect(getByTestId(`more-section-${section.id}`)).toBeTruthy();
@@ -110,10 +113,13 @@ describe('MoreScreen', () => {
   it('routes featured destinations and switches appearance preference', async () => {
     const { getByText, getByTestId } = await render(<MoreScreen />);
 
+    await fireEvent.press(getByText('About BlackStory'));
+    expect(mockPush).toHaveBeenCalledWith('/about');
+
     await fireEvent.press(getByText('Inventions & Models'));
     expect(mockPush).toHaveBeenCalledWith('/exhibits');
 
-    await fireEvent.press(getByText('Support & contact'));
+    await fireEvent.press(getByText('Contact & support'));
     expect(mockPush).toHaveBeenCalledWith('/support');
 
     await fireEvent.press(getByTestId('more-appearance-segmented-dark'));
@@ -134,11 +140,14 @@ describe('MoreScreen', () => {
     expect(getAllByTestId('ionicon-open-outline', { includeHiddenElements: true })).toHaveLength(
       webRows.length,
     );
-    // Featured grid tiles (`data`, `memorial`) are deduplicated from the list sections below.
-    const featuredIds = new Set(['data', 'memorial', 'exhibits', 'saved']);
-    const visibleNativeRows = nativeRows.filter((row) => !featuredIds.has(row.id));
+    // Elevated rows (`about`, `support`, `memorial`) sit in the top plate / sanctuary row rather
+    // than inside section plates below, while `Inventions & Models` joins `Collections` and
+    // `Saved & recent` sits under `Your Library`.
+    const elevatedIds = new Set(['about', 'support', 'memorial']);
+    const visibleNativeRows = nativeRows.filter((row) => !elevatedIds.has(row.id));
+    // 3 essential top rows + 1 Memorial row + 1 Saved & recent + 1 Inventions & Models + remaining native rows.
     expect(getAllByTestId('ionicon-chevron-forward', { includeHiddenElements: true })).toHaveLength(
-      2 + visibleNativeRows.length,
+      6 + visibleNativeRows.length,
     );
 
     await fireEvent.press(getByText(webRows[0]!.title));

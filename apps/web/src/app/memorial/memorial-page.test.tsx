@@ -1,5 +1,5 @@
 /**
- * Contract tests for the ground-up Sacred Memorial (`/memorial`, P-01 Amendment).
+ * Contract tests for the still, zero-gimmick Memorial ledger (`/memorial`).
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,10 +7,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
+  MEMORIAL_ENTRIES,
+  memorialEntriesAlphabetical,
+  memorialEntriesByInitial,
   memorialNameInitial,
-  memorialNamesAlphabetical,
-  memorialNamesByInitial,
-  MEMORIAL_NAMES,
 } from '../../components/patterns/memorial-wall/memorial-names';
 
 import React from 'react';
@@ -19,38 +19,43 @@ import { MemorialSections } from './MemorialSections';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test('the memorial renders on the quiet sacred surface with the handwritten wall and zero counters', () => {
+test('the memorial renders as a still matte ledger with zero counters or spotlight gimmicks', () => {
   const pageSource = readFileSync(join(here, 'page.tsx'), 'utf8');
+  const sectionsSource = readFileSync(join(here, 'MemorialSections.tsx'), 'utf8');
   assert.match(pageSource, /className="bs-memorial"/);
   assert.match(pageSource, /data-quiet=""/);
-  assert.match(pageSource, /<MemorialWallSection /);
-  assert.match(pageSource, /<h1[^>]*>Memorial<\/h1>/);
+  assert.match(pageSource, /<MemorialSections/);
+  assert.match(sectionsSource, /<h1[^>]*>[\s\S]*?Memorial[\s\S]*?<\/h1>/);
   assert.doesNotMatch(
     pageSource,
-    /reading-page\.css|PageFrame|WalkOffRamp|NightHold|memorial\.css/,
+    /CandlelightStoneWall|MemorialWallSection|reading-page\.css|PageFrame|WalkOffRamp|NightHold|memorial\.css/,
   );
-  // P-01 binding: zero visible counters or score-like statistics
+  assert.doesNotMatch(sectionsSource, /Hold a light|Shine a light|bs-stone-wall__lamp/);
   assert.doesNotMatch(pageSource, /MEMORIAL_NAMES\.length|names held in remembrance/);
 });
 
-test('memorial name list is unique and alphabetical helper sorts', () => {
-  assert.equal(new Set(MEMORIAL_NAMES).size, MEMORIAL_NAMES.length);
-  const sorted = memorialNamesAlphabetical();
-  assert.equal(sorted.length, MEMORIAL_NAMES.length);
-  assert.ok(sorted.includes('Trayvon Martin'));
+test('memorial entry list preserves composite person identity and sorts alphabetically', () => {
+  const sorted = memorialEntriesAlphabetical();
+  assert.equal(sorted.length, MEMORIAL_ENTRIES.length);
+  assert.ok(sorted.some((e) => e.name === 'Trayvon Martin'));
+  // Both Calvin McDowell victims (1891 SC + 1892 Memphis) are present.
+  assert.equal(sorted.filter((e) => e.name === 'Calvin McDowell').length, 2);
+  // Single-token enslaved-era victims are preserved.
+  assert.ok(sorted.some((e) => e.name === 'Anthony' && e.year === 1854));
+  // No misdated 2013 Ta'Kiya Young duplicate.
+  assert.equal(sorted.filter((e) => /ta.kiya young/i.test(e.name)).length, 1);
   for (let i = 1; i < sorted.length; i += 1) {
-    assert.ok(sorted[i - 1]!.localeCompare(sorted[i]!, 'en', { sensitivity: 'base' }) <= 0);
+    assert.ok(
+      sorted[i - 1]!.name.localeCompare(sorted[i]!.name, 'en', { sensitivity: 'base' }) <= 0,
+    );
   }
 });
 
-test('memorial name grouping keeps every name exactly once, in order', () => {
-  const groups = memorialNamesByInitial();
-  const flattened = groups.flatMap((group) => group.names);
-  assert.equal(flattened.length, MEMORIAL_NAMES.length);
-  assert.deepEqual(
-    [...flattened].sort((a, b) => a.localeCompare(b, 'en')),
-    [...MEMORIAL_NAMES].sort((a, b) => a.localeCompare(b, 'en')),
-  );
+test('memorial entry grouping keeps every person entry exactly once, in order', () => {
+  const groups = memorialEntriesByInitial();
+  const flattened = groups.flatMap((group) => group.entries);
+  assert.equal(flattened.length, MEMORIAL_ENTRIES.length);
+  assert.equal(new Set(flattened.map((e) => e.id)).size, MEMORIAL_ENTRIES.length);
 });
 
 test('memorial name initial ignores leading punctuation and diacritics', () => {
@@ -63,19 +68,18 @@ test('memorial sections render full list anchor and no em dashes in copy', () =>
   const sections = readFileSync(join(here, 'MemorialSections.tsx'), 'utf8');
   const copy = readFileSync(join(here, 'memorial-copy.ts'), 'utf8');
   assert.match(sections, /id="memorial-names"/);
-  assert.match(sections, /memorialNamesByInitial/);
+  assert.match(sections, /memorialEntriesByInitial/);
   assert.doesNotMatch(copy, /\u2014/);
   assert.doesNotMatch(sections, /\u2014/);
   assert.doesNotMatch(copy, /me@geralddagher\.com/);
 });
 
 test('a name with a record is a link, a name without one is not, and the difference is stated', () => {
-  const names = memorialNamesAlphabetical();
-  const linked = names[0];
-  assert.ok(linked, 'fixture needs at least one name');
+  const entries = memorialEntriesAlphabetical();
+  const linked = entries[0]!;
 
   const withLink = renderToStaticMarkup(
-    <MemorialSections entityLinksByName={{ [linked]: 'ent_example_001' }} />,
+    <MemorialSections entityLinksByName={{ [linked.name]: 'ent_example_001' }} />,
   );
   assert.match(withLink, /<a[^>]+href="\/entity\/ent_example_001"[^>]*>/);
   assert.match(withLink, /their name is a link to it/);
@@ -87,10 +91,10 @@ test('a name with a record is a link, a name without one is not, and the differe
   assert.doesNotMatch(withoutLinks, /their name is a link to it/);
 });
 
-test('every name is server-rendered as a list entry under its letter, with a find field and empty state', () => {
+test('every documented person is server-rendered under their letter with a find field and empty state', () => {
   const html = renderToStaticMarkup(<MemorialSections />);
-  assert.equal((html.match(/bs-memorial-entry/g) ?? []).length, MEMORIAL_NAMES.length);
-  assert.equal((html.match(/<h3 /g) ?? []).length, memorialNamesByInitial().length);
+  assert.equal((html.match(/bs-memorial-entry/g) ?? []).length, MEMORIAL_ENTRIES.length);
+  assert.equal((html.match(/<h3 /g) ?? []).length, memorialEntriesByInitial().length);
   assert.match(html, /<label[^>]*for="memorial-find"[^>]*>Find a name<\/label>/);
   assert.match(html, /role="status" aria-live="polite"/);
   assert.match(html, /<nav[^>]*aria-label="Jump to a letter"/);

@@ -4,11 +4,11 @@
  *
  * A first launch opens the documentary Opening once; every returning launch lands directly on
  * the full-bleed 3D Night Stage map with floating Night Glass telemetry, 0-1 tap "Near me",
- * and the spring-detent records sheet. If the seen marker cannot be read, Nearby opens
- * immediately so the opening never gates the app.
+ * a dismissible first-visit welcome guide, and the spring-detent records sheet. While the
+ * local opening marker resolves, renders a calm Obsidian brand hold rather than a blank flash.
  */
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -16,7 +16,7 @@ import { ExploreView, useExploreMapSource } from '@/features/explore';
 import { hasSeenOpening } from '@/features/opening';
 import { filterStateToRouteParams, parseFilterState } from '@/lib/route-params';
 import { ARCHIVE_LIST_HREF } from '@/shell/mobile-nav';
-import { nightStage } from '@/ui';
+import { Logo, nightStage, space } from '@/ui';
 
 export default function NearbyTabRoute() {
   const [seen, setSeen] = useState<boolean | undefined>(undefined);
@@ -40,7 +40,20 @@ export default function NearbyTabRoute() {
     };
   }, []);
 
-  if (seen === undefined) return null;
+  if (seen === undefined) {
+    return (
+      <View
+        style={[styles.root, styles.launchHold]}
+        accessibilityRole="progressbar"
+        accessibilityLabel="Opening BlackStory"
+        testID="nearby-launch-hold"
+      >
+        <StatusBar style="light" />
+        <Logo variant="symbol" size={96} forceScheme="dark" />
+        <ActivityIndicator size="small" color={nightStage.ember} />
+      </View>
+    );
+  }
   if (!seen) return <Redirect href="/opening" />;
 
   return (
@@ -58,6 +71,7 @@ export default function NearbyTabRoute() {
         onOpenEntity={(id) => router.push({ pathname: '/entity/[id]', params: { id } })}
         onOpenStory={(slug) => router.push({ pathname: '/stories/[slug]', params: { slug } })}
         onOpenSearch={() => router.push(ARCHIVE_LIST_HREF)}
+        onWatchOpening={() => router.push('/opening')}
         onSelectionChange={(entityId) => router.setParams({ selected: entityId ?? '' })}
         onFiltersChange={(next) => router.setParams(filterStateToRouteParams(next))}
       />
@@ -69,5 +83,10 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: nightStage.ink,
+  },
+  launchHold: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['4'],
   },
 });

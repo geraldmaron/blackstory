@@ -397,7 +397,7 @@ export function PresidentScorecardSheet({
 
           {/* Documented vector evidence list */}
           <View style={styles.list}>
-            {scoredCells.map((cell) => {
+            {scoredCells.map((cell, index) => {
               const assessment = cell.assessment!;
               const statePalette = resolveVectorStatePalette(cell.state, theme, confidence, status);
               const isFocused = focusVector === cell.vector;
@@ -414,91 +414,79 @@ export function PresidentScorecardSheet({
                       });
                     }
                   }}
-                  style={[
-                    styles.vectorCard,
-                    {
-                      backgroundColor: theme.surface,
-                      borderColor: isFocused ? theme.accent : theme.border,
-                      borderLeftWidth: isFocused ? 3 : StyleSheet.hairlineWidth,
-                    },
-                  ]}
                   testID={`scorecard-sheet-vector-${cell.vector}`}
                 >
-                  <View style={styles.vectorHead}>
-                    <View style={styles.vectorTitleWrap}>
-                      <SheetSymbol
-                        spec={PRESIDENTIAL_VECTOR_ICONS[cell.vector]}
-                        size={16}
-                        color={theme.accent}
-                      />
-                      <Text variant="bodyEmphasis" style={styles.vectorTitle}>
-                        {cell.label}
-                      </Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.scoreBadge,
-                        {
-                          backgroundColor: statePalette.bg,
-                          borderColor: statePalette.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        variant="caption"
-                        style={[styles.scoreBadgeText, { color: statePalette.fg }]}
-                      >
-                        {SCORE_LABELS[assessment.score]}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {cell.instrument ? (
-                    <View style={styles.weightRow}>
+                  {index > 0 ? <Divider /> : null}
+                  <View
+                    style={[
+                      styles.vectorCard,
+                      isFocused
+                        ? { borderLeftWidth: 3, borderLeftColor: theme.accent, paddingLeft: space['3'] }
+                        : undefined,
+                    ]}
+                  >
+                    <View style={styles.vectorHead}>
+                      <View style={styles.vectorTitleWrap}>
+                        <SheetSymbol
+                          spec={PRESIDENTIAL_VECTOR_ICONS[cell.vector]}
+                          size={15}
+                          color={theme.accent}
+                        />
+                        <Text variant="bodyEmphasis" style={styles.vectorTitle}>
+                          {cell.label}
+                        </Text>
+                      </View>
                       <View
                         style={[
-                          styles.tierPill,
+                          styles.scoreBadge,
                           {
-                            backgroundColor: theme.surfaceRaised,
-                            borderColor: theme.border,
+                            backgroundColor: statePalette.bg,
+                            borderColor: statePalette.border,
                           },
                         ]}
                       >
-                        <Text variant="caption" colorRole="ink">
-                          {cell.instrument.shortLabel}
+                        <Text
+                          variant="caption"
+                          style={[styles.scoreBadgeText, { color: statePalette.fg }]}
+                        >
+                          {SCORE_LABELS[assessment.score]}
                         </Text>
                       </View>
-                      <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
-                        Domain {cell.domainWeight}x · Weighted{' '}
-                        {cell.weightedPoints !== undefined
-                          ? formatSignedScore(cell.weightedPoints)
-                          : '0'}
-                      </Text>
                     </View>
-                  ) : null}
 
-                  <Text variant="bodySmall" colorRole="ink" style={styles.actLine}>
-                    <Text variant="bodySmall" style={styles.actBold}>
-                      {assessment.act}
+                    <Text variant="bodySmall" colorRole="ink" style={styles.actLine}>
+                      <Text variant="bodySmall" style={styles.actBold}>
+                        {assessment.act}
+                      </Text>
+                      {' · '}
+                      {assessment.year}
+                      {' · '}
+                      {assessment.role}
+                      {cell.instrument ? (
+                        <Text variant="caption" colorRole="inkMuted">
+                          {' · '}
+                          {cell.instrument.shortLabel} (
+                          {cell.weightedPoints !== undefined
+                            ? formatSignedScore(cell.weightedPoints)
+                            : '0'}{' '}
+                          wtd)
+                        </Text>
+                      ) : null}
                     </Text>
-                    {' · '}
-                    {assessment.year}
-                    {' · '}
-                    {assessment.role}
-                  </Text>
 
-                  <Text variant="bodySmall" colorRole="inkMuted">
-                    {assessment.note}
-                  </Text>
+                    <Text variant="bodySmall" colorRole="inkMuted">
+                      {assessment.note}
+                    </Text>
 
-                  <Link
-                    href={assessment.sourceUrl}
-                    textRole="caption"
-                    accessibilityLabel={`Open source: ${assessment.sourceLabel}`}
-                    testID={`scorecard-sheet-source-${cell.vector}`}
-                  >
-                    {`Source: ${assessment.sourceLabel}`}
-                  </Link>
+                    <Link
+                      href={assessment.sourceUrl}
+                      textRole="caption"
+                      accessibilityLabel={`Open source: ${assessment.sourceLabel}`}
+                      testID={`scorecard-sheet-source-${cell.vector}`}
+                    >
+                      {`Source: ${assessment.sourceLabel}`}
+                    </Link>
+                  </View>
                 </View>
               );
             })}
@@ -658,12 +646,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   list: {
-    gap: space['3'],
+    gap: 0,
   },
   vectorCard: {
-    padding: space['3'],
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.none,
+    paddingVertical: space['3'],
     gap: space['2'],
   },
   vectorHead: {

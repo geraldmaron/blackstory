@@ -30,7 +30,9 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Edge } from 'react-native-safe-area-context';
 import {
   ApiStatusBanner,
+  NightGlassSurface,
   ScreenCanvas,
+  Text,
   Z_LAYER,
   duration,
   nightStage,
@@ -42,6 +44,7 @@ import {
   MIN_TOUCH_TARGET,
   radius,
 } from '@/ui';
+import { hasDismissedWelcome, markWelcomeDismissed } from '@/features/opening';
 import {
   MapAttribution,
   MapScreen,
@@ -149,6 +152,8 @@ export type ExploreViewProps = {
   readonly onOpenColorKey?: () => void;
   /** Optional — Agent C wires Search tab / route. */
   readonly onOpenSearch?: () => void;
+  /** Optional — replay the first-run documentary opening from the welcome guide. */
+  readonly onWatchOpening?: () => void;
   /** Notify the route when filter state should sync to the URL. */
   readonly onFiltersChange?: (filters: FilterState) => void;
   /** Optional — notify the route when selection should sync to `selected`. */
@@ -174,6 +179,7 @@ export function ExploreView({
   onOpenFilters: _onOpenFilters,
   onOpenColorKey: _onOpenColorKey,
   onOpenSearch,
+  onWatchOpening,
   onFiltersChange,
   onSelectionChange,
   focused = true,
@@ -216,6 +222,26 @@ export function ExploreView({
   );
   const mapImmersive = cinematic.state === 'engaged';
   const [instrumentsOpen, setInstrumentsOpen] = useState(false);
+  // Compact welcome orientation card on the main screen until dismissed (persisted locally).
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
+  useEffect(() => {
+    let live = true;
+    hasDismissedWelcome().then(
+      (dismissed) => {
+        if (live && !dismissed) setWelcomeVisible(true);
+      },
+      () => {
+        if (live) setWelcomeVisible(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  const handleDismissWelcome = useCallback(() => {
+    setWelcomeVisible(false);
+    void markWelcomeDismissed().catch(() => {});
+  }, []);
   // Single controlled source of truth for the sheet snap (the gesture is
   // authoritative — see `onSnapIndexChange`). A separate `recordsExpanded`
   // boolean used to disagree with the gesture and yank the sheet back to full
@@ -765,6 +791,77 @@ export function ExploreView({
             </Animated.View>
           ) : null}
 
+          {mapLive && !mapImmersive && !instrumentsOpen && !selectedFeature && welcomeVisible ? (
+            <View
+              style={[styles.welcomeAnchor, { bottom: attributionBottom + space['2'] }]}
+              pointerEvents="box-none"
+              testID="explore-welcome-guide"
+            >
+              <NightGlassSurface
+                radiusKey="sm"
+                style={styles.welcomeCard}
+              >
+                <View style={styles.welcomeHead}>
+                  <Text
+                    variant="meta"
+                    style={[styles.welcomeKicker, { color: nightStage.sand }]}
+                  >
+                    WELCOME TO BLACKSTORY
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Dismiss welcome guide"
+                    hitSlop={8}
+                    onPress={handleDismissWelcome}
+                    style={styles.welcomeClose}
+                    testID="explore-welcome-dismiss"
+                  >
+                    <Ionicons name="close" size={16} color={nightStage.paperMuted} />
+                  </Pressable>
+                </View>
+                <Text variant="bodySmall" style={{ color: nightStage.paper }}>
+                  Every light is a sourced piece of Black American history. Tap Near me, open any
+                  pin, or pull up the sheet to browse.
+                </Text>
+                <View style={styles.welcomeActions}>
+                  {onWatchOpening ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Watch the opening introduction"
+                      onPress={() => {
+                        handleDismissWelcome();
+                        onWatchOpening();
+                      }}
+                      style={[
+                        styles.welcomeBtn,
+                        { borderColor: nightStage.ember, backgroundColor: 'transparent' },
+                      ]}
+                      testID="explore-welcome-watch"
+                    >
+                      <Text variant="caption" style={{ color: nightStage.sand, fontWeight: '600' }}>
+                        Watch intro
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Got it, start exploring"
+                    onPress={handleDismissWelcome}
+                    style={[
+                      styles.welcomeBtn,
+                      { borderColor: nightStage.ember, backgroundColor: nightStage.ember },
+                    ]}
+                    testID="explore-welcome-got-it"
+                  >
+                    <Text variant="caption" style={{ color: nightStage.ink, fontWeight: '600' }}>
+                      Got it
+                    </Text>
+                  </Pressable>
+                </View>
+              </NightGlassSurface>
+            </View>
+          ) : null}
+
           {twoPane ? null : (
             <ExploreBottomSheet
               snapIndex={sheetSnapIndex}
@@ -829,5 +926,47 @@ const styles = StyleSheet.create({
     // covers the mast (including the control that dismisses it). The mast sits
     // above at Z_LAYER.overlay so chrome always wins if Dynamic Type grows it.
     zIndex: Z_LAYER.mapChrome,
+  },
+  welcomeAnchor: {
+    position: 'absolute',
+    left: space['4'],
+    right: space['4'],
+    zIndex: Z_LAYER.mapChrome,
+  },
+  welcomeCard: {
+    padding: space['3'],
+    gap: space['2'],
+  },
+  welcomeHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  welcomeKicker: {
+    letterSpacing: 1.1,
+    fontSize: 11,
+    lineHeight: 14,
+  },
+  welcomeClose: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: space['2'],
+    marginTop: 2,
+  },
+  welcomeBtn: {
+    minHeight: 34,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

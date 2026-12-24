@@ -49,12 +49,22 @@ const sampleItems = PRESIDENTIAL_SCORECARDS.slice(0, 6).map((card, i) => ({
   scorecard: getPresidentialScoreBreakdown(card.slug),
 }));
 
-test('PresidentsGallery renders 4 view toggles, weight lens toggle, zero inline drawers, and no em dashes', () => {
+test('PresidentsGallery renders streamlined ledger views, weight lens toggle, collapsed method, and no em dashes', () => {
   const html = renderToStaticMarkup(React.createElement(PresidentsGallery, { items: sampleItems }));
-  for (const label of ['Cards', 'List', 'Plot', 'Matrix', 'Structural', 'Equal weight']) {
+  for (const label of [
+    'Index',
+    'Timeline',
+    'Matrix',
+    'Funding',
+    'Relief',
+    'Structural',
+    'Equal weight',
+    'Method',
+  ]) {
     assert.ok(html.includes(label), `expected control label "${label}"`);
   }
-  // Inline card drawer is gone so clicking breakdown never shifts grid cards.
+  assert.ok(html.includes('bs-pres-ledger'), 'renders clean hairline ledger by default');
+  assert.equal(html.includes('bs-pres-matrix-wrap'), false, 'no bulky 12-tile card grids');
   assert.equal(html.includes('bs-pres-drawer__summary-row'), false);
   assert.equal(html.includes('—'), false, 'no em dashes on touched presidents UI');
 });

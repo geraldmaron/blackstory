@@ -206,9 +206,9 @@ describe('PresidentsScreen', () => {
       5,
       ' of ',
       5,
-      ' presidents',
+      ' presidents · Tap row for profile, score for evidence',
     ]);
-    expect(getByText(/5 presidents · 12 areas/)).toBeTruthy();
+    expect(getByText(/5 presidents · 12 impact areas/)).toBeTruthy();
   });
 
   it('uses resized Wikimedia Commons thumbnails for portraits and falls back cleanly on error or missing image', async () => {
@@ -258,23 +258,22 @@ describe('PresidentsScreen', () => {
     ).toBeTruthy();
   });
 
-  it('keeps the scoring method & summary disclosure collapsed by default and reveals stat pills, lens toggle, and rubric when expanded', async () => {
+  it('keeps the scoring method disclosure collapsed by default and reveals rubric and lens toggle when expanded', async () => {
     const { getByTestId, queryByTestId, getByText } = await render(<PresidentsScreen />);
 
     expect(queryByTestId('presidents-explainer-body')).toBeNull();
     await fireEvent.press(getByTestId('presidents-explainer-toggle'));
     expect(getByTestId('presidents-explainer-body')).toBeTruthy();
-    expect(getByText('5 presidents')).toBeTruthy();
-    expect(getByText('12 impact areas')).toBeTruthy();
-    expect(getByText(/presidents enslaved people/)).toBeTruthy();
+    expect(getByText(/5 presidents · 12 areas/)).toBeTruthy();
     expect(getByText('LEGAL DURABILITY TIERS')).toBeTruthy();
     expect(Haptics.selectionAsync).toHaveBeenCalled();
   });
 
-  it('filters by search query (including documented acts), enslavement badge, and impact vectors, then clears filters', async () => {
+  it('filters by search query (including documented acts), enslavement badge, and impact vectors via the picker sheet, then clears filters', async () => {
     const { getByTestId, queryByTestId } = await render(<PresidentsScreen />);
 
-    // Filter by enslavement standing
+    // Filter by enslavement standing through the Area picker
+    await fireEvent.press(getByTestId('presidents-area-trigger'));
     await fireEvent.press(getByTestId('presidents-filter-enslaved'));
     expect(getByTestId('president-card-george-washington')).toBeTruthy();
     expect(queryByTestId('president-card-abraham-lincoln')).toBeNull();
@@ -293,14 +292,16 @@ describe('PresidentsScreen', () => {
 
     // Clear search and filter by health vector (modern era only)
     await fireEvent.press(getByTestId('presidents-clear-filters'));
+    await fireEvent.press(getByTestId('presidents-area-trigger'));
     await fireEvent.press(getByTestId('presidents-filter-health'));
     expect(queryByTestId('president-card-george-washington')).toBeNull();
     expect(getByTestId('president-card-barack-obama')).toBeTruthy();
   });
 
-  it('sorts by Oldest and Highest score and switches between Structural and Equal weight', async () => {
+  it('sorts by Oldest and Highest score via picker sheet and switches between Structural and Equal weight', async () => {
     const { getAllByTestId, getByTestId } = await render(<PresidentsScreen />);
 
+    await fireEvent.press(getByTestId('presidents-sort-trigger'));
     await fireEvent.press(getByTestId('presidents-sort-oldest'));
     expect(getAllByTestId(/^president-card-/).map((c) => c.props.testID)).toEqual([
       'president-card-george-washington',
@@ -310,13 +311,13 @@ describe('PresidentsScreen', () => {
       'president-card-joe-biden',
     ]);
 
+    await fireEvent.press(getByTestId('presidents-sort-trigger'));
     await fireEvent.press(getByTestId('presidents-sort-highest_index'));
     const highestOrder = getAllByTestId(/^president-card-/).map((c) => c.props.testID);
     expect(highestOrder[0]).toBe('president-card-abraham-lincoln');
 
-    // Switch lens to Equal weight inside the Scoring method & summary disclosure
-    await fireEvent.press(getByTestId('presidents-explainer-toggle'));
-    await fireEvent.press(getByTestId('presidents-lens-equal'));
+    // Switch lens to Equal weight via quick pill
+    await fireEvent.press(getByTestId('presidents-lens-quick'));
     expect(Haptics.selectionAsync).toHaveBeenCalled();
   });
 
@@ -324,7 +325,7 @@ describe('PresidentsScreen', () => {
     const os = jest.replaceProperty(Platform, 'OS', 'android');
     try {
       const { getByTestId, queryByTestId } = await render(<PresidentsScreen />);
-      await fireEvent.press(getByTestId('president-vector-george-washington-freedom'));
+      await fireEvent.press(getByTestId('president-score-plate-george-washington'));
       expect(getByTestId('president-scorecard-sheet')).toBeTruthy();
       expect(queryByTestId('scorecard-sheet-grabber')).toBeNull();
     } finally {
@@ -332,12 +333,12 @@ describe('PresidentsScreen', () => {
     }
   });
 
-  it('opens PresidentScorecardSheet on vector or Evidence tap and navigates to full record', async () => {
+  it('opens PresidentScorecardSheet on score tap and navigates directly to full record on row tap', async () => {
     const { getByTestId, queryByTestId } = await render(<PresidentsScreen />);
 
     expect(queryByTestId('president-scorecard-sheet')).toBeNull();
 
-    await fireEvent.press(getByTestId('president-vector-george-washington-freedom'));
+    await fireEvent.press(getByTestId('president-score-plate-george-washington'));
     expect(getByTestId('president-scorecard-sheet')).toBeTruthy();
     expect(getByTestId('scorecard-sheet-grabber', { includeHiddenElements: true })).toBeTruthy();
     expect(getByTestId('scorecard-sheet-title').props.children).toBe('George Washington');
@@ -398,16 +399,15 @@ describe('PresidentDetailScorecard', () => {
     // Source link renders for documented vector
     expect(getByTestId('detail-vector-source-freedom')).toBeTruthy();
 
-    // Filter to a single vector via matrix cell
-    await fireEvent.press(getByTestId('detail-vector-cell-civil_rights'));
-    expect(getByTestId('detail-vector-row-civil_rights')).toBeTruthy();
-    expect(queryByTestId('detail-vector-row-freedom')).toBeNull();
+    // Filter by Harms via filter pill
+    await fireEvent.press(getByTestId('detail-filter-harms'));
+    expect(getByTestId('detail-vector-row-freedom')).toBeTruthy();
 
-    // Collapse and re-expand the 12-area breakdown
+    // Collapse and re-expand the documented areas ledger
     await fireEvent.press(getByTestId('detail-scorecard-toggle'));
-    expect(queryByTestId('detail-vector-row-civil_rights')).toBeNull();
+    expect(queryByTestId('detail-vector-row-freedom')).toBeNull();
     await fireEvent.press(getByTestId('detail-scorecard-toggle'));
-    expect(getByTestId('detail-vector-row-civil_rights')).toBeTruthy();
+    expect(getByTestId('detail-vector-row-freedom')).toBeTruthy();
   });
 
   it('omits enslavement callout for presidents who did not enslave people', async () => {

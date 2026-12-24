@@ -200,13 +200,14 @@ export async function StoryDetail({
           presidentScorecard ? (
             <div className="bs-pres-opener-strip" aria-label="Presidential impact summary">
               <div className="bs-pres-opener-strip__score">
-                <span className="bs-pres-opener-strip__label">Impact score</span>
+                <span className="bs-pres-opener-strip__label">Structural score</span>
                 <strong className="bs-pres-opener-strip__val">
-                  {formatSignedScore(presidentScorecard.netIndex)}
+                  {formatSignedScore(presidentScorecard.structural.netIndex)}
                 </strong>
                 <span className="bs-pres-opener-strip__split">
-                  +{presidentScorecard.advances} advances / -{presidentScorecard.harms} harms across{' '}
-                  {presidentScorecard.eraApplicableCount} era areas
+                  +{presidentScorecard.structural.advances} adv / -
+                  {presidentScorecard.structural.harms} harm · {presidentScorecard.documentedCount}/
+                  {presidentScorecard.eraApplicableCount} areas
                 </span>
               </div>
               {presidentScorecard.enslavementFlag === 'enslaved_in_office' ||
@@ -218,7 +219,7 @@ export async function StoryDetail({
                 </span>
               ) : null}
               <a href="#impact-scorecard" className="bs-pres-opener-strip__link">
-                Inspect 12-area scorecard
+                Impact scorecard
               </a>
               {presidentArchiveRecord ? (
                 <Link

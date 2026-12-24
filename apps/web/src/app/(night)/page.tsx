@@ -54,6 +54,7 @@ import { ABOUT_LINE } from '../about/about-copy';
 import { HERO_HEADLINE_PHASES } from '../../lib/story/hero-headline-morph';
 import { HeadlineMorph } from './headline-morph';
 import { Journey } from './journey';
+import { HomeWelcomeGuide } from '../../components/night/HomeWelcomeGuide';
 import { LocateGlyph, NearLink } from '../../components/night/NearLink';
 
 void React;
@@ -347,6 +348,7 @@ export default async function HomePage() {
                   <FontAwesomeIcon icon={faArrowDown} className="ds-night-ico" aria-hidden="true" />
                 </a>
               </p>
+              <HomeWelcomeGuide />
               <nav className="ds-night-doors" aria-label="Direct entry">
                 <Link className="ds-night-door" href="/archive">
                   <FontAwesomeIcon

@@ -1,13 +1,13 @@
 /**
- * `/presidents`: Ground-up iOS Presidential Exhibition & 12-Vector Impact Scorecard.
+ * `/presidents`: Clean, hairline-ruled Archival Folio index for iOS & Android.
  *
  * - Default sort is most recent to oldest (Donald Trump 45th & 47th first, Joe Biden 46th
- *   second, Barack Obama 44th third, down to George Washington 1st) via `extractLatestTermStart`.
- * - Uses `FlatList` for 60fps virtualized scrolling and lazy portrait loading, with resized
- *   Wikimedia Commons thumbnails via `storyDisplayImageUrl` and 3-stage graceful fallback.
- * - Full search, sort pill bar, Structural vs Equal weight lens switch, and 12-vector native
- *   SF Symbol filter bar, paired with `PresidentScorecardSheet` for inspecting any president
- *   or individual vector's dated act, legal durability tier, note, and primary source link.
+ *   second, down to George Washington 1st) via `parsePresidentTermYears`.
+ * - Compact single-row controls (Sort picker, Area picker, Structural/Equal lens, Method
+ *   disclosure) keep 5+ presidents immediately visible above the fold.
+ * - Each row pairs portrait, compact ordinal/term, 12-segment micro-bar, and tabular score.
+ *   Tapping a row navigates natively to `/presidents/[slug]`; tapping the score opens the
+ *   quick `PresidentScorecardSheet` inspector with prev/next stepping.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import {
   FlatList,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -22,6 +23,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import {
@@ -36,6 +38,7 @@ import {
   type ImpactVectorKey,
   type PresidentialScoreBreakdown,
   type ScoringLens,
+  type VectorScoreState,
 } from '@repo/domain/presidents';
 import {
   Button,
@@ -44,7 +47,6 @@ import {
   EmptyState,
   ErrorState,
   MIN_TOUCH_TARGET,
-  NavIcon,
   Notice,
   ScreenCanvas,
   SearchField,
@@ -53,6 +55,7 @@ import {
   linesForFontScale,
   radius,
   space,
+  useBackDismiss,
   useConfidenceColors,
   useScreenScrollInsets,
   useStatusColors,
@@ -74,7 +77,6 @@ import {
   resolveEnslavementPalette,
   resolveVectorStatePalette,
   vectorChipLabel,
-  vectorStateAccessibilityLabel,
   type ChromeIconSpec,
   type ParsedTermYears,
   type VectorIconSpec,
@@ -82,6 +84,7 @@ import {
 
 type SortMode = 'newest' | 'oldest' | 'highest_index' | 'lowest_index' | 'most_harms';
 type FilterMode = 'all' | 'enslaved_any' | ImpactVectorKey;
+type ActivePicker = 'sort' | 'area' | null;
 
 type EnrichedPresident = {
   readonly president: StoryListItemV1;
@@ -112,6 +115,30 @@ const SCALE_LEGEND: readonly {
   { state: 'not_applicable', glyph: 'n/a', label: 'Out of era' },
 ];
 
+function compactOrdinal(positionLabel: string | undefined, position: number): string {
+  const cleaned = (positionLabel ?? '')
+    .replace(/\s+president$/i, '')
+    .replace(/\band\b/gi, '&')
+    .trim();
+  if (cleaned) return cleaned;
+  return position > 0 ? `#${position}` : '';
+}
+
+function microSegmentColor(
+  state: VectorScoreState,
+  theme: ReturnType<typeof useThemeColors>,
+  confidence: ReturnType<typeof useConfidenceColors>,
+  status: ReturnType<typeof useStatusColors>,
+): { readonly color: string; readonly opacity: number } {
+  if (state === 2) return { color: confidence.high.border, opacity: 1 };
+  if (state === 1) return { color: confidence.high.border, opacity: 0.48 };
+  if (state === 0) return { color: status.warning.border, opacity: 0.9 };
+  if (state === -1) return { color: status.error.border, opacity: 0.48 };
+  if (state === -2) return { color: status.error.border, opacity: 1 };
+  if (state === 'not_applicable') return { color: theme.border, opacity: 0.35 };
+  return { color: theme.borderControl, opacity: 0.65 };
+}
+
 function NativeGlyph({
   spec,
   size,
@@ -137,9 +164,9 @@ function NativeGlyph({
 }
 
 /**
- * 52x64 top-aligned archival portrait with 3-stage fallback:
- * 1) Fast Wikimedia Commons resized thumbnail (`storyDisplayImageUrl(url, 56, width)`)
- * 2) Original `cover.url` if the thumbnail variant fails
+ * 44x56 top-aligned archival portrait with 3-stage fallback:
+ * 1) Resized Wikimedia Commons thumbnail (`storyDisplayImageUrl(url, 56, width)`)
+ * 2) Original `cover.url` if the thumbnail fails
  * 3) Clean ordinal numeral plate (`46`, `44`, `16`) if both fail or no portrait exists
  */
 function PresidentPortrait({ president }: { readonly president: StoryListItemV1 }) {
@@ -174,7 +201,7 @@ function PresidentPortrait({ president }: { readonly president: StoryListItemV1 
           variant="meta"
           colorRole="inkMuted"
           maxFontSizeMultiplier={1.2}
-          style={styles.fallbackNumeral}
+          style={styles.tabular}
         >
           {ordinalNumber || 'P'}
         </Text>
@@ -208,7 +235,7 @@ function PresidentPortrait({ president }: { readonly president: StoryListItemV1 
   );
 }
 
-function PresidentExhibitionCard({
+function PresidentLedgerRow({
   item,
   lens,
   activeFilter,
@@ -226,7 +253,7 @@ function PresidentExhibitionCard({
   const status = useStatusColors();
   const { fontScale } = useWindowDimensions();
 
-  const { president, scorecard } = item;
+  const { president, scorecard, position } = item;
   const score = scorecard ? selectScoreView(scorecard, lens) : undefined;
   const bandPalette = score
     ? resolveBandTonePalette(score.bandTone, theme, confidence, status)
@@ -235,35 +262,26 @@ function PresidentExhibitionCard({
     ? resolveEnslavementPalette(scorecard.enslavementFlag, theme, confidence)
     : null;
 
-  const ordinal = president.collection?.positionLabel ?? '';
+  const ordinal = compactOrdinal(president.collection?.positionLabel, position);
   const years = plainRangeText(president.eraLabel);
   const metaLine = [ordinal, years].filter(Boolean).join(' · ');
-  const eraSummary = scorecard
-    ? `${scorecard.era.label} · ${scorecard.documentedCount} of ${scorecard.eraApplicableCount} areas`
-    : undefined;
 
-  const maxPts = score ? Math.max(score.maxPoints, 1) : 1;
-  const advPct = score ? Math.min(100, Math.round((score.advances / maxPts) * 100)) : 0;
-  const harmPct = score ? Math.min(100, Math.round((score.harms / maxPts) * 100)) : 0;
-  const scoredCount = scorecard?.documentedCount ?? 0;
+  const activeVector: ImpactVectorKey | null =
+    activeFilter !== 'all' && activeFilter !== 'enslaved_any' ? activeFilter : null;
+  const focusedCell = activeVector ? scorecard?.cellsByKey[activeVector] : undefined;
 
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-          borderTopColor: theme.ink,
-        },
-      ]}
-      testID={`president-card-${president.slug}`}
-    >
-      {/* Top Row: Portrait + Identity + Score Plate */}
-      <View style={styles.cardHeaderRow}>
+    <View style={styles.rowWrap} testID={`president-card-${president.slug}`}>
+      <View style={styles.rowMain}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={[president.title, ordinal, years, 'Open full record']
+          accessibilityLabel={[
+            president.title,
+            metaLine,
+            score ? `score ${formatSignedScore(score.netIndex)}` : undefined,
+            enslavement ? enslavement.label : undefined,
+            'Open full record',
+          ]
             .filter(Boolean)
             .join(', ')}
           onPress={() => {
@@ -271,37 +289,98 @@ function PresidentExhibitionCard({
             onOpenRecord(president);
           }}
           style={({ pressed }) => [
-            styles.identityPressable,
+            styles.rowBodyPressable,
             { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
           ]}
           testID={`president-row-${president.slug}`}
         >
           <PresidentPortrait key={president.slug} president={president} />
-          <View style={styles.identityText}>
+
+          <View style={styles.rowIdentity}>
             {metaLine ? (
-              <Text
-                variant="meta"
-                colorRole="inkMuted"
-                numberOfLines={linesForFontScale(1, fontScale, 2)}
-                style={styles.ordinalLine}
-              >
-                {metaLine}
-              </Text>
-            ) : null}
-            <Text
-              variant="title"
-              numberOfLines={linesForFontScale(2, fontScale, 3)}
-              testID={`president-name-${president.slug}`}
-            >
-              {president.title}
-            </Text>
-            {eraSummary ? (
               <Text
                 variant="caption"
                 colorRole="inkMuted"
                 numberOfLines={linesForFontScale(1, fontScale, 2)}
+                style={styles.rowMeta}
               >
-                {eraSummary}
+                {metaLine}
+              </Text>
+            ) : null}
+
+            <Text
+              variant="bodyEmphasis"
+              numberOfLines={linesForFontScale(1, fontScale, 2)}
+              style={styles.rowName}
+              testID={`president-name-${president.slug}`}
+            >
+              {president.title}
+            </Text>
+
+            {scorecard ? (
+              <View style={styles.microRow}>
+                <View style={styles.microStrip} accessibilityElementsHidden>
+                  {scorecard.cells.map((cell) => {
+                    const seg = microSegmentColor(cell.state, theme, confidence, status);
+                    const isFocused = activeVector === cell.vector;
+                    return (
+                      <View
+                        key={cell.vector}
+                        style={[
+                          styles.microSeg,
+                          {
+                            backgroundColor: seg.color,
+                            opacity: seg.opacity,
+                            borderWidth: isFocused ? 1 : 0,
+                            borderColor: theme.ink,
+                          },
+                        ]}
+                      />
+                    );
+                  })}
+                </View>
+                <Text
+                  variant="caption"
+                  colorRole="inkMuted"
+                  numberOfLines={1}
+                  style={styles.rowCountText}
+                >
+                  {scorecard.documentedCount}/{scorecard.eraApplicableCount} areas
+                </Text>
+              </View>
+            ) : null}
+
+            {enslavement ? (
+              <View
+                style={styles.enslavementInline}
+                testID={`president-enslavement-${president.slug}`}
+              >
+                <NativeGlyph
+                  spec={PRESIDENTIAL_CHROME_ICONS.enslavement}
+                  size={11}
+                  color={status.error.fg}
+                />
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  style={[styles.enslavementInlineText, { color: status.error.fg }]}
+                >
+                  {enslavement.label}
+                </Text>
+              </View>
+            ) : null}
+
+            {focusedCell?.assessment ? (
+              <Text
+                variant="caption"
+                colorRole="ink"
+                numberOfLines={linesForFontScale(1, fontScale, 2)}
+                style={styles.matchLine}
+              >
+                <Text variant="caption" style={styles.boldText}>
+                  {vectorChipLabel(focusedCell.vector)} ({SCORE_SHORT[focusedCell.state]}):
+                </Text>{' '}
+                {focusedCell.assessment.act} ({focusedCell.assessment.year})
               </Text>
             ) : null}
           </View>
@@ -310,62 +389,38 @@ function PresidentExhibitionCard({
         {score && bandPalette ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${president.title} ${lens === 'structural' ? 'structural' : 'equal weight'} score ${formatSignedScore(score.netIndex)}, plus ${score.advances} advances, minus ${score.harms} harms. Inspect evidence.`}
+            accessibilityLabel={`Inspect ${president.title} evidence breakdown. ${lens === 'structural' ? 'Structural' : 'Equal weight'} score ${formatSignedScore(score.netIndex)}, plus ${score.advances} advances, minus ${score.harms} harms.`}
             onPress={() => {
               triggerSelectionHaptic();
-              onInspect(president.slug, null);
+              onInspect(president.slug, activeVector);
             }}
             style={({ pressed }) => [
-              styles.scorePlate,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : bandPalette.bg,
-                borderColor: bandPalette.border,
-              },
+              styles.rowScoreCol,
+              { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
             ]}
             testID={`president-score-plate-${president.slug}`}
           >
             <Text
               variant="title"
-              maxFontSizeMultiplier={1.3}
-              style={[styles.scorePlateNum, { color: bandPalette.fg }]}
+              maxFontSizeMultiplier={1.25}
+              style={[styles.rowScoreNum, { color: bandPalette.fg }]}
             >
               {formatSignedScore(score.netIndex)}
             </Text>
-            <View
-              style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}
-              accessibilityElementsHidden
-            >
-              {advPct > 0 ? (
-                <View
-                  style={[
-                    styles.barFill,
-                    { width: `${advPct}%`, backgroundColor: confidence.high.border },
-                  ]}
-                />
-              ) : null}
-              {harmPct > 0 ? (
-                <View
-                  style={[
-                    styles.barFill,
-                    { width: `${harmPct}%`, backgroundColor: status.error.border },
-                  ]}
-                />
-              ) : null}
-            </View>
             <View style={styles.splitRow}>
               <Text
                 variant="caption"
-                maxFontSizeMultiplier={1.2}
+                maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: confidence.high.fg }]}
               >
                 +{score.advances}
               </Text>
-              <Text variant="caption" maxFontSizeMultiplier={1.2} colorRole="inkMuted">
+              <Text variant="caption" maxFontSizeMultiplier={1.15} colorRole="inkMuted">
                 /
               </Text>
               <Text
                 variant="caption"
-                maxFontSizeMultiplier={1.2}
+                maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: status.error.fg }]}
               >
                 -{score.harms}
@@ -373,196 +428,14 @@ function PresidentExhibitionCard({
             </View>
           </Pressable>
         ) : null}
-      </View>
 
-      {/* Non-cancellable enslavement badge (P-04) */}
-      {enslavement ? (
-        <View
-          style={[
-            styles.enslavementPill,
-            {
-              backgroundColor: enslavement.palette.bg,
-              borderColor: enslavement.palette.border,
-              borderLeftColor: theme.accent,
-            },
-          ]}
-          testID={`president-enslavement-${president.slug}`}
-        >
-          <NativeGlyph
-            spec={PRESIDENTIAL_CHROME_ICONS.enslavement}
-            size={13}
-            color={theme.accent}
-          />
-          <Text variant="caption" colorRole="ink" style={styles.enslavementText}>
-            <Text variant="caption" style={styles.boldText}>
-              {enslavement.label}
-            </Text>
-            {' · Recorded outside arithmetic'}
-          </Text>
-        </View>
-      ) : null}
-
-      {/* Interactive 12-Vector Icon Ribbon */}
-      {scorecard ? (
-        <View
-          style={styles.vectorRibbon}
-          accessibilityLabel={`12 impact areas for ${president.title}`}
-        >
-          {scorecard.cells.map((cell) => {
-            const glyph = cell.state === 'not_applicable' ? 'n/a' : SCORE_SHORT[cell.state];
-            const palette = resolveVectorStatePalette(cell.state, theme, confidence, status);
-            const hasAct = Boolean(cell.assessment);
-            const isHighlighted = activeFilter === cell.vector;
-
-            if (hasAct) {
-              return (
-                <Pressable
-                  key={cell.vector}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${vectorStateAccessibilityLabel(cell.label, cell.state)}. Inspect evidence.`}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    onInspect(president.slug, cell.vector);
-                  }}
-                  style={({ pressed }) => [
-                    styles.vectorCell,
-                    {
-                      backgroundColor: pressed ? theme.surfacePressed : palette.bg,
-                      borderColor: isHighlighted ? theme.accent : palette.border,
-                      borderWidth: isHighlighted ? 2 : StyleSheet.hairlineWidth,
-                    },
-                  ]}
-                  testID={`president-vector-${president.slug}-${cell.vector}`}
-                >
-                  <View style={styles.vectorCellTop}>
-                    <NativeGlyph
-                      spec={PRESIDENTIAL_VECTOR_ICONS[cell.vector]}
-                      size={12}
-                      color={palette.fg}
-                    />
-                    <Text
-                      variant="caption"
-                      maxFontSizeMultiplier={1.25}
-                      style={[styles.vectorCellScore, { color: palette.fg }]}
-                    >
-                      {glyph}
-                    </Text>
-                  </View>
-                  <Text
-                    variant="caption"
-                    numberOfLines={linesForFontScale(1, fontScale, 2)}
-                    maxFontSizeMultiplier={1.15}
-                    style={[styles.vectorCellLabel, { color: palette.fg }]}
-                  >
-                    {vectorChipLabel(cell.vector)}
-                  </Text>
-                </Pressable>
-              );
-            }
-
-            return (
-              <View
-                key={cell.vector}
-                accessible
-                accessibilityLabel={vectorStateAccessibilityLabel(cell.label, cell.state)}
-                style={[
-                  styles.vectorCell,
-                  {
-                    backgroundColor: palette.bg,
-                    borderColor: isHighlighted ? theme.accent : palette.border,
-                    borderWidth: isHighlighted ? 2 : StyleSheet.hairlineWidth,
-                    opacity: cell.state === 'not_applicable' ? 0.6 : 0.82,
-                  },
-                ]}
-                testID={`president-vector-${president.slug}-${cell.vector}`}
-              >
-                <View style={styles.vectorCellTop}>
-                  <NativeGlyph
-                    spec={PRESIDENTIAL_VECTOR_ICONS[cell.vector]}
-                    size={12}
-                    color={palette.fg}
-                  />
-                  <Text
-                    variant="caption"
-                    maxFontSizeMultiplier={1.25}
-                    style={[styles.vectorCellScore, { color: palette.fg }]}
-                  >
-                    {glyph}
-                  </Text>
-                </View>
-                <Text
-                  variant="caption"
-                  numberOfLines={linesForFontScale(1, fontScale, 2)}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.82}
-                  maxFontSizeMultiplier={1.15}
-                  style={[styles.vectorCellLabel, { color: palette.fg }]}
-                >
-                  {vectorChipLabel(cell.vector)}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      ) : null}
-
-      {/* Card Footer Actions */}
-      <Divider />
-      <View style={styles.cardFooter}>
-        {scorecard ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Inspect ${scoredCount} documented evidence areas for ${president.title}`}
-            hitSlop={6}
-            onPress={() => {
-              triggerSelectionHaptic();
-              onInspect(president.slug, null);
-            }}
-            style={({ pressed }) => [
-              styles.footerAction,
-              styles.evidenceBtn,
-              {
-                borderColor: theme.borderControl,
-                backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
-              },
-            ]}
-            testID={`president-evidence-${president.slug}`}
-          >
-            <NativeGlyph
-              spec={PRESIDENTIAL_CHROME_ICONS.methodology}
-              size={14}
-              color={theme.accent}
-            />
-            <Text variant="caption" colorRole="ink" style={styles.boldText}>
-              Evidence ({scoredCount})
-            </Text>
-          </Pressable>
-        ) : (
-          <View />
-        )}
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Open full record for ${president.title}`}
-          onPress={() => {
-            triggerLightImpact();
-            onOpenRecord(president);
-          }}
-          style={({ pressed }) => [
-            styles.footerAction,
-            { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
-          ]}
-          testID={`president-record-link-${president.slug}`}
-        >
-          <Text variant="caption" colorRole="accent" style={styles.boldText}>
-            Full record
-          </Text>
+        <View style={styles.chevronCol} accessibilityElementsHidden>
           <NativeGlyph
             spec={PRESIDENTIAL_CHROME_ICONS.chevronRight}
             size={13}
-            color={theme.accent}
+            color={theme.inkMuted}
           />
-        </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -570,10 +443,10 @@ function PresidentExhibitionCard({
 
 export function PresidentsScreen() {
   const insets = useScreenScrollInsets();
+  const safeInsets = useSafeAreaInsets();
   const theme = useThemeColors();
   const confidence = useConfidenceColors();
   const status = useStatusColors();
-  const { fontScale } = useWindowDimensions();
   const { state, retry } = useStoryList();
 
   const [query, setQuery] = useState('');
@@ -581,8 +454,11 @@ export function PresidentsScreen() {
   const [lens, setLens] = useState<ScoringLens>('structural');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [explainerOpen, setExplainerOpen] = useState(false);
+  const [activePicker, setActivePicker] = useState<ActivePicker>(null);
   const [inspectedSlug, setInspectedSlug] = useState<string | null>(null);
   const [focusVector, setFocusVector] = useState<ImpactVectorKey | null>(null);
+
+  useBackDismiss(activePicker !== null, () => setActivePicker(null));
 
   const enrichedPresidents = useMemo<readonly EnrichedPresident[]>(() => {
     if (state.kind !== 'ready') return [];
@@ -701,6 +577,15 @@ export function PresidentsScreen() {
 
   const hasActiveFilters = query.trim().length > 0 || filter !== 'all' || sort !== 'newest';
 
+  const currentSortLabel =
+    SORT_OPTIONS.find((opt) => opt.id === sort)?.label ?? 'Most recent';
+  const currentFilterLabel =
+    filter === 'all'
+      ? 'All areas'
+      : filter === 'enslaved_any'
+        ? `Enslaved (${stats.enslavedTotal})`
+        : `${vectorChipLabel(filter)} (${stats.vectorCounts[filter]})`;
+
   const clearFilters = useCallback(() => {
     triggerSelectionHaptic();
     setQuery('');
@@ -736,7 +621,7 @@ export function PresidentsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { readonly item: EnrichedPresident }) => (
-      <PresidentExhibitionCard
+      <PresidentLedgerRow
         item={item}
         lens={lens}
         activeFilter={filter}
@@ -749,34 +634,19 @@ export function PresidentsScreen() {
 
   const listHeader = (
     <View style={styles.headerBlock}>
-      {/* Compact Exhibition Header so president cards sit above the fold */}
-      <View style={styles.masthead}>
-        <View style={styles.kickerRow}>
-          <NavIcon name="institution" size={16} color={theme.accent} />
-          <Text variant="meta" colorRole="accent" style={styles.kickerText}>
-            PRESIDENTIAL ARCHIVE · MOST RECENT FIRST
+      {/* Compact Masthead + Method Toggle */}
+      <View style={styles.mastheadRow}>
+        <View style={styles.mastheadText}>
+          <Text variant="headline" isHeading>
+            Presidents
+          </Text>
+          <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
+            {state.kind === 'ready'
+              ? `${enrichedPresidents.length} presidents · 12 impact areas · ${lens === 'structural' ? 'Structural' : 'Equal weight'}`
+              : '12 documented impact areas'}
           </Text>
         </View>
-        <Text variant="headline" isHeading>
-          Presidents
-        </Text>
-        <Text
-          variant="bodySmall"
-          colorRole="inkMuted"
-          numberOfLines={linesForFontScale(2, fontScale, 3)}
-        >
-          Every U.S. president evaluated across 12 impact areas, with un-cancelled advances and
-          harms.
-        </Text>
-      </View>
 
-      {/* Collapsible Scoring Method & Summary Disclosure (4 stat pills + weight lens + scoring rubric) */}
-      <View
-        style={[
-          styles.explainerCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Scoring method and summary"
@@ -786,186 +656,125 @@ export function PresidentsScreen() {
             setExplainerOpen((prev) => !prev);
           }}
           style={({ pressed }) => [
-            styles.explainerToggle,
-            { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
+            styles.methodChip,
+            {
+              borderColor: explainerOpen ? theme.accent : theme.borderControl,
+              backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+            },
           ]}
           testID="presidents-explainer-toggle"
         >
-          <View style={styles.explainerTitleRow}>
-            <NativeGlyph
-              spec={PRESIDENTIAL_CHROME_ICONS.methodology}
-              size={16}
-              color={theme.accent}
-            />
-            <View style={styles.explainerTitleText}>
-              <Text variant="bodyEmphasis">Scoring method & summary</Text>
-              <Text
-                variant="caption"
-                colorRole="inkMuted"
-                numberOfLines={linesForFontScale(1, fontScale, 2)}
-              >
-                {state.kind === 'ready'
-                  ? `${enrichedPresidents.length} presidents · ${IMPACT_VECTORS.length} areas · ${lens === 'structural' ? 'Structural weight' : 'Equal weight'}`
-                  : lens === 'structural'
-                    ? 'Structural weight · Constitutional > Statute > Executive'
-                    : 'Equal weight · Raw -2 to +2 per era area'}
-              </Text>
-            </View>
-          </View>
           <NativeGlyph
-            spec={
-              explainerOpen
-                ? PRESIDENTIAL_CHROME_ICONS.chevronUp
-                : PRESIDENTIAL_CHROME_ICONS.chevronDown
-            }
-            size={15}
-            color={theme.inkMuted}
+            spec={PRESIDENTIAL_CHROME_ICONS.methodology}
+            size={14}
+            color={theme.accent}
           />
+          <Text variant="caption" colorRole={explainerOpen ? 'accent' : 'ink'}>
+            Method
+          </Text>
         </Pressable>
-
-        {explainerOpen ? (
-          <View style={styles.explainerBody} testID="presidents-explainer-body">
-            <Divider />
-
-            {state.kind === 'ready' ? (
-              <View style={styles.statPillsRow}>
-                <View
-                  style={[
-                    styles.statPill,
-                    { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
-                  ]}
-                >
-                  <Text variant="caption" colorRole="ink" style={styles.tabular}>
-                    {enrichedPresidents.length} presidents
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.statPill,
-                    { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
-                  ]}
-                >
-                  <Text variant="caption" colorRole="ink" style={styles.tabular}>
-                    {IMPACT_VECTORS.length} impact areas
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.statPill,
-                    { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
-                  ]}
-                >
-                  <Text variant="caption" colorRole="ink" style={styles.tabular}>
-                    {stats.totalAssessments} sourced assessments
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.statPill,
-                    { backgroundColor: theme.surfaceSunken, borderColor: theme.borderControl },
-                  ]}
-                >
-                  <NativeGlyph
-                    spec={PRESIDENTIAL_CHROME_ICONS.enslavement}
-                    size={12}
-                    color={theme.accent}
-                  />
-                  <Text variant="caption" colorRole="ink" style={styles.tabular}>
-                    {stats.enslavedTotal} presidents enslaved people
-                  </Text>
-                </View>
-              </View>
-            ) : null}
-
-            <View style={styles.lensControlRow}>
-              <Segmented<ScoringLens>
-                options={[
-                  { id: 'structural', label: 'Structural' },
-                  { id: 'equal', label: 'Equal weight' },
-                ]}
-                value={lens}
-                onChange={setLens}
-                accessibilityLabel="Scoring weight lens"
-                testID="presidents-lens"
-              />
-            </View>
-
-            <Text variant="bodySmall" colorRole="inkMuted">
-              Structural Weight weights constitutional amendments and landmark statutes (2.0x) and
-              core rights domains (1.5x to 1.6x) higher than reversible executive orders (0.75x) or
-              symbolic acts (0.4x). Switch to Equal weight anytime to inspect raw -2 to +2 scores.
-              Personal enslavement is always flagged outside score arithmetic.
-            </Text>
-
-            <View style={styles.legendRow}>
-              {SCALE_LEGEND.map((entry) => {
-                const palette = resolveVectorStatePalette(entry.state, theme, confidence, status);
-                return (
-                  <View
-                    key={entry.glyph}
-                    style={[
-                      styles.legendPill,
-                      { backgroundColor: palette.bg, borderColor: palette.border },
-                    ]}
-                  >
-                    <Text
-                      variant="caption"
-                      style={[styles.boldText, styles.tabular, { color: palette.fg }]}
-                    >
-                      {entry.glyph}
-                    </Text>
-                    <Text variant="caption" style={{ color: palette.fg }}>
-                      {entry.label}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-
-            <View style={styles.explainerSubList}>
-              <Text variant="meta" colorRole="inkMuted" style={styles.subHeading}>
-                LEGAL DURABILITY TIERS
-              </Text>
-              {Object.values(INSTRUMENT_TIERS).map((tier) => (
-                <Text key={tier.tier} variant="caption" colorRole="inkMuted">
-                  <Text variant="caption" style={styles.boldText}>
-                    {tier.label} ({tier.multiplier}x):
-                  </Text>{' '}
-                  {tier.description}
-                </Text>
-              ))}
-            </View>
-
-            <View style={styles.explainerSubList}>
-              <Text variant="meta" colorRole="inkMuted" style={styles.subHeading}>
-                ERA BASELINES & DOMAIN WEIGHTS
-              </Text>
-              {Object.values(PRESIDENTIAL_ERAS).map((era) => (
-                <Text key={era.id} variant="caption" colorRole="inkMuted">
-                  <Text variant="caption" style={styles.boldText}>
-                    {era.label}:
-                  </Text>{' '}
-                  {era.spanLabel} · {era.applicableVectors.length} applicable areas
-                </Text>
-              ))}
-              <Text variant="caption" colorRole="inkMuted">
-                Domain weights:{' '}
-                {IMPACT_VECTORS.map(
-                  (v) => `${vectorChipLabel(v.key)} ${VECTOR_DOMAIN_WEIGHTS[v.key]}x`,
-                ).join(', ')}
-                .
-              </Text>
-            </View>
-          </View>
-        ) : null}
       </View>
 
-      {/* Degraded freshness notice */}
+      {/* Collapsible Method Disclosure (closed by default) */}
+      {explainerOpen ? (
+        <View
+          style={[
+            styles.explainerPanel,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+          testID="presidents-explainer-body"
+        >
+          {state.kind === 'ready' ? (
+            <Text variant="caption" colorRole="ink" style={styles.tabular}>
+              {enrichedPresidents.length} presidents · {IMPACT_VECTORS.length} areas ·{' '}
+              {stats.totalAssessments} sourced assessments · {stats.enslavedTotal} enslaved people
+            </Text>
+          ) : null}
+
+          <Segmented<ScoringLens>
+            options={[
+              { id: 'structural', label: 'Structural' },
+              { id: 'equal', label: 'Equal weight' },
+            ]}
+            value={lens}
+            onChange={setLens}
+            accessibilityLabel="Scoring weight lens"
+            testID="presidents-lens"
+          />
+
+          <Text variant="bodySmall" colorRole="inkMuted">
+            Structural weights constitutional amendments and landmark statutes (2.0x) and core
+            rights domains (1.5x to 1.6x) higher than reversible executive orders (0.75x). Personal
+            enslavement is always flagged outside score arithmetic.
+          </Text>
+
+          <View style={styles.legendRow}>
+            {SCALE_LEGEND.map((entry) => {
+              const palette = resolveVectorStatePalette(entry.state, theme, confidence, status);
+              return (
+                <View
+                  key={entry.glyph}
+                  style={[
+                    styles.legendPill,
+                    { backgroundColor: palette.bg, borderColor: palette.border },
+                  ]}
+                >
+                  <Text
+                    variant="caption"
+                    style={[styles.boldText, styles.tabular, { color: palette.fg }]}
+                  >
+                    {entry.glyph}
+                  </Text>
+                  <Text variant="caption" style={{ color: palette.fg }}>
+                    {entry.label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
+          <View style={styles.explainerSubList}>
+            <Text variant="meta" colorRole="inkMuted" style={styles.subHeading}>
+              LEGAL DURABILITY TIERS
+            </Text>
+            {Object.values(INSTRUMENT_TIERS).map((tier) => (
+              <Text key={tier.tier} variant="caption" colorRole="inkMuted">
+                <Text variant="caption" style={styles.boldText}>
+                  {tier.label} ({tier.multiplier}x):
+                </Text>{' '}
+                {tier.description}
+              </Text>
+            ))}
+          </View>
+
+          <View style={styles.explainerSubList}>
+            <Text variant="meta" colorRole="inkMuted" style={styles.subHeading}>
+              ERA BASELINES & DOMAIN WEIGHTS
+            </Text>
+            {Object.values(PRESIDENTIAL_ERAS).map((era) => (
+              <Text key={era.id} variant="caption" colorRole="inkMuted">
+                <Text variant="caption" style={styles.boldText}>
+                  {era.label}:
+                </Text>{' '}
+                {era.spanLabel} · {era.applicableVectors.length} areas
+              </Text>
+            ))}
+            <Text variant="caption" colorRole="inkMuted">
+              Weights:{' '}
+              {IMPACT_VECTORS.map(
+                (v) => `${vectorChipLabel(v.key)} ${VECTOR_DOMAIN_WEIGHTS[v.key]}x`,
+              ).join(', ')}
+              .
+            </Text>
+          </View>
+        </View>
+      ) : null}
+
       {state.kind === 'ready' && state.result.freshness.degraded ? (
         <Notice tone="info" title="Showing the list saved on this phone" compact />
       ) : null}
 
-      {/* Always-visible Search, Sort, and 12-Vector Filter Controls */}
+      {/* Compact Search + Single-Row Filter Bar */}
       {state.kind === 'ready' ? (
         <View style={styles.controlsBlock}>
           <SearchField
@@ -976,174 +785,110 @@ export function PresidentsScreen() {
             testID="presidents-search"
           />
 
-          {/* Horizontal Sort Pill Bar */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalPills}
-            accessibilityLabel="Sort presidents"
-          >
-            <View style={styles.sortIconLead} accessibilityElementsHidden>
-              <NativeGlyph spec={PRESIDENTIAL_CHROME_ICONS.sort} size={15} color={theme.inkMuted} />
-            </View>
-            {SORT_OPTIONS.map((option) => {
-              const selected = sort === option.id;
-              return (
-                <Pressable
-                  key={option.id}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`Sort by ${option.label}`}
-                  accessibilityState={{ checked: selected }}
-                  hitSlop={6}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    setSort(option.id);
-                  }}
-                  style={({ pressed }) => [
-                    styles.controlPill,
-                    {
-                      backgroundColor: selected
-                        ? theme.ink
-                        : pressed
-                          ? theme.surfacePressed
-                          : theme.surface,
-                      borderColor: selected ? theme.ink : theme.borderControl,
-                    },
-                  ]}
-                  testID={`presidents-sort-${option.id}`}
-                >
-                  <Text variant="caption" colorRole={selected ? 'inverseInk' : 'ink'}>
-                    {option.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {/* Horizontal 12-Vector + Enslavement Icon Filter Bar */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalPills}
-            accessibilityLabel="Filter presidents by impact area"
-          >
+          <View style={styles.controlStrip}>
             <Pressable
-              accessibilityRole="radio"
-              accessibilityLabel={`All presidents, ${enrichedPresidents.length}`}
-              accessibilityState={{ checked: filter === 'all' }}
-              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter by impact area: ${currentFilterLabel}`}
               onPress={() => {
                 triggerSelectionHaptic();
-                setFilter('all');
+                setActivePicker('area');
               }}
               style={({ pressed }) => [
-                styles.controlPill,
+                styles.compactTrigger,
                 {
-                  backgroundColor:
-                    filter === 'all' ? theme.ink : pressed ? theme.surfacePressed : theme.surface,
-                  borderColor: filter === 'all' ? theme.ink : theme.borderControl,
+                  borderColor: filter !== 'all' ? theme.accent : theme.borderControl,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
                 },
               ]}
-              testID="presidents-filter-all"
+              testID="presidents-area-trigger"
             >
-              <NativeGlyph
-                spec={PRESIDENTIAL_CHROME_ICONS.all}
-                size={13}
-                color={filter === 'all' ? theme.inverseInk : theme.inkMuted}
-              />
-              <Text variant="caption" colorRole={filter === 'all' ? 'inverseInk' : 'ink'}>
-                All ({enrichedPresidents.length})
+              <Text
+                variant="caption"
+                colorRole={filter !== 'all' ? 'accent' : 'ink'}
+                numberOfLines={1}
+                style={styles.compactTriggerText}
+              >
+                {currentFilterLabel}
               </Text>
+              <NativeGlyph
+                spec={PRESIDENTIAL_CHROME_ICONS.chevronDown}
+                size={12}
+                color={filter !== 'all' ? theme.accent : theme.inkMuted}
+              />
             </Pressable>
 
             <Pressable
-              accessibilityRole="radio"
-              accessibilityLabel={`Enslaved others, ${stats.enslavedTotal} presidents`}
-              accessibilityState={{ checked: filter === 'enslaved_any' }}
-              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={`Sort presidents: ${currentSortLabel}`}
               onPress={() => {
                 triggerSelectionHaptic();
-                setFilter(filter === 'enslaved_any' ? 'all' : 'enslaved_any');
+                setActivePicker('sort');
               }}
               style={({ pressed }) => [
-                styles.controlPill,
+                styles.compactTrigger,
                 {
-                  backgroundColor:
-                    filter === 'enslaved_any'
-                      ? theme.ink
-                      : pressed
-                        ? theme.surfacePressed
-                        : confidence.low.bg,
-                  borderColor: filter === 'enslaved_any' ? theme.ink : theme.accent,
+                  borderColor: sort !== 'newest' ? theme.accent : theme.borderControl,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
                 },
               ]}
-              testID="presidents-filter-enslaved"
+              testID="presidents-sort-trigger"
             >
               <NativeGlyph
-                spec={PRESIDENTIAL_CHROME_ICONS.enslavement}
-                size={13}
-                color={filter === 'enslaved_any' ? theme.inverseInk : theme.accent}
+                spec={PRESIDENTIAL_CHROME_ICONS.sort}
+                size={12}
+                color={sort !== 'newest' ? theme.accent : theme.inkMuted}
               />
-              <Text variant="caption" colorRole={filter === 'enslaved_any' ? 'inverseInk' : 'ink'}>
-                Enslaved others ({stats.enslavedTotal})
+              <Text
+                variant="caption"
+                colorRole={sort !== 'newest' ? 'accent' : 'ink'}
+                numberOfLines={1}
+                style={styles.compactTriggerText}
+              >
+                {currentSortLabel}
               </Text>
+              <NativeGlyph
+                spec={PRESIDENTIAL_CHROME_ICONS.chevronDown}
+                size={12}
+                color={sort !== 'newest' ? theme.accent : theme.inkMuted}
+              />
             </Pressable>
 
-            {IMPACT_VECTORS.map((vec) => {
-              const selected = filter === vec.key;
-              const count = stats.vectorCounts[vec.key];
-              const chipLabel = vectorChipLabel(vec.key);
-              return (
-                <Pressable
-                  key={vec.key}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${vec.label}, ${count} presidents`}
-                  accessibilityState={{ checked: selected }}
-                  hitSlop={6}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    setFilter(selected ? 'all' : vec.key);
-                  }}
-                  style={({ pressed }) => [
-                    styles.controlPill,
-                    {
-                      backgroundColor: selected
-                        ? theme.ink
-                        : pressed
-                          ? theme.surfacePressed
-                          : theme.surface,
-                      borderColor: selected ? theme.ink : theme.borderControl,
-                    },
-                  ]}
-                  testID={`presidents-filter-${vec.key}`}
-                >
-                  <NativeGlyph
-                    spec={PRESIDENTIAL_VECTOR_ICONS[vec.key]}
-                    size={13}
-                    color={selected ? theme.inverseInk : theme.accent}
-                  />
-                  <Text variant="caption" colorRole={selected ? 'inverseInk' : 'ink'}>
-                    {chipLabel} ({count})
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Switch scoring lens. Currently ${lens === 'structural' ? 'Structural' : 'Equal weight'}`}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setLens((prev) => (prev === 'structural' ? 'equal' : 'structural'));
+              }}
+              style={({ pressed }) => [
+                styles.lensPill,
+                {
+                  borderColor: theme.borderControl,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
+                },
+              ]}
+              testID="presidents-lens-quick"
+            >
+              <Text variant="caption" colorRole="ink" numberOfLines={1}>
+                {lens === 'structural' ? 'Structural' : 'Equal'}
+              </Text>
+            </Pressable>
+          </View>
 
-          {/* Live Count + Clear Filters Row */}
           <View style={styles.resultsMetaRow}>
             <Text
-              variant="meta"
+              variant="caption"
               colorRole="inkMuted"
               accessibilityLiveRegion="polite"
               style={styles.tabular}
               testID="presidents-result-count"
             >
-              {visiblePresidents.length} of {enrichedPresidents.length} presidents
+              {visiblePresidents.length} of {enrichedPresidents.length} presidents · Tap row for
+              profile, score for evidence
             </Text>
             {hasActiveFilters ? (
               <Button
-                label="Clear filters"
+                label="Clear"
                 variant="ghost"
                 density="compact"
                 onPress={clearFilters}
@@ -1151,10 +896,10 @@ export function PresidentsScreen() {
               />
             ) : null}
           </View>
+          <View style={[styles.ledgerTopRule, { backgroundColor: theme.ink }]} />
         </View>
       ) : null}
 
-      {/* Loading / Error / Offline States */}
       {state.kind === 'loading' ? (
         <EditorialSkeleton
           variant="list"
@@ -1193,26 +938,232 @@ export function PresidentsScreen() {
             <EmptyState
               compact
               title="No presidents match"
-              description="Try a different search term, law, year, or clear your active area filter."
+              description="Try a different search term, law, year, or clear your active filter."
               action={
                 hasActiveFilters ? { label: 'Clear filters', onPress: clearFilters } : undefined
               }
             />
           ) : null
         }
-        ItemSeparatorComponent={() => <View style={styles.cardSeparator} />}
+        ItemSeparatorComponent={Divider}
         contentContainerStyle={{
           paddingHorizontal: insets.paddingHorizontal,
-          paddingTop: space['4'],
+          paddingTop: space['3'],
           paddingBottom: insets.paddingBottom,
         }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        initialNumToRender={8}
-        maxToRenderPerBatch={8}
-        windowSize={7}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={9}
         testID="presidents-flat-list"
       />
+
+      {/* Sort & Area Filter Picker Sheet */}
+      <Modal
+        visible={activePicker !== null}
+        animationType="slide"
+        presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
+        onRequestClose={() => setActivePicker(null)}
+      >
+        <View
+          style={[
+            styles.pickerSheet,
+            {
+              backgroundColor: theme.canvas,
+              paddingTop: Platform.OS === 'ios' ? space['3'] : Math.max(safeInsets.top, space['3']),
+              paddingBottom: Math.max(safeInsets.bottom, space['4']),
+            },
+          ]}
+          testID="presidents-picker-sheet"
+        >
+          <View style={[styles.pickerHead, { borderBottomColor: theme.border }]}>
+            <Text variant="title" isHeading>
+              {activePicker === 'sort' ? 'Sort presidents' : 'Filter by impact area'}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close picker"
+              onPress={() => setActivePicker(null)}
+              style={({ pressed }) => [
+                styles.pickerCloseBtn,
+                {
+                  borderColor: theme.borderControl,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                },
+              ]}
+            >
+              <NativeGlyph spec={PRESIDENTIAL_CHROME_ICONS.close} size={16} color={theme.ink} />
+            </Pressable>
+          </View>
+
+          <ScrollView contentContainerStyle={styles.pickerList}>
+            {activePicker === 'sort'
+              ? SORT_OPTIONS.map((option) => {
+                  const selected = sort === option.id;
+                  return (
+                    <Pressable
+                      key={option.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSort(option.id);
+                        setActivePicker(null);
+                      }}
+                      style={({ pressed }) => [
+                        styles.pickerOption,
+                        {
+                          borderBottomColor: theme.border,
+                          backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                        },
+                      ]}
+                      testID={`presidents-sort-${option.id}`}
+                    >
+                      <Text
+                        variant="body"
+                        colorRole={selected ? 'accent' : 'ink'}
+                        style={selected ? styles.boldText : undefined}
+                      >
+                        {option.label}
+                      </Text>
+                      {selected ? (
+                        <Text variant="caption" colorRole="accent" style={styles.boldText}>
+                          Active
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  );
+                })
+              : null}
+
+            {activePicker === 'area' ? (
+              <>
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: filter === 'all' }}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setFilter('all');
+                    setActivePicker(null);
+                  }}
+                  style={({ pressed }) => [
+                    styles.pickerOption,
+                    {
+                      borderBottomColor: theme.border,
+                      backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                    },
+                  ]}
+                  testID="presidents-filter-all"
+                >
+                  <View style={styles.pickerOptionLead}>
+                    <NativeGlyph
+                      spec={PRESIDENTIAL_CHROME_ICONS.all}
+                      size={16}
+                      color={filter === 'all' ? theme.accent : theme.inkMuted}
+                    />
+                    <Text
+                      variant="body"
+                      colorRole={filter === 'all' ? 'accent' : 'ink'}
+                      style={filter === 'all' ? styles.boldText : undefined}
+                    >
+                      All presidents ({enrichedPresidents.length})
+                    </Text>
+                  </View>
+                  {filter === 'all' ? (
+                    <Text variant="caption" colorRole="accent" style={styles.boldText}>
+                      Active
+                    </Text>
+                  ) : null}
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: filter === 'enslaved_any' }}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setFilter(filter === 'enslaved_any' ? 'all' : 'enslaved_any');
+                    setActivePicker(null);
+                  }}
+                  style={({ pressed }) => [
+                    styles.pickerOption,
+                    {
+                      borderBottomColor: theme.border,
+                      backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                    },
+                  ]}
+                  testID="presidents-filter-enslaved"
+                >
+                  <View style={styles.pickerOptionLead}>
+                    <NativeGlyph
+                      spec={PRESIDENTIAL_CHROME_ICONS.enslavement}
+                      size={16}
+                      color={status.error.fg}
+                    />
+                    <Text
+                      variant="body"
+                      colorRole={filter === 'enslaved_any' ? 'accent' : 'ink'}
+                      style={filter === 'enslaved_any' ? styles.boldText : undefined}
+                    >
+                      Enslaved others ({stats.enslavedTotal})
+                    </Text>
+                  </View>
+                  {filter === 'enslaved_any' ? (
+                    <Text variant="caption" colorRole="accent" style={styles.boldText}>
+                      Active
+                    </Text>
+                  ) : null}
+                </Pressable>
+
+                {IMPACT_VECTORS.map((vec) => {
+                  const selected = filter === vec.key;
+                  const count = stats.vectorCounts[vec.key];
+                  return (
+                    <Pressable
+                      key={vec.key}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setFilter(selected ? 'all' : vec.key);
+                        setActivePicker(null);
+                      }}
+                      style={({ pressed }) => [
+                        styles.pickerOption,
+                        {
+                          borderBottomColor: theme.border,
+                          backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                        },
+                      ]}
+                      testID={`presidents-filter-${vec.key}`}
+                    >
+                      <View style={styles.pickerOptionLead}>
+                        <NativeGlyph
+                          spec={PRESIDENTIAL_VECTOR_ICONS[vec.key]}
+                          size={16}
+                          color={selected ? theme.accent : theme.inkMuted}
+                        />
+                        <Text
+                          variant="body"
+                          colorRole={selected ? 'accent' : 'ink'}
+                          style={selected ? styles.boldText : undefined}
+                        >
+                          {vec.label} ({count})
+                        </Text>
+                      </View>
+                      {selected ? (
+                        <Text variant="caption" colorRole="accent" style={styles.boldText}>
+                          Active
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </>
+            ) : null}
+          </ScrollView>
+        </View>
+      </Modal>
 
       <PresidentScorecardSheet
         visible={Boolean(inspectedItem && inspectedItem.scorecard)}
@@ -1248,64 +1199,31 @@ export function PresidentsScreen() {
 const styles = StyleSheet.create({
   headerBlock: {
     gap: space['3'],
-    marginBottom: space['3'],
   },
-  masthead: {
-    gap: space['2'],
-  },
-  kickerRow: {
+  mastheadRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
-  },
-  kickerText: {
-    flex: 1,
-    fontSize: 11,
-    lineHeight: 15,
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-  },
-  statPillsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space['2'],
-    marginTop: space['1'],
-  },
-  statPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: space['2'],
-    paddingVertical: 4,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.sm,
-  },
-  explainerCard: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.none,
-  },
-  explainerToggle: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['2'],
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: space['2'],
   },
-  explainerTitleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['2'],
-  },
-  explainerTitleText: {
+  mastheadText: {
     flex: 1,
     gap: 2,
   },
-  explainerBody: {
+  methodChip: {
+    minHeight: 36,
     paddingHorizontal: space['3'],
-    paddingBottom: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+  },
+  explainerPanel: {
+    padding: space['3'],
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.none,
     gap: space['3'],
   },
   legendRow: {
@@ -1334,62 +1252,62 @@ const styles = StyleSheet.create({
   controlsBlock: {
     gap: space['2'],
   },
-  lensControlRow: {
-    alignItems: 'flex-start',
-  },
-  horizontalPills: {
+  controlStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['2'],
-    paddingVertical: 2,
   },
-  sortIconLead: {
-    width: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  controlPill: {
-    minHeight: 34,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
+  compactTrigger: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['2'],
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    gap: 4,
+  },
+  compactTriggerText: {
+    flexShrink: 1,
+  },
+  lensPill: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   resultsMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: MIN_TOUCH_TARGET,
+    gap: space['2'],
+    minHeight: 28,
   },
-  cardSeparator: {
-    height: space['3'],
+  ledgerTopRule: {
+    height: 2,
+    width: '100%',
   },
-  card: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderTopWidth: 2,
-    borderRadius: radius.none,
-    padding: space['3'],
-    gap: space['3'],
+  rowWrap: {
+    paddingVertical: space['3'],
   },
-  cardHeaderRow: {
+  rowMain: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: space['2'],
   },
-  identityPressable: {
+  rowBodyPressable: {
     flex: 1,
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: space['3'],
     minHeight: MIN_TOUCH_TARGET,
   },
   portraitFrame: {
-    width: 52,
-    height: 64,
+    width: 44,
+    height: 56,
     borderRadius: radius.none,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
@@ -1397,112 +1315,116 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  fallbackNumeral: {
+  rowIdentity: {
+    flex: 1,
+    gap: 3,
+  },
+  rowMeta: {
+    fontSize: 11,
+    lineHeight: 14,
     fontVariant: ['tabular-nums'],
   },
-  identityText: {
-    flex: 1,
+  rowName: {
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  microRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    marginTop: 2,
+  },
+  microStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 2,
   },
-  ordinalLine: {
+  microSeg: {
+    width: 6,
+    height: 4,
+  },
+  rowCountText: {
     fontSize: 11,
-    lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    lineHeight: 14,
     fontVariant: ['tabular-nums'],
   },
-  scorePlate: {
-    minWidth: 74,
-    minHeight: 64,
-    paddingHorizontal: space['2'],
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderRadius: radius.none,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    flexShrink: 0,
-  },
-  scorePlateNum: {
-    fontVariant: ['tabular-nums'],
-  },
-  barTrack: {
-    width: '100%',
-    height: 5,
+  enslavementInline: {
     flexDirection: 'row',
-    overflow: 'hidden',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 1,
   },
-  barFill: {
-    height: '100%',
+  enslavementInlineText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '600',
+  },
+  matchLine: {
+    marginTop: 2,
+  },
+  rowScoreCol: {
+    minWidth: 56,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['1'],
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 1,
+    borderRadius: radius.sm,
+  },
+  rowScoreNum: {
+    fontVariant: ['tabular-nums'],
   },
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 2,
   },
   splitNum: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 10,
+    lineHeight: 13,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
-  enslavementPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['2'],
-    paddingHorizontal: space['2'],
-    paddingVertical: 6,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderLeftWidth: 3,
-  },
-  enslavementText: {
-    flex: 1,
-  },
-  vectorRibbon: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space['1'],
-  },
-  vectorCell: {
-    width: '23.8%',
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: 4,
-    paddingVertical: 5,
-    borderRadius: radius.sm,
+  chevronCol: {
+    paddingLeft: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
   },
-  vectorCellTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  pickerSheet: {
+    flex: 1,
   },
-  vectorCellScore: {
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
-  vectorCellLabel: {
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  cardFooter: {
+  pickerHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space['2'],
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  footerAction: {
-    minHeight: 32,
-    paddingHorizontal: space['2'],
-    borderRadius: radius.full,
+  pickerCloseBtn: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickerList: {
+    paddingHorizontal: space['4'],
+  },
+  pickerOption: {
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    gap: space['3'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  evidenceBtn: {
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: space['3'],
+  pickerOptionLead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    flex: 1,
   },
   boldText: {
     fontWeight: '600',

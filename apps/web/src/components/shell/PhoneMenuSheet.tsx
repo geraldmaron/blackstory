@@ -151,11 +151,8 @@ export function PhoneMenuSheet({
 
         <footer className="ds-menu-sheet__foot">
           <div className="ds-menu-sheet__util">
-            <Link prefetch={false} href="/sources" onClick={onClose}>
-              Sources
-            </Link>
             <Link prefetch={false} href="/corrections" onClick={onClose}>
-              Corrections
+              Report an error
             </Link>
             <Link prefetch={false} href="/submit" onClick={onClose}>
               Submit a lead

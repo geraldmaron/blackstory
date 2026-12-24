@@ -1,37 +1,59 @@
 /**
- * Native Memorial: names-forward alphabetical list with optional entity/map links.
- * Dignity first; incomplete by design. No sensational framing or score-like counters (P-01).
+ * Native Memorial: Still, flat-matte handwritten remembrance ledger on Deep Obsidian (`#0A0908`),
+ * matching `/memorial` on the web identically.
+ *
+ * Zero repeating wallpaper tiles, zero rotating focal spotlight, zero "Hold a light" or ember
+ * gimmicks, zero approximate map pins. Every documented person stands on equal footing in their
+ * synchronized calm handwriting face with their year and place.
  */
 import { memo, useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
+  TextInput,
   View,
   type ListRenderItemInfo,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import {
   Button,
-  Divider,
   EmptyState,
-  LedgerRow,
-  LedgerSectionLabel,
-  NavIcon,
-  Notice,
-  ScreenCanvas,
-  SearchField,
+  MIN_TOUCH_TARGET,
   Text,
+  memorialHandFont,
+  nightStage,
+  radius,
   screenScrollInsets,
   space,
+  themeColors,
 } from '@/ui';
-import { openExternalMaps } from '@/features/entity/maps-handoff';
 import { useDebouncedValue } from '@/features/search/debounce';
-import { MEMORIAL_ACTIONS, MEMORIAL_BODY, MEMORIAL_LIST } from './memorial-copy';
-import { MemorialWallBand } from './MemorialWallBand';
+import { triggerLightImpact } from '@/lib/haptics';
+import {
+  MEMORIAL_ACTIONS,
+  MEMORIAL_CONTENT_NOTE,
+  MEMORIAL_HELD_MESSAGE_LINES,
+  MEMORIAL_INTRO,
+  MEMORIAL_LIST,
+  MEMORIAL_PROVENANCE,
+} from './memorial-copy';
 import { filterMemorialNames, listMemorialNames } from './catalog';
 import type { MemorialNameEntry } from './types';
+
+const LEDGER = {
+  bg: nightStage.ink,
+  inputBg: nightStage.glassDeep,
+  ink: themeColors.dark.ink,
+  inkMuted: themeColors.dark.inkMuted,
+  sand: nightStage.sand,
+  rule: themeColors.dark.border,
+  ruleStrong: themeColors.dark.borderControl,
+  pressed: nightStage.glass,
+} as const;
 
 const SEARCH_DEBOUNCE_MS = 150;
 
@@ -42,69 +64,97 @@ export function memorialKeyboardAvoidingBehavior(
 }
 
 function memorialKeyExtractor(item: MemorialNameEntry): string {
-  return item.name;
+  return item.id ?? `${item.name}|${item.year ?? ''}|${item.placeLabel ?? ''}`;
 }
 
-function MemorialRowSeparator() {
-  return <Divider style={styles.divider} />;
+function LedgerRowSeparator() {
+  return <View style={styles.separator} />;
 }
 
 type MemorialNameRowProps = {
   readonly row: MemorialNameEntry;
   readonly onOpenEntity: (entityId: string) => void;
-  readonly onOpenMaps: (row: MemorialNameEntry) => void;
 };
 
 const MemorialNameRow = memo(function MemorialNameRow({
   row,
   onOpenEntity,
-  onOpenMaps,
 }: MemorialNameRowProps) {
   const entityId = row.entityId;
   const hasEntity = Boolean(entityId);
-  const hasMaps =
-    typeof row.lat === 'number' &&
-    typeof row.lng === 'number' &&
-    Number.isFinite(row.lat) &&
-    Number.isFinite(row.lng);
-  const meta = [row.placeLabel, hasEntity ? 'Linked record' : undefined]
+  const meta = [
+    row.year !== undefined ? String(row.year) : undefined,
+    row.placeLabel,
+    hasEntity ? 'Archive record' : undefined,
+  ]
     .filter(Boolean)
     .join(' · ');
+  const handFamily = memorialHandFont(row.name);
+
+  const inner = (
+    <View style={styles.nameRowInner}>
+      <View style={styles.nameCopy}>
+        <Text
+          variant="editorial"
+          style={[styles.handwrittenName, { fontFamily: handFamily }]}
+          numberOfLines={2}
+        >
+          {row.name}
+        </Text>
+        {meta ? (
+          <Text variant="caption" style={styles.metaText} numberOfLines={2}>
+            {meta}
+          </Text>
+        ) : null}
+        {row.alternateNote ? (
+          <Text variant="caption" style={styles.altText} numberOfLines={2}>
+            {row.alternateNote}
+          </Text>
+        ) : null}
+      </View>
+      {hasEntity ? (
+        <Ionicons
+          name="chevron-forward"
+          size={16}
+          color={LEDGER.sand}
+          accessibilityElementsHidden
+        />
+      ) : null}
+    </View>
+  );
+
+  if (entityId) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${row.name}.${meta ? ` ${meta}.` : ''} Opens linked archive record.`}
+        onPress={() => {
+          triggerLightImpact();
+          onOpenEntity(entityId);
+        }}
+        style={({ pressed }) => [
+          styles.nameRow,
+          pressed ? styles.nameRowPressed : undefined,
+        ]}
+      >
+        {inner}
+      </Pressable>
+    );
+  }
 
   return (
-    <View style={styles.nameBlock}>
-      <LedgerRow
-        title={row.name}
-        slug={meta || undefined}
-        summary={row.locationLabel}
-        leading={<NavIcon name="memorial" size={20} />}
-        showChevron={hasEntity}
-        showDivider={false}
-        onPress={entityId ? () => onOpenEntity(entityId) : undefined}
-        accessibilityLabel={
-          hasEntity
-            ? `${row.name}. Opens linked place record.`
-            : `${row.name}. Name on the memorial list.`
-        }
-      />
-      {hasMaps ? (
-        <View style={styles.rowActions}>
-          <Button
-            label={MEMORIAL_ACTIONS.openMaps}
-            variant="ghost"
-            density="compact"
-            onPress={() => onOpenMaps(row)}
-            accessibilityHint="Opens the stored public-precision location in Maps"
-          />
-        </View>
-      ) : null}
+    <View
+      accessible
+      accessibilityLabel={`${row.name}.${meta ? ` ${meta}.` : ''}`}
+      style={styles.nameRow}
+    >
+      {inner}
     </View>
   );
 });
 
 export function MemorialScreen() {
   const [draft, setDraft] = useState('');
-  const [mapsNotice, setMapsNotice] = useState<string | undefined>(undefined);
   const allNames = useMemo(() => listMemorialNames(), []);
   const debouncedDraft = useDebouncedValue(draft, SEARCH_DEBOUNCE_MS);
   const activeQuery = draft.trim() === '' ? '' : debouncedDraft;
@@ -118,69 +168,90 @@ export function MemorialScreen() {
     router.push(`/entity/${entityId}` as never);
   }, []);
 
-  const handleOpenMaps = useCallback((row: MemorialNameEntry) => {
-    if (typeof row.lat !== 'number' || typeof row.lng !== 'number') return;
-    setMapsNotice(undefined);
-    void openExternalMaps({
-      lat: row.lat,
-      lng: row.lng,
-      ...(row.locationLabel || row.name ? { label: row.locationLabel ?? row.name } : {}),
-    }).then((result) => {
-      if (result !== 'opened') {
-        setMapsNotice('Could not open Maps. Check that a maps app is available and try again.');
-      }
-    });
-  }, []);
-
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<MemorialNameEntry>) => (
-      <MemorialNameRow row={item} onOpenEntity={handleOpenEntity} onOpenMaps={handleOpenMaps} />
+      <MemorialNameRow row={item} onOpenEntity={handleOpenEntity} />
     ),
-    [handleOpenEntity, handleOpenMaps],
+    [handleOpenEntity],
   );
 
-  // Pass React elements (not inline component functions) so FlatList reconciles
-  // the SearchField in place and the TextInput keeps focus while typing.
   const listHeader = useMemo(
     () => (
       <View style={styles.header}>
-        <MemorialWallBand names={allNames} />
-
-        <View style={styles.section}>
-          {MEMORIAL_BODY.map((paragraph) => (
-            <Text key={paragraph.slice(0, 32)} variant="body" colorRole="inkMuted">
-              {paragraph}
-            </Text>
-          ))}
-          <Text variant="caption" colorRole="inkMuted">
-            {MEMORIAL_LIST.seedNote}
+        <View style={styles.opening}>
+          <Text variant="display" isHeading style={styles.title}>
+            {MEMORIAL_INTRO.title}
           </Text>
+          <View style={styles.heldLines}>
+            {MEMORIAL_HELD_MESSAGE_LINES.map((line) => (
+              <Text key={line} variant="editorial" style={styles.heldLine}>
+                {line}
+              </Text>
+            ))}
+          </View>
+          <View style={styles.contentNote} accessible accessibilityLabel="Content note">
+            <Text variant="caption" style={styles.noteText}>
+              {MEMORIAL_CONTENT_NOTE}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.section}>
-          <LedgerSectionLabel ruleAbove meta={searchMeta}>
-            {MEMORIAL_LIST.title}
-          </LedgerSectionLabel>
-          <Text variant="caption" colorRole="inkMuted">
+        <View style={styles.finderSection}>
+          <View style={styles.sectionLabelRow}>
+            <Text variant="meta" style={styles.sectionKicker}>
+              {MEMORIAL_LIST.title}
+            </Text>
+            {searchMeta ? (
+              <Text variant="caption" style={styles.searchMeta}>
+                {searchMeta}
+              </Text>
+            ) : null}
+          </View>
+          <Text variant="caption" style={styles.ledeText}>
             {MEMORIAL_LIST.lede}
           </Text>
-          <SearchField
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={MEMORIAL_LIST.searchPlaceholder}
-            accessibilityLabel="Search memorial names"
-            maxLength={120}
-            autoCapitalize="words"
-          />
+
+          <View style={styles.searchWrap}>
+            <Ionicons
+              name="search"
+              size={16}
+              color={LEDGER.inkMuted}
+              accessibilityElementsHidden
+            />
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={MEMORIAL_LIST.searchPlaceholder}
+              placeholderTextColor={LEDGER.inkMuted}
+              accessibilityLabel="Search memorial names"
+              maxLength={120}
+              autoCapitalize="words"
+              returnKeyType="search"
+              style={styles.searchInput}
+              testID="memorial-search-input"
+            />
+            {draft.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setDraft('')}
+                style={styles.clearBtn}
+              >
+                <Ionicons name="close-circle" size={18} color={LEDGER.inkMuted} />
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </View>
     ),
-    [allNames, draft, searchMeta],
+    [draft, searchMeta],
   );
 
   const listEmpty = useMemo(
     () => (
-      <EmptyState compact title={MEMORIAL_LIST.emptyTitle} description={MEMORIAL_LIST.emptyBody} />
+      <View style={styles.emptyWrap}>
+        <EmptyState compact title={MEMORIAL_LIST.emptyTitle} description={MEMORIAL_LIST.emptyBody} />
+      </View>
     ),
     [],
   );
@@ -188,38 +259,46 @@ export function MemorialScreen() {
   const listFooter = useMemo(
     () => (
       <View style={styles.footer}>
-        <View style={styles.section}>
-          <LedgerSectionLabel ruleAbove>Keep this list honest</LedgerSectionLabel>
-          <Text variant="caption" colorRole="inkMuted">
+        <View style={styles.footerRule} />
+        <View style={styles.footerCopy}>
+          <Text variant="caption" style={styles.noteText}>
             {MEMORIAL_LIST.note}
+          </Text>
+          <Text variant="caption" style={styles.noteText}>
+            {MEMORIAL_LIST.standaloneNote}
+          </Text>
+          <Text variant="caption" style={styles.provenanceText}>
+            {MEMORIAL_PROVENANCE}
           </Text>
           <View style={styles.actions}>
             <Button
-              label={MEMORIAL_ACTIONS.methodology}
-              variant="secondary"
-              density="compact"
-              onPress={() => router.push('/methodology')}
-            />
-            <Button
               label={MEMORIAL_ACTIONS.submit}
-              variant="ghost"
+              variant="secondary"
               density="compact"
               onPress={() => router.push('/submit' as never)}
               accessibilityHint={MEMORIAL_ACTIONS.submitHint}
             />
+            <Button
+              label="Contact Gerald"
+              variant="ghost"
+              density="compact"
+              onPress={() => router.push('/support' as never)}
+            />
+            <Button
+              label={MEMORIAL_ACTIONS.methodology}
+              variant="ghost"
+              density="compact"
+              onPress={() => router.push('/methodology')}
+            />
           </View>
         </View>
-
-        {mapsNotice ? (
-          <Notice tone="info" title="Maps unavailable" description={mapsNotice} />
-        ) : null}
       </View>
     ),
-    [mapsNotice],
+    [],
   );
 
   return (
-    <ScreenCanvas edges={['left', 'right', 'bottom']}>
+    <View style={styles.screenRoot} testID="memorial-ledger-root">
       <KeyboardAvoidingView
         style={styles.keyboardAvoiding}
         behavior={memorialKeyboardAvoidingBehavior()}
@@ -231,7 +310,7 @@ export function MemorialScreen() {
           data={names}
           keyExtractor={memorialKeyExtractor}
           renderItem={renderItem}
-          ItemSeparatorComponent={MemorialRowSeparator}
+          ItemSeparatorComponent={LedgerRowSeparator}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={listEmpty}
           ListFooterComponent={listFooter}
@@ -244,42 +323,158 @@ export function MemorialScreen() {
           automaticallyAdjustKeyboardInsets
         />
       </KeyboardAvoidingView>
-    </ScreenCanvas>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    backgroundColor: LEDGER.bg,
+  },
   keyboardAvoiding: {
     flex: 1,
   },
   content: {
     paddingHorizontal: screenScrollInsets.paddingHorizontal,
     paddingTop: screenScrollInsets.paddingTop,
-    paddingBottom: screenScrollInsets.paddingBottom,
+    paddingBottom: screenScrollInsets.paddingBottom + space['6'],
   },
   header: {
-    gap: space['3'],
+    gap: space['5'],
     marginBottom: space['2'],
   },
-  footer: {
-    gap: space['3'],
-    marginTop: space['3'],
+  opening: {
+    gap: space['4'],
+    paddingTop: space['2'],
   },
-  section: {
+  title: {
+    color: LEDGER.ink,
+  },
+  heldLines: {
+    gap: 2,
+  },
+  heldLine: {
+    color: LEDGER.ink,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  contentNote: {
+    borderLeftWidth: 2,
+    borderLeftColor: LEDGER.sand,
+    paddingLeft: space['3'],
+  },
+  noteText: {
+    color: LEDGER.inkMuted,
+    lineHeight: 20,
+  },
+  ledeText: {
+    color: LEDGER.inkMuted,
+    lineHeight: 19,
+  },
+  provenanceText: {
+    color: LEDGER.inkMuted,
+    lineHeight: 19,
+  },
+  finderSection: {
     gap: space['2'],
+    paddingTop: space['4'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: LEDGER.rule,
   },
-  nameBlock: {
-    gap: space['1'],
+  sectionLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  rowActions: {
-    alignItems: 'flex-start',
-    paddingLeft: 36,
+  sectionKicker: {
+    color: LEDGER.sand,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
-  divider: {
-    marginVertical: space['1'],
+  searchMeta: {
+    color: LEDGER.sand,
+  },
+  searchWrap: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderWidth: 1,
+    borderColor: LEDGER.ruleStrong,
+    borderRadius: radius.none,
+    backgroundColor: LEDGER.inputBg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    marginTop: space['1'],
+  },
+  searchInput: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    color: LEDGER.ink,
+    fontSize: 15,
+  },
+  clearBtn: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -space['2'],
+  },
+  nameRow: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    paddingVertical: space['2'],
+  },
+  nameRowPressed: {
+    backgroundColor: LEDGER.pressed,
+  },
+  nameRowInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['3'],
+  },
+  nameCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  handwrittenName: {
+    color: LEDGER.ink,
+    fontSize: 21,
+    lineHeight: 28,
+  },
+  metaText: {
+    color: LEDGER.inkMuted,
+    lineHeight: 18,
+  },
+  altText: {
+    color: LEDGER.inkMuted,
+    fontStyle: 'italic',
+    lineHeight: 18,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: LEDGER.rule,
+  },
+  emptyWrap: {
+    paddingVertical: space['6'],
+  },
+  footer: {
+    gap: space['4'],
+    marginTop: space['6'],
+  },
+  footerRule: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: LEDGER.ruleStrong,
+  },
+  footerCopy: {
+    gap: space['3'],
   },
   actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: space['2'],
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    paddingTop: space['1'],
   },
 });

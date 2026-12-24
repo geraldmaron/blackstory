@@ -1942,6 +1942,19 @@ html:has(.ds-night-near) {
     bottom: auto;
   }
 
+  /* On narrow phones the hero pins near the top so Headline, intro, Primary CTAs, and
+     Direct Entry doors all land cleanly above the fold instead of leaving a 360px void. */
+  .ds-night-scene--hero .ds-night-pin {
+    align-items: flex-start;
+    padding-top: calc(var(--night-bar) + var(--ds-space-4));
+  }
+
+  /* On the home globe route on phones, Near me is already the primary hero button and the top
+     action in the mobile menu, so hide the unlabeled crosshair icon in the narrow top bar. */
+  .ds-bar[data-world='night'][data-globe='true'] .ds-bar__near {
+    display: none;
+  }
+
   .ds-night-pin {
     padding: calc(var(--night-bar) + var(--ds-space-4)) var(--ds-space-2)
       calc(var(--night-bottom) + var(--ds-space-2));

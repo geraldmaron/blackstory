@@ -1,6 +1,7 @@
 /**
- * More tab index: 2x2 featured editorial tiles (Data, Memorial, Inventions & Models, Saved &
- * recent) above clean flat-matte ruled sections on Archive Paper / Obsidian Ink.
+ * More tab index: calm flat-matte editorial ledger with About, Opening, and Contact right at the
+ * top, a quiet obsidian threshold for the National Memorial, personal Saved & recent under Your
+ * Library, and every Collection together in one unbroken list.
  */
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,7 @@ import {
   NavIcon,
   Segmented,
   Text,
+  nightStage,
   radius,
   resolveFontFamily,
   space,
@@ -34,51 +36,7 @@ const APPEARANCE_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
   { id: 'dark', label: 'Dark' },
 ];
 
-type FeaturedTile = {
-  readonly id: string;
-  readonly title: string;
-  readonly kicker: string;
-  readonly icon: NavIconName;
-  readonly route: `/${string}`;
-  readonly accent?: boolean;
-};
-
-const FEATURED_TILES: readonly FeaturedTile[] = [
-  {
-    id: 'data',
-    title: 'Data',
-    kicker: 'Census & figures',
-    icon: 'data',
-    route: '/data',
-    accent: true,
-  },
-  {
-    id: 'memorial',
-    title: 'Memorial',
-    kicker: 'Names, held quietly',
-    icon: 'memorial',
-    route: '/memorial',
-  },
-  {
-    id: 'exhibits',
-    title: 'Inventions & Models',
-    kicker: 'Patents & 3D plates',
-    icon: 'artifact',
-    route: '/exhibits',
-    accent: true,
-  },
-  {
-    id: 'saved',
-    title: 'Saved & recent',
-    kicker: 'On this device',
-    icon: 'time',
-    route: '/saved',
-  },
-];
-
-const FEATURED_TILE_IDS = new Set<string>(FEATURED_TILES.map((t) => t.id));
-
-type QuickDestination = {
+type PrimaryRow = {
   readonly id: string;
   readonly title: string;
   readonly summary: string;
@@ -86,7 +44,18 @@ type QuickDestination = {
   readonly route: `/${string}`;
 };
 
-const QUICK_DESTINATIONS: readonly QuickDestination[] = [
+/**
+ * Top orientation and contact rows: About, Opening, and Contact sit first so visitors never have
+ * to hunt through collections to learn what BlackStory is or reach Gerald.
+ */
+const ESSENTIAL_ROWS: readonly PrimaryRow[] = [
+  {
+    id: 'about',
+    title: 'About BlackStory',
+    summary: 'What this archive is, how it is sourced, and what it will not do',
+    icon: 'about',
+    route: '/about',
+  },
   {
     id: 'opening',
     title: 'Watch the opening',
@@ -96,12 +65,23 @@ const QUICK_DESTINATIONS: readonly QuickDestination[] = [
   },
   {
     id: 'support',
-    title: 'Support & contact',
-    summary: 'Email Gerald, report an error, or get help',
+    title: 'Contact & support',
+    summary: 'Send a message, copy email, or report a correction',
     icon: 'support',
     route: '/support',
   },
 ];
+
+const EXHIBITS_COLLECTION_ROW: MobileMoreRow = {
+  id: 'exhibits',
+  title: 'Inventions & Models',
+  subtitle: 'Historical patents and interactive 3D plates',
+  icon: 'artifact',
+  destination: { kind: 'native', route: '/exhibits' },
+};
+
+/** Rows elevated to dedicated top-level placements so they are never duplicated in sections below. */
+const ELEVATED_ROW_IDS = new Set<string>(['about', 'support', 'memorial']);
 
 function openMoreRow(row: MobileMoreRow) {
   triggerSelectionHaptic();
@@ -122,52 +102,19 @@ export default function MoreScreen() {
 
   return (
     <BrowseScreenShell kicker="BlackStory" title="More">
-      <View style={styles.featuredGrid} testID="more-featured-grid">
-        {FEATURED_TILES.map((tile) => (
-          <Pressable
-            key={tile.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${tile.title}. ${tile.kicker}`}
-            onPress={() => {
-              triggerLightImpact();
-              router.push(tile.route as never);
-            }}
-            testID={`more-tile-${tile.id}`}
-            style={({ pressed }) => [
-              styles.tile,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                borderColor: theme.border,
-                borderTopColor: theme.ink,
-              },
-            ]}
-          >
-            <NavIcon name={tile.icon} size={20} color={theme.accent} />
-            <View style={styles.tileCopy}>
-              <Text variant="title" style={styles.tileTitle} numberOfLines={2}>
-                {tile.title}
-              </Text>
-              <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.tileKicker}>
-                {tile.kicker}
-              </Text>
-            </View>
-          </Pressable>
-        ))}
-      </View>
-
       <View
         accessibilityRole="list"
         testID="more-featured-plate"
         style={[styles.plate, plateThemeStyle]}
       >
-        {QUICK_DESTINATIONS.map((item, index) => (
+        {ESSENTIAL_ROWS.map((item, index) => (
           <LedgerRow
             key={item.id}
             title={item.title}
             summary={item.summary}
-            leading={<NavIcon name={item.icon} size={18} color={theme.inkMuted} />}
+            leading={<NavIcon name={item.icon} size={18} color={theme.accent} />}
             showChevron
-            showDivider={index < QUICK_DESTINATIONS.length - 1}
+            showDivider={index < ESSENTIAL_ROWS.length - 1}
             onPress={() => {
               triggerSelectionHaptic();
               router.push(item.route as never);
@@ -176,13 +123,83 @@ export default function MoreScreen() {
         ))}
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Memorial. Names, held quietly."
+        onPress={() => {
+          triggerLightImpact();
+          router.push('/memorial' as never);
+        }}
+        testID="more-memorial-row"
+        style={({ pressed }) => [
+          styles.memorialRow,
+          {
+            backgroundColor: pressed ? nightStage.glass : nightStage.ink,
+            borderColor: nightStage.glassRim,
+          },
+        ]}
+      >
+        <View style={styles.memorialLeft}>
+          <NavIcon name="memorial" size={18} color={nightStage.sand} />
+          <View style={styles.memorialCopy}>
+            <Text variant="meta" style={[styles.memorialKicker, { color: nightStage.sand }]}>
+              REMEMBRANCE
+            </Text>
+            <Text variant="title" style={[styles.memorialTitle, { color: nightStage.paper }]}>
+              Memorial
+            </Text>
+            <Text variant="caption" style={{ color: nightStage.paperMuted }}>
+              Names, held quietly
+            </Text>
+          </View>
+        </View>
+        <Ionicons
+          name="chevron-forward"
+          size={18}
+          color={nightStage.sand}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      </Pressable>
+
+      <View style={styles.section}>
+        <LedgerSectionLabel ruleAbove meta="On this device" testID="more-section-library">
+          Your Library
+        </LedgerSectionLabel>
+        <View
+          accessibilityRole="list"
+          testID="more-plate-library"
+          style={[styles.plate, plateThemeStyle]}
+        >
+          <LedgerRow
+            title="Saved & recent"
+            summary="Records and chapters you bookmarked or opened"
+            leading={<NavIcon name="time" size={18} color={theme.inkMuted} />}
+            showChevron
+            showDivider={false}
+            onPress={() => {
+              triggerSelectionHaptic();
+              router.push('/saved' as never);
+            }}
+          />
+        </View>
+      </View>
+
       {MOBILE_MORE_SECTIONS.map((section) => {
-        const visibleRows = section.rows.filter((row) => !FEATURED_TILE_IDS.has(row.id));
+        const baseRows = section.rows.filter((row) => !ELEVATED_ROW_IDS.has(row.id));
+        const visibleRows =
+          section.id === 'read'
+            ? [
+                ...baseRows.slice(0, 1),
+                EXHIBITS_COLLECTION_ROW,
+                ...baseRows.slice(1),
+              ]
+            : baseRows;
         if (visibleRows.length === 0) return null;
         return (
           <View key={section.id} style={styles.section}>
             <LedgerSectionLabel ruleAbove meta={section.meta} testID={`more-section-${section.id}`}>
-              {section.title}
+              {section.id === 'trust' ? 'Trust & Method' : section.title}
             </LedgerSectionLabel>
             <View
               accessibilityRole="list"
@@ -245,32 +262,35 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  featuredGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space['2'],
-  },
-  tile: {
-    flexBasis: '48%',
-    flexGrow: 1,
-    minHeight: Math.max(92, MIN_TOUCH_TARGET * 2),
+  memorialRow: {
+    minHeight: MIN_TOUCH_TARGET + space['6'],
     borderWidth: StyleSheet.hairlineWidth,
-    borderTopWidth: 2,
     borderRadius: radius.sm,
-    padding: space['3'],
+    paddingHorizontal: space['4'],
+    paddingVertical: space['3'],
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: space['3'],
   },
-  tileCopy: {
+  memorialLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+  },
+  memorialCopy: {
+    flex: 1,
     gap: 2,
   },
-  tileTitle: {
+  memorialKicker: {
+    letterSpacing: 1.1,
+    fontSize: 10,
+    lineHeight: 14,
+  },
+  memorialTitle: {
     fontFamily: resolveFontFamily('editorial', '500'),
     fontWeight: '500',
-  },
-  tileKicker: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   section: {
     gap: space['2'],

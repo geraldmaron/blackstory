@@ -19,7 +19,7 @@
  * surrounding markup (the plate's own inert `<div>`, the header, the footer) render up front.
  */
 
-import { useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { syncThemeColorMeta } from '@repo/ui';
 import { MapMomentStage } from './map-stage/MapMoment';
@@ -28,6 +28,7 @@ import { NightStage } from './night/NightStage';
 import { OfflineNotice } from './OfflineNotice';
 import { SiteShellFooter } from './SiteShellFooter';
 import { SiteShellHeader } from './SiteShellHeader';
+import { NavigationProgress } from './shell/NavigationProgress';
 import { WorldControls } from './shell/WorldControls';
 
 export type SiteShellProvidersProps = {
@@ -54,6 +55,9 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
     <MapMomentStage>
       <MapStageProvider>
         <div className="ds-shell">
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <SiteShellHeader />
           {/* Straight after the bar: the switches that stop motion come before the content that moves. */}
           <WorldControls memorial={pathname === '/memorial'} />
