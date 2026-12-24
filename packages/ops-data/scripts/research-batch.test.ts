@@ -11,6 +11,7 @@ import {
   passingEntities,
   publishWithFallback,
   recordStagedReadyIds,
+  refusedPacketIds,
   splitByCachedVerdict,
   standingDecisions,
   webCheckHolds,
@@ -203,4 +204,9 @@ test('recordStagedReadyIds deduplicates and preserves order across waves', () =>
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('refused verdicts are named so the cache can drop them', () => {
+  assert.deepEqual([...refusedPacketIds({ refused: [{ packetId: 'a', errors: ['x'] }] })], ['a']);
+  assert.equal(refusedPacketIds({}).size, 0);
 });

@@ -237,6 +237,12 @@ export function splitByCachedVerdict<P extends { packetHash: string }>(
   return { cached, todo };
 }
 
+/** Packets whose verdict the ledger's mechanical check refused. */
+export function refusedPacketIds(dry: Record<string, unknown>): ReadonlySet<string> {
+  const refused = Array.isArray(dry.refused) ? (dry.refused as { packetId?: unknown }[]) : [];
+  return new Set(refused.flatMap((entry) => (entry?.packetId ? [String(entry.packetId)] : [])));
+}
+
 function flag(name: string, fallback?: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
   if (hit) return hit.slice(name.length + 3);
@@ -737,6 +743,21 @@ async function main(): Promise<void> {
       DRY_RUN: '1',
     }),
   );
+  // A refused verdict is malformed (a quote that is not verbatim, say), not a judgment. Left in the
+  // cache it would be reused, and refused again, on every later run.
+  const refusedIds = refusedPacketIds(dry);
+  if (refusedIds.size > 0) {
+    writeFileSync(
+      cacheFile,
+      jsonlIfPresent(cacheFile)
+        .filter((verdict) => !refusedIds.has(String(verdict.packetId)))
+        .map((verdict) => `${JSON.stringify(verdict)}\n`)
+        .join(''),
+    );
+    console.log(
+      `Dropped ${refusedIds.size} refused verdict(s) from the cache: ${JSON.stringify(dry.refused)}`,
+    );
+  }
   const { passing, held: heldWhy } = passingEntities(
     packetList,
     verdictPacketIds,
