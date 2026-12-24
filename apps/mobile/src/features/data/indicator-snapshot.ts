@@ -1,7 +1,6 @@
 /**
- * Verified Phase 1 indicator snapshot for mobile `/data` — values match
- * `DATA_PAGE_INDICATOR_FIXTURE_BUNDLE` in `@repo/domain` statistics (wealth 2026-12-10, the rest
- * 2026-07-22).
+ * Verified indicator snapshot for mobile `/data`: values match
+ * `DATA_PAGE_INDICATOR_FIXTURE_BUNDLE` in `@repo/domain` statistics (verified 2026-12-23).
  * Bundled because mobile cannot import domain and api-public has no `/v1/data` yet.
  */
 import type { DataCensusTimeline, DataIndicatorBundle, DataPageModel } from './types';
@@ -11,9 +10,20 @@ const FEDERAL_RESERVE_SCF = {
   url: 'https://www.federalreserve.gov/econres/scfindex.htm',
 } as const;
 
+const FEDERAL_RESERVE_SCF_MEDIANS = {
+  label: 'Federal Reserve, Survey of Consumer Finances, medians by race and ethnicity (data file)',
+  url: 'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv',
+} as const;
+
 const BJS_NPS = {
   label: 'Bureau of Justice Statistics, National Prisoner Statistics',
   url: 'https://bjs.ojp.gov/data-collection/national-prisoner-statistics-nps-program',
+} as const;
+
+const BJS_PRISONERS_TABLE_6 = {
+  label:
+    'Bureau of Justice Statistics, Prisoners in 2023 - Statistical Tables (NCJ 310197), Table 6',
+  url: 'https://bjs.ojp.gov/document/p23st.zip',
 } as const;
 
 const CENSUS_HISTORICAL_HOUSING = {
@@ -100,7 +110,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     comparison: { label: 'White non-Hispanic families', value: 332_120, unit: 'usd' },
     ratioLabel: 'White-to-Black wealth ratio',
     ratioValue: 9.1,
-    sources: [FEDERAL_RESERVE_SCF],
+    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
   },
   imprisonmentComparison: {
     id: 'justice-bjs-imprisonment-nation',
@@ -113,7 +123,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     comparison: { label: 'White adults', value: 231, unit: 'per_100k' },
     ratioLabel: 'Black-to-White rate ratio',
     ratioValue: 5.3,
-    sources: [BJS_NPS],
+    sources: [BJS_NPS, BJS_PRISONERS_TABLE_6],
   },
   // Six benchmark years in the strip; all 32 primary-verified rows (1900-2025) in View table.
   nationalHomeownership: {
@@ -175,7 +185,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% from FY2016 to FY2024).',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% in reported years from FY2016 to FY2024; FY2019 share not transcribed).',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     series: [
@@ -210,7 +220,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'health-nchs-life-expectancy-nation',
     title: 'Life expectancy at birth, 1900 to 2024',
     caption:
-      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black figure through 1960 is the one for everyone who was not White. From 2018 both figures are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. Six of those years are shown.',
+      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black figure through 1960 is the one for everyone who was not White. From 2018 both figures are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. Six benchmark years from the full agency series are shown.',
     geographyLabel: 'United States',
     unit: 'years',
     series: [
@@ -231,7 +241,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'health-nchs-infant-mortality-nation',
     title: 'Infant mortality, 1915 to 2024',
     caption:
-      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race. Six of those years are shown.',
+      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race. Six benchmark years from the full agency series are shown.',
     geographyLabel: 'United States',
     unit: 'per_1k',
     series: [
@@ -252,7 +262,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'work-bls-unemployment-nation',
     title: 'Unemployment rate, 1972 to 2025',
     caption:
-      'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. Both Black and White series include people of Hispanic origin (unlike the non-Hispanic White series in the poverty and income figures below). The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown. Six of those years are shown.',
+      'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. Both Black and White series include people of Hispanic origin (unlike the non-Hispanic White series in the poverty and income figures below). The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown. Six benchmark years from the full agency series are shown.',
     geographyLabel: 'United States',
     unit: 'percent',
     series: [
@@ -273,7 +283,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'work-census-poverty-nation',
     title: 'Poverty rate, 1973 to 2025',
     caption:
-      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. The figure starts in 1973, the first year with a White non-Hispanic rate. The Black column changes from 'Black' to 'Black alone' in 2002. Six of those years are shown.",
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. The figure starts in 1973, the first year with a White non-Hispanic rate. The Black column changes from 'Black' to 'Black alone' in 2002. Six benchmark years from the full agency series are shown.",
     geographyLabel: 'United States',
     unit: 'percent',
     series: [
@@ -294,7 +304,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     id: 'work-census-median-income-nation',
     title: 'Median household income, 1972 to 2025',
     caption:
-      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. The figure starts in 1972, the first year with a White non-Hispanic median. The Black column changes from 'Black' to 'Black alone' in 2002. Six of those years are shown.",
+      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. The figure starts in 1972, the first year with a White non-Hispanic median. The Black column changes from 'Black' to 'Black alone' in 2002. Six benchmark years from the full agency series are shown.",
     geographyLabel: 'United States',
     unit: 'usd',
     series: [

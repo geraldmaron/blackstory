@@ -25,7 +25,7 @@ const SVG_H = 188;
 const LANE_H = 114;
 const PRES_LANE_H = 44;
 const PAD_L = 76;
-const PAD_R = 148;
+const PAD_R = 172;
 const PAD_T = 22;
 const PAD_B = 26;
 const PLOT_W = SVG_W - PAD_L - PAD_R;
@@ -120,13 +120,41 @@ function shortLawTag(title: string): string {
   return short.length > 14 ? `${short.slice(0, 13)}.` : short;
 }
 
-function endTag(label: string): string {
-  const first = label.split(' ')[0] ?? label;
-  if (first.toLowerCase() === 'white-to-black') return 'Ratio';
-  return first;
+function niceUpperBound(raw: number): number {
+  if (!Number.isFinite(raw) || raw <= 0) return 1;
+  const padded = raw * 1.06;
+  const mag = 10 ** Math.floor(Math.log10(padded));
+  const norm = padded / mag;
+  const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  const step = steps.find((s) => s >= norm) ?? 10;
+  return Number((step * mag).toPrecision(6));
 }
 
-function formatTrackReadout(track: ExplorerTrack, focusYear: number): string {
+function niceLowerBound(raw: number): number {
+  if (!Number.isFinite(raw) || raw >= 0) return 0;
+  return -niceUpperBound(Math.abs(raw));
+}
+
+function endTag(label: string): string {
+  const lower = label.toLowerCase();
+  if (lower.includes('enslaved')) return 'Enslaved (% US)';
+  if (lower.includes('white-to-black')) return 'Ratio';
+  if (lower.includes('white / white')) return 'White/NH';
+  if (lower.includes('white') && lower.includes('non-hispanic')) return 'White NH';
+  if (lower.includes('black share')) return 'Black (% US)';
+  if (lower.startsWith('black')) return 'Black';
+  if (lower.startsWith('white')) return 'White';
+  if (lower.startsWith('crack')) return 'Crack';
+  if (lower.startsWith('powder')) return 'Powder';
+  return label.length > 14 ? `${label.slice(0, 13)}.` : label;
+}
+
+function formatTrackReadout(
+  track: ExplorerTrack,
+  focusYear: number,
+  effectiveMode: ChartMode,
+  indexBaseYear?: number,
+): string {
   if (focusYear < track.startYear || focusYear > track.endYear) {
     return `Not measured in ${focusYear} (${track.startYear}-${track.endYear})`;
   }
@@ -135,17 +163,57 @@ function formatTrackReadout(track: ExplorerTrack, focusYear: number): string {
   if (!pt) return 'No observation';
   const primary = track.series[0];
   const comparison = track.series.find((s) => s.role === 'comparison');
+  const secondary = track.series.find((s) => s.role === 'secondary');
   const pVal = primary ? pt.values[primary.id] : undefined;
   const cVal = comparison ? pt.values[comparison.id] : undefined;
+  const sVal = secondary ? pt.values[secondary.id] : undefined;
   const yrPrefix = exact ? `${pt.year}` : `Nearest ${pt.year}`;
 
+  if (effectiveMode === 'indexed' && indexBaseYear !== undefined && primary) {
+    if (pt.year < indexBaseYear) {
+      return `${yrPrefix}: before ${indexBaseYear} index base`;
+    }
+    const basePt = track.points.find((q) => q.year === indexBaseYear);
+    const baseA = basePt?.values[primary.id];
+    const baseB = comparison ? basePt?.values[comparison.id] : undefined;
+    if (typeof pVal === 'number' && typeof baseA === 'number' && baseA > 0) {
+      const idxA = Math.round((pVal / baseA) * 100);
+      if (typeof cVal === 'number' && typeof baseB === 'number' && baseB > 0 && comparison) {
+        const idxB = Math.round((cVal / baseB) * 100);
+        return `${yrPrefix} (${indexBaseYear}=100): ${endTag(primary.label)} ${idxA} vs ${endTag(comparison.label)} ${idxB}`;
+      }
+      return `${yrPrefix} (${indexBaseYear}=100): ${endTag(primary.label)} ${idxA}`;
+    }
+  }
+
   if (typeof pVal === 'number' && typeof cVal === 'number' && primary && comparison) {
-    const gap = Math.abs(cVal - pVal);
-    const gapStr =
+    const signedGap = track.adverseDirection === 'higher_is_worse' ? pVal - cVal : cVal - pVal;
+    const absGap = Math.abs(signedGap);
+    const magStr =
       track.unit === 'percent'
-        ? `${Number(gap.toFixed(1))} pp gap`
-        : `${formatAxisBound(gap, track.unit, 'absolute')} gap`;
-    return `${yrPrefix}: ${endTag(primary.label)} ${formatAxisBound(pVal, track.unit, 'absolute')} vs ${endTag(comparison.label)} ${formatAxisBound(cVal, track.unit, 'absolute')} (${gapStr})`;
+        ? `${Number(absGap.toFixed(1))} pp`
+        : formatAxisBound(absGap, track.unit, 'absolute');
+    const dirStr =
+      signedGap === 0
+        ? '0 gap'
+        : signedGap > 0
+          ? effectiveMode === 'gap'
+            ? `+${magStr} adverse gap`
+            : `${magStr} gap`
+          : `${endTag(primary.label)} ahead by ${magStr}`;
+    return `${yrPrefix}: ${endTag(primary.label)} ${formatAxisBound(pVal, track.unit, 'absolute')} vs ${endTag(comparison.label)} ${formatAxisBound(cVal, track.unit, 'absolute')} (${dirStr})`;
+  }
+  if (
+    effectiveMode === 'gap' &&
+    primary &&
+    comparison &&
+    typeof pVal === 'number' &&
+    typeof cVal !== 'number'
+  ) {
+    return `${yrPrefix}: gap not available (${endTag(primary.label)} ${formatAxisBound(pVal, track.unit, 'absolute')}; no comparison reading)`;
+  }
+  if (typeof pVal === 'number' && typeof sVal === 'number' && primary && secondary) {
+    return `${yrPrefix}: ${endTag(primary.label)} ${formatAxisBound(pVal, track.unit, 'absolute')} (${endTag(secondary.label)} ${formatAxisBound(sVal, track.unit, 'absolute')})`;
   }
   if (typeof pVal === 'number') {
     return `${yrPrefix}: ${formatDataPageValue(pVal, track.unit)}`;
@@ -547,12 +615,14 @@ export function DataConditionsExplorer({
               const inWindow = track.points.filter(
                 (pt) => pt.year >= windowStart && pt.year <= windowEnd,
               );
-              const pts = inWindow.length >= 2 ? inWindow : track.points;
+              const pts = inWindow;
+              const hasWindowData = pts.length > 0;
 
-              // In indexed mode, require a single shared base year where every plotted series has a
-              // positive value so two lines are never indexed to 100 in different years (or divided by 0).
+              // In indexed mode, require a single shared base year inside the active window where
+              // every plotted series has a positive value so two lines never index to 100 on
+              // different years (or divide by 0).
               const sharedIndexBase =
-                chartMode === 'indexed'
+                chartMode === 'indexed' && hasWindowData
                   ? pts.find((q) => {
                       const pv = q.values[primary.id];
                       const cv = comparison ? q.values[comparison.id] : undefined;
@@ -612,27 +682,22 @@ export function DataConditionsExplorer({
               ]);
               const rawMin = nums.length > 0 ? Math.min(...nums) : 0;
               const rawMax = nums.length > 0 ? Math.max(...nums) : 100;
-              const pad = (rawMax - rawMin) * 0.1 || 1;
-              // Zero-anchored y-axis in absolute and gap modes so slopes and gaps are never inflated.
+              // Zero-anchored clean bounds in absolute and gap modes; axis labels always print the
+              // exact scale top/bottom (yMax/yMin) so gridlines and plotted points never disagree.
               const yMin =
                 effectiveMode === 'gap'
-                  ? Math.min(0, rawMin)
+                  ? niceLowerBound(rawMin)
                   : effectiveMode === 'indexed'
-                    ? Math.max(0, rawMin - pad)
-                    : Math.min(0, rawMin);
+                    ? Math.max(0, Math.floor((rawMin * 0.9) / 10) * 10)
+                    : niceLowerBound(rawMin);
               const yMax =
                 effectiveMode === 'gap'
-                  ? Math.max(1, rawMax * 1.15)
+                  ? niceUpperBound(Math.max(1, rawMax))
                   : effectiveMode === 'indexed'
-                    ? Math.max(110, rawMax + pad)
-                    : rawMax + pad;
-              const axisTopLabel = effectiveMode === 'gap' ? yMax : rawMax;
-              const axisBotLabel =
-                effectiveMode === 'gap'
-                  ? Math.min(0, rawMin)
-                  : effectiveMode === 'indexed'
-                    ? rawMin
-                    : Math.min(0, rawMin);
+                    ? niceUpperBound(Math.max(110, rawMax))
+                    : niceUpperBound(rawMax);
+              const axisTopLabel = yMax;
+              const axisBotLabel = yMin;
               const valToY = (v: number) =>
                 PAD_T + PLOT_H - ((v - yMin) / Math.max(0.001, yMax - yMin)) * PLOT_H;
 
@@ -684,14 +749,28 @@ export function DataConditionsExplorer({
               const lastB = bLinePts.at(-1);
               const focusX = yearToX(focusYear, windowStart, windowEnd);
 
-              const visibleAnnotations: (typeof track.annotations)[number][] = [];
-              let lastAnnX = -Infinity;
-              for (const ann of track.annotations) {
-                if (ann.year < windowStart || ann.year > windowEnd) continue;
-                const ax = yearToX(ann.year, windowStart, windowEnd);
-                if (ax - lastAnnX < 120) continue;
-                visibleAnnotations.push(ann);
-                lastAnnX = ax;
+              const visibleBreaks = track.breaks.filter(
+                (b) => b.endYear >= windowStart && b.startYear <= windowEnd,
+              );
+
+              const visibleAnnotations: {
+                readonly year: number;
+                readonly label: string;
+                readonly alignEnd: boolean;
+              }[] = [];
+              if (effectiveMode === 'absolute' && hasWindowData) {
+                let lastAnnRight = -Infinity;
+                for (const ann of track.annotations) {
+                  if (ann.year < windowStart || ann.year > windowEnd) continue;
+                  const ax = yearToX(ann.year, windowStart, windowEnd);
+                  const estW = ann.label.length * 6.8 + 8;
+                  const alignEnd = ax + 4 + estW > SVG_W - PAD_R;
+                  const annLeft = alignEnd ? ax - 4 - estW : ax + 4;
+                  const annRight = alignEnd ? ax - 4 : ax + 4 + estW;
+                  if (annLeft < PAD_L || annLeft < lastAnnRight + 10) continue;
+                  visibleAnnotations.push({ ...ann, alignEnd });
+                  lastAnnRight = annRight;
+                }
               }
 
               let aEndY = lastA && typeof lastA.a === 'number' ? valToY(lastA.a) : undefined;
@@ -718,20 +797,40 @@ export function DataConditionsExplorer({
               // Built-in Du Bois zoomed inset when a short-span modern series (e.g. D-27 2018-2023)
               // occupies < 18% of the synchronized window and has ample quiet space on the left.
               const showZoomInset =
+                hasWindowData &&
                 preGapEnd !== undefined &&
                 preGapWidth > 360 &&
                 aLinePts.length >= 2 &&
                 (track.endYear - track.startYear) / Math.max(1, windowEnd - windowStart) < 0.18;
 
-              const insetX = PAD_L + 16;
-              const insetY = PAD_T + 10;
-              const insetW = 310;
-              const insetH = PLOT_H - 20;
+              const insetX = PAD_L + 14;
+              const insetY = PAD_T + 8;
+              const insetW = 368;
+              const insetH = PLOT_H - 16;
               const insetSpan = Math.max(1, track.endYear - track.startYear);
               const insetToX = (yr: number) =>
-                insetX + 18 + ((yr - track.startYear) / insetSpan) * (insetW - 96);
+                insetX + 64 + ((yr - track.startYear) / insetSpan) * (insetW - 208);
               const insetToY = (v: number) =>
-                insetY + insetH - 16 - ((v - yMin) / Math.max(0.001, yMax - yMin)) * (insetH - 34);
+                insetY + insetH - 16 - ((v - yMin) / Math.max(0.001, yMax - yMin)) * (insetH - 36);
+              let insetAEndY = lastA && typeof lastA.a === 'number' ? insetToY(lastA.a) : undefined;
+              let insetBEndY =
+                lastB && typeof lastB.b === 'number' && effectiveMode !== 'gap'
+                  ? insetToY(lastB.b)
+                  : undefined;
+              if (
+                insetAEndY !== undefined &&
+                insetBEndY !== undefined &&
+                Math.abs(insetAEndY - insetBEndY) < 13
+              ) {
+                const mid = (insetAEndY + insetBEndY) / 2;
+                if (insetAEndY <= insetBEndY) {
+                  insetAEndY = Math.max(insetY + 22, mid - 7);
+                  insetBEndY = Math.min(insetY + insetH - 14, mid + 7);
+                } else {
+                  insetBEndY = Math.max(insetY + 22, mid - 7);
+                  insetAEndY = Math.min(insetY + insetH - 14, mid + 7);
+                }
+              }
 
               return (
                 <article key={track.figureId} className="bs-dx__track">
@@ -742,9 +841,11 @@ export function DataConditionsExplorer({
                     </div>
                     <div className="bs-dx__track-links">
                       <span className="bs-dx__live-kpi">
-                        {formatTrackReadout(track, focusYear)}
+                        {formatTrackReadout(track, focusYear, effectiveMode, sharedIndexBase?.year)}
                       </span>
-                      {chartMode === 'gap' && hasComparison ? (
+                      {!hasWindowData ? (
+                        <span className="bs-dx__mode-note">Outside active window</span>
+                      ) : chartMode === 'gap' && hasComparison ? (
                         <span className="bs-dx__mode-note">Zero-anchored gap</span>
                       ) : chartMode === 'gap' && !hasComparison ? (
                         <span className="bs-dx__mode-note">Single-group level</span>
@@ -767,8 +868,27 @@ export function DataConditionsExplorer({
                     onMouseMove={handleSvgMove}
                     onClick={handleSvgClick}
                   >
-                    {/* Pre-publication agency silence band */}
-                    {preGapEnd !== undefined ? (
+                    {/* Pre-publication agency silence band or full out-of-window message */}
+                    {!hasWindowData ? (
+                      <g>
+                        <rect
+                          x={PAD_L}
+                          y={PAD_T}
+                          width={PLOT_W}
+                          height={PLOT_H}
+                          className="bs-dx__pregap"
+                        />
+                        <text
+                          x={PAD_L + PLOT_W / 2}
+                          y={PAD_T + PLOT_H / 2 + 4}
+                          textAnchor="middle"
+                          className="bs-dx__ann-text"
+                        >
+                          No observations in {windowStart}-{windowEnd} (series spans{' '}
+                          {track.startYear}-{track.endYear})
+                        </text>
+                      </g>
+                    ) : preGapEnd !== undefined ? (
                       <g>
                         <rect
                           x={PAD_L}
@@ -806,9 +926,48 @@ export function DataConditionsExplorer({
                           y2={insetY + insetH / 2}
                           className="bs-dx__ann-line"
                         />
-                        <text x={insetX + 10} y={insetY + 14} className="bs-dx__inset-title">
+                        <text x={insetX + 10} y={insetY + 13} className="bs-dx__inset-title">
                           ZOOMED DETAIL · {track.startYear} TO {track.endYear}
                         </text>
+                        <text
+                          x={insetX + 58}
+                          y={insetToY(yMax) + 4}
+                          textAnchor="end"
+                          className="bs-dx__axis-text"
+                        >
+                          {formatAxisBound(yMax, track.unit, effectiveMode)}
+                        </text>
+                        <text
+                          x={insetX + 58}
+                          y={insetToY(yMin) + 3}
+                          textAnchor="end"
+                          className="bs-dx__axis-text"
+                        >
+                          {formatAxisBound(yMin, track.unit, effectiveMode)}
+                        </text>
+                        {effectiveMode === 'gap' && yMin < 0 && yMax > 0 ? (
+                          <line
+                            x1={insetToX(track.startYear)}
+                            y1={insetToY(0)}
+                            x2={insetToX(track.endYear)}
+                            y2={insetToY(0)}
+                            className="bs-dx__baseline"
+                          />
+                        ) : null}
+                        {effectiveMode === 'gap' && gapPts.length >= 2 ? (
+                          <path
+                            d={[
+                              ...gapPts.map(
+                                (d, idx) =>
+                                  `${idx === 0 ? 'M' : 'L'}${insetToX(d.year).toFixed(1)} ${insetToY(d.a!).toFixed(1)}`,
+                              ),
+                              `L${insetToX(gapPts.at(-1)!.year).toFixed(1)} ${insetToY(0).toFixed(1)}`,
+                              `L${insetToX(gapPts[0]!.year).toFixed(1)} ${insetToY(0).toFixed(1)}`,
+                              'Z',
+                            ].join(' ')}
+                            className="bs-dx__ribbon"
+                          />
+                        ) : null}
                         {effectiveMode === 'absolute' && pairedPts.length >= 2 && hasComparison ? (
                           <path
                             d={[
@@ -865,21 +1024,26 @@ export function DataConditionsExplorer({
                             className="bs-dx__dot bs-dx__dot--comparison"
                           />
                         ))}
-                        {lastA && typeof lastA.a === 'number' ? (
+                        {lastA && typeof lastA.a === 'number' && insetAEndY !== undefined ? (
                           <text
                             x={insetToX(lastA.year) + 6}
-                            y={insetToY(lastA.a) + 3}
+                            y={insetAEndY + 3}
                             className="bs-dx__end-val bs-dx__end-val--primary"
                           >
+                            {effectiveMode === 'gap' ? 'Gap' : endTag(primary.label)}:{' '}
                             {formatAxisBound(lastA.a, track.unit, effectiveMode)}
                           </text>
                         ) : null}
-                        {lastB && typeof lastB.b === 'number' && effectiveMode !== 'gap' ? (
+                        {lastB &&
+                        typeof lastB.b === 'number' &&
+                        insetBEndY !== undefined &&
+                        effectiveMode !== 'gap' ? (
                           <text
                             x={insetToX(lastB.year) + 6}
-                            y={insetToY(lastB.b) + 3}
+                            y={insetBEndY + 3}
                             className="bs-dx__end-val bs-dx__end-val--comp"
                           >
+                            {endTag((comparison ?? secondary)?.label ?? '')}:{' '}
                             {formatAxisBound(lastB.b, track.unit, effectiveMode)}
                           </text>
                         ) : null}
@@ -901,31 +1065,29 @@ export function DataConditionsExplorer({
                       </g>
                     ) : null}
 
-                    {track.breaks
-                      .filter((b) => b.endYear >= windowStart && b.startYear <= windowEnd)
-                      .map((brk, idx) => {
-                        const x1 = yearToX(
-                          Math.max(windowStart, brk.startYear),
-                          windowStart,
-                          windowEnd,
-                        );
-                        const x2 = Math.max(
-                          x1 + 4,
-                          yearToX(Math.min(windowEnd, brk.endYear), windowStart, windowEnd),
-                        );
-                        return (
-                          <rect
-                            key={`${brk.startYear}-${idx}`}
-                            x={x1}
-                            y={PAD_T}
-                            width={x2 - x1}
-                            height={PLOT_H}
-                            className="bs-dx__break-band"
-                          >
-                            <title>{brk.label}</title>
-                          </rect>
-                        );
-                      })}
+                    {visibleBreaks.map((brk, idx) => {
+                      const x1 = yearToX(
+                        Math.max(windowStart, brk.startYear),
+                        windowStart,
+                        windowEnd,
+                      );
+                      const x2 = Math.max(
+                        x1 + 4,
+                        yearToX(Math.min(windowEnd, brk.endYear), windowStart, windowEnd),
+                      );
+                      return (
+                        <rect
+                          key={`${brk.startYear}-${idx}`}
+                          x={x1}
+                          y={PAD_T}
+                          width={x2 - x1}
+                          height={PLOT_H}
+                          className="bs-dx__break-band"
+                        >
+                          <title>{brk.label}</title>
+                        </rect>
+                      );
+                    })}
 
                     {ribbonPath ? <path d={ribbonPath} className="bs-dx__ribbon" /> : null}
                     {gapAreaPath ? <path d={gapAreaPath} className="bs-dx__ribbon" /> : null}
@@ -951,7 +1113,7 @@ export function DataConditionsExplorer({
                       y2={PAD_T + PLOT_H}
                       className="bs-dx__grid"
                     />
-                    {effectiveMode === 'indexed' ? (
+                    {effectiveMode === 'indexed' && hasWindowData ? (
                       <line
                         x1={PAD_L}
                         y1={valToY(100)}
@@ -959,6 +1121,28 @@ export function DataConditionsExplorer({
                         y2={valToY(100)}
                         className="bs-dx__baseline"
                       />
+                    ) : null}
+                    {effectiveMode === 'gap' && hasWindowData && yMin < 0 && yMax > 0 ? (
+                      <g>
+                        <line
+                          x1={PAD_L}
+                          y1={valToY(0)}
+                          x2={SVG_W - PAD_R}
+                          y2={valToY(0)}
+                          className="bs-dx__baseline"
+                        />
+                        {Math.abs(valToY(0) - PAD_T) > 14 &&
+                        Math.abs(valToY(0) - (PAD_T + PLOT_H)) > 14 ? (
+                          <text
+                            x={PAD_L - 8}
+                            y={valToY(0) + 3}
+                            textAnchor="end"
+                            className="bs-dx__axis-text"
+                          >
+                            0
+                          </text>
+                        ) : null}
+                      </g>
                     ) : null}
 
                     {ticks.map((tick) => {
@@ -984,17 +1168,26 @@ export function DataConditionsExplorer({
                       );
                     })}
 
-                    <text x={PAD_L - 8} y={PAD_T + 4} textAnchor="end" className="bs-dx__axis-text">
-                      {formatAxisBound(axisTopLabel, track.unit, effectiveMode)}
-                    </text>
-                    <text
-                      x={PAD_L - 8}
-                      y={PAD_T + PLOT_H}
-                      textAnchor="end"
-                      className="bs-dx__axis-text"
-                    >
-                      {formatAxisBound(axisBotLabel, track.unit, effectiveMode)}
-                    </text>
+                    {hasWindowData ? (
+                      <>
+                        <text
+                          x={PAD_L - 8}
+                          y={PAD_T + 4}
+                          textAnchor="end"
+                          className="bs-dx__axis-text"
+                        >
+                          {formatAxisBound(axisTopLabel, track.unit, effectiveMode)}
+                        </text>
+                        <text
+                          x={PAD_L - 8}
+                          y={PAD_T + PLOT_H}
+                          textAnchor="end"
+                          className="bs-dx__axis-text"
+                        >
+                          {formatAxisBound(axisBotLabel, track.unit, effectiveMode)}
+                        </text>
+                      </>
+                    ) : null}
 
                     {bLinePts.length >= 2 ? (
                       <path
@@ -1062,9 +1255,8 @@ export function DataConditionsExplorer({
                       </text>
                     ) : null}
 
-                    {visibleAnnotations.slice(0, 2).map((ann) => {
+                    {visibleAnnotations.map((ann) => {
                       const x = yearToX(ann.year, windowStart, windowEnd);
-                      const alignEnd = x > SVG_W - PAD_R - 110;
                       return (
                         <g key={`${track.figureId}-${ann.year}`}>
                           <line
@@ -1075,9 +1267,9 @@ export function DataConditionsExplorer({
                             className="bs-dx__ann-line"
                           />
                           <text
-                            x={alignEnd ? x - 4 : x + 4}
+                            x={ann.alignEnd ? x - 4 : x + 4}
                             y={13}
-                            textAnchor={alignEnd ? 'end' : 'start'}
+                            textAnchor={ann.alignEnd ? 'end' : 'start'}
                             className="bs-dx__ann-text"
                           >
                             {ann.label}
@@ -1094,6 +1286,12 @@ export function DataConditionsExplorer({
                       className="bs-dx__cursor"
                     />
                   </svg>
+
+                  {visibleBreaks.length > 0 ? (
+                    <p className="bs-dx__breaks">
+                      <span>Series breaks:</span> {visibleBreaks.map((b) => b.label).join(' · ')}
+                    </p>
+                  ) : null}
                 </article>
               );
             })}
@@ -1356,10 +1554,10 @@ export function DataConditionsExplorer({
 
       <div className="bs-dx__ledger-bridge">
         <span className="bs-kicker bs-kicker--light">
-          Reference Ledger · {figureCount ?? model.tracks.length} Agency-Published Figures
+          Reference Ledger · {figureCount ?? model.tracks.length} Published Reference Figures
         </span>
         <span className="bs-dx__muted">
-          Every figure below includes its Plain view, downloadable CSV numbers table, agency
+          Every figure below includes its Plain view, downloadable CSV numbers table, source
           citation, and methodological limits.
         </span>
       </div>

@@ -32,7 +32,15 @@ export function RacePairMetric({ series }: RacePairMetricProps) {
           value: formatDataValue(point.value, point.unit),
         })),
         ...(series.ratioLabel && series.ratioValue !== undefined
-          ? [{ key: 'ratio', label: series.ratioLabel, value: String(series.ratioValue) }]
+          ? [
+              {
+                key: 'ratio',
+                label: series.ratioLabel,
+                value: series.ratioLabel.toLowerCase().includes('ratio')
+                  ? `${series.ratioValue.toLocaleString('en-US')} to 1`
+                  : series.ratioValue.toLocaleString('en-US'),
+              },
+            ]
           : []),
       ]}
     />

@@ -13,8 +13,12 @@ export type GroupedSeriesMetricProps = {
 
 function hasUnequalYearIntervals(points: readonly { readonly period: string }[]): boolean {
   if (points.length < 3) return false;
-  if (!points.every((point) => /^\d{4}$/.test(point.period))) return false;
-  const years = points.map((point) => Number(point.period));
+  const years: number[] = [];
+  for (const point of points) {
+    const match = /^(?:FY)?(\d{4})$/.exec(point.period.trim());
+    if (!match) return false;
+    years.push(Number(match[1]));
+  }
   const firstGap = years[1]! - years[0]!;
   for (let index = 2; index < years.length; index += 1) {
     if (years[index]! - years[index - 1]! !== firstGap) return true;
@@ -44,7 +48,7 @@ export function GroupedSeriesMetric({ series }: GroupedSeriesMetricProps) {
     series.tablePoints !== undefined && series.tablePoints.length > series.points.length;
   const figureNote =
     unequal && hasMoreInTable
-      ? 'Selected benchmark years at unequal intervals; open View table for the full series.'
+      ? 'Selected benchmark years at unequal intervals; open View table for all reported periods.'
       : unequal
         ? 'Selected years at unequal intervals; columns are not spaced by elapsed time.'
         : hasMoreInTable

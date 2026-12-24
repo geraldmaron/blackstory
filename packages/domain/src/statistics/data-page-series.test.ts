@@ -511,3 +511,20 @@ test('fixture bundle includes D-27 through D-31 primary national indicators with
     '1869',
   );
 });
+
+test('mergeDataPageIndicatorBundle excludes unverified legacy 1910/1920 decennial homeownership rows', () => {
+  const merged = mergeDataPageIndicatorBundle(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE, [
+    nationRow('census-decennial-homeownership-black-nation', '1900', 21.7),
+    nationRow('census-decennial-homeownership-white_nh-nation', '1900', 49.8),
+    nationRow('census-decennial-homeownership-black-nation', '1910', 24.1),
+    nationRow('census-decennial-homeownership-white_nh-nation', '1910', 48.4),
+    nationRow('census-decennial-homeownership-black-nation', '1920', 23.0),
+    nationRow('census-decennial-homeownership-white_nh-nation', '1920', 48.2),
+    nationRow('census-decennial-homeownership-black-nation', '2000', 46.3),
+    nationRow('census-decennial-homeownership-white_nh-nation', '2000', 72.4),
+    nationRow('hvs-homeownership-rate-black-nation', '2025', 44.7),
+    nationRow('hvs-homeownership-rate-white_nh-nation', '2025', 74.3),
+  ]);
+  const periods = merged.nationalHomeownershipLongArc?.points.map((p) => p.period) ?? [];
+  assert.deepEqual(periods, ['1900', '2000', '2025']);
+});

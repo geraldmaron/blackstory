@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { createHash } from 'node:crypto';
+import { normalizePgConnectionString } from './lib/pg-connection.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DECENNIAL_FIXTURE = join(
@@ -59,31 +60,6 @@ interface SeriesDefinition {
   readonly externalDataSourceId: string;
   readonly theme: string;
   readonly raceEthnicitySlice: string;
-}
-
-function normalizePgConnectionString(connectionString: string): {
-  readonly connectionString: string;
-  readonly ssl?: { readonly rejectUnauthorized: false };
-} {
-  const isSupabase =
-    /supabase\.(co|com)/i.test(connectionString) ||
-    process.env.DATABASE_SSL === '1' ||
-    process.env.DATABASE_SSL === 'true';
-  if (!isSupabase) return { connectionString };
-  let normalized = connectionString;
-  try {
-    const url = new URL(connectionString);
-    url.searchParams.delete('sslmode');
-    url.searchParams.set('uselibpqcompat', 'true');
-    url.searchParams.set('sslmode', 'require');
-    normalized = url.toString();
-  } catch {
-    normalized = connectionString;
-  }
-  return {
-    connectionString: normalized,
-    ssl: { rejectUnauthorized: false },
-  };
 }
 
 function sha256(data: string): string {
@@ -251,11 +227,11 @@ function buildSeriesDefinitions(): SeriesDefinition[] {
     {
       metricId: 'census-decennial-homeownership-black-nation',
       metricDefinition:
-        'Homeownership rate for Black householders (decennial Census historical tables)',
-      universe: 'occupied housing units with Black householder',
+        'Homeownership rate for Black householders (decennial Census volumes/NHGIS; 1960 is Nonwhite)',
+      universe: 'occupied housing units with Black (1960 Nonwhite) householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race of Householder',
       sourceVariable: 'homeowner_occupied_black / occupied_black',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -267,11 +243,11 @@ function buildSeriesDefinitions(): SeriesDefinition[] {
     {
       metricId: 'census-decennial-homeownership-white_nh-nation',
       metricDefinition:
-        'Homeownership rate for White Non-Hispanic householders (decennial Census historical tables)',
-      universe: 'occupied housing units with White Non-Hispanic householder',
+        'Homeownership rate for White (incl. Hispanic 1900-1970) and White Non-Hispanic (1980-2000) householders',
+      universe: 'occupied housing units with White / White Non-Hispanic householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race and Hispanic Origin',
       sourceVariable: 'homeowner_occupied_white / occupied_white',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -347,6 +323,7 @@ async function applyObservations(
            period_type = EXCLUDED.period_type,
            external_data_source_id = EXCLUDED.external_data_source_id,
            theme = EXCLUDED.theme,
+           metadata = EXCLUDED.metadata,
            updated_at = now()`,
         [
           series.metricId,
@@ -370,6 +347,17 @@ async function applyObservations(
         ],
       );
     }
+
+    // Remove obsolete unverified 1910 and 1920 decennial observations so live merges never pull them back.
+    await client.query(
+      `DELETE FROM reference.statistical_observations
+       WHERE metric_id IN (
+         'census-decennial-homeownership-black-nation',
+         'census-decennial-homeownership-white_nh-nation'
+       )
+         AND jurisdiction_id = 'nation:US'
+         AND reference_period IN ('1910', '1920')`,
+    );
 
     for (const obs of observations) {
       await client.query(

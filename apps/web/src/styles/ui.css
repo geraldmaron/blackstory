@@ -7734,8 +7734,8 @@ header.ds-bar .ds-menu__link:focus-visible {
 }
 
 .bs-dx__pres-bar--mixed {
-  fill: color-mix(in srgb, var(--ds-ink) 32%, var(--ds-canvas));
-  background: color-mix(in srgb, var(--ds-ink) 32%, var(--ds-canvas));
+  fill: color-mix(in srgb, var(--ds-ink) 74%, var(--ds-canvas));
+  background: color-mix(in srgb, var(--ds-ink) 74%, var(--ds-canvas));
 }
 
 .bs-dx__pres-bar--harm {
@@ -8050,6 +8050,19 @@ header.ds-bar .ds-menu__link:focus-visible {
 .bs-dx__cursor {
   stroke: var(--ds-accent);
   stroke-width: 1.5;
+}
+
+.bs-dx__breaks {
+  margin: var(--ds-space-1) 0 0;
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  line-height: 1.45;
+  color: var(--ds-ink-muted);
+}
+
+.bs-dx__breaks span {
+  color: var(--ds-ink);
+  font-weight: 600;
 }
 
 .bs-dx__context-lanes {
@@ -8401,7 +8414,7 @@ header.ds-bar .ds-menu__link:focus-visible {
 
 .bs-dx-map__tile--t3 {
   background: var(--ds-accent-graphic);
-  color: var(--ds-ink);
+  color: var(--ds-primary-ink);
 }
 
 .bs-dx-map__tile--t4 {

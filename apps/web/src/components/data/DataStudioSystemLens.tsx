@@ -33,15 +33,20 @@ const BUCKET_META: readonly {
     title:
       'Deep farm-operator contraction, severe maternal/infant mortality, and high imprisonment',
     caption:
-      'Black share of U.S. farms fell from 14.4% in 1920 to 1.0% by 1997 (1.7% of farms in 2022 under expanded producer counts); maternal and infant mortality remain more than double White rates, and imprisonment stayed 5.3 times the White rate in 2023 despite a 33% drop since 2013.',
+      'Black share of U.S. farms fell from 14.4% in 1920 to 1.0% by 1997 (1.2% of U.S. producers for 41,807 Black-alone producers in 2022; 1.7% of farms on an alone-or-in-combination basis); maternal and infant mortality remain more than double White rates, and imprisonment stayed 5.3 times the White rate in 2023 despite a 33% drop since 2013.',
   },
 ];
 
 const PEAK_CALLOUTS: Partial<Record<FigureId, { readonly value: number; readonly label: string }>> =
   {
-    'D-28': { value: 925_708, label: '1920 peak: 925,708' },
-    'D-31': { value: 8, label: '1875 peak: 8 (0 in 1901-1928)' },
+    'D-28': { value: 925_708, label: '1920 peak: 925,708 (2022 uses new producer basis)' },
+    'D-31': { value: 8, label: '1875 peak: 8 (0 seats 1901-1929)' },
   };
+
+function formatGapDelta(gap: number, unit: ExplorerSystemComparison['unit']): string {
+  if (unit === 'percent') return `${Number(gap.toFixed(1))} pp`;
+  return formatDataPageValue(Number(gap.toFixed(1)), unit);
+}
 
 function normalizedPos(value: number, minVal: number, maxVal: number): number {
   const span = Math.max(0.001, maxVal - minVal);
@@ -119,13 +124,16 @@ export function DataStudioSystemLens({
                     : undefined;
 
                 const fmt = (v: number) => formatDataPageValue(v, item.unit);
-                const hasComp =
-                  typeof item.startComparison === 'number' &&
-                  typeof item.endComparison === 'number';
-                const startGap = hasComp
-                  ? Number(Math.abs(item.startComparison! - item.startPrimary).toFixed(1))
-                  : undefined;
-                const endGap = hasComp
+                const hasEndComp = typeof item.endComparison === 'number';
+                const hasStartComp = typeof item.startComparison === 'number';
+                const pairedStartDiffers =
+                  item.startComparisonYear !== undefined &&
+                  item.startComparisonYear !== item.startYear;
+                const startGap =
+                  hasStartComp && !pairedStartDiffers
+                    ? Number(Math.abs(item.startComparison! - item.startPrimary).toFixed(1))
+                    : undefined;
+                const endGap = hasEndComp
                   ? Number(Math.abs(item.endComparison! - item.endPrimary).toFixed(1))
                   : undefined;
 
@@ -188,18 +196,21 @@ export function DataStudioSystemLens({
                           <em>{item.figureId === 'D-09' ? 'Ratio' : 'Black'}</em>{' '}
                           <strong>
                             {fmt(item.startPrimary)} to {fmt(item.endPrimary)}
+                            {item.figureId === 'D-28' ? ' (new basis)' : ''}
                           </strong>
                         </span>
-                        {hasComp && startGap !== undefined && endGap !== undefined ? (
+                        {hasEndComp && endGap !== undefined ? (
                           <>
                             <span>
                               <em>White ({item.endYear})</em>{' '}
                               <strong>{fmt(item.endComparison!)}</strong>
                             </span>
                             <span className="bs-dx-system__gap-stat">
-                              <em>Gap</em>{' '}
+                              <em>{startGap !== undefined ? 'Gap' : `Gap (${item.endYear})`}</em>{' '}
                               <strong>
-                                {fmt(startGap)} to {fmt(endGap)}
+                                {startGap !== undefined
+                                  ? `${formatGapDelta(startGap, item.unit)} to ${formatGapDelta(endGap, item.unit)}`
+                                  : formatGapDelta(endGap, item.unit)}
                               </strong>
                             </span>
                           </>

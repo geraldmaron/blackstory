@@ -1,7 +1,6 @@
 /**
- * Phase 1 national homeownership rate by race metric definitions — decennial 1900-2000
- * and ACS 1-Year 2005-2024. Merge into phase1-indicator-catalog.ts when integrating
- * (fixture-backed historical spine for national 30-point Black-White homeownership gap).
+ * Phase 1 national homeownership rate by race metric definitions — decennial (1900, 1930-2000)
+ * and CPS/HVS Annual Table 22 (2003-2025).
  */
 import type { Phase1IndicatorDefinition } from './phase1-indicator-catalog.js';
 import { asMetricId } from './types.js';
@@ -21,11 +20,11 @@ export const PHASE1_NATIONAL_HOMEOWNERSHIP_INDICATOR_DEFINITIONS: readonly Phase
     series({
       metricId: 'census-decennial-homeownership-black-nation',
       metricDefinition:
-        'Homeownership rate for Black householders (decennial Census historical tables)',
-      universe: 'occupied housing units with Black householder',
+        'Homeownership rate for Black householders (decennial Census volumes/NHGIS; 1960 is Nonwhite)',
+      universe: 'occupied housing units with Black (1960 Nonwhite) householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race of Householder',
       sourceVariable: 'homeowner_occupied_black / occupied_black',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -35,13 +34,13 @@ export const PHASE1_NATIONAL_HOMEOWNERSHIP_INDICATOR_DEFINITIONS: readonly Phase
       raceEthnicitySlice: 'black',
     }),
     series({
-      metricId: 'census-decennial-homeownership-white-nh-nation',
+      metricId: 'census-decennial-homeownership-white_nh-nation',
       metricDefinition:
-        'Homeownership rate for White Non-Hispanic householders (decennial Census historical tables)',
-      universe: 'occupied housing units with White Non-Hispanic householder',
+        'Homeownership rate for White (incl. Hispanic 1900-1970) and White Non-Hispanic (1980-2000) householders',
+      universe: 'occupied housing units with White / White Non-Hispanic householder',
       unit: 'percent',
-      sourceDataset: 'Census Bureau Historical Census of Housing Tables',
-      sourceTable: 'Homeownership by Race and Hispanic Origin',
+      sourceDataset: 'Census Bureau Decennial Census of Housing / IPUMS NHGIS',
+      sourceTable: 'Tenure by Race and Hispanic Origin',
       sourceVariable: 'homeowner_occupied_white / occupied_white',
       geographyType: 'nation',
       estimateType: 'percentage',
@@ -51,34 +50,34 @@ export const PHASE1_NATIONAL_HOMEOWNERSHIP_INDICATOR_DEFINITIONS: readonly Phase
       raceEthnicitySlice: 'white_nh',
     }),
     series({
-      metricId: 'acs-homeownership-rate-black-nation',
-      metricDefinition:
-        'Homeownership rate for Black or African American alone householders (ACS 1-Year)',
+      metricId: 'hvs-homeownership-rate-black-nation',
+      metricDefinition: 'Homeownership rate for Black alone householders (CPS/HVS Table 22)',
       universe: 'occupied housing units',
       unit: 'percent',
-      sourceDataset: 'ACS 1-Year Detailed Tables',
-      sourceTable: 'B25003B',
-      sourceVariable: 'derived',
+      sourceDataset: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025',
+      sourceTable: 'Table 22',
+      sourceVariable: 'black_alone_homeownership_rate',
       geographyType: 'nation',
       estimateType: 'percentage',
       periodType: 'annual',
       theme: 'housing',
-      externalDataSourceId: 'acs-census-api',
+      externalDataSourceId: 'census-historical-housing-tables',
       raceEthnicitySlice: 'black',
     }),
     series({
-      metricId: 'acs-homeownership-rate-white-nh-nation',
-      metricDefinition: 'Homeownership rate for White alone Non-Hispanic householders (ACS 1-Year)',
+      metricId: 'hvs-homeownership-rate-white_nh-nation',
+      metricDefinition:
+        'Homeownership rate for Non-Hispanic White alone householders (CPS/HVS Table 22)',
       universe: 'occupied housing units',
       unit: 'percent',
-      sourceDataset: 'ACS 1-Year Detailed Tables',
-      sourceTable: 'B25003H',
-      sourceVariable: 'derived',
+      sourceDataset: 'U.S. Census Bureau CPS/HVS Annual Statistics 2025',
+      sourceTable: 'Table 22',
+      sourceVariable: 'white_non_hispanic_alone_homeownership_rate',
       geographyType: 'nation',
       estimateType: 'percentage',
       periodType: 'annual',
       theme: 'housing',
-      externalDataSourceId: 'acs-census-api',
+      externalDataSourceId: 'census-historical-housing-tables',
       raceEthnicitySlice: 'white_nh',
     }),
   ];

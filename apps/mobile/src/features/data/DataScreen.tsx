@@ -77,7 +77,7 @@ export function DataScreen() {
         />
 
         <Text variant="meta" colorRole="inkMuted" testID="data-snapshot-date">
-          {`Bundled agency figures as of ${formatSnapshotDate(indicators.generatedAt)}`}
+          {`Bundled core figures (12 series) as of ${formatSnapshotDate(indicators.generatedAt)}`}
         </Text>
 
         <ScrollView

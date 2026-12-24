@@ -117,6 +117,11 @@ const TRACK_BREAKS: Partial<Record<FigureId, readonly ExplorerBreak[]>> = {
   'D-09': [{ startYear: 1930, endYear: 1950, label: 'Sparse interwar benchmarks' }],
   'D-12': [
     {
+      startYear: 1960,
+      endYear: 1960,
+      label: '1960 Black point (38.4%) is the published Nonwhite rate',
+    },
+    {
       startYear: 1970,
       endYear: 1980,
       label: 'White category shifts from incl. Hispanic to non-Hispanic in 1980',
@@ -128,20 +133,51 @@ const TRACK_BREAKS: Partial<Record<FigureId, readonly ExplorerBreak[]>> = {
     },
   ],
   'D-21': [{ startYear: 1972, endYear: 1973, label: 'BLS monthly Black rate begins in 1972' }],
-  'D-22': [{ startYear: 2002, endYear: 2003, label: 'CPS single-race reclassification' }],
+  'D-22': [
+    {
+      startYear: 1960,
+      endYear: 1965,
+      label: 'Official Black poverty rates not published for 1960 to 1965',
+    },
+    {
+      startYear: 1973,
+      endYear: 1973,
+      label: 'White non-Hispanic poverty series begins in 1973',
+    },
+    { startYear: 2002, endYear: 2003, label: 'CPS single-race reclassification' },
+  ],
   'D-27': [
     { startYear: 2018, endYear: 2018, label: 'NCHS restarts national series under 2003 standard' },
   ],
   'D-28': [
     {
+      startYear: 1974,
+      endYear: 1974,
+      label: '1974 Census of Agriculture raised farm threshold to $1,000 in sales',
+    },
+    {
       startYear: 1997,
       endYear: 2022,
-      label: 'Shift from principal operator to producer/farm counts',
+      label:
+        'Shift from principal operator (to 1997) to multi-operator (2002) and Black-alone producer counts (2017-2022)',
     },
   ],
   'D-29': [{ startYear: 2002, endYear: 2003, label: 'CPS single-race reclassification' }],
-  'D-30': [{ startYear: 2002, endYear: 2003, label: 'CPS single-race reclassification' }],
-  'D-31': [{ startYear: 1901, endYear: 1928, label: '0 Black Members in Congress (1901 to 1928)' }],
+  'D-30': [
+    {
+      startYear: 1992,
+      endYear: 1992,
+      label: '1992 shift from 4+ years of college to bachelor degree or higher',
+    },
+    { startYear: 2002, endYear: 2003, label: 'CPS single-race reclassification' },
+  ],
+  'D-31': [
+    {
+      startYear: 1901,
+      endYear: 1929,
+      label: '0 Black Members seated between March 1901 and March 1929',
+    },
+  ],
 };
 
 const TRACK_ANNOTATIONS: Partial<Record<FigureId, readonly ExplorerAnnotation[]>> = {
@@ -150,37 +186,37 @@ const TRACK_ANNOTATIONS: Partial<Record<FigureId, readonly ExplorerAnnotation[]>
     { year: 2000, label: 'Multiracial option' },
   ],
   'D-08': [
-    { year: 2007, label: 'Pre-crash high' },
-    { year: 2013, label: 'Post-recession trough' },
-    { year: 2022, label: '2022 high ($48.3k)' },
+    { year: 2007, label: 'Black pre-crash high' },
+    { year: 2013, label: 'Black post-crash trough' },
+    { year: 2022, label: 'Black 2022 high ($48.3k)' },
   ],
   'D-09': [
     { year: 1860, label: 'Pre-Emancipation (~56x)' },
     { year: 1980, label: 'Modern plateau (~6x)' },
   ],
   'D-12': [
-    { year: 1960, label: 'Pre-Fair Housing' },
-    { year: 2004, label: '49.1% peak' },
-    { year: 2016, label: '41.6% trough' },
-    { year: 2025, label: '44.7% in 2025' },
+    { year: 1960, label: '1960 (Nonwhite 38.4%)' },
+    { year: 2004, label: 'Black peak (49.1%)' },
+    { year: 2016, label: 'Post-2004 low (41.6%)' },
+    { year: 2025, label: '2025 (44.7%)' },
   ],
   'D-27': [
     { year: 2021, label: '2021 pandemic peak (69.9)' },
-    { year: 2023, label: '3.5x White rate' },
+    { year: 2023, label: '3.5x White rate (2023)' },
   ],
   'D-28': [
-    { year: 1920, label: '1920 peak (925,708)' },
-    { year: 1997, label: '18,451 principal ops' },
+    { year: 1920, label: '1920 peak (925,708, ~76% tenants)' },
+    { year: 1997, label: '1997 (18,451, 1.0%)' },
   ],
   'D-29': [
-    { year: 1940, label: '7.7% in 1940' },
-    { year: 1980, label: '51.4% in 1980' },
+    { year: 1940, label: 'Black 7.7% (1940)' },
+    { year: 1980, label: 'Black 51.4% (1980)' },
   ],
-  'D-30': [{ year: 2023, label: '29.0% in 2023' }],
+  'D-30': [{ year: 2023, label: 'Black 29.0% (2023)' }],
   'D-31': [
     { year: 1875, label: 'Reconstruction peak (8)' },
-    { year: 1901, label: '28-year absence begins' },
-    { year: 1971, label: 'CBC founded' },
+    { year: 1901, label: 'Zero seats (1901-1929)' },
+    { year: 1971, label: 'CBC founded (1971)' },
   ],
 };
 
@@ -280,7 +316,7 @@ function timelineToPopulationTrack(
     adverseDirection: 'neutral',
     series: [
       { id: 'black_share', label: 'Black share of total population', role: 'primary' },
-      { id: 'enslaved_share', label: 'Enslaved share (1790-1860)', role: 'secondary' },
+      { id: 'enslaved_share', label: 'Enslaved (% of U.S. total, to 1860)', role: 'secondary' },
     ],
     points,
     breaks: TRACK_BREAKS['D-01'] ?? [],
@@ -374,12 +410,16 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
     return kept.length >= 2 ? kept : fallback.filter((id) => availableIds.has(id));
   };
 
+  const hasFullHealth = availableIds.has('D-19') && availableIds.has('D-20');
+  const hasFullModernEconomy =
+    availableIds.has('D-21') || availableIds.has('D-22') || availableIds.has('D-17');
+
   return [
     {
       id: 'wealth-and-land',
       label: 'Land, Home & Wealth',
       finding:
-        'Black principal farm operators fell from 925,708 in 1920 (14.4% of U.S. farms, mostly tenants) to 18,451 in 1997 (1.0%), while the Black-White homeownership gap stayed near 28 to 30 percentage points through 2025.',
+        'Black principal farm operators fell from 925,708 in 1920 (14.4% of U.S. farms, about 76% tenants) to 18,451 in 1997 (1.0%) as total U.S. farms fell roughly 70%, while the Black-White homeownership gap ranged between 22.5 and 31.2 percentage points (29.6 pp in 2025).',
       summary:
         'Synchronizes Black farm operator/producer counts, national homeownership by race, and the White-to-Black per-capita wealth ratio from 1860 to 2025.',
       startYear: 1860,
@@ -391,7 +431,7 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
       id: 'education-and-franchise',
       label: 'Education & Representation',
       finding:
-        'Black high school completion rose from 7.7% in 1940 to 91.3% in 2023, while Congressional seats fell from 8 in Reconstruction to zero from 1901 through 1928 before rising after 1965.',
+        'Black high school completion rose from 7.7% in 1940 to 91.3% in 2023, while Congressional seats fell from 8 in Reconstruction to zero between March 1901 and March 1929 before rising after 1965.',
       summary:
         'Follows Black Members of Congress alongside high school and college degree attainment from post-Civil War Reconstruction to the present.',
       startYear: 1865,
@@ -402,22 +442,28 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
     {
       id: 'health-and-survival',
       label: 'Life, Birth & Survival',
-      finding:
-        'Black life expectancy gained more than 40 years since 1900 (narrowing the racial gap from 14.6 to 4.1 years), yet Black infant and maternal mortality remain more than double White rates.',
-      summary:
-        'Aligns life expectancy at birth, infant mortality per 1,000 live births, and CDC/NCHS maternal mortality per 100,000 live births.',
-      startYear: 1900,
-      endYear: 2024,
+      finding: hasFullHealth
+        ? 'Black (nonwhite pre-1970) life expectancy gained more than 40 years since 1900 (narrowing the racial gap from 14.6 to 4.1 years), yet Black infant and maternal mortality remain more than double White rates.'
+        : 'From 2018 to 2023 under the revised national death-certificate standard, Black non-Hispanic maternal mortality stayed 2.5 to 3.5 times the White non-Hispanic rate, peaking at 69.9 per 100,000 live births in 2021.',
+      summary: hasFullHealth
+        ? 'Aligns life expectancy at birth, infant mortality per 1,000 live births, and CDC/NCHS maternal mortality per 100,000 live births.'
+        : 'Shows CDC/NCHS maternal mortality per 100,000 live births from 2018 to 2023.',
+      startYear: hasFullHealth ? 1900 : 2018,
+      endYear: hasFullHealth ? 2024 : 2023,
       focusYear: 2023,
-      trackIds: pickTracks(['D-19', 'D-20', 'D-27'], ['D-27', 'D-12', 'D-29']),
+      trackIds: hasFullHealth
+        ? pickTracks(['D-19', 'D-20', 'D-27'], ['D-27'])
+        : (['D-27'] as const).filter((id) => availableIds.has(id)),
     },
     {
       id: 'justice-and-economy',
       label: 'Modern Wealth, Work & Justice',
-      finding:
-        'Since 1989, median White family net worth remained 6 to 9 times Black family net worth even as unemployment and imprisonment disparities shifted.',
-      summary:
-        'Focuses on the post-1980 modern window where Survey of Consumer Finances wealth, unemployment, poverty, and BJS imprisonment series overlap.',
+      finding: hasFullModernEconomy
+        ? 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (6 to 11 times since 1992; 9.1x in 2025) even as unemployment, poverty, and imprisonment disparities shifted.'
+        : 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (6 to 11 times since 1992; 9.1x in 2025) alongside wide homeownership and college-attainment gaps.',
+      summary: hasFullModernEconomy
+        ? 'Focuses on the post-1980 modern window where Survey of Consumer Finances wealth, unemployment, poverty, and BJS imprisonment series overlap.'
+        : 'Focuses on the post-1980 modern window where Survey of Consumer Finances wealth, bachelor attainment, and national homeownership series overlap.',
       startYear: 1980,
       endYear: 2025,
       focusYear: 2013,
@@ -549,8 +595,13 @@ const SYSTEM_PLATE_SPECS: readonly {
   { figureId: 'D-30', label: "Bachelor's degree attainment (ages 25+)", bucket: 'closing' },
   { figureId: 'D-31', label: 'Black Members of Congress', bucket: 'closing' },
   { figureId: 'D-12', label: 'National homeownership rate', bucket: 'persistent' },
-  { figureId: 'D-09', label: 'White-to-Black wealth ratio (DKKS)', bucket: 'persistent' },
+  {
+    figureId: 'D-09',
+    label: 'White-to-Black wealth ratio (DKKS; non-Black pre-1950)',
+    bucket: 'persistent',
+  },
   { figureId: 'D-08', label: 'Median family net worth (2025 dollars)', bucket: 'persistent' },
+  { figureId: 'D-23', label: 'Median household income (2025 dollars)', bucket: 'persistent' },
   { figureId: 'D-19', label: 'Life expectancy at birth', bucket: 'persistent' },
   { figureId: 'D-22', label: 'Poverty rate', bucket: 'persistent' },
   { figureId: 'D-28', label: 'Black farm operators and producers', bucket: 'acute' },
@@ -576,19 +627,36 @@ function buildSystemPlate(tracks: readonly ExplorerTrack[]): ExplorerSystemCompa
     const endPrimary = last.values[primary.id];
     if (typeof startPrimary !== 'number' || typeof endPrimary !== 'number') continue;
 
-    const startComparison = comparison ? first.values[comparison.id] : undefined;
+    const firstPaired = comparison
+      ? track.points.find(
+          (pt) =>
+            typeof pt.values[primary.id] === 'number' &&
+            typeof pt.values[comparison.id] === 'number',
+        )
+      : undefined;
+    const startComparison =
+      comparison && firstPaired ? firstPaired.values[comparison.id] : undefined;
+    const startComparisonYear = firstPaired?.year;
     const endComparison = comparison ? last.values[comparison.id] : undefined;
 
     const fmt = (v: number) => formatDataPageValue(v, track.unit as DataPageValueUnit);
+    const fmtGap = (v: number) =>
+      track.unit === 'percent' ? `${Number(v.toFixed(1))} pp` : fmt(Number(v.toFixed(1)));
     let headlineDelta: string;
     if (track.figureId === 'D-31') {
-      headlineDelta = `1869: ${fmt(startPrimary)} | 1875 peak: 8 | 1901-1928 trough: 0 | ${last.year}: ${fmt(endPrimary)}`;
+      headlineDelta = `1869: ${fmt(startPrimary)} | 1875 peak: 8 | 1901-1929 trough: 0 | ${last.year}: ${fmt(endPrimary)}`;
     } else if (track.figureId === 'D-28') {
-      headlineDelta = `1900: ${fmt(startPrimary)} | 1920 peak: 925,708 (14.4% of U.S. farms) | 1997: 18,451 (1.0%) | ${last.year}: ${fmt(endPrimary)} producers (new basis)`;
-    } else if (typeof startComparison === 'number' && typeof endComparison === 'number') {
-      const startGap = Math.abs(startComparison - startPrimary);
+      headlineDelta = `1900: ${fmt(startPrimary)} | 1920 peak: 925,708 (14.4% of U.S. farms) | 1997: 18,451 (1.0%) | ${last.year}: ${fmt(endPrimary)} Black-alone producers (new basis)`;
+    } else if (
+      typeof startComparison === 'number' &&
+      typeof endComparison === 'number' &&
+      firstPaired
+    ) {
+      const pairedStartPrimary = firstPaired.values[primary.id]!;
+      const startGap = Math.abs(startComparison - pairedStartPrimary);
       const endGap = Math.abs(endComparison - endPrimary);
-      headlineDelta = `Black ${fmt(startPrimary)} to ${fmt(endPrimary)} (${first.year}-${last.year}) | White ${fmt(startComparison)} to ${fmt(endComparison)} | Gap ${fmt(Number(startGap.toFixed(1)))} to ${fmt(Number(endGap.toFixed(1)))}`;
+      const gapSpan = firstPaired.year !== first.year ? ` (${firstPaired.year}-${last.year})` : '';
+      headlineDelta = `Black ${fmt(startPrimary)} to ${fmt(endPrimary)} (${first.year}-${last.year}) | White ${fmt(startComparison)} to ${fmt(endComparison)} (${firstPaired.year}-${last.year}) | Gap${gapSpan} ${fmtGap(startGap)} to ${fmtGap(endGap)}`;
     } else {
       headlineDelta = `${first.year}: ${fmt(startPrimary)} to ${last.year}: ${fmt(endPrimary)}`;
     }
@@ -606,6 +674,7 @@ function buildSystemPlate(tracks: readonly ExplorerTrack[]): ExplorerSystemCompa
       startPrimary,
       endPrimary,
       ...(typeof startComparison === 'number' ? { startComparison } : {}),
+      ...(typeof startComparisonYear === 'number' ? { startComparisonYear } : {}),
       ...(typeof endComparison === 'number' ? { endComparison } : {}),
       headlineDelta,
     });
@@ -810,7 +879,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
 }
 
 const dataExplorerModelCache = createReleaseScopedCache<DataExplorerModel>({
-  kind: 'data-explorer-model-v1',
+  kind: 'data-explorer-model-v2',
 });
 
 function buildLiveDataExplorerModel(): Promise<DataExplorerModel> {

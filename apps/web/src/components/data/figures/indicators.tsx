@@ -335,7 +335,7 @@ export const D09 = seriesFigure({
     if (extra.series.length !== 1 || values.length < 2) return undefined;
     const said = (value: number) => formatDataPageValue(value, extra.unit);
     const low = Math.min(...values.map((entry) => entry.value));
-    return `White wealth per person was ${said(values[0]!.value)} Black wealth in ${values[0]!.period} and ${said(values.at(-1)!.value)} in ${values.at(-1)!.period}, and never lower than ${said(low)}`;
+    return `White (non-Black pre-1950) wealth per person was ${said(values[0]!.value)} Black wealth in ${values[0]!.period} and ${said(values.at(-1)!.value)} in ${values.at(-1)!.period}; the lowest measured benchmark was ${said(low)}`;
   },
   portrait: ({ rows, extra }) => {
     const def = extra.series[0];
@@ -377,7 +377,7 @@ export const D11 = seriesFigure({
   form: 'bars',
   size: 'md',
   headline: timesReading(
-    'Home-purchase mortgage denial rates for Black applicants were',
+    'Unadjusted home-purchase mortgage denial rates for Black applicants were',
     'the White non-Hispanic rate',
   ),
 });
@@ -420,7 +420,7 @@ export const D16 = seriesFigure({
     const span = ends(data, 'crack', 'powder');
     const months = (end: End) => `${tenth(end.a)} months for crack and ${tenth(end.b)} for powder`;
     return span
-      ? `Federal sentences averaged ${months(span.first)} in ${span.first.period}; in ${span.last.period}, ${months(span.last)}`
+      ? `Federal sentences (unadjusted for drug weight) averaged ${months(span.first)} in ${span.first.period}; in ${span.last.period}, ${months(span.last)}`
       : undefined;
   },
 });
@@ -490,7 +490,11 @@ export const D21 = seriesFigure({
   name: 'Unemployment since 1972',
   pick: (bundle) => bundle.unemploymentRates,
   form: 'lines',
-  headline: timesReading('Black unemployment ran at', 'the White rate'),
+  headline: (data) => {
+    const base = timesReading('Black unemployment ran at', 'the White rate')(data);
+    if (!base) return undefined;
+    return data.rows.at(-1)?.period === '2025' ? `${base} (11-month 2025 average)` : base;
+  },
 });
 
 export const D22 = seriesFigure({
@@ -542,7 +546,8 @@ export const D25 = seriesFigure({
     const { period, values } = rows[0]!;
     const said = (value: number | undefined) =>
       value === undefined ? 'no figure' : formatDataPageValue(value, extra.unit);
-    return `In ${period}, ${said(values.before)} of voting-age nonwhite residents were registered before the Voting Rights Act and ${said(values.after)} after`;
+    const msNote = period === 'Mississippi' ? ' (formula-adjusted; 41.1% unadjusted)' : '';
+    return `In ${period}, an estimated ${said(values.before)} of voting-age nonwhite residents were registered before the Voting Rights Act and ${said(values.after)} after${msNote}`;
   },
   basis: ({ extra }) => extra.geographyLabel,
 });

@@ -62,7 +62,11 @@ export type DataPageGroupedBarSeries = {
   readonly themeQuestionId?: string;
 };
 
+export const DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION = 2 as const;
+
 export type DataPageIndicatorBundle = {
+  /** Schema vintage so stale pre-audit materialized snapshots are bypassed until rebuilt. */
+  readonly bundleSchemaVersion?: number;
   readonly wealthComparison: DataPageRacePairSeries;
   readonly wealthTrend?: DataPageGroupedBarSeries;
   /** Per-capita wealth ratio, benchmark years 1860 to 2019 (Derenoncourt et al., QJE 2024). */
@@ -130,7 +134,7 @@ const BJS_NPS = {
 
 const BJS_PRISONERS_TABLE_6 = {
   label:
-    'Bureau of Justice Statistics, Prisoners in 2023 – Statistical Tables (NCJ 310197), Table 6',
+    'Bureau of Justice Statistics, Prisoners in 2023 - Statistical Tables (NCJ 310197), Table 6',
   url: 'https://bjs.ojp.gov/document/p23st.zip',
 } as const;
 
@@ -142,7 +146,7 @@ const BJS_JAIL_TABLE_10 = {
 // The edition before, whose 2015 to 2020 cells match Table 10 exactly.
 const BJS_JAIL_2023_TABLE_8 = {
   label:
-    'Bureau of Justice Statistics, Jail Inmates in 2023 – Statistical Tables (NCJ 309965), Table 8',
+    'Bureau of Justice Statistics, Jail Inmates in 2023 - Statistical Tables (NCJ 309965), Table 8',
   url: 'https://bjs.ojp.gov/document/ji23st.zip',
 } as const;
 
@@ -212,7 +216,8 @@ const DKKS = {
 } as const;
 
 const CENSUS_HISTORICAL_HOUSING = {
-  label: 'U.S. Census Bureau, Historical Census of Housing Tables (1900 to 2000) via IPUMS NHGIS',
+  label:
+    'U.S. Census Bureau, 2000 Census of Housing: Homeownership by Race (1900 to 1990 via Census volumes & IPUMS NHGIS)',
   url: 'https://www.census.gov/data/tables/2000/dec/coh-ownershipbyrace.html',
 } as const;
 
@@ -244,9 +249,10 @@ const HOUSE_HISTORIAN_BAIC = {
   url: 'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Data/Black-American-Representatives-and-Senators-by-Congress/',
 } as const;
 
-/** Verified against the published reference figures via domain mappers (2026-07-22). */
+/** Verified against primary published reference tables (updated 2026-12-23). */
 export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
-  generatedAt: '2026-07-22T00:00:00.000Z',
+  bundleSchemaVersion: DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION,
+  generatedAt: '2026-12-23T00:00:00.000Z',
   servedFrom: 'fixture',
   wealthComparison: {
     id: 'wealth-scf-median-nation',
@@ -468,7 +474,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% from FY2016 to FY2024).',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% in reported years from FY2016 to FY2024; FY2019 share not transcribed).',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     yAxisLabel: 'Average sentence (months)',
@@ -534,7 +540,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-usda-black-farm-operators-nation',
     title: 'Black farm operators and producers, 1900 to 2022',
     caption:
-      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (one per farm, including both owners and tenants; in 1920, about three-quarters of the 925,708 operators were tenants and sharecroppers rather than landowners). Total U.S. farms also declined roughly 70% after 1920 (6.45 million to 1.91 million in 1997), while the Black share of U.S. farms fell from 14.4% to 1.0%. A 1974 farm definition change lowered small-farm counts from 1978 onward. From 2002 onward, USDA expanded counts to multiple operators/producers per farm; 2022 shows 41,807 Black-alone producers (46,738 alone or in combination, 1.4% of U.S. producers, operating 32,653 farms or 1.7% of U.S. farms).',
+      'From 1900 to 1997, USDA Census of Agriculture counts principal Black farm operators (one per farm, including both owners and tenants; in 1920, about three-quarters of the 925,708 operators were tenants and sharecroppers rather than landowners). Total U.S. farms also declined roughly 70% after 1920 (6.45 million to 1.91 million in 1997), while the Black share of U.S. farms fell from 14.4% to 1.0%. A 1974 farm definition change lowered small-farm counts from 1978 onward. From 2002 onward, USDA expanded counts to multiple operators/producers per farm; 2022 shows 41,807 Black-alone producers (1.2% of U.S. producers; 46,738 alone or in combination, 1.4%, operating 32,653 alone-or-in-combination farms or 1.7% of U.S. farms).',
     geographyLabel: 'United States',
     unit: 'count',
     yAxisLabel: 'Operators or producers',
@@ -1127,7 +1133,12 @@ export function mergeDataPageIndicatorBundle(
       'nation:US',
     );
     const decPeriods = [...new Set(decBlack.map((row) => row.referencePeriod))]
-      .filter((period) => decWhiteNh.some((row) => row.referencePeriod === period))
+      .filter(
+        (period) =>
+          period !== '1910' &&
+          period !== '1920' &&
+          decWhiteNh.some((row) => row.referencePeriod === period),
+      )
       .sort();
     const decPoints = decPeriods.map((period) => ({
       period,
@@ -1352,7 +1363,7 @@ export function mergeDataPageIndicatorBundle(
     id: 'work-census-poverty-nation',
     title: 'Poverty rate, 1959 to 2025',
     caption:
-      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
+      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published). White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Poverty rate',
@@ -1365,6 +1376,7 @@ export function mergeDataPageIndicatorBundle(
       },
     ],
     sources: [CENSUS_POVERTY_TABLE_2],
+    fillYears: true,
   });
   const medianHouseholdIncome = buildNationalSeries(rows, {
     id: 'work-census-median-income-nation',
@@ -1464,6 +1476,7 @@ export function mergeDataPageIndicatorBundle(
   return {
     ...base,
     ...Object.fromEntries(Object.entries(optional).filter(([, series]) => series !== undefined)),
+    bundleSchemaVersion: DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION,
     wealthComparison: wealth,
     ...(wealthTrend !== undefined ? { wealthTrend } : {}),
     ...(wealthRatioLongArc !== undefined ? { wealthRatioLongArc } : {}),
@@ -1503,14 +1516,11 @@ export const DATA_PAGE_METRIC_IDS = [
   'census-h5-median-hh-income-white-nh-nation',
   'cps-a1-turnout-black-nation',
   'cps-a1-turnout-white-nation',
-  'cps-a1-turnout-white-incl-hispanic-nation',
   'usccr-black-registration-rate-state',
   'nhgis-homeownership-rate-black-county',
   'nhgis-homeownership-rate-white-county',
   'acs-homeownership-rate-black-county',
   'acs-homeownership-rate-white_nh-county',
-  'hmda-denial-rate-black-county',
-  'hmda-denial-rate-white-county',
   'ussc-average-sentence-months-crack-nation',
   'ussc-average-sentence-months-powder-nation',
   'hud-chas-cost-burden-black-county',
@@ -1526,6 +1536,7 @@ export function isDataPageIndicatorBundle(value: unknown): value is DataPageIndi
   if (value === null || typeof value !== 'object') return false;
   const candidate = value as DataPageIndicatorBundle;
   return (
+    candidate.bundleSchemaVersion === DATA_PAGE_INDICATOR_BUNDLE_SCHEMA_VERSION &&
     typeof candidate.generatedAt === 'string' &&
     candidate.wealthComparison !== undefined &&
     candidate.cookHomeownership !== undefined &&

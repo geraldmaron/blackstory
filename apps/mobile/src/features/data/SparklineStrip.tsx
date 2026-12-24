@@ -62,8 +62,10 @@ export function SparklineStrip({ series }: SparklineStripProps) {
           const comparison = point.values[comparisonId];
           const say = (value: number | undefined) =>
             isMeasured(value) ? formatDataValue(value, series.unit) : 'not available';
+          // Proportional bar height from zero: preserve ratios even for small modern values
+          // alongside a tall early benchmark (e.g., 1915 vs 2024 infant mortality).
           const barHeight = (value: number | undefined) =>
-            isMeasured(value) ? Math.max(4, (value / maxValue) * 48) : 0;
+            isMeasured(value) && value > 0 ? Math.max(1, (value / maxValue) * 48) : 0;
           return (
             // The bars are hidden from assistive tech, so each period speaks both values.
             <View

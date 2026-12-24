@@ -150,7 +150,7 @@ function buildPlaceFinding(
         ? `From 2010 to 2020, Black population share rose most in ${listPos(topGainers)}, while declining most in ${listNeg(topDecliners)}.`
         : 'Census change in Black population share by state, 2010 to 2020.';
     case 'vra':
-      return 'Across ten Southern states tracked by the U.S. Commission on Civil Rights (1968), nonwhite voter registration surged within two years of the 1965 Voting Rights Act, led by Mississippi (6.7% to 59.8%, +53.1 pp).';
+      return 'Nonwhite voter registration rose sharply across most of the ten Southern states tracked by the U.S. Commission on Civil Rights (1968) within two years of the 1965 Voting Rights Act, led by Mississippi (an estimated 6.7% to 59.8%, +53.1 pp; 41.1% unadjusted).';
     case 'books':
       return topSingle.length > 0
         ? `Reported book challenges in the PEN America and ALA catalogs (unique titles, not normalized per capita and subject to state reporting transparency) currently lead in ${listNames(topSingle)}.`
@@ -209,6 +209,28 @@ export function DataStudioPlaceLens({
   const maxPos = useMemo(
     () => values.reduce((top, item) => (item.val > top ? item.val : top), 1),
     [values],
+  );
+  const maxAbsShift = useMemo(
+    () => values.reduce((top, item) => Math.max(top, Math.abs(item.val)), 1),
+    [values],
+  );
+  const maxAbsShift2000 = useMemo(
+    () =>
+      states.reduce(
+        (top, s) =>
+          s.shift2000to2020 !== undefined ? Math.max(top, Math.abs(s.shift2000to2020)) : top,
+        1,
+      ),
+    [states],
+  );
+  const maxAbsShift2010 = useMemo(
+    () =>
+      states.reduce(
+        (top, s) =>
+          s.shift2010to2020 !== undefined ? Math.max(top, Math.abs(s.shift2010to2020)) : top,
+        1,
+      ),
+    [states],
   );
   const maxArchive = useMemo(
     () => states.reduce((top, s) => Math.max(top, s.archiveCount), 1),
@@ -419,12 +441,36 @@ export function DataStudioPlaceLens({
                             : 'bs-dx-meter__fill bs-dx-meter__fill--neg'
                         }
                         style={{
-                          width: `${Math.min(100, (Math.abs(selected.shift2000to2020) / Math.max(3.5, maxPos)) * 100)}%`,
+                          width: `${Math.min(100, (Math.abs(selected.shift2000to2020) / maxAbsShift2000) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {selected.shift2010to2020 !== undefined ? (
+                  <div className="bs-dx-meter">
+                    <div className="bs-dx-meter__head">
+                      <span>Black share shift (2010-2020)</span>
+                      <strong>
+                        {selected.shift2010to2020 >= 0 ? '+' : ''}
+                        {selected.shift2010to2020.toFixed(1)} pp
+                      </strong>
+                    </div>
+                    <div className="bs-dx-meter__track">
+                      <span
+                        className={
+                          selected.shift2010to2020 >= 0
+                            ? 'bs-dx-meter__fill bs-dx-meter__fill--pos'
+                            : 'bs-dx-meter__fill bs-dx-meter__fill--neg'
+                        }
+                        style={{
+                          width: `${Math.min(100, (Math.abs(selected.shift2010to2020) / maxAbsShift2010) * 100)}%`,
                         }}
                       />
                     </div>
                     <a href="#D-05" className="bs-dx-meter__link">
-                      Figure D-05
+                      Figure D-05 (largest 2010-2020 movers)
                     </a>
                   </div>
                 ) : null}
@@ -513,7 +559,7 @@ export function DataStudioPlaceLens({
                             <span className="bs-dx-rank-bar" aria-hidden="true">
                               <span
                                 style={{
-                                  width: `${Math.min(100, (item.val / maxPos) * 100)}%`,
+                                  width: `${Math.min(100, (item.val / maxAbsShift) * 100)}%`,
                                 }}
                               />
                             </span>
@@ -541,7 +587,7 @@ export function DataStudioPlaceLens({
                             <span className="bs-dx-rank-bar bs-dx-rank-bar--neg" aria-hidden="true">
                               <span
                                 style={{
-                                  width: `${Math.min(100, (Math.abs(item.val) / 6) * 100)}%`,
+                                  width: `${Math.min(100, (Math.abs(item.val) / maxAbsShift) * 100)}%`,
                                 }}
                               />
                             </span>

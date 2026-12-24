@@ -34,7 +34,7 @@ describe('DataScreen', () => {
   it('renders Data title and lede matching web intent', async () => {
     const { getByText } = await render(<DataScreen />);
     expect(getByText('Data behind the archive')).toBeTruthy();
-    expect(getByText(/The national census picture, plus published figures/)).toBeTruthy();
+    expect(getByText(/Core national figures from the Census and federal agencies/)).toBeTruthy();
   });
 
   it('draws the census share figure with its highest, lowest and latest readings', async () => {
@@ -48,7 +48,7 @@ describe('DataScreen', () => {
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
     expect(getAllByText(/United States · 1900 to 2025/).length).toBeGreaterThan(0);
     expect(getByText(/United States \(federal\) · FY2014 to FY2025/)).toBeTruthy();
-    expect(getByText(/Bundled agency figures as of December 23, 2026/)).toBeTruthy();
+    expect(getByText(/Bundled core figures \(12 series\) as of December 23, 2026/)).toBeTruthy();
     expect(
       getByText(
         '2000: Census added multiracial reporting, creating a break in single-race series.',

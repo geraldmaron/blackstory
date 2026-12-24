@@ -317,12 +317,26 @@ test('GapMagnitudeSight aria-label orders the larger group first on both wealth 
   assert.match(prisonHtml, /Black adults to White adults: 5\.3 to 1/);
 });
 
-test('D-11, D-27, and D-28 headlines preserve standalone qualifiers and definition breaks', () => {
+test('D-09, D-11, D-16, D-27, and D-28 headlines preserve standalone qualifiers and definition breaks', () => {
+  const d09 = FIGURES['D-09'].fromRows(
+    seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthRatioLongArc)!,
+  );
+  assert.match(d09.headline, /non-Black pre-1950/);
+  assert.match(d09.headline, /lowest measured benchmark/);
+
   const d11 = FIGURES['D-11'].fromRows(
     seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.hmdaDenialRates)!,
   );
-  assert.match(d11.headline, /^Home-purchase mortgage denial rates for Black applicants were/);
+  assert.match(
+    d11.headline,
+    /^Unadjusted home-purchase mortgage denial rates for Black applicants were/,
+  );
   assert.doesNotMatch(d11.headline, /^Lenders denied/);
+
+  const d16 = FIGURES['D-16'].fromRows(
+    seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.federalDrugSentences)!,
+  );
+  assert.match(d16.headline, /unadjusted for drug weight/);
 
   const d27 = FIGURES['D-27'].fromRows(
     seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.maternalMortality)!,
@@ -334,4 +348,12 @@ test('D-11, D-27, and D-28 headlines preserve standalone qualifiers and definiti
     seriesData(DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators)!,
   );
   assert.match(d28.headline, /1920.*1997.*41,807 Black-alone producers in 2022/);
+
+  // D-12 switches from decennial (1900-2000) to annual (2003-2025): 2000->2003 must NOT hatch as "Not published".
+  const d12Html = renderToStaticMarkup(
+    createElement(TrendLineChart, {
+      series: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.nationalHomeownershipLongArc!,
+    }),
+  );
+  assert.doesNotMatch(d12Html, /Not published/);
 });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DATA_PAGE_INDICATOR_FIXTURE_BUNDLE } from '@repo/domain/statistics/data-page-series';
 import {
   __resetDataPageIndicatorCacheForTests,
   createDataPageIndicatorLoader,
@@ -100,4 +101,43 @@ test('createDataPageIndicatorLoader shares cached indicator builds across instan
   const second = await makeLoader().load();
   assert.equal(queryCalls, 1);
   assert.deepEqual(second, first);
+});
+
+test('createDataPageIndicatorLoader ignores stale v1 snapshots and preserves current fixture-only series on v2 snapshots', async () => {
+  // Stale v1 snapshot without bundleSchemaVersion: 2 must be bypassed so live query runs.
+  let queryCalls = 0;
+  const staleLoader = createDataPageIndicatorLoader({
+    hasConnection: () => true,
+    now: () => 1_700_000_000_000,
+    fetchSnapshot: async () => ({
+      ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+      bundleSchemaVersion: undefined,
+    }),
+    queryObservations: async () => {
+      queryCalls += 1;
+      return [];
+    },
+  });
+  const staleRes = await staleLoader.load();
+  assert.equal(queryCalls, 1);
+  assert.equal(staleRes.bundle.nationalHomeownershipLongArc?.points.at(-1)?.period, '2025');
+
+  // A v2 snapshot must still yield the current fixture-only D-28 (41,807) even if snapshot had an older D-28.
+  const v2Loader = createDataPageIndicatorLoader({
+    hasConnection: () => true,
+    now: () => 1_700_000_000_000,
+    fetchSnapshot: async () => ({
+      ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+      servedFrom: 'postgres',
+      blackFarmOperators: {
+        ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators!,
+        points: [{ period: '2022', values: { black: 32700 } }],
+      },
+    }),
+    queryObservations: async () => {
+      throw new Error('should not query when v2 snapshot is valid');
+    },
+  });
+  const v2Res = await v2Loader.load();
+  assert.equal(v2Res.bundle.blackFarmOperators?.points.at(-1)?.values.black, 41807);
 });
