@@ -157,6 +157,8 @@ export type {
   ThemeImpactScholarlyCitation,
   ThemeImpactPacketObservation,
   ThemeImpactPacketDerived,
+  ThemeImpactSourceConflictExcerpt,
+  ThemeImpactSourceConflict,
   ThemeImpactPacketArtifact,
   ThemeImpactEntityBinding,
   ThemeImpactPacket,
@@ -184,5 +186,18 @@ export {
   listThemeImpactLinkedStatutesForQuestion,
 } from './theme-impact-linked-statutes.js';
 export type { ThemeImpactLinkedStatuteView } from './theme-impact-linked-statutes.js';
+
+export {
+  COCAINE_STATUTE_REGIMES,
+  evaluateCocaineStatutoryMinimum,
+  compareCocaineStatutoryFloors,
+} from './statutory-sentencing-rule.js';
+export type {
+  CocaineForm,
+  CocaineStatuteRegimeId,
+  CocaineStatuteRegime,
+  StatutoryCocaineMinimumResult,
+  StatutoryComparisonRow,
+} from './statutory-sentencing-rule.js';
 
 export * from './lives.js';

@@ -154,6 +154,11 @@
       "types": "./dist/statistics/lives.d.ts",
       "import": "./dist/statistics/lives.js"
     },
+    "./statistics/statutory-sentencing-rule": {
+      "development": "./src/statistics/statutory-sentencing-rule.ts",
+      "types": "./dist/statistics/statutory-sentencing-rule.d.ts",
+      "import": "./dist/statistics/statutory-sentencing-rule.js"
+    },
     "./juxtaposition": {
       "development": "./src/juxtaposition.ts",
       "types": "./dist/juxtaposition.d.ts",

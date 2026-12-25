@@ -1,5 +1,9 @@
 /**
- * Transparent 12-vector Presidential Impact Scoring Engine.
+ * Transparent 12-vector Presidential Action & Durability Rubric Engine.
+ *
+ * Epistemic lane: Normative documented-action rubric (see docs/methodology/juxtaposition-not-causation.md).
+ * Scores documented presidential acts weighted by legal-instrument durability — NOT measured
+ * empirical causal effects on population outcomes.
  *
  * Design principles (P-02 Evidence Honesty & P-04 Dignity):
  * 1. Fixed era-applicable denominator (E) prevents thin-record inflation
