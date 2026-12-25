@@ -6,7 +6,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBuildingColumns } from '@fortawesome/free-solid-svg-icons';
+import { faBuildingColumns, faUserLock } from '@fortawesome/free-solid-svg-icons';
 import { Notice } from '@repo/ui';
 import { buildStaticPageMetadata } from '../../../lib/seo/metadata-builders';
 import { resolveStoryCollection } from '../../../lib/stories/source';
@@ -75,7 +75,13 @@ export default async function PresidentsPage() {
             <span>{IMPACT_VECTORS.length} impact areas</span>
             <span>{totalCitedActs} sourced assessments</span>
             <span>
-              {totalEnslavers} enslaved people ({inOfficeEnslavers} in office)
+              <FontAwesomeIcon
+                icon={faUserLock}
+                className="bs-ico bs-ico--sand"
+                style={{ marginRight: 6 }}
+                aria-hidden="true"
+              />
+              {totalEnslavers} enslaved people ({inOfficeEnslavers} in office, marked outside score)
             </span>
           </div>
         </div>

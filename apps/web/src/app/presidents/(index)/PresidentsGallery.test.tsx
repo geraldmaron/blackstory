@@ -53,16 +53,16 @@ test('PresidentsGallery renders streamlined ledger views, weight lens toggle, co
   const html = renderToStaticMarkup(React.createElement(PresidentsGallery, { items: sampleItems }));
   for (const label of [
     'Index',
-    'Timeline',
+    'Advances vs. Harms',
     'Matrix',
     'Funding',
-    'Relief',
     'Structural',
     'Equal weight',
     'Method',
   ]) {
     assert.ok(html.includes(label), `expected control label "${label}"`);
   }
+  assert.equal(html.includes('>Relief<'), false, 'no redundant Relief tab duplicating Index wall');
   assert.ok(html.includes('bs-pres-ledger'), 'renders clean hairline ledger by default');
   assert.equal(html.includes('bs-pres-matrix-wrap'), false, 'no bulky 12-tile card grids');
   assert.equal(html.includes('bs-pres-drawer__summary-row'), false);
