@@ -1,0 +1,213 @@
+/* Unified 3-Mode `/data` Shell & Ruled 25-Figure Registry (zero dead space, ground tokens only) */
+
+.bs-data-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+
+/* Compact Top Mode Bar (mirrors `/presidents` 4-tab bar grammar) */
+.bs-data-shell__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.bs-data-shell__tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1);
+  background: var(--ds-surface-sunken);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+}
+
+.bs-data-shell__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.bs-data-shell__tab:hover {
+  color: var(--ds-ink);
+}
+
+.bs-data-shell__tab.is-active {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-border);
+  color: var(--ds-ink);
+}
+
+.bs-data-shell__tab-ico {
+  color: var(--ds-accent);
+}
+
+.bs-data-shell__tab-count {
+  padding: 1px var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-sunken);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+}
+
+.bs-data-shell__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+}
+
+.bs-data-shell__lives-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: 1px solid var(--ds-border-control);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  text-decoration: none;
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+}
+
+.bs-data-shell__lives-link:hover {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+}
+
+.bs-data-shell__panel[hidden] {
+  display: none;
+}
+
+/* Ruled Collapsible Figure Registry Rows (replaces 24,981px static wall) */
+.bs-fig-registry {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ds-border);
+}
+
+.bs-fig-row {
+  position: relative;
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  transition: background-color 160ms ease;
+}
+
+.bs-fig-row[open] {
+  background: var(--ds-surface-raised);
+}
+
+.bs-fig-row__anchors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bs-fig-row__summary {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  list-style: none;
+  cursor: pointer;
+  color: var(--ds-ink);
+}
+
+.bs-fig-row__summary::-webkit-details-marker {
+  display: none;
+}
+
+.bs-fig-row__summary:hover {
+  background: var(--ds-surface-sunken);
+}
+
+.bs-fig-row__id {
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ds-accent);
+}
+
+.bs-fig-row__name {
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+
+.bs-fig-row__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  color: var(--ds-ink-muted);
+  white-space: nowrap;
+}
+
+.bs-fig-row[open] .bs-fig-row__cta::after {
+  content: 'Collapse';
+}
+
+.bs-fig-row:not([open]) .bs-fig-row__cta::after {
+  content: 'Inspect';
+}
+
+.bs-fig-row__body {
+  padding: 0 var(--ds-space-4) var(--ds-space-4);
+  border-top: 1px solid var(--ds-border);
+}
+
+.bs-fig-row__body .ds-figure {
+  padding-top: var(--ds-space-4);
+  border-top: 0;
+}
+
+@media (max-width: 640px) {
+  .bs-fig-row__summary {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: var(--ds-space-3);
+  }
+
+  .bs-fig-row__cta {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-data-shell__tab,
+  .bs-fig-row {
+    transition: none;
+  }
+}

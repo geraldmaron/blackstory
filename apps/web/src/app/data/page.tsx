@@ -18,7 +18,7 @@ import { DATA_FIGURE_GROUPS, DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-co
 import { DataSections } from './DataSections';
 import { loadDataExplorerModel } from './load-data-explorer-model';
 import { loadDataPageModel } from './load-data-page-model';
-import { DataConditionsExplorer } from '../../components/data/DataConditionsExplorer';
+import { DataPageShell } from '../../components/data/DataPageShell';
 import { parseFigureViews } from '../../components/data/figures/registry';
 
 void React;
@@ -48,6 +48,7 @@ export default async function DataPage({
   const latest = model.latestCensus;
   const hubFigureIds = Object.values(DATA_FIGURE_GROUPS).flat();
   const drawnFigureCount = hubFigureIds.filter((id) => model.figures.includes(id)).length;
+  const initialHasFigureView = Boolean(firstValue(raw.view)?.trim());
 
   return (
     <main id="main" className="bs-surface bs-surface--obsidian">
@@ -103,12 +104,18 @@ export default async function DataPage({
       <div className="bs-dissolve" aria-hidden="true" />
       <div className="bs-folio">
         <div className="bs-folio__layout bs-folio__layout--wide">
-          <DataConditionsExplorer model={explorerModel} figureCount={drawnFigureCount} />
-          <DataSections
-            figures={model.figures}
-            populationThrough={model.populationThrough}
-            {...(model.indicatorsAsOf ? { indicatorsAsOf: model.indicatorsAsOf } : {})}
-            views={parseFigureViews(raw.view)}
+          <DataPageShell
+            explorerModel={explorerModel}
+            figureCount={drawnFigureCount}
+            initialHasFigureView={initialHasFigureView}
+            figuresSlot={
+              <DataSections
+                figures={model.figures}
+                populationThrough={model.populationThrough}
+                {...(model.indicatorsAsOf ? { indicatorsAsOf: model.indicatorsAsOf } : {})}
+                views={parseFigureViews(raw.view)}
+              />
+            }
           />
         </div>
       </div>

@@ -2,10 +2,26 @@
 
 import Link from 'next/link';
 import React, { useMemo, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  faBriefcase,
+  faCheckToSlot,
+  faClockRotateLeft,
+  faCoins,
+  faGavel,
+  faGraduationCap,
+  faHeartPulse,
+  faHouseChimney,
+  faLayerGroup,
+  faMapLocationDot,
+  faUsers,
+} from '@fortawesome/free-solid-svg-icons';
 import type { DataPageValueUnit } from '@repo/domain';
 import {
   EXPLORER_DOMAIN_LABELS,
   type DataExplorerModel,
+  type ExplorerDomain,
   type ExplorerPresident,
   type ExplorerTrack,
 } from '../../app/data/explorer-types';
@@ -13,6 +29,7 @@ import type { FigureId } from './figures/figure-ids';
 import { formatDataPageValue } from './chart-utils';
 import { DataStudioPlaceLens } from './DataStudioPlaceLens';
 import { DataStudioSystemLens } from './DataStudioSystemLens';
+import './data-studio-charts.css';
 
 void React;
 
@@ -30,6 +47,113 @@ const PAD_T = 22;
 const PAD_B = 26;
 const PLOT_W = SVG_W - PAD_L - PAD_R;
 const PLOT_H = SVG_H - PAD_T - PAD_B;
+
+function domainIcon(domain: ExplorerDomain): IconDefinition {
+  switch (domain) {
+    case 'housing':
+      return faHouseChimney;
+    case 'wealth':
+      return faCoins;
+    case 'justice':
+      return faGavel;
+    case 'health':
+      return faHeartPulse;
+    case 'education':
+      return faGraduationCap;
+    case 'work':
+      return faBriefcase;
+    case 'vote':
+      return faCheckToSlot;
+    default:
+      return faUsers;
+  }
+}
+
+type SvgPt = { readonly x: number; readonly y: number };
+
+/**
+ * Fritsch-Carlson monotone cubic Bezier spline: smooth editorial curves that never
+ * overshoot measured observations (honest to evidence while replacing jagged polylines).
+ */
+function buildMonotoneSpline(pts: readonly SvgPt[]): string {
+  const n = pts.length;
+  if (n === 0) return '';
+  if (n === 1) return `M${pts[0]!.x.toFixed(1)} ${pts[0]!.y.toFixed(1)}`;
+  if (n === 2) {
+    return `M${pts[0]!.x.toFixed(1)} ${pts[0]!.y.toFixed(1)} L${pts[1]!.x.toFixed(1)} ${pts[1]!.y.toFixed(1)}`;
+  }
+
+  const dx: number[] = [];
+  const dy: number[] = [];
+  const slopes: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const dxi = Math.max(0.001, pts[i + 1]!.x - pts[i]!.x);
+    const dyi = pts[i + 1]!.y - pts[i]!.y;
+    dx.push(dxi);
+    dy.push(dyi);
+    slopes.push(dyi / dxi);
+  }
+
+  const tangents: number[] = new Array<number>(n).fill(0);
+  tangents[0] = slopes[0]!;
+  tangents[n - 1] = slopes[n - 2]!;
+  for (let i = 1; i < n - 1; i++) {
+    const m0 = slopes[i - 1]!;
+    const m1 = slopes[i]!;
+    if (m0 * m1 <= 0) {
+      tangents[i] = 0;
+    } else {
+      const w1 = 2 * dx[i]! + dx[i - 1]!;
+      const w2 = dx[i]! + 2 * dx[i - 1]!;
+      tangents[i] = (w1 + w2) / (w1 / m0 + w2 / m1);
+    }
+  }
+
+  const cmds: string[] = [`M${pts[0]!.x.toFixed(1)} ${pts[0]!.y.toFixed(1)}`];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[i]!;
+    const p1 = pts[i + 1]!;
+    const step = dx[i]! / 3;
+    const cp1x = p0.x + step;
+    const cp1y = p0.y + tangents[i]! * step;
+    const cp2x = p1.x - step;
+    const cp2y = p1.y - tangents[i + 1]! * step;
+    cmds.push(
+      `C${cp1x.toFixed(1)} ${cp1y.toFixed(1)} ${cp2x.toFixed(1)} ${cp2y.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`,
+    );
+  }
+  return cmds.join(' ');
+}
+
+function buildMonotoneRibbon(upper: readonly SvgPt[], lower: readonly SvgPt[]): string {
+  if (upper.length < 2 || lower.length < 2) return '';
+  const forward = buildMonotoneSpline(upper);
+  const reversed = [...lower].reverse();
+  const back = buildMonotoneSpline(reversed).replace(/^M/, 'L');
+  return `${forward} ${back} Z`;
+}
+
+function buildMonotoneArea(pts: readonly SvgPt[], baseY: number): string {
+  if (pts.length < 2) return '';
+  const line = buildMonotoneSpline(pts);
+  const first = pts[0]!;
+  const last = pts[pts.length - 1]!;
+  return `${line} L${last.x.toFixed(1)} ${baseY.toFixed(1)} L${first.x.toFixed(1)} ${baseY.toFixed(1)} Z`;
+}
+
+function presetIcon(id: string): IconDefinition {
+  const lower = id.toLowerCase();
+  if (lower.includes('hous') || lower.includes('home') || lower.includes('land'))
+    return faHouseChimney;
+  if (lower.includes('wealth') || lower.includes('income') || lower.includes('econ'))
+    return faCoins;
+  if (lower.includes('just') || lower.includes('prison') || lower.includes('crime')) return faGavel;
+  if (lower.includes('health') || lower.includes('life') || lower.includes('maternal'))
+    return faHeartPulse;
+  if (lower.includes('vot') || lower.includes('politic') || lower.includes('right'))
+    return faCheckToSlot;
+  return faUsers;
+}
 
 const ERA_WINDOWS: readonly {
   readonly id: string;
@@ -231,6 +355,7 @@ export function DataConditionsExplorer({
   const initialPreset = model.presets[0];
   const [lens, setLens] = useState<StudioLens>('time');
   const [chartMode, setChartMode] = useState<ChartMode>('absolute');
+  const [fitTrackSpan, setFitTrackSpan] = useState<boolean>(true);
   const [activePresetId, setActivePresetId] = useState<string>(initialPreset?.id ?? '');
   const [windowStart, setWindowStart] = useState<number>(initialPreset?.startYear ?? 1860);
   const [windowEnd, setWindowEnd] = useState<number>(initialPreset?.endYear ?? model.maxYear);
@@ -374,27 +499,35 @@ export function DataConditionsExplorer({
     setPinned(false);
   };
 
-  const yearFromPointer = (event: React.MouseEvent<SVGSVGElement>): number | undefined => {
+  const yearFromPointer = (
+    event: React.MouseEvent<SVGSVGElement>,
+    spanStart = windowStart,
+    spanEnd = windowEnd,
+  ): number | undefined => {
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width <= 0) return undefined;
     const svgX = ((event.clientX - rect.left) / rect.width) * SVG_W;
     if (svgX < PAD_L || svgX > SVG_W - PAD_R) return undefined;
     const ratio = clamp((svgX - PAD_L) / PLOT_W, 0, 1);
-    return clamp(
-      Math.round(windowStart + ratio * (windowEnd - windowStart)),
-      windowStart,
-      windowEnd,
-    );
+    return clamp(Math.round(spanStart + ratio * (spanEnd - spanStart)), spanStart, spanEnd);
   };
 
-  const handleSvgMove = (event: React.MouseEvent<SVGSVGElement>) => {
+  const handleSvgMove = (
+    event: React.MouseEvent<SVGSVGElement>,
+    spanStart = windowStart,
+    spanEnd = windowEnd,
+  ) => {
     if (pinned) return;
-    const yr = yearFromPointer(event);
+    const yr = yearFromPointer(event, spanStart, spanEnd);
     if (yr !== undefined) setFocusYear(yr);
   };
 
-  const handleSvgClick = (event: React.MouseEvent<SVGSVGElement>) => {
-    const yr = yearFromPointer(event);
+  const handleSvgClick = (
+    event: React.MouseEvent<SVGSVGElement>,
+    spanStart = windowStart,
+    spanEnd = windowEnd,
+  ) => {
+    const yr = yearFromPointer(event, spanStart, spanEnd);
     if (yr === undefined) return;
     setFocusYear(yr);
     setPinned((wasPinned) => (wasPinned && yr === focusYear ? false : true));
@@ -424,7 +557,10 @@ export function DataConditionsExplorer({
             aria-pressed={lens === 'time'}
             onClick={() => setLens('time')}
           >
-            <span>1. Time</span>
+            <span>
+              <FontAwesomeIcon icon={faClockRotateLeft} className="bs-ico" aria-hidden="true" /> 1.
+              Time
+            </span>
             <small>Arcs &amp; law</small>
           </button>
           <button
@@ -433,7 +569,10 @@ export function DataConditionsExplorer({
             aria-pressed={lens === 'place'}
             onClick={() => setLens('place')}
           >
-            <span>2. Place</span>
+            <span>
+              <FontAwesomeIcon icon={faMapLocationDot} className="bs-ico" aria-hidden="true" /> 2.
+              Place
+            </span>
             <small>50 states &amp; VRA</small>
           </button>
           <button
@@ -442,7 +581,10 @@ export function DataConditionsExplorer({
             aria-pressed={lens === 'system'}
             onClick={() => setLens('system')}
           >
-            <span>3. Systems</span>
+            <span>
+              <FontAwesomeIcon icon={faLayerGroup} className="bs-ico" aria-hidden="true" /> 3.
+              Systems
+            </span>
             <small>Gap plate</small>
           </button>
         </nav>
@@ -469,6 +611,12 @@ export function DataConditionsExplorer({
                   }
                   onClick={() => applyPreset(preset.id)}
                 >
+                  <FontAwesomeIcon
+                    icon={presetIcon(preset.id)}
+                    className="bs-ico"
+                    style={{ marginRight: 6 }}
+                    aria-hidden="true"
+                  />
                   {preset.label}
                 </button>
               ))}
@@ -493,6 +641,25 @@ export function DataConditionsExplorer({
                     {m.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="bs-dx-segmented" role="group" aria-label="Chart timeline framing">
+                <button
+                  type="button"
+                  aria-pressed={fitTrackSpan}
+                  className={fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
+                  onClick={() => setFitTrackSpan(true)}
+                >
+                  Fit each chart
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!fitTrackSpan}
+                  className={!fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
+                  onClick={() => setFitTrackSpan(false)}
+                >
+                  Aligned years
+                </button>
               </div>
 
               <div className="bs-dx-time__eras" role="group" aria-label="Era zoom">
@@ -701,56 +868,88 @@ export function DataConditionsExplorer({
               const valToY = (v: number) =>
                 PAD_T + PLOT_H - ((v - yMin) / Math.max(0.001, yMax - yMin)) * PLOT_H;
 
+              // In "Fit each chart" mode, zoom each chart to its own active data span so
+              // 1940-2023 or 2018-2023 curves fill 100% of the stage without 60% empty gray voids.
+              const useFitSpan =
+                fitTrackSpan && hasWindowData && pts.length >= 2 && track.endYear > track.startYear;
+              const spanStart = useFitSpan ? Math.max(windowStart, track.startYear) : windowStart;
+              const spanEnd = useFitSpan ? Math.min(windowEnd, track.endYear) : windowEnd;
+              const trackTicks = useFitSpan ? axisTicks(spanStart, spanEnd) : ticks;
+              const txOf = (yr: number) => yearToX(yr, spanStart, spanEnd);
+
               const pairedPts = transformed.filter(
                 (d) =>
-                  d.year >= windowStart &&
-                  d.year <= windowEnd &&
+                  d.year >= spanStart &&
+                  d.year <= spanEnd &&
                   typeof d.a === 'number' &&
                   typeof d.b === 'number',
               );
               const ribbonPath =
                 effectiveMode === 'absolute' && pairedPts.length >= 2 && hasComparison
-                  ? [
-                      ...pairedPts.map(
-                        (d, idx) =>
-                          `${idx === 0 ? 'M' : 'L'}${yearToX(d.year, windowStart, windowEnd).toFixed(1)} ${valToY(d.a!).toFixed(1)}`,
-                      ),
-                      ...[...pairedPts]
-                        .reverse()
-                        .map(
-                          (d) =>
-                            `L${yearToX(d.year, windowStart, windowEnd).toFixed(1)} ${valToY(d.b!).toFixed(1)}`,
-                        ),
-                      'Z',
-                    ].join(' ')
+                  ? buildMonotoneRibbon(
+                      pairedPts.map((d) => ({ x: txOf(d.year), y: valToY(d.a!) })),
+                      pairedPts.map((d) => ({ x: txOf(d.year), y: valToY(d.b!) })),
+                    )
                   : undefined;
 
               const gapPts = transformed.filter(
-                (d) => d.year >= windowStart && d.year <= windowEnd && typeof d.a === 'number',
+                (d) => d.year >= spanStart && d.year <= spanEnd && typeof d.a === 'number',
               );
               const gapAreaPath =
                 effectiveMode === 'gap' && gapPts.length >= 2
-                  ? [
-                      ...gapPts.map(
-                        (d, idx) =>
-                          `${idx === 0 ? 'M' : 'L'}${yearToX(d.year, windowStart, windowEnd).toFixed(1)} ${valToY(d.a!).toFixed(1)}`,
-                      ),
-                      `L${yearToX(gapPts.at(-1)!.year, windowStart, windowEnd).toFixed(1)} ${valToY(0).toFixed(1)}`,
-                      `L${yearToX(gapPts[0]!.year, windowStart, windowEnd).toFixed(1)} ${valToY(0).toFixed(1)}`,
-                      'Z',
-                    ].join(' ')
+                  ? buildMonotoneArea(
+                      gapPts.map((d) => ({ x: txOf(d.year), y: valToY(d.a!) })),
+                      valToY(0),
+                    )
                   : undefined;
 
               const aLinePts = gapPts;
               const bLinePts = transformed.filter(
-                (d) => d.year >= windowStart && d.year <= windowEnd && typeof d.b === 'number',
+                (d) => d.year >= spanStart && d.year <= spanEnd && typeof d.b === 'number',
               );
+              const aSvgPts = aLinePts.map((d) => ({ x: txOf(d.year), y: valToY(d.a!) }));
+              const bSvgPts = bLinePts.map((d) => ({ x: txOf(d.year), y: valToY(d.b!) }));
+              const aSplinePath = aSvgPts.length >= 2 ? buildMonotoneSpline(aSvgPts) : undefined;
+              const bSplinePath = bSvgPts.length >= 2 ? buildMonotoneSpline(bSvgPts) : undefined;
+              const singleAreaPath =
+                effectiveMode === 'absolute' && !hasComparison && aSvgPts.length >= 2
+                  ? buildMonotoneArea(aSvgPts, PAD_T + PLOT_H)
+                  : undefined;
+
               const lastA = aLinePts.at(-1);
               const lastB = bLinePts.at(-1);
-              const focusX = yearToX(focusYear, windowStart, windowEnd);
+              const firstA = aLinePts[0];
+              const firstB = bLinePts[0];
+
+              // Live focus observation for sculptural readout & glowing curve beacon
+              const focusInTrack = focusYear >= spanStart && focusYear <= spanEnd;
+              const clampedFocusYr = clamp(focusYear, spanStart, spanEnd);
+              const focusX = txOf(clampedFocusYr);
+              const focusPt = hasWindowData ? nearestObservation(track, focusYear) : undefined;
+              const focusAVal = focusPt ? focusPt.values[primary.id] : undefined;
+              const focusBVal =
+                focusPt && (comparison ?? secondary)
+                  ? focusPt.values[(comparison ?? secondary)!.id]
+                  : undefined;
+              const focusAEntry =
+                aLinePts.length > 0
+                  ? aLinePts.reduce((best, cur) =>
+                      Math.abs(cur.year - clampedFocusYr) < Math.abs(best.year - clampedFocusYr)
+                        ? cur
+                        : best,
+                    )
+                  : undefined;
+              const focusBEntry =
+                bLinePts.length > 0
+                  ? bLinePts.reduce((best, cur) =>
+                      Math.abs(cur.year - clampedFocusYr) < Math.abs(best.year - clampedFocusYr)
+                        ? cur
+                        : best,
+                    )
+                  : undefined;
 
               const visibleBreaks = track.breaks.filter(
-                (b) => b.endYear >= windowStart && b.startYear <= windowEnd,
+                (b) => b.endYear >= spanStart && b.startYear <= spanEnd,
               );
 
               const visibleAnnotations: {
@@ -761,8 +960,8 @@ export function DataConditionsExplorer({
               if (effectiveMode === 'absolute' && hasWindowData) {
                 let lastAnnRight = -Infinity;
                 for (const ann of track.annotations) {
-                  if (ann.year < windowStart || ann.year > windowEnd) continue;
-                  const ax = yearToX(ann.year, windowStart, windowEnd);
+                  if (ann.year < spanStart || ann.year > spanEnd) continue;
+                  const ax = txOf(ann.year);
                   const estW = ann.label.length * 6.8 + 8;
                   const alignEnd = ax + 4 + estW > SVG_W - PAD_R;
                   const annLeft = alignEnd ? ax - 4 - estW : ax + 4;
@@ -790,18 +989,43 @@ export function DataConditionsExplorer({
               }
 
               const preGapEnd =
-                track.startYear > windowStart ? Math.min(track.startYear, windowEnd) : undefined;
-              const preGapWidth =
-                preGapEnd !== undefined ? yearToX(preGapEnd, windowStart, windowEnd) - PAD_L : 0;
+                !useFitSpan && track.startYear > spanStart
+                  ? Math.min(track.startYear, spanEnd)
+                  : undefined;
+              const preGapWidth = preGapEnd !== undefined ? txOf(preGapEnd) - PAD_L : 0;
 
-              // Built-in Du Bois zoomed inset when a short-span modern series (e.g. D-27 2018-2023)
-              // occupies < 18% of the synchronized window and has ample quiet space on the left.
+              // Built-in Du Bois zoomed inset only needed in Aligned Years mode for short modern series
               const showZoomInset =
+                !useFitSpan &&
                 hasWindowData &&
                 preGapEnd !== undefined &&
                 preGapWidth > 360 &&
                 aLinePts.length >= 2 &&
-                (track.endYear - track.startYear) / Math.max(1, windowEnd - windowStart) < 0.18;
+                (track.endYear - track.startYear) / Math.max(1, spanEnd - spanStart) < 0.18;
+
+              const metricBarMax = Math.max(
+                yMax,
+                typeof focusAVal === 'number' ? focusAVal : 0,
+                typeof focusBVal === 'number' ? focusBVal : 0,
+                1,
+              );
+              const focusAPct =
+                typeof focusAVal === 'number'
+                  ? clamp((Math.max(0, focusAVal) / metricBarMax) * 100, 2, 100)
+                  : 0;
+              const focusBPct =
+                typeof focusBVal === 'number'
+                  ? clamp((Math.max(0, focusBVal) / metricBarMax) * 100, 2, 100)
+                  : 0;
+              const gapDisplay =
+                hasComparison && typeof focusAVal === 'number' && typeof focusBVal === 'number'
+                  ? track.unit === 'percent'
+                    ? `${Math.abs(focusBVal - focusAVal).toFixed(1)} pp gap`
+                    : focusAVal > 0 && focusBVal > 0
+                      ? `${(Math.max(focusAVal, focusBVal) / Math.min(focusAVal, focusBVal)).toFixed(1)}x ratio`
+                      : undefined
+                  : undefined;
+              const hatchId = `bs-dx-hatch-${track.figureId}`;
 
               const insetX = PAD_L + 14;
               const insetY = PAD_T + 8;
@@ -836,39 +1060,109 @@ export function DataConditionsExplorer({
                 <article key={track.figureId} className="bs-dx__track">
                   <header className="bs-dx__track-head">
                     <div className="bs-dx__track-title-wrap">
-                      <span className="bs-dx__domain">{EXPLORER_DOMAIN_LABELS[track.domain]}</span>
+                      <span className="bs-dx__domain-pill">
+                        <FontAwesomeIcon icon={domainIcon(track.domain)} aria-hidden="true" />
+                        <span>{EXPLORER_DOMAIN_LABELS[track.domain]}</span>
+                      </span>
                       <h3 className="bs-dx__track-title">{track.title}</h3>
                     </div>
                     <div className="bs-dx__track-links">
-                      {!hasWindowData ? (
-                        <span className="bs-dx__mode-note">Outside active window</span>
-                      ) : chartMode === 'gap' && hasComparison ? (
-                        <span className="bs-dx__mode-note">Zero-anchored gap</span>
-                      ) : chartMode === 'gap' && !hasComparison ? (
-                        <span className="bs-dx__mode-note">Single-group level</span>
-                      ) : chartMode === 'indexed' && sharedIndexBase ? (
-                        <span className="bs-dx__mode-note">Base {sharedIndexBase.year} = 100</span>
-                      ) : chartMode === 'indexed' ? (
-                        <span className="bs-dx__mode-note">No positive baseline (level)</span>
-                      ) : null}
+                      <span className="bs-dx__mode-note">
+                        {!hasWindowData
+                          ? 'Outside active window'
+                          : chartMode === 'gap' && hasComparison
+                            ? 'Zero-anchored gap'
+                            : chartMode === 'indexed' && sharedIndexBase
+                              ? `Base ${sharedIndexBase.year} = 100`
+                              : `${spanStart}-${spanEnd}`}
+                      </span>
                       <a href={`#${track.figureId}`} className="bs-dx__fig-link">
                         {track.figureId}
                       </a>
                     </div>
-                    <div className="bs-dx__live-kpi">
-                      {formatTrackReadout(track, focusYear, effectiveMode, sharedIndexBase?.year)}
-                    </div>
                   </header>
 
+                  {/* Sculptural Live Metric Readout Bar */}
+                  <div className="bs-dx__metric-strip">
+                    {hasWindowData && focusPt && typeof focusAVal === 'number' ? (
+                      <>
+                        <div className="bs-dx__metric-values">
+                          <span className="bs-dx__metric-yr">
+                            {focusPt.year === focusYear ? focusPt.year : `Nearest ${focusPt.year}`}
+                          </span>
+                          <span className="bs-dx__metric-item">
+                            <span className="bs-dx__metric-num bs-dx__metric-num--primary">
+                              {formatDataPageValue(focusAVal, track.unit)}
+                            </span>
+                            <span className="bs-dx__metric-lbl">{endTag(primary.label)}</span>
+                          </span>
+                          {typeof focusBVal === 'number' && (comparison ?? secondary) ? (
+                            <span className="bs-dx__metric-item">
+                              <span className="bs-dx__metric-num bs-dx__metric-num--comp">
+                                {formatDataPageValue(focusBVal, track.unit)}
+                              </span>
+                              <span className="bs-dx__metric-lbl">
+                                {endTag((comparison ?? secondary)!.label)}
+                              </span>
+                            </span>
+                          ) : null}
+                          {gapDisplay ? (
+                            <span className="bs-dx__metric-gap">{gapDisplay}</span>
+                          ) : null}
+                        </div>
+                        <div className="bs-dx__metric-bars" aria-hidden="true">
+                          <div className="bs-dx__mini-track">
+                            <div
+                              className="bs-dx__mini-fill bs-dx__mini-fill--primary"
+                              style={{ width: `${focusAPct}%` }}
+                            />
+                          </div>
+                          {typeof focusBVal === 'number' ? (
+                            <div className="bs-dx__mini-track">
+                              <div
+                                className="bs-dx__mini-fill bs-dx__mini-fill--comp"
+                                style={{ width: `${focusBPct}%` }}
+                              />
+                            </div>
+                          ) : null}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="bs-dx__metric-lbl">
+                        {formatTrackReadout(track, focusYear, effectiveMode, sharedIndexBase?.year)}
+                      </span>
+                    )}
+                  </div>
+
                   <svg
-                    className="bs-dx__svg"
+                    className="bs-dx__svg bs-dx__svg--editorial"
                     viewBox={`0 0 ${SVG_W} ${SVG_H}`}
                     role="img"
-                    aria-label={`${track.title} synchronized timeline`}
-                    onMouseMove={handleSvgMove}
-                    onClick={handleSvgClick}
+                    aria-label={`${track.title} editorial curve from ${spanStart} to ${spanEnd}`}
+                    onMouseMove={(e) => handleSvgMove(e, spanStart, spanEnd)}
+                    onClick={(e) => handleSvgClick(e, spanStart, spanEnd)}
                   >
-                    {/* Pre-publication agency silence band or full out-of-window message */}
+                    <defs>
+                      <pattern
+                        id={hatchId}
+                        width="7"
+                        height="7"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(45)"
+                      >
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="7"
+                          stroke="var(--ds-border-control)"
+                          strokeWidth="1.15"
+                          strokeOpacity="0.45"
+                        />
+                      </pattern>
+                    </defs>
+
+                    {/* Pre-publication agency silence band (hatched archival grammar) */}
                     {!hasWindowData ? (
                       <g>
                         <rect
@@ -876,13 +1170,13 @@ export function DataConditionsExplorer({
                           y={PAD_T}
                           width={PLOT_W}
                           height={PLOT_H}
-                          className="bs-dx__pregap"
+                          fill={`url(#${hatchId})`}
                         />
                         <text
                           x={PAD_L + PLOT_W / 2}
                           y={PAD_T + PLOT_H / 2 + 4}
                           textAnchor="middle"
-                          className="bs-dx__ann-text"
+                          className="bs-dx__silence-label"
                         >
                           No observations in {windowStart}-{windowEnd} (series spans{' '}
                           {track.startYear}-{track.endYear})
@@ -895,15 +1189,15 @@ export function DataConditionsExplorer({
                           y={PAD_T}
                           width={Math.max(4, preGapWidth)}
                           height={PLOT_H}
-                          className="bs-dx__pregap"
+                          fill={`url(#${hatchId})`}
                         />
                         {!showZoomInset && preGapWidth > 130 ? (
                           <text
                             x={PAD_L + 10}
                             y={PAD_T + PLOT_H / 2 + 3}
-                            className="bs-dx__ann-text"
+                            className="bs-dx__silence-label"
                           >
-                            Series begins {track.startYear}
+                            UNPUBLISHED BEFORE {track.startYear}
                           </text>
                         ) : null}
                       </g>
@@ -1066,15 +1360,8 @@ export function DataConditionsExplorer({
                     ) : null}
 
                     {visibleBreaks.map((brk, idx) => {
-                      const x1 = yearToX(
-                        Math.max(windowStart, brk.startYear),
-                        windowStart,
-                        windowEnd,
-                      );
-                      const x2 = Math.max(
-                        x1 + 4,
-                        yearToX(Math.min(windowEnd, brk.endYear), windowStart, windowEnd),
-                      );
+                      const x1 = txOf(Math.max(spanStart, brk.startYear));
+                      const x2 = Math.max(x1 + 4, txOf(Math.min(spanEnd, brk.endYear)));
                       return (
                         <rect
                           key={`${brk.startYear}-${idx}`}
@@ -1082,15 +1369,18 @@ export function DataConditionsExplorer({
                           y={PAD_T}
                           width={x2 - x1}
                           height={PLOT_H}
-                          className="bs-dx__break-band"
+                          fill={`url(#${hatchId})`}
                         >
                           <title>{brk.label}</title>
                         </rect>
                       );
                     })}
 
-                    {ribbonPath ? <path d={ribbonPath} className="bs-dx__ribbon" /> : null}
-                    {gapAreaPath ? <path d={gapAreaPath} className="bs-dx__ribbon" /> : null}
+                    {ribbonPath ? <path d={ribbonPath} className="bs-dx__spline-ribbon" /> : null}
+                    {gapAreaPath ? <path d={gapAreaPath} className="bs-dx__spline-ribbon" /> : null}
+                    {singleAreaPath ? (
+                      <path d={singleAreaPath} className="bs-dx__spline-area" />
+                    ) : null}
 
                     <line
                       x1={PAD_L}
@@ -1145,8 +1435,8 @@ export function DataConditionsExplorer({
                       </g>
                     ) : null}
 
-                    {ticks.map((tick) => {
-                      const tx = yearToX(tick, windowStart, windowEnd);
+                    {trackTicks.map((tick) => {
+                      const tx = txOf(tick);
                       return (
                         <g key={tick}>
                           <line
@@ -1189,51 +1479,49 @@ export function DataConditionsExplorer({
                       </>
                     ) : null}
 
-                    {bLinePts.length >= 2 ? (
-                      <path
-                        d={bLinePts
-                          .map(
-                            (d, idx) =>
-                              `${idx === 0 ? 'M' : 'L'}${yearToX(d.year, windowStart, windowEnd).toFixed(1)} ${valToY(d.b!).toFixed(1)}`,
-                          )
-                          .join(' ')}
-                        className="bs-dx__line bs-dx__line--comparison"
-                      />
+                    {/* Smooth Monotone Cubic Splines (zero cluttered 40-dot noise) */}
+                    {bSplinePath ? <path d={bSplinePath} className="bs-dx__spline-comp" /> : null}
+                    {aSplinePath ? (
+                      <path d={aSplinePath} className="bs-dx__spline-primary" />
                     ) : null}
-                    {bLinePts.map((d) => (
-                      <circle
-                        key={`b-${d.year}`}
-                        cx={yearToX(d.year, windowStart, windowEnd)}
-                        cy={valToY(d.b!)}
-                        r={d.year === focusYear ? 4.5 : 2}
-                        className="bs-dx__dot bs-dx__dot--comparison"
-                      />
-                    ))}
 
-                    {aLinePts.length >= 2 ? (
-                      <path
-                        d={aLinePts
-                          .map(
-                            (d, idx) =>
-                              `${idx === 0 ? 'M' : 'L'}${yearToX(d.year, windowStart, windowEnd).toFixed(1)} ${valToY(d.a!).toFixed(1)}`,
-                          )
-                          .join(' ')}
-                        className="bs-dx__line bs-dx__line--primary"
+                    {/* Clean Terminal Anchor Rings (start + latest only) */}
+                    {firstB && typeof firstB.b === 'number' ? (
+                      <circle
+                        cx={txOf(firstB.year)}
+                        cy={valToY(firstB.b)}
+                        r="3.2"
+                        className="bs-dx__terminal-dot--comp"
                       />
                     ) : null}
-                    {aLinePts.map((d) => (
+                    {lastB && typeof lastB.b === 'number' ? (
                       <circle
-                        key={`a-${d.year}`}
-                        cx={yearToX(d.year, windowStart, windowEnd)}
-                        cy={valToY(d.a!)}
-                        r={d.year === focusYear ? 5 : 2.5}
-                        className="bs-dx__dot bs-dx__dot--primary"
+                        cx={txOf(lastB.year)}
+                        cy={valToY(lastB.b)}
+                        r="4"
+                        className="bs-dx__terminal-dot--comp"
                       />
-                    ))}
+                    ) : null}
+                    {firstA && typeof firstA.a === 'number' ? (
+                      <circle
+                        cx={txOf(firstA.year)}
+                        cy={valToY(firstA.a)}
+                        r="3.6"
+                        className="bs-dx__terminal-dot"
+                      />
+                    ) : null}
+                    {lastA && typeof lastA.a === 'number' ? (
+                      <circle
+                        cx={txOf(lastA.year)}
+                        cy={valToY(lastA.a)}
+                        r="4.5"
+                        className="bs-dx__terminal-dot"
+                      />
+                    ) : null}
 
                     {lastA && typeof lastA.a === 'number' && aEndY !== undefined ? (
                       <text
-                        x={yearToX(lastA.year, windowStart, windowEnd) + 6}
+                        x={txOf(lastA.year) + 10}
                         y={aEndY + 3}
                         className="bs-dx__end-val bs-dx__end-val--primary"
                       >
@@ -1246,7 +1534,7 @@ export function DataConditionsExplorer({
                     bEndY !== undefined &&
                     effectiveMode !== 'gap' ? (
                       <text
-                        x={yearToX(lastB.year, windowStart, windowEnd) + 6}
+                        x={txOf(lastB.year) + 10}
                         y={bEndY + 3}
                         className="bs-dx__end-val bs-dx__end-val--comp"
                       >
@@ -1256,7 +1544,7 @@ export function DataConditionsExplorer({
                     ) : null}
 
                     {visibleAnnotations.map((ann) => {
-                      const x = yearToX(ann.year, windowStart, windowEnd);
+                      const x = txOf(ann.year);
                       return (
                         <g key={`${track.figureId}-${ann.year}`}>
                           <line
@@ -1278,13 +1566,42 @@ export function DataConditionsExplorer({
                       );
                     })}
 
-                    <line
-                      x1={focusX}
-                      y1={PAD_T - 4}
-                      x2={focusX}
-                      y2={PAD_T + PLOT_H + 4}
-                      className="bs-dx__cursor"
-                    />
+                    {/* Live Synchronized Hairline + Glowing Focus Beacons */}
+                    {focusInTrack ? (
+                      <g>
+                        <line
+                          x1={focusX}
+                          y1={PAD_T - 4}
+                          x2={focusX}
+                          y2={PAD_T + PLOT_H + 4}
+                          className="bs-dx__focus-hairline"
+                        />
+                        {focusBEntry && typeof focusBEntry.b === 'number' ? (
+                          <circle
+                            cx={txOf(focusBEntry.year)}
+                            cy={valToY(focusBEntry.b)}
+                            r="5"
+                            className="bs-dx__beacon-comp"
+                          />
+                        ) : null}
+                        {focusAEntry && typeof focusAEntry.a === 'number' ? (
+                          <>
+                            <circle
+                              cx={txOf(focusAEntry.year)}
+                              cy={valToY(focusAEntry.a)}
+                              r="11"
+                              className="bs-dx__beacon-halo"
+                            />
+                            <circle
+                              cx={txOf(focusAEntry.year)}
+                              cy={valToY(focusAEntry.a)}
+                              r="5.5"
+                              className="bs-dx__beacon-core"
+                            />
+                          </>
+                        ) : null}
+                      </g>
+                    ) : null}
                   </svg>
 
                   {visibleBreaks.length > 0 ? (
