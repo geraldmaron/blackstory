@@ -233,13 +233,13 @@ describe('SearchResultCard — framed kind tile and copper distance badge', () =
     expect(tileStyle.width).toBe(36);
     expect(tileStyle.height).toBe(36);
     expect(tileStyle.borderWidth).toBe(1);
-    expect(tileStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(tileStyle.backgroundColor).toBe(themeColors.dark.surfaceRaised);
     expect(tileStyle.boxShadow).toBeUndefined();
 
     const badge = getByTestId('search-result-distance', { includeHiddenElements: true });
     const badgeStyle = StyleSheet.flatten(badge.props.style);
-    expect(badgeStyle.borderColor).toBe(themeColors.light.accent);
-    expect(badgeStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(badgeStyle.borderColor).toBe(themeColors.dark.accent);
+    expect(badgeStyle.backgroundColor).toBe(themeColors.dark.surfaceRaised);
     expect(badge).toHaveTextContent('0.4 mi');
     expect(getByRole('button').props.accessibilityLabel).toContain('0.4 miles away');
   });

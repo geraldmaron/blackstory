@@ -27,13 +27,11 @@ import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
 import { parseEntityId } from '@/lib/route-params';
 import {
   createRuntimeEntityDataDeps,
-  EntityDetailScreen,
-  EntitySessionNavHost,
   shareEntity,
   useEntityDetail,
-  useOrderedEntityIds,
   type EntityDataDeps,
 } from '@/features/entity';
+import { PocketRecordScreen } from '@/features/entity/PocketRecordScreen';
 import { useReaderLibrary } from '@/features/saved';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 import {
@@ -85,7 +83,6 @@ export default function EntityDetailRoute() {
   const [shareBusy, setShareBusy] = useState(false);
   const readyEntity = deps && state.kind === 'ready' ? state.result.entity : undefined;
   const headerTitle = readyEntity ? compactHeaderTitle(readyEntity.displayName) : 'Record';
-  const orderedIds = useOrderedEntityIds(entityId ?? '', deps, readyEntity);
   const { isSaved, toggleSaved, recordRecent } = useReaderLibrary();
   const theme = useThemeColors();
   const themeName = useThemeName();
@@ -201,24 +198,14 @@ export default function EntityDetailRoute() {
 
   return (
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
-      <EntityDetailScreen
+      <PocketRecordScreen
         state={deps ? state : { kind: 'loading' }}
         onRetry={retry}
-        onBackToExplore={() => router.replace('/archive')}
-        onBackToMap={(selectedId) =>
-          router.replace({ pathname: '/archive', params: { selected: selectedId } })
-        }
+        onBackToExplore={() => router.replace('/')}
         onOpenEntity={(neighborId) => router.push(`/entity/${neighborId}`)}
         onOpenStory={(slug) => router.push(`/stories/${slug}`)}
-        onMethodologyPress={() => router.push('/methodology')}
         onReportCorrection={(targetId) =>
           router.push({ pathname: '/corrections/submit', params: { entityId: targetId } })
-        }
-        onContactSupport={() => router.push('/support')}
-        sessionNav={
-          entityId && readyEntity ? (
-            <EntitySessionNavHost currentId={entityId} orderedIds={orderedIds} />
-          ) : null
         }
       />
     </ScreenCanvas>

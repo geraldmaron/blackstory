@@ -1,9 +1,8 @@
 /**
- * Data tab: figures with their sources (docs/ui/DESIGN.md sections 9.5 and 11). `/data` was a
- * stack screen opened from More; the address is unchanged.
+ * Data tab (`/data`): clean-slate Apple Health / Stocks-style pocket data reference.
  */
-import { DataScreen } from '@/features/data';
+import { PocketDataScreen } from '@/features/data/PocketDataScreen';
 
 export default function DataTabScreen() {
-  return <DataScreen />;
+  return <PocketDataScreen />;
 }

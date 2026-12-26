@@ -42,22 +42,19 @@ export interface ThemePreferenceProviderProps {
   readonly store?: ThemePreferenceStore;
 }
 
-/** Validates stored preference values, falling back to `'system'` for anything unrecognized. */
+/** Validates stored preference values, falling back to `'dark'` (Night Stage default). */
 export function parseThemePreference(raw: string | null | undefined): ThemePreference {
   if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
-  return 'system';
+  return 'dark';
 }
 
 /**
- * Resolves theme from an OS color scheme value. Matches web bootstrap:
- * explicit `light` / `dark` when set; Archive Paper (light) when null or
- * unspecified — no v5 dark-cockpit default outside the map plate
- * (`docs/decisions-carryover.md`, "Map stack": the fixed dark register is
- * scoped to the map plate).
+ * Resolves theme from an OS color scheme value. Dark-first (Night Stage) when
+ * unspecified, honoring explicit OS `light` when the user chooses `'system'`.
  */
 export function resolveThemeName(scheme: ColorSchemeName | null | undefined): ThemeName {
-  if (scheme === 'dark') return 'dark';
-  return 'light';
+  if (scheme === 'light') return 'light';
+  return 'dark';
 }
 
 /** Resolves an effective light/dark theme name from the user's preference and OS color scheme. */
@@ -79,7 +76,7 @@ export function useThemePreferenceContext(): ThemePreferenceContextValue | null 
 }
 
 export function ThemePreferenceProvider({ children, store }: ThemePreferenceProviderProps) {
-  const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const [preference, setPreferenceState] = useState<ThemePreference>('dark');
   const systemScheme = useColorScheme();
   // Prevents a late-resolving cold-start read from overwriting an explicit user selection.
   const userSelectedRef = useRef(false);
@@ -96,12 +93,12 @@ export function ThemePreferenceProvider({ children, store }: ThemePreferenceProv
       .then((raw) => {
         if (canceled || userSelectedRef.current) return;
         const parsed = parseThemePreference(raw);
-        if (parsed !== 'system') {
+        if (parsed !== 'dark') {
           setPreferenceState(parsed);
         }
       })
       .catch(() => {
-        // Runtime or SQLite may be unavailable in tests or degraded boots; stay on 'system'.
+        // Runtime or SQLite may be unavailable in tests or degraded boots; stay on 'dark'.
       });
 
     return () => {
@@ -147,11 +144,10 @@ export function ThemePreferenceProvider({ children, store }: ThemePreferenceProv
  */
 export function useThemePreference(): ThemePreferenceContextValue {
   const ctx = useContext(ThemePreferenceContext);
-  const systemScheme = useColorScheme();
   if (ctx) return ctx;
   return {
-    preference: 'system',
+    preference: 'dark',
     setPreference: noopSetPreference,
-    resolvedTheme: resolveThemeName(systemScheme),
+    resolvedTheme: 'dark',
   };
 }

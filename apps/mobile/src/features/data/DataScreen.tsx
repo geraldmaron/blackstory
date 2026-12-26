@@ -5,12 +5,13 @@
  */
 import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Pressable, ScrollView, Share, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
-import { triggerSelectionHaptic } from '@/lib/haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
   Button,
-  Chip,
   LedgerRow,
   LedgerSectionLabel,
   MIN_TOUCH_TARGET,
@@ -18,12 +19,15 @@ import {
   ScreenCanvas,
   ScreenHeader,
   Text,
+  UtilityHeaderButton,
   radius,
   screenScrollInsets,
   space,
+  useConfidenceColors,
   useReduceMotion,
   useScreenScrollInsets,
   useThemeColors,
+  type NavIconName,
 } from '@/ui';
 import { CensusShareFigure } from './CensusShareFigure';
 import { DATA_INTRO, DATA_ORIENTATION_BEATS, DATA_SECTION_COPY } from './data-copy';
@@ -34,6 +38,60 @@ import { RegistrationPairsFigure } from './RegistrationPairsFigure';
 
 const LINK_KEYS = ['population', 'wealth', 'housing', 'justice', 'health', 'work', 'vote'] as const;
 type LinkKey = (typeof LINK_KEYS)[number];
+
+const LINK_ICONS: Readonly<Record<LinkKey, NavIconName>> = {
+  population: 'population',
+  wealth: 'wealth',
+  housing: 'housing',
+  justice: 'justice',
+  health: 'health',
+  work: 'work',
+  vote: 'voting',
+};
+
+type QuickStat = {
+  readonly id: LinkKey;
+  readonly icon: NavIconName;
+  readonly label: string;
+  readonly value: string;
+  readonly sub: string;
+  readonly cite: string;
+};
+
+const POCKET_STATS: readonly QuickStat[] = [
+  {
+    id: 'population',
+    icon: 'population',
+    label: 'U.S. Population',
+    value: '41.1M',
+    sub: '12.4% share (2020 Census)',
+    cite: 'Black U.S. population (2020 Census, Black alone): 41,104,200 (12.4% of total). Source: U.S. Census Bureau, via BlackStory.',
+  },
+  {
+    id: 'wealth',
+    icon: 'wealth',
+    label: 'Median Net Worth',
+    value: '$36.4K',
+    sub: '9.1x gap vs. White (2025 SCF)',
+    cite: 'Median U.S. family net worth (2025 SCF): $36,420 Black vs. $332,120 White non-Hispanic (9.1x ratio). Source: Federal Reserve SCF, via BlackStory.',
+  },
+  {
+    id: 'housing',
+    icon: 'housing',
+    label: 'Homeownership',
+    value: '44.7%',
+    sub: 'vs. 74.3% White (2025 HVS)',
+    cite: 'U.S. Black homeownership (2025): 44.7% vs. 74.3% White non-Hispanic. Source: U.S. Census Bureau CPS/HVS Table 22, via BlackStory.',
+  },
+  {
+    id: 'vote',
+    icon: 'voting',
+    label: 'Post-VRA MS Reg.',
+    value: '59.8%',
+    sub: 'up from 6.7% pre-1965',
+    cite: 'Mississippi nonwhite voter registration rose from 6.7% (1962 to 1964) to 59.8% (1966 to 1967) after the 1965 Voting Rights Act. Source: USCCR (1968), via BlackStory.',
+  },
+];
 
 function formatSnapshotDate(iso: string): string {
   const date = new Date(iso);
@@ -48,7 +106,9 @@ function formatSnapshotDate(iso: string): string {
 
 export function DataScreen() {
   const insets = useScreenScrollInsets();
+  const safeInsets = useSafeAreaInsets();
   const theme = useThemeColors();
+  const confidence = useConfidenceColors();
   const model = getDataPageModel();
   const { indicators } = model;
   const reduceMotion = useReduceMotion();
@@ -56,29 +116,123 @@ export function DataScreen() {
   const offsets = useRef<Partial<Record<LinkKey, number>>>({});
   const [activeSection, setActiveSection] = useState<LinkKey | null>(null);
   const [orientationOpen, setOrientationOpen] = useState(false);
+  const [copiedBanner, setCopiedBanner] = useState<string | null>(null);
 
   const track = (key: LinkKey, e: LayoutChangeEvent) => {
     offsets.current[key] = e.nativeEvent.layout.y;
   };
 
+  function jumpToSection(key: LinkKey) {
+    triggerSelectionHaptic();
+    setActiveSection(key);
+    scrollRef.current?.scrollTo({
+      y: offsets.current[key] ?? 0,
+      animated: !reduceMotion,
+    });
+  }
+
+  async function copyQuickStat(stat: QuickStat) {
+    triggerSuccessHaptic();
+    try {
+      await Clipboard.setStringAsync(stat.cite);
+      setCopiedBanner(`${stat.label} citation copied`);
+      setTimeout(() => {
+        setCopiedBanner((prev) => (prev === `${stat.label} citation copied` ? null : prev));
+      }, 2200);
+    } catch {
+      await Share.share({ message: stat.cite });
+    }
+  }
+
   return (
-    // `/data` is a stack screen with a visible native header, so the canvas insets
-    // only the sides and bottom; the header already owns the top inset.
     <ScreenCanvas>
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.paddingBottom }]}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: safeInsets.top + space['2'],
+            paddingBottom: insets.paddingBottom + space['4'],
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
-          kicker={DATA_INTRO.kicker}
-          title="Data behind the archive"
-          dek={DATA_INTRO.lede}
-          dense={false}
-        />
+        <View style={styles.headerRow}>
+          <View style={styles.headerCopy}>
+            <ScreenHeader
+              kicker={DATA_INTRO.kicker}
+              title="Data behind the archive"
+              dek={DATA_INTRO.lede}
+              dense={false}
+            />
+          </View>
+          <UtilityHeaderButton testID="data-utility-button" />
+        </View>
 
         <Text variant="meta" colorRole="inkMuted" testID="data-snapshot-date">
           {`Bundled core figures (12 series) as of ${formatSnapshotDate(indicators.generatedAt)}`}
         </Text>
+
+        {copiedBanner ? (
+          <View
+            style={[
+              styles.copiedBanner,
+              { backgroundColor: confidence.high.bg, borderColor: confidence.high.border },
+            ]}
+            accessibilityLiveRegion="polite"
+          >
+            <NavIcon name="check" size={15} color={confidence.high.fg} selected />
+            <Text variant="caption" style={{ color: confidence.high.fg }}>
+              {copiedBanner}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* 5-second pocket reference lookup grid */}
+        <View style={styles.quickGrid} testID="data-pocket-grid">
+          {POCKET_STATS.map((stat) => (
+            <View
+              key={stat.id}
+              style={[
+                styles.quickTile,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${stat.label}: ${stat.value}. ${stat.sub}. Jump to figure.`}
+                onPress={() => jumpToSection(stat.id)}
+                style={styles.quickTileMain}
+              >
+                <View style={styles.quickTileTop}>
+                  <NavIcon name={stat.icon} size={16} color={theme.accent} />
+                  <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.quickTileLabel}>
+                    {stat.label}
+                  </Text>
+                </View>
+                <Text variant="headline" style={styles.quickTileValue}>
+                  {stat.value}
+                </Text>
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  {stat.sub}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Copy ${stat.label} stat and citation`}
+                onPress={() => {
+                  void copyQuickStat(stat);
+                }}
+                style={[styles.quickCiteBtn, { borderTopColor: theme.border }]}
+              >
+                <NavIcon name="cite" size={13} color={theme.accent} />
+                <Text variant="meta" colorRole="accent">
+                  Copy cite
+                </Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
 
         <ScrollView
           horizontal
@@ -86,22 +240,41 @@ export function DataScreen() {
           contentContainerStyle={styles.linksRail}
           testID="data-jump-rail"
         >
-          {LINK_KEYS.map((key) => (
-            <Chip
-              key={key}
-              label={DATA_SECTION_COPY[key].link}
-              accessibilityLabel={`${DATA_SECTION_COPY[key].link} section`}
-              selected={activeSection === key}
-              onPress={() => {
-                triggerSelectionHaptic();
-                setActiveSection(key);
-                scrollRef.current?.scrollTo({
-                  y: offsets.current[key] ?? 0,
-                  animated: !reduceMotion,
-                });
-              }}
-            />
-          ))}
+          {LINK_KEYS.map((key) => {
+            const selected = activeSection === key;
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={`${DATA_SECTION_COPY[key].link} section`}
+                accessibilityState={{ selected }}
+                onPress={() => jumpToSection(key)}
+                style={[
+                  styles.topicPill,
+                  {
+                    backgroundColor: selected ? theme.accentGraphic : theme.surface,
+                    borderColor: selected ? theme.accentGraphic : theme.border,
+                  },
+                ]}
+              >
+                <NavIcon
+                  name={LINK_ICONS[key]}
+                  size={15}
+                  selected={selected}
+                  color={selected ? theme.inverseInk : theme.accent}
+                />
+                <Text
+                  variant="caption"
+                  style={{
+                    color: selected ? theme.inverseInk : theme.ink,
+                    fontWeight: selected ? '600' : '500',
+                  }}
+                >
+                  {DATA_SECTION_COPY[key].link}
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
 
         <View
@@ -313,6 +486,71 @@ const styles = StyleSheet.create({
     paddingBottom: screenScrollInsets.paddingBottom,
     gap: space['4'],
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  headerCopy: {
+    flex: 1,
+  },
+  copiedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
+  },
+  quickTile: {
+    width: '48%',
+    flexGrow: 1,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  quickTileMain: {
+    padding: space['3'],
+    gap: 2,
+  },
+  quickTileTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  quickTileLabel: {
+    flex: 1,
+  },
+  quickTileValue: {
+    fontSize: 22,
+    lineHeight: 26,
+    marginTop: 2,
+  },
+  quickCiteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: space['2'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  topicPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 36,
+    paddingLeft: space['2'],
+    paddingRight: space['3'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   linksRail: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -321,8 +559,9 @@ const styles = StyleSheet.create({
     paddingRight: space['4'],
   },
   disclosureCard: {
-    borderRadius: radius.none,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   disclosureToggle: {
     minHeight: MIN_TOUCH_TARGET,
@@ -361,7 +600,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   nextGroup: {
-    borderRadius: radius.none,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
 });

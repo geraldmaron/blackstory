@@ -10,7 +10,7 @@ import { Animated, StyleSheet, View, type DimensionValue } from 'react-native';
 import { radius, space, useThemeColors } from './tokens';
 import { useReduceMotion } from './useReduceMotion';
 
-export type EditorialSkeletonVariant = 'record' | 'story' | 'list';
+export type EditorialSkeletonVariant = 'record' | 'story' | 'list' | 'handbook' | 'data';
 
 export type EditorialSkeletonProps = {
   readonly variant?: EditorialSkeletonVariant;
@@ -150,6 +150,54 @@ export function EditorialSkeleton({
           ))}
         </View>
       ) : null}
+      {variant === 'handbook' ? (
+        <View style={styles.stack}>
+          <View
+            style={[
+              styles.cardPlate,
+              styles.roundedPlate,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <SkeletonBlock width="48%" height={11} borderRadius={radius.sm} />
+            <SkeletonBlock width="94%" height={22} borderRadius={radius.sm} />
+            <SkeletonBlock width="76%" height={22} borderRadius={radius.sm} />
+            <SkeletonBlock width="100%" height={14} borderRadius={radius.sm} />
+            <SkeletonBlock width="84%" height={14} borderRadius={radius.sm} />
+          </View>
+          <View
+            style={[
+              styles.cardPlate,
+              styles.roundedPlate,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <SkeletonBlock width="42%" height={14} borderRadius={radius.sm} />
+            <SkeletonBlock width="100%" height={52} borderRadius={radius.sm} />
+            <SkeletonBlock width="100%" height={52} borderRadius={radius.sm} />
+          </View>
+        </View>
+      ) : null}
+
+      {variant === 'data' ? (
+        <View style={styles.stack}>
+          {[0, 1].map((index) => (
+            <View
+              key={index}
+              style={[
+                styles.cardPlate,
+                styles.roundedPlate,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <SkeletonBlock width="38%" height={11} borderRadius={radius.sm} />
+              <SkeletonBlock width="52%" height={30} borderRadius={radius.sm} />
+              <SkeletonBlock width="100%" height={16} borderRadius={radius.sm} />
+              <SkeletonBlock width="74%" height={16} borderRadius={radius.sm} />
+            </View>
+          ))}
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -169,6 +217,10 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     padding: space['3'],
     gap: space['2'],
+  },
+  roundedPlate: {
+    borderRadius: radius.md,
+    padding: space['4'],
   },
   listRow: {
     flexDirection: 'row',

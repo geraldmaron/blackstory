@@ -51,6 +51,24 @@ export type NavIconName =
   | 'publication'
   | 'artifact'
   | 'invention'
+  | 'handbook'
+  | 'compass'
+  | 'sparkle'
+  | 'check'
+  | 'bookmark'
+  | 'share'
+  | 'cite'
+  | 'directions'
+  | 'discussion'
+  | 'filter'
+  | 'utility'
+  | 'wealth'
+  | 'housing'
+  | 'voting'
+  | 'population'
+  | 'health'
+  | 'justice'
+  | 'work'
   | 'other';
 
 type IonName = keyof typeof Ionicons.glyphMap;
@@ -92,6 +110,24 @@ const SF_OUTLINE: Record<NavIconName, SFSymbol> = {
   publication: 'newspaper',
   artifact: 'cube',
   invention: 'lightbulb',
+  handbook: 'book.pages',
+  compass: 'safari',
+  sparkle: 'sparkles',
+  check: 'checkmark.circle',
+  bookmark: 'bookmark',
+  share: 'square.and.arrow.up',
+  cite: 'quote.opening',
+  directions: 'arrow.triangle.turn.up.right.diamond',
+  discussion: 'bubble.left.and.bubble.right',
+  filter: 'line.3.horizontal.decrease.circle',
+  utility: 'line.3.horizontal',
+  wealth: 'banknote',
+  housing: 'house.and.flag',
+  voting: 'checkmark.seal',
+  population: 'person.3',
+  health: 'heart.text.square',
+  justice: 'scale.3d',
+  work: 'briefcase',
   other: 'circle',
 };
 
@@ -126,6 +162,19 @@ const SF_FILLED: Partial<Record<NavIconName, SFSymbol>> = {
   publication: 'newspaper.fill',
   artifact: 'cube.fill',
   invention: 'lightbulb.fill',
+  handbook: 'book.pages.fill',
+  compass: 'safari.fill',
+  check: 'checkmark.circle.fill',
+  bookmark: 'bookmark.fill',
+  directions: 'arrow.triangle.turn.up.right.diamond.fill',
+  discussion: 'bubble.left.and.bubble.right.fill',
+  filter: 'line.3.horizontal.decrease.circle.fill',
+  wealth: 'banknote.fill',
+  housing: 'house.and.flag.fill',
+  voting: 'checkmark.seal.fill',
+  population: 'person.3.fill',
+  health: 'heart.text.square.fill',
+  work: 'briefcase.fill',
   other: 'circle.fill',
 };
 
@@ -166,6 +215,24 @@ const OUTLINE: Record<NavIconName, IonName> = {
   publication: 'newspaper-outline',
   artifact: 'cube-outline',
   invention: 'bulb-outline',
+  handbook: 'book-outline',
+  compass: 'compass-outline',
+  sparkle: 'sparkles-outline',
+  check: 'checkmark-circle-outline',
+  bookmark: 'bookmark-outline',
+  share: 'share-outline',
+  cite: 'document-attach-outline',
+  directions: 'navigate-outline',
+  discussion: 'chatbubbles-outline',
+  filter: 'options-outline',
+  utility: 'menu-outline',
+  wealth: 'cash-outline',
+  housing: 'home-outline',
+  voting: 'checkbox-outline',
+  population: 'people-outline',
+  health: 'medkit-outline',
+  justice: 'hammer-outline',
+  work: 'briefcase-outline',
   other: 'ellipse-outline',
 };
 
@@ -174,6 +241,10 @@ const FILLED: Partial<Record<NavIconName, IonName>> = {
   stories: 'book',
   records: 'list',
   data: 'bar-chart',
+  handbook: 'book',
+  bookmark: 'bookmark',
+  check: 'checkmark-circle',
+  discussion: 'chatbubbles',
   more: 'ellipsis-horizontal',
   search: 'search',
 };

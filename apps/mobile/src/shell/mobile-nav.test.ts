@@ -26,31 +26,32 @@ import {
 const allRows = MOBILE_MORE_SECTIONS.flatMap((section) => section.rows);
 
 describe('MOBILE_PRIMARY_TABS', () => {
-  it('is Nearby, Archive, Stories, More, in that order', () => {
+  it('is Explore, Handbook, Data, Read, in that order', () => {
     expect(MOBILE_PRIMARY_TABS.map((tab) => tab.label)).toEqual([
-      'Nearby',
-      'Archive',
-      'Stories',
-      'More',
+      'Explore',
+      'Handbook',
+      'Data',
+      'Read',
     ]);
     expect(MOBILE_PRIMARY_TABS.map((tab) => tab.route)).toEqual([
       '/',
-      '/archive',
+      '/handbook',
+      '/data',
       '/stories',
-      '/more',
     ]);
   });
 
-  it('has no History tab: chronology is an era filter, not a destination', () => {
-    // Compared as strings: `MobileTabId` no longer has a `history` member, which is the point.
+  it('has no History tab or More junk-drawer tab', () => {
     const ids: readonly string[] = MOBILE_PRIMARY_TABS.map((tab) => tab.id);
     expect(ids).not.toContain('history');
+    expect(ids).not.toContain('more');
     expect(MOBILE_PRIMARY_TABS.some((tab) => tab.label === 'History')).toBe(false);
+    expect(MOBILE_PRIMARY_TABS.some((tab) => tab.label === 'More')).toBe(false);
   });
 
-  it('does not expose a standalone Search tab: search is the Archive list', () => {
+  it('does not expose a standalone Search tab: search lives inside Explore', () => {
     expect(MOBILE_PRIMARY_TABS.some((tab) => tab.label === 'Search')).toBe(false);
-    expect(MOBILE_PRIMARY_TABS.some((tab) => tab.route === '/archive')).toBe(true);
+    expect(MOBILE_PRIMARY_TABS.some((tab) => tab.route === '/')).toBe(true);
   });
 
   it('does not push a route that is a legacy alias', () => {
@@ -61,18 +62,16 @@ describe('MOBILE_PRIMARY_TABS', () => {
     expect(routes).not.toContain('/learn');
   });
 
-  it('takes Stories from the shared catalog', () => {
+  it('aligns Data and Read routes with the shared destination catalog', () => {
     for (const tab of MOBILE_PRIMARY_TABS) {
-      // Nearby, Archive, and More are native shell tabs outside the web destination catalog.
-      if (tab.id === 'nearby' || tab.id === 'more' || tab.id === 'archive') continue;
+      if (tab.id === 'explore' || tab.id === 'handbook') continue;
       const destination = semanticDestinationByPath(tab.route);
       expect(destination).toBeDefined();
-      expect(tab.label).toBe(destination?.label);
     }
   });
 
   it('registers four tab roots for restore/returnTo allowlists', () => {
-    expect(MOBILE_TAB_ROOTS).toEqual(['/', '/archive', '/stories', '/more']);
+    expect(MOBILE_TAB_ROOTS).toEqual(['/', '/handbook', '/data', '/stories']);
   });
 });
 
@@ -87,7 +86,6 @@ describe('MOBILE_MORE_SECTIONS', () => {
     expect(MOBILE_MORE_SECTIONS[0]?.rows.map((row) => row.title)).toEqual([
       'Presidents',
       'Law',
-      'Data',
       'Lives',
       'Banned books',
       'Memorial',
@@ -126,8 +124,8 @@ describe('MOBILE_MORE_SECTIONS', () => {
     const privacy = allRows.find((row) => row.id === 'privacy');
     expect(privacy?.destination).toEqual({ kind: 'native', route: '/privacy' });
     expect(allRows.some((row) => row.id === 'law')).toBe(true);
-    // Data moved into More when the shell consolidated to 4 tabs (Nearby, Archive, Stories, More).
-    expect(allRows.some((row) => row.id === 'data')).toBe(true);
+    // Data is now a primary tab, so it is never duplicated inside More.
+    expect(allRows.some((row) => row.id === 'data')).toBe(false);
     expect(allRows.some((row) => row.id === 'about')).toBe(true);
   });
 

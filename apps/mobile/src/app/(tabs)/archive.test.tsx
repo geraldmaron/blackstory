@@ -97,7 +97,7 @@ describe('Archive tab', () => {
     mockStatusBar.mockClear();
     mockParams = { view: 'list' };
     await rerender(<ArchiveTabScreen />);
-    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'dark' });
+    expect(mockStatusBar).toHaveBeenCalledWith({ style: 'light' });
 
     mockStatusBar.mockClear();
     mockFocused = false;

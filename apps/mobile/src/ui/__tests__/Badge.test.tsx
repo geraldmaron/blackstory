@@ -17,13 +17,13 @@ describe('Badge', () => {
     const { getByText } = await render(<Badge kind="status" status="dispute" />);
     const style = getByText('Disputed').props.style;
     const flattened = Array.isArray(style) ? Object.assign({}, ...style) : style;
-    expect(flattened.color).toBe(statusColors.light.dispute.fg);
+    expect(flattened.color).toBe(statusColors.dark.dispute.fg);
   });
 
   it('pulls confidence colors from the generated tokens', async () => {
     const { getByText } = await render(<Badge kind="confidence" level="low" />);
     const style = getByText('Low confidence').props.style;
     const flattened = Array.isArray(style) ? Object.assign({}, ...style) : style;
-    expect(flattened.color).toBe(confidenceColors.light.low.fg);
+    expect(flattened.color).toBe(confidenceColors.dark.low.fg);
   });
 });

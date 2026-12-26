@@ -140,7 +140,7 @@ describe('AppProviders', () => {
       </AppProviders>,
     );
 
-    expect(screen.getByTestId('theme-pref').props.children).toBe('system');
+    expect(screen.getByTestId('theme-pref').props.children).toBe('dark');
     await fireEvent.press(screen.getByTestId('theme-dark'));
     expect(screen.getByTestId('theme-pref').props.children).toBe('dark');
     expect(screen.getByTestId('theme-active').props.children).toBe('dark');

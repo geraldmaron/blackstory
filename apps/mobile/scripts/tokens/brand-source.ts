@@ -365,58 +365,57 @@ export function buildBrandTokens(): BrandTokens {
     blackInk,
   );
 
-  // Surface steps and tertiary ink are the web's own values (packages/ui/src/tokens/colors.ts
-  // lightTheme / darkTheme, which mirror tokens.css): canvas and the raised plate sit one value
-  // step either side of the Archive Paper swatch, so they are literals rather than swatches.
+  // Clean warm-white light paper (retiring the muddy beige parchment register) and
+  // Night Stage obsidian dark surfaces (aligned with apps/web redesign-2026-12).
   const light: ThemeRole = {
-    canvas: '#F8F4EC',
-    surface,
-    surfaceRaised: '#FFFDF8',
-    surfacePressed: archivePaper,
-    surfaceSunken: '#EDE7DA',
+    canvas: '#FAF9F6',
+    surface: '#FFFFFF',
+    surfaceRaised: '#FFFFFF',
+    surfacePressed: '#F2F0EB',
+    surfaceSunken: '#F2F0EB',
     ink: blackInk,
-    inkMuted: stone,
-    inkSubtle: stone,
-    border: rule,
-    borderControl: '#878073',
+    inkMuted: '#58534C',
+    inkSubtle: '#58534C',
+    border: '#E3E0DA',
+    borderControl: '#78736A',
     borderStrong: blackInk,
     focusRing: blackInk,
-    focusRingOffset: '#F8F4EC',
+    focusRingOffset: '#FAF9F6',
     inverse: blackInk,
-    inverseInk: archivePaper,
-    overlay: 'rgba(10, 10, 10, 0.55)',
+    inverseInk: '#F7F3EE',
+    overlay: 'rgba(10, 9, 8, 0.58)',
     accent: lightAccent,
     accentGraphic: lightAccentGraphic,
     accentMuted: pageSand,
   };
 
   const darkAccent =
-    contrastRatio(copperTextDark, blackInk) >= MIN_TEXT_CONTRAST
-      ? copperTextDark
-      : ensureContrast(copperTextDark, blackInk, MIN_TEXT_CONTRAST, archivePaper);
+    contrastRatio('#D68149', '#0A0908') >= MIN_TEXT_CONTRAST
+      ? '#D68149'
+      : ensureContrast(copperTextDark, '#0A0908', MIN_TEXT_CONTRAST, '#F7F3EE');
 
-  const darkInkMuted = '#BDB5A9';
+  const darkInkMuted = '#B6ACA0';
 
   const dark: ThemeRole = {
-    canvas: '#131110',
-    surface: '#1B1917',
-    surfaceRaised: '#232019',
-    surfacePressed: '#0C0B0A',
-    surfaceSunken: '#0C0B0A',
-    ink: archivePaper,
+    canvas: '#0A0908',
+    surface: '#141210',
+    surfaceRaised: '#1C1916',
+    surfacePressed: '#070606',
+    surfaceSunken: '#0F0D0B',
+    ink: '#F7F3EE',
     inkMuted: darkInkMuted,
     inkSubtle: darkInkMuted,
-    border: '#2C2823',
-    borderControl: '#746E65',
-    borderStrong: archivePaper,
-    focusRing: archivePaper,
-    focusRingOffset: '#131110',
-    inverse: archivePaper,
-    inverseInk: blackInk,
-    overlay: 'rgba(0, 0, 0, 0.72)',
+    border: '#272320',
+    borderControl: '#7A7269',
+    borderStrong: '#F7F3EE',
+    focusRing: '#F7F3EE',
+    focusRingOffset: '#0A0908',
+    inverse: '#F7F3EE',
+    inverseInk: '#0A0908',
+    overlay: 'rgba(0, 0, 0, 0.76)',
     accent: darkAccent,
-    accentGraphic: copperTextDark,
-    accentMuted: pageSand,
+    accentGraphic: '#D68149',
+    accentMuted: '#E9BF85',
   };
 
   // Status/confidence hues verbatim from packages/ui/src/tokens/colors.ts

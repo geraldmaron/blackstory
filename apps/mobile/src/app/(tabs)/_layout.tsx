@@ -1,11 +1,9 @@
 /**
- * The four primary tabs: Nearby, Archive, Stories, More (docs/ui/redesign-2026-12.md §5).
+ * The four primary pocket field-guide tabs: Explore, Handbook, Data, Read.
  *
- * Names come straight from `MOBILE_PRIMARY_TABS`, with `nearby` mapped onto Expo Router's
- * root `index` tab screen (`/`).
- *
- * `data`, `explore`, `records`, `search` and `history` are registered but hidden (`href: null`)
- * so `/data` and legacy deep links all resolve cleanly.
+ * `explore` maps onto Expo Router's root `index` tab screen (`/`). Legacy and overflow routes
+ * (`archive`, `more`, `explore`, `records`, `search`, `history`) remain registered with
+ * `href: null` so saved deep links and search handoffs resolve cleanly without crowding the bar.
  */
 import { Tabs } from 'expo-router';
 
@@ -20,16 +18,16 @@ export default function TabLayout() {
       {MOBILE_PRIMARY_TABS.map((tab, index) => (
         <Tabs.Screen
           key={tab.id}
-          name={tab.id === 'nearby' ? 'index' : tab.id}
+          name={tab.id === 'explore' ? 'index' : tab.id}
           options={{
             title: tab.label,
             tabBarIcon: editionTabIcon(tab.icon),
-            // The default label counts the hidden redirect routes too.
             tabBarAccessibilityLabel: `${tab.label}, tab, ${index + 1} of ${MOBILE_PRIMARY_TABS.length}`,
           }}
         />
       ))}
-      <Tabs.Screen name="data" options={{ href: null }} />
+      <Tabs.Screen name="archive" options={{ href: null }} />
+      <Tabs.Screen name="more" options={{ href: null }} />
       <Tabs.Screen name="explore" options={{ href: null }} />
       <Tabs.Screen name="records" options={{ href: null }} />
       <Tabs.Screen name="search" options={{ href: null }} />

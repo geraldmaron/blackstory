@@ -83,7 +83,8 @@ describe('MoreScreen', () => {
     expect(getByTestId('more-memorial-row')).toBeTruthy();
     expect(getByText('Saved & recent')).toBeTruthy();
     expect(getByText('Inventions & Models')).toBeTruthy();
-    expect(getByText('Data')).toBeTruthy();
+    // Data is now a primary tab, so More never duplicates it.
+    expect(getByText('Presidents')).toBeTruthy();
 
     for (const section of MOBILE_MORE_SECTIONS) {
       expect(getByTestId(`more-section-${section.id}`)).toBeTruthy();
