@@ -5,7 +5,15 @@
  */
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Text, brandCore, space, useConfidenceColors, useThemeColors, useThemeName } from '@/ui';
+import {
+  Text,
+  brandCore,
+  space,
+  typeScale,
+  useConfidenceColors,
+  useThemeColors,
+  useThemeName,
+} from '@/ui';
 import { CONFIDENCE_TIER_GLYPH, plateForScheme } from '@/features/map/dignity-palette';
 import { PrecisionPlate, type PrecisionMark } from '@/features/map/PrecisionPlate';
 
@@ -232,7 +240,7 @@ const styles = StyleSheet.create({
   },
   tokenSwatch: {
     fontWeight: '700',
-    fontSize: 12,
+    fontSize: typeScale.caption.size,
   },
   precisionStack: {
     gap: space['2'],

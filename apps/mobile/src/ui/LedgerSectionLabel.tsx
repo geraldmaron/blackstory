@@ -74,8 +74,6 @@ const styles = StyleSheet.create({
     rowGap: space['1'],
   },
   label: {
-    fontSize: 11,
-    lineHeight: 15,
     textTransform: 'uppercase',
     flexShrink: 1,
   },

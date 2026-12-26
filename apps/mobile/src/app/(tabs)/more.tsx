@@ -281,8 +281,6 @@ const styles = StyleSheet.create({
   },
   memorialKicker: {
     letterSpacing: 1.1,
-    fontSize: 10,
-    lineHeight: 14,
   },
   memorialTitle: {
     fontFamily: resolveFontFamily('editorial', '500'),

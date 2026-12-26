@@ -612,8 +612,6 @@ const styles = StyleSheet.create({
   activeStripKicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 11,
-    lineHeight: 15,
   },
   activeChipRow: {
     flexDirection: 'row',
@@ -629,7 +627,6 @@ const styles = StyleSheet.create({
   placeFindKicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 11,
   },
   placeFindAction: {
     alignSelf: 'flex-start',

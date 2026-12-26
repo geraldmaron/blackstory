@@ -118,15 +118,10 @@ export function FeaturedExhibitsShelf({
               <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.kicker}>
                 {item.kicker}
               </Text>
-              <Text variant="bodyEmphasis" numberOfLines={2} style={styles.cardTitle}>
+              <Text variant="bodyEmphasis" numberOfLines={2}>
                 {item.title}
               </Text>
-              <Text
-                variant="bodySmall"
-                colorRole="inkMuted"
-                numberOfLines={2}
-                style={styles.cardHook}
-              >
+              <Text variant="caption" colorRole="inkMuted" numberOfLines={2}>
                 {item.hook}
               </Text>
               <View style={[styles.ctaRow, { borderTopColor: theme.border }]}>
@@ -204,18 +199,8 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   kicker: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-  },
-  cardTitle: {
-    fontSize: 14,
-    lineHeight: 19,
-  },
-  cardHook: {
-    fontSize: 12.5,
-    lineHeight: 17,
   },
   ctaRow: {
     flexDirection: 'row',
@@ -226,8 +211,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   ctaText: {
-    fontSize: 12,
-    lineHeight: 16,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },

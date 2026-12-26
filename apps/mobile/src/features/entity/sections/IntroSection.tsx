@@ -136,8 +136,6 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   label: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 1.0,
     textTransform: 'uppercase',
   },

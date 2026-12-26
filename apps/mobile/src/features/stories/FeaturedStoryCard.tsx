@@ -205,10 +205,9 @@ export function FeaturedStoryCard({ story: page, onPress }: FeaturedStoryCardPro
 
       {page.summary ? (
         <Text
-          variant="editorial"
+          variant="bodySmall"
           colorRole="inkMuted"
           numberOfLines={linesForFontScale(2, fontScale, 4)}
-          style={styles.dek}
           testID="featured-story-summary"
         >
           {page.summary}
@@ -290,13 +289,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   coverBody: {
-    padding: 14,
+    padding: space['3'],
   },
   textPlateLayout: {
     flexDirection: 'row',
     alignItems: 'stretch',
     gap: space['3'],
-    padding: 14,
+    padding: space['3'],
   },
   accentBar: {
     width: 3,
@@ -304,13 +303,13 @@ const styles = StyleSheet.create({
   },
   copyColumn: {
     flex: 1,
-    gap: 6,
+    gap: space['2'],
   },
   metaStrip: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    columnGap: 6,
+    columnGap: space['2'],
     rowGap: space['1'],
   },
   metaItem: {
@@ -320,28 +319,18 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   kickerText: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
   },
   metaText: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     flexShrink: 1,
   },
   headline: {
     fontFamily: resolveFontFamily('editorial', '500'),
-    fontSize: 21,
-    lineHeight: 26,
     fontWeight: '500',
     letterSpacing: -0.25,
-  },
-  dek: {
-    fontSize: 13.5,
-    lineHeight: 19,
   },
   ctaRow: {
     flexDirection: 'row',
@@ -356,8 +345,6 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   ctaText: {
-    fontSize: 12,
-    lineHeight: 16,
     fontWeight: '600',
     letterSpacing: 0.3,
   },

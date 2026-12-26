@@ -24,8 +24,8 @@ export const fontFamilies = {
 /** Role -> size/lineHeight/weight/family-role scale (see supplementary-source.ts for provenance). */
 export const typeScale = {
   "display": {
-    "size": 30,
-    "lineHeight": 35,
+    "size": 28,
+    "lineHeight": 33,
     "weight": "800",
     "family": "display"
   },
@@ -78,8 +78,8 @@ export const typeScale = {
     "family": "dataMono"
   },
   "numeral": {
-    "size": 38,
-    "lineHeight": 42,
+    "size": 32,
+    "lineHeight": 36,
     "weight": "800",
     "family": "display"
   }

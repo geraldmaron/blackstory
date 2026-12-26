@@ -86,7 +86,6 @@ export function ExploreEditionSegmentTabs({
                 color: selected ? theme.accent : theme.inkMuted,
                 letterSpacing: 0.8,
                 textTransform: 'uppercase',
-                fontSize: 11,
               }}
             >
               {tab.label}

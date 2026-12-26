@@ -175,8 +175,6 @@ const styles = StyleSheet.create({
     height: 12,
   },
   kicker: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
   },

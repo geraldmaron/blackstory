@@ -535,29 +535,27 @@ const styles = StyleSheet.create({
   quickTileTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   quickTileLabel: {
     flex: 1,
   },
   quickTileValue: {
-    fontSize: 22,
-    lineHeight: 26,
     marginTop: 2,
   },
   quickCiteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingVertical: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   topicPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    minHeight: 36,
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
     paddingLeft: space['2'],
     paddingRight: space['3'],
     borderRadius: radius.full,

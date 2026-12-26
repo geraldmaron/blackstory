@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   railColumn: {
     width: 12,
     alignItems: 'center',
-    paddingTop: 5,
+    paddingTop: space['1'],
   },
   dot: {
     width: 7,
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   line: {
     width: 1,
     flex: 1,
-    marginTop: 4,
+    marginTop: space['1'],
   },
   itemBody: {
     flex: 1,

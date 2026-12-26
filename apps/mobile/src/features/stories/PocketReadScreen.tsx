@@ -19,6 +19,7 @@ import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import { triggerSelectionHaptic } from '@/lib/haptics';
 import { storyDisplayImageUrl } from '@/lib/story-image';
 import {
+  Chip,
   EditorialSkeleton,
   ErrorState,
   Image,
@@ -104,7 +105,7 @@ export function PocketReadScreen() {
             <Text variant="meta" colorRole="accent" style={styles.kicker}>
               ARCHIVE JOURNAL · CITED LINE BY LINE
             </Text>
-            <Text variant="display" isHeading style={styles.title}>
+            <Text variant="display" isHeading>
               Read
             </Text>
             <Text variant="caption" colorRole="inkMuted">
@@ -123,32 +124,15 @@ export function PocketReadScreen() {
           {FILTERS.map((item) => {
             const active = filter === item.id;
             return (
-              <Pressable
+              <Chip
                 key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                label={item.label}
+                selected={active}
                 onPress={() => {
                   triggerSelectionHaptic();
                   setFilter(item.id);
                 }}
-                style={[
-                  styles.filterPill,
-                  {
-                    backgroundColor: active ? theme.accentGraphic : theme.surface,
-                    borderColor: active ? theme.accentGraphic : theme.border,
-                  },
-                ]}
-              >
-                <Text
-                  variant="caption"
-                  style={{
-                    color: active ? theme.inverseInk : theme.ink,
-                    fontWeight: active ? '600' : '500',
-                  }}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </ScrollView>
@@ -225,7 +209,7 @@ export function PocketReadScreen() {
               <Text variant="meta" colorRole="accent">
                 {formatKindLabel(lead).toUpperCase()} · {lead.eraLabel}
               </Text>
-              <Text variant="headline" isHeading style={styles.featuredTitle}>
+              <Text variant="headline" isHeading>
                 {lead.title}
               </Text>
               {lead.summary ? (
@@ -291,9 +275,7 @@ export function PocketReadScreen() {
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={theme.inkMuted} />
                   </View>
-                  <Text variant="title" style={styles.storyTitle}>
-                    {story.title}
-                  </Text>
+                  <Text variant="title">{story.title}</Text>
                   {story.summary ? (
                     <Text
                       variant="bodySmall"
@@ -350,24 +332,12 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 1.1,
   },
-  title: {
-    fontSize: 28,
-    lineHeight: 33,
-  },
   filterRow: {
     flexDirection: 'row',
     gap: space['2'],
   },
-  filterPill: {
-    minHeight: 36,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   featuredCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -388,10 +358,6 @@ const styles = StyleSheet.create({
     padding: space['4'],
     gap: space['2'],
   },
-  featuredTitle: {
-    fontSize: 22,
-    lineHeight: 27,
-  },
   summary: {
     lineHeight: 20,
   },
@@ -407,7 +373,7 @@ const styles = StyleSheet.create({
   receiptRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
     flex: 1,
     minWidth: 0,
   },
@@ -417,7 +383,7 @@ const styles = StyleSheet.create({
   readCta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     flexShrink: 0,
   },
   readCtaText: {
@@ -427,7 +393,7 @@ const styles = StyleSheet.create({
     gap: space['3'],
   },
   storyCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -443,15 +409,11 @@ const styles = StyleSheet.create({
   storyMetaLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  storyTitle: {
-    fontSize: 17,
-    lineHeight: 22,
+    gap: space['1'],
   },
   emptyCard: {
     padding: space['6'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     gap: space['2'],

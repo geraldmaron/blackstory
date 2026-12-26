@@ -944,12 +944,10 @@ const styles = StyleSheet.create({
   },
   welcomeKicker: {
     letterSpacing: 1.1,
-    fontSize: 11,
-    lineHeight: 14,
   },
   welcomeClose: {
-    width: 32,
-    height: 32,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -961,7 +959,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   welcomeBtn: {
-    minHeight: 34,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.sm,
     borderWidth: 1,

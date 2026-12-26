@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useExploreMapSource } from '@/features/explore';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
+  Chip,
   EditorialSkeleton,
   Logo,
   MIN_TOUCH_TARGET,
@@ -154,7 +155,7 @@ export function HandbookScreen() {
           </View>
         </View>
 
-        <Text variant="headline" isHeading style={styles.factHeadline} numberOfLines={3}>
+        <Text variant="headline" isHeading numberOfLines={3}>
           {item.headline}
         </Text>
         <Text variant="bodySmall" colorRole="inkMuted" style={styles.factBody} numberOfLines={4}>
@@ -329,33 +330,16 @@ export function HandbookScreen() {
               {EXERCISE_MODES.map((mode) => {
                 const active = exerciseMode === mode.id;
                 return (
-                  <Pressable
+                  <Chip
                     key={mode.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
+                    label={mode.label}
+                    selected={active}
+                    testID={`handbook-mode-${mode.id}`}
                     onPress={() => {
                       triggerSelectionHaptic();
                       setExerciseMode(mode.id);
                     }}
-                    testID={`handbook-mode-${mode.id}`}
-                    style={[
-                      styles.modePill,
-                      {
-                        backgroundColor: active ? theme.inverse : theme.surfaceSunken,
-                        borderColor: active ? theme.inverse : theme.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      variant="caption"
-                      style={{
-                        color: active ? theme.inverseInk : theme.inkMuted,
-                        fontWeight: active ? '600' : '500',
-                      }}
-                    >
-                      {mode.label}
-                    </Text>
-                  </Pressable>
+                  />
                 );
               })}
             </ScrollView>
@@ -587,6 +571,7 @@ export function HandbookScreen() {
                       {currentRecordCheck.routeTarget ? (
                         <Pressable
                           accessibilityRole="button"
+                          hitSlop={8}
                           onPress={() => {
                             triggerSelectionHaptic();
                             router.push(currentRecordCheck.routeTarget as never);
@@ -673,11 +658,11 @@ export function HandbookScreen() {
                       {brief.readTime}
                     </Text>
                   </View>
-                  <Text variant="title" numberOfLines={2} style={styles.briefTitle}>
+                  <Text variant="title" numberOfLines={2}>
                     {brief.title}
                   </Text>
                   <View style={[styles.briefStatRow, { backgroundColor: theme.surfaceSunken }]}>
-                    <Text variant="headline" colorRole="accent" style={styles.briefStatNum}>
+                    <Text variant="headline" colorRole="accent">
                       {brief.leadStat}
                     </Text>
                     <Text
@@ -725,7 +710,7 @@ export function HandbookScreen() {
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.modalScroll}>
-              <Text variant="display" isHeading style={styles.modalTitle}>
+              <Text variant="headline" isHeading>
                 {activeBrief.title}
               </Text>
               <View
@@ -862,12 +847,12 @@ const styles = StyleSheet.create({
     gap: space['3'],
   },
   deckCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
   card: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -890,10 +875,6 @@ const styles = StyleSheet.create({
   kickerText: {
     flexShrink: 1,
     letterSpacing: 0.7,
-  },
-  factHeadline: {
-    fontSize: 19,
-    lineHeight: 25,
   },
   factBody: {
     lineHeight: 20,
@@ -946,14 +927,6 @@ const styles = StyleSheet.create({
   modeRow: {
     flexDirection: 'row',
     gap: space['2'],
-  },
-  modePill: {
-    minHeight: 36,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   exerciseBody: {
     gap: space['2'],
@@ -1019,8 +992,8 @@ const styles = StyleSheet.create({
   nextLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    minHeight: 32,
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
   },
   primaryPillBtn: {
     minHeight: MIN_TOUCH_TARGET,
@@ -1050,7 +1023,7 @@ const styles = StyleSheet.create({
   },
   briefCard: {
     width: 288,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -1058,18 +1031,10 @@ const styles = StyleSheet.create({
     padding: space['4'],
     gap: space['3'],
   },
-  briefTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-  },
   briefStatRow: {
     borderRadius: radius.sm,
     padding: space['3'],
     gap: space['1'],
-  },
-  briefStatNum: {
-    fontSize: 22,
-    lineHeight: 26,
   },
   briefStatLabel: {
     lineHeight: 17,
@@ -1098,13 +1063,9 @@ const styles = StyleSheet.create({
     gap: space['4'],
     paddingBottom: space['10'],
   },
-  modalTitle: {
-    fontSize: 24,
-    lineHeight: 30,
-  },
   modalStatCard: {
     padding: space['4'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     gap: space['2'],
   },

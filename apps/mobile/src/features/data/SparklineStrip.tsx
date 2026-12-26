@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   valueRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: space['1'],
   },
   valueSwatch: {
     width: 6,

@@ -272,8 +272,8 @@ const styles = StyleSheet.create({
     minHeight: HANDLE_MIN,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 4,
-    paddingBottom: 4,
+    paddingTop: space['1'],
+    paddingBottom: space['1'],
   },
   handlePill: {
     width: 36,

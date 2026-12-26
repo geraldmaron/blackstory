@@ -125,15 +125,10 @@ export function ContinueReadingShelf({ onOpenRoute, onOpenSaved }: ContinueReadi
                 />
               </View>
               <View style={styles.cardBody}>
-                <Text variant="bodyEmphasis" numberOfLines={2} style={styles.cardTitle}>
+                <Text variant="bodySmall" numberOfLines={2} style={styles.cardTitle}>
                   {item.title}
                 </Text>
-                <Text
-                  variant="caption"
-                  colorRole="inkMuted"
-                  numberOfLines={1}
-                  style={styles.cardCaption}
-                >
+                <Text variant="meta" colorRole="inkMuted" numberOfLines={1}>
                   {caption}
                 </Text>
               </View>
@@ -172,9 +167,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 6,
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    gap: space['2'],
   },
   iconBadge: {
     width: 28,
@@ -189,14 +184,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     justifyContent: 'space-between',
-    gap: 4,
+    gap: space['1'],
   },
   cardTitle: {
-    fontSize: 13,
-    lineHeight: 17,
-  },
-  cardCaption: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontWeight: '600',
   },
 });

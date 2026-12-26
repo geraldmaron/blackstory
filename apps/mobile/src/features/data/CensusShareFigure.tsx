@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     height: BAR_AREA_HEIGHT,
-    gap: 3,
+    gap: space['1'],
   },
   bar: {
     flex: 1,

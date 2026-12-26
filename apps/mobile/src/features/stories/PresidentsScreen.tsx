@@ -299,7 +299,7 @@ function PresidentLedgerRow({
           <View style={styles.rowIdentity}>
             {metaLine ? (
               <Text
-                variant="caption"
+                variant="meta"
                 colorRole="inkMuted"
                 numberOfLines={linesForFontScale(1, fontScale, 2)}
                 style={styles.rowMeta}
@@ -311,7 +311,6 @@ function PresidentLedgerRow({
             <Text
               variant="bodyEmphasis"
               numberOfLines={linesForFontScale(1, fontScale, 2)}
-              style={styles.rowName}
               testID={`president-name-${president.slug}`}
             >
               {president.title}
@@ -340,7 +339,7 @@ function PresidentLedgerRow({
                   })}
                 </View>
                 <Text
-                  variant="caption"
+                  variant="meta"
                   colorRole="inkMuted"
                   numberOfLines={1}
                   style={styles.rowCountText}
@@ -361,7 +360,7 @@ function PresidentLedgerRow({
                   color={status.error.fg}
                 />
                 <Text
-                  variant="caption"
+                  variant="meta"
                   numberOfLines={1}
                   style={[styles.enslavementInlineText, { color: status.error.fg }]}
                 >
@@ -409,17 +408,17 @@ function PresidentLedgerRow({
             </Text>
             <View style={styles.splitRow}>
               <Text
-                variant="caption"
+                variant="meta"
                 maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: confidence.high.fg }]}
               >
                 +{score.advances}
               </Text>
-              <Text variant="caption" maxFontSizeMultiplier={1.15} colorRole="inkMuted">
+              <Text variant="meta" maxFontSizeMultiplier={1.15} colorRole="inkMuted">
                 /
               </Text>
               <Text
-                variant="caption"
+                variant="meta"
                 maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: status.error.fg }]}
               >
@@ -1210,13 +1209,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   methodChip: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
     marginTop: 2,
   },
   explainerPanel: {
@@ -1233,9 +1232,9 @@ const styles = StyleSheet.create({
   legendPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
   },
@@ -1243,8 +1242,6 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   subHeading: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
@@ -1265,7 +1262,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 4,
+    gap: space['1'],
   },
   compactTriggerText: {
     flexShrink: 1,
@@ -1316,16 +1313,10 @@ const styles = StyleSheet.create({
   },
   rowIdentity: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
   },
   rowMeta: {
-    fontSize: 11,
-    lineHeight: 14,
     fontVariant: ['tabular-nums'],
-  },
-  rowName: {
-    fontSize: 16,
-    lineHeight: 20,
   },
   microRow: {
     flexDirection: 'row',
@@ -1343,19 +1334,15 @@ const styles = StyleSheet.create({
     height: 4,
   },
   rowCountText: {
-    fontSize: 11,
-    lineHeight: 14,
     fontVariant: ['tabular-nums'],
   },
   enslavementInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     marginTop: 1,
   },
   enslavementInlineText: {
-    fontSize: 11,
-    lineHeight: 14,
     fontWeight: '600',
   },
   matchLine: {
@@ -1379,8 +1366,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   splitNum: {
-    fontSize: 10,
-    lineHeight: 13,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },

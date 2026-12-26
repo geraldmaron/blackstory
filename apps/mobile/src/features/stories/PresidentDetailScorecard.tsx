@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   },
   headerCol: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
   },
   kicker: {
     letterSpacing: 0.7,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   scoreReadout: {
     minWidth: 82,
     alignItems: 'flex-end',
-    gap: 3,
+    gap: space['1'],
   },
   scoreNum: {
     fontVariant: ['tabular-nums'],
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: space['1'],
   },
   tabular: {
     fontVariant: ['tabular-nums'],
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   filterPill: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,

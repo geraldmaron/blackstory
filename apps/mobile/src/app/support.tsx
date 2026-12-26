@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   topicPill: {
-    minHeight: 34,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,

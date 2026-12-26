@@ -47,6 +47,7 @@ import {
   radius,
   space,
   themeColors,
+  typeScale,
   useScreenScrollInsets,
   useThemeColors,
 } from '@/ui';
@@ -943,20 +944,14 @@ const styles = StyleSheet.create({
   },
   walkKicker: {
     flex: 1,
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   walkTitle: {
     flexShrink: 1,
-    fontSize: 15,
-    lineHeight: 20,
   },
   walkSummary: {
     flex: 1,
-    fontSize: 13,
-    lineHeight: 18,
   },
   walkFooter: {
     flexDirection: 'row',
@@ -971,12 +966,10 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   walkSourceText: {
     flexShrink: 1,
-    fontSize: 11.5,
-    lineHeight: 15,
   },
   walkOpenCue: {
     flexDirection: 'row',
@@ -1027,8 +1020,8 @@ const styles = StyleSheet.create({
   distanceText: {
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: typeScale.caption.size,
+    lineHeight: typeScale.caption.lineHeight,
   },
   aroundYouFooter: {
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -1054,7 +1047,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['2'],
     alignSelf: 'flex-start',
-    minHeight: 32,
+    minHeight: MIN_TOUCH_TARGET,
   },
   makerMark: {
     width: 24,

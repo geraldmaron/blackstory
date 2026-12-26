@@ -22,10 +22,9 @@ export const SPACE_REM: Record<string, number> = Object.fromEntries(
 export const REM_TO_DP = 16;
 
 /**
- * Radius scale in px: 0 for exhibits and sheets, 8 for controls, full for chips (DESIGN.md
- * section 7.4). The kit still carries 14 and 28 until the web retires their last users; the app
- * does not generate them, so a component cannot reach for one. `full` mirrors tokens.css
- * `--ds-radius-full`.
+ * Radius scale in px: `none` (0) for exhibits and sheets, `sm` (8) for controls and flat archival
+ * cards, `md` (14) reserved for Night Glass floating panels and bottom sheets, and `full` (999)
+ * for chips, pills, and dots (DESIGN.md section 7.4). `full` mirrors tokens.css `--ds-radius-full`.
  */
 export const RADIUS_PX = {
   none: Number.parseFloat(borders.radiusNone),
@@ -56,8 +55,8 @@ export const EASING_STANDARD_CSS = motion.easingStandard;
  * Display is a name, a place or a year, never a count. Numeral is for years and decades only.
  */
 export const TYPE_SCALE = {
-  /** Web --ds-weight-display 800. Once per screen: a record's name, a story's title. */
-  display: { size: 30, lineHeight: 35, weight: '800', family: 'display' as const },
+  /** Web --ds-weight-display 800. Once per screen: a record's name, a story's title, tab-root headers. */
+  display: { size: 28, lineHeight: 33, weight: '800', family: 'display' as const },
   /** Web --ds-weight-headline 700. Screen and section titles. */
   headline: { size: 22, lineHeight: 27, weight: '700', family: 'display' as const },
   /** Web --ds-weight-title 650; the nearest loaded Outfit cut is 600. Rows and sub-sections. */
@@ -69,8 +68,8 @@ export const TYPE_SCALE = {
   editorial: { size: 16, lineHeight: 25, weight: '400', family: 'editorial' as const },
   /** Compact uppercase Geist Mono caption/kicker scale (11px floor on phone). */
   meta: { size: 11, lineHeight: 15, weight: '500', family: 'dataMono' as const },
-  /** Web --ds-weight-numeral 800. A year or a decade as a graphic. */
-  numeral: { size: 38, lineHeight: 42, weight: '800', family: 'display' as const },
+  /** Web --ds-weight-numeral 800. A year, decade, or hero figure sized for compact phones & Dynamic Type. */
+  numeral: { size: 32, lineHeight: 36, weight: '800', family: 'display' as const },
 } as const;
 
 /**

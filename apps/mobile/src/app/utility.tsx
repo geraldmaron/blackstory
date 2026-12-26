@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   memorialCard: {
     minHeight: MIN_TOUCH_TARGET + space['6'],
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: space['4'],
     paddingVertical: space['3'],
     flexDirection: 'row',
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['1'],
   },
   card: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },

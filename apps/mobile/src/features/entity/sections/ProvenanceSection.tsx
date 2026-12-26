@@ -174,12 +174,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: space['2'],
     paddingVertical: space['2'],
-    gap: 4,
+    gap: space['1'],
   },
   metricLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
   },
   metricLabel: {
     letterSpacing: 0.6,
@@ -197,12 +197,12 @@ const styles = StyleSheet.create({
   metaList: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: space['2'],
-    gap: 5,
+    gap: space['1'],
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
     minWidth: 0,
   },
   metaKey: {

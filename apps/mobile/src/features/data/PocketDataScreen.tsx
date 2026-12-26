@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
+  Chip,
   MIN_TOUCH_TARGET,
   NavIcon,
   ScreenCanvas,
@@ -583,7 +584,7 @@ export function PocketDataScreen() {
             <Text variant="meta" colorRole="accent" style={styles.kicker}>
               VERIFIED FIGURES · 10 CORE SERIES
             </Text>
-            <Text variant="display" isHeading style={styles.title}>
+            <Text variant="display" isHeading>
               Data Reference
             </Text>
             <Text variant="caption" colorRole="inkMuted">
@@ -618,40 +619,18 @@ export function PocketDataScreen() {
           {TOPICS.map((topic) => {
             const active = selectedTopic === topic.id;
             return (
-              <Pressable
+              <Chip
                 key={topic.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                label={topic.id}
+                iconName={topic.icon}
+                selected={active}
                 accessibilityLabel={`Filter data by ${topic.id}`}
+                testID={`pocket-data-topic-${topic.id.toLowerCase()}`}
                 onPress={() => {
                   triggerSelectionHaptic();
                   setSelectedTopic(topic.id);
                 }}
-                testID={`pocket-data-topic-${topic.id.toLowerCase()}`}
-                style={[
-                  styles.topicPill,
-                  {
-                    backgroundColor: active ? theme.accentGraphic : theme.surface,
-                    borderColor: active ? theme.accentGraphic : theme.border,
-                  },
-                ]}
-              >
-                <NavIcon
-                  name={topic.icon}
-                  size={15}
-                  selected={active}
-                  color={active ? theme.inverseInk : theme.accent}
-                />
-                <Text
-                  variant="caption"
-                  style={{
-                    color: active ? theme.inverseInk : theme.ink,
-                    fontWeight: active ? '600' : '500',
-                  }}
-                >
-                  {topic.id}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </ScrollView>
@@ -678,9 +657,7 @@ export function PocketDataScreen() {
                         {card.topic.toUpperCase()} · {card.period}
                       </Text>
                     </View>
-                    <Text variant="title" style={styles.statTitle}>
-                      {card.title}
-                    </Text>
+                    <Text variant="title">{card.title}</Text>
                   </View>
                   <View
                     style={[
@@ -695,9 +672,7 @@ export function PocketDataScreen() {
                 </View>
 
                 <View style={styles.heroRow}>
-                  <Text variant="numeral" style={styles.heroNum}>
-                    {card.heroValue}
-                  </Text>
+                  <Text variant="numeral">{card.heroValue}</Text>
                   <Text variant="caption" colorRole="inkMuted" style={styles.heroCompare}>
                     {card.heroCompare}
                   </Text>
@@ -709,6 +684,7 @@ export function PocketDataScreen() {
                   <View style={styles.footerLeft}>
                     <Pressable
                       accessibilityRole="button"
+                      hitSlop={6}
                       onPress={() => {
                         triggerSelectionHaptic();
                         setViewModeById((prev) => ({
@@ -724,6 +700,7 @@ export function PocketDataScreen() {
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
+                      hitSlop={6}
                       onPress={() => {
                         triggerSelectionHaptic();
                         setNotesOpenById((prev) => ({ ...prev, [card.id]: !notesOpen }));
@@ -738,6 +715,7 @@ export function PocketDataScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Copy citation for ${card.title}`}
+                    hitSlop={6}
                     onPress={() => {
                       void handleCopyCite(card);
                     }}
@@ -764,6 +742,7 @@ export function PocketDataScreen() {
                       <Pressable
                         key={src.url}
                         accessibilityRole="link"
+                        hitSlop={6}
                         onPress={() => {
                           triggerSelectionHaptic();
                           void openInAppWeb(src.url);
@@ -810,10 +789,6 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 1.1,
   },
-  title: {
-    fontSize: 28,
-    lineHeight: 33,
-  },
   copiedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -829,21 +804,11 @@ const styles = StyleSheet.create({
     gap: space['2'],
     paddingRight: space['4'],
   },
-  topicPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 36,
-    paddingLeft: space['2'],
-    paddingRight: space['3'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
   cardsStack: {
     gap: space['4'],
   },
   statCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -857,20 +822,16 @@ const styles = StyleSheet.create({
   },
   statTopLeft: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
   },
   statTopicRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  statTitle: {
-    fontSize: 16,
-    lineHeight: 21,
+    gap: space['1'],
   },
   ratioBadge: {
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -879,10 +840,6 @@ const styles = StyleSheet.create({
     paddingTop: space['2'],
     paddingBottom: space['3'],
     gap: 2,
-  },
-  heroNum: {
-    fontSize: 32,
-    lineHeight: 36,
   },
   heroCompare: {
     lineHeight: 17,
@@ -893,7 +850,7 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   barGroup: {
-    gap: 5,
+    gap: space['1'],
   },
   barLabelRow: {
     flexDirection: 'row',
@@ -929,7 +886,7 @@ const styles = StyleSheet.create({
   columnSlot: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   columnBarWrap: {
     height: 70,
@@ -949,7 +906,7 @@ const styles = StyleSheet.create({
     height: 66,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 3,
+    gap: space['1'],
   },
   pairedBar: {
     width: 10,
@@ -965,7 +922,7 @@ const styles = StyleSheet.create({
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
   },
   legendDot: {
     width: 8,
@@ -1012,7 +969,7 @@ const styles = StyleSheet.create({
   },
   footerChip: {
     paddingHorizontal: space['3'],
-    paddingVertical: 6,
+    paddingVertical: space['2'],
     borderRadius: radius.sm,
   },
   footerChipText: {
@@ -1021,9 +978,9 @@ const styles = StyleSheet.create({
   copyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
-    paddingVertical: 6,
+    paddingVertical: space['2'],
   },
   methodBox: {
     padding: space['4'],
@@ -1037,7 +994,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['2'],
-    paddingTop: space['1'],
+    paddingVertical: space['1'],
   },
   sourceLinkText: {
     flex: 1,

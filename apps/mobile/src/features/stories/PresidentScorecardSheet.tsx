@@ -555,8 +555,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   kicker: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     fontVariant: ['tabular-nums'],
@@ -598,11 +596,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.none,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   plateEyebrow: {
-    fontSize: 11,
-    lineHeight: 15,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -621,7 +617,7 @@ const styles = StyleSheet.create({
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   tabular: {
     fontVariant: ['tabular-nums'],
@@ -674,7 +670,7 @@ const styles = StyleSheet.create({
   },
   scoreBadge: {
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
   },

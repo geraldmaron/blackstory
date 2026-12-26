@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
   metaChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     maxWidth: '100%',
   },
   metaChipLabel: {
@@ -565,8 +565,6 @@ const styles = StyleSheet.create({
   linkedKicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 11,
-    lineHeight: 15,
   },
   linkedThemes: {
     flexShrink: 1,

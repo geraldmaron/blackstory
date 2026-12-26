@@ -57,14 +57,14 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   header: {
-    gap: 3,
+    gap: space['1'],
     paddingTop: space['2'],
     borderTopWidth: 2,
   },
   kickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
   },
   label: {
     letterSpacing: 0.6,

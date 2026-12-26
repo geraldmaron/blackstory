@@ -7,7 +7,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { NavIcon, type NavIconName } from './NavIcon';
 import { Text } from './Text';
-import { CHROME_MAX_FONT_SCALE, radius, useThemeColors } from './tokens';
+import { CHROME_MAX_FONT_SCALE, MIN_TOUCH_TARGET, radius, space, useThemeColors } from './tokens';
+
+const PILL_MIN_HEIGHT = 30;
+const PILL_HIT_SLOP = Math.max(0, Math.ceil((MIN_TOUCH_TARGET - PILL_MIN_HEIGHT) / 2));
 
 export type SectionActionPillProps = {
   readonly label: string;
@@ -33,7 +36,7 @@ export function SectionActionPill({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
-      hitSlop={7}
+      hitSlop={PILL_HIT_SLOP}
       onPress={onPress}
       android_ripple={{ color: theme.surfacePressed }}
       testID={testID}
@@ -59,7 +62,6 @@ export function SectionActionPill({
         colorRole="ink"
         numberOfLines={1}
         maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-        style={styles.label}
       >
         {label}
       </Text>
@@ -76,25 +78,21 @@ export function SectionActionPill({
 
 const styles = StyleSheet.create({
   pill: {
-    minHeight: 30,
+    minHeight: PILL_MIN_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
     borderRadius: radius.full,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    gap: 5,
+    paddingHorizontal: space['2'],
+    paddingVertical: space['1'],
+    gap: space['1'],
   },
   iconSlot: {
     width: 14,
     height: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  label: {
-    fontSize: 12,
-    lineHeight: 16,
   },
 });

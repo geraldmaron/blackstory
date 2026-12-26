@@ -240,20 +240,15 @@ export function StoryCompactRow({ story: page, onPress, indexLabel }: StoryCompa
             </View>
           ) : null}
 
-          <Text
-            variant="title"
-            numberOfLines={linesForFontScale(2, fontScale, 4)}
-            style={styles.title}
-          >
+          <Text variant="bodyEmphasis" numberOfLines={linesForFontScale(2, fontScale, 4)}>
             {page.title}
           </Text>
 
           {page.summary ? (
             <Text
-              variant="bodySmall"
+              variant="caption"
               colorRole="inkMuted"
               numberOfLines={linesForFontScale(2, fontScale, 4)}
-              style={styles.dek}
             >
               {page.summary}
             </Text>
@@ -316,7 +311,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    columnGap: 6,
+    columnGap: space['2'],
     rowGap: space['1'],
   },
   metaItem: {
@@ -326,20 +321,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   metaText: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     flexShrink: 1,
-  },
-  title: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-  },
-  dek: {
-    fontSize: 12.5,
-    lineHeight: 17,
   },
   footerRow: {
     flexDirection: 'row',
@@ -348,8 +332,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   ctaText: {
-    fontSize: 12,
-    lineHeight: 16,
     fontWeight: '600',
   },
 });

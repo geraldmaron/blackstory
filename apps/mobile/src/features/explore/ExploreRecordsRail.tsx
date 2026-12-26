@@ -190,7 +190,7 @@ const RecordRow = memo(function RecordRow({
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
                   >
-                    <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                    <Text variant="caption" colorRole="accent" style={styles.distanceText}>
                       {distanceLabel}
                     </Text>
                   </View>
@@ -789,22 +789,15 @@ const styles = StyleSheet.create({
   rowTitle: {
     flex: 1,
     flexShrink: 1,
-    fontSize: 15,
-    lineHeight: 20,
   },
-  rowSummary: {
-    fontSize: 12.5,
-    lineHeight: 17,
-  },
+  rowSummary: {},
   rowMeta: {
-    fontSize: 11.5,
-    lineHeight: 15,
     flexShrink: 1,
   },
   evidenceLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     marginTop: 1,
   },
   distancePill: {
@@ -817,8 +810,6 @@ const styles = StyleSheet.create({
   distanceText: {
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
-    fontSize: 12,
-    lineHeight: 16,
   },
   sectionDivider: {
     paddingHorizontal: exploreContentInset,
@@ -828,7 +819,7 @@ const styles = StyleSheet.create({
   alsoSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
   },
   sectionDividerText: {
     letterSpacing: 0.4,

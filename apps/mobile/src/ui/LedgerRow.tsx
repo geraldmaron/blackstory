@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingVertical: space['2'],
   },
   pressableCompact: {
-    paddingVertical: 7,
+    paddingVertical: space['2'],
   },
   row: {
     flexDirection: 'row',

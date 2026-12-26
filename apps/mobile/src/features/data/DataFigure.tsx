@@ -12,6 +12,7 @@ import { triggerSelectionHaptic } from '@/lib/haptics';
 import {
   CHROME_MAX_FONT_SCALE,
   ExhibitFrame,
+  MIN_TOUCH_TARGET,
   Receipt,
   Text,
   radius,
@@ -198,17 +199,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   tableTogglePill: {
-    minHeight: 28,
-    paddingHorizontal: 10,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['2'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
   },
   tableToggleLabel: {
-    fontSize: 11.5,
-    lineHeight: 15,
     fontWeight: '600',
   },
   numbersTable: {

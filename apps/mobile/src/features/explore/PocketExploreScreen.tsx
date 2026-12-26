@@ -62,6 +62,7 @@ import {
   nightStage,
   radius,
   space,
+  typeScale,
   useConfidenceColors,
   useFloatShadowStyle,
   useReduceMotion,
@@ -201,7 +202,7 @@ const PlaceCard = memo(function PlaceCard({
                   </View>
                 ) : null}
               </View>
-              <Text variant="title" numberOfLines={2} style={styles.cardTitle}>
+              <Text variant="title" numberOfLines={2}>
                 {feature.label}
               </Text>
             </View>
@@ -652,6 +653,7 @@ export function PocketExploreScreen({
                   : 'Near me'
             }
             disabled={spatial.status === 'locating'}
+            hitSlop={6}
             onPress={() => {
               void handleLocateNearMe();
             }}
@@ -699,6 +701,7 @@ export function PocketExploreScreen({
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={`Filter by ${lens.label}`}
+                hitSlop={6}
                 onPress={() => handleSelectKind(lens.id)}
                 testID={`pocket-explore-lens-${lens.id ?? 'all'}`}
                 style={({ pressed }) => [
@@ -711,15 +714,21 @@ export function PocketExploreScreen({
                         ? nightStage.glass
                         : nightStage.glassFill,
                     borderColor: active ? nightStage.paper : nightStage.glassRim,
+                    borderWidth: active ? 1.5 : 1,
                   },
                 ]}
               >
-                <NavIcon
-                  name={lens.icon}
-                  size={15}
-                  selected={active}
-                  color={active ? nightStage.ink : nightStage.sand}
-                />
+                {active ? (
+                  <Ionicons
+                    name="checkmark"
+                    size={14}
+                    color={nightStage.ink}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                  />
+                ) : (
+                  <NavIcon name={lens.icon} size={15} selected={false} color={nightStage.sand} />
+                )}
                 <Text
                   variant="caption"
                   maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
@@ -780,6 +789,7 @@ export function PocketExploreScreen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={sheetIndex === 2 ? 'Show map' : 'Expand list'}
+            hitSlop={6}
             onPress={() => {
               triggerLightImpact();
               sheetRef.current?.snapToIndex(sheetIndex === 2 ? 0 : 2);
@@ -872,7 +882,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: typeScale.body.size,
     paddingVertical: space['2'],
   },
   clearBtn: {
@@ -890,7 +900,7 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     minHeight: 36,
     paddingLeft: space['2'],
     paddingRight: space['3'],
@@ -906,8 +916,8 @@ const styles = StyleSheet.create({
     zIndex: Z_LAYER.mapChrome,
   },
   resetFabInner: {
-    width: 40,
-    height: 40,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -932,7 +942,7 @@ const styles = StyleSheet.create({
   sheetTogglePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     minHeight: 34,
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
@@ -948,7 +958,7 @@ const styles = StyleSheet.create({
   alsoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['4'],
     paddingTop: space['2'],
     paddingBottom: space['2'],
@@ -962,7 +972,7 @@ const styles = StyleSheet.create({
     paddingBottom: space['3'],
   },
   card: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -1006,10 +1016,6 @@ const styles = StyleSheet.create({
   distanceChipText: {
     fontWeight: '700',
   },
-  cardTitle: {
-    fontSize: 16,
-    lineHeight: 21,
-  },
   cardBody: {
     lineHeight: 19,
   },
@@ -1023,9 +1029,9 @@ const styles = StyleSheet.create({
   confidencePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -1036,11 +1042,11 @@ const styles = StyleSheet.create({
   },
   cardActionBtn: {
     flex: 1,
-    minHeight: 40,
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   cardActionText: {
     fontWeight: '600',
@@ -1060,6 +1066,8 @@ const styles = StyleSheet.create({
   },
   resetBtn: {
     marginTop: space['2'],
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
     paddingHorizontal: space['4'],
     paddingVertical: space['2'],
     borderRadius: radius.full,

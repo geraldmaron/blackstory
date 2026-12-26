@@ -124,10 +124,8 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontSize: 11,
   },
   labelCompact: {
-    fontSize: 11,
     letterSpacing: 0.2,
   },
   toggle: {
