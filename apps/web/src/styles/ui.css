@@ -3829,22 +3829,23 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 .bs-pres-row__enslave {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--ds-space-1) + 1px);
-  padding: 2px var(--ds-space-2);
+  justify-content: center;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
-  font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-micro);
-  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .bs-pres-row__enslave--office {
-  background: var(--ds-reg-rose-tint);
-  color: var(--ds-reg-mahogany-dark);
+  background: var(--ds-inverse);
+  color: var(--ds-inverse-ink);
 }
 
 .bs-pres-row__enslave--prior {
-  background: var(--ds-reg-blush-warm);
-  color: var(--ds-reg-copper-umber);
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink-muted);
+  border: 1px solid var(--ds-border-control);
 }
 
 .bs-pres-row__ribbon {

@@ -4,6 +4,7 @@
  * APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY=1. Use --entity-ids to scope the batch, then review
  * through the incremental publisher.
  */
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import {
   checkLiveNonRegression,
@@ -14,6 +15,7 @@ import {
   SUMMARY_MAX_CHARS,
   type EnrichmentDraft,
 } from './lib/entity-enrichment-llm.ts';
+import { documentKey } from './lib/incremental-publish.ts';
 import { normalizePgConnectionString } from './lib/pg-connection.ts';
 
 /** A ledger draft passes bounds if it's in-band, or below-band with a valid bestEffort flag. */
@@ -27,7 +29,6 @@ function summaryInBounds(draft: { summary?: unknown; bestEffort?: unknown }): bo
 const DRY_RUN = process.env.DRY_RUN !== '0';
 const APPLY = process.env.APPLY_ENRICHMENT_TO_LANDSCAPE_APPLY === '1';
 const INCLUDE_BEST_EFFORT = process.argv.includes('--include-best-effort');
-const ALLOW_CONTRADICTION_SHRINK = process.argv.includes('--allow-contradiction-shrink');
 
 function flag(name: string, fallback: string): string {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -38,6 +39,8 @@ const ENTITY_IDS = flag('entity-ids', '')
   .split(',')
   .map((id) => id.trim())
   .filter((id) => id.length > 0);
+/** Records a recorded finding forced to cut. Named one by one, never batch-wide. */
+const ALLOW_SHRINK_IDS = new Set(flag('allow-shrink-ids', '').split(',').filter(Boolean));
 const LANES = flag('lanes', '')
   .split(',')
   .map((lane) => lane.trim())
@@ -130,12 +133,20 @@ function buildEvidenceCitations(
  * single-fact claim. Review checks each sentence of the public text against a claim, so a
  * summary resting on six passages of one document needs all six, not the longest.
  */
-function buildSummaryClaims(
+export function buildSummaryClaims(
   draft: NonNullable<EnrichedRow['notes']['draft']>,
   docsById: ReadonlyMap<string, EvidenceDocRow>,
   kept: readonly EvidenceCitation[],
+  canonicalUrl: string | null,
 ): { object: string; citationHref: string }[] {
-  const seen = new Set(kept.map((citation) => citation.quote));
+  // The publisher skips an evidence citation on the record's own canonical document, so a quote
+  // kept only there would vanish and leave its sentence with no claim.
+  const canonical = canonicalUrl === null ? null : documentKey(canonicalUrl);
+  const seen = new Set(
+    kept
+      .filter((citation) => canonical === null || documentKey(citation.sourceUrl) !== canonical)
+      .map((citation) => citation.quote),
+  );
   const claims: { object: string; citationHref: string }[] = [];
   for (const entry of [
     ...citationEntries(draft.summaryCitations),
@@ -196,13 +207,13 @@ async function main(): Promise<void> {
   // Load existing landscape rows and live published rows so we can:
   // (1) catch live-vs-draft regressions before staging, and
   // (2) seed a staging row for curated live entities that have no landscape_candidates row yet.
-  const existingLandscape = new Set(
+  const existingLandscape = new Map(
     (
-      await pool.query<{ id: string }>(
-        `SELECT id FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
+      await pool.query<{ id: string; canonical_url: string | null }>(
+        `SELECT id, canonical_url FROM research.landscape_candidates WHERE id = ANY($1::text[])`,
         [entityIds],
       )
-    ).rows.map((r) => r.id),
+    ).rows.map((r) => [r.id, r.canonical_url]),
   );
   type LiveReleaseRow = {
     readonly entity_id: string;
@@ -288,7 +299,7 @@ async function main(): Promise<void> {
         live: liveSnapshot,
         draft: draft as unknown as EnrichmentDraft,
         draftSourceUrls: evidenceCitations.map((c) => c.sourceUrl),
-        allowContradictionShrink: ALLOW_CONTRADICTION_SHRINK,
+        allowContradictionShrink: ALLOW_SHRINK_IDS.has(row.entity_id),
       });
       if (!regression.ok) {
         skipped.push({
@@ -306,7 +317,14 @@ async function main(): Promise<void> {
       keywords: Array.isArray(draft.keywords) ? draft.keywords.length : 0,
       seedFromLive: !existingLandscape.has(row.entity_id),
       evidenceCitations,
-      summaryClaims: buildSummaryClaims(draft, docsById, evidenceCitations),
+      summaryClaims: buildSummaryClaims(
+        draft,
+        docsById,
+        evidenceCitations,
+        existingLandscape.has(row.entity_id)
+          ? (existingLandscape.get(row.entity_id) ?? null)
+          : (evidenceCitations[0]?.sourceUrl ?? null),
+      ),
     });
   }
 
@@ -368,9 +386,11 @@ async function main(): Promise<void> {
             ? draft.extendedNarrative
             : undefined,
         impactStatement:
-          typeof draft.impactStatement === 'string' && draft.impactStatement.trim().length > 0
-            ? draft.impactStatement
-            : undefined,
+          draft.impactStatement === null
+            ? ''
+            : typeof draft.impactStatement === 'string' && draft.impactStatement.trim().length > 0
+              ? draft.impactStatement
+              : undefined,
         topicIds: Array.isArray(draft.topicIds) ? draft.topicIds : undefined,
         // An empty draft era list means the excerpt supplied no dates. Preserve previously
         // sourced eras; update eraBuckets only when the draft provides a nonempty list.
@@ -387,12 +407,22 @@ async function main(): Promise<void> {
       if (plan.seedFromLive) {
         const liveRow = liveById.get(row.entity_id)!;
         const firstUrl = plan.evidenceCitations[0]?.sourceUrl ?? null;
+        // The candidate row's run_id is a foreign key; curated records have no source program of
+        // their own, so this run exists only to own their staging rows.
+        await client.query(
+          `INSERT INTO research.source_program_runs
+             (id, lane, source_program_id, source_program_name, retrieved_at, rows_fetched,
+              candidate_count, summary)
+           VALUES ('curated-live-enrichment', 'other', 'curated-live',
+                   'Curated live records', now(), 0, 0, '{}'::jsonb)
+           ON CONFLICT (id) DO NOTHING`,
+        );
         await client.query(
           `INSERT INTO research.landscape_candidates
              (id, run_id, lane, source_program_id, source_item_id, display_name, kind, summary,
               lat, lng, canonical_url, research_lane_only, status, provenance, payload, discovered_at)
            VALUES ($1, 'curated-live-enrichment', 'curated-live-enrichment', 'curated-live', $1,
-                   $2, $3, $4, $5, $6, $7, false, 'accepted', '{}'::jsonb, $8::jsonb, now())
+                   $2, $3, $4, $5, $6, $7, true, 'accepted', '{}'::jsonb, $8::jsonb, now())
            ON CONFLICT (id) DO UPDATE SET
              summary = EXCLUDED.summary,
              payload = research.landscape_candidates.payload || EXCLUDED.payload,
@@ -413,9 +443,12 @@ async function main(): Promise<void> {
           `UPDATE research.landscape_candidates
               SET summary = $2,
                   payload = payload || $3::jsonb,
+                  -- Enriching a live record never renames it; some candidates still carry the
+                  -- register's inverted name ("Simms, Lucy F., School").
+                  display_name = COALESCE($4, display_name),
                   updated_at = now()
             WHERE id = $1`,
-          [row.entity_id, summary, payloadPatch],
+          [row.entity_id, summary, payloadPatch, liveById.get(row.entity_id)?.display_name ?? null],
         );
       }
     }
@@ -430,7 +463,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

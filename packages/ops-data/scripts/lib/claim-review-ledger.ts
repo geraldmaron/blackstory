@@ -320,12 +320,22 @@ export function buildReviewClaims(
   return { prepared, blocked };
 }
 
+// A live record's candidate often has no point of its own and the publisher then keeps the live
+// one. Review reads the same point, or the row builds no claims and can never be reviewed. The
+// point is not written back: a copy on the candidate would lose the live pin's precision.
 const LANDSCAPE_ROWS_SQL = `
-SELECT lc.id, lc.lane, lc.kind, lc.display_name, lc.summary, lc.lat, lc.lng, lc.canonical_url,
+SELECT lc.id, lc.lane, lc.kind, lc.display_name, lc.summary,
+       CASE WHEN lc.lat IS NULL OR lc.lng IS NULL THEN live.lat ELSE lc.lat END AS lat,
+       CASE WHEN lc.lat IS NULL OR lc.lng IS NULL THEN live.lng ELSE lc.lng END AS lng,
+       lc.canonical_url,
        lc.source_item_id, lc.provenance, lc.payload,
        (SELECT ee.model_id FROM research.entity_enrichment ee
          WHERE ee.entity_id = lc.id AND ee.status = 'enriched') AS enrichment_model_id
-FROM research.landscape_candidates lc WHERE lc.id = ANY($1::text[]) ORDER BY lc.id`;
+FROM research.landscape_candidates lc
+LEFT JOIN published.active_release active ON active.id = 'active'
+LEFT JOIN published.release_entities live
+  ON live.release_id = active.release_id AND live.entity_id = lc.id
+WHERE lc.id = ANY($1::text[]) ORDER BY lc.id`;
 
 /** Retained, unexpired, unwithdrawn capture text per source URL; newest origin first. */
 const CAPTURE_TEXT_SQL = `

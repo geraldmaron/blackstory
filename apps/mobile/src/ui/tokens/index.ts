@@ -104,7 +104,10 @@ export const Z_LAYER = {
 export function useThemeName(): ThemeName {
   const ctx = useThemePreferenceContext();
   const systemScheme = useColorScheme();
-  if (ctx && (ctx.preference === 'light' || ctx.preference === 'dark')) {
+  if (!ctx) {
+    return 'dark';
+  }
+  if (ctx.preference === 'light' || ctx.preference === 'dark') {
     return ctx.preference;
   }
   return resolveThemeName(systemScheme);

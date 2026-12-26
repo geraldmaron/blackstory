@@ -210,7 +210,7 @@ describe('HomeScreen', () => {
     await fireEvent.scroll(screen.getByTestId('home-screen-scroll'), {
       nativeEvent: { contentOffset: { y: 310 } },
     });
-    expect(mockStatusBar).toHaveBeenLastCalledWith({ style: 'dark' });
+    expect(mockStatusBar).toHaveBeenLastCalledWith({ style: 'light' });
   });
 
   it('renders the Around you right now strip with sited mileage when an anchor is active', async () => {

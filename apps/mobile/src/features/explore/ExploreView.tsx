@@ -146,6 +146,8 @@ export type ExploreViewProps = {
   readonly onOpenEntity: (entityId: string) => void;
   /** Navigate to a published story by slug — the preview's "Cited in" list is the only caller. */
   readonly onOpenStory?: (slug: string) => void;
+  /** Opens the Header Utility Sheet (Memorial, Saved, Appearance, Trust). */
+  readonly onOpenUtility?: () => void;
   /** Optional — open filter modal (legacy fallback). */
   readonly onOpenFilters?: () => void;
   /** Optional — open color key modal (legacy fallback). */
@@ -179,6 +181,7 @@ export function ExploreView({
   onOpenFilters: _onOpenFilters,
   onOpenColorKey: _onOpenColorKey,
   onOpenSearch,
+  onOpenUtility,
   onWatchOpening,
   onFiltersChange,
   onSelectionChange,
@@ -760,6 +763,8 @@ export function ExploreView({
               onToggleInstruments={handleToggleInstruments}
               instrumentsToggleRef={instrumentsToggleRef}
               onOpenSearch={onOpenSearch}
+              onOpenUtility={onOpenUtility}
+              onSelectKind={(kind) => handleFiltersChange({ ...state.filters, kind })}
               onLocateNearMe={handleLocateNearMe}
               onOpenSpatialBar={handleOpenSpatialBar}
               onClearSpatial={handleClearSpatial}

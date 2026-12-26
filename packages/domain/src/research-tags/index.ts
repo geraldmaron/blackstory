@@ -6,7 +6,7 @@
  * `published.release_entities`.
  */
 
-export const OPERATIONAL_TAG_RUBRIC_VERSION = 'v3' as const;
+export const OPERATIONAL_TAG_RUBRIC_VERSION = 'v4' as const;
 
 export const TIER_TAGS = [
   'tier:T0-stub',

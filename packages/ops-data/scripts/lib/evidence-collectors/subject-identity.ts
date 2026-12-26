@@ -519,6 +519,41 @@ export function checkPlaceIdentity(
   };
 }
 
+/**
+ * A federal law or Supreme Court case is pinned to Washington because that is where the Capitol
+ * and the Court are, not because anything about it is local, and pages about it rarely name the
+ * District. The place gate refused every page for the Civil Rights Act of 1866 on that basis.
+ */
+function isNationalLegalRecord(expected: SubjectExpectation): boolean {
+  return (
+    (expected.kind === 'law' || expected.kind === 'case') &&
+    /^(?:district of columbia|d\.?\s?c\.?)$/iu.test(expected.state?.trim() ?? '')
+  );
+}
+
+/**
+ * What a national law or case must show in place of the District: its full name as a phrase, year
+ * included. The title settles it when it names an act or a case, so the page for Gratz v.
+ * Bollinger is not evidence for Grutter v. Bollinger however often it cites that case. Without
+ * such a title, the phrase must open the document and recur.
+ */
+export function legalNameCorroborates(
+  documentText: string,
+  displayName: string,
+  title: string | null | undefined,
+): boolean {
+  const phrase = foldPunctuation(displayName.replace(/\([^)]*\)/gu, ' ')).replace(/^the /u, '');
+  if (phrase.split(' ').length < 3) return false;
+  const foldedTitle = foldPunctuation(title ?? '');
+  if (containsWholeWord(foldedTitle, phrase)) return true;
+  if (/\bvs?\b|\b(?:act|amendment|compromise)\b/u.test(foldedTitle)) return false;
+  const haystack = foldPunctuation(documentText);
+  return (
+    containsWholeWord(haystack.slice(0, LEAD_WINDOW_CHARS), phrase) &&
+    countWholeWord(haystack, phrase) >= MIN_FOCUS_MENTIONS
+  );
+}
+
 export type DocumentKind = 'subject' | 'disambiguation' | 'index' | 'route';
 
 /**
@@ -601,7 +636,11 @@ export type SubjectIdentity = PlaceIdentity & {
 export function checkSubjectIdentity(
   documentText: string,
   expected: SubjectExpectation,
-  options: { readonly title?: string | null } = {},
+  options: {
+    readonly title?: string | null;
+    /** The page's own <title>. `title` is not that: the sweep passes the record's name there. */
+    readonly pageTitle?: string | null | undefined;
+  } = {},
 ): SubjectIdentity {
   const place = checkPlaceIdentity(documentText, expected);
   const haystack = foldPunctuation(documentText);
@@ -673,7 +712,12 @@ export function checkSubjectIdentity(
       ? 'document is a highway/route article, not a source about this place'
       : documentKind !== 'subject'
         ? `document is a ${documentKind} page, not a source about the subject`
-        : place.placeKnown && !place.placeCorroborated
+        : place.placeKnown &&
+            !place.placeCorroborated &&
+            !(
+              isNationalLegalRecord(expected) &&
+              legalNameCorroborates(documentText, expected.displayName, options.pageTitle)
+            )
           ? 'identity not corroborated by place (state and locality must both agree)'
           : !geographyHintSatisfied
             ? 'identity not corroborated by geography (a common institutional name needs a US location signal)'

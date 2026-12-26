@@ -18,6 +18,7 @@ import {
   incrementalPublishProvenancePatch,
   jurisdictionFromPlace,
   jurisdictionFromProvenance,
+  keepLivePrimaryImage,
   liveLocationFromRow,
   MERGED_EVIDENCE_QUOTE_MAX_CHARS,
   parseCanonicalStatusSnapshot,
@@ -1723,17 +1724,18 @@ test('an inherited point does not overwrite place prose the landscape row suppli
   );
 });
 
-test('a row with its own coordinates ignores the live location entirely', () => {
+test('a named location correction ignores the live location entirely', () => {
   const result = gateWithReviewedClaims({
     row: enrichedRow({ exact_in_release: true }),
     releaseId: 'rel_seed_001',
     generatedAt: '2026-09-12T00:00:00.000Z',
     allowRepublish: true,
     liveLocation: curatedLiveLocation(),
+    allowLocationChange: true,
   });
   assert.equal(result.eligible, true);
   if (!result.eligible) return;
-  assert.equal(result.entry.lat, 38.915775, 'the landscape row wins when it has a point');
+  assert.equal(result.entry.lat, 38.915775, 'the landscape row wins when the move was named');
   assert.equal(result.locationOverride, undefined);
 });
 
@@ -2675,4 +2677,51 @@ test('a correction replaces live claims that cite a document it re-cites, and sa
     replaced.claims.map((c) => c.object),
     ['Mitchell led the Republican organization', 'From the state office'],
   );
+});
+
+const stalePin = {
+  lat: 42.6999,
+  lng: -74.9233,
+  provenance: { sourceCity: 'Cooperstown', sourceState: 'NY' },
+};
+const gateStalePin = (extra: object) =>
+  gateWithReviewedClaims({
+    row: curatedRow(stalePin),
+    releaseId: 'rel_seed_001',
+    generatedAt: '2026-09-12T00:00:00.000Z',
+    allowRepublish: true,
+    ...extra,
+  });
+
+test('a republish keeps the live pin and labels when staging holds a different point', () => {
+  const result = gateStalePin({ liveLocation: curatedLiveLocation() });
+  assert.equal(result.eligible, true);
+  if (!result.eligible) return;
+  assert.equal(result.entry.lat, 42.360006);
+  assert.equal(result.locationOverride?.matchMethod, 'geocode_other');
+  assert.equal(result.entry.locationLabel, '46 Joy Street, Beacon Hill, Boston');
+  assert.equal(result.entry.jurisdictionLabel, 'Boston, Massachusetts');
+});
+
+test('a named location correction moves the live pin', () => {
+  const result = gateStalePin({ liveLocation: curatedLiveLocation(), allowLocationChange: true });
+  assert.equal(result.eligible, true);
+  if (result.eligible) assert.equal(result.entry.lat, 42.6999);
+});
+
+test('a republish does not add a pin to a live record that has none', () => {
+  const result = gateStalePin({ liveLocationWithheld: true });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.reason, 'missing_location');
+});
+
+test('a republish keeps the live primary image', () => {
+  const row = { release_id: 'r', entity_id: 'e', projection: { id: 'e' } } as never;
+  const image = { url: 'https://example.org/a.jpg' };
+  const kept = keepLivePrimaryImage(row, {
+    summary: null,
+    claims: [],
+    projection: { primaryImage: image },
+  });
+  assert.deepEqual((kept.projection as { primaryImage?: unknown }).primaryImage, image);
 });

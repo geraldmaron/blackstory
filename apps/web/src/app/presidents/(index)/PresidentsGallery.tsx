@@ -19,7 +19,6 @@ import {
   faChartColumn,
   faChevronDown,
   faChevronUp,
-  faCube,
   faLandmark,
   faList,
   faTableCells,
@@ -55,7 +54,7 @@ export type PresidentGalleryItem = {
   readonly scorecard?: PresidentialScoreBreakdown | undefined;
 };
 
-type ViewMode = 'index' | 'plot' | 'matrix' | 'funding' | 'relief';
+type ViewMode = 'index' | 'plot' | 'matrix' | 'funding';
 type SortMode = 'newest' | 'oldest' | 'highest_index' | 'lowest_index' | 'most_harms';
 type FilterMode = 'all' | 'enslaved_any' | ImpactVectorKey;
 
@@ -238,7 +237,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
         : undefined;
 
   const showFilterBar = view === 'index' || view === 'plot' || view === 'matrix';
-  const showLensToggle = showFilterBar || view === 'relief';
+  const showLensToggle = showFilterBar;
 
   return (
     <div className="bs-pres-shell">
@@ -262,7 +261,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
               className={`bs-pres-view-btn ${view === 'plot' ? 'bs-pres-view-btn--active' : ''}`}
             >
               <FontAwesomeIcon icon={faChartColumn} className="bs-ico" aria-hidden="true" />
-              <span>Timeline</span>
+              <span>Advances vs. Harms</span>
             </button>
             <button
               type="button"
@@ -281,15 +280,6 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
             >
               <FontAwesomeIcon icon={faLandmark} className="bs-ico" aria-hidden="true" />
               <span>Funding</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('relief')}
-              aria-pressed={view === 'relief'}
-              className={`bs-pres-view-btn ${view === 'relief' ? 'bs-pres-view-btn--active' : ''}`}
-            >
-              <FontAwesomeIcon icon={faCube} className="bs-ico" aria-hidden="true" />
-              <span>Relief</span>
             </button>
           </div>
 
@@ -508,14 +498,7 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
       </div>
 
       {/* Active View */}
-      {view === 'relief' ? (
-        <PresidentsReliefExhibit
-          items={items}
-          lens={lens}
-          focusedSlug={tableSlug}
-          onInspect={(slug, vec) => openInspector(slug, vec ?? null)}
-        />
-      ) : view === 'funding' ? (
+      {view === 'funding' ? (
         <PresidentsFundingLedger />
       ) : visible.length === 0 ? (
         <p className="bs-prose">No presidents match this filter or search query.</p>
@@ -545,7 +528,14 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                     scope="col"
                     title={`${v.label} (${VECTOR_DOMAIN_WEIGHTS[v.key]}x)`}
                   >
-                    {v.shortLabel}
+                    <span className="bs-pres-matrix-th-inner">
+                      <FontAwesomeIcon
+                        icon={IMPACT_VECTOR_ICONS[v.key]}
+                        className="bs-pres-matrix-th-ico"
+                        aria-hidden="true"
+                      />
+                      <span>{v.shortLabel}</span>
+                    </span>
                   </th>
                 ))}
               </tr>
@@ -618,6 +608,8 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
             items={items}
             lens={lens}
             focusedSlug={tableSlug}
+            selectedDomain={activeVectorFilter}
+            onSelectDomain={(vec) => setFilter(vec ?? 'all')}
             compact
             onInspect={(slug, vec) => openInspector(slug, vec ?? null)}
           />
@@ -680,14 +672,21 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
                                 ? 'bs-pres-row__enslave--office'
                                 : 'bs-pres-row__enslave--prior'
                             }`}
+                            title={
+                              isInOfficeEnslaver
+                                ? 'Enslaved people while in office (noted outside score)'
+                                : 'Enslaved people before office (noted outside score)'
+                            }
                           >
                             <FontAwesomeIcon
                               icon={faUserLock}
                               className="bs-ico"
                               aria-hidden="true"
                             />
-                            <span>
-                              {isInOfficeEnslaver ? 'Enslaved in office' : 'Enslaved prior'}
+                            <span className="ds-visually-hidden">
+                              {isInOfficeEnslaver
+                                ? 'Enslaved people while in office (outside score)'
+                                : 'Enslaved people before office (outside score)'}
                             </span>
                           </span>
                         ) : null}

@@ -72,7 +72,7 @@ export function PresidentsVisualPlot({
   readonly selectedSlug: string | null;
   readonly onSelect: (slug: string) => void;
 }) {
-  const [plotMode, setPlotMode] = useState<PlotMode>('timeline');
+  const [plotMode, setPlotMode] = useState<PlotMode>('scatter');
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   const points = useMemo(() => {

@@ -3,7 +3,7 @@
  * entities. Prevents a thin rewrite from silently overwriting a richer published record, and
  * separates `thin/listing` eligibility from `verified-good` (skip-until-changed) eligibility.
  */
-import { countDistinctSources } from './entity-content-audit.ts';
+import { independentPublishers } from './entity-content-audit.ts';
 import type { EnrichmentDraft } from './entity-enrichment-llm.ts';
 import { isWikipediaHost } from './tier1-sources.ts';
 
@@ -57,8 +57,8 @@ function distinctNonBridgeHosts(urls: readonly string[]): number {
 
 /**
  * Checks whether a proposed enrichment draft regresses an already-live record.
- * Pass `allowContradictionShrink: true` only when a verified web-check contradiction forced
- * cutting unverified/contradicted live claims.
+ * Pass `allowContradictionShrink: true` only when a recorded finding forced a cut. It allows a
+ * shorter summary and nothing else: context, impact and source diversity are still protected.
  */
 export function checkLiveNonRegression(input: {
   readonly live: LiveEntitySnapshot;
@@ -71,7 +71,8 @@ export function checkLiveNonRegression(input: {
   const draftSummaryLen = draft.summary.trim().length;
   const liveHasContext = (live.historicalContext ?? '').trim().length >= 40;
   const draftHasContext = (draft.historicalContext ?? '').trim().length >= 40;
-  const liveDistinctSources = countDistinctSources(live.claims);
+  // Dropping Wikipedia loses no corroboration, so both sides count independent publishers.
+  const liveDistinctSources = independentPublishers(live.claims);
   const draftDistinctNonBridgeSources = distinctNonBridgeHosts(draftSourceUrls);
 
   const reasons: string[] = [];
@@ -86,26 +87,22 @@ export function checkLiveNonRegression(input: {
         `summary regression: live=${liveSummaryLen} chars -> draft=${draftSummaryLen} chars`,
       );
     }
-    // Never drop a populated historicalContext on a live record unless contradiction cleanup requires it.
-    if (liveHasContext && !draftHasContext) {
-      reasons.push('context regression: live record has historicalContext but draft sets it null');
-    }
-    if (
-      (live.impactStatement ?? '').trim().length >= 40 &&
-      (draft.impactStatement ?? '').trim().length < 40
-    ) {
-      reasons.push('impact regression: live record has impactStatement but draft omits it');
-    }
+  }
+  // Never drop a populated historicalContext on a live record.
+  if (liveHasContext && !draftHasContext) {
+    reasons.push('context regression: live record has historicalContext but draft sets it null');
+  }
+  if (
+    (live.impactStatement ?? '').trim().length >= 40 &&
+    (draft.impactStatement ?? '').trim().length < 40
+  ) {
+    reasons.push('impact regression: live record has impactStatement but draft omits it');
   }
 
   // Never drop from multi-source corroboration down to zero non-bridge sources.
   if (draftDistinctNonBridgeSources === 0) {
     reasons.push('evidence regression: draft cites zero non-Wikipedia/non-Wikidata sources');
-  } else if (
-    !input.allowContradictionShrink &&
-    liveDistinctSources >= 2 &&
-    draftDistinctNonBridgeSources < 2
-  ) {
+  } else if (liveDistinctSources >= 2 && draftDistinctNonBridgeSources < 2) {
     reasons.push(
       `source-diversity regression: live has ${liveDistinctSources} distinct sources, draft cites only ${draftDistinctNonBridgeSources} non-bridge host`,
     );

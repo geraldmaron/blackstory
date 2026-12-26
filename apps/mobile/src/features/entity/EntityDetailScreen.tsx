@@ -10,17 +10,22 @@
  * session navigation footer.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import {
   Button,
   EditorialSkeleton,
   ErrorState,
+  MIN_TOUCH_TARGET,
+  NavIcon,
+  NightClothStrip,
   Text,
   radius,
   screenScrollInsets,
   space,
   useThemeColors,
 } from '@/ui';
+import { useReaderLibrary } from '@/features/saved';
+import { triggerLightImpact } from '@/lib/haptics';
 import { markPerf } from '@/lib/perf-marks';
 import type { EntityDetailState } from './useEntityDetail';
 import { CiteButton } from '@/features/cite/CiteButton';
@@ -75,6 +80,7 @@ export function EntityDetailScreen({
   sessionNav,
 }: EntityDetailScreenProps) {
   const theme = useThemeColors();
+  const { isSaved, toggleSaved } = useReaderLibrary();
   const canvasStyle = { flex: 1, backgroundColor: theme.canvas };
   // The three terminal non-scrolling states center their single element so
   // they no longer visibly jump between top-left and center as the screen transitions.
@@ -210,8 +216,69 @@ export function EntityDetailScreen({
         </View>
       ) : null}
 
+      <NightClothStrip kind={entity.kind} quiet={isQuietRecord(entity)} height={4} />
       <IntroSection entity={entity} />
       {!entity.primaryImage ? mapSection : null}
+      {/* Quick pocket actions: Save on device, Share fact snippet, and Cite */}
+      <View style={styles.quickActionRow} testID="entity-quick-actions">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            isSaved('entity', entity.id)
+              ? `Remove ${entity.displayName} from Saved`
+              : `Save ${entity.displayName}`
+          }
+          onPress={() => {
+            triggerLightImpact();
+            toggleSaved({
+              id: entity.id,
+              kind: 'entity',
+              title: entity.displayName,
+              subtitle: entity.kind,
+              route: `/entity/${encodeURIComponent(entity.id)}`,
+            });
+          }}
+          style={({ pressed }) => [
+            styles.quickActionPill,
+            {
+              backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+              borderColor: isSaved('entity', entity.id) ? theme.accent : theme.border,
+            },
+          ]}
+        >
+          <NavIcon
+            name="bookmark"
+            size={15}
+            selected={isSaved('entity', entity.id)}
+            color={isSaved('entity', entity.id) ? theme.accent : theme.ink}
+          />
+          <Text variant="caption" colorRole={isSaved('entity', entity.id) ? 'accent' : 'ink'}>
+            {isSaved('entity', entity.id) ? 'Saved' : 'Save'}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Share fact about ${entity.displayName}`}
+          onPress={() => {
+            triggerLightImpact();
+            const url = buildCanonicalEntityUrl(entity.id) ?? CANONICAL_WEB_ORIGIN;
+            const summary = entity.summary?.trim() ?? '';
+            void Share.share({
+              message: `${entity.displayName}${summary ? `: ${summary}` : ''} (${url})`,
+            }).catch(() => {});
+          }}
+          style={({ pressed }) => [
+            styles.quickActionPill,
+            {
+              backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+              borderColor: theme.border,
+            },
+          ]}
+        >
+          <NavIcon name="share" size={15} color={theme.ink} />
+          <Text variant="caption">Share fact</Text>
+        </Pressable>
+      </View>
       {/* The page's date is its last revision; the subject's years never enter a citation. */}
       <CiteButton
         source={{
@@ -290,6 +357,22 @@ export function EntityDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  quickActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  quickActionPill: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['1'],
+    paddingHorizontal: space['3'],
+  },
   correctionsFooter: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,

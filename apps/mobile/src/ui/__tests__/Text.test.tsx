@@ -37,7 +37,7 @@ describe('Text', () => {
     const { getByText } = await render(<Text colorRole="accent">Accent text</Text>);
     const style = getByText('Accent text').props.style;
     const flattened = Array.isArray(style) ? Object.assign({}, ...style) : style;
-    expect(flattened.color).toBe(themeColors.light.accent);
+    expect(flattened.color).toBe(themeColors.dark.accent);
   });
 });
 

@@ -140,14 +140,17 @@ Digital Gateway naming movement participants as structural partners rather than 
 - National Community Reinvestment Coalition, "HOLC 'Redlining' Maps: The Persistent Structure of
   Segregation and Economic Inequality," `ncrc.org/holc/`.
 
-**Binding rule:** juxtaposition remains the default product shape for all theme-impact content
-(unchanged from `juxtaposition-not-causation.md`). A causal claim in a redlining narrative
-specifically (not other themes) may only be published as a `gated_causal_claim` methodStance
-when its `causalClaimIds`/`claimId` cite a peer-reviewed study using a boundary-discontinuity or
-equivalent quasi-experimental identification strategy against HOLC grade lines — the Aaronson/
-Hartley/Mazumder line, Faber, or the NCRC study above are the reference class; a co-moving time
-series or a single correlational observation is never sufficient, per the existing forbidden
-list in `juxtaposition-not-causation.md`.
+**Binding rule (amended 2026-12-24):** juxtaposition remains the default product shape for all
+theme-impact content (unchanged from `juxtaposition-not-causation.md`). A causal claim on **any
+theme** (redlining, drug policy and sentencing, voting rights, housing, wealth, education, or
+other policy arcs) may be published as a `gated_causal_claim` methodStance only when its
+`causalClaimIds`/`claimId` cite peer-reviewed scholarship using a quasi-experimental
+identification strategy (boundary discontinuity, difference-in-differences, instrumental
+variables, or equivalent consensus causal design — the Aaronson/Hartley/Mazumder, Faber, and NCRC
+studies above remain the reference class for redlining). A co-moving time series, a single
+correlational observation, or a standalone statutory calculation is never sufficient. Deterministic
+statutory mechanics (what the written law mathematically prescribes) belong in the `statutory_rule`
+lane defined in `juxtaposition-not-causation.md`, never disguised as empirical causation.
 
 ## Wiring: where this binds
 

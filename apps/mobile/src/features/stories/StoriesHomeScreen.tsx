@@ -29,6 +29,7 @@ import {
   Notice,
   ScreenCanvas,
   Text,
+  UtilityHeaderButton,
   classifyLayoutSize,
   radius,
   space,
@@ -312,33 +313,36 @@ export function StoriesHomeScreen() {
           }}
         >
           <ApiStatusBanner compact />
-          <View style={styles.masthead} accessibilityRole="header" testID="stories-masthead">
-            <View style={styles.mastheadKickerRow}>
-              <View
-                style={[styles.mastheadTick, { backgroundColor: theme.accentGraphic }]}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              />
+          <View style={styles.mastheadRow}>
+            <View style={styles.masthead} accessibilityRole="header" testID="stories-masthead">
+              <View style={styles.mastheadKickerRow}>
+                <View
+                  style={[styles.mastheadTick, { backgroundColor: theme.accentGraphic }]}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <Text
+                  variant="meta"
+                  colorRole="accent"
+                  numberOfLines={1}
+                  style={styles.mastheadKicker}
+                >
+                  Stories
+                </Text>
+              </View>
               <Text
-                variant="meta"
-                colorRole="accent"
-                numberOfLines={1}
-                style={styles.mastheadKicker}
+                variant="headline"
+                isHeading
+                accessibilityLabel="Stories from the archive"
+                style={styles.mastheadTitle}
               >
-                Stories
+                Stories from the <Accent>archive</Accent>
+              </Text>
+              <Text variant="bodySmall" colorRole="inkMuted" style={styles.mastheadDek}>
+                Long-form pieces built from the archive, cited line by line.
               </Text>
             </View>
-            <Text
-              variant="headline"
-              isHeading
-              accessibilityLabel="Stories from the archive"
-              style={styles.mastheadTitle}
-            >
-              Stories from the <Accent>archive</Accent>
-            </Text>
-            <Text variant="bodySmall" colorRole="inkMuted" style={styles.mastheadDek}>
-              Long-form pieces built from the archive, cited line by line.
-            </Text>
+            <UtilityHeaderButton testID="stories-utility-button" />
           </View>
 
           <QuickJumpStrip />
@@ -538,7 +542,14 @@ export function StoriesHomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  mastheadRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
   masthead: {
+    flex: 1,
     gap: space['1'],
     paddingBottom: space['1'],
   },
@@ -603,7 +614,8 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   browseGroup: {
-    borderRadius: radius.none,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
 });

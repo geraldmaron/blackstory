@@ -26,18 +26,21 @@ jest.mock('@/features/opening', () => ({
   hasSeenOpening: () => mockHasSeenOpening(),
 }));
 
-jest.mock('@/features/explore', () => {
+jest.mock('@/features/explore', () => ({
+  useExploreMapSource: () => ({
+    source: { type: 'FeatureCollection', features: [] },
+    loadState: { kind: 'ready' },
+    usingDemo: false,
+    retry: jest.fn(),
+  }),
+}));
+
+jest.mock('@/features/explore/PocketExploreScreen', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
   const React = require('react');
   const { View } = require('react-native');
   return {
-    ExploreView: () => React.createElement(View, { testID: 'nearby-explore-view' }),
-    useExploreMapSource: () => ({
-      source: { type: 'FeatureCollection', features: [] },
-      loadState: { kind: 'ready' },
-      usingDemo: false,
-      retry: jest.fn(),
-    }),
+    PocketExploreScreen: () => React.createElement(View, { testID: 'nearby-explore-view' }),
   };
 });
 

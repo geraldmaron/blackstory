@@ -57,7 +57,7 @@ report. After that batch a run does not come back with questions; it holds the i
 | --- | --- | --- |
 | New record (pending candidate or new lead) | evidence, then `research-batch.ts`, which runs the ordered steps in [claim-review handoff](../../../docs/research/claim-review-handoff.md#the-order-that-works) | publish, when every step reports complete and nothing is refused |
 | Enrich or re-cite a live record (image, context, a better source than Wikipedia) | `session-enrich-*` then `apply-enrichment-to-landscape.ts`, or `stage-landscape-evidence.ts`; then `research-batch.ts --correct`. The changed assertion is reviewed again, never just its URL | publish in place, when every claim the record carries passes review; otherwise hold |
-| Correction to a published fact | name the old claim, the evidence and the replacement; management work or in-place correction | prepare the exact change and hold for the owner |
+| Correction to a published fact | name the old claim, the evidence and the replacement; `research-batch.ts --correct` under [who resolves what](../../../docs/research/wave-enrichment-loop.md#who-resolves-what) | publish in place when another vendor's review and a separate auditor agree; removing, merging or renaming a record waits for the owner |
 | Connection hunt | [entity-relate](../blackstory-entity-relate/SKILL.md), then `propose-edge` with the record that states the relation | propose. Withdrawing an edge no record supports is a successful result |
 | Identity and duplicates | `merge-duplicate-hubs.ts` dry run plus disambiguating evidence | propose |
 | Drift check | `capture-backfill` dry run, `source-register.ts verify` | report |

@@ -241,6 +241,27 @@ export function buildPublicTextPrompt(packet: PublicTextPacket): string {
   ].join('\n');
 }
 
+/** Asks a reviewer to finish an approval the mechanical check could not accept. */
+export function completionPrompt(
+  packet: PublicTextPacket,
+  verdict: PublicTextVerdict,
+  errors: readonly string[],
+): string {
+  return [
+    buildPublicTextPrompt(packet),
+    '',
+    'YOUR PREVIOUS ANSWER approved this text but failed the mechanical check:',
+    ...errors.map((error) => `- ${error}`),
+    '',
+    JSON.stringify(verdict),
+    '',
+    'Return the whole answer again with every clause covered. For a clause with no claim ref, list',
+    'the refs of the claims that carry it. If no claim in CLAIMS carries it, do not invent a ref:',
+    'mark the clause unsupported, decide request_changes, and name in findings the fact that needs',
+    'a claim, even when a SOURCE states it.',
+  ].join('\n');
+}
+
 function publicTextOf(packet: PublicTextPacket): string {
   return [packet.text.summary, packet.text.historicalContext, packet.text.impactStatement]
     .filter(Boolean)

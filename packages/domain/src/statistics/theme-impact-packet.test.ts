@@ -181,3 +181,98 @@ test('Chicago redlining fixture publishes with an auto-derived checklist (crossw
   assert.equal(packet.multiDecadeChecklist?.primary_layer.present, true);
   assert.equal(packet.multiDecadeChecklist?.crosswalk_layer.present, false);
 });
+
+test('statutory_rule derived row publishes with statutoryCitation and fails without it', () => {
+  const base = createRedliningQ3FixturePacket({ status: 'published' });
+  const prov = base.observations[0]!.provenance;
+
+  const valid = createRedliningQ3FixturePacket({
+    status: 'published',
+    derived: [
+      {
+        derivedId: 'der_stat_rule_28g',
+        methodId: 'usc_841_cocaine_floor',
+        value: 60,
+        unit: 'months',
+        status: 'statutory_rule',
+        formula: '21 U.S.C. 841(b)(1)(B)(iii): 28g crack >= 28g trigger -> 60 months',
+        inputObservationIds: [],
+        statutoryCitation: 'Fair Sentencing Act of 2010, Pub. L. 111-220, 124 Stat. 2372',
+        provenance: prov,
+      },
+    ],
+  });
+  assert.doesNotThrow(() => assertThemeImpactPacketPublishable(valid));
+
+  const missingCitation = createRedliningQ3FixturePacket({
+    status: 'published',
+    derived: [
+      {
+        derivedId: 'der_stat_rule_missing',
+        methodId: 'usc_841_cocaine_floor',
+        value: 60,
+        unit: 'months',
+        status: 'statutory_rule',
+        formula: '21 U.S.C. 841(b)(1)(B)(iii)',
+        inputObservationIds: [],
+        provenance: prov,
+      },
+    ],
+  });
+  assert.throws(() => assertThemeImpactPacketPublishable(missingCitation), /statutoryCitation/);
+});
+
+test('sourceConflicts validates pinned verbatim excerpts', () => {
+  const valid = createRedliningQ3FixturePacket({
+    status: 'published',
+    sourceConflicts: [
+      {
+        conflictId: 'us:bjs-nps-2012-2013-seam',
+        question: 'Can 2010-2012 BJS CSAT rates be graphed continuously into 2013-2023 NPS rates?',
+        adoptedReading:
+          'Keep a visible vintage seam between 2012 and 2013; do not compute cross-seam deltas.',
+        alternatives: ['Plot one continuous line across 2010-2023.'],
+        basis: 'All-age resident denominator (p20st) vs. adult 18+ resident denominator (p23st).',
+        excerpts: [
+          {
+            citation: 'BJS Prisoners in 2020 Table 5 (p20st)',
+            contentHash: 'sha256:bjs-p20st-t5',
+            excerpt:
+              'sentenced prisoners per 100,000 US residents of each race/ethnicity (all ages)',
+          },
+          {
+            citation: 'BJS Prisoners in 2023 Table 6 (p23st)',
+            contentHash: 'sha256:bjs-p23st-t6',
+            excerpt:
+              'Imprisonment rates of adult U.S. residents, age 18 or older, per 100,000 adult U.S. residents',
+          },
+        ],
+      },
+    ],
+  });
+  assert.doesNotThrow(() => assertThemeImpactPacketPublishable(valid));
+
+  const onlyOneExcerpt = createRedliningQ3FixturePacket({
+    status: 'published',
+    sourceConflicts: [
+      {
+        conflictId: 'us:bad',
+        question: 'Disputed vintage?',
+        adoptedReading: 'Split.',
+        alternatives: [],
+        basis: 'Different denominators.',
+        excerpts: [
+          {
+            citation: 'Only one',
+            contentHash: 'sha256:one',
+            excerpt: 'text',
+          },
+        ],
+      },
+    ],
+  });
+  assert.throws(
+    () => assertThemeImpactPacketPublishable(onlyOneExcerpt),
+    /at least 2 verbatim excerpts/,
+  );
+});

@@ -28,6 +28,7 @@ import {
   catalogDecisionFromRow,
   gateLandscapePublishCandidate,
   incrementalPublishProvenancePatch,
+  keepLivePrimaryImage,
   liveLocationFromRow,
   livePublicText,
   parseCanonicalStatusSnapshot,
@@ -530,6 +531,8 @@ function preparePublish(input: {
   readonly allowRepublish?: boolean;
   /** A correction may retire Wikipedia-cited live claims when the rebuild adds other sources. */
   readonly allowCorrect?: boolean;
+  /** This record's pin is meant to move; without it a republish keeps the live location. */
+  readonly allowLocationChange?: boolean;
   /**
    * The active-release row for an already published entity.
    */
@@ -562,6 +565,8 @@ function preparePublish(input: {
         ? { livePublicText: livePublicText(input.livePublished) }
         : {}),
       ...(liveLocation !== undefined ? { liveLocation } : {}),
+      liveLocationWithheld: input.livePublished !== undefined && liveLocation === undefined,
+      allowLocationChange: input.allowLocationChange ?? false,
       ...(input.canonicalStatus !== undefined ? { canonicalStatus: input.canonicalStatus } : {}),
       ...(input.visitOverride !== undefined ? { visitOverride: input.visitOverride } : {}),
       ...(input.catalogDecision !== undefined ? { catalogDecision: input.catalogDecision } : {}),
@@ -613,7 +618,7 @@ function preparePublish(input: {
     return {
       id: input.entityId,
       reviewBasis: combined.reviewBasis,
-      entityRow: built.entityRow,
+      entityRow: keepLivePrimaryImage(built.entityRow, input.livePublished),
       searchRow: built.searchRow,
       fromLandscape: true,
       landscapeRow: input.row,
@@ -637,6 +642,12 @@ async function main(): Promise<void> {
     process.exit(2);
   }
 
+  const allowLocationChangeIds = new Set(
+    (process.argv.find((arg) => arg.startsWith('--allow-location-change-ids=')) ?? '')
+      .slice('--allow-location-change-ids='.length)
+      .split(',')
+      .filter(Boolean),
+  );
   const fromLandscapePending = hasFlag('--from-landscape-pending');
   const explicitIds = readIdsArg();
   const laneArg = readArg('--lane=');
@@ -810,6 +821,7 @@ async function main(): Promise<void> {
         webCheckReviews,
         allowRepublish,
         allowCorrect,
+        allowLocationChange: allowLocationChangeIds.has(item.entityId),
         ...(livePublished !== undefined ? { livePublished } : {}),
         ...(canonicalStatus !== undefined ? { canonicalStatus } : {}),
         ...(visitOverride !== undefined ? { visitOverride } : {}),

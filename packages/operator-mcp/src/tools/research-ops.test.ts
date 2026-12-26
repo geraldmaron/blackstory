@@ -102,7 +102,7 @@ test('buildEnrichApplyCommand, buildApplyLandscapeCommand, and buildSelectWaveCo
     truth: 'unresolved',
     depth: 'hollow',
     eligibility: 'hold',
-    holdReason: 'contested date',
+    holdReason: 'retry: contested date',
     incrementHoldCycles: true,
     apply: true,
   });

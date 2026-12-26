@@ -24,6 +24,7 @@ import {
   linesForFontScale,
   NavIcon,
   navIconForEntityKind,
+  NightClothStrip,
   resolveFontFamily,
   Text,
   space,
@@ -31,6 +32,8 @@ import {
   useThemeColors,
   MIN_TOUCH_TARGET,
 } from '@/ui';
+import { useReaderLibrary } from '@/features/saved';
+import { triggerLightImpact } from '@/lib/haptics';
 import { exploreContentInset } from './explore-chrome';
 import type { ExploreFeature } from '@/features/explore/explore-feature';
 import type { FilterState } from '@/lib/route-params';
@@ -106,6 +109,8 @@ const RecordRow = memo(function RecordRow({
   readonly onSelect: (feature: ExploreFeature) => void;
 }) {
   const theme = useThemeColors();
+  const { isSaved, toggleSaved } = useReaderLibrary();
+  const saved = isSaved('entity', feature.entityId);
   const story = exploreStoryMeta(feature);
   const snippet = feature.properties.oneLineStory?.trim();
   // One line at ordinary text sizes; more once the OS text size makes one line unreadable.
@@ -124,123 +129,150 @@ const RecordRow = memo(function RecordRow({
     .join('. ');
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      accessibilityLabel={`${feature.label}${a11yMeta ? `. ${a11yMeta}` : ''}${
-        selected ? '. Selected' : ''
-      }. ${position}`}
-      onPress={() => onSelect(feature)}
-      style={({ pressed }) => [
-        styles.row,
-        {
-          borderLeftColor: selected ? theme.accent : 'transparent',
-          backgroundColor: pressed ? theme.surfaceRaised : theme.surface,
-          borderBottomColor: theme.border,
-        },
-      ]}
-    >
+    <View style={styles.cardWrap}>
       <View
         style={[
-          styles.kindGlyph,
+          styles.rowCard,
           {
             borderColor: selected ? theme.accent : theme.border,
-            borderWidth: 1,
-            backgroundColor: theme.surfaceRaised,
+            backgroundColor: theme.surface,
           },
         ]}
-        testID="explore-record-kind-tile"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
       >
-        <NavIcon
-          name={navIconForEntityKind(feature.kind)}
-          size={16}
-          color={theme.accent}
-          selected={selected}
-        />
-      </View>
-      <View style={styles.rowText}>
-        <View style={styles.rowTitleLine}>
-          <Text variant="bodyEmphasis" numberOfLines={titleLines} style={styles.rowTitle}>
-            {feature.label}
-          </Text>
-          {distanceLabel ? (
+        <NightClothStrip kind={feature.kind} height={3} />
+        <View style={styles.rowContainer}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={`${feature.label}${a11yMeta ? `. ${a11yMeta}` : ''}${
+              selected ? '. Selected' : ''
+            }. ${position}`}
+            onPress={() => onSelect(feature)}
+            style={({ pressed }) => [
+              styles.rowInner,
+              {
+                backgroundColor: pressed ? theme.surfaceRaised : 'transparent',
+              },
+            ]}
+          >
             <View
               style={[
-                styles.distancePill,
-                { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
+                styles.kindGlyph,
+                {
+                  borderColor: selected ? theme.accent : theme.border,
+                  borderWidth: 1,
+                  backgroundColor: theme.surfaceRaised,
+                },
               ]}
-              testID="explore-record-distance"
+              testID="explore-record-kind-tile"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
             >
-              <Text variant="meta" colorRole="accent" style={styles.distanceText}>
-                {distanceLabel}
-              </Text>
+              <NavIcon
+                name={navIconForEntityKind(feature.kind)}
+                size={16}
+                color={theme.accent}
+                selected={selected}
+              />
             </View>
-          ) : null}
-        </View>
-        {story.caption ? (
-          <Text
-            variant="caption"
-            colorRole="inkMuted"
-            numberOfLines={titleLines}
-            style={styles.rowMeta}
-          >
-            {story.caption}
-          </Text>
-        ) : null}
-        {snippet ? (
-          <Text
-            variant="caption"
-            colorRole="ink"
-            numberOfLines={titleLines}
-            style={styles.rowSummary}
-          >
-            {snippet}
-          </Text>
-        ) : null}
-        <View style={styles.evidenceLine} testID="explore-record-evidence-line">
-          <Ionicons
-            name="document-text-outline"
-            size={12}
-            color={theme.inkMuted}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-          <Text
-            variant="caption"
-            colorRole="inkMuted"
-            numberOfLines={titleLines}
-            style={styles.rowMeta}
-          >
-            {evidenceLabel(story.confidenceTier, story.sourceCount)}
-          </Text>
+            <View style={styles.rowText}>
+              <View style={styles.rowTitleLine}>
+                <Text variant="bodyEmphasis" numberOfLines={titleLines} style={styles.rowTitle}>
+                  {feature.label}
+                </Text>
+                {distanceLabel ? (
+                  <View
+                    style={[
+                      styles.distancePill,
+                      { borderColor: theme.accent, backgroundColor: theme.surfaceRaised },
+                    ]}
+                    testID="explore-record-distance"
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                      {distanceLabel}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              {story.caption ? (
+                <Text
+                  variant="caption"
+                  colorRole="inkMuted"
+                  numberOfLines={titleLines}
+                  style={styles.rowMeta}
+                >
+                  {story.caption}
+                </Text>
+              ) : null}
+              {snippet ? (
+                <Text
+                  variant="caption"
+                  colorRole="ink"
+                  numberOfLines={titleLines}
+                  style={styles.rowSummary}
+                >
+                  {snippet}
+                </Text>
+              ) : null}
+              <View style={styles.evidenceLine} testID="explore-record-evidence-line">
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={12}
+                  color={theme.accent}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <Text
+                  variant="caption"
+                  colorRole="inkMuted"
+                  numberOfLines={titleLines}
+                  style={styles.rowMeta}
+                >
+                  {evidenceLabel(story.confidenceTier, story.sourceCount)}
+                </Text>
+              </View>
+            </View>
+            {selected ? (
+              <Ionicons
+                testID="explore-record-selected-mark"
+                name="checkmark-circle"
+                size={16}
+                color={theme.borderStrong}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+            ) : null}
+          </Pressable>
+          <View style={styles.rowTrailing}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from Saved' : 'Save record'}
+              hitSlop={8}
+              onPress={() => {
+                triggerLightImpact();
+                toggleSaved({
+                  id: feature.entityId,
+                  kind: 'entity',
+                  title: feature.label,
+                  subtitle: story.caption || undefined,
+                  route: `/entity/${encodeURIComponent(feature.entityId)}`,
+                });
+              }}
+              style={[styles.bookmarkButton, { backgroundColor: theme.surfaceSunken }]}
+            >
+              <NavIcon
+                name="bookmark"
+                size={15}
+                selected={saved}
+                color={saved ? theme.accent : theme.inkMuted}
+              />
+            </Pressable>
+          </View>
         </View>
       </View>
-      <View style={styles.rowTrailing}>
-        {selected ? (
-          <Ionicons
-            testID="explore-record-selected-mark"
-            name="checkmark-circle"
-            size={16}
-            // Ink-based (not accent/copper): presence of this mark is the selection signal, so
-            // it still reads for a viewer who cannot distinguish the copper left rule by hue.
-            color={theme.borderStrong}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-        ) : null}
-        <Ionicons
-          name="chevron-forward"
-          size={16}
-          color={selected ? theme.accent : theme.inkSubtle}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        />
-      </View>
-    </Pressable>
+    </View>
   );
 });
 
@@ -704,15 +736,36 @@ const styles = StyleSheet.create({
   emptyDescription: {
     textAlign: 'center',
   },
-  row: {
+  cardWrap: {
+    paddingHorizontal: exploreContentInset,
+    paddingVertical: space['1'],
+  },
+  rowCard: {
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  rowContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['2'],
-    borderLeftWidth: 3,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: exploreContentInset,
-    paddingVertical: space['2'],
+    paddingRight: space['3'],
+  },
+  rowInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    paddingLeft: space['3'],
+    paddingRight: space['2'],
+    paddingVertical: space['3'],
     minHeight: MIN_TOUCH_TARGET,
+  },
+  bookmarkButton: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   kindGlyph: {
     width: 34,

@@ -32,10 +32,21 @@ function EditionStack() {
         <Stack.Screen name="law" options={{ headerShown: false, title: 'Law' }} />
         <Stack.Screen name="presidents" options={{ headerShown: false, title: 'Presidents' }} />
         <Stack.Screen
+          name="utility"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.78, 0.94],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 20,
+            title: 'Library & Settings',
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
           name="memorial"
           options={{
             title: 'Memorial',
-            headerBackTitle: 'More',
+            headerBackTitle: 'Back',
             headerShown: true,
           }}
         />
@@ -44,7 +55,7 @@ function EditionStack() {
           name="submit"
           options={{
             title: 'Submit',
-            headerBackTitle: 'More',
+            headerBackTitle: 'Back',
             headerShown: true,
           }}
         />
@@ -52,16 +63,16 @@ function EditionStack() {
           route unregistered here is what made `/stories/{slug}` show the raw segment "stories"
           as a title with a second back chevron under the stack's own. */}
         <Stack.Screen name="stories" options={{ headerShown: false, title: 'Stories' }} />
-        <Stack.Screen name="about" options={{ title: 'About', headerBackTitle: 'More' }} />
-        <Stack.Screen name="faq" options={{ title: 'Questions', headerBackTitle: 'More' }} />
+        <Stack.Screen name="about" options={{ title: 'About', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="faq" options={{ title: 'Questions', headerBackTitle: 'Back' }} />
         <Stack.Screen
           name="methodology"
-          options={{ title: 'Methodology', headerBackTitle: 'More' }}
+          options={{ title: 'Methodology', headerBackTitle: 'Back' }}
         />
-        <Stack.Screen name="errata" options={{ title: 'Errata', headerBackTitle: 'More' }} />
-        <Stack.Screen name="privacy" options={{ title: 'Privacy', headerBackTitle: 'More' }} />
-        <Stack.Screen name="terms" options={{ title: 'Terms', headerBackTitle: 'More' }} />
-        <Stack.Screen name="support" options={{ title: 'Support', headerBackTitle: 'More' }} />
+        <Stack.Screen name="errata" options={{ title: 'Errata', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="terms" options={{ title: 'Terms', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="support" options={{ title: 'Support', headerBackTitle: 'Back' }} />
         {/* Legacy `/learn/...` addresses redirect on mount and render nothing. */}
         <Stack.Screen name="learn" options={{ headerShown: false }} />
         <Stack.Screen

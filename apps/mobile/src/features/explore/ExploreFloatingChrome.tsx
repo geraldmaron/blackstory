@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   View,
   type LayoutChangeEvent,
@@ -15,16 +16,20 @@ import {
 import {
   CHROME_MAX_FONT_SCALE,
   Logo,
+  NavIcon,
   NightGlassSurface,
   Text,
+  UtilityHeaderButton,
   nightStage,
   space,
   radius,
   useAnnounceOnChange,
   useFloatShadowStyle,
   Z_LAYER,
+  type NavIconName,
 } from '@/ui';
-import { hasActiveFilters, type FilterState } from '@/lib/route-params';
+import { triggerSelectionHaptic } from '@/lib/haptics';
+import { hasActiveFilters, type FilterState, type KindFilterValue } from '@/lib/route-params';
 import { SpatialBar } from '@/lib/spatial';
 import { useExploreChromeColors } from './explore-chrome';
 import { formatExploreCountLabel } from './explore-count-label';
@@ -52,6 +57,10 @@ export type ExploreFloatingChromeProps = {
   readonly onToggleInstruments: () => void;
   readonly onNationalView: () => void;
   readonly onOpenSearch?: () => void;
+  /** Quick category filter pill press (Google Maps / Yelp style). */
+  readonly onSelectKind?: (kind: KindFilterValue | undefined) => void;
+  /** Opens the Header Utility Sheet (Memorial, Saved, Appearance, Trust). */
+  readonly onOpenUtility?: () => void;
   /** 1-tap GPS crosshair "Near me" action. */
   readonly onLocateNearMe?: () => void;
   /** Opens the persistent spatial bar for typing a city, state, or ZIP. */
@@ -145,6 +154,20 @@ function MastActionSegment({
 /** Long enough for the filtered list to re-count, short enough to feel like the answer. */
 const FILTER_SETTLE_MS = 500;
 
+const QUICK_KINDS: readonly {
+  readonly id: KindFilterValue | undefined;
+  readonly label: string;
+  readonly icon: NavIconName;
+}[] = [
+  { id: undefined, label: 'All', icon: 'compass' },
+  { id: 'place', label: 'Places', icon: 'place' },
+  { id: 'person', label: 'People', icon: 'person' },
+  { id: 'school', label: 'Schools', icon: 'school' },
+  { id: 'organization', label: 'Orgs', icon: 'organization' },
+  { id: 'invention', label: 'Inventions', icon: 'invention' },
+  { id: 'law', label: 'Laws', icon: 'law' },
+];
+
 export function ExploreFloatingChrome({
   inViewCount,
   releaseCount,
@@ -155,6 +178,8 @@ export function ExploreFloatingChrome({
   onToggleInstruments,
   onNationalView,
   onOpenSearch,
+  onSelectKind,
+  onOpenUtility,
   onLocateNearMe,
   onOpenSpatialBar,
   onClearSpatial,
@@ -225,55 +250,115 @@ export function ExploreFloatingChrome({
           </View>
         </NightGlassSurface>
 
-        <NightGlassSurface
-          radiusKey="full"
-          style={[styles.actionsPill, floatShadow]}
-          testID="explore-mast-actions"
-        >
-          <MastActionSegment
-            icon="search-outline"
-            accessibilityLabel="Open search"
-            onPress={() => onOpenSearch?.()}
-            edge="first"
-            testID="explore-chip-search"
-            chrome={chrome}
-          />
-          <View
-            style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-          <MastActionSegment
-            ref={instrumentsToggleRef}
-            icon="options-outline"
-            accessibilityLabel={
-              instrumentsOpen
-                ? 'Hide map instruments'
-                : filtersActive
-                  ? `Map instruments, ${filterCount} filter${filterCount === 1 ? '' : 's'} active`
-                  : 'Open map filters'
-            }
-            onPress={onToggleInstruments}
-            selected={instrumentsOpen || filtersActive}
-            badgeCount={filtersActive && !instrumentsOpen ? filterCount : undefined}
-            testID="explore-chip-instruments"
-            chrome={chrome}
-          />
-          <View
-            style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-          <MastActionSegment
-            icon="globe-outline"
-            accessibilityLabel="Reset to national view"
-            onPress={onNationalView}
-            edge="last"
-            testID="explore-chip-national"
-            chrome={chrome}
-          />
-        </NightGlassSurface>
+        <View style={styles.mastRight}>
+          <NightGlassSurface
+            radiusKey="full"
+            style={[styles.actionsPill, floatShadow]}
+            testID="explore-mast-actions"
+          >
+            <MastActionSegment
+              icon="search-outline"
+              accessibilityLabel="Open search"
+              onPress={() => onOpenSearch?.()}
+              edge="first"
+              testID="explore-chip-search"
+              chrome={chrome}
+            />
+            <View
+              style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <MastActionSegment
+              ref={instrumentsToggleRef}
+              icon="options-outline"
+              accessibilityLabel={
+                instrumentsOpen
+                  ? 'Hide map instruments'
+                  : filtersActive
+                    ? `Map instruments, ${filterCount} filter${filterCount === 1 ? '' : 's'} active`
+                    : 'Open map filters'
+              }
+              onPress={onToggleInstruments}
+              selected={instrumentsOpen || filtersActive}
+              badgeCount={filtersActive && !instrumentsOpen ? filterCount : undefined}
+              testID="explore-chip-instruments"
+              chrome={chrome}
+            />
+            <View
+              style={[styles.actionDivider, { backgroundColor: nightStage.glassRim }]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+            <MastActionSegment
+              icon="globe-outline"
+              accessibilityLabel="Reset to national view"
+              onPress={onNationalView}
+              edge="last"
+              testID="explore-chip-national"
+              chrome={chrome}
+            />
+          </NightGlassSurface>
+          {onOpenUtility ? (
+            <UtilityHeaderButton overMap onPress={onOpenUtility} testID="explore-utility-button" />
+          ) : null}
+        </View>
       </View>
+
+      {onSelectKind ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.kindPillsRow}
+          testID="explore-kind-pills"
+        >
+          {QUICK_KINDS.map((item) => {
+            const active = filters.kind === item.id;
+            return (
+              <Pressable
+                key={item.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Filter map by ${item.label}`}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  onSelectKind(active && item.id !== undefined ? undefined : item.id);
+                }}
+                testID={`explore-kind-pill-${item.id ?? 'all'}`}
+                style={({ pressed }) => [
+                  styles.kindPill,
+                  floatShadow,
+                  {
+                    backgroundColor: active
+                      ? nightStage.ember
+                      : pressed
+                        ? nightStage.glass
+                        : nightStage.glassFill,
+                    borderColor: active ? nightStage.ember : nightStage.glassRim,
+                  },
+                ]}
+              >
+                <NavIcon
+                  name={item.icon}
+                  size={14}
+                  selected={active}
+                  color={active ? nightStage.ink : nightStage.sand}
+                />
+                <Text
+                  variant="caption"
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                  style={[
+                    styles.kindPillLabel,
+                    { color: active ? nightStage.ink : nightStage.paper },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {spatialBarOpen ? (
         <View style={styles.spatialWrap} pointerEvents="box-none">
@@ -397,6 +482,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+  },
+  mastRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  kindPillsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 1,
+  },
+  kindPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: SPATIAL_PILL_HEIGHT,
+    paddingLeft: 6,
+    paddingRight: 11,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  kindPillLabel: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '600',
   },
   countChip: {
     flexShrink: 1,

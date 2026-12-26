@@ -35,6 +35,7 @@ import {
   PUBLIC_TEXT_OUTPUT_SCHEMA,
   PUBLIC_TEXT_REVIEW_ARTIFACT,
   buildPublicTextPrompt,
+  completionPrompt,
   providerOf,
   publicTextHash,
   standingRejectedFacts,
@@ -47,6 +48,7 @@ import {
   WEB_CHECK_MODEL,
   loadWebCheckReviews,
   webCheckKey,
+  needsMorePages,
   webCheckOutcome,
 } from './lib/web-fact-check.ts';
 
@@ -188,20 +190,31 @@ async function review(): Promise<void> {
       // cannot instruct the read-only sandbox to inspect sibling packets or cached verdicts.
       const isolatedDir = join(workDir, `${backend}-text`, packet.entityId);
       mkdirSync(isolatedDir, { recursive: true });
-      const result = await runReviewerExec({
-        backend,
-        model,
-        workDir: isolatedDir,
-        schemaPath,
-        outputPath: output,
-        prompt: buildPublicTextPrompt(packet),
-        timeoutMs: 20 * 60_000,
-      });
-      if (result.status !== 0 || !existsSync(output)) {
+      const ask = async (prompt: string): Promise<PublicTextVerdict | undefined> => {
+        const result = await runReviewerExec({
+          backend,
+          model,
+          workDir: isolatedDir,
+          schemaPath,
+          outputPath: output,
+          prompt,
+          timeoutMs: 20 * 60_000,
+        });
+        if (result.status !== 0 || !existsSync(output)) return undefined;
+        return JSON.parse(readFileSync(output, 'utf8')) as PublicTextVerdict;
+      };
+      let verdict = await ask(buildPublicTextPrompt(packet));
+      if (verdict === undefined) {
         console.error(`${packet.entityId}: ${backend} failed; no verdict`);
         return undefined;
       }
-      const verdict = JSON.parse(readFileSync(output, 'utf8')) as PublicTextVerdict;
+      // An approval that skips a claim ref is an unfinished answer, not a finding on the text. Ask
+      // once more and take that answer, which may be a request for changes. Never for a rejection.
+      const checked = validatePublicTextVerdict(packet, verdict);
+      if (verdict.decision === 'approve' && !checked.ok) {
+        console.log(`${packet.entityId}: approval incomplete (${checked.errors.join('; ')})`);
+        verdict = (await ask(completionPrompt(packet, verdict, checked.errors))) ?? verdict;
+      }
       console.log(`${packet.entityId}: ${verdict.decision}`);
       return JSON.stringify({
         entityId: packet.entityId,
@@ -329,6 +342,8 @@ async function webApply(): Promise<void> {
     {
       id: string;
       checkKey: string;
+      priorFindings?: readonly string[];
+      suppliedUrls?: readonly string[];
       verdict: unknown;
       reviewerActorId?: string;
       reviewerFamily?: string;
@@ -337,11 +352,13 @@ async function webApply(): Promise<void> {
   for (const line of readJsonl<{
     id: string;
     checkKey: string;
+    priorFindings?: readonly string[];
+    suppliedUrls?: readonly string[];
     verdict: unknown;
     reviewerActorId?: string;
     reviewerFamily?: string;
   }>(join(workDir, 'web-check.jsonl'))) {
-    if (webCheckOutcome(line.verdict).usable) latest.set(line.id, line);
+    if (webCheckOutcome(line.verdict, line.priorFindings).usable) latest.set(line.id, line);
   }
   const ids = [...latest.keys()];
   await withDb(async (client) => {
@@ -356,7 +373,12 @@ async function webApply(): Promise<void> {
       const onFile = new Set(
         (await loadWebCheckReviews(client, ids)).map((r) => `${r.entityId} ${r.checkKey}`),
       );
-      const report = { passed: [] as string[], held: [] as string[], skipped: [] as string[] };
+      const report = {
+        passed: [] as string[],
+        held: [] as string[],
+        needsMorePages: [] as string[],
+        skipped: [] as string[],
+      };
       for (const line of latest.values()) {
         const current = packets.find((packet) => packet.entityId === line.id);
         if (
@@ -367,7 +389,12 @@ async function webApply(): Promise<void> {
           report.skipped.push(line.id);
           continue;
         }
-        const outcome = webCheckOutcome(line.verdict);
+        const suppliedPages = (line.suppliedUrls?.length ?? 0) > 0;
+        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages)) {
+          report.needsMorePages.push(line.id);
+          continue;
+        }
+        const outcome = webCheckOutcome(line.verdict, line.priorFindings);
         const passed = outcome.holds.length === 0;
         (passed ? report.passed : report.held).push(line.id);
         if (!write) continue;

@@ -212,8 +212,8 @@ describe('ExploreRecordsRail', () => {
     );
     expect(getByLabelText(/Durham Civic Record/).props.accessibilityLabel).not.toContain('miles');
     const pillStyle = StyleSheet.flatten(pills[0]!.props.style);
-    expect(pillStyle.borderColor).toBe(themeColors.light.accent);
-    expect(pillStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(pillStyle.borderColor).toBe(themeColors.dark.accent);
+    expect(pillStyle.backgroundColor).toBe(themeColors.dark.surfaceRaised);
   });
 
   it('frames row kind emblems in a 34x34 warm tinted tile and shows quiet inline evidence without bars', async () => {
@@ -230,12 +230,12 @@ describe('ExploreRecordsRail', () => {
     const unselectedStyle = StyleSheet.flatten(tiles[1]!.props.style);
     expect(selectedStyle.width).toBe(34);
     expect(selectedStyle.height).toBe(34);
-    expect(selectedStyle.borderColor).toBe(themeColors.light.accent);
+    expect(selectedStyle.borderColor).toBe(themeColors.dark.accent);
     expect(selectedStyle.borderWidth).toBe(1);
-    expect(selectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
-    expect(unselectedStyle.borderColor).toBe(themeColors.light.border);
+    expect(selectedStyle.backgroundColor).toBe(themeColors.dark.surfaceRaised);
+    expect(unselectedStyle.borderColor).toBe(themeColors.dark.border);
     expect(unselectedStyle.borderWidth).toBe(1);
-    expect(unselectedStyle.backgroundColor).toBe(themeColors.light.surfaceRaised);
+    expect(unselectedStyle.backgroundColor).toBe(themeColors.dark.surfaceRaised);
 
     const evidenceLines = getAllByTestId('explore-record-evidence-line', {
       includeHiddenElements: true,

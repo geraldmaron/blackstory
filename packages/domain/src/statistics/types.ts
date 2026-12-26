@@ -150,12 +150,14 @@ export type StatisticalObservation = {
 };
 
 /**
- * A value computed from one or more observations — a sum, a rate, a growth figure, or a
- * model's output. `status` distinguishes plain arithmetic combination (`'derived'`, e.g. a
- * validated sum or a growth calculation) from a modeled/estimated/imputed value (`'modeled'`,
- * e.g. small-area estimation or a projection) — the two carry very different confidence and
- * must never be presented identically. There is no default: every `DerivedMeasurement` must
- * pick one explicitly.
+ * A value computed from one or more observations or primary statutory rules — a sum, a rate,
+ * a growth figure, a deterministic statutory calculation, or a model's output. `status`
+ * distinguishes plain arithmetic combination (`'derived'`, e.g. a validated sum or ratio),
+ * deterministic arithmetic from primary statute/rule text (`'statutory_rule'`, e.g. a written
+ * mandatory-minimum threshold or matching formula), and a modeled/estimated/imputed value
+ * (`'modeled'`, e.g. small-area estimation or a bounded policy simulation) — the three carry
+ * different epistemic guarantees and must never be presented identically. There is no default:
+ * every `DerivedMeasurement` must pick one explicitly.
  */
 export type DerivedMeasurement = {
   readonly methodId: string;
@@ -168,5 +170,5 @@ export type DerivedMeasurement = {
   readonly assumptions: readonly string[];
   /** ISO 8601 timestamp of when this measurement was computed. */
   readonly generatedAt: string;
-  readonly status: 'derived' | 'modeled';
+  readonly status: 'derived' | 'modeled' | 'statutory_rule';
 };

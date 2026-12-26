@@ -117,11 +117,34 @@ export type ThemeImpactPacketDerived = {
   readonly methodId: string;
   readonly value: number;
   readonly unit: string;
-  readonly status: 'derived' | 'modeled';
+  readonly status: 'derived' | 'modeled' | 'statutory_rule';
   readonly formula: string;
   readonly inputObservationIds: readonly string[];
   readonly provenance: ThemeImpactProvenanceQuartet;
   readonly label?: string;
+  /** Required when `status === 'statutory_rule'` and `inputObservationIds` is empty. */
+  readonly statutoryCitation?: string;
+};
+
+/** One pinned verbatim excerpt inside a structured source-conflict record. */
+export type ThemeImpactSourceConflictExcerpt = {
+  readonly citation: string;
+  readonly contentHash: string;
+  readonly excerpt: string;
+  readonly sourceUrl?: string;
+};
+
+/**
+ * Structured record of a conflict between primary authorities (statute vs. agency manual,
+ * competing federal vintages, or statutory text vs. observed administrative practice).
+ */
+export type ThemeImpactSourceConflict = {
+  readonly conflictId: string;
+  readonly question: string;
+  readonly adoptedReading: string;
+  readonly alternatives: readonly string[];
+  readonly basis: string;
+  readonly excerpts: readonly ThemeImpactSourceConflictExcerpt[];
 };
 
 /**
@@ -176,6 +199,7 @@ export type ThemeImpactPacket = {
   readonly gapStates: readonly ThemeImpactGapState[];
   readonly entityBinding?: ThemeImpactEntityBinding;
   readonly causalClaimIds?: readonly string[];
+  readonly sourceConflicts?: readonly ThemeImpactSourceConflict[];
   readonly multiDecadeChecklist?: ThemeImpactMultiDecadeChecklist;
   readonly status: ThemeImpactPacketStatus;
   readonly createdAt: string;
@@ -198,6 +222,7 @@ export type BuildThemeImpactPacketInput = {
   readonly gapStates?: readonly ThemeImpactGapState[];
   readonly entityBinding?: ThemeImpactEntityBinding;
   readonly causalClaimIds?: readonly string[];
+  readonly sourceConflicts?: readonly ThemeImpactSourceConflict[];
   readonly multiDecadeChecklist?: ThemeImpactMultiDecadeChecklist;
   readonly status?: ThemeImpactPacketStatus;
   readonly createdAt: string;
@@ -246,6 +271,18 @@ function freezeDerived(row: ThemeImpactPacketDerived): ThemeImpactPacketDerived 
     inputObservationIds: Object.freeze([...row.inputObservationIds]),
     provenance: freezeProvenance(row.provenance),
     ...(row.label !== undefined ? { label: row.label } : {}),
+    ...(row.statutoryCitation !== undefined ? { statutoryCitation: row.statutoryCitation } : {}),
+  });
+}
+
+function freezeSourceConflict(row: ThemeImpactSourceConflict): ThemeImpactSourceConflict {
+  return Object.freeze({
+    conflictId: row.conflictId,
+    question: row.question,
+    adoptedReading: row.adoptedReading,
+    alternatives: Object.freeze([...row.alternatives]),
+    basis: row.basis,
+    excerpts: Object.freeze(row.excerpts.map((ex) => Object.freeze({ ...ex }))),
   });
 }
 
@@ -390,6 +427,9 @@ export function buildThemeImpactPacket(input: BuildThemeImpactPacketInput): Them
     ...(input.causalClaimIds !== undefined
       ? { causalClaimIds: Object.freeze([...input.causalClaimIds]) }
       : {}),
+    ...(input.sourceConflicts !== undefined
+      ? { sourceConflicts: Object.freeze(input.sourceConflicts.map(freezeSourceConflict)) }
+      : {}),
     multiDecadeChecklist: freezeMultiDecadeChecklist(
       input.multiDecadeChecklist ?? deriveDefaultMultiDecadeChecklist(input),
     ),
@@ -428,12 +468,33 @@ export function assertThemeImpactPacketPublishable(packet: ThemeImpactPacket): v
   });
   packet.derived.forEach((row, index) => {
     provenanceComplete(row.provenance, `derived[${index}].provenance`);
-    if (row.inputObservationIds.length < 1) {
+    requireNonEmpty(row.formula, `derived[${index}].formula`);
+    if (row.status === 'statutory_rule') {
+      if (!row.statutoryCitation?.trim() && row.inputObservationIds.length < 1) {
+        throw new Error(
+          `derived[${index}] with status statutory_rule requires statutoryCitation or inputObservationIds`,
+        );
+      }
+    } else if (row.inputObservationIds.length < 1) {
       throw new Error(`derived[${index}] requires inputObservationIds`);
     }
   });
   packet.artifacts.forEach((row, index) => {
     provenanceComplete(row.provenance, `artifacts[${index}].provenance`);
+  });
+  (packet.sourceConflicts ?? []).forEach((conflict, index) => {
+    requireNonEmpty(conflict.conflictId, `sourceConflicts[${index}].conflictId`);
+    requireNonEmpty(conflict.question, `sourceConflicts[${index}].question`);
+    requireNonEmpty(conflict.adoptedReading, `sourceConflicts[${index}].adoptedReading`);
+    requireNonEmpty(conflict.basis, `sourceConflicts[${index}].basis`);
+    if (conflict.excerpts.length < 2) {
+      throw new Error(`sourceConflicts[${index}] requires at least 2 verbatim excerpts`);
+    }
+    conflict.excerpts.forEach((ex, exIndex) => {
+      requireNonEmpty(ex.citation, `sourceConflicts[${index}].excerpts[${exIndex}].citation`);
+      requireNonEmpty(ex.contentHash, `sourceConflicts[${index}].excerpts[${exIndex}].contentHash`);
+      requireNonEmpty(ex.excerpt, `sourceConflicts[${index}].excerpts[${exIndex}].excerpt`);
+    });
   });
 
   if (packet.methodStance === 'gated_causal_claim') {

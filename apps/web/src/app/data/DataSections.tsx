@@ -74,22 +74,31 @@ export function DataSections({
   const inGroup = (group: keyof typeof DATA_FIGURE_GROUPS) =>
     DATA_FIGURE_GROUPS[group].filter((id) => figures.includes(id));
   const drawn = (ids: readonly FigureId[]) => (
-    <div className="ds-data-figures">
+    <div className="bs-fig-registry">
       {ids.map((id) => (
-        <React.Fragment key={id}>
-          {/* Older addresses, its own and those of figures it stands in for, still land here. */}
-          {hubAnchors(id).map((anchor) => (
-            <span key={anchor} id={anchor} className="ds-data-figures__was" />
-          ))}
-          <SectionBoundary label="This chart">
-            <Figure
-              id={id}
-              views={views}
-              inPlace
-              elsewhere={{ href: figurePagePath(id), label: `Figure ${id} on its own page` }}
-            />
-          </SectionBoundary>
-        </React.Fragment>
+        <details key={id} data-figure-id={id} className="bs-fig-row">
+          <summary className="bs-fig-row__summary">
+            <span className="bs-fig-row__anchors" aria-hidden="true">
+              {/* Older addresses, its own and those of figures it stands in for, still land here. */}
+              {hubAnchors(id).map((anchor) => (
+                <span key={anchor} id={anchor} className="ds-data-figures__was" />
+              ))}
+            </span>
+            <span className="bs-fig-row__id">{id}</span>
+            <span className="bs-fig-row__name">{FIGURES[id].name}</span>
+            <span className="bs-fig-row__cta" aria-hidden="true" />
+          </summary>
+          <div className="bs-fig-row__body">
+            <SectionBoundary label="This chart">
+              <Figure
+                id={id}
+                views={views}
+                inPlace
+                elsewhere={{ href: figurePagePath(id), label: `Figure ${id} on its own page` }}
+              />
+            </SectionBoundary>
+          </div>
+        </details>
       ))}
     </div>
   );

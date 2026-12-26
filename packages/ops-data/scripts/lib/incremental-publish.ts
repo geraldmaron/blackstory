@@ -886,7 +886,7 @@ export function buildReleaseSourceFromLandscape(
  * registry index entry it was found through. Comparing hosts would reject exactly the records
  * that had the most research done on them.
  */
-function documentKey(url: string | null | undefined): string | null {
+export function documentKey(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);
@@ -1154,6 +1154,8 @@ function inheritLiveLocation(input: {
   readonly entry: ReleaseSourceEntity;
   readonly row: LandscapePublishRow;
   readonly live: LiveLocationInheritance;
+  /** The row's place prose describes a point that is not being published, so it cannot be used. */
+  readonly keepLabels?: boolean;
 }): {
   readonly entry: ReleaseSourceEntity;
   readonly locationOverride: ReleaseLocationOverride;
@@ -1192,8 +1194,9 @@ function inheritLiveLocation(input: {
    *     gave it nothing to work with. Comparing against that is the tell, rather than guessing
    *     which provenance fields it consulted for this kind.
    */
-  const rowNamesJurisdiction = place.city.length > 0;
-  const rowNamesLocation = input.entry.locationLabel !== input.row.display_name.trim();
+  const rowNamesJurisdiction = input.keepLabels !== true && place.city.length > 0;
+  const rowNamesLocation =
+    input.keepLabels !== true && input.entry.locationLabel !== input.row.display_name.trim();
   const locationLabel = rowNamesLocation ? undefined : live.locationLabel;
   const jurisdictionLabel = rowNamesJurisdiction ? undefined : live.jurisdictionLabel;
   return {
@@ -1315,6 +1318,13 @@ export function gateLandscapePublishCandidate(input: {
    */
   readonly liveLocation?: LiveLocationInheritance;
   /**
+   * The live row was loaded and has no location this path can keep: it was published without a
+   * pin, or its precision was reduced for privacy. A staged point must not fill that gap silently.
+   */
+  readonly liveLocationWithheld?: boolean;
+  /** The caller named this record as a deliberate location correction. */
+  readonly allowLocationChange?: boolean;
+  /**
    * Raw (pre-gating) visit-contact input from `canonical.entity_visit` +
    * `entity_locations.street`/`postal_code`, when the caller looked one up for this entity
    * (`visitOverrideFromCanonicalRow`). Wins over whatever `buildReleaseSourceFromLandscape`
@@ -1382,12 +1392,34 @@ export function gateLandscapePublishCandidate(input: {
   const republishingLiveRow = input.allowRepublish === true && row.exact_in_release === true;
 
   /*
-   * New records require a usable location on this publication path. Explicit republishing may
-   * retain the existing record's point and its precision/provenance when staging lacks
-   * coordinates. This exception does not waive reviewed-claim confidence requirements.
+   * New records require a usable location on this publication path. A republish retains the
+   * existing record's point, precision and labels when staging lacks coordinates or disagrees
+   * with them: staging can hold an older pin (a museum address for a person) that a later
+   * correction replaced in the release. Moving a pin takes `allowLocationChange`. This exception
+   * does not waive reviewed-claim confidence requirements.
    */
+  const stagedPointMissing = row.lat === null || row.lng === null;
+  const stagedPointMoves =
+    !stagedPointMissing &&
+    input.liveLocation !== undefined &&
+    (row.lat !== input.liveLocation.lat || row.lng !== input.liveLocation.lng);
+  if (
+    republishingLiveRow &&
+    !stagedPointMissing &&
+    input.liveLocationWithheld === true &&
+    input.allowLocationChange !== true
+  ) {
+    return {
+      eligible: false,
+      reason: 'missing_location',
+      detail: 'the live record has no location to keep, and staging would add one',
+    };
+  }
   const inheritedLocation =
-    (row.lat === null || row.lng === null) && republishingLiveRow ? input.liveLocation : undefined;
+    republishingLiveRow &&
+    (stagedPointMissing || (stagedPointMoves && input.allowLocationChange !== true))
+      ? input.liveLocation
+      : undefined;
   const locatedRow =
     inheritedLocation === undefined
       ? row
@@ -1419,7 +1451,12 @@ export function gateLandscapePublishCandidate(input: {
   const inherited =
     inheritedLocation === undefined
       ? undefined
-      : inheritLiveLocation({ entry: builtEntry, row, live: inheritedLocation });
+      : inheritLiveLocation({
+          entry: builtEntry,
+          row,
+          live: inheritedLocation,
+          keepLabels: stagedPointMoves,
+        });
   let entry = inherited?.entry ?? builtEntry;
   const locationOverride = inherited?.locationOverride;
   // Uses the enrichment module's shared summary bounds. Short best-effort drafts remain flagged
@@ -1547,6 +1584,27 @@ export function toReleaseEntityRow(
     release_id: projection.releaseId,
     entity_id: projection.id,
     projection: { ...projection, claims, related },
+  };
+}
+
+/**
+ * Images are pinned onto the published row, not the landscape row, so a rebuild has none. Keep the
+ * live one rather than dropping a photo because the prose changed.
+ */
+export function keepLivePrimaryImage(
+  row: ReleaseEntityUpsertRow,
+  live: LivePublishedRow | undefined,
+): ReleaseEntityUpsertRow {
+  const built = asRecord(row.projection);
+  const image = asRecord(live?.projection).primaryImage;
+  if (image === undefined || image === null) return row;
+  if (built.primaryImage !== undefined && built.primaryImage !== null) return row;
+  return {
+    ...row,
+    projection: {
+      ...built,
+      primaryImage: image,
+    } as unknown as ReleaseEntityUpsertRow['projection'],
   };
 }
 

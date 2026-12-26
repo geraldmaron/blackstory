@@ -23,7 +23,7 @@ import {
 
 import type { NavIconName } from '@/ui/NavIcon';
 
-export type MobileTabId = 'nearby' | 'archive' | 'stories' | 'more';
+export type MobileTabId = 'explore' | 'handbook' | 'data' | 'stories';
 
 export type MobileTabDefinition = {
   readonly id: MobileTabId;
@@ -33,36 +33,26 @@ export type MobileTabDefinition = {
   readonly icon: NavIconName;
 };
 
-/** The Archive tab's two views (docs/ui/DESIGN.md section 9.2). The map is the default. */
+/** The Archive tab's two views (kept for legacy `/archive` route links). */
 export type ArchiveView = 'map' | 'list';
 export const ARCHIVE_ROUTE = '/archive' as const;
-/** The Archive as a list: where search lives, and where every legacy find-in-time link lands. */
+/** The Archive as a list: where full-screen text search and legacy find-in-time links land. */
 export const ARCHIVE_LIST_HREF = { pathname: ARCHIVE_ROUTE, params: { view: 'list' } } as const;
 
-function catalogTab(id: 'stories'): MobileTabDefinition {
-  const destination = semanticDestinationById(id);
-  /* istanbul ignore next -- the catalog is exhaustive; this is a load-bearing assert. */
-  if (!destination) throw new Error(`MOBILE_PRIMARY_TABS: no destination for "${id}"`);
-  return {
-    id,
-    label: destination.label,
-    route: destination.path as `/${string}`,
-    icon: destination.icon as NavIconName,
-  };
-}
-
 /**
- * The bottom tab bar: Nearby, Archive, Stories, More (docs/ui/redesign-2026-12.md §5).
+ * The four pocket field-guide tabs: Explore, Handbook, Data, Read.
  *
- * Nearby is BlackStory's living 3D Night Stage front door with 0-1 tap spatial discovery.
- * Archive is the fast catalog list, search, and lenses. Stories is the editorial reading tab.
- * More elevates Data, Memorial, Inventions & Models, Saved, and Trust/Method.
+ * Explore is the unified Google Maps / Yelp spatial archive.
+ * Handbook is the pocket companion for verified facts, learning checks, and discussion briefs.
+ * Data elevates verified national figures out of More into a 5-second lookup reference.
+ * Read holds distraction-free articles and chapters.
+ * Memorial, Saved, Corrections, Appearance, and Trust live in the top-right Utility sheet.
  */
 export const MOBILE_PRIMARY_TABS: readonly MobileTabDefinition[] = [
-  { id: 'nearby', label: 'Nearby', route: '/', icon: 'explore' },
-  { id: 'archive', label: 'Archive', route: ARCHIVE_ROUTE, icon: 'collection' },
-  catalogTab('stories'),
-  { id: 'more', label: 'More', route: '/more', icon: 'more' },
+  { id: 'explore', label: 'Explore', route: '/', icon: 'explore' },
+  { id: 'handbook', label: 'Handbook', route: '/handbook', icon: 'handbook' },
+  { id: 'data', label: 'Data', route: '/data', icon: 'data' },
+  { id: 'stories', label: 'Read', route: '/stories', icon: 'stories' },
 ] as const;
 
 export type MobileMoreDestination =
