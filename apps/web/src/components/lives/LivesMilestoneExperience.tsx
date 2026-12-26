@@ -416,6 +416,7 @@ export function LivesMilestoneExperience({
 
       {panels.length > 0 ? (
         <LivesEraScrubber
+          milestoneKey={milestone.key}
           measure={measured ? measured.condition.label : null}
           scaleNote={measured ? livesBarScaleNote(measured.condition.unit) : null}
           eras={panels.map(scrubberEra)}

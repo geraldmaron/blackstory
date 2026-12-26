@@ -9,6 +9,7 @@ import {
 export const ATLAS_MEDIA = '/exhibits/atlas-55dddddd67e7';
 export const CABINET_MEDIA = '/exhibits/cabinet-bed-217a6fd5ab58';
 export const HAYTI_CORRIDOR_MEDIA = '/exhibits/hayti-corridor-de95dff68c38';
+export const LIVES_RELIEFS_MEDIA = '/exhibits/lives-reliefs-5b16ff4098e7';
 export const METHODOLOGY_MEDIA = '/exhibits/methodology-ce77e060d738';
 export const PRESIDENTS_RELIEF_MEDIA = '/exhibits/presidents-relief-fac769bc44ff';
 export const TRAFFIC_SIGNAL_MEDIA = '/exhibits/traffic-signal-057ac9c50ded';
@@ -62,8 +63,18 @@ const PRESIDENTS_RELIEF_FILES = [
   'p-zachary-taylor.webp',
 ];
 
+const LIVES_RELIEFS_FILES = [
+  'lives-count.webp',
+  'lives-education.webp',
+  'lives-home.webp',
+  'lives-place.webp',
+  'lives-school.webp',
+  'lives-work.webp',
+];
+
 export const EXHIBIT_MEDIA_BASE: Readonly<Record<string, string>> = {
   'hayti-corridor': HAYTI_CORRIDOR_MEDIA,
+  'lives-reliefs': LIVES_RELIEFS_MEDIA,
   'presidents-relief': PRESIDENTS_RELIEF_MEDIA,
   'traffic-signal': TRAFFIC_SIGNAL_MEDIA,
   ...Object.fromEntries(Object.entries(INVENTION_MEDIA).map(([id, { stills }]) => [id, stills])),
@@ -89,6 +100,7 @@ export const EXHIBIT_MEDIA = new Set([
   ...['corridor.webp', 'district.webp', 'remnant.webp'].map(
     (file) => HAYTI_CORRIDOR_MEDIA + '/' + file,
   ),
+  ...LIVES_RELIEFS_FILES.map((file) => LIVES_RELIEFS_MEDIA + '/' + file),
   ...[
     'catalog-surfaces.webp',
     'corrob-echo.webp',
