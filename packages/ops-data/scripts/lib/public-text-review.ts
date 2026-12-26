@@ -206,6 +206,8 @@ export function buildPublicTextPrompt(packet: PublicTextPacket): string {
     '- Check the claims against the SOURCES yourself. A claim being listed does not make it right.',
     '- identityConfirmed: true only if the sources are about this subject and not a namesake.',
     '- rejectedFactsPresent: the index of every REJECTED FACT the text still asserts, in any wording.',
+    '  A fact is listed there because the source once cited for it did not support it. Leave out',
+    '  one that a CLAIM above now carries and its SOURCE plainly supports as the text words it now.',
     '- Use approve only if every clause is supported or reasonable_interpretation, no rejected',
     '  fact is present and identity is confirmed. Otherwise request_changes, and say in findings',
     '  exactly what must change.',

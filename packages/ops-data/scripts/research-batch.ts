@@ -351,7 +351,7 @@ const jsonlIfPresent = (path: string): Record<string, unknown>[] => {
 };
 
 /**
- * Check each text-approved record against the open web and return the held ones with why. Every
+ * Check each record against the open web and return the held ones with why. Every
  * record starts held and a passing verdict clears it, so one that was never checked cannot slip
  * through. Verdicts land in web-check.jsonl one by one. The latest usable verdict for the exact
  * name, text and claims stands, pass or hold: a held record must change before it is sent again,
@@ -825,7 +825,6 @@ async function main(): Promise<void> {
   step('text ledger write', text, applyText, { DRY_RUN: '0', PUBLIC_TEXT_REVIEW_APPLY: '1' });
   const approved = textDry.approved ?? [];
   log.clearedTextReview = approved;
-  if (approved.length === 0) throw new Error('no record passed text review; nothing to publish');
 
   // Both reviews prove the text matches its sources, not that the sources are right, so the open
   // web is checked before anything publishes.
@@ -835,7 +834,9 @@ async function main(): Promise<void> {
     'web-check',
   );
   console.log(`\n== web fact check (${webCheckReviewer.backend}:${webCheckReviewer.model}) ==`);
-  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir, webCheckNotes, {
+  // Records held at text review are checked too: a corrector then gets both sets of findings in
+  // one pass, where a text hold used to hide the web findings until the next full review.
+  const heldAtWebCheck = await webCheckHolds(passing, kindOf, workDir, webCheckNotes, {
     backend: webCheckReviewer.backend,
     model: webCheckReviewer.model,
     family: webCheckReviewer.family,
@@ -860,6 +861,7 @@ async function main(): Promise<void> {
       PUBLIC_TEXT_REVIEW_APPLY: '1',
     },
   );
+  if (approved.length === 0) throw new Error('no record passed text review; nothing to publish');
   const checked = approved.filter((id) => heldAtWebCheck[id] === undefined);
   if (checked.length === 0) throw new Error('no record passed the web check; nothing to publish');
 

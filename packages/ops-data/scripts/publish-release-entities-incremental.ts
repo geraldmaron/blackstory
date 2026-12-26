@@ -578,6 +578,8 @@ function preparePublish(input: {
     // combined set. Rebuilding from the landscape row alone would discard accumulated evidence.
     const carry = carryLiveClaims(gate.entry.claims ?? [], input.livePublished, {
       dropWikipedia: input.allowCorrect === true,
+      isReviewed: (claim) =>
+        assessPublicationClaims({ id: gate.entry.id, claims: [claim] }, input.reviewedClaims).ok,
     });
     const combined = assessPublicationClaims(
       { ...gate.entry, claims: carry.claims },

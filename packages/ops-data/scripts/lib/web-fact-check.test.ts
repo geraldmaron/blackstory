@@ -178,3 +178,21 @@ test('missing pages can be added, but a finding still binds the text', () => {
   assert.equal(pagesWereAdded(['a', 'b'], ['b', 'c', 'd']), false);
   assert.equal(pagesWereAdded(['a'], ['a']), false);
 });
+
+test('supplied pages replace the open web only for a checker that cannot search', () => {
+  const record = {
+    id: 'r',
+    displayName: 'N',
+    kind: 'place',
+    textHash: 'b'.repeat(64),
+    summary: 'S.',
+    citedUrls: [],
+  };
+  const pages = [{ url: 'https://example.org/a', text: 'Page text.' }];
+  const pagesOnly = webCheckPrompt(record, pages);
+  const both = webCheckPrompt(record, pages, true);
+  assert.ok(pagesOnly.includes('Every quote must be copied verbatim from one of those pages'));
+  assert.ok(both.includes('Check it against the open web.'));
+  assert.ok(!both.includes('Every quote must be copied verbatim from one of those pages'));
+  assert.ok(both.includes('https://example.org/a'));
+});

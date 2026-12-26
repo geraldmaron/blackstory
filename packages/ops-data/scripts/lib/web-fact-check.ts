@@ -192,12 +192,16 @@ export function usableOutsidePages(
 export function webCheckPrompt(
   record: WebCheckRecord,
   suppliedPages?: readonly WebCheckSuppliedPage[],
+  /** True when the checker can also search: supplied pages then add to the open web. */
+  searchToo = false,
 ): string {
   const fence = record.textHash.slice(0, 16);
   const modeInstruction =
-    suppliedPages !== undefined
-      ? 'Check every factual statement against the SUPPLIED OUTSIDE PAGES at the end. Every quote must be copied verbatim from one of those pages using its exact URL; set pagesOpened to the number of supplied outside pages you checked.'
-      : 'Check it against the open web. Find what is wrong with it; do not assume it is sound.';
+    suppliedPages !== undefined && searchToo
+      ? 'Check it against the open web. Find what is wrong with it; do not assume it is sound. The SUPPLIED OUTSIDE PAGES at the end were fetched for statements an earlier check could not confirm: read them first, count each as a page opened, and quote them by their exact URL.'
+      : suppliedPages !== undefined
+        ? 'Check every factual statement against the SUPPLIED OUTSIDE PAGES at the end. Every quote must be copied verbatim from one of those pages using its exact URL; set pagesOpened to the number of supplied outside pages you checked.'
+        : 'Check it against the open web. Find what is wrong with it; do not assume it is sound.';
   return [
     'You fact-check one record a public history archive is about to publish. Its text was already',
     'compared with the pages it cites, which shows it matches them and not that they are right.',
@@ -390,7 +394,9 @@ export async function runWebChecks(
       const isolatedDir = join(workDir, 'web-check', record.id);
       mkdirSync(isolatedDir, { recursive: true });
       const given = options.suppliedPagesByEntity?.get(record.id);
-      const supplied = given && usableOutsidePages(record.citedUrls, given);
+      const usable = given && usableOutsidePages(record.citedUrls, given);
+      // A checker that can search goes ahead without a usable supplied page.
+      const supplied = usable?.length === 0 && backend !== 'agy' ? undefined : usable;
       // agy cannot open pages, so without supplied ones its "pages opened" would be invented.
       if ((supplied?.length ?? 0) === 0 && (supplied !== undefined || backend === 'agy')) {
         console.error(`${record.id}: no usable outside page was supplied; not checked`);
@@ -403,9 +409,11 @@ export async function runWebChecks(
         workDir: isolatedDir,
         schemaPath,
         outputPath,
-        prompt: webCheckPrompt(record, supplied),
+        // Pages replace search only for a checker that cannot search: with search off, a checker
+        // that can search returned most statements as unconfirmed (2026-12-26 eval).
+        prompt: webCheckPrompt(record, supplied, backend !== 'agy'),
         timeoutMs: 10 * 60_000,
-        webSearch: supplied === undefined,
+        webSearch: supplied === undefined || backend !== 'agy',
       });
       let verdict: unknown;
       try {
