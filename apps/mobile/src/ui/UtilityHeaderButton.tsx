@@ -45,13 +45,7 @@ export function UtilityHeaderButton({
       ? `Library, Memorial, and settings. ${savedCount} saved.`
       : 'Library, Memorial, and settings';
 
-  const icon = (
-    <NavIcon
-      name="utility"
-      size={19}
-      color={overMap ? nightStage.paper : theme.ink}
-    />
-  );
+  const icon = <NavIcon name="utility" size={19} color={overMap ? nightStage.paper : theme.ink} />;
 
   const badge =
     savedCount > 0 ? (
@@ -66,10 +60,7 @@ export function UtilityHeaderButton({
       >
         <Text
           variant="meta"
-          style={[
-            styles.badgeText,
-            { color: overMap ? nightStage.ink : theme.inverseInk },
-          ]}
+          style={[styles.badgeText, { color: overMap ? nightStage.ink : theme.inverseInk }]}
         >
           {savedCount > 9 ? '9+' : String(savedCount)}
         </Text>

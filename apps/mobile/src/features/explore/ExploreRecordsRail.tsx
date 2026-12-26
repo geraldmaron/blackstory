@@ -260,10 +260,7 @@ const RecordRow = memo(function RecordRow({
                   route: `/entity/${encodeURIComponent(feature.entityId)}`,
                 });
               }}
-              style={[
-                styles.bookmarkButton,
-                { backgroundColor: theme.surfaceSunken },
-              ]}
+              style={[styles.bookmarkButton, { backgroundColor: theme.surfaceSunken }]}
             >
               <NavIcon
                 name="bookmark"

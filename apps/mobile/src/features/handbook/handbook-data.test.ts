@@ -25,7 +25,8 @@ describe('handbook-data safety and integrity', () => {
             precision: 'city',
             mapTone: 'sensitive',
             confidenceTier: 'high',
-            oneLineStory: 'A long enough summary string that must still be excluded for sensitivity.',
+            oneLineStory:
+              'A long enough summary string that must still be excluded for sensitivity.',
           },
         },
         {
@@ -39,7 +40,8 @@ describe('handbook-data safety and integrity', () => {
             precision: 'city',
             status: 'living (protected)',
             confidenceTier: 'high',
-            oneLineStory: 'A long enough summary string that must still be excluded for living protection.',
+            oneLineStory:
+              'A long enough summary string that must still be excluded for living protection.',
           },
         },
         {

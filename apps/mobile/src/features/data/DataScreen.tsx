@@ -6,7 +6,14 @@
 import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { Pressable, ScrollView, Share, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
@@ -206,7 +213,12 @@ export function DataScreen() {
               >
                 <View style={styles.quickTileTop}>
                   <NavIcon name={stat.icon} size={16} color={theme.accent} />
-                  <Text variant="meta" colorRole="inkMuted" numberOfLines={1} style={styles.quickTileLabel}>
+                  <Text
+                    variant="meta"
+                    colorRole="inkMuted"
+                    numberOfLines={1}
+                    style={styles.quickTileLabel}
+                  >
                     {stat.label}
                   </Text>
                 </View>

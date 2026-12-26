@@ -252,10 +252,7 @@ export function EntityDetailScreen({
             selected={isSaved('entity', entity.id)}
             color={isSaved('entity', entity.id) ? theme.accent : theme.ink}
           />
-          <Text
-            variant="caption"
-            colorRole={isSaved('entity', entity.id) ? 'accent' : 'ink'}
-          >
+          <Text variant="caption" colorRole={isSaved('entity', entity.id) ? 'accent' : 'ink'}>
             {isSaved('entity', entity.id) ? 'Saved' : 'Save'}
           </Text>
         </Pressable>

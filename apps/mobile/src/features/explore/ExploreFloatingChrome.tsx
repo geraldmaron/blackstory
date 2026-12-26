@@ -300,11 +300,7 @@ export function ExploreFloatingChrome({
             />
           </NightGlassSurface>
           {onOpenUtility ? (
-            <UtilityHeaderButton
-              overMap
-              onPress={onOpenUtility}
-              testID="explore-utility-button"
-            />
+            <UtilityHeaderButton overMap onPress={onOpenUtility} testID="explore-utility-button" />
           ) : null}
         </View>
       </View>

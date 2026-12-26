@@ -38,11 +38,7 @@ import {
 } from '@/features/map';
 import { useReaderLibrary } from '@/features/saved';
 import { evidenceLabel } from '@/lib/evidence-words';
-import {
-  triggerLightImpact,
-  triggerSelectionHaptic,
-  triggerSuccessHaptic,
-} from '@/lib/haptics';
+import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import type { KindFilterValue } from '@/lib/route-params';
 import {
   clearSpatialAnchor,
@@ -73,11 +69,7 @@ import {
   type NavIconName,
 } from '@/ui';
 
-import {
-  toExploreFeatures,
-  toMapFeatureCollection,
-  type ExploreFeature,
-} from './explore-feature';
+import { toExploreFeatures, toMapFeatureCollection, type ExploreFeature } from './explore-feature';
 import { applyFilters } from './explore-filter';
 import { exploreStoryMeta } from './explore-story-meta';
 
@@ -192,7 +184,9 @@ const PlaceCard = memo(function PlaceCard({
               <View style={styles.cardMetaRow}>
                 <Text variant="meta" colorRole="accent" numberOfLines={1} style={styles.kindLabel}>
                   {feature.kind.toUpperCase()}
-                  {feature.properties.eraBuckets?.[0] ? ` · ${feature.properties.eraBuckets[0]}` : ''}
+                  {feature.properties.eraBuckets?.[0]
+                    ? ` · ${feature.properties.eraBuckets[0]}`
+                    : ''}
                 </Text>
                 {distanceLabel ? (
                   <View
@@ -214,11 +208,21 @@ const PlaceCard = memo(function PlaceCard({
           </View>
 
           {snippet ? (
-            <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2} style={styles.cardBody}>
+            <Text
+              variant="bodySmall"
+              colorRole="inkMuted"
+              numberOfLines={2}
+              style={styles.cardBody}
+            >
               {snippet}
             </Text>
           ) : story.caption ? (
-            <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2} style={styles.cardBody}>
+            <Text
+              variant="bodySmall"
+              colorRole="inkMuted"
+              numberOfLines={2}
+              style={styles.cardBody}
+            >
               {story.caption}
             </Text>
           ) : null}
@@ -368,7 +372,9 @@ export function PocketExploreScreen({
   const allFeatures = useMemo(() => toExploreFeatures(source), [source]);
 
   const filteredFeatures = useMemo(() => {
-    const kindFiltered = selectedKind ? applyFilters(allFeatures, { kind: selectedKind }) : allFeatures;
+    const kindFiltered = selectedKind
+      ? applyFilters(allFeatures, { kind: selectedKind })
+      : allFeatures;
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) return kindFiltered;
     return kindFiltered.filter((feature) => {
@@ -436,7 +442,15 @@ export function PocketExploreScreen({
         alsoInPlaceStartIndex: undefined,
         alsoInPlaceHeading: undefined,
       };
-    }, [filteredFeatures, query, selectedId, selectedKind, spatial.anchor, spatial.radiusId, viewportBbox]);
+    }, [
+      filteredFeatures,
+      query,
+      selectedId,
+      selectedKind,
+      spatial.anchor,
+      spatial.radiusId,
+      viewportBbox,
+    ]);
 
   const moveCamera = useCallback((cmd: CameraTarget) => {
     cameraTokenRef.current += 1;
@@ -462,15 +476,18 @@ export function PocketExploreScreen({
     }
   }, [moveCamera, spatial.anchor, spatial.radiusId]);
 
-  const handleSelectKind = useCallback((kind: KindFilterValue | undefined) => {
-    triggerSelectionHaptic();
-    setSelectedKind((prev) => (prev === kind && kind !== undefined ? undefined : kind));
-    if (kind === 'invention' || kind === 'law') {
-      sheetRef.current?.snapToIndex(2);
-    } else if (sheetIndex === 0) {
-      sheetRef.current?.snapToIndex(1);
-    }
-  }, [sheetIndex]);
+  const handleSelectKind = useCallback(
+    (kind: KindFilterValue | undefined) => {
+      triggerSelectionHaptic();
+      setSelectedKind((prev) => (prev === kind && kind !== undefined ? undefined : kind));
+      if (kind === 'invention' || kind === 'law') {
+        sheetRef.current?.snapToIndex(2);
+      } else if (sheetIndex === 0) {
+        sheetRef.current?.snapToIndex(1);
+      }
+    },
+    [sheetIndex],
+  );
 
   const handleFeaturePress = useCallback(
     (entityId: string) => {
@@ -559,9 +576,7 @@ export function PocketExploreScreen({
         onRetry={onRetryMap}
         colorScheme="dark"
         selectedEntityId={selectedId}
-        userLocation={
-          spatial.anchor ? [spatial.anchor.lng, spatial.anchor.lat] : null
-        }
+        userLocation={spatial.anchor ? [spatial.anchor.lng, spatial.anchor.lat] : null}
         cameraCommand={cameraCommand}
         reduceMotion={reduceMotion}
         showAttribution={false}
@@ -708,10 +723,7 @@ export function PocketExploreScreen({
                 <Text
                   variant="caption"
                   maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-                  style={[
-                    styles.pillText,
-                    { color: active ? nightStage.ink : nightStage.paper },
-                  ]}
+                  style={[styles.pillText, { color: active ? nightStage.ink : nightStage.paper }]}
                 >
                   {lens.label}
                 </Text>

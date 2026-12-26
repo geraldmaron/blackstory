@@ -229,7 +229,12 @@ export function PocketReadScreen() {
                 {lead.title}
               </Text>
               {lead.summary ? (
-                <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={3} style={styles.summary}>
+                <Text
+                  variant="bodySmall"
+                  colorRole="inkMuted"
+                  numberOfLines={3}
+                  style={styles.summary}
+                >
                   {lead.summary}
                 </Text>
               ) : null}
@@ -290,7 +295,12 @@ export function PocketReadScreen() {
                     {story.title}
                   </Text>
                   {story.summary ? (
-                    <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2} style={styles.summary}>
+                    <Text
+                      variant="bodySmall"
+                      colorRole="inkMuted"
+                      numberOfLines={2}
+                      style={styles.summary}
+                    >
                       {story.summary}
                     </Text>
                   ) : null}
@@ -304,7 +314,12 @@ export function PocketReadScreen() {
         ) : null}
 
         {state.kind === 'ready' && stories.length === 0 ? (
-          <View style={[styles.emptyCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View
+            style={[
+              styles.emptyCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
             <NavIcon name="stories" size={26} color={theme.accent} />
             <Text variant="bodyEmphasis">No matching articles yet</Text>
             <Text variant="caption" colorRole="inkMuted">

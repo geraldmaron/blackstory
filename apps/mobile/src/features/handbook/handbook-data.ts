@@ -253,8 +253,7 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
   },
   {
     id: 'rc-homeownership-peak',
-    assumption:
-      'Black U.S. homeownership has risen steadily every decade since 1970.',
+    assumption: 'Black U.S. homeownership has risen steadily every decade since 1970.',
     verdict:
       'Black homeownership peaked at 49.1% in 2004, fell to 41.6% in 2016, and stood at 44.7% in 2025.',
     detail:
@@ -359,7 +358,14 @@ export function buildArchiveFacts(source?: MapFeatureCollection): readonly Handb
       id: `live-${props.entityId}`,
       kicker: `${kind.toUpperCase()} · ${place.toUpperCase()} · ${era.toUpperCase()}`,
       kind,
-      icon: kind === 'person' ? 'person' : kind === 'invention' ? 'invention' : kind === 'law' ? 'law' : 'place',
+      icon:
+        kind === 'person'
+          ? 'person'
+          : kind === 'invention'
+            ? 'invention'
+            : kind === 'law'
+              ? 'law'
+              : 'place',
       headline: props.displayName,
       body: summary,
       source:
@@ -386,7 +392,9 @@ function parseDecadeYear(bucket: string | undefined): number | null {
  * Generates additional safe "Which came first?" pairs directly from live `/v1/map` records
  * (strictly high-confidence, non-sensitive, non-living, separated by >= 20 years).
  */
-export function buildLiveTimelineChecks(source?: MapFeatureCollection): readonly TimelineCheckItem[] {
+export function buildLiveTimelineChecks(
+  source?: MapFeatureCollection,
+): readonly TimelineCheckItem[] {
   if (!source || source.features.length === 0) return TIMELINE_CHECKS;
 
   const eligible: {

@@ -10,14 +10,7 @@
  * - Horizontal swipeable related-records rail + Cited-in stories + compact correction link
  */
 import { useState } from 'react';
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Share,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -166,8 +159,8 @@ export function PocketRecordScreen({
   const schematic = schematicExhibitForEntity(entity.id);
   const showSchematic = Boolean(
     schematic &&
-      (!quiet || schematic.allowOnQuiet) &&
-      (!schematic.kindFilter || entity.kind === schematic.kindFilter),
+    (!quiet || schematic.allowOnQuiet) &&
+    (!schematic.kindFilter || entity.kind === schematic.kindFilter),
   );
 
   return (
@@ -192,10 +185,7 @@ export function PocketRecordScreen({
 
       {/* Hero Visual Card (Photo when present, crisp kind-encoded NightCloth header otherwise) */}
       <View
-        style={[
-          styles.heroCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
+        style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <NightClothStrip kind={entity.kind} quiet={quiet} height={5} />
         {entity.primaryImage ? (
@@ -254,12 +244,17 @@ export function PocketRecordScreen({
         <View
           style={[
             styles.precisionNote,
-            { backgroundColor: theme.surface, borderLeftColor: theme.accent, borderColor: theme.border },
+            {
+              backgroundColor: theme.surface,
+              borderLeftColor: theme.accent,
+              borderColor: theme.border,
+            },
           ]}
         >
           <NavIcon name="place" size={16} color={theme.accent} />
           <Text variant="caption" colorRole="inkMuted" style={styles.precisionText}>
-            Documented at {precision} scale. The archive does not claim an exact street pin or walking directions.
+            Documented at {precision} scale. The archive does not claim an exact street pin or
+            walking directions.
           </Text>
         </View>
       ) : null}
@@ -359,10 +354,7 @@ export function PocketRecordScreen({
       {/* Inline Copyable Citation Card */}
       {citeOpen ? (
         <View
-          style={[
-            styles.citeCard,
-            { backgroundColor: theme.surface, borderColor: theme.accent },
-          ]}
+          style={[styles.citeCard, { backgroundColor: theme.surface, borderColor: theme.accent }]}
         >
           <Text variant="meta" colorRole="accent">
             CITATION

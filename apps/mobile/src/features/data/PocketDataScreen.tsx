@@ -34,14 +34,7 @@ import { getDataPageModel } from './indicator-snapshot';
 import type { DataGroupedBarSeries, DataRacePairSeries, DataSourceRef } from './types';
 
 type DataTopic =
-  | 'All'
-  | 'Wealth'
-  | 'Housing'
-  | 'Voting'
-  | 'Population'
-  | 'Health'
-  | 'Justice'
-  | 'Work';
+  'All' | 'Wealth' | 'Housing' | 'Voting' | 'Population' | 'Health' | 'Justice' | 'Work';
 
 const TOPICS: readonly { readonly id: DataTopic; readonly icon: NavIconName }[] = [
   { id: 'All', icon: 'data' },
@@ -251,7 +244,13 @@ function buildPocketCards(): readonly PocketCardItem[] {
   ];
 }
 
-function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mode: 'chart' | 'table' }) {
+function CardVisual({
+  item,
+  mode,
+}: {
+  readonly item: PocketCardItem;
+  readonly mode: 'chart' | 'table';
+}) {
   const theme = useThemeColors();
 
   if (mode === 'table') {
@@ -259,12 +258,19 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
       return (
         <View style={[styles.tableBox, { borderColor: theme.border }]}>
           <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
-            <Text variant="caption" style={styles.tableCellFlex}>{item.pair.primary.label}</Text>
+            <Text variant="caption" style={styles.tableCellFlex}>
+              {item.pair.primary.label}
+            </Text>
             <Text variant="meta" colorRole="accent">
               {formatDataValue(item.pair.primary.value, item.pair.primary.unit)}
             </Text>
           </View>
-          <View style={[styles.tableRow, { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+          <View
+            style={[
+              styles.tableRow,
+              { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+            ]}
+          >
             <Text variant="caption" colorRole="inkMuted" style={styles.tableCellFlex}>
               {item.pair.comparison.label}
             </Text>
@@ -280,18 +286,33 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
       return (
         <View style={[styles.tableBox, { borderColor: theme.border }]}>
           <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
-            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>Year</Text>
-            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>Count</Text>
-            <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>Share</Text>
+            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+              Year
+            </Text>
+            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+              Count
+            </Text>
+            <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+              Share
+            </Text>
           </View>
           {item.censusRows.map((row) => (
             <View
               key={row.year}
-              style={[styles.tableRow, { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}
+              style={[
+                styles.tableRow,
+                { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+              ]}
             >
-              <Text variant="meta" style={styles.tableCol}>{row.year}</Text>
-              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>{row.count}</Text>
-              <Text variant="meta" colorRole="accent" style={styles.tableColRight}>{row.share}%</Text>
+              <Text variant="meta" style={styles.tableCol}>
+                {row.year}
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                {row.count}
+              </Text>
+              <Text variant="meta" colorRole="accent" style={styles.tableColRight}>
+                {row.share}%
+              </Text>
             </View>
           ))}
         </View>
@@ -304,11 +325,18 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
       return (
         <View style={[styles.tableBox, { borderColor: theme.border }]}>
           <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
-            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>Period</Text>
+            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+              Period
+            </Text>
             <Text variant="meta" colorRole="inkMuted" style={styles.tableCol} numberOfLines={1}>
               {s0.label.split(' ')[0]}
             </Text>
-            <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight} numberOfLines={1}>
+            <Text
+              variant="meta"
+              colorRole="inkMuted"
+              style={styles.tableColRight}
+              numberOfLines={1}
+            >
               {s1.label.split(' ')[0]}
             </Text>
           </View>
@@ -318,9 +346,14 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
             return (
               <View
                 key={pt.period}
-                style={[styles.tableRow, { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
               >
-                <Text variant="meta" style={styles.tableCol}>{pt.period}</Text>
+                <Text variant="meta" style={styles.tableCol}>
+                  {pt.period}
+                </Text>
                 <Text variant="meta" colorRole="accent" style={styles.tableCol}>
                   {v0 !== undefined ? formatDataValue(v0, item.grouped!.unit) : 'n/a'}
                 </Text>
@@ -350,18 +383,24 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
             </Text>
           </View>
           <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
-            <View style={[styles.barFill, { width: `${pPct}%`, backgroundColor: theme.accentGraphic }]} />
+            <View
+              style={[styles.barFill, { width: `${pPct}%`, backgroundColor: theme.accentGraphic }]}
+            />
           </View>
         </View>
         <View style={styles.barGroup}>
           <View style={styles.barLabelRow}>
-            <Text variant="caption" colorRole="inkMuted">{item.pair.comparison.label}</Text>
+            <Text variant="caption" colorRole="inkMuted">
+              {item.pair.comparison.label}
+            </Text>
             <Text variant="meta" colorRole="inkMuted">
               {formatDataValue(item.pair.comparison.value, item.pair.comparison.unit)}
             </Text>
           </View>
           <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
-            <View style={[styles.barFill, { width: `${cPct}%`, backgroundColor: theme.borderControl }]} />
+            <View
+              style={[styles.barFill, { width: `${cPct}%`, backgroundColor: theme.borderControl }]}
+            />
           </View>
         </View>
       </View>
@@ -384,7 +423,12 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
                 </Text>
               </View>
               <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
-                <View style={[styles.barFill, { width: `${Math.min(100, after)}%`, backgroundColor: theme.accentGraphic }]} />
+                <View
+                  style={[
+                    styles.barFill,
+                    { width: `${Math.min(100, after)}%`, backgroundColor: theme.accentGraphic },
+                  ]}
+                />
                 <View
                   style={[
                     styles.barOverlay,
@@ -473,11 +517,15 @@ function CardVisual({ item, mode }: { readonly item: PocketCardItem; readonly mo
         <View style={styles.legendRow}>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: theme.accentGraphic }]} />
-            <Text variant="meta" colorRole="inkMuted">{s0.label}</Text>
+            <Text variant="meta" colorRole="inkMuted">
+              {s0.label}
+            </Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: theme.borderControl }]} />
-            <Text variant="meta" colorRole="inkMuted">{s1.label}</Text>
+            <Text variant="meta" colorRole="inkMuted">
+              {s1.label}
+            </Text>
           </View>
         </View>
       </View>
@@ -501,9 +549,7 @@ export function PocketDataScreen() {
 
   const visibleCards = useMemo(
     () =>
-      selectedTopic === 'All'
-        ? allCards
-        : allCards.filter((card) => card.topic === selectedTopic),
+      selectedTopic === 'All' ? allCards : allCards.filter((card) => card.topic === selectedTopic),
     [allCards, selectedTopic],
   );
 
