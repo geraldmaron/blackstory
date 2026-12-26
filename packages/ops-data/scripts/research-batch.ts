@@ -45,7 +45,7 @@
  * alone, and so does a record the publisher's own gates skip.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -823,7 +823,12 @@ async function main(): Promise<void> {
   if ((textDry.refused ?? []).length > 0)
     console.log(`Text ledger refused: ${JSON.stringify(textDry.refused)}`);
   step('text ledger write', text, applyText, { DRY_RUN: '0', PUBLIC_TEXT_REVIEW_APPLY: '1' });
-  const approved = textDry.approved ?? [];
+  // Text already approved as it stands is not reviewed again; the prepare step lists it.
+  const onFilePath = join(workDir, 'text-on-file.json');
+  const onFile = existsSync(onFilePath)
+    ? ((JSON.parse(readFileSync(onFilePath, 'utf8')) as { approved?: string[] }).approved ?? [])
+    : [];
+  const approved = [...new Set([...(textDry.approved ?? []), ...onFile])];
   log.clearedTextReview = approved;
 
   // Both reviews prove the text matches its sources, not that the sources are right, so the open

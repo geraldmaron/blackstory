@@ -68,7 +68,14 @@ the closed list below. Fewer holds come from finishing the work, never from a we
   statement does not get it a fresh draw. One answer is `settled`: the text states the value a
   higher-standing source gives, and the checker quotes that source from a page it opened. A bare
   `settled` voids the review.
-- **Unconfirmed statements are cut, not excused.** Attribution does not clear one.
+- **A text verdict stands until the text changes.** `research_stage_batch` does not ask for a second
+  text review of text that already has one on file. A second draw on unchanged text once rejected
+  a record its first review had approved, and a rejection binds the exact text for good.
+- **Unconfirmed statements are confirmed or cut, not excused.** Attribution does not clear one. The
+  corrector first looks for a page the record does not cite that states the fact, and hands it to
+  the next web check (`research_fetch_pages`, then `webCheckPagesPath`). It cuts the statement
+  only when no such page exists. In the eval every wrong reviewer finding was an "unconfirmed"
+  hold on a true statement, so cutting first loses true facts.
 - **Passing the gates is not improvement.** The gates stop false statements. They do not notice a
   true one that went missing. In the 2026-12-26 eval, 15 gate-passing drafts held no false
   statement and only 3 were better than the live text. So nothing publishes on gate results alone:

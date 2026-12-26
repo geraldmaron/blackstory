@@ -85,6 +85,26 @@ export function assessPublicTextReview(
       };
 }
 
+/**
+ * Records whose exact text already has a verdict on file. A second draw on unchanged text is a
+ * second opinion: an approval gains nothing, and a rejection binds the text for good.
+ */
+export function textReviewsOnFile(
+  packets: readonly { readonly entityId: string; readonly textHash: string }[],
+  reviews: readonly PublicTextReview[],
+): { approved: string[]; rejected: string[] } {
+  const onFile = { approved: [] as string[], rejected: [] as string[] };
+  for (const packet of packets) {
+    const matching = reviews.filter(
+      (r) => r.entityId === packet.entityId && r.textHash === packet.textHash,
+    );
+    if (matching.length === 0) continue;
+    const approved = matching.every((r) => r.decision === 'approve');
+    (approved ? onFile.approved : onFile.rejected).push(packet.entityId);
+  }
+  return onFile;
+}
+
 export const PUBLIC_TEXT_REVIEWS_SQL = `
 SELECT a.extensions->>'entityId' AS "entityId", a.content_hash AS "textHash", r.decision,
        r.reviewer_model_family AS "reviewerModelFamily",

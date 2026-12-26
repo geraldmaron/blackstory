@@ -36,9 +36,11 @@ import {
   PUBLIC_TEXT_REVIEW_ARTIFACT,
   buildPublicTextPrompt,
   completionPrompt,
+  loadPublicTextReviews,
   providerOf,
   publicTextHash,
   standingRejectedFacts,
+  textReviewsOnFile,
   validatePublicTextVerdict,
   type PublicTextPacket,
   type PublicTextVerdict,
@@ -67,6 +69,7 @@ if (workDir === REPO_ROOT || workDir.startsWith(`${REPO_ROOT}/`)) {
 }
 const packetsPath = join(workDir, 'text-packets.jsonl');
 const verdictsPath = join(workDir, 'text-verdicts.jsonl');
+const onFilePath = join(workDir, 'text-on-file.json');
 
 const readJsonl = <T>(path: string): T[] =>
   readFileSync(path, 'utf8')
@@ -162,8 +165,14 @@ async function prepare(): Promise<void> {
   const rejectedPath = flag('rejected-file', '');
   const rejected = rejectedPath ? JSON.parse(readFileSync(rejectedPath, 'utf8')) : {};
   mkdirSync(workDir, { recursive: true });
-  const { packets, blocked } = await withDb((client) => buildPackets(client, ids, rejected));
+  const { packets, blocked, reviews } = await withDb(async (client) => ({
+    ...(await buildPackets(client, ids, rejected)),
+    reviews: await loadPublicTextReviews(client, ids),
+  }));
   writeFileSync(packetsPath, `${packets.map((p) => JSON.stringify(p)).join('\n')}\n`);
+  const onFile = textReviewsOnFile(packets, reviews);
+  writeFileSync(onFilePath, JSON.stringify(onFile));
+  console.log(`Already reviewed as they stand, not asked again: ${JSON.stringify(onFile)}`);
   console.log(`Packets: ${packets.length} of ${ids.length}; blocked claims: ${blocked.length}`);
   if (blocked.length > 0) console.log(JSON.stringify(blocked, null, 1));
 }
@@ -177,7 +186,13 @@ async function review(): Promise<void> {
   const model = flag('model', DEFAULT_BACKEND_MODELS[backend]);
   const reviewerActorId = flag('reviewer-actor', reviewerActorIdFor(backend, model));
   const concurrency = Number(flag('concurrency', '4'));
-  const packets = readJsonl<PublicTextPacket>(packetsPath);
+  const onFile = existsSync(onFilePath)
+    ? (JSON.parse(readFileSync(onFilePath, 'utf8')) as { approved: string[]; rejected: string[] })
+    : { approved: [], rejected: [] };
+  const decided = new Set([...onFile.approved, ...onFile.rejected]);
+  const packets = readJsonl<PublicTextPacket>(packetsPath).filter(
+    (packet) => !decided.has(packet.entityId),
+  );
   const schemaPath = join(workDir, 'text-schema.json');
   writeFileSync(schemaPath, JSON.stringify(PUBLIC_TEXT_OUTPUT_SCHEMA));
   // Records are reviewed `concurrency` at a time; lines keep packet order.
@@ -247,6 +262,10 @@ async function apply(): Promise<void> {
   }
   const lines = readJsonl<VerdictLine>(verdictsPath);
   const ids = lines.map((line) => line.entityId);
+  if (lines.length === 0) {
+    console.log(JSON.stringify({ approved: [], changesRequested: [], refused: [] }));
+    return;
+  }
   await withDb(async (client) => {
     await client.query(write ? 'BEGIN' : 'BEGIN READ ONLY');
     try {
