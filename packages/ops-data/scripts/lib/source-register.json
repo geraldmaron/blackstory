@@ -845,6 +845,59 @@
       "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
+      "host": "bridgemi.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "Bridge Michigan",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "Bridge Michigan",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Bridge Michigan is a nonprofit newsroom published by The Center for Michigan, with bylined original reporting. A Michigan Advance announcement republished by Patch records it placing first for 2022 Newspaper of the Year in the Michigan Press Association contest category.",
+            "evidence": [
+              {
+                "url": "https://patch.com/michigan/across-mi/michigan-advance-wins-2022-public-service-award-22-total-michigan-press",
+                "quote": "The Michigan Advance competed against other statewide online publications and won second place for 2022 Newspaper of the Year, with Bridge placing first."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "Bridge Michigan is published by the Center for Michigan, a nonprofit founded in 2006; the newsroom began in 2011 and operates under an independent volunteer board rather than shareholders. It has named journalists and editors, bylined reporting, and a public corrections policy assigning responsibility to editors. The independent Michigan Journalism Hall of Fame confirms its reporting awards and institutional history. Its principal output is Michigan news and accountability reporting, rather than promotion of its parent organization, making it an accountable publisher suitable for the catalog.",
+            "evidence": [
+              {
+                "url": "https://bridgemi.com/about/",
+                "quote": "The Center for Michigan is the 501(c)(3) nonprofit publisher of Bridge Michigan and BridgeDetroit."
+              },
+              {
+                "url": "https://bridgemi.com/policies/",
+                "quote": "To request a correction, please email Joel Kurth (jkurth@bridgemi.com), executive editor of impact."
+              },
+              {
+                "url": "https://mijournalismhalloffame.org/john-bebow/",
+                "quote": "Bridge won hundreds of state and national awards (including multiple newspaper and news media outlet of the year awards from the Michigan Press Association)"
+              },
+              {
+                "url": "https://bridgemi.com/",
+                "quote": "Report: Michigan utilities earn low marks for long power outages"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-26T19:05:11.393Z",
+      "verifiedAt": "2026-12-26T19:05:11.393Z"
+    },
+    {
       "host": "btpm.org",
       "sourceClass": "reputable_secondary",
       "orgType": "public_broadcaster",
@@ -2235,6 +2288,67 @@
       "verifiedAt": "2026-09-10T04:11:11.854Z"
     },
     {
+      "host": "illinois.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Illinois Urbana-Champaign",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "University of Illinois Urbana-Champaign",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Illinois Urbana-Champaign is a named public university founded in 1867 and the flagship of its system. Times Higher Education independently profiles it; the judgment covers the institution, and personal or student pages on subdomains deserve separate care.",
+            "evidence": [
+              {
+                "url": "https://www.timeshighereducation.com/world-university-rankings/university-illinois-urbana-champaign",
+                "quote": "The University of Illinois at Urbana–Champaign, founded in 1867, is the flagship campus of the University of Illinois."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Illinois.edu is published by the public University of Illinois Urbana-Champaign, founded in 1867 and governed within the University of Illinois System by its Board of Trustees. Its News Bureau identifies editors and their contact details, although no sitewide corrections policy was established in the pages reviewed. The independent Association of American Universities lists its membership since 1908. Its central communications promote the university, but the domain also provides scholarly and library collections, making it an accountable university publisher suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://brand.illinois.edu/name-and-boilerplate",
+                "quote": "It is the flagship institution of the University of Illinois system and was founded in 1867."
+              },
+              {
+                "url": "https://www.investorrelations.uillinois.edu/about",
+                "quote": "The Board of Trustees of the University of Illinois is the governing body for the University of Illinois System."
+              },
+              {
+                "url": "https://news.illinois.edu/about/",
+                "quote": "The ultimate goal of the News Bureau is to highlight the reputation of the state’s flagship university."
+              },
+              {
+                "url": "https://news.illinois.edu/about/",
+                "quote": "Jodi Heckel\n217-300-2751\njeheckel@illinois.edu"
+              },
+              {
+                "url": "https://www.aau.edu/resource-library/aau-member-universities-by-year-of-entry",
+                "quote": "University of Illinois Urbana-Champaign (1908)"
+              },
+              {
+                "url": "https://www.library.illinois.edu/",
+                "quote": "Archives & Manuscript Materials Letters, diaries, organizational records, images, and more"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-26T19:05:11.393Z",
+      "verifiedAt": "2026-12-26T19:05:11.393Z"
+    },
+    {
       "host": "indianahistory.org",
       "sourceClass": "reputable_secondary",
       "orgType": "museum",
@@ -3557,6 +3671,59 @@
       "verifiedAt": "2026-12-13T02:46:19.839Z"
     },
     {
+      "host": "npr.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "public_broadcaster",
+      "label": "NPR",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "NPR",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "NPR is a named national public media organization with original reporting, published ethics standards and a public editor role. Nieman Lab at Harvard independently reports on its layers of editorial review.",
+            "evidence": [
+              {
+                "url": "https://www.niemanlab.org/2024/05/after-criticism-over-viewpoint-diversity-npr-adds-new-layers-of-editorial-oversight/",
+                "quote": "NPR has announced new layers of editorial review designed to reach every corner of the newsroom."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "public_broadcaster",
+            "reason": "NPR.org is published by National Public Radio, Inc., a nonprofit membership corporation established in 1970 and governed through its member stations and board rather than a private proprietor. Its published ethics handbook documents editorial oversight and public corrections, while the independent Peabody Awards recognized NPR.org’s reporting and archives. Its primary purpose is reporting news and culture beyond its own organization, making it an accountable publisher suitable for a history catalog.",
+            "evidence": [
+              {
+                "url": "https://media.npr.org/documents/about/statements/fy2019/NPR_Consolidated_Financial_Statements_2019.pdf",
+                "quote": "National Public Radio, Inc. (NPR Inc.), a nonprofit membership corporation incorporated in 1970"
+              },
+              {
+                "url": "https://current.org/1970/02/national-public-radio-inc-by-laws-1970/",
+                "quote": "NPR’s original bylaws were put into effect when it was incorporated on Feb. 26, 1970."
+              },
+              {
+                "url": "https://current.org/wp-content/uploads/2013/01/NPR-Ethics-Handbook-5.2.2012-Final-Edition.pdf",
+                "quote": "All corrections are posted at NPR.org. As a rule, we don’t make “silent” corrections to our stories."
+              },
+              {
+                "url": "https://peabodyawards.com/award-profile/npr-org/",
+                "quote": "The site’s breaking-news coverage and archives provide a fascinating, contextualized, easily navigable compendium of information and experience."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-26T19:05:11.393Z",
+      "verifiedAt": "2026-12-26T19:05:11.393Z"
+    },
+    {
       "host": "nvdatabase.swarthmore.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",
@@ -3938,6 +4105,63 @@
       "reviewedBy": "Burn-down wave 4 session (Claude Fable 5.2, 2026-12-09)",
       "reviewedAt": "2026-12-09T05:32:35.578Z",
       "verifiedAt": "2026-12-09T05:32:32.230Z"
+    },
+    {
+      "host": "purdue.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Purdue University",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "Purdue University",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Purdue University is a named public university founded in 1869 and the flagship of its system. Times Higher Education independently profiles it as a research university.",
+            "evidence": [
+              {
+                "url": "https://www.timeshighereducation.com/world-university-rankings/purdue-university-west-lafayette",
+                "quote": "Purdue University is the flagship institution of the Purdue University system, founded in 1869."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Purdue University publishes purdue.edu; it is a public research university founded in 1869 and governed by its Board of Trustees. Its news operation identifies a managing editor and communications contacts, although a general corrections policy was not established from the pages reviewed. The Association of American Universities independently lists Purdue as a public member admitted in 1958. While its central news pages emphasize Purdue’s own activities, the domain also provides scholarly and archival resources, supporting registration as an accountable university publisher.",
+            "evidence": [
+              {
+                "url": "https://cco.purdue.edu/Employers/PurdueStudentAndAlumniData",
+                "quote": "Founded in 1869 and named after benefactor John Purdue, Purdue University is a public, comprehensive research institution located in West Lafayette, Indiana."
+              },
+              {
+                "url": "https://www.purdue.edu/bot/about/",
+                "quote": "Did you know that Purdue's official name is \"The Trustees of Purdue University\"?"
+              },
+              {
+                "url": "https://www.purdue.edu/newsroom/faculty-staff/",
+                "quote": "Jessica Bullitt\n\nManaging Editor\n\njbullitt@purdue.edu"
+              },
+              {
+                "url": "https://www.aau.edu/resource-library/aau-member-universities-by-year-of-entry",
+                "quote": "Purdue University (1958)"
+              },
+              {
+                "url": "https://lib.purdue.edu/spcol/",
+                "quote": "The Susan Bulkeley Butler Women’s Archives collects, preserves, and makes available for research original and rare materials that capture the often overlooked and underrepresented stories of women and their communities in Purdue and Indiana’s past."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-26T19:05:11.393Z",
+      "verifiedAt": "2026-12-26T19:05:11.393Z"
     },
     {
       "host": "researchguides.rosemont.edu",
@@ -4730,6 +4954,75 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-12-12T20:27:59.699Z",
       "verifiedAt": "2026-12-12T20:27:59.699Z"
+    },
+    {
+      "host": "uark.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Arkansas",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "University of Arkansas",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Arkansas is a named public land-grant university in Fayetteville that opened in 1872. The Encyclopedia of Arkansas, a project of the Central Arkansas Library System, independently documents it.",
+            "evidence": [
+              {
+                "url": "https://encyclopediaofarkansas.net/entries/university-of-arkansas-fayetteville-ua-2163/",
+                "quote": "located in the northwest corner of the state"
+              },
+              {
+                "url": "https://catalog.uark.edu/generalinfo/universityprofile/",
+                "quote": "The University of Arkansas was founded in 1871 and opened its doors to students on January 22, 1872."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Arkansas operates uark.edu as a public university founded in 1871 and part of the University of Arkansas System. Its news operation has editorial review, required published contacts, and a named executive editor; no formal corrections policy was established from the pages examined. Although its main website and news primarily describe and promote the university, its libraries and historical collections provide substantive research resources beyond institutional promotion, independently corroborated by Axios coverage of its museum.",
+            "evidence": [
+              {
+                "url": "https://www.uark.edu/about/",
+                "quote": "Founded in 1871, the University of Arkansas is a land-grant university and is the oldest publicly funded institution in the state."
+              },
+              {
+                "url": "https://uasys.edu/campuses-units/universities/",
+                "quote": "Founded in 1871, the University of Arkansas, Fayetteville, is the flagship institution of the University of Arkansas System."
+              },
+              {
+                "url": "https://news.uark.edu/Newsroom/StoryGuidelines",
+                "quote": "Contact information is required and will be listed with published stories."
+              },
+              {
+                "url": "https://news.uark.edu/Newsroom/StoryGuidelines",
+                "quote": "Selected stories will be edited for style, punctuation, grammar and spelling."
+              },
+              {
+                "url": "https://news.uark.edu/articles/82789/news-submission-form-offline-friday-afternoon",
+                "quote": "Charlie Alison, executive editor\nUniversity Relations"
+              },
+              {
+                "url": "https://libraries.uark.edu/SpecialCollections/about/",
+                "quote": "Special Collections was created in 1967 to encourage research and writing in the history and culture of Arkansas and the surrounding region."
+              },
+              {
+                "url": "https://www.axios.com/local/nw-arkansas/2026/08/18/museum-university-arkansas-gift-future",
+                "quote": "The collection includes archaeology, ethnology, history, geology and zoology objects."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-26T19:05:11.393Z",
+      "verifiedAt": "2026-12-26T19:05:11.393Z"
     },
     {
       "host": "umbc.edu",
