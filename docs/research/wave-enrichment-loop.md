@@ -133,6 +133,11 @@ named as dropped with the reason. A draft written from scratch loses true facts 
 - State facts directly. Attribute in the sentence only for a contested fact. A range that covers the
   values the best sources give is better than a list of who said which number.
 - Stop when the sourced facts run out. The floor is 300 characters.
+- A range or looser wording for a contested fact cites a captured passage for each end. Text
+  review sees only the record's own sources: with one source cited, it asks for that source's
+  exact value and the web check then asks for the range again.
+- A citation quote names its subject. A quote that opens with "It" or "He" has been rejected as
+  being about something else, even when it is verbatim.
 - Cite only pages the review can keep a copy of. `research_enrich_prepare` shows every captured
   page, but claim review reads only hosts with a capture decision (tier 1, the reputable secondary
   list, the source register). A run prints `No capture decision for:` and blocks those claims as
