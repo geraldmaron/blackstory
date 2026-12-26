@@ -5,6 +5,13 @@ export {
   isStatisticalEstimateType,
   STATISTICAL_PERIOD_TYPES,
   isStatisticalPeriodType,
+  RACE_UNIVERSE_LABELS,
+  PRICE_BASIS_VALUES,
+  STATISTICAL_SYSTEM_SCOPES,
+  REPORTING_CAVEATS,
+  BULK_REDISTRIBUTION_STATUSES,
+  STRATUM_SUPPRESSION_STATUSES,
+  FLOW_KINDS,
   asMetricId,
   asStatisticalObservationId,
   asDerivedMeasurementId,
@@ -16,8 +23,18 @@ export type {
   StatisticalGeographyType,
   StatisticalEstimateType,
   StatisticalPeriodType,
+  RaceUniverseLabel,
+  PriceBasis,
+  StatisticalSystemScope,
+  ReportingCaveat,
+  BulkRedistributionStatus,
+  MeasurementRegime,
   StatisticalSeries,
   StatisticalObservation,
+  StratumSuppressionStatus,
+  StratifiedObservation,
+  FlowKind,
+  StatisticalFlow,
   DerivedMeasurement,
 } from './types.js';
 
@@ -26,12 +43,14 @@ export {
   validateSafeSummation,
   combineStandardErrors,
   combineMarginsOfError,
+  validateComparableGrowth,
   computeGrowthRecord,
 } from './combination-rules.js';
 export type {
   JurisdictionDisjointnessInput,
   SafeSummationCheck,
   GrowthObservationInput,
+  GrowthComparabilityCheck,
   GrowthSignificanceResult,
   GrowthRecord,
 } from './combination-rules.js';
@@ -70,6 +89,8 @@ export * from './public-data-summaries.js';
 
 export {
   DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
+  WAREHOUSE_SERIES_CAPTIONS,
+  applyCanonicalDataPageCaptions,
   mergeDataPageIndicatorBundle,
   isDataPageIndicatorBundle,
 } from './data-page-series.js';
@@ -199,5 +220,82 @@ export type {
   StatutoryCocaineMinimumResult,
   StatutoryComparisonRow,
 } from './statutory-sentencing-rule.js';
+
+export {
+  IDENTIFICATION_STRATEGIES,
+  QUASI_EXPERIMENTAL_STRATEGIES,
+  ESTIMAND_TYPES,
+  ESTIMATION_GEOGRAPHY_KINDS,
+  STUDY_RELATION_TYPES,
+  CROSSWALK_ALLOCATION_BASES,
+  isQuasiExperimentalStrategy,
+  assertStudyFindingPublishable,
+  evaluateStudyDisplayEligibility,
+  assertDirectSingleHopCrosswalk,
+} from './study-scope-guard.js';
+export type {
+  IdentificationStrategy,
+  QuasiExperimentalStrategy,
+  EstimandType,
+  EstimationGeographyKind,
+  StudyRelationType,
+  StudyFinding,
+  StudyRelation,
+  DisplayTargetScope,
+  StudyDisplayEligibility,
+  CrosswalkAllocationBasis,
+  DirectJurisdictionCrosswalk,
+} from './study-scope-guard.js';
+
+export {
+  MAX_EXHIBIT_UNCOMPRESSED_UTF8_BYTES,
+  MIN_PUBLIC_STRATUM_CELL_COUNT,
+  COVERAGE_CELL_STATES,
+  SECONDARY_SYNTHESIS_SOURCE_IDS,
+  assertPublicRedistributionCleared,
+  assertSmallCellSuppressed,
+  assertExhibitPayloadWithinCacheBudget,
+  assertNoSecondarySourceObservationLaundering,
+  assertValidStatisticalFlow,
+  assertCoverageManifestComplete,
+} from './coverage-manifest.js';
+export type {
+  CoverageCellState,
+  CoverageManifestEntry,
+  CoverageManifest,
+} from './coverage-manifest.js';
+
+export {
+  EVIDENCE_EXHIBIT_SCHEMA_VERSION,
+  GREAT_MIGRATION_EXHIBIT_SLUG,
+  COCAINE_SENTENCING_EXHIBIT_SLUG,
+  GREAT_MIGRATION_STUDIES,
+  GREAT_MIGRATION_STUDY_RELATIONS,
+  GREAT_MIGRATION_EXPECTED_MANIFEST_CELLS,
+  GREAT_MIGRATION_EXHIBIT_FIXTURE,
+  COCAINE_SENTENCING_STUDIES,
+  COCAINE_SENTENCING_STUDY_RELATIONS,
+  COCAINE_SENTENCING_EXPECTED_MANIFEST_CELLS,
+  COCAINE_SENTENCING_EXHIBIT_FIXTURE,
+  freezeEvidenceExhibitBlob,
+  isFrozenEvidenceExhibit,
+} from './relational-evidence-exhibits.js';
+export type {
+  EvidenceLaneKind,
+  RelationalExhibitCitation,
+  FrozenEvidenceExhibit,
+  FreezeEvidenceExhibitInput,
+  GreatMigrationRegionalPoint,
+  GreatMigrationConfederateStockRow,
+  GreatMigrationStateTrajectory,
+  GreatMigrationAgriculturalPoint,
+  GreatMigrationRegimeSeam,
+  GreatMigrationExhibitPayload,
+  JurisdictionCustodyHeadcountRow,
+  AdultImprisonmentRatePoint,
+  UsscQuickFactsPoint,
+  StatutoryJurisdictionComparator,
+  CocaineSentencingExhibitPayload,
+} from './relational-evidence-exhibits.js';
 
 export * from './lives.js';

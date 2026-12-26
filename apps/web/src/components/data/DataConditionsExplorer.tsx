@@ -238,6 +238,7 @@ function shortLawTag(title: string): string {
   if (title.includes('Plessy')) return 'Plessy';
   if (title.includes('Anti-Drug')) return 'Anti-Drug Act';
   if (title.includes('Fair Sentencing')) return 'Fair Sentencing';
+  if (title.includes('First Step')) return 'First Step Act';
   if (title.includes('Shelby')) return 'Shelby Co.';
   if (title.includes('1983')) return 'Sec. 1983';
   const short = title.split(' ').slice(0, 2).join(' ');
@@ -425,12 +426,21 @@ export function DataConditionsExplorer({
 
   const nearbyLaws = useMemo(
     () =>
-      model.lawEvents.filter(
-        (ev) =>
-          Math.abs(ev.effectiveYear - focusYear) <= 5 &&
-          (ev.domains.some((d) => activeDomains.has(d)) || windowLawEvents.length <= 6),
-      ),
-    [model.lawEvents, focusYear, activeDomains, windowLawEvents.length],
+      model.lawEvents
+        .filter((ev) => Math.abs(ev.effectiveYear - focusYear) <= 5)
+        .sort((a, b) => {
+          const distA = Math.abs(a.effectiveYear - focusYear);
+          const distB = Math.abs(b.effectiveYear - focusYear);
+          const exactA = distA === 0 ? 0 : 1;
+          const exactB = distB === 0 ? 0 : 1;
+          if (exactA !== exactB) return exactA - exactB;
+          const matchA = a.domains.some((d) => activeDomains.has(d)) ? 0 : 1;
+          const matchB = b.domains.some((d) => activeDomains.has(d)) ? 0 : 1;
+          if (matchA !== matchB) return matchA - matchB;
+          if (distA !== distB) return distA - distB;
+          return a.effectiveYear - b.effectiveYear || a.title.localeCompare(b.title);
+        }),
+    [model.lawEvents, focusYear, activeDomains],
   );
 
   const visibleArchiveBuckets = useMemo(
@@ -749,7 +759,7 @@ export function DataConditionsExplorer({
               {primaryNearbyLaw ? (
                 <span>
                   <em>Law:</em>{' '}
-                  <Link href={`/law/${primaryNearbyLaw.slug}`}>
+                  <Link href={primaryNearbyLaw.href ?? `/law/${primaryNearbyLaw.slug}`}>
                     {primaryNearbyLaw.effectiveYear} {shortLawTag(primaryNearbyLaw.title)}
                   </Link>
                 </span>
@@ -1823,7 +1833,7 @@ export function DataConditionsExplorer({
                   {nearbyLaws.slice(0, 3).map((law) => (
                     <li key={law.slug}>
                       <strong>{law.effectiveYear}:</strong>{' '}
-                      <Link href={`/law/${law.slug}`} className="bs-dx__law-link">
+                      <Link href={law.href ?? `/law/${law.slug}`} className="bs-dx__law-link">
                         {law.title}
                       </Link>
                     </li>
@@ -1831,7 +1841,7 @@ export function DataConditionsExplorer({
                 </ul>
               ) : (
                 <p className="bs-dx__muted">
-                  No federal milestone in our catalog within 5 years of {focusYear}.
+                  No federal milestone in the catalog within 5 years of {focusYear}.
                 </p>
               )}
             </div>

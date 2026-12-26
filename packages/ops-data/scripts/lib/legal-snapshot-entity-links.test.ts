@@ -44,10 +44,15 @@ test('42 U.S.C. 1983 leaves the 1871 act record to the act’s own legal page', 
   assert.equal(resolveCanonicalEntityId('42-usc-1983'), null);
 });
 
-test('the remaining blanks are the three that were ruled blank, and no others', () => {
+test('the remaining blanks are the four that were ruled blank, and no others', () => {
   const unlinked = Object.entries(CANONICAL_ENTITY_BY_SLUG)
     .filter(([, entityId]) => entityId === null)
     .map(([slug]) => slug)
     .sort();
-  assert.deepEqual(unlinked, ['42-usc-1983', 'georgia-sb202-2021', 'title-vii-cfr-part-1604']);
+  assert.deepEqual(unlinked, [
+    '42-usc-1983',
+    'first-step-act-2018',
+    'georgia-sb202-2021',
+    'title-vii-cfr-part-1604',
+  ]);
 });

@@ -127,8 +127,9 @@ export const LAW_LINES: readonly LawLine[] = [
       'ent_case_powell_v_alabama_1932',
       'ent_case_norris_v_alabama_1935',
       'ent_case_batson_v_kentucky_1986',
-      'ent_law_anti_drug_abuse_act_1986',
-      'ent_law_fair_sentencing_act_2010',
+      'anti-drug-abuse-act-1986',
+      'fair-sentencing-act-2010',
+      'first-step-act-2018',
     ],
   },
   {

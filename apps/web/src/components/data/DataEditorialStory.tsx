@@ -8,7 +8,7 @@
  *   1. Population & Law (1790 to 2020): synchronized year scrubber over live Census counts
  *      paired with the statutory context in force.
  *   2. Housing & Wealth: animated proportional bars in the W.E.B. Du Bois lineage across
- *      1900, 1960, 1968, and 2024 beside the 6.3x SCF net-worth gap and hatched pre-1989 gap.
+ *      1900, 1960, 1970, and 2025 beside the 9.1x SCF net-worth gap and hatched pre-1989 gap.
  *   3. Statute on Paper (21 U.S.C. 841): interactive 1g to 500g rule explorer powered by
  *      `@repo/domain/statistics/statutory-sentencing-rule` (`1986 100:1` vs `2010 18:1`),
  *      explicitly badged `STATUTORY RULE` on a ruled drafting plane.
@@ -51,12 +51,39 @@ type BeatMeta = {
 };
 
 const BEATS: readonly BeatMeta[] = [
-  { id: 'population', step: '01', label: 'Population & Law', icon: faUsers },
-  { id: 'housing', step: '02', label: 'Housing & Wealth', icon: faHouseChimney },
-  { id: 'statute', step: '03', label: '5g vs. 500g Rule', icon: faScaleBalanced },
-  { id: 'scale', step: '04', label: 'Docket & System Scale', icon: faGavel },
-  { id: 'civic', step: '05', label: 'Education, Health & Vote', icon: faHeartPulse },
+  { id: 'population', step: '01', label: 'Population & Migration', icon: faUsers },
+  { id: 'housing', step: '02', label: 'Home & Family Wealth', icon: faHouseChimney },
+  { id: 'statute', step: '03', label: 'Crack vs. Powder Law', icon: faScaleBalanced },
+  { id: 'scale', step: '04', label: 'Who Bore the Sentences', icon: faGavel },
+  { id: 'civic', step: '05', label: 'Classroom, Ballot & Survival', icon: faHeartPulse },
 ];
+
+const POP_COUNTS_BY_DECADE: Readonly<Record<number, number>> = {
+  1790: 757_208,
+  1800: 1_002_037,
+  1810: 1_377_808,
+  1820: 1_771_656,
+  1830: 2_328_642,
+  1840: 2_873_648,
+  1850: 3_638_808,
+  1860: 4_441_830,
+  1870: 4_880_009,
+  1880: 6_580_793,
+  1890: 7_488_676,
+  1900: 8_833_994,
+  1910: 9_827_763,
+  1920: 10_463_131,
+  1930: 11_891_143,
+  1940: 12_865_518,
+  1950: 15_042_286,
+  1960: 18_871_831,
+  1970: 22_580_289,
+  1980: 26_495_025,
+  1990: 29_986_060,
+  2000: 34_658_190,
+  2010: 38_929_319,
+  2020: 41_104_200,
+};
 
 const POP_MILESTONES: readonly {
   readonly year: number;
@@ -65,28 +92,28 @@ const POP_MILESTONES: readonly {
 }[] = [
   {
     year: 1790,
-    label: '1790 Census',
-    law: 'First U.S. Census counts 757k Black residents: 92% enslaved under the Three-Fifths clause.',
+    label: '1790 Founding Census',
+    law: '757,208 Black residents made up 19.3% of the young republic. Roughly 92% (697,681 people) were enslaved and counted at three-fifths to hand slaveholding states extra seats in Congress and the Electoral College.',
   },
   {
     year: 1860,
-    label: '1860 Eve of War',
-    law: '4.44M Black residents; 3.95M enslaved. Free vs. enslaved reporting ends after 1860.',
+    label: '1860 Eve of Civil War',
+    law: '4.44M Black residents (3.95M enslaved). Even after Congress barred the Atlantic slave trade in 1808, natural increase and the forced domestic slave trade expanded bondage across the Cotton South.',
   },
   {
-    year: 1920,
-    label: '1920 Great Migration',
-    law: 'First wave of the Great Migration shifts Black population north and west under Jim Crow.',
+    year: 1910,
+    label: '1910 Jim Crow South',
+    law: 'Forty-five years after Emancipation, 89.0% of Black Americans (8.75M of 9.83M) still lived in the South under sharecropping debt, convict leasing, and disfranchisement constitutions.',
   },
   {
-    year: 1965,
-    label: '1965 Rights Era',
-    law: 'Civil Rights Act (1964) and Voting Rights Act (1965) restore federal enforcement across the South.',
+    year: 1970,
+    label: '1970 Great Migration Transform',
+    law: 'Six million Black southerners moved north and west between 1910 and 1970, cutting the South from 89.0% to 53.0% of Black America and remaking Chicago, New York, Detroit, Philadelphia, and Los Angeles.',
   },
   {
     year: 2020,
-    label: '2020 Census',
-    law: '41.1M Black or African American alone (12.4% of U.S. population); multiracial reporting added in 2000.',
+    label: '2020 Return South & Multiracial Count',
+    law: '41.1M residents reported Black or African American alone (12.4% of the U.S.), with millions more reporting Black in combination since 2000; post-1990 return migration lifted the South back to 57.4%.',
   },
 ];
 
@@ -102,28 +129,28 @@ const HOUSING_SNAPSHOTS: readonly {
     label: '1900 Census',
     black: 21.7,
     white: 49.8,
-    note: 'Thirty-five years after Emancipation, 21.7% of Black households owned their homes vs. 49.8% of White households.',
+    note: 'Thirty-five years after Emancipation, starting from near-zero legal property ownership, Black households had built a 21.7% homeownership rate (vs. 49.8% for White households).',
   },
   {
     year: '1960',
     label: '1960 Pre-FHA Reform',
     black: 38.4,
     white: 64.4,
-    note: 'After three decades of FHA redlining manuals and GI Bill exclusion, the gap stayed 26.0 percentage points.',
+    note: 'Three decades of FHA underwriting manuals and GI Bill administration steered federally insured 30-year mortgages to white suburbs while grading Black neighborhoods ineligible, leaving a 26.0-point gap.',
   },
   {
     year: '1970',
     label: '1970 Post-Fair Housing',
     black: 41.6,
     white: 65.4,
-    note: 'Two years after the Fair Housing Act of 1968 outlawed explicit lending and housing discrimination.',
+    note: 'Two years after the Fair Housing Act of 1968 outlawed explicit discrimination in sales and lending, Black homeownership stood at 41.6% vs. 65.4% for White households.',
   },
   {
     year: '2025',
     label: '2025 Census HVS',
     black: 44.7,
     white: 74.3,
-    note: 'More than half a century after the Fair Housing Act, the homeownership gap stands at 29.6 percentage points.',
+    note: 'Fifty-seven years after the Fair Housing Act, Black homeownership stands at 44.7% vs. 74.3% for White non-Hispanic households, leaving a 29.6-point gap that is wider today than in 1960.',
   },
 ];
 
@@ -170,7 +197,10 @@ export function DataEditorialStory({
 }: {
   readonly model: DataExplorerModel;
   readonly figureCount: number;
-  readonly onSwitchMode?: (mode: 'essay' | 'studio' | 'figures') => void;
+  readonly onSwitchMode?: (
+    mode: 'essay' | 'studio' | 'exhibits' | 'figures',
+    anchorId?: string,
+  ) => void;
 }) {
   const [activeBeat, setActiveBeat] = useState<BeatId>('population');
   const [isPlaying, setIsPlaying] = useState(false);
@@ -403,19 +433,32 @@ export function DataEditorialStory({
               <span>Observed · U.S. Decennial Census (1790-2020)</span>
             </span>
             <h2 id="data-story-heading" className="bs-dstory__title">
-              Every federal census counted Black Americans. What it counted changed with the law.
+              From 757,000 people to 41.1 million across bondage, the Great Migration, and return
+              South.
             </h2>
             <p className="bs-dstory__body">
-              Drag the timeline across 230 years. Before 1865, the Census split Black residents into
-              free and enslaved columns. After 1870, that split vanished from the table, and in 2000
-              the Census added multiracial reporting.
+              A falling share of the U.S. total from 1790 (19.3%) to 1930 (9.7%) does not mean the
+              Black population shrank; it grew 54-fold over 230 years while non-Black immigration
+              expanded the rest of the country faster. Every turn in this count marks a shift in
+              legal status and geography, from enslavement and Jim Crow confinement in the South to
+              six million people moving north and west in the Great Migration.
             </p>
 
             <div className="bs-dstory__kpi-strip">
               <div className="bs-dstory__kpi">
-                <span className="bs-dstory__kpi-label">Selected census</span>
-                <span className="bs-dstory__kpi-val">{nearestPop.year}</span>
-                <span className="bs-dstory__kpi-sub">Nearest decennial count</span>
+                <span className="bs-dstory__kpi-label">{nearestPop.year} Black population</span>
+                <span className="bs-dstory__kpi-val">
+                  {POP_COUNTS_BY_DECADE[nearestPop.year]
+                    ? POP_COUNTS_BY_DECADE[nearestPop.year]! >= 1_000_000
+                      ? `${(POP_COUNTS_BY_DECADE[nearestPop.year]! / 1_000_000).toFixed(2)}M`
+                      : `${Math.round(POP_COUNTS_BY_DECADE[nearestPop.year]! / 1_000)}k`
+                    : String(nearestPop.year)}
+                </span>
+                <span className="bs-dstory__kpi-sub">
+                  {POP_COUNTS_BY_DECADE[nearestPop.year]
+                    ? `${POP_COUNTS_BY_DECADE[nearestPop.year]!.toLocaleString('en-US')} enumerated`
+                    : 'Decennial count'}
+                </span>
               </div>
               <div className="bs-dstory__kpi">
                 <span className="bs-dstory__kpi-label">Black share of U.S.</span>
@@ -424,8 +467,10 @@ export function DataEditorialStory({
                 </span>
                 <span className="bs-dstory__kpi-sub">
                   {typeof nearestPop.enslaved === 'number'
-                    ? `${nearestPop.enslaved.toFixed(1)}% of U.S. enslaved`
-                    : 'All residents counted free'}
+                    ? `${nearestPop.enslaved.toFixed(1)}% of U.S. total enslaved`
+                    : nearestPop.year >= 2000
+                      ? 'Black alone (multiracial added 2000)'
+                      : 'Post-Emancipation enumeration'}
                 </span>
               </div>
             </div>
@@ -440,6 +485,19 @@ export function DataEditorialStory({
                 <strong>{popLawNote.label}:</strong> {popLawNote.law}
               </div>
             </div>
+
+            {onSwitchMode ? (
+              <div>
+                <button
+                  type="button"
+                  className="bs-dstory__ctrl-btn"
+                  onClick={() => onSwitchMode('exhibits', 'great-migration')}
+                >
+                  <span>Inspect Great Migration regional &amp; farm exhibit</span>
+                  <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
 
             <p className="bs-dstory__source-line">
               Source: U.S. Census Bureau Decennial Historical Population Tables (Figure D-01).
@@ -556,7 +614,7 @@ export function DataEditorialStory({
                 />
               </g>
 
-              {[1790, 1860, 1920, 1965, 2020].map((yr) => (
+              {[1790, 1860, 1910, 1970, 2020].map((yr) => (
                 <text
                   key={yr}
                   x={popX(yr)}
@@ -614,12 +672,16 @@ export function DataEditorialStory({
               <span>Observed · Census HVS &amp; Federal Reserve SCF</span>
             </span>
             <h2 id="data-story-heading" className="bs-dstory__title">
-              Homeownership doubled after 1900, yet the racial gap is wider today than in 1960.
+              Black homeownership doubled after 1900, yet the racial gap is wider today than before
+              the 1968 Fair Housing Act.
             </h2>
             <p className="bs-dstory__body">
-              {housingSnap.note} Step across the four federal benchmarks to see how housing
-              ownership compounds directly into household wealth, where median White net worth
-              stands at 6.3 times median Black net worth.
+              {housingSnap.note} Because home equity is how most American households build and pass
+              down generational security, locked-out homeownership compounds directly into family
+              wealth. In 2025, median Black family net worth ($36,420) stands at 11 cents per dollar
+              of White median family net worth ($332,120, a 9.1x gap), while mortgage lenders in
+              2023 still denied Black home-purchase applicants at 2.5 times the White rate (17.1%
+              vs. 6.8%).
             </p>
 
             <div className="bs-dstory__kpi-strip">
@@ -640,8 +702,9 @@ export function DataEditorialStory({
             </div>
 
             <p className="bs-dstory__source-line">
-              Sources: U.S. Census Historical Housing Tables &amp; HVS (Figure D-12); Federal
-              Reserve Survey of Consumer Finances 1989-2022 (Figure D-09).
+              Sources: U.S. Census Historical Housing Tables &amp; HVS (Figure D-12); CFPB HMDA
+              Table 4A (Figure D-11); Federal Reserve Survey of Consumer Finances 1989-2025 (Figure
+              D-08).
             </p>
           </div>
 
@@ -732,13 +795,18 @@ export function DataEditorialStory({
               <span>Statutory Rule · 21 U.S.C. 841(b)(1)</span>
             </span>
             <h2 id="data-story-heading" className="bs-dstory__title">
-              Five grams vs. five hundred grams: what Congress wrote into federal sentencing law.
+              Two pennies of crack and half a kilogram of powder triggered the same 5-year federal
+              prison floor for one chemical drug.
             </h2>
             <p className="bs-dstory__body">
-              Under the Anti-Drug Abuse Act of 1986, 5 grams of crack cocaine triggered the same
-              5-year federal mandatory minimum as 500 grams of powder cocaine (100:1). In 2010, the
-              Fair Sentencing Act raised the crack trigger to 28 grams (18:1) while leaving powder
-              at 500 grams. Drag the gram slider to compare the statutory floor on paper.
+              Crack cocaine (cocaine base) and powder cocaine (cocaine hydrochloride) are two forms
+              of the exact same drug. In 1986, Congress attached a 5-year mandatory federal prison
+              term with no parole to 5 grams of crack, roughly two pennies in weight and a retail
+              street amount policed heavily in Black urban neighborhoods, while requiring 500 grams
+              (half a kilogram, a wholesale stash) of powder cocaine for that same 5-year floor. In
+              2010, Congress cut 100:1 to 18:1 (28g vs. 500g) rather than 1:1, and pre-2010
+              prisoners waited eight more years until the 2018 First Step Act for retroactive
+              relief.
             </p>
 
             <div className="bs-dstory__law-callout">
@@ -748,11 +816,25 @@ export function DataEditorialStory({
                 aria-hidden="true"
               />
               <div>
-                <strong>Statute on paper, not observed receipt:</strong> This calculator computes
-                only the baseline first-offense statutory floor. Actual sentencing depends on
-                Guidelines, safety-valve relief, charging discretion, and state courts.
+                <strong>What the statute fixed on paper:</strong> These thresholds set the baseline
+                first-offense federal mandatory floor before enhancements or safety-valve relief.
+                Chapter 04 shows who actually stood in the dock under these rules and how state
+                prisons compare.
               </div>
             </div>
+
+            {onSwitchMode ? (
+              <div>
+                <button
+                  type="button"
+                  className="bs-dstory__ctrl-btn"
+                  onClick={() => onSwitchMode('exhibits', 'cocaine-sentencing')}
+                >
+                  <span>Inspect Cocaine Thresholds &amp; State Prison Scale exhibit</span>
+                  <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
 
             <p className="bs-dstory__source-line">
               Sources: Pub. L. 99-570 (100 Stat. 3207); Pub. L. 111-220 (124 Stat. 2372); Pub. L.
@@ -895,13 +977,13 @@ export function DataEditorialStory({
             </span>
             <h2 id="data-story-heading" className="bs-dstory__title">
               {scaleMode === 'docket'
-                ? 'Federal crack sentences narrowed, while 73% to 82.6% of defendants remained Black.'
-                : 'Zoom out: federal prisons hold 12% of America’s prisoners. State prisons hold 88%.'}
+                ? 'Four in five federal crack defendants were Black, and ounce-level crack cases still draw wholesale-powder prison time.'
+                : 'Federal crack reform left most imprisoned Black families untouched because state prisons hold 88% of custody.'}
             </h2>
             <p className="bs-dstory__body">
               {scaleMode === 'docket'
-                ? 'Watch the 100 units map onto 100 federal crack trafficking defendants. Average crack sentences fell from 96 months (FY2013) to 60 months (FY2023), then rose to 70 months (FY2025). Switch to System Scale to see how federal cases fit inside the national prison system.'
-                : 'In 2023, state prisons held 405 sentenced adults per 100,000 U.S. adults vs. 54 in federal prisons. Adult Black imprisonment fell 33% from 2013 to 2023 (1,818 to 1,218 per 100k), yet stayed 5.27 times the White adult rate (231).'}
+                ? 'Across USSC records from FY2016 through FY2025, Black defendants made up 73.0% to 82.6% of sentenced federal crack-trafficking cases, roughly six times the Black share of the U.S. population. Post-2014 monthly averages look close (70 months for crack vs. 68 months for powder in FY2025) only because an 18:1 law still gives ounce-level crack defendants (28g = 5-year floor) the same mandatory prison exposure as half-kilogram (500g) powder traffickers.'
+                : 'Federal courts hold 12% of U.S. prisoners. Nearly nine in ten imprisoned Black Americans (88.1%, or 426,601 people in 2023 vs. 57,542 in federal prison) sit in state prisons under county felony filings, repeat-offender statutes, and state drug codes. Adult Black imprisonment fell 33% from 2013 to 2023 (1,818 to 1,218 per 100k), yet stayed 5.27 times the White adult rate (231), leaving more than 1 in every 85 Black adults in prison nationwide.'}
             </p>
 
             <div className="bs-dstory__gap-banner">
@@ -1078,17 +1160,17 @@ export function DataEditorialStory({
             </span>
             <h2 id="data-story-heading" className="bs-dstory__title">
               {civicLens === 'congress'
-                ? 'Zero Black members of Congress for 28 years, then a climb to 71 in 2025.'
+                ? 'Reconstruction voters elected 8 Black Members of Congress by 1875; Jim Crow erased that count to zero for 28 years.'
                 : civicLens === 'education'
-                  ? 'High school completion closed from 18.4 points apart in 1940 to 4.2 points today.'
-                  : 'Black maternal mortality stood at 50.3 per 100,000 live births in 2023: 3.5x the White rate.'}
+                  ? 'Shut out of funded Jim Crow high schools in 1940, Black adults closed an 18.4-point diploma gap down to 4.2 points.'
+                  : 'Credentials and income have not bought equal safety in childbirth, where Black maternal mortality runs 3.5x the White rate.'}
             </h2>
             <p className="bs-dstory__body">
               {civicLens === 'congress'
-                ? 'Reconstruction brought Black legislators to Congress in 1869, before disenfranchisement reduced that count to zero across the 57th through 70th Congresses (1901 to 1929). Representation rebuilt steadily after the 1965 Voting Rights Act to 71 members in the 119th Congress.'
+                ? 'Violent intimidation, poll taxes, and literacy tests eliminated Black representation across 14 consecutive Congresses from 1901 to 1929. Once the 1965 Voting Rights Act put federal examiners on the ground, Southern voter registration jumped within two years and Black representation rebuilt to 71 members in 2025.'
                 : civicLens === 'education'
-                  ? 'In 1940, only 7.7% of Black adults age 25+ held a high school diploma (vs. 26.1% White). By 2023, Black high school completion reached 91.3% (vs. 95.5%), and Bachelor’s attainment rose from 1.3% to 29.0% (vs. 42.3%).'
-                  : 'CDC/NCHS recorded 50.3 maternal deaths per 100,000 live births among Black non-Hispanic women in 2023 vs. 14.5 among White non-Hispanic women. NCHS restarted this national series in 2018 after all states adopted the pregnancy checkbox.'}
+                  ? 'In 1940, when much of the Jim Crow South refused to fund public Black high schools, 7.7% of Black adults age 25+ held a diploma (vs. 26.1% White). After desegregation litigation and Title VI enforcement, Black high school completion reached 91.3% in 2023 (vs. 95.5% White) and college attainment climbed from 1.3% to 29.0%, showing how quickly educational gaps narrowed once classrooms opened.'
+                  : 'CDC/NCHS recorded 50.3 maternal deaths per 100,000 live births among Black non-Hispanic women in 2023 compared with 14.5 among White non-Hispanic women (peaking at 69.9 during COVID-19 in 2021). Even as Black life expectancy rose more than 40 years since 1900, Black maternal and infant mortality remain more than double White rates.'}
             </p>
             <p className="bs-dstory__source-line">
               {civicLens === 'congress'
@@ -1378,6 +1460,14 @@ export function DataEditorialStory({
         <div className="bs-dstory__jump-links">
           {onSwitchMode ? (
             <>
+              <button
+                type="button"
+                className="bs-dstory__ctrl-btn"
+                onClick={() => onSwitchMode('exhibits')}
+              >
+                <span>Open Evidence Exhibits</span>
+                <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 className="bs-dstory__ctrl-btn"

@@ -161,3 +161,25 @@ test('Census CPS A-1 and BJS Table 6 primary series back voting and national imp
     mass.artifacts.some((artifact) => artifact.artifactId === 'art_bjs_prisoners_2020_tables_zip'),
   );
 });
+
+test('Q11 school segregation uses primary federal NCES Table 104.10 observations rather than secondary chartbook laundering', () => {
+  const school = RESEARCHED_THEME_IMPACT_PACKETS.find((packet) => packet.questionId === 'Q11');
+  assert.ok(school);
+  const black2023 = school.observations.find(
+    (row) =>
+      row.metricId === 'nces-ba-plus-share-black-adults25-nation' && row.referencePeriod === '2023',
+  );
+  const white2023 = school.observations.find(
+    (row) =>
+      row.metricId === 'nces-ba-plus-share-white-adults25-nation' && row.referencePeriod === '2023',
+  );
+  assert.equal(black2023?.estimate, 29.0);
+  assert.equal(white2023?.estimate, 42.3);
+  assert.equal(black2023?.provenance.source, 'nces-digest-education-statistics');
+  assert.ok(
+    school.observations.every(
+      (row) => row.provenance.source !== 'epi-racial-disparities-chartbook',
+    ),
+  );
+  assert.doesNotMatch(school.summary, /\u2014/);
+});

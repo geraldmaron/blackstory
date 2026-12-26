@@ -207,7 +207,7 @@ export function gapTrendReading({ rows, extra }: SeriesData): string | undefined
   const before = gap(first);
   const after = gap(last);
   if (before === undefined || after === undefined || before === after) return undefined;
-  return `The gap has ${after > before ? 'widened' : 'narrowed'} in dollars since ${first.period}`;
+  return `The gap has ${after > before ? 'widened' : 'narrowed'} in dollars since ${first.period}, from ${formatDataPageValue(Math.round(before), 'usd')} to ${formatDataPageValue(Math.round(after), 'usd')}`;
 }
 
 function seriesFigure(spec: {
@@ -420,7 +420,7 @@ export const D16 = seriesFigure({
     const span = ends(data, 'crack', 'powder');
     const months = (end: End) => `${tenth(end.a)} months for crack and ${tenth(end.b)} for powder`;
     return span
-      ? `Federal sentences (unadjusted for drug weight) averaged ${months(span.first)} in ${span.first.period}; in ${span.last.period}, ${months(span.last)}`
+      ? `Federal cocaine sentences (unadjusted for drug weight) averaged ${months(span.first)} in ${span.first.period} and ${months(span.last)} in ${span.last.period}, under an 18-to-1 statute where an ounce of crack draws half-kilogram powder exposure in a predominantly Black crack docket`
       : undefined;
   },
 });
@@ -630,6 +630,27 @@ export const D31 = seriesFigure({
   pick: (bundle) => bundle.blackMembersOfCongress,
   form: 'lines',
   headline: (data) => {
+    const id = data.extra.series[0]?.id;
+    if (id !== undefined) {
+      const byPeriod = new Map(data.rows.map((r) => [r.period, r.values[id]]));
+      const p1869 = byPeriod.get('1869');
+      const p1875 = byPeriod.get('1875');
+      const p1901 = byPeriod.get('1901');
+      const p1927 = byPeriod.get('1927');
+      const last = data.rows.at(-1);
+      const lastVal = last ? last.values[id] : undefined;
+      if (
+        p1869 !== undefined &&
+        p1875 !== undefined &&
+        p1901 === 0 &&
+        p1927 === 0 &&
+        last &&
+        lastVal !== undefined
+      ) {
+        const said = (value: number) => formatDataPageValue(value, data.extra.unit);
+        return `Black Members of Congress rose from ${said(p1869)} in 1869 to ${said(p1875)} during Reconstruction, fell to 0 from 1901 to 1929 under Jim Crow disfranchisement, and reached ${said(lastVal)} in ${last.period}`;
+      }
+    }
     const span = singleSeriesEnds(data);
     if (!span) return undefined;
     const said = (value: number) => formatDataPageValue(value, span.unit);

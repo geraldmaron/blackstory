@@ -125,37 +125,11 @@ function derived(input: {
   };
 }
 
-/** EPI chartbook figures: synthesis hashes, not warehouse primary fetches. */
-function epiObservation(input: {
-  readonly metricId: string;
-  readonly estimate: number;
-  readonly unit: string;
-  readonly referencePeriod: string;
-  readonly humanCitation: string;
-  readonly label: string;
-  readonly sourceUrl?: string;
-}): ThemeImpactPacketObservation {
-  const contentHash = sha256Json({
-    source: 'epi-racial-disparities-chartbook',
-    metricId: input.metricId,
-    referencePeriod: input.referencePeriod,
-    estimate: input.estimate,
-    unit: input.unit,
-  }).digest;
-  return observation({
-    metricId: input.metricId,
-    estimate: input.estimate,
-    unit: input.unit,
-    referencePeriod: input.referencePeriod,
-    source: 'epi-racial-disparities-chartbook',
-    sourceUrl: input.sourceUrl ?? EPI_CHARTBOOK_URL,
-    retrievedAt: EPI_RETRIEVED,
-    contentHash,
-    humanCitation: input.humanCitation,
-    label: input.label,
-    jurisdictionId: NATION,
-  });
-}
+const NCES_DIGEST_104_10_URL = 'https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp';
+const NCES_DIGEST_104_10_RETRIEVED = '2026-07-24T05:02:00.000Z';
+/** SHA-256 of packages/ops-data/fixtures/reference-indicators/nces-educational-attainment-by-race-1940-2023.csv. */
+const NCES_DIGEST_104_10_CONTENT_HASH =
+  'f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd';
 
 const ACS_RETRIEVED = '2026-07-22T03:05:50.014Z';
 const ACS_URL = 'https://www.census.gov/programs-surveys/acs';
@@ -190,7 +164,6 @@ const EJI_RETRIEVED = '2026-07-22T22:44:24.642Z';
 const EJI_URL = 'https://www.atsdr.cdc.gov/placeandhealth/eji/eji-data-download.html';
 const TRI_RETRIEVED = '2026-07-22T22:44:24.649Z';
 const TRI_URL = 'https://www.epa.gov/toxics-release-inventory-tri-program';
-const EPI_RETRIEVED = '2026-07-24T04:44:00.000Z';
 const EPI_CHARTBOOK_URL = 'https://www.epi.org/anti-racist-policy-research/disparities-chartbook';
 /** SHA-256 of the local text extract of EPI report epi.org/270707 (updated Nov 2024). */
 const EPI_EXTRACT_CONTENT_HASH = '2d1cc9513cb8f759c65739cee47fc99a230f225ba56c71b2b1d83d8b4414e5f6';
@@ -1643,6 +1616,20 @@ const EPI_CHARTBOOK_ARTIFACT = artifact({
     'Chart endpoints and published narrative figures only. Prefer the cited federal primary tables (CPS A-1; BJS Prisoners Table 6) for year-by-year instruments.',
 });
 
+const NCES_DIGEST_104_10_ARTIFACT = artifact({
+  artifactId: 'art_nces_digest_2023_table_104_10',
+  artifactClass: 'primary_government_document',
+  title: 'Digest of Education Statistics 2023, Table 104.10',
+  citation:
+    'National Center for Education Statistics, Digest of Education Statistics 2023, Table 104.10: Rates of high school completion and bachelor’s degree attainment among persons age 25 and over, by race/ethnicity and sex, selected years, 1910 through 2023 (Census Decennial and Current Population Survey).',
+  source: 'nces-digest-education-statistics',
+  sourceUrl: NCES_DIGEST_104_10_URL,
+  contentHash: NCES_DIGEST_104_10_CONTENT_HASH,
+  dated: '2023',
+  summary:
+    'Federal attainment series for adults age 25+. Prior to 1992, Census recorded four or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.',
+});
+
 const CPS_A1_ARTIFACT = artifact({
   artifactId: 'art_census_cps_a1_voting_historical',
   artifactClass: 'primary_government_document',
@@ -1942,24 +1929,62 @@ const cpsTurnoutNational = CPS_A1_PRESIDENTIAL.flatMap(
   },
 );
 
-const epiEducationNational = [
-  epiObservation({
-    metricId: 'acs-ba-plus-share-black-men-nation',
-    estimate: 30.5,
+const ncesEducationNational = [
+  observation({
+    metricId: 'nces-ba-plus-share-black-adults25-nation',
+    estimate: 1.3,
     unit: 'percent',
-    referencePeriod: '2023',
+    referencePeriod: '1940',
+    source: 'nces-digest-education-statistics',
+    sourceUrl: NCES_DIGEST_104_10_URL,
+    retrievedAt: NCES_DIGEST_104_10_RETRIEVED,
+    contentHash: NCES_DIGEST_104_10_CONTENT_HASH,
     humanCitation:
-      'EPI Racial Disparities Chartbook Chart 5 (ACS 2023): bachelor’s or advanced degree share among Black men aged 25+, United States (college 22.1% + advanced 8.4%).',
-    label: 'Black men with bachelor’s or higher, United States',
+      'NCES Digest of Education Statistics 2023, Table 104.10 (Decennial Census 1940): adults aged 25+ completing four or more years of college, Black (includes Hispanic origin in pre-2003 tabulations), United States.',
+    label: 'Black adults 25+ with 4+ years of college, United States (1940)',
+    jurisdictionId: NATION,
   }),
-  epiObservation({
-    metricId: 'acs-ba-plus-share-white-men-nation',
-    estimate: 47.6,
+  observation({
+    metricId: 'nces-ba-plus-share-white-adults25-nation',
+    estimate: 4.9,
+    unit: 'percent',
+    referencePeriod: '1940',
+    source: 'nces-digest-education-statistics',
+    sourceUrl: NCES_DIGEST_104_10_URL,
+    retrievedAt: NCES_DIGEST_104_10_RETRIEVED,
+    contentHash: NCES_DIGEST_104_10_CONTENT_HASH,
+    humanCitation:
+      'NCES Digest of Education Statistics 2023, Table 104.10 (Decennial Census 1940): adults aged 25+ completing four or more years of college, White (includes Hispanic origin in pre-2003 tabulations), United States.',
+    label: 'White adults 25+ with 4+ years of college, United States (1940)',
+    jurisdictionId: NATION,
+  }),
+  observation({
+    metricId: 'nces-ba-plus-share-black-adults25-nation',
+    estimate: 29.0,
     unit: 'percent',
     referencePeriod: '2023',
+    source: 'nces-digest-education-statistics',
+    sourceUrl: NCES_DIGEST_104_10_URL,
+    retrievedAt: NCES_DIGEST_104_10_RETRIEVED,
+    contentHash: NCES_DIGEST_104_10_CONTENT_HASH,
     humanCitation:
-      'EPI Racial Disparities Chartbook Chart 5 (ACS 2023): bachelor’s or advanced degree share among White men aged 25+, United States (college 32.6% + advanced 15.0%).',
-    label: 'White men with bachelor’s or higher, United States',
+      'NCES Digest of Education Statistics 2023, Table 104.10 (Census CPS 2023): bachelor’s degree or higher share among Black non-Hispanic adults aged 25+, United States.',
+    label: 'Black adults 25+ with bachelor’s or higher, United States (2023)',
+    jurisdictionId: NATION,
+  }),
+  observation({
+    metricId: 'nces-ba-plus-share-white-adults25-nation',
+    estimate: 42.3,
+    unit: 'percent',
+    referencePeriod: '2023',
+    source: 'nces-digest-education-statistics',
+    sourceUrl: NCES_DIGEST_104_10_URL,
+    retrievedAt: NCES_DIGEST_104_10_RETRIEVED,
+    contentHash: NCES_DIGEST_104_10_CONTENT_HASH,
+    humanCitation:
+      'NCES Digest of Education Statistics 2023, Table 104.10 (Census CPS 2023): bachelor’s degree or higher share among White non-Hispanic adults aged 25+, United States.',
+    label: 'White adults 25+ with bachelor’s or higher, United States (2023)',
+    jurisdictionId: NATION,
   }),
 ] as const;
 
@@ -2029,7 +2054,7 @@ const METHOD_URBAN_RENEWAL =
 const METHOD_ENVIRONMENT =
   'Ecological, county-level descriptive comparison. CDC EJI environmental-burden scores, EPA TRI facility counts, and ACS Black population share measure different constructs; none is an individual exposure or a causal estimate.';
 const METHOD_SCHOOL =
-  'Residential segregation sits beside attainment and the desegregation record. Cook County is one metro reading; EPI Chart 5 (ACS 2023) supplies national BA+ context for men aged 25+. School-finance and CRDC discipline series are not yet loaded, so the arc writes through that missing classroom segment without inventing rates. Juxtaposition is not causation.';
+  "Residential segregation sits beside attainment and the desegregation record. Cook County is one metro reading; NCES Digest of Education Statistics Table 104.10 (Decennial Census and CPS, 1940 to 2023) supplies national four-year college and bachelor's-or-higher context for adults aged 25+, with the 1992 degree-definition and 2003 Hispanic-origin seams labeled. School-finance and CRDC discipline series are not yet loaded, so the arc writes through that missing classroom segment without inventing rates. Juxtaposition is not causation.";
 const METHOD_VOTING =
   'Franchise statutes supply the enforcement timeline. Census CPS Historical Reported Voting Rates Table A-1 is the continuous national citizen-turnout spine for presidential years 1992 through 2020; the published workbook ends at 2020, and that endpoint is named in the beat. State voting-policy indexes (Voting Rights Lab; MIT Election Lab returns) remain cite-first until redistribution terms allow warehouse load.';
 
@@ -2360,7 +2385,7 @@ export const RESEARCHED_THEME_IMPACT_PACKETS: readonly ThemeImpactPacket[] = [
     themeId: 'school_segregation',
     title: 'From segregated streets to school opportunity',
     summary:
-      'Neighborhood lines become classroom lines. Banaji, Fiske, and Massey treat residential segregation as the linchpin that carries unequal school resources. In the Cook County metro reading, NHGIS shows Black population share moving from 20.9% in 1970 to 25.0% in 2010; ACS 2020–2024 continues that county spine at 22.2%, while 26.8% of Black adults 25+ held a bachelor’s degree or higher in that ACS window. Nationally, EPI Chart 5 (ACS 2023) places bachelor’s-or-higher shares for men aged 25+ at 30.5% Black and 47.6% White. Brown v. Board and later desegregation rulings supply the legal timeline. District discipline and school-finance series are still unloaded, so the arc links housing to attainment without inventing a classroom causal model or a CRDC rate.',
+      'Neighborhood lines become classroom lines. Banaji, Fiske, and Massey treat residential segregation as the linchpin that carries unequal school resources. In the Cook County metro reading, NHGIS shows Black population share moving from 20.9% in 1970 to 25.0% in 2010; ACS 2020 to 2024 continues that county spine at 22.2%, while 26.8% of Black adults 25+ held a bachelor’s degree or higher in that ACS window. Nationally, NCES Digest of Education Statistics Table 104.10 (Census Decennial and CPS) records adults aged 25+ with four-year college or bachelor’s-or-higher attainment rising from 1.3% Black and 4.9% White in 1940 to 29.0% Black and 42.3% White in 2023 (note the 1992 degree-definition and 2003 Hispanic-origin seams). Brown v. Board and later desegregation rulings supply the legal timeline. District discipline and school-finance series are still unloaded, so the arc links housing to attainment without inventing a classroom causal model or a CRDC rate.',
     policyEras: ['desegregation_era', 'post_busing'],
     geography: {
       geographyType: 'county',
@@ -2374,11 +2399,11 @@ export const RESEARCHED_THEME_IMPACT_PACKETS: readonly ThemeImpactPacket[] = [
       ACS.blackShare,
       ACS.blackBaAttainment,
       ...nhgisBlackShare,
-      ...epiEducationNational,
+      ...ncesEducationNational,
     ],
     artifacts: [
       REDLINING_ARTIFACTS.banaji,
-      EPI_CHARTBOOK_ARTIFACT,
+      NCES_DIGEST_104_10_ARTIFACT,
       artifact({
         artifactId: 'art_brown_v_board_oyez',
         artifactClass: 'primary_government_document',
@@ -2518,7 +2543,7 @@ export const THEME_RESEARCH_ADJUDICATION = [
     decision: 'retain',
     publicTitle: 'School segregation & opportunity',
     rationale:
-      'Massey’s segregation-to-schools linchpin, Brown/CRA timeline, Cook County attainment, and EPI Chart 5 national BA+ shares support the first education packet; CRDC and school-finance metrics stay gap-labeled until ingest.',
+      'Massey’s segregation-to-schools linchpin, Brown/CRA timeline, Cook County attainment, and primary NCES Digest Table 104.10 national BA+ shares (1940 and 2023) support the first education packet; CRDC and school-finance metrics stay gap-labeled until ingest.',
   },
   {
     themeId: 'voting_rights',

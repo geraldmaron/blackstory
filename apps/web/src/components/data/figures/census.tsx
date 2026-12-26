@@ -96,9 +96,11 @@ export const D01 = defineFigure<TimelineRow>({
   title: 'Black share of the U.S. population at each census, 1790 to 2020',
   basis: '1790 to 2020, each census',
   limits:
-    'The Black share of the total U.S. population in each census. The plain chart’s axis starts ' +
-    'at zero. The 1870 census is a known Southern undercount. The census changed the category it ' +
-    'counted under several times; Numbers lists the category for each year.',
+    'A falling national share from 1790 to 1930 reflects faster non-Black immigration rather ' +
+    'than a shrinking Black population, which grew 54-fold from 757,208 people in 1790 to 41.1 ' +
+    'million Black-alone residents in 2020. The plain chart’s axis starts at zero. The 1870 ' +
+    'census is a known Southern undercount, and the census changed the category it counted under ' +
+    'several times; Numbers lists the category for each year.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const counted = rows.filter((row) => shareOfTotal(row) !== null);
@@ -211,10 +213,11 @@ export const D02 = defineFigure<TimelineRow>({
   title: 'Free and enslaved shares of the Black population at each census, 1790 to 1860',
   basis: '1790 to 1860, each census',
   limits:
-    'Free and enslaved people as each census counted them, as shares of the two added together. ' +
-    'The census counted them apart only through 1860, the last census before emancipation. How ' +
-    'the census classed people varied from one census to the next. This figure shows shares; ' +
-    'the counts are in Numbers.',
+    'Through 1860, roughly nine in ten Black Americans were held in slavery and counted at ' +
+    'three-fifths for Congressional apportionment while denied citizenship and individual names ' +
+    'on the main census schedule. Free and enslaved people are shown as shares of the two added ' +
+    'together through 1860, the last census before emancipation. How the census classed people ' +
+    'varied from one census to the next; the headcounts are in Numbers.',
   loadRows: () => timelineRows(splitSpan),
   headline: ({ rows }) => {
     const shares = rows.flatMap((row) => {
@@ -337,10 +340,12 @@ export const D03 = defineFigure<TimelineRow>({
   title: 'Black population at each census, 1790 to 2020',
   basis: '1790 to 2020, each census',
   limits:
-    'Enslaved and free counts are stacked for 1790 to 1860; together they are the Black ' +
-    'total. From 1870 the census gives one Black total. From 2000 the count is “Black alone,” ' +
-    'when people could mark more than one race, so counts before and after are not a perfect ' +
-    'match. The 1870 count is a known Southern undercount.',
+    'Across 230 years, the Black population grew from 757,208 people in 1790 (92.1% enslaved) to ' +
+    '41.1 million Black-alone residents in 2020, reshaping the South after emancipation and ' +
+    'northern and western cities during the Great Migration. Enslaved and free counts are stacked ' +
+    'for 1790 to 1860; from 1870 the census gives one Black total, and from 2000 the count is ' +
+    '“Black alone,” when people could mark more than one race. The 1870 count is a known Southern ' +
+    'undercount.',
   loadRows: () => timelineRows((rows) => rows),
   headline: ({ rows }) => {
     const first = rows[0]!;
@@ -483,9 +488,10 @@ export const D05 = defineFigure<StateShiftBarRow>({
   title: `Where the Black population rose or fell, ${SHIFT.from} to ${SHIFT.to}`,
   basis: `${SHIFT.from} to ${SHIFT.to}`,
   limits:
-    `The states and territories with the largest gains and losses in Black population between ` +
-    `${SHIFT.from} and ${SHIFT.to}, sorted from largest gain to largest loss. Share change, in ` +
-    `the table, is percentage points of each state’s total population.`,
+    `Return migration to Southern metropolitan areas and departures from high-cost northern and ` +
+    `western states shaped the largest gains and losses in Black population between ${SHIFT.from} ` +
+    `and ${SHIFT.to}, sorted from largest gain to largest loss. Share change, in the table, is ` +
+    `percentage points of each state’s total population.`,
   loadRows: async () => {
     const [timeline, changes] = await Promise.all([
       loadTimeline(),

@@ -90,17 +90,33 @@ export function mergeStagedSnapshots(
 function sourceFor(snapshots: readonly LegalSnapshotDocument[]): LegalCatalogSource {
   const explainers = new Map<string, ExplainerOf>();
   for (const snapshot of snapshots) {
-    const explainer = (snapshot as { explainer?: ExplainerOf }).explainer;
+    const explainer =
+      (snapshot as { explainer?: ExplainerOf }).explainer ??
+      getLegalCatalogEntry(snapshot.id)?.explainer;
     if (explainer) explainers.set(snapshot.id, explainer);
   }
   return { snapshots, explainerFor: (snapshotId) => explainers.get(snapshotId) };
+}
+
+/**
+ * Overlays curated seed snapshots not yet present in the active release's `release_legal_snapshots`
+ * rows while preserving every released snapshot payload verbatim.
+ */
+export function overlayMissingSeedSnapshots(
+  released: readonly LegalSnapshotDocument[],
+  seed: readonly LegalSnapshotDocument[] = listLegalSnapshots(),
+): readonly LegalSnapshotDocument[] {
+  const releasedIds = new Set(released.map((doc) => doc.id));
+  const releasedSlugs = new Set(released.map((doc) => doc.slug));
+  const missing = seed.filter((doc) => !releasedIds.has(doc.id) && !releasedSlugs.has(doc.slug));
+  return missing.length > 0 ? [...released, ...missing] : released;
 }
 
 export async function loadLegalCatalog(): Promise<LegalCatalogSource> {
   try {
     const payloads = await listReleaseLegalSnapshotsCached();
     const snapshots = mergeStagedSnapshots(payloads, readStagedSnapshots());
-    if (snapshots.length > 0) return sourceFor(snapshots);
+    if (snapshots.length > 0) return sourceFor(overlayMissingSeedSnapshots(snapshots));
   } catch {
     // Fall back to the curated seed when postgres is unavailable or the payload is invalid.
   }

@@ -47,9 +47,10 @@ export type DoiResolutionResult =
     }
   | { readonly outcome: 'unresolved'; readonly doi: string; readonly reason: string };
 
-/** Case/punctuation-insensitive comparison: strips everything but letters/digits, lowercases. */
+/** Case/punctuation-insensitive comparison: strips inline HTML/JATS tags (e.g. Crossref `<sup>*</sup>`), then keeps letters/digits. */
 function normalizeForCompare(value: string): string {
   return value
+    .replace(/<[^>]+>/g, ' ')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[^a-z0-9]+/g, ' ')

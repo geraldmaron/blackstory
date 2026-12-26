@@ -159,6 +159,11 @@
       "types": "./dist/statistics/statutory-sentencing-rule.d.ts",
       "import": "./dist/statistics/statutory-sentencing-rule.js"
     },
+    "./statistics/study-scope-guard": {
+      "development": "./src/statistics/study-scope-guard.ts",
+      "types": "./dist/statistics/study-scope-guard.d.ts",
+      "import": "./dist/statistics/study-scope-guard.js"
+    },
     "./juxtaposition": {
       "development": "./src/juxtaposition.ts",
       "types": "./dist/juxtaposition.d.ts",

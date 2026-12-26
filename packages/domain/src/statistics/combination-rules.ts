@@ -4,7 +4,12 @@
  * module performs no geometry intersection. Never join different tract vintages without a
  * crosswalk.
  */
-import type { StatisticalObservation } from './types.js';
+import type {
+  PriceBasis,
+  RaceUniverseLabel,
+  ReportingCaveat,
+  StatisticalObservation,
+} from './types.js';
 
 export type JurisdictionDisjointnessInput = {
   /** Caller-supplied predicate; wins over `knownDisjointPairs` when both are given. */
@@ -74,6 +79,16 @@ export function validateSafeSummation(
       `boundary version mismatch: "${a.boundaryVersion}" vs "${b.boundaryVersion}" — a crosswalk is required before combining across boundary versions`,
     );
   }
+  if ((a.regimeId ?? null) !== (b.regimeId ?? null)) {
+    reasons.push(
+      `measurement regime mismatch: "${a.regimeId ?? 'unspecified'}" vs "${b.regimeId ?? 'unspecified'}"`,
+    );
+  }
+  if ((a.reportingCaveat ?? null) !== (b.reportingCaveat ?? null)) {
+    reasons.push(
+      `reporting caveat mismatch: "${a.reportingCaveat ?? 'none'}" vs "${b.reportingCaveat ?? 'none'}"`,
+    );
+  }
   if (!jurisdictionsAreDisjoint(a.jurisdictionId, b.jurisdictionId, disjointness)) {
     reasons.push(
       `jurisdictions "${a.jurisdictionId}" and "${b.jurisdictionId}" are not known to be disjoint`,
@@ -120,7 +135,81 @@ export type GrowthObservationInput = {
   readonly estimate: number;
   /** ACS-style margin of error at a fixed confidence level (90% by Census convention). */
   readonly marginOfError?: number;
+  /** Optional comparability metadata; when present on either endpoint, must match. */
+  readonly regimeId?: string;
+  readonly raceUniverseLabel?: RaceUniverseLabel;
+  readonly unitOfAnalysis?: string;
+  readonly priceBasis?: PriceBasis;
+  readonly stratumKey?: string;
+  readonly reportingCaveat?: ReportingCaveat;
 };
+
+export type GrowthComparabilityCheck = {
+  readonly comparable: boolean;
+  readonly reasons: readonly string[];
+};
+
+/**
+ * Verifies that two longitudinal observations share the same measurement regime, race universe,
+ * unit of analysis, price basis, conditioning stratum, and reporting caveat before computing a
+ * change. Blocks fake seam spikes (e.g. 1960 Nonwhite vs. 1970 Negro, BJS 2012 all-ages vs.
+ * 2013 adult 18+, USDA 1997 single principal operator vs. 2002 multi-producer).
+ */
+export function validateComparableGrowth(
+  start: GrowthObservationInput,
+  end: GrowthObservationInput,
+): GrowthComparabilityCheck {
+  const reasons: string[] = [];
+  if (
+    (start.regimeId !== undefined || end.regimeId !== undefined) &&
+    start.regimeId !== end.regimeId
+  ) {
+    reasons.push(
+      `measurement regime break: "${start.regimeId ?? 'unspecified'}" vs "${end.regimeId ?? 'unspecified'}"`,
+    );
+  }
+  if (
+    (start.raceUniverseLabel !== undefined || end.raceUniverseLabel !== undefined) &&
+    start.raceUniverseLabel !== end.raceUniverseLabel
+  ) {
+    reasons.push(
+      `race universe break: "${start.raceUniverseLabel ?? 'unspecified'}" vs "${end.raceUniverseLabel ?? 'unspecified'}"`,
+    );
+  }
+  if (
+    (start.unitOfAnalysis !== undefined || end.unitOfAnalysis !== undefined) &&
+    start.unitOfAnalysis !== end.unitOfAnalysis
+  ) {
+    reasons.push(
+      `unit of analysis mismatch: "${start.unitOfAnalysis ?? 'unspecified'}" vs "${end.unitOfAnalysis ?? 'unspecified'}"`,
+    );
+  }
+  if (
+    (start.priceBasis !== undefined || end.priceBasis !== undefined) &&
+    start.priceBasis !== end.priceBasis
+  ) {
+    reasons.push(
+      `price basis mismatch: "${start.priceBasis ?? 'unspecified'}" vs "${end.priceBasis ?? 'unspecified'}"`,
+    );
+  }
+  if (
+    (start.stratumKey !== undefined || end.stratumKey !== undefined) &&
+    start.stratumKey !== end.stratumKey
+  ) {
+    reasons.push(
+      `conditioning stratum mismatch: "${start.stratumKey ?? 'unspecified'}" vs "${end.stratumKey ?? 'unspecified'}"`,
+    );
+  }
+  if (
+    (start.reportingCaveat !== undefined || end.reportingCaveat !== undefined) &&
+    start.reportingCaveat !== end.reportingCaveat
+  ) {
+    reasons.push(
+      `reporting caveat mismatch: "${start.reportingCaveat ?? 'none'}" vs "${end.reportingCaveat ?? 'none'}"`,
+    );
+  }
+  return { comparable: reasons.length === 0, reasons };
+}
 
 export type GrowthSignificanceResult =
   | {
@@ -158,6 +247,12 @@ export function computeGrowthRecord(
   start: GrowthObservationInput,
   end: GrowthObservationInput,
 ): GrowthRecord {
+  const comparability = validateComparableGrowth(start, end);
+  if (!comparability.comparable) {
+    throw new Error(
+      `Cannot compute growth across incompatible observations (${start.observationId} -> ${end.observationId}): ${comparability.reasons.join('; ')}`,
+    );
+  }
   const absoluteChange = end.estimate - start.estimate;
   const percentChange =
     start.estimate === 0 ? null : (absoluteChange / Math.abs(start.estimate)) * 100;

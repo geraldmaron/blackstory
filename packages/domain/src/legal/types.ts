@@ -88,6 +88,8 @@ export type LegalSnapshot = {
    * citation formats, so it is recorded explicitly or not at all.
    */
   readonly effectiveYear?: number;
+  /** Optional canonical catalog entity id covered by this snapshot, used for `/law` row deduplication. */
+  readonly canonicalEntityId?: string;
 };
 
 function isNonEmpty(value: string | undefined): value is string {

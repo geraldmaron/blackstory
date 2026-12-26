@@ -62,8 +62,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'count',
     claimType: 'factual',
-    heading: 'The first post-war census',
-    body: 'The 1870 census is the first after emancipation. Literacy and school attendance by race enter the printed volumes; class for this decade is still work-based, not income. Hispanic origin isn’t counted.',
+    heading: 'The first census after slavery',
+    body: 'The 1870 census was the first to count four million newly emancipated Black Americans by name on the regular household schedule rather than as property lines under an enslaver. Literacy and school attendance by race entered the printed volumes for the first time, while economic standing was still recorded through occupation rather than cash income and Hispanic origin wasn’t yet asked.',
     citations: [
       {
         label: 'Census Bureau, Ninth Census volumes (1870)',
@@ -81,7 +81,7 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     domain: 'policy',
     claimType: 'factual',
     heading: 'Reconstruction amendments in force',
-    body: 'The Thirteenth, Fourteenth, and Fifteenth Amendments sit in the catalog beside 1870s figures. Showing them with literacy shares doesn’t prove they caused those shares.',
+    body: 'Between 1865 and 1870, the Thirteenth, Fourteenth, and Fifteenth Amendments abolished slavery except as criminal punishment, established birthright citizenship and equal protection, and barred racial denial of the ballot as Black communities built freedmen schools across the South.',
     citations: [
       {
         label: 'National Archives, Reconstruction Amendments',
@@ -99,8 +99,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'count',
     claimType: 'factual',
-    heading: 'Urban shares on the eve of the Great Migration',
-    body: 'Table 42 and the 1918 Negro Population bulletin publish urban and rural populations by state, in the census’s own columns “Negro” and “white,” for 1890–1910. Those shares are region figures when states sum; they aren’t a single city’s rate.',
+    heading: 'Nine in ten Black Americans still in the South',
+    body: 'In 1910, forty-five years after emancipation, nearly nine in ten Black Americans still lived in the South, mostly in rural cotton counties, even as early urban footholds grew. Table 42 and the 1918 Negro Population bulletin report urban and rural populations by state under the census columns “Negro” and “white” for 1890 to 1910, so region totals reflect state sums rather than any single city.',
     citations: [
       {
         label: 'Census Bureau, Negro Population 1790–1915 (1918)',
@@ -185,8 +185,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'household',
     domain: 'housing',
     claimType: 'factual',
-    heading: 'Tenure on the printed page',
-    body: 'The 1930 census published home value and contract rent by race at state level. Those tables are the affordance inputs for this decade, not HOLC grades, which never become Lives region cells.',
+    heading: 'Home values and rents before federal redlining maps',
+    body: 'Before New Deal housing agencies drew residential security maps later in the decade, the 1930 census recorded statewide gaps in Black and white homeownership, home values, and monthly contract rents across the Deep South.',
     citations: [
       {
         label: 'Census Bureau, Negroes in the United States, 1920–32 (1935)',
@@ -203,8 +203,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'policy',
     claimType: 'factual',
-    heading: 'Labor law arriving at mid-decade',
-    body: 'The National Labor Relations Act (1935) sits in the catalog beside 1930s figures. Showing it with class shares doesn’t prove it caused those shares. Agricultural and domestic exclusions remain a live dispute in the record.',
+    heading: 'Labor rights without farm and domestic workers',
+    body: 'When Congress passed the National Labor Relations Act in 1935 to protect union organizing, it excluded agricultural laborers and domestic servants, the two job categories employing the majority of Black workers in the 1930s.',
     citations: [
       {
         label: 'National Labor Relations Act, 49 Stat. 449 (1935)',
@@ -222,8 +222,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'woman',
     domain: 'work',
     claimType: 'interpretive',
-    heading: 'Women in gainful occupations',
-    body: 'Occupation volumes from 1900 onward cross sex and color. The woman unit reads those tables; household income isn’t relabeled as her wage.',
+    heading: 'Black women in paid work',
+    body: 'From 1900 onward, decennial occupation volumes cross-tabulated sex and race, recording far higher shares of Black women working for wages outside the home, overwhelmingly in domestic service and agriculture, than white women. Those tables count occupational placement rather than individual women’s pay.',
     citations: [
       {
         label: 'Census Bureau, Occupations at the Twelfth Census (1904)',
@@ -266,8 +266,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'world',
     claimType: 'factual',
-    heading: 'Depression on the published tables',
-    body: "Unemployment by race appears in the 1930 census. The decade's laws and relief programs open as catalog records; the street doesn’t invent a bread line density from those laws.",
+    heading: 'Joblessness in the Great Depression',
+    body: 'The 1930 census recorded unemployment by race across the states just as industrial layoffs and collapsing cotton prices hit Black workers first and New Deal relief programs took shape under local administration.',
     citations: [
       {
         label: 'Census Bureau, Fifteenth Census unemployment reports',
@@ -309,8 +309,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'household',
     domain: 'count',
     claimType: 'factual',
-    heading: 'Wages enter the census',
-    body: '1940 is the first census with wage and salary income. Farm, business, and other income are out of those bands. Class for this decade is wage-based, not the work-based regime of 1870–1930.',
+    heading: 'Wage pay enters the 1940 census',
+    body: 'The 1940 census asked for annual wage and salary pay for the first time, capturing the racial pay gap among hired workers on the eve of wartime defense migration while leaving self-employed farm and sharecropper earnings outside the wage bands.',
     citations: [
       {
         label: 'Census Bureau, Sixteenth Census Population volumes (1940)',
@@ -327,8 +327,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'policy',
     claimType: 'factual',
-    heading: 'Fair Labor Standards Act beside the tables',
-    body: 'The Fair Labor Standards Act (1938) is in force for this decade. Agricultural and domestic exclusions again sit next to wage bands without proving causation.',
+    heading: 'Minimum wages and excluded Black labor',
+    body: 'The Fair Labor Standards Act of 1938 set a federal minimum wage and overtime floor for industrial workers while carving out farmworkers and domestic workers, leaving millions of Southern Black earners outside federal wage protection through the 1940s.',
     citations: [
       {
         label: 'Fair Labor Standards Act, 52 Stat. 1060 (1938)',
@@ -346,8 +346,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'child',
     domain: 'schooling',
     claimType: 'factual',
-    heading: 'School after Brown',
-    body: 'High school completion by race enters the printed volumes in mid-century. Brown v. Board (1954) is in force as law for this decade; the attainment bars aren’t labeled as its effect.',
+    heading: 'Public schooling a decade after Brown',
+    body: 'High school completion by race entered printed census volumes at mid-century, when fewer than one in four Black adults held a diploma. Although Brown v. Board of Education struck down de jure school segregation in 1954, massive resistance kept most Southern schools segregated until mid-1960s federal funding enforcement.',
     citations: [
       {
         label: 'Brown v. Board of Education, 347 U.S. 483 (1954)',
@@ -364,8 +364,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'household',
     domain: 'housing',
     claimType: 'factual',
-    heading: 'Tenure before Fair Housing',
-    body: 'Homeownership by race is published for this decade. The Fair Housing Act arrives in 1968; HOLC maps are an off-ramp into theme-impact, never a Lives region rate.',
+    heading: 'Homeownership before the 1968 Fair Housing Act',
+    body: 'In the 1960 Census of Housing, nonwhite homeownership stood at 38.4 percent against 64.4 percent for white households after a generation of FHA and GI Bill mortgage underwriting that favored white suburbs; federal law didn’t bar private racial discrimination in home sales and lending until April 1968.',
     citations: [
       {
         label: 'Census of Housing, 1960, Vol. I',
@@ -405,8 +405,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     domain: 'justice',
     claimType: 'factual',
     gapState: 'insufficient_evidence',
-    heading: 'No crime heat on this street',
-    body: 'Imprisonment and victimization series open on Data (/data#justice-imprisonment) and theme-impact when published by race. This decade doesn’t hatch a police-stop density from missing tables.',
+    heading: 'Regional imprisonment rates not published for the 1960s',
+    body: 'National prison admissions by race from 1926 to 1986 and modern adult imprisonment rates appear on Data (/data#justice-imprisonment). Comparable regional imprisonment or police-stop rates by race weren’t published for the 1960s.',
     citations: [
       {
         label: 'Data · Justice imprisonment spine',
@@ -428,8 +428,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     unit: 'all',
     domain: 'world',
     claimType: 'factual',
-    heading: 'War and draft in the catalog',
-    body: 'Vietnam-era service and draft policy open as people, laws, and stories. Draft isn’t a region rate on the Lives street.',
+    heading: 'Vietnam service and the draft',
+    body: 'Black Americans served and suffered casualties in the Vietnam War at high early-war rates as Project 100,000 and local draft-board deferments shaped who was inducted. Military service records appear through individual biographies, statutes, and stories rather than a decennial census region rate.',
     citations: [
       {
         label: 'National Archives, Vietnam War records',
@@ -472,8 +472,8 @@ export const LIVES_WORLD_BEAT_FIXTURES: readonly LivesWorldBeatInput[] = [
     domain: 'health',
     claimType: 'factual',
     gapState: 'insufficient_evidence',
-    heading: 'National life expectancy, not a region cell',
-    body: 'NCHS life-expectancy series are a national off-ramp, not a Lives region cell. Open Data gaps for related national spines, Methodology for how Lives refuses invented mortality rates, and Stories or Books for named testimony.',
+    heading: 'National life expectancy vs. regional census tables',
+    body: 'National life-expectancy and infant-mortality series from the National Center for Health Statistics appear on Data (/data#gaps), where early death-registration areas didn’t cover every region equally. Regional health comparisons stay empty here rather than estimating unrecorded state mortality.',
     citations: [
       {
         label: 'Data · Measured gaps',

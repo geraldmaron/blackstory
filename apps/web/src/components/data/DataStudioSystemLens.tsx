@@ -18,22 +18,22 @@ const BUCKET_META: readonly {
 }[] = [
   {
     id: 'closing',
-    title: 'Education and Congressional representation expanded sharply after mid-century barriers',
+    title:
+      'Where legal doors opened, Black Americans closed steep school and ballot gaps within a generation',
     caption:
-      'High school completion nearly converged, while college attainment and Congressional seats climbed after decades of exclusion.',
+      'Once desegregation orders, Title VI, and the 1965 Voting Rights Act dismantled Jim Crow barriers, Black high school completion climbed from 7.7% to 91.3%, college degrees rose 22-fold, and Congressional seats rebuilt from zero (1901 to 1929) to 71.',
   },
   {
     id: 'persistent',
-    title: 'Wealth, homeownership, poverty, and life-span gaps remained wide across generations',
+    title: 'Where home equity and wealth compound across generations, wide racial gaps held fast',
     caption:
-      'Life expectancy and poverty gaps narrowed substantially over the long run, yet racial gaps in wealth, homeownership, and income stayed wide.',
+      'Even after poverty and life-expectancy gaps narrowed substantially from mid-century levels, FHA-era housing exclusion and unequal credit left a 29.6-point homeownership gap and a 9.1x median family wealth gap ($332.1k vs. $36.4k) in 2025.',
   },
   {
     id: 'acute',
-    title:
-      'Deep farm-operator contraction, severe maternal/infant mortality, and high imprisonment',
+    title: 'Where land loss, medical risk, and prison exposure hit Black families hardest',
     caption:
-      'Black share of U.S. farms fell from 14.4% in 1920 to 1.0% by 1997 (1.2% of U.S. producers for 41,807 Black-alone producers in 2022; 1.7% of farms on an alone-or-in-combination basis); maternal and infant mortality remain more than double White rates, and imprisonment stayed 5.3 times the White rate in 2023 despite a 33% drop since 2013.',
+      'Black principal farm operators fell from 14.4% of U.S. farms in 1920 (925,708) to 1.0% by 1997 (18,451; 41,807 Black-alone producers or 1.2% on the expanded 2022 producer basis); Black maternal and infant mortality remain 2.3x to 3.5x White rates, and Black adults remained imprisoned at 5.3x the White rate in 2023 despite a 33% drop since 2013.',
   },
 ];
 
