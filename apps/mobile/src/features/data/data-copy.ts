@@ -1,22 +1,21 @@
 /**
- * User-facing copy for the mobile Data v6 edition screen. Mirrors web `data-copy.ts`
- * in intent; deks are kept to a single clause here so numbers surface sooner on a
- * small screen (MOB-017 #20).
+ * User-facing copy for mobile `/data`. Reconciled with web `apps/web/src/app/data/data-copy.ts`
+ * (v5 relational evidence spine and Black-community framing; concise clauses for phone screens).
  */
 
 export const DATA_INTRO = {
   kicker: 'Numbers',
-  lede: 'Core national figures from the Census and federal agencies on population, wealth, housing, justice, health, work and voting. Every chart names its source.',
+  lede: 'Two trajectories at once: where federal law opened schools and the ballot, Black Americans closed steep gaps within a generation; where wealth, housing, maternal survival and prison compound, wide gaps endured. Every figure cites its source.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
   {
     kicker: 'National first',
-    body: 'The census sections show the whole country. Each indicator chart goes deeper on one published series.',
+    body: 'Census counts and federal agency series sit beside two v5 relational evidence exhibits on the Great Migration and federal/state sentencing.',
   },
   {
-    kicker: 'Sources visible',
-    body: 'Every figure links to its source.',
+    kicker: 'Sources and seams visible',
+    body: 'Every figure names its primary agency table, category changes, and unmeasured gaps rather than interpolating missing years.',
   },
   {
     kicker: 'Gaps are not silence',
@@ -29,65 +28,72 @@ export const DATA_SECTION_COPY = {
     index: '01',
     kicker: 'Orientation',
     title: 'How to read these numbers',
-    lede: 'The census decades give the national picture. The indicators are published series the archive reads next to its own records.',
+    lede: 'Census counts give the long arc. Published agency series and v5 relational exhibits keep each source’s place, period and definition intact.',
   },
   population: {
     link: 'Population',
     index: '02',
     kicker: 'U.S. Census',
-    title: 'Black population over time',
-    lede: 'Black Americans counted by the Census each decade, 1790 to 2020.',
+    title: 'Black population and migration',
+    lede: 'From 757,208 Black residents in 1790 (92% enslaved) to 41.1 million Black-alone residents in 2020, across Emancipation and the Great Migration.',
   },
   wealth: {
     link: 'Wealth',
     index: '03',
-    kicker: 'Survey of Consumer Finances',
-    title: 'Wealth gap at a glance',
-    lede: 'Median family net worth from the Federal Reserve triennial survey.',
+    kicker: 'Federal Reserve · USDA · QJE',
+    title: 'Wealth, farms and long-arc equity',
+    lede: 'Median family net worth from the Federal Reserve SCF, per-capita wealth ratio from 1860 to 2019, and Black farm operators from 1900 to 2022.',
   },
   housing: {
     link: 'Housing',
     index: '04',
-    kicker: 'U.S. Census',
-    title: 'Who owns their home',
-    lede: 'The share of Black and White households that own their home, from the Census, 1900 to 2025.',
+    kicker: 'U.S. Census · CFPB HMDA',
+    title: 'Homeownership and mortgage credit',
+    lede: 'National homeownership from 1900 to 2025 alongside CFPB HMDA home-purchase mortgage denial rates (2018 to 2023).',
+  },
+  education: {
+    link: 'Education',
+    index: '05',
+    kicker: 'NCES Table 104.10',
+    title: 'High school and college attainment',
+    lede: 'Primary NCES Digest Table 104.10 attainment series (ages 25+) from 1940 to 2023.',
   },
   justice: {
     link: 'Justice',
-    index: '05',
-    kicker: 'BJS · USSC',
-    title: 'Imprisonment and federal drug sentences',
-    lede: 'Imprisonment rates and post-2010 federal cocaine sentencing averages (paired crack/powder figures begin in FY2014).',
+    index: '06',
+    kicker: 'BJS · USSC · 21 U.S.C. 841',
+    title: 'Imprisonment, federal cocaine sentences and state custody',
+    lede: 'Adult imprisonment rates, crack vs. powder sentencing averages, and the 88.1% state prison reality behind federal drug laws.',
   },
   health: {
     link: 'Health',
-    index: '06',
-    kicker: 'NCHS',
-    title: 'Life expectancy and infant mortality',
-    lede: 'How long Black and White Americans live, and how many babies die before age one, from the National Center for Health Statistics.',
+    index: '07',
+    kicker: 'CDC · NCHS',
+    title: 'Life expectancy, infant and maternal survival',
+    lede: 'Life expectancy (1900 to 2024), infant mortality (1915 to 2024), and maternal mortality (2018 to 2023) from NCHS.',
   },
   work: {
     link: 'Work',
-    index: '07',
+    index: '08',
     kicker: 'BLS · U.S. Census',
     title: 'Work, poverty and income',
     lede: 'Unemployment from the Bureau of Labor Statistics, and poverty and household income from the Census Bureau.',
   },
   vote: {
     link: 'Voting',
-    index: '08',
-    kicker: 'U.S. Census',
-    title: 'Who voted',
-    lede: 'Turnout in presidential elections from the Census Bureau, and registration in ten Southern states before and after the Voting Rights Act of 1965 from the U.S. Commission on Civil Rights.',
+    index: '09',
+    kicker: 'U.S. Census · USCCR · House Historian',
+    title: 'Voting and representation',
+    lede: 'Presidential turnout (1980 to 2024), Southern VRA registration (1962 to 1967), and Black Members of Congress (1869 to 2025).',
   },
   themes: {
-    index: '09',
+    index: '10',
     kicker: 'Themes',
     title: 'The same numbers in context',
-    lede: 'Themes set these figures next to the documents and policy eras they relate to, such as redlining and drug policy.',
+    lede: 'Themes set these figures next to the documents and policy eras they relate to, such as redlining, school segregation, wealth and drug policy.',
   },
   next: {
-    index: '10',
+    index: '11',
     kicker: 'Next step',
     title: 'Dig into a place',
     lede: 'Open the map for county layers. Methodology sets out how outside statistics are read next to a record.',

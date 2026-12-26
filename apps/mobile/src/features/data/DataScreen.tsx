@@ -43,13 +43,23 @@ import { GroupedSeriesMetric } from './GroupedSeriesMetric';
 import { RacePairMetric } from './RacePairMetric';
 import { RegistrationPairsFigure } from './RegistrationPairsFigure';
 
-const LINK_KEYS = ['population', 'wealth', 'housing', 'justice', 'health', 'work', 'vote'] as const;
+const LINK_KEYS = [
+  'population',
+  'wealth',
+  'housing',
+  'education',
+  'justice',
+  'health',
+  'work',
+  'vote',
+] as const;
 type LinkKey = (typeof LINK_KEYS)[number];
 
 const LINK_ICONS: Readonly<Record<LinkKey, NavIconName>> = {
   population: 'population',
   wealth: 'wealth',
   housing: 'housing',
+  education: 'school',
   justice: 'justice',
   health: 'health',
   work: 'work',
@@ -177,7 +187,7 @@ export function DataScreen() {
         </View>
 
         <Text variant="meta" colorRole="inkMuted" testID="data-snapshot-date">
-          {`Bundled core figures (12 series) as of ${formatSnapshotDate(indicators.generatedAt)}`}
+          {`Bundled core figures (20 series · 2 v5 exhibits) as of ${formatSnapshotDate(indicators.generatedAt)}`}
         </Text>
 
         {copiedBanner ? (
@@ -379,6 +389,9 @@ export function DataScreen() {
             {DATA_SECTION_COPY.wealth.lede}
           </Text>
           <RacePairMetric series={indicators.wealthComparison} />
+          <GroupedSeriesMetric series={indicators.wealthTrend} />
+          <GroupedSeriesMetric series={indicators.wealthRatioLongArc} />
+          <GroupedSeriesMetric series={indicators.blackFarmOperators} />
         </View>
 
         <View style={styles.section} onLayout={(e) => track('housing', e)}>
@@ -387,6 +400,16 @@ export function DataScreen() {
             {DATA_SECTION_COPY.housing.lede}
           </Text>
           <GroupedSeriesMetric series={indicators.nationalHomeownership} />
+          <GroupedSeriesMetric series={indicators.hmdaDenialRates} />
+        </View>
+
+        <View style={styles.section} onLayout={(e) => track('education', e)}>
+          <LedgerSectionLabel ruleAbove>{DATA_SECTION_COPY.education.title}</LedgerSectionLabel>
+          <Text variant="caption" colorRole="inkMuted">
+            {DATA_SECTION_COPY.education.lede}
+          </Text>
+          <GroupedSeriesMetric series={indicators.highSchoolCompletion} />
+          <GroupedSeriesMetric series={indicators.bachelorsAttainment} />
         </View>
 
         <View style={styles.section} onLayout={(e) => track('justice', e)}>
@@ -403,6 +426,7 @@ export function DataScreen() {
           <Text variant="caption" colorRole="inkMuted">
             {DATA_SECTION_COPY.health.lede}
           </Text>
+          <GroupedSeriesMetric series={indicators.maternalMortality} />
           <GroupedSeriesMetric series={indicators.lifeExpectancy} />
           <GroupedSeriesMetric series={indicators.infantMortality} />
         </View>
@@ -424,6 +448,7 @@ export function DataScreen() {
           </Text>
           <GroupedSeriesMetric series={indicators.presidentialTurnout} />
           <RegistrationPairsFigure series={indicators.southernRegistration} />
+          <GroupedSeriesMetric series={indicators.blackMembersOfCongress} />
         </View>
 
         <View style={styles.section}>

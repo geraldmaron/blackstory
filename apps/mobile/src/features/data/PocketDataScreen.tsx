@@ -1,16 +1,20 @@
 /**
- * Clean-slate Pocket Data Reference (Tab 3: Data).
+ * Pocket Data Reference (Tab 3: Data).
  *
- * Built like an Apple Health / Stocks reference dashboard rather than a ported web essay:
- * - Zero LedgerSectionLabel walls, zero "How to read these figures" blocks, zero Themes/Banned books clutter
- * - True topic filtering pills (All, Wealth, Housing, Voting, Population, Health, Justice, Work)
- * - Self-contained visual stat cards with big Outfit hero numbers, Chart <-> Numbers table toggle,
- *   collapsible Method & Source drawer (with every caveat and tappable source link), and 1-tap Copy cite.
+ * Reconciled with web `/data` and `@repo/domain/statistics` v5 relational evidence spine:
+ * - Topic filtering pills across all 8 domains (Wealth, Housing, Education, Voting, Population,
+ *   Health, Justice, Work)
+ * - All 20 verified national series + 2 frozen v5 Relational Evidence Exhibits
+ *   (Great Migration 1900-2020 & 21 U.S.C. 841 Cocaine Sentencing / 88.1% State Custody)
+ * - Self-contained visual cards with Chart <-> Numbers full table toggle, collapsible Method &
+ *   Source drawer (with CoverageManifest gap/seam status, study scope caveats, and tappable primary
+ *   citations), deep links to synced `/law` statutes, and 1-tap Copy cite.
  */
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
@@ -30,23 +34,45 @@ import {
   type NavIconName,
 } from '@/ui';
 
-import { formatDataValue } from './format';
+import { DATA_INTRO } from './data-copy';
+import { formatCount, formatDataValue, formatStripValue } from './format';
 import { getDataPageModel } from './indicator-snapshot';
-import type { DataGroupedBarSeries, DataRacePairSeries, DataSourceRef } from './types';
+import type {
+  CocaineSentencingExhibitPayload,
+  DataGroupedBarSeries,
+  DataRacePairSeries,
+  DataSourceRef,
+  EvidenceExhibitEnvelope,
+  GreatMigrationExhibitPayload,
+} from './types';
 
 type DataTopic =
-  'All' | 'Wealth' | 'Housing' | 'Voting' | 'Population' | 'Health' | 'Justice' | 'Work';
+  | 'All'
+  | 'Wealth'
+  | 'Housing'
+  | 'Education'
+  | 'Voting'
+  | 'Population'
+  | 'Health'
+  | 'Justice'
+  | 'Work';
 
 const TOPICS: readonly { readonly id: DataTopic; readonly icon: NavIconName }[] = [
   { id: 'All', icon: 'data' },
   { id: 'Wealth', icon: 'wealth' },
   { id: 'Housing', icon: 'housing' },
+  { id: 'Education', icon: 'school' },
   { id: 'Voting', icon: 'voting' },
   { id: 'Population', icon: 'population' },
   { id: 'Health', icon: 'health' },
   { id: 'Justice', icon: 'justice' },
   { id: 'Work', icon: 'work' },
 ];
+
+type ExhibitLink = {
+  readonly label: string;
+  readonly href: string;
+};
 
 type PocketCardItem = {
   readonly id: string;
@@ -60,7 +86,14 @@ type PocketCardItem = {
   readonly caption: string;
   readonly sources: readonly DataSourceRef[];
   readonly citeCopy: string;
-  readonly kind: 'pair' | 'grouped' | 'beforeAfter' | 'census';
+  readonly kind:
+    | 'pair'
+    | 'grouped'
+    | 'single'
+    | 'beforeAfter'
+    | 'census'
+    | 'greatMigration'
+    | 'cocaineSentencing';
   readonly pair?: DataRacePairSeries;
   readonly grouped?: DataGroupedBarSeries;
   readonly censusRows?: readonly {
@@ -68,10 +101,15 @@ type PocketCardItem = {
     readonly share: number;
     readonly count: string;
   }[];
+  readonly greatMigration?: EvidenceExhibitEnvelope<GreatMigrationExhibitPayload>;
+  readonly cocaineSentencing?: EvidenceExhibitEnvelope<CocaineSentencingExhibitPayload>;
+  readonly lawLinks?: readonly ExhibitLink[];
 };
 
 function buildPocketCards(): readonly PocketCardItem[] {
-  const { indicators, census } = getDataPageModel();
+  const { indicators, census, exhibits } = getDataPageModel();
+  const gm = exhibits.greatMigration;
+  const cs = exhibits.cocaineSentencing;
 
   const censusHighlights = [1790, 1860, 1900, 1950, 1990, 2020].map((yr) => {
     const row = census.rows.find((r) => r.year === yr) ?? census.rows[census.rows.length - 1]!;
@@ -84,14 +122,29 @@ function buildPocketCards(): readonly PocketCardItem[] {
   });
 
   const latestHome = indicators.nationalHomeownership.points.at(-1);
+  const latestHmda = indicators.hmdaDenialRates.points.at(-1);
+  const latestHs = indicators.highSchoolCompletion.points.at(-1);
+  const latestBa = indicators.bachelorsAttainment.points.at(-1);
   const latestLife = indicators.lifeExpectancy.points.at(-1);
+  const latestInfant = indicators.infantMortality.points.at(-1);
+  const latestMaternal = indicators.maternalMortality.points.at(-1);
   const latestIncome = indicators.medianHouseholdIncome.points.at(-1);
   const latestPoverty = indicators.povertyRates.points.at(-1);
   const latestUnemp = indicators.unemploymentRates.points.at(-1);
   const latestTurnout = indicators.presidentialTurnout.points.at(-1);
+  const latestDrug = indicators.federalDrugSentences.points.at(-1);
+  const latestCongress = indicators.blackMembersOfCongress.points.at(-1);
+  const latestWealthTrend = indicators.wealthTrend.points.at(-1);
+  const latestWealthRatio = indicators.wealthRatioLongArc.points.at(-1);
+  const latestFarms = indicators.blackFarmOperators.points.at(-1);
   const msReg = indicators.southernRegistration.points[0];
+  const gm1900 = gm.payload.regionalShares.find((r) => r.decade === 1900);
+  const gm1970 = gm.payload.regionalShares.find((r) => r.decade === 1970);
+  const gm2020 = gm.payload.regionalShares.find((r) => r.decade === 2020);
+  const cs2023 = cs.payload.custodyHeadcountShares.at(-1);
 
   return [
+    // --- Wealth ---
     {
       id: indicators.wealthComparison.id,
       topic: 'Wealth',
@@ -99,7 +152,7 @@ function buildPocketCards(): readonly PocketCardItem[] {
       period: `${indicators.wealthComparison.referencePeriod} SCF`,
       title: indicators.wealthComparison.title,
       heroValue: formatDataValue(indicators.wealthComparison.primary.value, 'usd'),
-      heroCompare: `vs. ${formatDataValue(indicators.wealthComparison.comparison.value, 'usd')} White non-Hispanic`,
+      heroCompare: `vs. ${formatDataValue(indicators.wealthComparison.comparison.value, 'usd')} White non-Hispanic (~11 cents per dollar)`,
       badge: `${indicators.wealthComparison.ratioValue}x gap`,
       caption: indicators.wealthComparison.caption,
       sources: indicators.wealthComparison.sources,
@@ -108,28 +161,124 @@ function buildPocketCards(): readonly PocketCardItem[] {
       pair: indicators.wealthComparison,
     },
     {
+      id: indicators.wealthTrend.id,
+      topic: 'Wealth',
+      icon: 'wealth',
+      period: '1989 to 2025',
+      title: indicators.wealthTrend.title,
+      heroValue: formatDataValue(latestWealthTrend?.values.black ?? 36_420, 'usd'),
+      heroCompare: '2025 median after 2022 peak ($48,262) in 2025 dollars',
+      badge: '13 SCF waves',
+      caption: indicators.wealthTrend.caption,
+      sources: indicators.wealthTrend.sources,
+      citeCopy: `Black median family net worth across 13 SCF waves (1989 to 2025, 2025 dollars) peaked at $48,262 in 2022 and stood at $36,420 in 2025 vs. $332,120 White non-Hispanic. Source: Federal Reserve SCF, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.wealthTrend,
+    },
+    {
+      id: indicators.wealthRatioLongArc.id,
+      topic: 'Wealth',
+      icon: 'wealth',
+      period: '1860 to 2019',
+      title: indicators.wealthRatioLongArc.title,
+      heroValue: `${latestWealthRatio?.values.ratio ?? 6.6}x`,
+      heroCompare: '2019 White-to-Black per-capita ratio (down from 56.3x in 1860)',
+      badge: '159-yr arc',
+      caption: indicators.wealthRatioLongArc.caption,
+      sources: indicators.wealthRatioLongArc.sources,
+      citeCopy: `White-to-Black per-capita wealth ratio fell from 56.3x in 1860 to roughly 6x from the 1980s through 2019 (6.6x). Source: Derenoncourt, Kim, Kuhn & Schularick (QJE 2024), via BlackStory.`,
+      kind: 'single',
+      grouped: indicators.wealthRatioLongArc,
+    },
+    {
+      id: indicators.blackFarmOperators.id,
+      topic: 'Wealth',
+      icon: 'wealth',
+      period: '1900 to 2022',
+      title: indicators.blackFarmOperators.title,
+      heroValue: formatCount(latestFarms?.values.black ?? 41_807),
+      heroCompare: 'Black-alone producers in 2022 (peaked at 925,708 operators in 1920)',
+      badge: '14.4% to 1.2%',
+      caption: indicators.blackFarmOperators.caption,
+      sources: indicators.blackFarmOperators.sources,
+      citeCopy: `Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), fell to 18,451 in 1997 (1.0%), and stood at 41,807 Black-alone producers (1.2%) in 2022. Source: USDA Census of Agriculture, via BlackStory.`,
+      kind: 'single',
+      grouped: indicators.blackFarmOperators,
+    },
+
+    // --- Housing ---
+    {
       id: indicators.nationalHomeownership.id,
       topic: 'Housing',
       icon: 'housing',
       period: '1900 to 2025',
       title: indicators.nationalHomeownership.title,
       heroValue: `${latestHome?.values.black ?? 44.7}%`,
-      heroCompare: `vs. ${latestHome?.values.white_nh ?? 74.3}% White non-Hispanic (2025)`,
+      heroCompare: `vs. ${latestHome?.values.white_nh ?? 74.3}% White non-Hispanic (wider gap than 1960)`,
       badge: '29.6 pt gap',
       caption: indicators.nationalHomeownership.caption,
       sources: indicators.nationalHomeownership.sources,
-      citeCopy: `U.S. Black homeownership rose from 21.7% (1900) to 44.7% (2025), vs. 74.3% White non-Hispanic. Source: U.S. Census Bureau CPS/HVS Table 22, via BlackStory.`,
+      citeCopy: `U.S. Black homeownership rose from 21.7% (1900) to 49.1% (2004) and stood at 44.7% in 2025, vs. 74.3% White non-Hispanic. Source: U.S. Census Bureau CPS/HVS Table 22, via BlackStory.`,
       kind: 'grouped',
       grouped: indicators.nationalHomeownership,
     },
     {
+      id: indicators.hmdaDenialRates.id,
+      topic: 'Housing',
+      icon: 'housing',
+      period: '2018 to 2023',
+      title: indicators.hmdaDenialRates.title,
+      heroValue: `${latestHmda?.values.black ?? 17.1}%`,
+      heroCompare: `Black applicants denied in 2023 vs. ${latestHmda?.values.white ?? 6.8}% White non-Hispanic`,
+      badge: '2.5x denial',
+      caption: indicators.hmdaDenialRates.caption,
+      sources: indicators.hmdaDenialRates.sources,
+      citeCopy: `U.S. home-purchase mortgage denial rates (2023 HMDA Table 4A): 17.1% for Black applicants vs. 6.8% for White non-Hispanic applicants. Source: CFPB HMDA, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.hmdaDenialRates,
+    },
+
+    // --- Education ---
+    {
+      id: indicators.highSchoolCompletion.id,
+      topic: 'Education',
+      icon: 'school',
+      period: '1940 to 2023',
+      title: indicators.highSchoolCompletion.title,
+      heroValue: `${latestHs?.values.black ?? 91.3}%`,
+      heroCompare: `up from 7.7% in 1940 (gap narrowed from 18.4 to 4.2 pts vs. ${latestHs?.values.white ?? 95.5}% White)`,
+      badge: '+83.6 pts',
+      caption: indicators.highSchoolCompletion.caption,
+      sources: indicators.highSchoolCompletion.sources,
+      citeCopy: `Black adult (25+) high school completion climbed from 7.7% in 1940 to 91.3% in 2023 (vs. 95.5% White). Source: NCES Digest of Education Statistics Table 104.10, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.highSchoolCompletion,
+    },
+    {
+      id: indicators.bachelorsAttainment.id,
+      topic: 'Education',
+      icon: 'school',
+      period: '1940 to 2023',
+      title: indicators.bachelorsAttainment.title,
+      heroValue: `${latestBa?.values.black ?? 29.0}%`,
+      heroCompare: `up 22x from 1.3% in 1940 (vs. ${latestBa?.values.white ?? 42.3}% White non-Hispanic)`,
+      badge: '13.3 pt gap',
+      caption: indicators.bachelorsAttainment.caption,
+      sources: indicators.bachelorsAttainment.sources,
+      citeCopy: `Black adult (25+) bachelor's degree attainment rose from 1.3% in 1940 to 29.0% in 2023 (vs. 42.3% White). Source: NCES Digest of Education Statistics Table 104.10, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.bachelorsAttainment,
+    },
+
+    // --- Voting & Representation ---
+    {
       id: indicators.southernRegistration.id,
       topic: 'Voting',
       icon: 'voting',
-      period: '1962–64 to 1966–67',
+      period: '1962-64 to 1966-67',
       title: indicators.southernRegistration.title,
       heroValue: `${msReg?.values.before ?? 6.7}% to ${msReg?.values.after ?? 59.8}%`,
-      heroCompare: 'Mississippi nonwhite voting-age share',
+      heroCompare: 'Mississippi nonwhite voting-age share within two years of VRA',
       badge: '10 states',
       caption: indicators.southernRegistration.caption,
       sources: indicators.southernRegistration.sources,
@@ -144,7 +293,7 @@ function buildPocketCards(): readonly PocketCardItem[] {
       period: '1980 to 2024',
       title: indicators.presidentialTurnout.title,
       heroValue: `${latestTurnout?.values.black ?? 59.6}%`,
-      heroCompare: '2024 turnout (peaked at 66.2% in 2012)',
+      heroCompare: '2024 citizen turnout (exceeded White turnout in 2012 at 66.2%)',
       badge: '2012: 66.2%',
       caption: indicators.presidentialTurnout.caption,
       sources: indicators.presidentialTurnout.sources,
@@ -153,13 +302,30 @@ function buildPocketCards(): readonly PocketCardItem[] {
       grouped: indicators.presidentialTurnout,
     },
     {
+      id: indicators.blackMembersOfCongress.id,
+      topic: 'Voting',
+      icon: 'voting',
+      period: '1869 to 2025',
+      title: indicators.blackMembersOfCongress.title,
+      heroValue: formatCount(latestCongress?.values.total ?? 71),
+      heroCompare: 'serving in 119th Congress (0 seated from 1901 to 1929)',
+      badge: '28-yr zero',
+      caption: indicators.blackMembersOfCongress.caption,
+      sources: indicators.blackMembersOfCongress.sources,
+      citeCopy: `Black Members of Congress peaked at 8 in 1875, fell to 0 across 1901 to 1929, and rose to 71 in the 119th Congress (2025). Source: Office of the Historian, U.S. House of Representatives, via BlackStory.`,
+      kind: 'single',
+      grouped: indicators.blackMembersOfCongress,
+    },
+
+    // --- Population & Great Migration (v5 Exhibit) ---
+    {
       id: census.id,
       topic: 'Population',
       icon: 'population',
       period: '1790 to 2020',
       title: census.title,
       heroValue: '41.1M',
-      heroCompare: '12.4% of U.S. total in 2020 (757K in 1790)',
+      heroCompare: '12.4% of U.S. total in 2020 (757K in 1790; 92% enslaved)',
       badge: '230 years',
       caption: census.caption,
       sources: census.sources,
@@ -168,19 +334,88 @@ function buildPocketCards(): readonly PocketCardItem[] {
       censusRows: censusHighlights,
     },
     {
+      id: gm.exhibitId,
+      topic: 'Population',
+      icon: 'population',
+      period: '1900 to 2020 · v5 EXHIBIT',
+      title: gm.title,
+      heroValue: `${gm1900?.southPct ?? 89.69}% to ${gm1970?.southPct ?? 53.01}%`,
+      heroCompare: `South share of Black U.S. population (${gm2020?.southPct ?? 57.37}% in 2020 return migration)`,
+      badge: `${gm.payload.confederateStockParadox.grewCount1910To1960}/${gm.payload.confederateStockParadox.totalConfederateStates} grew`,
+      caption: gm.framingNote,
+      sources: gm.citations,
+      citeCopy: `Great Migration (1900 to 2020): Black share living in the South fell from ${gm1900?.southPct ?? 89.69}% in 1900 to ${gm1970?.southPct ?? 53.01}% in 1970 (rebounding to ${gm2020?.southPct ?? 57.37}% in 2020), while ${gm.payload.confederateStockParadox.grewCount1910To1960} of ${gm.payload.confederateStockParadox.totalConfederateStates} former Confederate states still grew in absolute Black population (1910 to 1960). Source: U.S. Census Bureau Working Paper 56 & Decennial Census, via BlackStory.`,
+      kind: 'greatMigration',
+      greatMigration: gm,
+    },
+
+    // --- Justice & Cocaine Sentencing (v5 Exhibit) ---
+    {
+      id: cs.exhibitId,
+      topic: 'Justice',
+      icon: 'justice',
+      period: '21 U.S.C. 841 · v5 EXHIBIT',
+      title: cs.title,
+      heroValue: `${cs2023?.stateShareOfBlackPrisonersPct.toFixed(1) ?? '88.1'}% state`,
+      heroCompare: `${formatCount(cs2023?.stateBlack ?? 426_601)} Black prisoners in state custody vs. ${formatCount(cs2023?.federalBlack ?? 57_542)} federal (2023)`,
+      badge: '100:1 to 18:1',
+      caption: cs.framingNote,
+      sources: cs.citations,
+      citeCopy: `21 U.S.C. 841 set a 100:1 crack-to-powder mandatory minimum in 1986 (5g vs. 500g = 5 yrs), narrowed to 18:1 in 2010 (28g vs. 500g). Yet 88.1% of imprisoned Black Americans (426,601 vs. 57,542 federal in 2023) sit in state prisons federal crack reform never reached. Source: 21 U.S.C. 841, BJS Prisoners in 2023 & USSC Quick Facts, via BlackStory.`,
+      kind: 'cocaineSentencing',
+      cocaineSentencing: cs,
+      lawLinks: [
+        { label: '1986 Anti-Drug Abuse Act', href: '/law/anti-drug-abuse-act-1986' },
+        { label: '2010 Fair Sentencing Act', href: '/law/fair-sentencing-act-2010' },
+        { label: '2018 First Step Act', href: '/law/first-step-act-2018' },
+      ],
+    },
+    {
       id: indicators.imprisonmentComparison.id,
       topic: 'Justice',
       icon: 'justice',
       period: `${indicators.imprisonmentComparison.referencePeriod} BJS`,
       title: indicators.imprisonmentComparison.title,
       heroValue: '1,218',
-      heroCompare: 'per 100k Black adults vs. 231 White adults',
+      heroCompare: 'per 100k Black adults (>1 in 85) vs. 231 White adults (1 in 433)',
       badge: `${indicators.imprisonmentComparison.ratioValue}x ratio`,
       caption: indicators.imprisonmentComparison.caption,
       sources: indicators.imprisonmentComparison.sources,
       citeCopy: `U.S. adult imprisonment rate (2023): 1,218 per 100,000 Black adults vs. 231 per 100,000 White adults (5.3x ratio). Source: Bureau of Justice Statistics, via BlackStory.`,
       kind: 'pair',
       pair: indicators.imprisonmentComparison,
+    },
+    {
+      id: indicators.federalDrugSentences.id,
+      topic: 'Justice',
+      icon: 'justice',
+      period: 'FY2014 to FY2025',
+      title: indicators.federalDrugSentences.title,
+      heroValue: `${latestDrug?.values.crack ?? 70} mo`,
+      heroCompare: `FY2025 avg crack vs. ${latestDrug?.values.powder ?? 68} mo powder (73% Black crack docket)`,
+      badge: 'USSC federal',
+      caption: indicators.federalDrugSentences.caption,
+      sources: indicators.federalDrugSentences.sources,
+      citeCopy: `Federal cocaine trafficking averages (USSC FY2025): 70 mo crack vs. 68 mo powder (down from 87 mo crack in FY2014); 73% of FY2025 federal crack defendants were Black. Source: U.S. Sentencing Commission Quick Facts, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.federalDrugSentences,
+    },
+
+    // --- Health ---
+    {
+      id: indicators.maternalMortality.id,
+      topic: 'Health',
+      icon: 'health',
+      period: '2018 to 2023',
+      title: indicators.maternalMortality.title,
+      heroValue: `${latestMaternal?.values.black ?? 50.3}`,
+      heroCompare: `deaths per 100k live births in 2023 vs. ${latestMaternal?.values.white_nh ?? 14.5} White non-Hispanic (peaked at 69.9 in 2021)`,
+      badge: '3.5x rate',
+      caption: indicators.maternalMortality.caption,
+      sources: indicators.maternalMortality.sources,
+      citeCopy: `U.S. maternal mortality (2023 CDC/NCHS): 50.3 deaths per 100,000 live births for Black non-Hispanic mothers vs. 14.5 for White non-Hispanic mothers (3.5x rate). Source: CDC NCHS Health E-Stats, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.maternalMortality,
     },
     {
       id: indicators.lifeExpectancy.id,
@@ -198,13 +433,30 @@ function buildPocketCards(): readonly PocketCardItem[] {
       grouped: indicators.lifeExpectancy,
     },
     {
+      id: indicators.infantMortality.id,
+      topic: 'Health',
+      icon: 'health',
+      period: '1915 to 2024',
+      title: indicators.infantMortality.title,
+      heroValue: `${latestInfant?.values.black ?? 10.5}`,
+      heroCompare: `deaths per 1,000 births in 2024 (down from 195.2 in 1915; vs. ${latestInfant?.values.white ?? 4.6} White)`,
+      badge: '2.3x rate',
+      caption: indicators.infantMortality.caption,
+      sources: indicators.infantMortality.sources,
+      citeCopy: `Black infant mortality fell from 195.2 per 1,000 live births in 1915 to 10.5 in 2024, remaining more than double the White rate (4.6). Source: NCHS Linked Birth/Infant Death Data Set, via BlackStory.`,
+      kind: 'grouped',
+      grouped: indicators.infantMortality,
+    },
+
+    // --- Work ---
+    {
       id: indicators.medianHouseholdIncome.id,
       topic: 'Work',
       icon: 'work',
       period: '1972 to 2025',
       title: indicators.medianHouseholdIncome.title,
-      heroValue: formatDataValue(latestIncome?.values.black ?? 59980, 'usd'),
-      heroCompare: `vs. ${formatDataValue(latestIncome?.values.white ?? 96710, 'usd')} White non-Hispanic`,
+      heroValue: formatDataValue(latestIncome?.values.black ?? 59_980, 'usd'),
+      heroCompare: `vs. ${formatDataValue(latestIncome?.values.white ?? 96_710, 'usd')} White non-Hispanic (~62 cents per dollar)`,
       badge: '2025 dollars',
       caption: indicators.medianHouseholdIncome.caption,
       sources: indicators.medianHouseholdIncome.sources,
@@ -219,7 +471,7 @@ function buildPocketCards(): readonly PocketCardItem[] {
       period: '1973 to 2025',
       title: indicators.povertyRates.title,
       heroValue: `${latestPoverty?.values.black ?? 17.3}%`,
-      heroCompare: `down from 31.4% in 1973 (vs. ${latestPoverty?.values.white ?? 7.5}% White)`,
+      heroCompare: `down from 31.4% in 1973 (vs. ${latestPoverty?.values.white ?? 7.5}% White non-Hispanic)`,
       badge: '-14.1 pts',
       caption: indicators.povertyRates.caption,
       sources: indicators.povertyRates.sources,
@@ -234,7 +486,7 @@ function buildPocketCards(): readonly PocketCardItem[] {
       period: '1972 to 2025',
       title: indicators.unemploymentRates.title,
       heroValue: `${latestUnemp?.values.black ?? 6.9}%`,
-      heroCompare: `vs. ${latestUnemp?.values.white ?? 3.73}% White (2025 avg)`,
+      heroCompare: `vs. ${latestUnemp?.values.white ?? 3.73}% White (2025 avg; ~2x across cycles)`,
       badge: 'BLS CPS',
       caption: indicators.unemploymentRates.caption,
       sources: indicators.unemploymentRates.sources,
@@ -254,6 +506,272 @@ function CardVisual({
 }) {
   const theme = useThemeColors();
 
+  // --- v5 Exhibit A: Great Migration (1900-2020) ---
+  if (item.kind === 'greatMigration' && item.greatMigration) {
+    const gm = item.greatMigration.payload;
+    if (mode === 'table') {
+      return (
+        <View style={styles.exhibitTableStack}>
+          <View style={[styles.tableBox, { borderColor: theme.border }]}>
+            <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                Decade
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                South
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                MW / NE
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                West
+              </Text>
+            </View>
+            {gm.regionalShares.map((row) => (
+              <View
+                key={row.decade}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
+              >
+                <Text variant="meta" style={styles.tableCol}>
+                  {row.decade}
+                </Text>
+                <Text variant="meta" colorRole="accent" style={styles.tableCol}>
+                  {row.southPct}%
+                </Text>
+                <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                  {row.midwestPct}% / {row.northeastPct}%
+                </Text>
+                <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                  {row.westPct}%
+                </Text>
+              </View>
+            ))}
+          </View>
+          <View style={[styles.tableBox, { borderColor: theme.border }]}>
+            <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                State
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                1910
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                1970 to 2020
+              </Text>
+            </View>
+            {gm.stateTrajectories.slice(0, 8).map((row) => (
+              <View
+                key={row.stateName}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
+              >
+                <Text variant="meta" style={styles.tableCol} numberOfLines={1}>
+                  {row.stateName}
+                </Text>
+                <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                  {formatStripValue(row.black1910, 'count')}
+                </Text>
+                <Text variant="meta" colorRole="accent" style={styles.tableColRight}>
+                  {formatStripValue(row.black1970, 'count')} /{' '}
+                  {formatStripValue(row.black2020, 'count')}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+    }
+
+    const milestones = gm.regionalShares.filter((r) =>
+      [1900, 1940, 1970, 2000, 2020].includes(r.decade),
+    );
+    return (
+      <View style={styles.barsStack}>
+        {milestones.map((row) => (
+          <View key={row.decade} style={styles.barGroup}>
+            <View style={styles.barLabelRow}>
+              <Text variant="caption">{row.decade} South share</Text>
+              <Text variant="meta" colorRole="accent">
+                {row.southPct}% South · {(100 - row.southPct).toFixed(1)}% North/West
+              </Text>
+            </View>
+            <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
+              <View
+                style={[
+                  styles.barFill,
+                  { width: `${row.southPct}%`, backgroundColor: theme.accentGraphic },
+                ]}
+              />
+            </View>
+          </View>
+        ))}
+        <View
+          style={[
+            styles.exhibitCallout,
+            { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+          ]}
+        >
+          <Text variant="meta" colorRole="accent">
+            CONFEDERATE STOCK PARADOX ({gm.confederateStockParadox.grewCount1910To1960} OF{' '}
+            {gm.confederateStockParadox.totalConfederateStates} GREW, 1910-1960)
+          </Text>
+          <Text variant="caption" colorRole="inkMuted">
+            {gm.confederateStockParadox.explanation}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  // --- v5 Exhibit B: Cocaine Sentencing (21 U.S.C. 841) & State Custody ---
+  if (item.kind === 'cocaineSentencing' && item.cocaineSentencing) {
+    const cs = item.cocaineSentencing.payload;
+    const latestCustody = cs.custodyHeadcountShares.at(-1);
+    if (mode === 'table') {
+      return (
+        <View style={styles.exhibitTableStack}>
+          <View style={[styles.tableBox, { borderColor: theme.border }]}>
+            <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                Weight
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                1986 (100:1)
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                2010 (18:1)
+              </Text>
+            </View>
+            {cs.statutoryCliffs.map((row) => (
+              <View
+                key={row.weightGrams}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
+              >
+                <Text variant="meta" style={styles.tableCol}>
+                  {formatCount(row.weightGrams)}g
+                </Text>
+                <Text variant="meta" colorRole="accent" style={styles.tableCol}>
+                  {row.crackFloor1986Years}y / {row.powderFloor1986Years}y
+                </Text>
+                <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                  {row.crackFloor2010Years}y / {row.powderFloor2010Years}y
+                </Text>
+              </View>
+            ))}
+          </View>
+          <View style={[styles.tableBox, { borderColor: theme.border }]}>
+            <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                Year
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+                State Black
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                Fed Black
+              </Text>
+            </View>
+            {cs.custodyHeadcountShares.map((row) => (
+              <View
+                key={row.year}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
+              >
+                <Text variant="meta" style={styles.tableCol}>
+                  {row.year}
+                </Text>
+                <Text variant="meta" colorRole="accent" style={styles.tableCol}>
+                  {formatCount(row.stateBlack)} ({row.stateShareOfBlackPrisonersPct.toFixed(1)}%)
+                </Text>
+                <Text variant="meta" colorRole="inkMuted" style={styles.tableColRight}>
+                  {formatCount(row.federalBlack)} ({row.federalShareOfBlackPrisonersPct.toFixed(1)}
+                  %)
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.barsStack}>
+        {latestCustody ? (
+          <>
+            <View style={styles.barGroup}>
+              <View style={styles.barLabelRow}>
+                <Text variant="caption">State prisons (Black custody, {latestCustody.year})</Text>
+                <Text variant="meta" colorRole="accent">
+                  {formatCount(latestCustody.stateBlack)} (
+                  {latestCustody.stateShareOfBlackPrisonersPct.toFixed(1)}%)
+                </Text>
+              </View>
+              <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
+                <View
+                  style={[
+                    styles.barFill,
+                    {
+                      width: `${latestCustody.stateShareOfBlackPrisonersPct}%`,
+                      backgroundColor: theme.accentGraphic,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+            <View style={styles.barGroup}>
+              <View style={styles.barLabelRow}>
+                <Text variant="caption" colorRole="inkMuted">
+                  Federal prisons (where 21 U.S.C. 841 applies)
+                </Text>
+                <Text variant="meta" colorRole="inkMuted">
+                  {formatCount(latestCustody.federalBlack)} (
+                  {latestCustody.federalShareOfBlackPrisonersPct.toFixed(1)}%)
+                </Text>
+              </View>
+              <View style={[styles.barTrack, { backgroundColor: theme.surfaceSunken }]}>
+                <View
+                  style={[
+                    styles.barFill,
+                    {
+                      width: `${Math.max(8, latestCustody.federalShareOfBlackPrisonersPct)}%`,
+                      backgroundColor: theme.borderControl,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+          </>
+        ) : null}
+        <View
+          style={[
+            styles.exhibitCallout,
+            { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+          ]}
+        >
+          <Text variant="meta" colorRole="accent">
+            21 U.S.C. 841 MANDATORY FLOORS (CRACK VS. POWDER)
+          </Text>
+          <Text variant="caption" colorRole="inkMuted">
+            1986 Act (100:1): 5g crack or 500g powder = 5-yr floor; 50g crack or 5,000g powder =
+            10-yr floor. 2010 Fair Sentencing Act (18:1): 28g crack or 500g powder = 5-yr floor;
+            280g crack or 5,000g powder = 10-yr floor.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  // --- Table Mode for Standard Series ---
   if (mode === 'table') {
     if (item.kind === 'pair' && item.pair) {
       return (
@@ -320,9 +838,51 @@ function CardVisual({
       );
     }
 
+    if (item.kind === 'single' && item.grouped) {
+      const s0 = item.grouped.series[0]!;
+      const rows = item.grouped.tablePoints ?? item.grouped.points;
+      return (
+        <View style={[styles.tableBox, { borderColor: theme.border }]}>
+          <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
+            <Text variant="meta" colorRole="inkMuted" style={styles.tableCol}>
+              Period
+            </Text>
+            <Text
+              variant="meta"
+              colorRole="inkMuted"
+              style={styles.tableColRight}
+              numberOfLines={1}
+            >
+              {s0.label}
+            </Text>
+          </View>
+          {rows.map((pt) => {
+            const v0 = pt.values[s0.id];
+            return (
+              <View
+                key={pt.period}
+                style={[
+                  styles.tableRow,
+                  { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                ]}
+              >
+                <Text variant="meta" style={styles.tableCol}>
+                  {pt.period}
+                </Text>
+                <Text variant="meta" colorRole="accent" style={styles.tableColRight}>
+                  {v0 !== undefined ? formatDataValue(v0, item.grouped!.unit) : 'n/a'}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      );
+    }
+
     if (item.grouped) {
       const s0 = item.grouped.series[0]!;
       const s1 = item.grouped.series[1]!;
+      const rows = item.grouped.tablePoints ?? item.grouped.points;
       return (
         <View style={[styles.tableBox, { borderColor: theme.border }]}>
           <View style={[styles.tableRow, { backgroundColor: theme.surfaceSunken }]}>
@@ -341,7 +901,7 @@ function CardVisual({
               {s1.label.split(' ')[0]}
             </Text>
           </View>
-          {item.grouped.points.slice(0, 6).map((pt) => {
+          {rows.map((pt) => {
             const v0 = pt.values[s0.id];
             const v1 = pt.values[s1.id];
             return (
@@ -369,7 +929,7 @@ function CardVisual({
     }
   }
 
-  // Visual Chart Mode
+  // --- Visual Chart Mode ---
   if (item.kind === 'pair' && item.pair) {
     const max = Math.max(item.pair.primary.value, item.pair.comparison.value, 1);
     const pPct = Math.max(6, Math.round((item.pair.primary.value / max) * 100));
@@ -468,6 +1028,40 @@ function CardVisual({
             </Text>
           </View>
         ))}
+      </View>
+    );
+  }
+
+  if (item.kind === 'single' && item.grouped) {
+    const s0 = item.grouped.series[0]!;
+    const points = item.grouped.points;
+    const maxVal = Math.max(...points.map((p) => p.values[s0.id] ?? 0), 1);
+    return (
+      <View style={styles.columnChart}>
+        {points.map((pt) => {
+          const val = pt.values[s0.id] ?? 0;
+          return (
+            <View key={pt.period} style={styles.columnSlot}>
+              <Text variant="meta" colorRole="accent" numberOfLines={1}>
+                {formatStripValue(val, item.grouped!.unit)}
+              </Text>
+              <View style={styles.columnBarWrap}>
+                <View
+                  style={[
+                    styles.columnBar,
+                    {
+                      height: val > 0 ? Math.max(8, Math.round((val / maxVal) * 64)) : 2,
+                      backgroundColor: val > 0 ? theme.accentGraphic : theme.borderControl,
+                    },
+                  ]}
+                />
+              </View>
+              <Text variant="meta" colorRole="inkMuted">
+                {pt.period}
+              </Text>
+            </View>
+          );
+        })}
       </View>
     );
   }
@@ -582,13 +1176,13 @@ export function PocketDataScreen() {
         <View style={styles.headerRow}>
           <View style={styles.headerCopy}>
             <Text variant="meta" colorRole="accent" style={styles.kicker}>
-              VERIFIED FIGURES · 10 CORE SERIES
+              VERIFIED FIGURES · 20 SERIES · 2 V5 EXHIBITS
             </Text>
             <Text variant="display" isHeading>
               Data Reference
             </Text>
             <Text variant="caption" colorRole="inkMuted">
-              Census, Federal Reserve, BJS, NCHS &amp; USCCR
+              {DATA_INTRO.lede}
             </Text>
           </View>
           <UtilityHeaderButton testID="data-utility-button" />
@@ -640,6 +1234,7 @@ export function PocketDataScreen() {
           {visibleCards.map((card) => {
             const mode = viewModeById[card.id] ?? 'chart';
             const notesOpen = Boolean(notesOpenById[card.id]);
+            const exhibitEnvelope = card.greatMigration ?? card.cocaineSentencing;
             return (
               <View
                 key={card.id}
@@ -679,6 +1274,31 @@ export function PocketDataScreen() {
                 </View>
 
                 <CardVisual item={card} mode={mode} />
+
+                {card.lawLinks && card.lawLinks.length > 0 ? (
+                  <View style={styles.lawLinkRail}>
+                    {card.lawLinks.map((link) => (
+                      <Pressable
+                        key={link.href}
+                        accessibilityRole="link"
+                        hitSlop={4}
+                        onPress={() => {
+                          triggerSelectionHaptic();
+                          router.push(link.href as never);
+                        }}
+                        style={[
+                          styles.lawChip,
+                          { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                        ]}
+                      >
+                        <NavIcon name="law" size={13} color={theme.accent} />
+                        <Text variant="meta" colorRole="accent">
+                          {link.label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
 
                 <View style={[styles.cardFooter, { borderTopColor: theme.border }]}>
                   <View style={styles.footerLeft}>
@@ -738,6 +1358,33 @@ export function PocketDataScreen() {
                     <Text variant="caption" colorRole="inkMuted" style={styles.methodCaption}>
                       {card.caption}
                     </Text>
+
+                    {exhibitEnvelope ? (
+                      <View style={styles.manifestBlock}>
+                        <Text variant="meta" colorRole="accent">
+                          COVERAGE MANIFEST &amp; SEAMS ({exhibitEnvelope.schemaVersion})
+                        </Text>
+                        {exhibitEnvelope.coverageCells
+                          .filter((cell) => cell.status !== 'published' || Boolean(cell.note))
+                          .map((cell) => (
+                            <Text key={cell.id} variant="meta" colorRole="inkMuted">
+                              {cell.status.replace(/_/g, ' ').toUpperCase()}: {cell.note ?? cell.id}
+                            </Text>
+                          ))}
+                        {exhibitEnvelope.studies.map((study) => (
+                          <View key={study.id} style={styles.studyRow}>
+                            <Text variant="meta" colorRole="ink">
+                              {study.clearsCausalGate ? 'CAUSAL STUDY: ' : 'DESCRIPTIVE STUDY: '}
+                              {study.citationShort}
+                            </Text>
+                            <Text variant="meta" colorRole="inkMuted">
+                              Scope: {study.sampleUniverse}. {study.limitations[0]}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+
                     {card.sources.map((src) => (
                       <Pressable
                         key={src.url}
@@ -875,6 +1522,33 @@ const styles = StyleSheet.create({
     bottom: 0,
     borderRadius: radius.sm,
   },
+  exhibitCallout: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: space['1'],
+    marginTop: space['1'],
+  },
+  exhibitTableStack: {
+    gap: space['2'],
+  },
+  lawLinkRail: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
+  },
+  lawChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   columnChart: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -989,6 +1663,14 @@ const styles = StyleSheet.create({
   },
   methodCaption: {
     lineHeight: 18,
+  },
+  manifestBlock: {
+    gap: space['1'],
+    paddingVertical: space['1'],
+  },
+  studyRow: {
+    gap: 2,
+    paddingTop: space['1'],
   },
   sourceLinkRow: {
     flexDirection: 'row',

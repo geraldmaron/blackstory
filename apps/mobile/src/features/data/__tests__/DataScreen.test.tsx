@@ -34,7 +34,7 @@ describe('DataScreen', () => {
   it('renders Data title and lede matching web intent', async () => {
     const { getByText } = await render(<DataScreen />);
     expect(getByText('Data behind the archive')).toBeTruthy();
-    expect(getByText(/Core national figures from the Census and federal agencies/)).toBeTruthy();
+    expect(getByText(/Two trajectories at once/)).toBeTruthy();
   });
 
   it('draws the census share figure with its highest, lowest and latest readings', async () => {
@@ -48,7 +48,9 @@ describe('DataScreen', () => {
     expect(getByText(/United States · 1790 to 2020/)).toBeTruthy();
     expect(getAllByText(/United States · 1900 to 2025/).length).toBeGreaterThan(0);
     expect(getByText(/United States \(federal\) · FY2014 to FY2025/)).toBeTruthy();
-    expect(getByText(/Bundled core figures \(12 series\) as of December 23, 2026/)).toBeTruthy();
+    expect(
+      getByText(/Bundled core figures \(20 series · 2 v5 exhibits\) as of December 26, 2026/),
+    ).toBeTruthy();
     expect(
       getByText(
         '2000: Census added multiracial reporting, creating a break in single-race series.',
@@ -119,8 +121,11 @@ describe('DataScreen', () => {
     // Every figure on this screen is national.
     expect(queryByText(/Cook County/)).toBeNull();
     expect(getByText('Median family net worth, Black vs White')).toBeTruthy();
-    expect(getByText('Homeownership by householder race, United States')).toBeTruthy();
+    expect(getByText(/Homeownership by householder race, United States/)).toBeTruthy();
     expect(getByText('Imprisonment rate, Black vs White adults')).toBeTruthy();
+    expect(getByText('High school completion (ages 25+), 1940 to 2023')).toBeTruthy();
+    expect(getByText('Maternal mortality rate, 2018 to 2023')).toBeTruthy();
+    expect(getByText('Black Members of Congress by Congress, 1869 to 2025')).toBeTruthy();
   });
 
   it('renders the health, work and vote figure titles', async () => {
@@ -167,7 +172,16 @@ describe('DataScreen', () => {
     const rail = getByTestId('data-jump-rail');
     expect(rail.props.horizontal).toBe(true);
     expect(StyleSheet.flatten(rail.props.contentContainerStyle).paddingRight).toBe(space['4']);
-    for (const name of ['Population', 'Wealth', 'Housing', 'Justice', 'Health', 'Work', 'Voting']) {
+    for (const name of [
+      'Population',
+      'Wealth',
+      'Housing',
+      'Education',
+      'Justice',
+      'Health',
+      'Work',
+      'Voting',
+    ]) {
       expect(getByLabelText(`${name} section`)).toBeTruthy();
     }
     // The scroll itself is checked on the simulator; jest has no layout to scroll to.

@@ -1,46 +1,16 @@
 /**
- * Verified indicator snapshot for mobile `/data`: values match
- * `DATA_PAGE_INDICATOR_FIXTURE_BUNDLE` in `@repo/domain` statistics (verified 2026-12-23).
- * Bundled because mobile cannot import domain and api-public has no `/v1/data` yet.
+ * Verified indicator snapshot for mobile `/data`: core national series, Neo-voiced captions,
+ * and v5 relational evidence exhibits are generated deterministically from `@repo/domain/statistics`
+ * via `pnpm mobile:data` (`data-snapshot.generated.ts`). The seven warehouse-backed agency series
+ * retain verified `reference.statistical_observations` benchmark rows paired with canonical
+ * `@repo/domain` captions so mobile stays standalone while remaining reconciled with web `/data`.
  */
+import {
+  DOMAIN_DATA_INDICATORS,
+  DOMAIN_RELATIONAL_EXHIBITS,
+  DOMAIN_WAREHOUSE_CAPTIONS,
+} from './data-snapshot.generated';
 import type { DataCensusTimeline, DataIndicatorBundle, DataPageModel } from './types';
-
-const FEDERAL_RESERVE_SCF = {
-  label: 'Board of Governors of the Federal Reserve System, Survey of Consumer Finances',
-  url: 'https://www.federalreserve.gov/econres/scfindex.htm',
-} as const;
-
-const FEDERAL_RESERVE_SCF_MEDIANS = {
-  label: 'Federal Reserve, Survey of Consumer Finances, medians by race and ethnicity (data file)',
-  url: 'https://www.federalreserve.gov/econres/scf/dataviz/download/interactive_bulletin_charts_racecl4_median.csv',
-} as const;
-
-const BJS_NPS = {
-  label: 'Bureau of Justice Statistics, National Prisoner Statistics',
-  url: 'https://bjs.ojp.gov/data-collection/national-prisoner-statistics-nps-program',
-} as const;
-
-const BJS_PRISONERS_TABLE_6 = {
-  label:
-    'Bureau of Justice Statistics, Prisoners in 2023 - Statistical Tables (NCJ 310197), Table 6',
-  url: 'https://bjs.ojp.gov/document/p23st.zip',
-} as const;
-
-const CENSUS_HISTORICAL_HOUSING = {
-  label: 'U.S. Census Bureau, Historical Census of Housing Tables (1900 to 2000) via IPUMS NHGIS',
-  url: 'https://www.census.gov/data/tables/2000/dec/coh-ownershipbyrace.html',
-} as const;
-
-const CENSUS_HVS_TABLE_22 = {
-  label:
-    'U.S. Census Bureau, Current Population Survey / Housing Vacancy Survey, Annual Statistics 2025, Table 22',
-  url: 'https://www.census.gov/housing/hvs/files/annual25/ann25t_22.xlsx',
-} as const;
-
-const USSC = {
-  label: 'United States Sentencing Commission Quick Facts',
-  url: 'https://www.ussc.gov/research/quick-facts',
-} as const;
 
 const NCHS_LIFE = {
   label: 'NCHS, Death rates and life expectancy at birth (data.cdc.gov dataset w9j2-ggv5)',
@@ -95,132 +65,28 @@ const CENSUS_VOTING_2024_TABLE_4B = {
   url: 'https://www2.census.gov/programs-surveys/cps/tables/p20/587/vote04b_2024.xlsx',
 } as const;
 
-/** Same figures web `/data` shows when serving fixtures. */
+/** Same figures and canonical captions web `/data` serves (reconciled with v5 evidence spine). */
 export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
-  generatedAt: '2026-12-23T00:00:00.000Z',
+  bundleSchemaVersion: DOMAIN_DATA_INDICATORS.bundleSchemaVersion,
+  generatedAt: DOMAIN_DATA_INDICATORS.generatedAt,
   servedFrom: 'fixture',
-  wealthComparison: {
-    id: 'wealth-scf-median-nation',
-    title: 'Median family net worth, Black vs White',
-    caption:
-      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2025 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context. The medians come from the Fed’s public data file. Its printed report for the 2025 survey gives $36,800 and $332,100.',
-    geographyLabel: 'United States',
-    referencePeriod: '2025',
-    primary: { label: 'Black families', value: 36_420, unit: 'usd' },
-    comparison: { label: 'White non-Hispanic families', value: 332_120, unit: 'usd' },
-    ratioLabel: 'White-to-Black wealth ratio',
-    ratioValue: 9.1,
-    sources: [FEDERAL_RESERVE_SCF, FEDERAL_RESERVE_SCF_MEDIANS],
-  },
-  imprisonmentComparison: {
-    id: 'justice-bjs-imprisonment-nation',
-    title: 'Imprisonment rate, Black vs White adults',
-    caption:
-      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. People held in local jails are not counted.',
-    geographyLabel: 'United States',
-    referencePeriod: '2023',
-    primary: { label: 'Black adults', value: 1218, unit: 'per_100k' },
-    comparison: { label: 'White adults', value: 231, unit: 'per_100k' },
-    ratioLabel: 'Black-to-White rate ratio',
-    ratioValue: 5.3,
-    sources: [BJS_NPS, BJS_PRISONERS_TABLE_6],
-  },
-  // Six benchmark years in the strip; all 32 primary-verified rows (1900-2025) in View table.
-  nationalHomeownership: {
-    id: 'housing-national-homeownership-nation',
-    title: 'Homeownership by householder race, United States',
-    caption:
-      'Decennial Census volumes and 100-percent summary files via IPUMS NHGIS (1900, 1930 to 2000), followed by Census CPS/HVS Annual Table 22 (2003 to 2025). Definitions shift across the century: through 1970, White includes Hispanic householders, and 1960 Black (38.4%) is the published Nonwhite rate; from 1980, White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups reflect single-race ("alone") reporting. The 2025 average covers eleven months, excluding October 2025 during the federal funding lapse.',
-    geographyLabel: 'United States',
-    unit: 'percent',
-    series: [
-      { id: 'black', label: 'Black householder' },
-      { id: 'white_nh', label: 'White / White non-Hispanic householder' },
-    ],
-    points: [
-      { period: '1900', values: { black: 21.7, white_nh: 49.8 } },
-      { period: '1940', values: { black: 22.8, white_nh: 45.7 } },
-      { period: '1970', values: { black: 41.5, white_nh: 65.4 } },
-      { period: '2000', values: { black: 46.3, white_nh: 72.4 } },
-      { period: '2016', values: { black: 41.6, white_nh: 71.9 } },
-      { period: '2025', values: { black: 44.7, white_nh: 74.3 } },
-    ],
-    tablePoints: [
-      { period: '1900', values: { black: 21.7, white_nh: 49.8 } },
-      { period: '1930', values: { black: 23.9, white_nh: 50.2 } },
-      { period: '1940', values: { black: 22.8, white_nh: 45.7 } },
-      { period: '1950', values: { black: 34.5, white_nh: 57 } },
-      { period: '1960', values: { black: 38.4, white_nh: 64.4 } },
-      { period: '1970', values: { black: 41.5, white_nh: 65.4 } },
-      { period: '1980', values: { black: 44.4, white_nh: 68.5 } },
-      { period: '1990', values: { black: 43.4, white_nh: 69.1 } },
-      { period: '2000', values: { black: 46.3, white_nh: 72.4 } },
-      { period: '2003', values: { black: 48.1, white_nh: 75.4 } },
-      { period: '2004', values: { black: 49.1, white_nh: 76 } },
-      { period: '2005', values: { black: 48.2, white_nh: 75.8 } },
-      { period: '2006', values: { black: 47.9, white_nh: 75.8 } },
-      { period: '2007', values: { black: 47.2, white_nh: 75.2 } },
-      { period: '2008', values: { black: 47.4, white_nh: 75 } },
-      { period: '2009', values: { black: 46.2, white_nh: 74.8 } },
-      { period: '2010', values: { black: 45.4, white_nh: 74.4 } },
-      { period: '2011', values: { black: 44.9, white_nh: 73.8 } },
-      { period: '2012', values: { black: 43.9, white_nh: 73.5 } },
-      { period: '2013', values: { black: 43.1, white_nh: 73.3 } },
-      { period: '2014', values: { black: 43, white_nh: 72.6 } },
-      { period: '2015', values: { black: 42.3, white_nh: 71.9 } },
-      { period: '2016', values: { black: 41.6, white_nh: 71.9 } },
-      { period: '2017', values: { black: 42.3, white_nh: 72.3 } },
-      { period: '2018', values: { black: 42.1, white_nh: 73 } },
-      { period: '2019', values: { black: 42.1, white_nh: 73.3 } },
-      { period: '2020', values: { black: 45.3, white_nh: 75 } },
-      { period: '2021', values: { black: 44.2, white_nh: 74.1 } },
-      { period: '2022', values: { black: 45, white_nh: 74.4 } },
-      { period: '2023', values: { black: 45.7, white_nh: 74.3 } },
-      { period: '2024', values: { black: 45.8, white_nh: 74.2 } },
-      { period: '2025', values: { black: 44.7, white_nh: 74.3 } },
-    ],
-    sources: [CENSUS_HISTORICAL_HOUSING, CENSUS_HVS_TABLE_22],
-  },
-  federalDrugSentences: {
-    id: 'justice-ussc-crack-powder-nation',
-    title: 'Federal cocaine trafficking sentences, crack vs powder',
-    caption:
-      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% in reported years from FY2016 to FY2024; FY2019 share not transcribed).',
-    geographyLabel: 'United States (federal)',
-    unit: 'months',
-    series: [
-      { id: 'crack', label: 'Crack cocaine' },
-      { id: 'powder', label: 'Powder cocaine' },
-    ],
-    points: [
-      { period: 'FY2014', values: { crack: 87, powder: 73 } },
-      { period: 'FY2016', values: { crack: 79, powder: 70 } },
-      { period: 'FY2020', values: { crack: 74, powder: 66 } },
-      { period: 'FY2023', values: { crack: 60, powder: 68 } },
-      { period: 'FY2024', values: { crack: 68, powder: 64 } },
-      { period: 'FY2025', values: { crack: 70, powder: 68 } },
-    ],
-    tablePoints: [
-      { period: 'FY2014', values: { crack: 87, powder: 73 } },
-      { period: 'FY2016', values: { crack: 79, powder: 70 } },
-      { period: 'FY2017', values: { crack: 80, powder: 72 } },
-      { period: 'FY2018', values: { crack: 78, powder: 74 } },
-      { period: 'FY2019', values: { crack: 78, powder: 70 } },
-      { period: 'FY2020', values: { crack: 74, powder: 66 } },
-      { period: 'FY2021', values: { crack: 69, powder: 68 } },
-      { period: 'FY2022', values: { crack: 70, powder: 68 } },
-      { period: 'FY2023', values: { crack: 60, powder: 68 } },
-      { period: 'FY2024', values: { crack: 68, powder: 64 } },
-      { period: 'FY2025', values: { crack: 70, powder: 68 } },
-    ],
-    sources: [USSC],
-  },
-  // Values copied from `reference.statistical_observations` on 2026-12-10.
+  wealthComparison: DOMAIN_DATA_INDICATORS.wealthComparison,
+  wealthTrend: DOMAIN_DATA_INDICATORS.wealthTrend,
+  wealthRatioLongArc: DOMAIN_DATA_INDICATORS.wealthRatioLongArc,
+  imprisonmentComparison: DOMAIN_DATA_INDICATORS.imprisonmentComparison,
+  nationalHomeownership: DOMAIN_DATA_INDICATORS.nationalHomeownership,
+  hmdaDenialRates: DOMAIN_DATA_INDICATORS.hmdaDenialRates,
+  federalDrugSentences: DOMAIN_DATA_INDICATORS.federalDrugSentences,
+  maternalMortality: DOMAIN_DATA_INDICATORS.maternalMortality,
+  blackFarmOperators: DOMAIN_DATA_INDICATORS.blackFarmOperators,
+  highSchoolCompletion: DOMAIN_DATA_INDICATORS.highSchoolCompletion,
+  bachelorsAttainment: DOMAIN_DATA_INDICATORS.bachelorsAttainment,
+  blackMembersOfCongress: DOMAIN_DATA_INDICATORS.blackMembersOfCongress,
+  // Values copied from `reference.statistical_observations`; captions synced from @repo/domain.
   lifeExpectancy: {
     id: 'health-nchs-life-expectancy-nation',
     title: 'Life expectancy at birth, 1900 to 2024',
-    caption:
-      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black figure through 1960 is the one for everyone who was not White. From 2018 both figures are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. Six benchmark years from the full agency series are shown.',
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.lifeExpectancy,
     geographyLabel: 'United States',
     unit: 'years',
     series: [
@@ -240,8 +106,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   infantMortality: {
     id: 'health-nchs-infant-mortality-nation',
     title: 'Infant mortality, 1915 to 2024',
-    caption:
-      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race. Six benchmark years from the full agency series are shown.',
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.infantMortality,
     geographyLabel: 'United States',
     unit: 'per_1k',
     series: [
@@ -261,8 +126,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   unemploymentRates: {
     id: 'work-bls-unemployment-nation',
     title: 'Unemployment rate, 1972 to 2025',
-    caption:
-      'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. Both Black and White series include people of Hispanic origin (unlike the non-Hispanic White series in the poverty and income figures below). The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown. Six benchmark years from the full agency series are shown.',
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.unemploymentRates,
     geographyLabel: 'United States',
     unit: 'percent',
     series: [
@@ -282,8 +146,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   povertyRates: {
     id: 'work-census-poverty-nation',
     title: 'Poverty rate, 1973 to 2025',
-    caption:
-      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. The figure starts in 1973, the first year with a White non-Hispanic rate. The Black column changes from 'Black' to 'Black alone' in 2002. Six benchmark years from the full agency series are shown.",
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.povertyRates,
     geographyLabel: 'United States',
     unit: 'percent',
     series: [
@@ -303,8 +166,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   medianHouseholdIncome: {
     id: 'work-census-median-income-nation',
     title: 'Median household income, 1972 to 2025',
-    caption:
-      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. The figure starts in 1972, the first year with a White non-Hispanic median. The Black column changes from 'Black' to 'Black alone' in 2002. Six benchmark years from the full agency series are shown.",
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.medianHouseholdIncome,
     geographyLabel: 'United States',
     unit: 'usd',
     series: [
@@ -324,8 +186,7 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
   presidentialTurnout: {
     id: 'vote-cps-turnout-nation',
     title: 'Turnout in presidential elections, 1980 to 2024',
-    caption:
-      'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1, with 2024 from the bureau’s tables for that election. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003. Six benchmark elections are drawn above (including 2012, when Black turnout exceeded White non-Hispanic turnout); View table lists every election from 1980 to 2024.',
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.presidentialTurnout,
     geographyLabel: 'United States',
     unit: 'percent',
     series: [
@@ -356,12 +217,11 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
     ],
     sources: [CENSUS_VOTING_TABLE_A1, CENSUS_VOTING_2024_TABLE_4B],
   },
-  // Values copied from reference.statistical_observations on 2026-12-10; sorted by the 'before' value.
+  // Values copied from reference.statistical_observations; sorted by the 'before' value.
   southernRegistration: {
     id: 'vote-usccr-registration-south',
     title: 'Registration before and after the Voting Rights Act, ten Southern states',
-    caption:
-      "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which was not covered by Section 5 of the 1965 Act until 1975 and is left out here.",
+    caption: DOMAIN_WAREHOUSE_CAPTIONS.southernRegistration,
     geographyLabel: 'Ten Southern states',
     unit: 'percent',
     series: [
@@ -395,13 +255,13 @@ export const DATA_INDICATOR_FIXTURE_BUNDLE: DataIndicatorBundle = {
 
 /**
  * The decennial counts behind web figure D-01, copied from the published
- * `nationalPopulationTimeline` snapshot on 2026-12-10. States and DC; no Puerto Rico.
+ * `nationalPopulationTimeline` snapshot. States and DC; no Puerto Rico.
  */
 export const CENSUS_SHARE_TIMELINE: DataCensusTimeline = {
   id: 'census-black-share-nation',
   title: 'Black share of the U.S. population at each census',
   caption:
-    'The Black share of the total U.S. population in each census. Bars start at zero. Numbers gives the share and the Black population counted. The 1870 census is a known Southern undercount. The census changed the category it counted under several times. From 2000 it counts “Black alone,” because people could mark more than one race, so shares on either side of the gap are not measured the same way.',
+    'From 757,208 Black residents in 1790 (92% enslaved under the Three-Fifths clause) to 41.1 million Black-alone residents in 2020, across Emancipation, the Great Migration out of the Jim Crow South, and recent return migration. Bars start at zero. The 1870 census is a known Southern undercount. From 2000 it counts "Black alone," because people could mark more than one race, so shares on either side of the gap are not measured the same way.',
   geographyLabel: 'United States',
   definitionChangeYear: 2000,
   rows: [
@@ -455,5 +315,6 @@ export function getDataPageModel(): DataPageModel {
   return {
     indicators: DATA_INDICATOR_FIXTURE_BUNDLE,
     census: CENSUS_SHARE_TIMELINE,
+    exhibits: DOMAIN_RELATIONAL_EXHIBITS,
   };
 }

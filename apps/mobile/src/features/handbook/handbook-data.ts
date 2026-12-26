@@ -257,10 +257,33 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     verdict:
       'Black homeownership peaked at 49.1% in 2004, fell to 41.6% in 2016, and stood at 44.7% in 2025.',
     detail:
-      'Measured across Census Historical Housing Tables (1900 to 2000) and CPS/HVS Annual Table 22 (2003 to 2025), compared with 74.3% for White non-Hispanic householders in 2025.',
+      'Measured across Census Historical Housing Tables (1900 to 2000) and CPS/HVS Annual Table 22 (2003 to 2025), compared with 74.3% for White non-Hispanic householders in 2025, a wider gap than in 1960.',
     source: 'U.S. Census Bureau CPS/HVS Annual Table 22 (2025)',
     routeTarget: '/data',
     routeLabel: 'Open Housing figures',
+  },
+  {
+    id: 'rc-education-nces',
+    assumption: 'High school completion gaps barely moved after legal school segregation ended.',
+    verdict:
+      'Black adult (25+) high school completion jumped from 7.7% in 1940 to 91.3% in 2023, shrinking the gap with White adults from 18.4 to 4.2 points.',
+    detail:
+      'Recorded in primary NCES Digest of Education Statistics Table 104.10 (Census Decennial and CPS). Over the same span, four-year college attainment rose more than twentyfold from 1.3% to 29.0%, though a 13.3-point gap persists.',
+    source: 'NCES Digest of Education Statistics Table 104.10 (1940 to 2023)',
+    routeTarget: '/data',
+    routeLabel: 'Inspect Education data',
+  },
+  {
+    id: 'rc-cocaine-state-custody',
+    assumption:
+      'Reforming federal crack cocaine sentencing laws changed custody for most imprisoned Black Americans.',
+    verdict:
+      '88.1% of imprisoned Black Americans (426,601 people in 2023) sit in state prisons that federal 21 U.S.C. 841 crack reform never reached.',
+    detail:
+      'In 1986 Congress set a 100-to-1 federal weight ratio (5g crack vs. 500g powder for a 5-year floor), narrowed to 18-to-1 in 2010 and made retroactive in 2018. Federal prisons held 57,542 Black prisoners (11.9%) in 2023 while state authorities held 426,601.',
+    source: '21 U.S.C. 841 · BJS Prisoners in 2023 (Appendix Table 1) · USSC Quick Facts',
+    routeTarget: '/law',
+    routeLabel: 'Read 1986, 2010 & 2018 Acts',
   },
 ];
 
@@ -324,6 +347,48 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     ],
     questions: [
       'How did Section 2 of the Thirteenth Amendment still become a foundation for modern civil-rights housing law (Jones v. Mayer, 1968)?',
+    ],
+    relatedDataRoute: '/data',
+  },
+  {
+    id: 'brief-great-migration',
+    tag: 'POPULATION & PLACE',
+    icon: 'population',
+    title: 'The Great Migration & the Confederate Stock Paradox',
+    readTime: '2 min brief',
+    leadStat: '89.7% to 53.0%',
+    leadStatLabel:
+      'Share of Black Americans living in the South from 1900 to 1970 (rebounding to 57.4% by 2020)',
+    statSource: 'U.S. Census Bureau Working Paper 56 & Decennial Census (1900 to 2020)',
+    points: [
+      'Even as millions moved north and west, 7 of the 11 former Confederate states still grew in absolute Black population between 1910 and 1960 because natural increase outpaced departures (only Mississippi, Georgia, Arkansas, and South Carolina declined).',
+      'Black principal farm operators fell from a 1920 peak of 925,708 (14.4% of U.S. farms, roughly three-quarters tenants and sharecroppers) to 18,451 in 1997 (1.0%) as cotton mechanized and federal farm credit bypassed Black growers.',
+      'Receiving states transformed: Illinois rose from 109,049 Black residents in 1910 (1.9%) to 1.43 million in 1970 (12.8%); California rose from 21,645 (0.9%) to 1.40 million (7.0%).',
+    ],
+    questions: [
+      'Why can a region lose roughly two-fifths of its national share while 7 of its 11 states still grow in raw headcount?',
+      'How did agricultural displacement in the South connect to northern housing segregation documented in the archive?',
+    ],
+    relatedDataRoute: '/data',
+  },
+  {
+    id: 'brief-cocaine-custody',
+    tag: 'SENTENCING & JURISDICTION',
+    icon: 'law',
+    title: '21 U.S.C. 841: Crack vs. Powder & the 88% State Split',
+    readTime: '2 min brief',
+    leadStat: '88.1% state',
+    leadStatLabel:
+      '426,601 imprisoned Black Americans in state custody vs. 57,542 in federal prisons (2023)',
+    statSource: '21 U.S.C. 841 · BJS Prisoners in 2023 (Appendix Table 1) · USSC Quick Facts',
+    points: [
+      'The Anti-Drug Abuse Act of 1986 attached a 5-year mandatory federal prison floor to 5 grams of crack (about two pennies in weight) versus 500 grams (half a kilogram) of powder cocaine.',
+      'Across FY2016 to FY2025, 73.0% to 82.6% of sentenced federal crack defendants were Black; the 2010 Fair Sentencing Act narrowed 100:1 to 18:1 (28g vs. 500g) and the 2018 First Step Act made relief retroactive.',
+      'Federal prisons still hold less than one-eighth of imprisoned Black Americans (11.9%), so state criminal codes and county felony filings shape nearly nine in ten prison sentences.',
+    ],
+    questions: [
+      'Why do federal average crack and powder sentences look close after 2014 when the statutory weight threshold still runs 18 to 1?',
+      'What changes when sentencing analysis separates federal drug dockets from state prison jurisdiction?',
     ],
     relatedDataRoute: '/data',
   },
