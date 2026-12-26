@@ -22,7 +22,7 @@
 .ds-surface__title {
   margin: 0 0 var(--ds-space-2);
   font-family: var(--ds-font-display);
-  font-size: 1.25rem;
+  font-size: var(--ds-text-title);
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -32,7 +32,7 @@
   margin: 0 0 var(--ds-space-3);
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   letter-spacing: 0.02em;
 }
 
@@ -44,7 +44,7 @@
   border-radius: 0 var(--ds-radius-sm) var(--ds-radius-sm) 0;
   background: var(--ds-surface);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   /* A source URL has no spaces: it breaks anywhere rather than run out of the box on a phone. */
   overflow-wrap: anywhere;
 }
@@ -61,8 +61,8 @@
   border-left: 0;
   border-radius: 0;
   background: transparent;
-  font-size: 0.75rem;
-  gap: 0.15rem;
+  font-size: var(--ds-text-caption);
+  gap: var(--ds-space-1);
 }
 
 .ds-citation__label {
@@ -163,7 +163,7 @@
   margin-bottom: var(--ds-space-1);
   color: var(--ds-ink-subtle);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
 }
 
 .ds-timeline__title {
@@ -261,7 +261,7 @@
 .ds-map-explorer__legend-subtitle {
   margin: var(--ds-space-2) 0 0;
   font-family: var(--ds-font-display);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
 }
 
 .ds-map-explorer__caption,
@@ -331,7 +331,7 @@
   margin: 0;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   line-height: 1.5;
 }
 
@@ -342,7 +342,7 @@
   align-items: center;
   margin-top: var(--ds-space-3);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   letter-spacing: 0.02em;
   color: var(--ds-ink-subtle);
 }
@@ -433,7 +433,7 @@
   background: transparent;
   color: var(--ds-ink);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
@@ -602,7 +602,7 @@
   background: none;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -668,10 +668,10 @@ span.ds-tabs__tab {
   min-width: 2.5rem;
   min-height: 2.25rem;
   padding: 0 var(--ds-space-3);
-  border-radius: 5px;
+  border-radius: calc(var(--ds-radius-sm) - 2px);
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
@@ -701,7 +701,7 @@ span.ds-tabs__tab {
   outline-offset: var(--ds-focus-offset);
 }
 
-/* —— Containers: read 680, record 964, wide 1152 ———————————————————————————— */
+/* —— Containers: read 680, record 964, wide 1280 ———————————————————————————— */
 .ds-wrap {
   width: min(100% - var(--ds-gutter) * 2, var(--ds-width-wide));
   margin-inline: auto;
@@ -771,12 +771,12 @@ span.ds-tabs__tab {
   text-wrap: balance;
 }
 
-/* —— PageTitle: the display-scale title (56-120px) ——————————————————————————— */
+/* —— PageTitle: the display-scale title (36-72px) ——————————————————————————— */
 .ds-page-title,
 .ds-page-header--display .ds-page-header__title {
   margin: 0;
   /* The display face's ascenders rise above a 0.9 line box; this keeps them off a block's top edge. */
-  padding-top: 0.04em;
+  padding-top: var(--ds-space-1);
   font-family: var(--ds-font-display);
   font-size: var(--ds-text-display);
   /* The display role: Outfit at 800, the record page's name weight (patterns-living-archive). */
@@ -809,7 +809,7 @@ span.ds-tabs__tab {
 .ds-section-heading {
   margin: var(--ds-space-12) 0 var(--ds-space-4);
   font-family: var(--ds-font-display);
-  font-size: 1.5rem;
+  font-size: var(--ds-text-title);
   font-weight: 650;
   line-height: 1.75rem;
   letter-spacing: var(--ds-tracking-title);
@@ -849,7 +849,7 @@ span.ds-tabs__tab {
 
 .ds-dialog__title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--ds-text-title);
   font-weight: 600;
 }
 
@@ -874,7 +874,7 @@ span.ds-tabs__tab {
   background: transparent;
   color: var(--ds-ink);
   cursor: pointer;
-  font-size: 1.25rem;
+  font-size: var(--ds-text-title);
   line-height: 1;
 }
 
@@ -1025,7 +1025,7 @@ span.ds-tabs__tab {
 
 .ds-gallery-section h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--ds-text-title);
 }
 
 .ds-gallery-section > p {

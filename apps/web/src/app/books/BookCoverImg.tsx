@@ -41,7 +41,7 @@ export function BookCoverImg({
       <span
         style={{
           fontFamily: 'var(--ds-font-mono), monospace',
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: '0.1em',
           textTransform: 'uppercase',
           color: 'var(--bs-sand)',

@@ -89,7 +89,7 @@
   background: var(--ds-surface);
   border: var(--ds-border-width) solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   line-height: 1.45;
   color: var(--ds-ink-muted);
   text-wrap: pretty;

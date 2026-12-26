@@ -238,7 +238,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
                       style={{
                         margin: index === 0 ? '0 0 14px' : '14px 0',
                         fontFamily: 'var(--ds-font-editorial), Georgia, serif',
-                        fontSize: 17.5,
+                        fontSize: 'var(--ds-text-editorial)',
                         lineHeight: 1.65,
                         color: 'var(--bs-folio-text)',
                       }}

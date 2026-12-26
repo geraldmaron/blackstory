@@ -88,7 +88,7 @@
 .ds-memorial-wall__presence-name {
   margin: 0;
   font-family: var(--memorial-presence-font, var(--ds-font-hand-caveat)), cursive;
-  font-size: clamp(2.25rem, 1.35rem + 3.4vw, 4.5rem);
+  font-size: var(--ds-text-display);
   font-weight: 400;
   line-height: 1.15;
   color: var(--ds-fixed-paper);
@@ -140,7 +140,7 @@
      heading that follows it share one left edge. */
   margin-inline-start: clamp(-14rem, calc(50% - 50vw + 2rem), 0px);
   font-family: var(--ds-font-editorial);
-  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.1875rem);
+  font-size: var(--ds-text-editorial);
   line-height: 1.55;
   color: var(--ds-ink);
 }

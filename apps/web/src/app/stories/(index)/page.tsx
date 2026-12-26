@@ -116,7 +116,7 @@ function ChapterCard({
             style={{
               margin: '0 0 10px',
               fontFamily: 'var(--ds-font-display), system-ui, sans-serif',
-              fontSize: lead ? 'clamp(1.65rem, 2.8vw, 2.35rem)' : '1.35rem',
+              fontSize: lead ? 'var(--ds-text-display-2)' : 'var(--ds-text-title)',
               fontWeight: 700,
               lineHeight: 1.12,
               letterSpacing: '-0.02em',
@@ -130,7 +130,7 @@ function ChapterCard({
             style={{
               margin: 0,
               fontFamily: 'var(--ds-font-editorial), Georgia, serif',
-              fontSize: lead ? 17.5 : 15.5,
+              fontSize: lead ? 'var(--ds-text-editorial)' : 'var(--ds-text-body-sm)',
               lineHeight: 1.55,
               color: 'var(--bs-folio-muted)',
             }}
@@ -153,7 +153,7 @@ function ChapterCard({
             alignItems: 'center',
             gap: 8,
             fontFamily: 'var(--ds-font-mono), monospace',
-            fontSize: 11.5,
+            fontSize: 'var(--ds-text-micro)',
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: 'var(--bs-folio-accent)',

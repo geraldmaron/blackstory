@@ -101,7 +101,7 @@ export function CocaineJurisdictionAndThresholdExhibit({
   const gramToX = (g: number): number => {
     const clamped = Math.min(500, Math.max(1, g));
     const ratio = Math.log10(clamped) / Math.log10(500);
-    return 44 + ratio * 532;
+    return 44 + ratio * 612;
   };
 
   return (
@@ -265,14 +265,14 @@ export function CocaineJurisdictionAndThresholdExhibit({
 
             <svg
               className="bs-rel-svg"
-              viewBox="0 0 620 185"
+              viewBox="0 0 700 185"
               role="img"
               aria-label="Two-dimensional ruled statutory gram threshold scale comparing 1986 and 2010 federal crack and powder mandatory minimums"
             >
               <line
                 x1={44}
                 y1={56}
-                x2={576}
+                x2={656}
                 y2={56}
                 stroke="var(--ds-border-control)"
                 strokeWidth={2}
@@ -280,24 +280,24 @@ export function CocaineJurisdictionAndThresholdExhibit({
               <line
                 x1={44}
                 y1={116}
-                x2={576}
+                x2={656}
                 y2={116}
                 stroke="var(--ds-border-control)"
                 strokeWidth={2}
               />
               <text
-                x={44}
+                x={24}
                 y={38}
-                fontSize="10"
+                fontSize="11"
                 fontFamily="var(--ds-font-mono), monospace"
                 fill="var(--ds-ink)"
               >
                 1986 Anti-Drug Abuse Act (Pub. L. 99-570 · 100:1): Crack 5g (5 yr) / 50g (10 yr)
               </text>
               <text
-                x={44}
+                x={24}
                 y={98}
-                fontSize="10"
+                fontSize="11"
                 fontFamily="var(--ds-font-mono), monospace"
                 fill="var(--ds-ink)"
               >
@@ -335,7 +335,7 @@ export function CocaineJurisdictionAndThresholdExhibit({
                       x={tx}
                       y={152}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="11"
                       fontWeight="700"
                       fontFamily="var(--ds-font-mono), monospace"
                       fill="var(--ds-ink)"
@@ -355,10 +355,10 @@ export function CocaineJurisdictionAndThresholdExhibit({
                 strokeWidth={2.5}
               />
               <text
-                x={Math.min(560, Math.max(60, gramToX(grams)))}
+                x={Math.min(640, Math.max(60, gramToX(grams)))}
                 y={172}
                 textAnchor="middle"
-                fontSize="10"
+                fontSize="11"
                 fontWeight="700"
                 fontFamily="var(--ds-font-mono), monospace"
                 fill="var(--ds-accent)"

@@ -595,13 +595,10 @@
    * The older display-title / display-hero / display-1 names stay as aliases onto these roles so
    * untouched surfaces shrink with the system instead of keeping 111px headings.
    */
-  --ds-text-display: clamp(3rem, 1rem + 7vw, 6.5rem);
-  /* The one viewport-scale line on the site: the front page's opening word (DESIGN.md 9.7).
-     About half the window's width, and held under its height so the lines below it stay in view. */
-  --ds-text-hero: clamp(4rem, min(15vw, 28svh), 16rem);
-  --ds-text-headline: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  --ds-text-display: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
+  --ds-text-headline: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem);
   --ds-text-meta: 0.8125rem;
-  --ds-text-numeral: clamp(3rem, 1.5rem + 4.5vw, 5.5rem);
+  --ds-text-numeral: clamp(2.25rem, 1.5rem + 2.8vw, 4rem);
   --ds-weight-display: 800;
   --ds-weight-headline: 700;
   --ds-weight-title: 650;
@@ -631,8 +628,8 @@
   /* Tall enough that the line box holds the digits and a count's comma: a rule or a line set
      under a numeral meets the glyphs' edge, never cuts them. */
   --ds-leading-numeral: 0.92;
-  --ds-text-display-2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
-  --ds-text-display-3: clamp(1.5rem, 1.22rem + 1.2vw, 2.125rem);
+  --ds-text-display-2: clamp(1.625rem, 1.25rem + 1.3vw, 2.5rem);
+  --ds-text-display-3: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
   --ds-text-title: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
   --ds-text-subtitle: 1.0625rem;
   --ds-text-body: 1rem;
@@ -682,14 +679,14 @@
   --ds-ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
   --ds-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --ds-grid-max: 72rem;
+  --ds-grid-max: 80rem;
   --ds-content-max: 38rem;
   --ds-gutter: var(--ds-space-4);
 
   /* The three container widths. Every page picks one; header and footer align to wide. */
   --ds-width-read: 680px;
   --ds-width-record: 964px;
-  --ds-width-wide: 1152px;
+  --ds-width-wide: 80rem;
 
   /*
    * Shared z-index ladder, ordered from local stacking to route and shell overlays.

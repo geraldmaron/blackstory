@@ -48,11 +48,12 @@ launch or partner-facing use beyond this repo.
 Recorded so nobody “fixes” the codebase back to a retired rule:
 
 1. **Radii.** 0 for exhibits, sheets and fields, 8px for controls
-   (`--ds-radius-sm`), full for chips (`DESIGN.md` section 7.4). The 14px and
-   28px steps (`--ds-radius-md` / `-lg`) are off every public surface since
-   phase 8; the tokens stay only for the admin stylesheets, which are outside
-   the v13 plan, and for the app's token generator. Gradients, glow, grain,
-   bevels, 3D and ornamental motion stay out.
+   (`--ds-radius-sm`), full for chips (`DESIGN.md` section 7.4). On mobile,
+   `14dp` is reserved exclusively for floating Night Glass instruments and
+   bottom sheets. The 14px and 28px steps (`--ds-radius-md` / `-lg`) are off
+   every public web surface since phase 8; the tokens stay only for the admin
+   stylesheets, which are outside the v13 plan, and for the app's token
+   generator. Gradients, glow, grain, bevels, 3D and ornamental motion stay out.
 2. **Canvas.** White `#FFFFFF` canvas is superseded by the paper family. The
    Archive Paper swatch `#F4EFE5` is the brand color; the web theme canvas is
    one value step lighter so a sunken well and a raised surface both have room
@@ -204,13 +205,13 @@ not what the role measures.
 
 | Role | Size token | Weight | Use |
 |---|---|---|---|
-| Display | `--ds-text-display` (48 to 104px) | `--ds-weight-display` 800, tracking -0.03em | Once per surface: the home opening, a record's name, a page title |
-| Headline | `--ds-text-headline` (32 to 56px) | `--ds-weight-headline` 700 | Section and chapter titles |
+| Display | `--ds-text-display` (36 to 72px) | `--ds-weight-display` 800, tracking -0.015em | Once per surface: the home opening, a record's name, a page title |
+| Headline | `--ds-text-headline` (28 to 44px) | `--ds-weight-headline` 700 | Section and chapter titles |
 | Title | `--ds-text-title` (20 to 24px) | `--ds-weight-title` 650 | Cards, rows, sub-sections |
 | Body | `--ds-text-body`, `--ds-text-body-sm` | Geist 400 | UI and running text |
 | Editorial | `--ds-text-editorial` (17 to 19px), `--ds-text-editorial-lede` | Newsreader 400; italic optical size for pull statements | Ledes and prose |
 | Meta | `--ds-text-meta` (13px), `--ds-tracking-meta` | Geist Mono, caps | Dates, counts, citations |
-| Numeral | `--ds-text-numeral` (48 to 88px) | `--ds-weight-numeral` 800 | Years and decades as graphics. Never a count (`DESIGN.md` rule 4) |
+| Numeral | `--ds-text-numeral` (36 to 64px) | `--ds-weight-numeral` 800 | Years and decades as graphics. Never a count (`DESIGN.md` rule 4) |
 
 The older names (`--ds-text-display-title`, `-display-hero`, `-display-1`,
 `-display-numeral`) are aliases onto these roles, so untouched surfaces shrink
@@ -220,16 +221,17 @@ above the display ceiling: the old 111px page titles, 184px numerals and the
 
 Line height and tracking have their own tokens (`--ds-leading-*`,
 `--ds-tracking-*`). Longform measure is `--ds-content-max` (38rem, about 65
-characters); the page grid caps at `--ds-grid-max` (72rem).
+characters); the page grid and wide container cap at `--ds-grid-max` /
+`--ds-width-wide` (80rem / 1280px).
 
 ## Space, layout and motion
 
 - **Space** is a 4px rhythm, `--ds-space-1` to `--ds-space-16` inside
   components, and the fluid `--ds-section-md` / `-lg` between sections.
-- **Breakpoints** are 40 / 48 / 64 / 72 / 80rem. 72rem is the page grid's cap, used where a
-  side sheet needs the full grid beside it (the record page). CSS cannot read a custom property
-  in a media query, so they live in `grid.breakpoints` in
-  `packages/ui/src/tokens/spacing.ts`.
+- **Breakpoints** are 40 / 48 / 64 / 72 / 80rem. 80rem (1280px) is the page grid's
+  canonical cap (`--ds-grid-max` / `--ds-width-wide`), and 72rem remains the
+  legacy side-sheet breakpoint. CSS cannot read a custom property in a media query,
+  so they live in `grid.breakpoints` in `packages/ui/src/tokens/spacing.ts`.
 - **Motion** explains a change of state and nothing else. Durations are
   `--ds-duration-fast` (160ms, hover and press), `-base` (280ms, panels) and
   `-slow` (480ms, surface changes). Things arrive on `--ds-ease-entrance` and

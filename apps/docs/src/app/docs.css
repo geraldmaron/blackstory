@@ -1,7 +1,7 @@
 /**
  * BlackStory docs site tokens and layout.
  * Values mirror the main site (packages/ui/src/styles/tokens.css): paper and ink grounds, copper
- * accent, radii 8/14/28, Schibsted at 800/700 for headlines. Kept as a local copy because this
+ * accent, radii 0/8px/full, Schibsted at 800/700 for headlines. Kept as a local copy because this
  * app is a standalone static export.
  */
 
@@ -15,8 +15,7 @@
   --ds-stone: #6d675f;
   --ds-rule: #d7d0c4;
   --ds-radius-sm: 8px;
-  --ds-radius-md: 14px;
-  --ds-radius-lg: 28px;
+  --ds-radius-full: 9999px;
   --ds-canvas: #f8f4ec;
   --ds-raised: var(--ds-surface);
   --ds-fg: var(--ds-ink);
@@ -198,7 +197,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   margin: 0 0 0.5rem;
   color: var(--ds-muted);
   font-family: var(--ds-font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -287,7 +286,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   min-height: 2.75rem;
   padding: 0.45rem 0.85rem;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-lg);
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-raised);
   color: var(--ds-fg);
   font: inherit;
@@ -305,7 +304,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   width: min(28rem, calc(100vw - 2rem));
   transform: translateX(-50%);
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   background: var(--ds-raised);
   max-height: 20rem;
   overflow: auto;
@@ -395,7 +394,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
 .hero-eyebrow .pin {
   width: 0.55rem;
   height: 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-full);
   background: var(--ds-accent-graphic);
 }
 
@@ -409,7 +408,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
 .hero h1 {
   margin: 0 0 1rem;
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -448,7 +447,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-lg);
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-raised);
   color: var(--ds-fg);
   font: inherit;
@@ -473,7 +472,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -493,7 +492,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   margin-bottom: 0.35rem;
   color: var(--ds-muted);
   font-family: var(--ds-font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -509,7 +508,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   margin: 2rem 0;
   padding: 1.15rem 1.25rem;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   background: var(--ds-raised);
 }
 
@@ -525,7 +524,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
 .section {
   margin: 2.5rem 0;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   background: var(--ds-raised);
   overflow: hidden;
 }
@@ -591,7 +590,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
 .feature {
   padding: 1rem;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
 }
 
 .feature .num {
@@ -625,7 +624,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
 }
 
 .prose h1 {
-  font-size: 2rem;
+  font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.5rem);
   margin: 0 0 1rem;
 }
 
@@ -651,7 +650,7 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   padding: 1rem 1.1rem;
   overflow: auto;
   border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-raised);
   font-family: var(--ds-font-mono), monospace;
   font-size: 0.85rem;
@@ -714,9 +713,14 @@ html[data-theme='dark'] .hero-lockup.brand-dark {
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 64rem) {
   .shell {
     grid-template-columns: 1fr;
+  }
+
+  .nav-group a {
+    min-height: 2.75rem;
+    align-items: center;
   }
 
   .menu-toggle {

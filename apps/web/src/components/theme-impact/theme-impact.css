@@ -34,7 +34,7 @@
 .ds-theme-impact-chart__tick {
   fill: var(--ds-ink-subtle);
   font-family: var(--ds-font-mono);
-  font-size: 8.5px;
+  font-size: var(--ds-text-micro);
   font-variant-numeric: tabular-nums;
 }
 
@@ -84,6 +84,6 @@
 .ds-theme-impact-chart__label {
   fill: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
-  font-size: 9px;
+  font-size: var(--ds-text-micro);
   text-anchor: end;
 }

@@ -239,7 +239,7 @@ describe('page kit · the column', () => {
     );
     assert.match(
       read,
-      /<main class="bs-surface bs-surface--obsidian" id="main"><div class="bs-folio"><div class="bs-folio__bar"><span class="bs-kicker bs-kicker--light">BlackStory · On the record<\/span><\/div><div class="bs-folio__layout bs-folio__layout--single"><div class="bs-monograph-col">/,
+      /<main class="bs-surface bs-surface--obsidian" id="main"><div class="bs-folio"><div class="bs-folio__bar"><span class="bs-kicker bs-kicker--light">BlackStory · On the record<\/span><\/div><div class="bs-folio__layout bs-folio__layout--read"><div class="bs-monograph-col">/,
     );
     assert.doesNotMatch(read, /max-width|style=/);
     assert.match(

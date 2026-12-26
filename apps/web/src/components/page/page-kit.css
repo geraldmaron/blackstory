@@ -238,7 +238,7 @@
 .ds-doc-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ds-space-2);
   height: 2.75rem; /* a full 44px target */
   padding: 0 var(--ds-space-3);
   background: var(--ds-surface-raised);
@@ -275,7 +275,7 @@ a.ds-doc-chip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--ds-space-2);
   margin: var(--ds-space-4) 0 var(--ds-space-2);
 }
 
@@ -291,7 +291,7 @@ a.ds-doc-chip {
   .ds-doc .ds-doc-chip {
     height: auto;
     min-height: 44px;
-    padding-inline: 14px;
+    padding-inline: var(--ds-space-4);
   }
 }
 
@@ -352,7 +352,7 @@ a.ds-doc-chip {
 .ds-doc-field textarea {
   width: 100%;
   min-height: 48px;
-  padding: 13px var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
   background: var(--ds-surface);
   border: var(--ds-border-width) solid var(--ds-border-control);
   border-radius: var(--ds-radius-sm);
@@ -459,7 +459,7 @@ a.ds-doc-chip {
 
 .ds-doc-ustep__t small {
   display: block;
-  margin-top: 3px;
+  margin-top: var(--ds-space-1);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-text-micro);
   letter-spacing: 0.05em;
@@ -472,7 +472,7 @@ a.ds-doc-chip {
   padding: var(--ds-space-6);
   background: var(--ds-surface);
   border: var(--ds-border-width) solid var(--ds-rule);
-  border-radius: 28px;
+  border-radius: 0;
 }
 
 .ds-doc .ds-doc-offramp__title {
@@ -575,7 +575,7 @@ a.ds-doc-chip {
   left: var(--ds-space-3);
   top: var(--ds-space-3);
   z-index: 2; /* local: above the borrowed plate within this figure only, never the global ladder */
-  padding: 3px 8px;
+  padding: var(--ds-space-1) var(--ds-space-2);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-caption);
   color: var(--ds-accent);

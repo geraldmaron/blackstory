@@ -162,7 +162,7 @@
   background: none;
   color: inherit;
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   font-weight: 500;
   outline: none;
 }
@@ -578,7 +578,7 @@
 
   /* iOS zooms the page when a field under 16px takes focus and does not zoom back out. */
   .ds-bar__search-input {
-    font-size: 16px;
+    font-size: var(--ds-text-body);
   }
 
   html[data-search-sheet='open'],
@@ -622,7 +622,7 @@
     align-items: center;
     justify-content: space-between;
     min-height: 52px;
-    padding: 0 calc(var(--ds-space-3) + 2px);
+    padding: 0 var(--ds-space-4);
     border-bottom: var(--ds-border-width) solid var(--ds-rule);
     background: var(--ds-canvas);
   }
@@ -661,7 +661,7 @@
   .ds-menu-sheet__nav {
     display: grid;
     gap: var(--ds-space-4);
-    padding: var(--ds-space-4) calc(var(--ds-space-3) + 2px);
+    padding: var(--ds-space-4);
   }
 
   .ds-menu-sheet__near-wrap {
@@ -755,7 +755,7 @@
 
   .ds-menu-sheet__foot {
     margin-top: auto;
-    padding: var(--ds-space-3) calc(var(--ds-space-5) + 2px) 0;
+    padding: var(--ds-space-3) var(--ds-space-6) 0;
     border-top: var(--ds-border-width) solid var(--ds-rule);
     display: grid;
     gap: var(--ds-space-1);

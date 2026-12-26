@@ -45,7 +45,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -92,7 +93,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -332,7 +334,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -548,8 +551,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--ds-space-1);
-  min-height: 32px;
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-sm);
   background: var(--ds-surface);

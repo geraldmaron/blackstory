@@ -5,10 +5,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  min-height: 32px;
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
   border: var(--ds-border-width) solid var(--ds-border-control);
-  border-radius: 4px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-surface);
   color: var(--ds-ink);
   font-family: var(--ds-font-mono), monospace;

@@ -59,7 +59,7 @@
   overflow: hidden;
   color: var(--ds-ink);
   font-family: var(--ds-font-display);
-  font-size: clamp(0.875rem, 11cqi, 1.5rem);
+  font-size: clamp(var(--ds-text-body-sm), 11cqi, var(--ds-text-title));
   font-weight: 650;
   line-height: 1.12;
   letter-spacing: var(--ds-tracking-title);
@@ -72,7 +72,7 @@
 .ds-book-cover__author {
   overflow: hidden;
   color: var(--ds-ink-muted);
-  font-size: clamp(0.6875rem, 7cqi, 0.8125rem);
+  font-size: clamp(var(--ds-text-micro), 7cqi, var(--ds-text-caption));
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;

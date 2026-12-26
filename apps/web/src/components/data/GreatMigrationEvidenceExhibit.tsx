@@ -321,7 +321,7 @@ export function GreatMigrationEvidenceExhibit({
                       x={x + barWidth / 2}
                       y={208}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="11"
                       fontFamily="var(--ds-font-mono), monospace"
                       fill="var(--ds-ink-muted)"
                     >
@@ -332,7 +332,7 @@ export function GreatMigrationEvidenceExhibit({
                         x={x + barWidth / 2}
                         y={yBase - hSouth + 14}
                         textAnchor="middle"
-                        fontSize="9"
+                        fontSize="11"
                         fontWeight="700"
                         fontFamily="var(--ds-font-mono), monospace"
                         fill="var(--ds-reg-white)"
@@ -346,7 +346,7 @@ export function GreatMigrationEvidenceExhibit({
               <text
                 x={36}
                 y={18}
-                fontSize="10"
+                fontSize="11"
                 fontFamily="var(--ds-font-mono), monospace"
                 fill="var(--ds-ink-muted)"
               >

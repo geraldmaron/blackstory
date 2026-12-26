@@ -31,9 +31,11 @@
 }
 
 .bs-dstory__beat-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
+  min-height: 2.75rem;
   padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
@@ -81,9 +83,11 @@
 }
 
 .bs-dstory__ctrl-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
+  min-height: 2.75rem;
   padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-full);
@@ -311,6 +315,7 @@
 
 .bs-dstory__range {
   width: 100%;
+  min-height: 2.75rem;
   accent-color: var(--ds-accent);
   cursor: ew-resize;
 }
@@ -325,6 +330,11 @@
 }
 
 .bs-dstory__tick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0;
   border: none;
   background: transparent;

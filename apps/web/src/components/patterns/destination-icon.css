@@ -22,11 +22,11 @@
 .ds-destination-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
+  gap: var(--ds-space-2);
 }
 
 .ds-palette__title:has(.ds-destination-icon) {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
+  gap: var(--ds-space-2);
 }

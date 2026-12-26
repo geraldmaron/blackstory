@@ -118,7 +118,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
                         style={{
                           margin: '0 0 8px',
                           fontFamily: 'var(--ds-font-display), system-ui, sans-serif',
-                          fontSize: '1.25rem',
+                          fontSize: 'var(--ds-text-title)',
                           fontWeight: 700,
                         }}
                       >
@@ -135,7 +135,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
                           style={{
                             margin: '0 0 12px',
                             fontFamily: 'var(--ds-font-editorial), Georgia, serif',
-                            fontSize: 16,
+                            fontSize: 'var(--ds-text-body)',
                             lineHeight: 1.55,
                             color: 'var(--bs-folio-muted)',
                             maxWidth: '64ch',
@@ -152,7 +152,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
                           alignItems: 'center',
                           gap: 6,
                           fontFamily: 'var(--ds-font-mono), monospace',
-                          fontSize: 11.5,
+                          fontSize: 'var(--ds-text-micro)',
                           letterSpacing: '0.08em',
                           textTransform: 'uppercase',
                           color: 'var(--bs-folio-accent)',
@@ -186,7 +186,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        fontSize: 13.5,
+                        fontSize: 'var(--ds-text-caption)',
                         color: 'var(--bs-folio-text)',
                         textDecoration: 'none',
                       }}

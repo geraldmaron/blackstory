@@ -26,8 +26,8 @@
   );
   --night-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(247, 243, 238, 0.07);
   --night-paper: none;
-  --night-radius: 14px;
-  --night-control-radius: 8px;
+  --night-radius: var(--ds-radius-md);
+  --night-control-radius: var(--ds-radius-sm);
   --night-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The atmospheric header's foot: what a pinned caption and the timeline start under. */
   --night-bar: calc(var(--ds-header-h) + var(--ds-space-2) + env(safe-area-inset-top, 0px));
@@ -35,6 +35,8 @@
   --night-bottom: 0px;
   /* Room under a heading's clipped words for their descenders, relative to the type size. */
   --night-descender: 0.14em;
+  /* Room each side of a morphed headline word for ink overhang under tight tracking. */
+  --night-overhang: 0.06em;
 }
 
 /* ---- the page under the stage ------------------------------------------- */
@@ -378,7 +380,7 @@ html:has(.ds-night-near) {
   min-height: 2.75rem;
   padding: 0 var(--ds-space-5);
   border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 14%, transparent);
-  border-radius: var(--night-control-radius);
+  border-radius: var(--ds-radius-sm);
   background: color-mix(in srgb, var(--ds-night-glass) 58%, transparent);
   color: var(--night-text);
   font-family: var(--ds-font-sans);
@@ -480,7 +482,7 @@ html:has(.ds-night-near) {
    outgrows a narrow phone or a phone on its side. */
 .ds-night h1 {
   margin: var(--ds-space-4) 0;
-  font-size: min(var(--ds-text-display), 13vw, 12svh);
+  font-size: min(var(--ds-text-display), 11vw, 10svh);
   font-weight: var(--ds-weight-display);
   letter-spacing: -0.03em;
   line-height: 0.96;
@@ -626,7 +628,8 @@ html:has(.ds-night-near) {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ds-space-2) - 1px);
-  min-height: 2.25rem;
+  min-height: 2.75rem;
+  border-radius: var(--ds-radius-sm);
   color: var(--night-soft);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-body-sm);
@@ -997,8 +1000,8 @@ html:has(.ds-night-near) {
   /* Room each side for ink that sits past its own advance under tight tracking. The width set on
      the box is the word's own, so the room is added outside it and taken back by the margin. */
   box-sizing: content-box;
-  margin-inline: -0.06em;
-  padding-inline: 0.06em;
+  margin-inline: calc(var(--night-overhang) * -1);
+  padding-inline: var(--night-overhang);
   overflow: hidden;
   transition: width var(--morph-ms, 1.1s) var(--night-ease);
 }
@@ -1019,7 +1022,7 @@ html:has(.ds-night-near) {
 .ds-night-morph__slot > span:not(:first-child) {
   position: absolute;
   top: 0;
-  left: 0.06em;
+  left: var(--night-overhang);
 }
 
 .ds-night-morph__slot > [data-at='next'] {
@@ -1729,11 +1732,11 @@ html:has(.ds-night-near) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  min-height: 2.5rem;
+  width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--ds-fixed-paper) 16%, transparent);
-  border-radius: var(--night-control-radius);
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-reg-ink-warm);
   box-shadow: none;
   color: var(--night-soft);
@@ -1785,7 +1788,7 @@ html:has(.ds-night-near) {
      is sized so its longest wording ("BlackStory, pinned to place.") still fits that line. */
   .ds-night h1 {
     margin: var(--ds-space-2) 0;
-    font-size: min(12svh, 6vw, 2.6rem);
+    font-size: min(var(--ds-text-headline), 10svh, 7vw);
   }
 
   .ds-night h1 br {
@@ -1798,7 +1801,7 @@ html:has(.ds-night-near) {
   }
 
   .ds-night-tally strong {
-    font-size: min(8svh, 1.75rem);
+    font-size: min(var(--ds-text-display-3), 8svh);
   }
 
   .ds-night-scene--hero .ds-night-actions {
@@ -2579,7 +2582,7 @@ a.ds-night-row {
   align-self: center;
   overflow: hidden;
   border: 1px solid var(--night-line);
-  border-radius: 4px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-surface);
 }
 
@@ -2634,7 +2637,7 @@ a.ds-night-row {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--night-line);
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   overflow: hidden;
 }
 
@@ -2673,7 +2676,7 @@ a.ds-night-row {
   height: 30px;
   padding: 0;
   border: 1px solid var(--night-line);
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   background: transparent;
   color: var(--night-soft);
   cursor: pointer;
@@ -2699,7 +2702,7 @@ a.ds-night-row {
   margin: 0;
   color: var(--night-text);
   font-family: var(--ds-font-display);
-  font-size: clamp(1.125rem, 1.4vw, 1.35rem);
+  font-size: var(--ds-text-title);
   font-weight: 650;
   line-height: 1.16;
   display: -webkit-box;
@@ -2763,7 +2766,7 @@ a.ds-night-row {
   min-height: 36px;
   padding: 0 var(--ds-space-3);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-accent);
   color: var(--ds-material-ink);
   font-family: var(--ds-font-sans);
@@ -2802,7 +2805,7 @@ a.ds-night-row {
     max-height: 52svh;
     margin: 0;
     padding: 0 var(--ds-space-4)
-      calc(var(--bs-bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + var(--ds-space-4));
+      calc(var(--night-bottom, env(safe-area-inset-bottom, 0px)) + var(--ds-space-6));
     border-inline: 0;
     border-bottom: 0;
     border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
@@ -3218,7 +3221,7 @@ html:has(.ds-night[data-map='full']) {
 }
 
 .ds-doc__mast .ds-page-header__dek {
-  font-size: var(--ds-text-body-lg, var(--ds-text-body));
+  font-size: var(--ds-text-subtitle);
 }
 
 /* ---- Map buttons where the timeline or a short window would cover them ---- */
@@ -3259,7 +3262,7 @@ html:has(.ds-night[data-map='full']) {
 
 .ds-night-doc[data-plain] .ds-doc__mast .ds-page-header__title {
   max-width: 22ch;
-  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-size: var(--ds-text-headline);
   line-height: 1.06;
   text-wrap: balance;
 }

@@ -553,7 +553,7 @@ export function DataEditorialStory({
                     y={popY(tick) + 4}
                     textAnchor="end"
                     fill="var(--ds-ink-muted)"
-                    fontSize="10"
+                    fontSize="11"
                     fontFamily="var(--ds-font-mono), monospace"
                   >
                     {tick}%
@@ -574,7 +574,7 @@ export function DataEditorialStory({
                 y={POP_PAD_T - 6}
                 textAnchor="middle"
                 fill="var(--ds-ink-muted)"
-                fontSize="9"
+                fontSize="11"
                 fontFamily="var(--ds-font-mono), monospace"
               >
                 1865 SEAM
@@ -621,7 +621,7 @@ export function DataEditorialStory({
                   y={POP_H - 8}
                   textAnchor="middle"
                   fill="var(--ds-ink-muted)"
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="var(--ds-font-mono), monospace"
                 >
                   {yr}
@@ -1260,7 +1260,7 @@ export function DataEditorialStory({
                     y={32}
                     textAnchor="middle"
                     fill="var(--ds-ink-muted)"
-                    fontSize="9"
+                    fontSize="11"
                     fontFamily="var(--ds-font-mono), monospace"
                   >
                     1901-1929: 0
@@ -1285,7 +1285,7 @@ export function DataEditorialStory({
                             y={154 - h}
                             textAnchor="middle"
                             fill="var(--ds-ink)"
-                            fontSize="9.5"
+                            fontSize="11"
                             fontWeight="700"
                             fontFamily="var(--ds-font-mono), monospace"
                           >
@@ -1297,7 +1297,7 @@ export function DataEditorialStory({
                           y={176}
                           textAnchor="middle"
                           fill="var(--ds-ink-muted)"
-                          fontSize="8.5"
+                          fontSize="11"
                           fontFamily="var(--ds-font-mono), monospace"
                         >
                           {pt.yr}

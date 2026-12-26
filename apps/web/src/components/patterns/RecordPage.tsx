@@ -413,9 +413,7 @@ export function RecordPage({
                   />
                 </a>
                 {actions.extra.note ? (
-                  <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--bs-folio-muted)' }}>
-                    {actions.extra.note}
-                  </p>
+                  <p className="bs-folio__card-note">{actions.extra.note}</p>
                 ) : null}
               </div>
             ) : null}
@@ -425,25 +423,9 @@ export function RecordPage({
                 <p className="bs-folio__card-title">Archival file</p>
                 <ul className="bs-ledger-list">
                   {file.map((row) => (
-                    <li
-                      key={row.label}
-                      className="bs-ledger-item"
-                      style={{ padding: '10px 0', display: 'grid', gap: 4 }}
-                    >
-                      <span
-                        style={{
-                          fontFamily: 'var(--ds-font-mono), monospace',
-                          fontSize: 10.5,
-                          letterSpacing: '0.1em',
-                          textTransform: 'uppercase',
-                          color: 'var(--bs-folio-muted)',
-                        }}
-                      >
-                        {row.label}
-                      </span>
-                      <div style={{ fontSize: 13.5, color: 'var(--bs-folio-text)' }}>
-                        {row.value}
-                      </div>
+                    <li key={row.label} className="bs-ledger-item bs-folio__file-row">
+                      <span className="bs-folio__file-label">{row.label}</span>
+                      <div className="bs-folio__file-value">{row.value}</div>
                     </li>
                   ))}
                 </ul>
