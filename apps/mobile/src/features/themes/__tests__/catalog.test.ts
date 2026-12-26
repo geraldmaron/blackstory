@@ -17,7 +17,7 @@ import {
 describe('themes catalog', () => {
   it('loads themes and packets exported from the active Supabase release', () => {
     const snap = loadThemesCatalog();
-    expect(snap.themes.length).toBeGreaterThanOrEqual(7);
+    expect(snap.themes.length).toBeGreaterThanOrEqual(8);
     expect(snap.packets.length).toBeGreaterThanOrEqual(11);
     // Seed is exported from published.release_theme_impact_packets, never a
     // committed fixture — that is what keeps unreleased packets out of the app.
@@ -25,6 +25,11 @@ describe('themes catalog', () => {
     expect(snap.releaseId).toMatch(/^rel_/);
     expect(snap.packets.every((packet) => packet.dataSource === 'release')).toBe(true);
     expect(snap.releaseLabel.length).toBeGreaterThan(0);
+    expect(getThemeById('wealth_gap')?.priority).toBe('P0');
+    const q11 = snap.packets.find((p) => p.packetId === 'tip_school_segregation_q11_cook');
+    expect(q11).toBeTruthy();
+    expect(JSON.stringify(q11)).toMatch(/104\.10/);
+    expect(JSON.stringify(q11)).not.toMatch(/epi\.org|Economic Policy Institute|\bEPI\b/);
   });
 
   it('lists P0 and P1 rows with packet counts', () => {
@@ -51,9 +56,9 @@ describe('themes catalog', () => {
 
   it('reports catalog pulse', () => {
     const pulse = catalogPulse();
-    expect(pulse.themeCount).toBeGreaterThanOrEqual(7);
+    expect(pulse.themeCount).toBeGreaterThanOrEqual(8);
     expect(pulse.packetCount).toBeGreaterThanOrEqual(11);
-    expect(pulse.p0Count).toBe(2);
+    expect(pulse.p0Count).toBe(3);
   });
 
   it('parses theme ids defensively', () => {

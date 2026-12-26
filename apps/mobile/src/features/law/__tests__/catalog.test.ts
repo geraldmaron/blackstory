@@ -12,13 +12,18 @@ import {
 } from '../catalog';
 
 describe('law catalog', () => {
-  it('loads seeded entries with explainers', () => {
+  it('loads all 15 seeded entries including v5 federal cocaine sentencing statutes', () => {
     const snapshot = loadLawCatalog();
-    expect(snapshot.entries.length).toBeGreaterThanOrEqual(10);
+    expect(snapshot.entries.length).toBeGreaterThanOrEqual(15);
     expect(getLawBySlug('civil-rights-act-1964')?.explainer?.whatItSays).toMatch(
       /Civil Rights Act/i,
     );
-    expect(catalogPulse(snapshot).explainerCount).toBeGreaterThan(0);
+    expect(getLawBySlug('anti-drug-abuse-act-1986')?.explainer?.whatItSays).toMatch(
+      /100 times more severely/i,
+    );
+    expect(getLawBySlug('fair-sentencing-act-2010')?.explainer?.whatItSays).toMatch(/18-to-1/i);
+    expect(getLawBySlug('first-step-act-2018')?.explainer?.whatItSays).toMatch(/Section 404/i);
+    expect(catalogPulse(snapshot).explainerCount).toBeGreaterThanOrEqual(15);
   });
 
   it('filters by query and kind', () => {

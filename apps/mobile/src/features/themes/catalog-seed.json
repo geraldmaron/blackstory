@@ -1,6 +1,6 @@
 {
   "version": "theme-impact-rel_20260723_authority_net_001",
-  "generatedAt": "2026-09-12T16:30:10.133Z",
+  "generatedAt": "2026-12-26T19:27:49.869Z",
   "source": "supabase-active-release",
   "releaseId": "rel_20260723_authority_net_001",
   "releaseLabel": "Published release",
@@ -17,6 +17,13 @@
       "title": "Drug policy, sentencing & enforcement",
       "priority": "P0",
       "lede": "Federal statutes read beside jail, sentencing, and imprisonment instruments, without speculative intelligence-market claims.",
+      "available": true
+    },
+    {
+      "id": "wealth_gap",
+      "title": "The gap that never closed",
+      "priority": "P0",
+      "lede": "The white-to-Black wealth ratio from Emancipation to the latest federal survey, read as one continuous series beside the rules in force along the way.",
       "available": true
     },
     {
@@ -141,7 +148,7 @@
           "metricId": "census-decennial-homeownership-white_nh-nation",
           "label": "White homeownership rate, United States, 1950",
           "value": "57.0%",
-          "estimate": 57.0,
+          "estimate": 57,
           "unit": "percent",
           "referencePeriod": "1950",
           "provenance": {
@@ -3592,8 +3599,8 @@
         "boundaryVersion": "county-2020"
       },
       "methodStance": "juxtaposition",
-      "methodNote": "Residential segregation sits beside attainment and the desegregation record. Cook County is one metro reading; EPI Chart 5 supplies national attainment context. School-finance and CRDC discipline series are not yet loaded, so the arc writes through that missing classroom segment without inventing rates. Juxtaposition is not causation.",
-      "observationsSummary": "Neighborhood lines become classroom lines. Banaji, Fiske, and Massey treat residential segregation as the linchpin that carries unequal school resources. In the Cook County metro reading, NHGIS shows Black population share moving from 20.9% in 1970 to 25.0% in 2010; ACS 2020–2024 continues that county spine at 22.2%, while 26.8% of Black adults 25+ held a bachelor’s degree or higher in that ACS window. Nationally, EPI Chart 5 (ACS 2023) places bachelor’s-or-higher shares for men aged 25+ at 30.5% Black and 47.6% White. Brown v. Board and later desegregation rulings supply the legal timeline. District discipline and school-finance series are still unloaded, so the arc links housing to attainment without inventing a classroom causal model or a CRDC rate.",
+      "methodNote": "Residential segregation sits beside attainment and the desegregation record. Cook County is one metro reading; NCES Digest of Education Statistics Table 104.10 (Decennial Census and CPS, 1940 to 2023) supplies national four-year college and bachelor's-or-higher context for adults aged 25+, with the 1992 degree-definition and 2003 Hispanic-origin seams labeled. School-finance and CRDC discipline series are not yet loaded, so the arc writes through that missing classroom segment without inventing rates. Juxtaposition is not causation.",
+      "observationsSummary": "Neighborhood lines become classroom lines. Banaji, Fiske, and Massey treat residential segregation as the linchpin that carries unequal school resources. In the Cook County metro reading, NHGIS shows Black population share moving from 20.9% in 1970 to 25.0% in 2010; ACS 2020 to 2024 continues that county spine at 22.2%, while 26.8% of Black adults 25+ held a bachelor’s degree or higher in that ACS window. Nationally, NCES Digest of Education Statistics Table 104.10 (Census Decennial and CPS) records adults aged 25+ with four-year college or bachelor’s-or-higher attainment rising from 1.3% Black and 4.9% White in 1940 to 29.0% Black and 42.3% White in 2023 (note the 1992 degree-definition and 2003 Hispanic-origin seams). Brown v. Board and later desegregation rulings supply the legal timeline. District discipline and school-finance series are still unloaded, so the arc links housing to attainment without inventing a classroom causal model or a CRDC rate.",
       "observations": [
         {
           "id": "obs:acs-black-population-share-county:county:17031:2020-2024",
@@ -3708,35 +3715,67 @@
           }
         },
         {
-          "id": "obs:acs-ba-plus-share-black-men-nation:nation:US:2023",
-          "metricId": "acs-ba-plus-share-black-men-nation",
-          "label": "Black men with bachelor’s or higher, United States",
-          "value": "30.5%",
-          "estimate": 30.5,
+          "id": "obs:nces-ba-plus-share-black-adults25-nation:nation:US:1940",
+          "metricId": "nces-ba-plus-share-black-adults25-nation",
+          "label": "Black adults 25+ with 4+ years of college, United States (1940)",
+          "value": "1.3%",
+          "estimate": 1.3,
           "unit": "percent",
-          "referencePeriod": "2023",
+          "referencePeriod": "1940",
           "provenance": {
-            "source": "epi-racial-disparities-chartbook",
-            "source_url": "https://www.epi.org/anti-racist-policy-research/disparities-chartbook",
-            "retrieved_at": "2026-07-24T04:44:00.000Z",
-            "content_hash": "0cbcb5e1bcfb2e122e84354b25c1369773ad73a75fcc58689a814853e0366de0",
-            "humanCitation": "EPI Racial Disparities Chartbook Chart 5 (ACS 2023): bachelor’s or advanced degree share among Black men aged 25+, United States (college 22.1% + advanced 8.4%)."
+            "source": "nces-digest-education-statistics",
+            "source_url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp",
+            "retrieved_at": "2026-07-24T05:02:00.000Z",
+            "content_hash": "f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd",
+            "humanCitation": "NCES Digest of Education Statistics 2023, Table 104.10 (Decennial Census 1940): adults aged 25+ completing four or more years of college, Black (includes Hispanic origin in pre-2003 tabulations), United States."
           }
         },
         {
-          "id": "obs:acs-ba-plus-share-white-men-nation:nation:US:2023",
-          "metricId": "acs-ba-plus-share-white-men-nation",
-          "label": "White men with bachelor’s or higher, United States",
-          "value": "47.6%",
-          "estimate": 47.6,
+          "id": "obs:nces-ba-plus-share-white-adults25-nation:nation:US:1940",
+          "metricId": "nces-ba-plus-share-white-adults25-nation",
+          "label": "White adults 25+ with 4+ years of college, United States (1940)",
+          "value": "4.9%",
+          "estimate": 4.9,
+          "unit": "percent",
+          "referencePeriod": "1940",
+          "provenance": {
+            "source": "nces-digest-education-statistics",
+            "source_url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp",
+            "retrieved_at": "2026-07-24T05:02:00.000Z",
+            "content_hash": "f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd",
+            "humanCitation": "NCES Digest of Education Statistics 2023, Table 104.10 (Decennial Census 1940): adults aged 25+ completing four or more years of college, White (includes Hispanic origin in pre-2003 tabulations), United States."
+          }
+        },
+        {
+          "id": "obs:nces-ba-plus-share-black-adults25-nation:nation:US:2023",
+          "metricId": "nces-ba-plus-share-black-adults25-nation",
+          "label": "Black adults 25+ with bachelor’s or higher, United States (2023)",
+          "value": "29%",
+          "estimate": 29,
           "unit": "percent",
           "referencePeriod": "2023",
           "provenance": {
-            "source": "epi-racial-disparities-chartbook",
-            "source_url": "https://www.epi.org/anti-racist-policy-research/disparities-chartbook",
-            "retrieved_at": "2026-07-24T04:44:00.000Z",
-            "content_hash": "934e8d69748a394ae2ca7b37b4e2a1da7a51999c9c7bd789cd4677afa86713de",
-            "humanCitation": "EPI Racial Disparities Chartbook Chart 5 (ACS 2023): bachelor’s or advanced degree share among White men aged 25+, United States (college 32.6% + advanced 15.0%)."
+            "source": "nces-digest-education-statistics",
+            "source_url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp",
+            "retrieved_at": "2026-07-24T05:02:00.000Z",
+            "content_hash": "f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd",
+            "humanCitation": "NCES Digest of Education Statistics 2023, Table 104.10 (Census CPS 2023): bachelor’s degree or higher share among Black non-Hispanic adults aged 25+, United States."
+          }
+        },
+        {
+          "id": "obs:nces-ba-plus-share-white-adults25-nation:nation:US:2023",
+          "metricId": "nces-ba-plus-share-white-adults25-nation",
+          "label": "White adults 25+ with bachelor’s or higher, United States (2023)",
+          "value": "42.3%",
+          "estimate": 42.3,
+          "unit": "percent",
+          "referencePeriod": "2023",
+          "provenance": {
+            "source": "nces-digest-education-statistics",
+            "source_url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp",
+            "retrieved_at": "2026-07-24T05:02:00.000Z",
+            "content_hash": "f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd",
+            "humanCitation": "NCES Digest of Education Statistics 2023, Table 104.10 (Census CPS 2023): bachelor’s degree or higher share among White non-Hispanic adults aged 25+, United States."
           }
         }
       ],
@@ -3751,24 +3790,23 @@
           "provenance": {
             "source": "cognitive-research-principles-implications",
             "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8688641/",
-            "retrieved_at": "2026-07-24T05:45:00.000Z",
+            "retrieved_at": "2026-07-24T09:45:00.000Z",
             "content_hash": "db34a82d62a0fe3e0a3e8451a9f6cb1e153a899693c2c185b79bf81b8b46e37f",
             "humanCitation": "Mahzarin R. Banaji, Susan T. Fiske, and Douglas S. Massey, “Systemic racism: individuals and interactions, institutions and society,” Cognitive Research: Principles and Implications 6:82 (2021), doi:10.1186/s41235-021-00349-3."
           }
         },
         {
-          "id": "art_epi_racial_disparities_chartbook_2024",
-          "title": "Racial and ethnic disparities in the United States: an interactive chartbook",
-          "artifactClass": "peer_reviewed_synthesis",
-          "dateLabel": "2024-11",
-          "summary": "Peer-reviewed synthesis that places Census, BJS, CPS, ACS, and SCF primary series in one national chartbook. BlackStory treats EPI figures as synthesis pointing at those primaries, not as a substitute for warehouse ingest.",
-          "uncertaintyLabel": "Chart endpoints and published narrative figures only. Prefer the cited federal primary tables (CPS A-1; BJS Prisoners Table 6) for year-by-year instruments.",
+          "id": "art_nces_digest_2023_table_104_10",
+          "title": "Digest of Education Statistics 2023, Table 104.10",
+          "artifactClass": "primary_government_document",
+          "dateLabel": "2023",
+          "summary": "Federal attainment series for adults age 25+. Prior to 1992, Census recorded four or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.",
           "provenance": {
-            "source": "economic-policy-institute",
-            "source_url": "https://www.epi.org/anti-racist-policy-research/disparities-chartbook",
-            "retrieved_at": "2026-07-24T05:45:00.000Z",
-            "content_hash": "2d1cc9513cb8f759c65739cee47fc99a230f225ba56c71b2b1d83d8b4414e5f6",
-            "humanCitation": "Economic Policy Institute, “Racial and ethnic disparities in the United States: An interactive chartbook,” report epi.org/270707 (June 15, 2022; updated November 2024)."
+            "source": "nces-digest-education-statistics",
+            "source_url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_104.10.asp",
+            "retrieved_at": "2026-07-24T09:45:00.000Z",
+            "content_hash": "f0ea5d6f8aa4aea9c1c5be24c0363ccee250dcdc0dde67a39e92b88ac26724bd",
+            "humanCitation": "National Center for Education Statistics, Digest of Education Statistics 2023, Table 104.10: Rates of high school completion and bachelor’s degree attainment among persons age 25 and over, by race/ethnicity and sex, selected years, 1910 through 2023 (Census Decennial and Current Population Survey)."
           }
         },
         {
@@ -3780,7 +3818,7 @@
           "provenance": {
             "source": "oyez",
             "source_url": "https://www.oyez.org/cases/1940-1955/347us483",
-            "retrieved_at": "2026-07-24T05:45:00.000Z",
+            "retrieved_at": "2026-07-24T09:45:00.000Z",
             "content_hash": "b726a019539a7cf861f3936f0be58a5d1e26b1075b6c6969aa9c6599608d68d3",
             "humanCitation": "Brown v. Board of Education of Topeka, 347 U.S. 483 (1954); Oyez case summary."
           }
@@ -3794,7 +3832,7 @@
           "provenance": {
             "source": "national-archives",
             "source_url": "https://www.archives.gov/milestone-documents/civil-rights-act",
-            "retrieved_at": "2026-07-24T05:45:00.000Z",
+            "retrieved_at": "2026-07-24T09:45:00.000Z",
             "content_hash": "60176b2f27aff4f779c2a0c93d6f580bd5dddff4f31af6c25c9a358d44c012cd",
             "humanCitation": "Civil Rights Act of 1964, Pub. L. 88-352; National Archives milestone overview."
           }
@@ -3808,7 +3846,7 @@
           "provenance": {
             "source": "department-of-justice",
             "source_url": "https://www.justice.gov/crt/fair-housing-act-1",
-            "retrieved_at": "2026-07-24T05:45:00.000Z",
+            "retrieved_at": "2026-07-24T09:45:00.000Z",
             "content_hash": "fa07ed8cfb835e172dfc8d21ad9629ed244652d73c207eae42a97dba8a9cb32e",
             "humanCitation": "Civil Rights Act of 1968, Title VIII (Fair Housing Act), 42 U.S.C. §§ 3601 et seq.; U.S. Department of Justice overview."
           }
@@ -3816,8 +3854,8 @@
       ],
       "gapStates": ["insufficient_evidence"],
       "entityBinding": {
-        "purpose": "story",
-        "entityId": "ent_chicago_freedom_movement_001"
+        "entityId": "ent_chicago_freedom_movement_001",
+        "purpose": "story"
       }
     },
     {
