@@ -159,3 +159,7 @@ packages/testing/playwright-report/
 /.impeccable/progress/
 /.impeccable/redesign/
 /Claude outputs/
+
+# Raw full-resolution source portraits cached for presidents-relief Blender renders (~100 MB);
+# normalized render inputs under .portraits/norm/ remain tracked.
+/docs/ui/prototypes/presidents-relief/.portraits/*.jpg
