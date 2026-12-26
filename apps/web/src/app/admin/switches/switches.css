@@ -24,7 +24,7 @@
   padding: var(--ds-space-4);
   border: var(--ds-border-width) solid var(--ds-border);
   border-left: var(--ds-space-1) solid var(--ds-confidence-high-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-canvas);
   transition:
     border-color var(--ds-duration-fast) var(--ds-ease-entrance),

@@ -55,7 +55,7 @@
   width: 3.5rem;
   height: 2.25rem;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   overflow: hidden;
   background: var(--ds-surface-sunken);
   display: inline-flex;
@@ -184,7 +184,7 @@
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-border);
   border-left: 3px solid var(--ds-accent-muted);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-surface);
   color: var(--ds-ink);
   text-decoration: none;

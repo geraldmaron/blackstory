@@ -13,7 +13,7 @@
   margin: 0;
   color: var(--ds-ink-subtle);
   font-family: var(--ds-font-mono);
-  font-size: 0.7rem;
+  font-size: var(--ds-text-micro);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -42,17 +42,19 @@
 
 .quick-add-field input,
 .quick-add-field textarea {
+  min-height: 2.75rem;
   padding: var(--ds-space-2);
   color: var(--ds-ink);
   background: var(--ds-surface);
   border: var(--ds-border-width) solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
   font: inherit;
 }
 
 .quick-add-note {
   margin: 0;
   color: var(--ds-ink-subtle);
-  font-size: 0.8rem;
+  font-size: var(--ds-text-caption);
 }
 
 .quick-add-result {
@@ -69,7 +71,7 @@
 .quick-add-meta {
   color: var(--ds-ink-subtle);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
 }
 
 .quick-add-draft {
@@ -78,11 +80,12 @@
   gap: var(--ds-space-3);
   background: var(--ds-surface-raised);
   border: var(--ds-border-width) solid var(--ds-border);
+  border-radius: 0;
 }
 
 .quick-add-draft h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--ds-text-title);
 }
 
 .quick-add-draft dl {
@@ -94,13 +97,13 @@
 .quick-add-draft dt {
   color: var(--ds-ink-subtle);
   font-family: var(--ds-font-sans);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
 }
 
 .quick-add-draft dd {
   margin: 0;
   font-family: var(--ds-font-mono);
-  font-size: 0.9rem;
+  font-size: var(--ds-text-body-sm);
 }
 
 .quick-add-footer {

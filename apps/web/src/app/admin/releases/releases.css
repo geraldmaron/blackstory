@@ -6,7 +6,7 @@
   margin-bottom: var(--ds-space-4);
   border: var(--ds-border-width) solid var(--ds-reg-ink-hover);
   border-left: var(--ds-space-1) solid var(--ds-reg-copper);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-reg-ink);
   color: var(--ds-reg-paper);
 }

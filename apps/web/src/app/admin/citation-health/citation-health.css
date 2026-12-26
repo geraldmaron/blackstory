@@ -31,7 +31,7 @@
   gap: var(--ds-space-2);
   padding: var(--ds-space-4);
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-canvas);
 }
 
@@ -140,7 +140,7 @@
   gap: var(--ds-space-2);
   padding: var(--ds-space-4);
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-canvas);
 }
 

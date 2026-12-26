@@ -82,7 +82,7 @@
   margin: var(--ds-space-3) 0 0;
   padding: var(--ds-space-4);
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-surface-sunken);
   color: var(--ds-ink);
   font-family: var(--ds-font-mono), monospace;

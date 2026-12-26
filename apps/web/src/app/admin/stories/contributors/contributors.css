@@ -35,7 +35,7 @@
   list-style: none;
   width: 100%;
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   background: var(--ds-surface);
   overflow: hidden;
 }
@@ -179,7 +179,7 @@
 .contributors__editor {
   padding: var(--ds-space-5);
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   background: var(--ds-surface);
   max-width: 48rem;
 }

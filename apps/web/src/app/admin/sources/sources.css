@@ -161,7 +161,7 @@
 
 .sources-desk__collection-item {
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-canvas);
   padding: var(--ds-space-4);
 }
@@ -251,4 +251,11 @@
   background: var(--ds-canvas);
   font-size: var(--ds-text-caption);
   color: var(--ds-ink-muted);
+}
+
+@media (max-width: 48rem) {
+  .sources-desk__clear-link {
+    min-height: 2.75rem;
+    height: auto;
+  }
 }

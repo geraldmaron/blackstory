@@ -123,6 +123,12 @@
   font-weight: 600;
 }
 
+@media (max-width: 48rem) {
+  .queue__assignee-option {
+    min-height: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .queue__table tbody tr,
   .queue__assignee-option {

@@ -2,26 +2,26 @@
 .editorial-workspace {
   max-width: 72rem;
   margin: auto;
-  padding: 2rem 1rem 5rem;
+  padding: var(--ds-space-8) var(--ds-space-4) var(--ds-space-16);
   color: var(--ds-ink);
 }
 
 .editorial-workspace fieldset {
   min-width: 0;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   padding: var(--ds-space-4);
   margin: var(--ds-space-4) 0;
 }
 
 .editorial-workspace legend {
   font-weight: 600;
-  padding: 0 0.4rem;
+  padding: 0 var(--ds-space-2);
 }
 
 .editorial-workspace .story-review__field {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--ds-space-2);
   margin-bottom: var(--ds-space-4);
 }
 
@@ -38,7 +38,7 @@
 .editorial-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: var(--ds-space-2);
   align-items: center;
   margin: var(--ds-space-4) 0;
 }
@@ -51,8 +51,8 @@
 .editorial-check {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  min-height: 44px;
+  gap: var(--ds-space-3);
+  min-height: 2.75rem;
 }
 
 .editorial-workspace table {
@@ -80,4 +80,12 @@
 
 .editorial-workspace img {
   max-width: 100%;
+}
+
+@media (max-width: 47.99rem) {
+  .editorial-workspace button,
+  .editorial-workspace input,
+  .editorial-workspace select {
+    min-height: 2.75rem;
+  }
 }
