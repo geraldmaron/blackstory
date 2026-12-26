@@ -65,7 +65,9 @@ the closed list below. Fewer holds come from finishing the work, never from a we
 
 - **No model can vote a finding away.** Only changed text or new evidence clears one. Each web check
   receives every earlier contradiction for that record and must answer it, so rewording a wrong
-  statement does not get it a fresh draw.
+  statement does not get it a fresh draw. One answer is `settled`: the text states the value a
+  higher-standing source gives, and the checker quotes that source from a page it opened. A bare
+  `settled` voids the review.
 - **Unconfirmed statements are cut, not excused.** Attribution does not clear one.
 - **Passing the gates is not improvement.** The gates stop false statements. They do not notice a
   true one that went missing. In the 2026-12-26 eval, 15 gate-passing drafts held no false
@@ -124,6 +126,11 @@ named as dropped with the reason. A draft written from scratch loses true facts 
 - State facts directly. Attribute in the sentence only for a contested fact. A range that covers the
   values the best sources give is better than a list of who said which number.
 - Stop when the sourced facts run out. The floor is 300 characters.
+- Cite only pages the review can keep a copy of. `research_enrich_prepare` shows every captured
+  page, but claim review reads only hosts with a capture decision (tier 1, the reputable secondary
+  list, the source register). A run prints `No capture decision for:` and blocks those claims as
+  `no_retained_capture_text`. Cite another page for the fact, or assess the host
+  ([source-assessment.md](source-assessment.md)) before drafting on it.
 
 ## New People
 

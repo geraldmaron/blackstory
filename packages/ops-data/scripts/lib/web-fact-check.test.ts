@@ -161,6 +161,19 @@ test('rewording cannot outrun an earlier finding', () => {
   assert.match(answered('still_present').holds[0]!, /^still present: high: "Founded in 1882/u);
   assert.deepEqual(answered('stated_as_disagreement').holds, []);
   assert.deepEqual(answered('cut').holds, []);
+  // Settled needs the higher-standing source quoted; a bare "settled" voids the review.
+  assert.equal(answered('settled').usable, false);
+  const settled = webCheckOutcome(
+    {
+      ...verdict,
+      priorFindings: [
+        { number: 1, status: 'settled', quote: 'founded 1882', url: 'https://b.example' },
+      ],
+    },
+    prior,
+  );
+  assert.deepEqual(settled.holds, []);
+  assert.match(settled.notes[0]!, /^settled by a higher-standing source: high: "Founded in 1882/u);
 });
 
 test('missing pages can be added, but a finding still binds the text', () => {
