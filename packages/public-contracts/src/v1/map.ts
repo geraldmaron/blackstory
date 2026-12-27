@@ -43,6 +43,7 @@ export const mapFeaturePropertiesV1Schema = z.object({
   topicTags: boundedArray(z.string().max(100), 200),
   topicIds: boundedArray(z.string().max(100), 200).optional(),
   mapTone: z.string().max(100).optional(),
+  sensitivityClass: z.string().max(100).optional(),
   shade: nonEmptyText(20),
   glyph: nonEmptyText(50),
   stateFips: z.string().max(10).optional(),

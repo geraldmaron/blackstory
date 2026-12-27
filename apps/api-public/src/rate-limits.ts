@@ -43,6 +43,10 @@ export type PublicRateLimitGuardOptions = {
 };
 
 const PUBLIC_PATH_PATTERNS: ReadonlyArray<{ pattern: RegExp; endpointClass: EndpointClass }> = [
+  // Bootstrap and compatibility share the static-read quota so unauthenticated traffic cannot
+  // hammer release-pointer lookups or version checks without throttling.
+  { pattern: /^\/v1\/bootstrap(?:\/|$)/i, endpointClass: 'entityRetrieval' },
+  { pattern: /^\/v1\/compatibility(?:\/|$)/i, endpointClass: 'entityRetrieval' },
   { pattern: /^\/v1\/search(?:\/|$)/i, endpointClass: 'search' },
   { pattern: /^\/v1\/map(?:\/|$)/i, endpointClass: 'entityRetrieval' },
   // Stories are released-catalog reads like the map and a record: the same quota class.

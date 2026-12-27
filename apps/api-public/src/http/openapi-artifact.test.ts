@@ -3,7 +3,7 @@
  * that redacted response example JSON files parse against `@repo/public-contracts` zod schemas.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -17,6 +17,7 @@ import { publicApiErrorEnvelopeSchema } from '@repo/public-contracts/errors';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const API_PUBLIC_ROOT = join(__dirname, '../..');
 const OPENAPI_PATH = join(API_PUBLIC_ROOT, 'openapi/public-v1.openapi.yaml');
+const PUBLIC_OPENAPI_PATH = join(API_PUBLIC_ROOT, 'public/openapi.yaml');
 const EXAMPLES_DIR = join(API_PUBLIC_ROOT, 'fixtures/redacted-response-examples');
 
 const ROUTER_PATHS = [
@@ -24,6 +25,7 @@ const ROUTER_PATHS = [
   '/v1/compatibility',
   '/v1/bootstrap',
   '/v1/search',
+  '/v1/search/nearest',
   '/v1/map',
   '/v1/entity/{id}',
   '/v1/stories',
@@ -71,6 +73,24 @@ test('OpenAPI artifact lists every `/v1` route the router serves', () => {
     // parameters was matched by a pattern that was partly live regex
     // (CodeQL js/incomplete-sanitization).
     assert.ok(openapi.includes(`\n  ${route}:`), `OpenAPI artifact is missing ${route}`);
+  }
+});
+
+test('OpenAPI artifact documents /v1/search/nearest and stays synced with built public/openapi.yaml', () => {
+  const source = readFileSync(OPENAPI_PATH, 'utf8');
+  assert.ok(source.includes('\n  /v1/search/nearest:'));
+  assert.ok(source.includes('operationId: searchNearest'));
+  assert.ok(source.includes('name: distanceThreshold'));
+  assert.ok(source.includes('name: eraBucket'));
+  assert.ok(source.includes('VectorSearchResponseV1:'));
+  // `public/` is gitignored and emitted by `pnpm --filter @repo/api-public build`; assert parity when present.
+  if (existsSync(PUBLIC_OPENAPI_PATH)) {
+    const published = readFileSync(PUBLIC_OPENAPI_PATH, 'utf8');
+    assert.equal(
+      published,
+      source,
+      'public/openapi.yaml must match openapi/public-v1.openapi.yaml',
+    );
   }
 });
 

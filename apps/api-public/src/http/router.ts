@@ -35,7 +35,7 @@ export async function dispatch(request: ApiRequest, deps: HandlerDeps): Promise<
     case '/v1/health':
       return handleHealth(request);
     case '/v1/compatibility':
-      return handleCompatibility(request);
+      return handleCompatibility(request, deps);
     case '/v1/bootstrap':
       return handleBootstrap(request, deps);
     case '/v1/search':

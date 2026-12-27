@@ -33,9 +33,17 @@ function makeDeps(): HandlerDeps {
 
 async function withServer(
   run: (base: string) => Promise<void>,
-  limits?: { maxUrlLength?: number; maxBodyBytes?: number },
+  options?: {
+    limits?: { maxUrlLength?: number; maxBodyBytes?: number };
+    trustCloudflareIpHeader?: boolean;
+  },
 ): Promise<void> {
-  const server = createPublicApiServer(makeDeps(), { ...(limits ? { limits } : {}) });
+  const server = createPublicApiServer(makeDeps(), {
+    ...(options?.limits ? { limits: options.limits } : {}),
+    ...(options?.trustCloudflareIpHeader !== undefined
+      ? { trustCloudflareIpHeader: options.trustCloudflareIpHeader }
+      : {}),
+  });
   server.listen(0);
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
@@ -99,7 +107,7 @@ test('ADVERSARIAL: oversized query string is rejected 414 before dispatch', asyn
       const res = await fetch(`${base}/v1/search?q=${bomb}`);
       assert.equal(res.status, 414);
     },
-    { maxUrlLength: 100 },
+    { limits: { maxUrlLength: 100 } },
   );
 });
 
@@ -112,7 +120,7 @@ test('ADVERSARIAL: oversized request body is rejected 413', async () => {
       });
       assert.equal(res.status, 413);
     },
-    { maxBodyBytes: 1024 },
+    { limits: { maxBodyBytes: 1024 } },
   );
 });
 
@@ -132,4 +140,88 @@ test('ADVERSARIAL: parseJsonWithDepthLimit rejects a JSON depth bomb', () => {
     a: '[[[[[not-depth]]]]]',
     b: [1, 2],
   });
+});
+
+test('ADVERSARIAL: rotating spoofed leftmost x-forwarded-for cannot bypass rate limiting over HTTP', async () => {
+  await withServer(async (base) => {
+    for (let i = 0; i < 40; i += 1) {
+      const res = await fetch(`${base}/v1/bootstrap`, {
+        headers: { 'x-forwarded-for': `10.0.0.${i + 1}, 198.51.100.42` },
+      });
+      assert.equal(res.status, 200, `request ${i + 1} should succeed`);
+    }
+    const blocked = await fetch(`${base}/v1/bootstrap`, {
+      headers: { 'x-forwarded-for': '10.0.99.99, 198.51.100.42' },
+    });
+    assert.equal(blocked.status, 429, 'rightmost proxy-appended IP must stay rate-limited');
+    assert.ok(blocked.headers.get('retry-after'));
+  });
+});
+
+test('ADVERSARIAL: spoofed cf-connecting-ip cannot bypass x-vercel-forwarded-for rate limiting by default', async () => {
+  await withServer(async (base) => {
+    for (let i = 0; i < 40; i += 1) {
+      const res = await fetch(`${base}/v1/bootstrap`, {
+        headers: {
+          'cf-connecting-ip': `203.0.113.${i + 1}`,
+          'x-vercel-forwarded-for': '198.51.100.88',
+          'x-forwarded-for': '198.51.100.88',
+        },
+      });
+      assert.equal(res.status, 200);
+    }
+
+    const blocked = await fetch(`${base}/v1/bootstrap`, {
+      headers: {
+        'cf-connecting-ip': '203.0.113.250',
+        'x-vercel-forwarded-for': '198.51.100.88',
+        'x-forwarded-for': '198.51.100.88',
+      },
+    });
+    assert.equal(
+      blocked.status,
+      429,
+      'forged cf-connecting-ip must be ignored when api-public is not behind an origin-locked Cloudflare proxy',
+    );
+  });
+});
+
+test('cf-connecting-ip is honored when trustCloudflareIpHeader is explicitly enabled', async () => {
+  await withServer(
+    async (base) => {
+      for (let i = 0; i < 40; i += 1) {
+        const res = await fetch(`${base}/v1/bootstrap`, {
+          headers: {
+            'cf-connecting-ip': '203.0.113.7',
+            'x-vercel-forwarded-for': '172.70.1.1',
+            'x-forwarded-for': '172.70.1.1',
+          },
+        });
+        assert.equal(res.status, 200);
+      }
+
+      const sameReader = await fetch(`${base}/v1/bootstrap`, {
+        headers: {
+          'cf-connecting-ip': '203.0.113.7',
+          'x-vercel-forwarded-for': '172.70.1.1',
+          'x-forwarded-for': '172.70.1.1',
+        },
+      });
+      assert.equal(sameReader.status, 429);
+
+      const otherReader = await fetch(`${base}/v1/bootstrap`, {
+        headers: {
+          'cf-connecting-ip': '203.0.113.8',
+          'x-vercel-forwarded-for': '172.70.1.1',
+          'x-forwarded-for': '172.70.1.1',
+        },
+      });
+      assert.equal(
+        otherReader.status,
+        200,
+        'a distinct cf-connecting-ip behind an origin-locked Cloudflare proxy must keep its own quota',
+      );
+    },
+    { trustCloudflareIpHeader: true },
+  );
 });
