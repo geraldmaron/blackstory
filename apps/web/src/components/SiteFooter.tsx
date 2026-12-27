@@ -3,9 +3,9 @@
  * ink in the dark one), closing on a hairline rule over the legal row.
  *
  * The lockup and one sentence (the site's AI disclosure) on top, then four groups of destination
- * links under small text headings (Archive, Stories and Data, About, Take part). No slogan and no card: the page's own display
- * line is the last big thing a reader sees. The legal row carries copyright, the policy pages, the
- * maker credit and staff sign-in.
+ * links under small text headings (Explore & Reference, Data & Read, About, Take part). No slogan
+ * and no card: the page's own display line is the last big thing a reader sees. The legal row
+ * carries copyright, the policy pages, the maker credit and staff sign-in.
  */
 
 import Link from 'next/link';

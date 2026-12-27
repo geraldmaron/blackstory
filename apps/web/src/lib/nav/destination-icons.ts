@@ -7,6 +7,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faArrowUpRightFromSquare,
   faBook,
+  faBookBookmark,
   faBookOpen,
   faBoxArchive,
   faCalendarDay,
@@ -48,6 +49,7 @@ import type { DestinationIconId } from '@repo/public-contracts/destinations';
 const DESTINATION_GLYPHS: Readonly<Record<DestinationIconId, IconDefinition>> = {
   home: faHouse,
   explore: faMap,
+  handbook: faBookBookmark,
   stories: faBookOpen,
   records: faList,
   more: faEllipsis,

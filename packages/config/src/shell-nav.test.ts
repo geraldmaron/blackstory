@@ -31,14 +31,14 @@ const everyShellItem = [
   ...FOOTER_NAV_COLUMNS.flatMap((column) => column.items),
 ];
 
-test('primary nav is the four product axes', () => {
+test('primary nav is the four product pillars on their canonical shipped routes', () => {
   assert.deepEqual(
     PRIMARY_NAV.map((item) => item.href),
-    ['/explore', '/stories', '/records', '/collections'],
+    ['/archive', '/law', '/data', '/stories'],
   );
   assert.deepEqual(
     PRIMARY_NAV.map((item) => item.label),
-    ['Map', 'Stories', 'Records', 'Collections'],
+    ['Explore', 'Law', 'Data', 'Read'],
   );
 });
 
@@ -64,21 +64,31 @@ test('every shell destination exists in the semantic catalog', () => {
 });
 
 test('the retired surfaces cannot reappear in shell chrome', () => {
-  const retired = ['/chapters', '/library', '/history', '/topics', '/themes', '/myths', '/facts'];
+  const retired = [
+    '/explore',
+    '/records',
+    '/collections',
+    '/chapters',
+    '/library',
+    '/rooms',
+    '/history',
+    '/topics',
+    '/themes',
+    '/myths',
+    '/facts',
+  ];
   for (const item of everyShellItem) {
     assert.ok(!retired.includes(item.href), `${item.href} is a retired surface`);
   }
 });
 
-test('overflow holds the supporting pages, grouped collections then trust then take part', () => {
+test('overflow holds companion catalogs, Memorial, trust pages, and take part', () => {
   assert.deepEqual(
     OVERFLOW_NAV.map((item) => item.href),
     [
-      '/presidents',
-      '/law',
-      '/data',
-      '/lives',
       '/books',
+      '/presidents',
+      '/lives',
       '/memorial',
       '/about',
       '/faq',
@@ -99,20 +109,19 @@ test('overflow never duplicates a primary axis', () => {
   }
 });
 
-test('footer columns lead with Find and carry the three room families', () => {
+test('footer columns align with the four-pillar hierarchy, About, and Take part', () => {
   assert.deepEqual(
     FOOTER_NAV_COLUMNS.map((column) => column.title),
-    ['Find', 'Collections', 'How it decides', 'Add to it'],
-  );
-  const find = FOOTER_NAV_COLUMNS[0];
-  assert.ok(find);
-  assert.deepEqual(
-    find.items.map((item) => item.href),
-    ['/explore', '/stories', '/records', '/collections'],
+    ['Explore & Reference', 'Data & Read', 'About', 'Take part'],
   );
   assert.deepEqual(
-    FOOTER_NAV_COLUMNS[2]?.items.map((item) => item.href),
-    ['/about', '/faq', '/methodology', '/sources', '/errata'],
+    FOOTER_NAV_COLUMNS.map((column) => column.items.map((item) => item.href)),
+    [
+      ['/archive', '/law', '/books'],
+      ['/data', '/presidents', '/lives', '/stories', '/memorial'],
+      ['/about', '/faq', '/methodology', '/sources', '/errata'],
+      ['/submit', '/corrections', '/support'],
+    ],
   );
 });
 
@@ -128,6 +137,6 @@ test('a private destination never reaches shell chrome', () => {
 test('isShellNavActive understands absolute sibling hrefs', () => {
   assert.equal(isShellNavActive('/stories', 'http://localhost:3048/stories'), true);
   assert.equal(isShellNavActive('/stories/buying-a-home', '/stories/buying-a-home'), true);
-  assert.equal(isShellNavActive('/explore', '/explore'), true);
-  assert.equal(isShellNavActive('/', '/explore'), false);
+  assert.equal(isShellNavActive('/archive', '/archive'), true);
+  assert.equal(isShellNavActive('/', '/archive'), false);
 });

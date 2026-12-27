@@ -13,8 +13,8 @@
  *
  * WHAT DOES NOT LIVE HERE. Anything a platform decides for itself: menu position, tab order,
  * desktop versus phone presentation, React or React Native components, Expo Router or Next.js
- * route files, CSS classes, card copy, crawl priorities. Web composes primary nav, Collections, the
- * footer, breadcrumbs, the palette and the sitemap from this table; native composes tabs, More
+ * route files, CSS classes, card copy, crawl priorities. Web composes primary nav, the footer,
+ * breadcrumbs, the palette and the sitemap from this table; native composes tabs, Utility/More
  * and deep-link normalization from it; admin composes public links from it. A field that only
  * one platform can act on is that platform's business, not this table's.
  *
@@ -23,37 +23,39 @@
  */
 
 /**
- * The four product axes plus the door, in the order a reader meets them.
+ * The four product pillars plus the door, in the order a reader meets them.
  *
  * These are distinct jobs, not a route-count optimization:
- * - `door` — what BlackStory is, and why to enter the archive.
- * - `explore` — what happened where, traversed spatially.
- * - `stories` — evidence-supported historical narrative.
- * - `records` — the archive as a findable catalog, no geography required.
- * - `collections` — bounded sets of like things a reader browses by their own key (term number,
- *   year, decade, title, name). The test for membership: every item has the same shape and the
- *   set has a natural order. A page that fails it (About, a form) is not a collection.
+ * - `door`: what BlackStory is, and why to enter the archive.
+ * - `explore`: every record in one searchable spatial and chronological archive (`/archive`).
+ * - `reference`: primary legal statutes, rulings and documented book challenges (`/law`, `/books`).
+ * - `data`: national statistical series, presidential records and census timelines (`/data`, `/presidents`, `/lives`).
+ * - `stories`: evidence-supported historical narrative (`/stories`).
  */
-export const PRODUCT_AXES = ['door', 'explore', 'stories', 'records', 'collections'] as const;
+export const PRODUCT_AXES = ['door', 'explore', 'reference', 'data', 'stories'] as const;
 export type ProductAxis = (typeof PRODUCT_AXES)[number];
 
 /**
- * What sort of destination this is. Families group Collections, the footer and native More; they are the reader's
- * question, not the CMS's taxonomy.
+ * What sort of destination this is. Families group navigation panels, the footer and native
+ * drawers; they reflect the reader's question rather than an internal taxonomy.
  *
- * - `axis` — a top-level product axis (the five above).
- * - `read` — a collection: presidents, law, data, lives, banned books, and the memorial wall.
- * - `trust` — how the archive decides, the source library, and what it got wrong.
- * - `participate` — how a reader adds to it or corrects it.
- * - `policy` — BlackStory's own product policy. Never historical Law; see `/law` versus
- *   `/privacy` in `LEGACY_ALIASES`, and the note on `legal` there.
- * - `record` — a detail surface for one archival record.
- * - `utility` — a task or reference surface that is a real destination but not somewhere a
+ * - `axis`: a top-level product pillar (or the door).
+ * - `reference`: companion reference catalogs beside Law (`/books`).
+ * - `data`: companion data and biographical series under Data (`/presidents`, `/lives`).
+ * - `memorial`: quiet standalone memorial wall (P-01), never merged into a collections grid.
+ * - `trust`: how the archive decides, the source library, and what it got wrong.
+ * - `participate`: how a reader adds to it or corrects it.
+ * - `policy`: BlackStory's own product policy. Never historical Law; see `/law` versus
+ *   `/privacy` in `LEGACY_ALIASES`, and the note on `/legal` there.
+ * - `record`: a detail surface for one archival record.
+ * - `utility`: a task or reference surface that is a real destination but not somewhere a
  *   reader is sent browsing.
  */
 export const DESTINATION_FAMILIES = [
   'axis',
-  'read',
+  'reference',
+  'data',
+  'memorial',
   'trust',
   'participate',
   'policy',
@@ -66,13 +68,14 @@ export type DestinationFamily = (typeof DESTINATION_FAMILIES)[number];
  * The semantic icon vocabulary (one meaning per id, chosen once).
  *
  * Platforms map these to actual glyphs. Nothing outside a platform's icon adapter may name an
- * Ionicon, an SF Symbol or a Font Awesome glyph — that is how two surfaces end up drawing
+ * Ionicon, an SF Symbol or a Font Awesome glyph, which prevents two surfaces from drawing
  * different pictures for the same idea.
  */
 export const DESTINATION_ICON_IDS = [
   // wayfinding
   'home',
   'explore',
+  'handbook',
   'stories',
   'records',
   'more',
@@ -99,7 +102,7 @@ export const DESTINATION_ICON_IDS = [
   'movement',
   'publication',
   'artifact',
-  // collections and supporting pages
+  // reference, data, memorial and supporting pages
   'data',
   'books',
   'memorial',
@@ -141,14 +144,17 @@ export type SemanticDestination = {
 };
 
 /**
- * Every public destination, in product order: the axes first, then the rest by family.
+ * Every public destination, in product order: the door and four pillars first, then companion
+ * reference and data destinations, the quiet standalone Memorial, trust pages, participation
+ * forms, policies, and utilities.
  *
- * PARENTS ENCODE THE PRODUCT, NOT THE OLD MENU. Stories and Records are top-level axes, so they
- * parent to the door. Collections parent to `/collections`. The trust pages and forms parent to
- * About, which is where a reader asking "who runs this and how do I correct it" already goes.
+ * PARENTS ENCODE THE REAL SHIPPED ROUTES. Every pillar parents to the door. Banned books also
+ * parents to the door so breadcrumbs read "Home / Banned books / ..." without inventing a dead
+ * `/reference` route. Presidents and Lives parent to `/data`. Memorial stands alone off the door.
+ * Trust pages and forms parent to About.
  */
 const DESTINATIONS: readonly SemanticDestination[] = [
-  /* ---------- the axes ---------- */
+  /* ---------- the door and four pillars ---------- */
   {
     id: 'home',
     label: 'Home',
@@ -161,73 +167,24 @@ const DESTINATIONS: readonly SemanticDestination[] = [
     browsable: false,
   },
   {
-    id: 'explore',
-    label: 'Map',
-    path: '/explore',
+    id: 'archive',
+    label: 'Explore',
+    path: '/archive',
     parent: '/',
     family: 'axis',
     axis: 'explore',
     icon: 'explore',
     isPublic: true,
     browsable: true,
-    description: 'The map.',
-  },
-  {
-    id: 'stories',
-    label: 'Stories',
-    path: '/stories',
-    parent: '/',
-    family: 'axis',
-    axis: 'stories',
-    icon: 'stories',
-    isPublic: true,
-    browsable: true,
-    description: 'Long reads that make an argument and name the records they rest on.',
-  },
-  {
-    id: 'records',
-    label: 'Records',
-    path: '/records',
-    parent: '/',
-    family: 'axis',
-    axis: 'records',
-    icon: 'records',
-    isPublic: true,
-    browsable: true,
-    description: 'The archive as a list.',
-  },
-  {
-    id: 'collections',
-    label: 'Collections',
-    path: '/collections',
-    parent: '/',
-    family: 'axis',
-    axis: 'collections',
-    icon: 'collection',
-    isPublic: true,
-    browsable: true,
-    description: 'Sets that belong together, read in their own order.',
-  },
-
-  /* ---------- collections ---------- */
-  {
-    id: 'presidents',
-    label: 'Presidents',
-    path: '/presidents',
-    parent: '/collections',
-    family: 'read',
-    icon: 'institution',
-    isPublic: true,
-    browsable: true,
-    description:
-      'Every president, in order, on slavery, civil rights and Black Americans, with the sources for each line.',
+    description: 'Every record: on the map, in a list or along time.',
   },
   {
     id: 'law',
     label: 'Law',
     path: '/law',
-    parent: '/collections',
-    family: 'read',
+    parent: '/',
+    family: 'axis',
+    axis: 'reference',
     icon: 'law',
     isPublic: true,
     browsable: true,
@@ -238,8 +195,9 @@ const DESTINATIONS: readonly SemanticDestination[] = [
     id: 'data',
     label: 'Data',
     path: '/data',
-    parent: '/collections',
-    family: 'read',
+    parent: '/',
+    family: 'axis',
+    axis: 'data',
     icon: 'data',
     isPublic: true,
     browsable: true,
@@ -247,35 +205,65 @@ const DESTINATIONS: readonly SemanticDestination[] = [
       'National series with their sources attached, and a plain account of what each one can’t tell you.',
   },
   {
-    id: 'lives',
-    label: 'Lives',
-    path: '/lives',
-    parent: '/collections',
-    family: 'read',
-    icon: 'person',
+    id: 'stories',
+    label: 'Read',
+    path: '/stories',
+    parent: '/',
+    family: 'axis',
+    axis: 'stories',
+    icon: 'stories',
     isPublic: true,
     browsable: true,
-    description:
-      'Class and living conditions by race, decade by decade, straight from published census tables.',
+    description: 'Long reads that make an argument and name the records they rest on.',
   },
+
+  /* ---------- reference companions ---------- */
   {
     id: 'books',
     label: 'Banned books',
     path: '/books',
-    parent: '/collections',
-    family: 'read',
+    parent: '/',
+    family: 'reference',
     icon: 'books',
     isPublic: true,
     browsable: true,
     description:
       'Documented challenges to books. Each one is recorded as a challenge, and nobody here rules on the book.',
   },
+
+  /* ---------- data companions ---------- */
+  {
+    id: 'presidents',
+    label: 'Presidents',
+    path: '/presidents',
+    parent: '/data',
+    family: 'data',
+    icon: 'institution',
+    isPublic: true,
+    browsable: true,
+    description:
+      'Every president, in order, on slavery, civil rights and Black Americans, with the sources for each line.',
+  },
+  {
+    id: 'lives',
+    label: 'Lives',
+    path: '/lives',
+    parent: '/data',
+    family: 'data',
+    icon: 'person',
+    isPublic: true,
+    browsable: true,
+    description:
+      'Class and living conditions by race, decade by decade, straight from published census tables.',
+  },
+
+  /* ---------- quiet standalone memorial (P-01) ---------- */
   {
     id: 'memorial',
     label: 'Memorial',
     path: '/memorial',
-    parent: '/collections',
-    family: 'read',
+    parent: '/',
+    family: 'memorial',
     icon: 'memorial',
     isPublic: true,
     browsable: true,
@@ -381,7 +369,7 @@ const DESTINATIONS: readonly SemanticDestination[] = [
   /* ---------- product policy ----------
    * Policy is not Law. `/law` is historical statute and ruling; `/privacy` is what BlackStory
    * does with a reader's data. They are different domains with different readers, and the old
-   * `/legal` name — which meant policy — is why a policy link could land in historical Law.
+   * `/legal` name is why a policy link could land in historical Law.
    */
   {
     id: 'privacy',
@@ -430,18 +418,13 @@ const DESTINATIONS: readonly SemanticDestination[] = [
 ];
 
 /**
- * Legacy public addresses that must keep resolving, mapped to the destination that now owns
- * their meaning.
+ * Legacy public addresses that must keep resolving, mapped in one hop to the canonical
+ * destination that now owns their meaning.
  *
  * EXTERNAL ONLY. A reader's bookmark, an inbound link and a published deep link are external
  * contracts; internal product code generates canonical paths and nothing else. Platforms turn
- * this table into their own redirect mechanism — Next config rules on web, deep-link
- * normalization on native — so an alias cannot be honored on one platform and dead on the other.
- *
- * Each entry records what the old address actually meant, because "there is already a redirect"
- * is not evidence the redirect is still correct. `/myths` is the worked example: it pointed at
- * `/methodology`, which answers "how does BlackStory know?" A myth correction answers "is this
- * historical claim true?" — a different reader intent, and a Story.
+ * this table into their own redirect mechanism (Next config/proxy rules on web, deep-link
+ * normalization on native) so an alias cannot be honored on one platform and dead on the other.
  */
 export const LEGACY_ALIASES: readonly {
   readonly from: string;
@@ -479,47 +462,94 @@ export const LEGACY_ALIASES: readonly {
     from: '/myths',
     to: '/stories',
     because:
-      'A myth correction is a narrative evidence format — claim, why it is repeated, what the record shows — so it is a Story. It is NOT Methodology: that answers how the archive knows, not whether a historical claim is true.',
+      'A myth correction is a narrative evidence format (claim, why it is repeated, what the record shows), so it is a Story. It is NOT Methodology: that answers how the archive knows, not whether a historical claim is true.',
     subtree: true,
   },
   {
+    from: '/explore',
+    to: '/archive',
+    because:
+      'The spatial map and searchable record catalog merged into one Archive surface at `/archive`. Exact match only so `/explore/api` keeps answering.',
+    subtree: false,
+  },
+  {
+    from: '/records',
+    to: '/archive',
+    because:
+      'The archive index moved to `/archive`, where list, timeline and map share one address.',
+    subtree: false,
+  },
+  {
+    from: '/search',
+    to: '/archive',
+    because:
+      'Search is a capability of the archive, not a parallel ontology. Value transform: `q` must survive. Exact match only so `/search/api` keeps answering.',
+    subtree: false,
+  },
+  {
+    from: '/history',
+    to: '/archive',
+    because:
+      'History was find-in-time over the archive. Chronology survives as an era facet on `/archive`. Value transform: `decade` becomes `era`. Exact match only so `/history/api` keeps answering.',
+    subtree: false,
+  },
+  {
     from: '/facts',
-    to: '/records',
+    to: '/archive',
     because: 'Quick facts duplicated the record index rather than being a second archive.',
     subtree: true,
   },
   {
+    from: '/inventions',
+    to: '/archive',
+    because: 'The inventions lens is a kind filter (`?kind=inventions`) on the unified Archive.',
+    subtree: false,
+  },
+  {
+    from: '/collections',
+    to: '/archive',
+    because:
+      'The former collections hub was replaced by the four pillars and Archive lenses; inbound links land on `/archive` in one hop.',
+    subtree: false,
+  },
+  {
     from: '/library',
-    to: '/collections',
-    because: 'Library was the first name for the hub that became Rooms and then Collections.',
+    to: '/archive',
+    because:
+      'Library was the first name for the hub whose catalogs now live under the pillars and Archive.',
     subtree: false,
   },
   {
     from: '/rooms',
-    to: '/collections',
+    to: '/archive',
     because:
-      'Rooms mixed collections with trust pages and forms. The collections kept the hub; the trust pages and forms hang off About and the footer.',
+      'Rooms mixed catalogs with trust pages and forms. Catalog links land on `/archive` while trust pages hang off About and the footer.',
+    subtree: false,
+  },
+  {
+    from: '/locate',
+    to: '/archive',
+    because:
+      'Location lookup folded into the Archive place finder (`/archive#map-find`). Exact match only so `/locate/api` keeps answering.',
     subtree: false,
   },
   {
     from: '/map',
     to: '/',
-    because:
-      'Map is the Door journey. Filter deep links still use /explore?… as map-focus posture.',
+    because: 'Map is the front-page Door journey.',
     subtree: false,
   },
   {
-    from: '/history',
-    to: '/records',
-    because:
-      'History was find-in-time — a search over the archive, which is what Records is. Chronology survives as an era facet, not as a destination. Value transform: `decade` becomes `era`.',
+    from: '/story',
+    to: '/',
+    because: 'The trial retelling route became the front-page Door journey.',
     subtree: false,
   },
   {
-    from: '/search',
-    to: '/records',
+    from: '/exhibits',
+    to: '/data',
     because:
-      'Search is a capability of the archive, not a parallel ontology. Value transform: `q` must survive.',
+      'Standalone web exhibits resolve into the Data pillar. Exact match only so static `/exhibits/*` media assets stay untouched.',
     subtree: false,
   },
   {
@@ -533,7 +563,7 @@ export const LEGACY_ALIASES: readonly {
     from: '/apparatus',
     to: '/about',
     because:
-      'Apparatus was an internal jargon slug for a merged trust hub. Trust is back to individual rooms; About is the honest default landing. Query-aware hops (`?s=data|law|…`) are handled by the thin `/apparatus` and `/how-it-works` redirect routes.',
+      'Apparatus was an internal jargon slug for a merged trust hub. Trust is back to individual rooms; About is the honest default landing. Query-aware hops (`?s=data|law|...`) are handled by the thin `/apparatus` and `/how-it-works` redirect routes.',
     subtree: false,
   },
   {
@@ -587,14 +617,14 @@ export function semanticDestinationsInFamily(
 }
 
 /**
- * The four product axes a platform builds primary navigation from, in order.
+ * The four product pillars a platform builds primary navigation from, in order:
+ * Explore (`/archive`), Law (`/law`), Data (`/data`), and Read (`/stories`).
  *
  * The door is deliberately absent: it is reached through the brand lockup, not through a nav
- * item, on every platform. Adding a fifth primary destination because a desktop viewport has
- * room is how the last generation of this menu grew an About tab.
+ * item, on every platform. Memorial stands apart as its own quiet destination (P-01).
  */
 export function primaryAxes(): readonly SemanticDestination[] {
-  return (['explore', 'stories', 'records', 'collections'] as const).map((axis) => {
+  return (['explore', 'reference', 'data', 'stories'] as const).map((axis) => {
     const found = DESTINATIONS.find((destination) => destination.axis === axis);
     /* istanbul ignore next -- the table above is exhaustive; this is a load-bearing assert. */
     if (!found) throw new Error(`primaryAxes: no destination for axis "${axis}"`);

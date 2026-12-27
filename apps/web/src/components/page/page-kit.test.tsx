@@ -149,28 +149,22 @@ describe('page kit · a catalog block a second page renders is styled by the kit
 });
 
 describe('page kit · the trail is computed, never hand-written', () => {
-  // An Archive lens crumbs to the Archive and a trust page to About. The site root is never a
-  // step: it is the site, not a place in it.
-  it('a collection prints its hub, never the site root', () => {
-    assert.deepEqual(resolveTrail('/books'), [
-      { label: 'Archive', href: '/archive' },
-      { label: 'Banned books', href: null },
-    ]);
+  // Top-level pillars and reference surfaces sit under the site root; Data children crumb to Data
+  // and trust pages crumb to About. The site root is never a step: it is the site, not a place in it.
+  it('a top-level reference surface prints itself without the site root', () => {
+    assert.deepEqual(resolveTrail('/books'), [{ label: 'Banned books', href: null }]);
   });
 
   it("a record's parent is its catalog, not the site root", () => {
     assert.deepEqual(resolveTrail('/books/the-bluest-eye', 'The Bluest Eye'), [
-      { label: 'Archive', href: '/archive' },
       { label: 'Banned books', href: '/books' },
       { label: 'The Bluest Eye', href: null },
     ]);
   });
 
-  it("an entity's parent is the Archive, the catalog that lists it", () => {
-    // Not the site root: a reader on a record page needs a step up into the archive, and
-    // Records is the catalog that lists the record.
+  it("an entity's parent is Explore (/archive), the catalog that lists it", () => {
     assert.deepEqual(resolveTrail('/entity/abc', 'Isaac McGhie'), [
-      { label: 'Archive', href: '/archive' },
+      { label: 'Explore', href: '/archive' },
       { label: 'Isaac McGhie', href: null },
     ]);
   });
@@ -460,7 +454,6 @@ describe('page kit · every page picks one of the three containers', () => {
     'corrections/page.tsx',
     'errata/page.tsx',
     'faq/page.tsx',
-    'lives/explorer/page.tsx',
     'methodology/page.tsx',
     'privacy/page.tsx',
     'sources/page.tsx',
