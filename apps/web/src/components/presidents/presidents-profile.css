@@ -214,3 +214,23 @@
     margin-top: 0;
   }
 }
+
+/* —— P-02 Documented-action rubric framing inside the Impact Scorecard —— */
+
+.bs-detail-scorecard__rubric {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--bs-folio-rule);
+  border-left: 2px solid var(--bs-folio-accent);
+  border-radius: 0;
+  background: var(--bs-folio-bg-alt);
+  color: var(--bs-folio-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+}
+
+.bs-detail-scorecard__rubric-label {
+  color: var(--bs-folio-text);
+  font-weight: 600;
+}

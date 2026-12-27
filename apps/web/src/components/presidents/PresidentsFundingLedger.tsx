@@ -19,7 +19,7 @@ import {
   FISCAL_REGIMES,
   formatUsdCompact,
   listModernComparableAdministrations,
-} from '../../lib/presidents/presidential-funding';
+} from '@repo/domain/presidents';
 
 void React;
 

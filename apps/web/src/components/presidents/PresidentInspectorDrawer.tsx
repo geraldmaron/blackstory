@@ -182,6 +182,9 @@ export function PresidentInspectorDrawer({
                 {scorecard.documentedCount} of {scorecard.eraApplicableCount} era areas documented
                 {scorecard.mixedCount > 0 ? ` · ${scorecard.mixedCount} mixed` : ''}
               </p>
+              <p className="bs-pres-inspector__meta">
+                Documented-action rubric (not measured causal effect).
+              </p>
             </div>
           </div>
 

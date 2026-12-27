@@ -467,6 +467,16 @@ export function PresidentsReliefExhibit({
         </div>
       </div>
 
+      {!compact || isFullscreen ? (
+        <p className="bs-pstory__rubric-note" role="note">
+          <strong className="bs-pstory__rubric-label">
+            Documented-action rubric (not measured causal effect).
+          </strong>{' '}
+          Scores weigh documented official acts by legal durability across 12 areas, not measured
+          population-level causal outcomes.
+        </p>
+      ) : null}
+
       {/* Panoramic Living Architectural SVG Wall (All 45 Presidencies Visible Simultaneously) */}
       <div className="bs-pstory__wall-wrap">
         <svg

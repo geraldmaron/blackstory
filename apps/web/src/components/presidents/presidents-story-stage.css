@@ -173,6 +173,24 @@
   white-space: nowrap;
 }
 
+.bs-pstory__rubric-note {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-border);
+  border-left: 2px solid var(--ds-accent);
+  border-radius: 0;
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+}
+
+.bs-pstory__rubric-label {
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
 /* Panoramic Living SVG Exhibition Wall */
 .bs-pstory__wall-wrap {
   position: relative;

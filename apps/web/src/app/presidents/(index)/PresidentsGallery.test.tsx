@@ -3,6 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PresidentsGallery } from './PresidentsGallery';
+import { PresidentsReliefExhibit } from '../../../components/presidents/PresidentsReliefExhibit';
 import { PresidentsVisualPlot } from '../../../components/presidents/PresidentsVisualPlot';
 import { PresidentInspectorDrawer } from '../../../components/presidents/PresidentInspectorDrawer';
 import {
@@ -64,9 +65,33 @@ test('PresidentsGallery renders streamlined ledger views, weight lens toggle, co
   }
   assert.equal(html.includes('>Relief<'), false, 'no redundant Relief tab duplicating Index wall');
   assert.ok(html.includes('bs-pres-ledger'), 'renders clean hairline ledger by default');
+  assert.ok(
+    html.includes('Documented-action rubric (not measured causal effect)'),
+    'renders visible P-02 non-causal rubric framing on /presidents index',
+  );
+  assert.equal(
+    html.includes('id="pres-method-panel"'),
+    false,
+    'rubric framing stays visible even while Method panel is collapsed',
+  );
   assert.equal(html.includes('bs-pres-matrix-wrap'), false, 'no bulky 12-tile card grids');
   assert.equal(html.includes('bs-pres-drawer__summary-row'), false);
   assert.equal(html.includes('—'), false, 'no em dashes on touched presidents UI');
+});
+
+test('PresidentsReliefExhibit renders visible P-02 rubric framing when standalone and no em dashes', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(PresidentsReliefExhibit, {
+      items: sampleItems,
+      lens: 'structural',
+    }),
+  );
+  assert.ok(html.includes('<svg'));
+  assert.ok(
+    html.includes('Documented-action rubric (not measured causal effect)'),
+    'renders visible P-02 non-causal rubric framing in standalone story stage',
+  );
+  assert.equal(html.includes('—'), false);
 });
 
 test('PresidentsVisualPlot renders SVG points for every scored president', () => {
@@ -104,6 +129,10 @@ test('PresidentInspectorDrawer renders fixed slide-over dialog with legal durabi
   assert.ok(html.includes('role="dialog"'));
   assert.ok(html.includes('bs-pres-inspector-backdrop'));
   assert.ok(html.includes('bs-pres-tier-pill'));
+  assert.ok(
+    html.includes('Documented-action rubric (not measured causal effect)'),
+    'renders P-02 non-causal rubric framing inside inspector drawer',
+  );
   assert.equal(html.includes('—'), false);
 });
 

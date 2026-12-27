@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PRESIDENTIAL_SCORECARDS } from './presidential-scorecards';
 import {
   ED_HBCU_APPROPRIATIONS_2016_2024,
   FISCAL_REGIMES,
   NCSES_HBCU_OBLIGATIONS_2008_2024,
+  PRESIDENTIAL_SCORECARDS,
   formatUsdCompact,
   getAllFiscalSlugs,
+  getFiscalRegimeMeta,
   getPresidentialFiscalLedger,
   listModernComparableAdministrations,
-} from './presidential-funding';
+} from './index.js';
 
 const ALLOWED_T1_T2_HOSTS = new Set([
   'www.ed.gov',
@@ -34,6 +35,7 @@ describe('presidential-funding ledger (P-02 Evidence Honesty)', () => {
       const ledger = getPresidentialFiscalLedger(slug);
       assert.ok(ledger, `Ledger undefined for ${slug}`);
       assert.ok(FISCAL_REGIMES[ledger.regime], `Invalid regime for ${slug}`);
+      assert.deepEqual(getFiscalRegimeMeta(ledger.regime), ledger.regimeMeta);
     }
   });
 
@@ -93,16 +95,28 @@ describe('presidential-funding ledger (P-02 Evidence Honesty)', () => {
     for (const row of ED_HBCU_APPROPRIATIONS_2016_2024) {
       const host = new URL(row.sourceUrl).hostname;
       assert.ok(ALLOWED_T1_T2_HOSTS.has(host), `Non-T1/T2 host: ${host}`);
+      assert.ok(!row.sourceLabel.includes('—'), 'Em dash in ED sourceLabel');
       assert.ok(!row.note.includes('—'), 'Em dash in ED note');
+    }
+    for (const row of listModernComparableAdministrations()) {
+      assert.ok(!row.label.includes('—'), `Em dash in modern label for ${row.slug}`);
+      assert.ok(!row.span.includes('—'), `Em dash in modern span for ${row.slug}`);
+      assert.ok(!row.attributionNote.includes('—'), `Em dash in attributionNote for ${row.slug}`);
     }
     for (const slug of getAllFiscalSlugs()) {
       const ledger = getPresidentialFiscalLedger(slug)!;
       assert.ok(!ledger.coverageNote.includes('—'), `Em dash in coverageNote for ${slug}`);
+      assert.ok(!ledger.regimeMeta.label.includes('—'), 'Em dash in regimeMeta.label');
+      assert.ok(!ledger.regimeMeta.span.includes('—'), 'Em dash in regimeMeta.span');
+      assert.ok(!ledger.regimeMeta.badgeLabel.includes('—'), 'Em dash in regimeMeta.badgeLabel');
       assert.ok(!ledger.regimeMeta.methodologyNote.includes('—'), 'Em dash in methodologyNote');
       for (const m of ledger.milestones) {
         const host = new URL(m.sourceUrl).hostname;
         assert.ok(ALLOWED_T1_T2_HOSTS.has(host), `Non-T1/T2 milestone host: ${host}`);
+        assert.ok(!m.title.includes('—'), `Em dash in milestone title for ${slug}`);
+        assert.ok(!m.role.includes('—'), `Em dash in milestone role for ${slug}`);
         assert.ok(!m.detail.includes('—'), `Em dash in milestone detail for ${slug}`);
+        assert.ok(!m.sourceLabel.includes('—'), `Em dash in milestone sourceLabel for ${slug}`);
       }
     }
   });

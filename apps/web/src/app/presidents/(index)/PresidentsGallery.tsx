@@ -325,6 +325,15 @@ export function PresidentsGallery({ items }: { readonly items: readonly Presiden
           </div>
         </div>
 
+        {/* Always-visible P-02 non-causal rubric framing (never hidden behind Method toggle) */}
+        <p className="bs-pstory__rubric-note" role="note">
+          <strong className="bs-pstory__rubric-label">
+            Documented-action rubric (not measured causal effect).
+          </strong>{' '}
+          Scores weigh documented official acts by legal durability across 12 areas, not measured
+          population-level causal outcomes.
+        </p>
+
         {/* Collapsible Scoring Methodology Panel (closed by default so presidents lead above the fold) */}
         {methodOpen ? (
           <section

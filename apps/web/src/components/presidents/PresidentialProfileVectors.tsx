@@ -22,11 +22,9 @@ import {
   type VectorScoreState,
 } from '../../lib/presidents/presidential-scoring';
 import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
-import {
-  formatUsdCompact,
-  getPresidentialFiscalLedger,
-} from '../../lib/presidents/presidential-funding';
+import { formatUsdCompact, getPresidentialFiscalLedger } from '@repo/domain/presidents';
 import { IMPACT_VECTOR_ICONS } from './vector-icons';
+import './presidents-profile.css';
 
 void React;
 
@@ -139,6 +137,14 @@ export function PresidentialProfileVectors({
           </span>
         </div>
       </div>
+
+      <p className="bs-detail-scorecard__rubric" role="note">
+        <strong className="bs-detail-scorecard__rubric-label">
+          Documented-action rubric (not measured causal effect).
+        </strong>{' '}
+        Scores weigh documented official acts by legal durability across era-applicable areas, not
+        measured population-level causal outcomes.
+      </p>
 
       {isInOfficeEnslaver || isPriorEnslaver ? (
         <div
