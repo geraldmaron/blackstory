@@ -388,8 +388,8 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
       'U.S. Census Bureau 2024 ABS & NES-D (AB00MYCSA01C / AB00MYNESD01C) · Federal Reserve SBCS',
     shareReceipt:
       'Claim: A dollar stays in the Black community only 6 hours.\nRecord: Unverified myth; no agency measures dollar hours by race. Real 2024 Census ABS/NES-D data shows 4.92M Black-owned firms ($425.4B revenue), including 220,127 employer firms (3.7% of U.S. employer firms, 1.98M workers).\nSource: U.S. Census Bureau 2024 ABS & NES-D / BlackStory.',
-    routeTarget: '/themes/wealth_gap',
-    routeLabel: 'Open Wealth Gap theme',
+    routeTarget: '/stories/the-gap-that-never-closed',
+    routeLabel: 'Read Wealth Gap chapter',
   },
   {
     id: 'rc-income-vs-wealth',
@@ -424,8 +424,8 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     source: 'Federal Reserve Board FEDS Notes, Bhutta et al. (Sept. 28, 2020, 2019 SCF Table 2)',
     shareReceipt:
       'Claim: Inheritances play a minor role in the racial wealth gap.\nRecord: Federal Reserve SCF Table 2 reports 29.9% of White families received an inheritance or gift vs. 10.1% of Black families, and 71.9% vs. 40.9% could get $3,000 from family or friends.\nSource: Federal Reserve Board FEDS Notes (2019 SCF) / BlackStory.',
-    routeTarget: '/themes/wealth_gap',
-    routeLabel: 'Inspect Wealth Gap theme',
+    routeTarget: '/stories/the-gap-that-never-closed',
+    routeLabel: 'Read Wealth Gap chapter',
   },
 
   // --- HOUSING & LAND ---
@@ -855,8 +855,8 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'Which asset channel (homeownership, business scale, or retirement plans) has the biggest lever in your city?',
     ],
     relatedDataRoute: '/data',
-    relatedRoute: '/themes/wealth_gap',
-    relatedRouteLabel: 'Open Wealth Gap theme',
+    relatedRoute: '/stories/the-gap-that-never-closed',
+    relatedRouteLabel: 'Read Wealth Gap chapter',
   },
   {
     id: 'brief-black-business',
@@ -880,8 +880,8 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'Why is the jump from solo nonemployer business to first paid employee such a critical bottleneck in Black entrepreneurship?',
       'How do community development banks and credit unions bridge small-business credit gaps documented by the Federal Reserve?',
     ],
-    relatedRoute: '/themes/wealth_gap',
-    relatedRouteLabel: 'Open Wealth Gap theme',
+    relatedRoute: '/stories/the-gap-that-never-closed',
+    relatedRouteLabel: 'Read Wealth Gap chapter',
   },
   {
     id: 'brief-poverty-work',

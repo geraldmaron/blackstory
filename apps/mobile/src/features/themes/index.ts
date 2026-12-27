@@ -1,17 +1,9 @@
 /**
- * Native Themes feature surface — impact packet browse and detail.
+ * Retired `/themes` redirect aliases (matches web's permanent 308 `/themes/*` redirects).
  */
-export { ThemesBrowseScreen } from './ThemesBrowseScreen';
-export { ThemesDetailScreen } from './ThemesDetailScreen';
 export {
-  catalogPulse,
-  filterCatalogRows,
-  getThemeById,
-  listCatalogRows,
-  listPacketsForTheme,
-  loadThemesCatalog,
+  RETIRED_THEMES_FALLBACK_HREF,
+  THEME_CHAPTER_SLUGS,
   parseThemeId,
-  plainDashCopy,
-} from './catalog';
-export { THEMES_INTRO, THEMES_CATALOG, THEMES_DETAIL } from './themes-copy';
-export type { ThemeCatalogEntry, ThemesCatalogRow, ThemePacketView } from './types';
+  resolveRetiredThemeHref,
+} from './theme-aliases';

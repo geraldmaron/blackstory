@@ -1,40 +1,12 @@
 /**
- * Stack route for `/themes/[themeId]` — theme detail with researched packets.
+ * Retired `/themes/[themeId]` route: redirects authored chapter aliases to `/stories/<slug>`
+ * and falls back to `/stories`, matching web's permanent 308 redirect table 1:1.
  */
-import { useLocalSearchParams } from 'expo-router';
-import { ThemesDetailScreen, parseThemeId } from '@/features/themes';
-import { EmptyState, ScreenCanvas, screenScrollInsets, space } from '@/ui';
-import { useEditionStackBack } from '@/shell/use-edition-stack-back';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { resolveRetiredThemeHref } from '@/features/themes';
 
-export default function ThemesDetailRoute() {
+export default function ThemesDetailRedirectRoute() {
   const params = useLocalSearchParams<{ themeId?: string | string[] }>();
-  const raw = Array.isArray(params.themeId) ? params.themeId[0] : params.themeId;
-  const themeId = parseThemeId(raw);
-
-  useEditionStackBack({
-    fallbackHref: '/themes',
-    accessibilityHint: 'Returns to Themes when there is no previous screen',
-  });
-
-  if (!themeId) {
-    return (
-      <ScreenCanvas edges={['left', 'right', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <EmptyState title="Theme not found" description="That theme isn’t in this release." />
-        </ScrollView>
-      </ScreenCanvas>
-    );
-  }
-
-  return <ThemesDetailScreen themeId={themeId} />;
+  const href = resolveRetiredThemeHref(params.themeId);
+  return <Redirect href={href as never} />;
 }
-
-const styles = StyleSheet.create({
-  content: {
-    paddingHorizontal: screenScrollInsets.paddingHorizontal,
-    paddingTop: screenScrollInsets.paddingTop,
-    paddingBottom: screenScrollInsets.paddingBottom,
-    gap: space['3'],
-  },
-});

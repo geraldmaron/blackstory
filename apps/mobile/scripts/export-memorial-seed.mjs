@@ -1,22 +1,41 @@
 /**
- * Export memorial names + optional entity/map anchors from the active Supabase release.
- * Run from repo root:
+ * Export the unified memorial name roll (`MEMORIAL_ENTRIES`, 1,686 distinct person records)
+ * plus verified entity/map anchors into `apps/mobile/src/features/memorial/catalog-seed.json`.
+ *
+ * Uses `MEMORIAL_ENTRIES` (never deduplicated `MEMORIAL_NAMES`) so all 8 distinct same-name
+ * victims, years, places, composite IDs, and archival alternate-spelling notes stay intact.
+ *
+ * Offline by default (zero DATABASE_URL required; preserves committed verified entity links):
+ *   node --conditions=development --import tsx apps/mobile/scripts/export-memorial-seed.mjs
+ *   node --conditions=development --import tsx apps/mobile/scripts/export-memorial-seed.mjs --check
+ *
+ * Optional Supabase refresh of entity links from active release:
  *   set -a && source apps/web/.env.local && set +a
  *   export DATABASE_SSL=1
- *   node --conditions development --import tsx apps/mobile/scripts/export-memorial-seed.mjs
+ *   node --conditions=development --import tsx apps/mobile/scripts/export-memorial-seed.mjs --from-db
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MEMORIAL_NAMES } from '../../web/src/components/patterns/memorial-wall/memorial-names.ts';
-import { normalizePgConnectionString } from '../../../packages/ops-data/scripts/lib/pg-connection.ts';
+import {
+  MEMORIAL_ENTRIES,
+  memorialEntriesAlphabetical,
+} from '../../web/src/components/patterns/memorial-wall/memorial-names.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// `pg` is a dependency of ops-data, not the mobile app — resolve it from there.
-const requireFromOpsData = createRequire(resolve(here, '../../../packages/ops-data/package.json'));
-const pg = requireFromOpsData('pg');
+const repoRoot = resolve(here, '../../..');
 const outPath = resolve(here, '../src/features/memorial/catalog-seed.json');
+
+const DEFAULT_VERSION = '2026.12.23-unified-memorial';
+const DEFAULT_GENERATED_AT = '2026-12-23T00:00:00.000Z';
+
+function plainEmDash(value) {
+  return value
+    .replace(/\u2014/g, ' - ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
 function normalizeName(value) {
   return value
@@ -52,99 +71,256 @@ const VERIFIED_ENTITY_ALIASES = new Map([
   ['robert johnson', 'ent_robert_johnson_1934_001'],
 ]);
 
-const names = [...MEMORIAL_NAMES];
-if (names.length === 0) {
-  throw new Error('MEMORIAL_NAMES import returned no names');
-}
-
-const databaseUrl = process.env.DATABASE_URL?.trim() || process.env.APP_DATABASE_URL?.trim();
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL (or APP_DATABASE_URL) is required — source apps/web/.env.local');
-}
-const conn = normalizePgConnectionString(databaseUrl);
-const client = new pg.Client({
-  connectionString: conn.connectionString,
-  ...(conn.ssl ? { ssl: conn.ssl } : {}),
-});
-await client.connect();
-const { rows: candidates } = await client.query(`
-  SELECT entity_id, display_name, lat, lng,
-         location->>'precision' AS location_precision,
-         projection->>'locationLabel' AS location_label,
-         projection->>'jurisdictionLabel' AS jurisdiction_label
-  FROM published.release_entities
-  WHERE release_id = (SELECT release_id FROM published.active_release WHERE id = 'active')
-    AND kind = 'person'
-`);
-await client.end();
-
-const alphabetical = [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-
-const unusedAliases = new Set(VERIFIED_ENTITY_ALIASES.keys());
-
-const entries = alphabetical.map((name) => {
-  const normalized = normalizeName(name);
-  const aliasId = VERIFIED_ENTITY_ALIASES.get(normalized);
-  if (aliasId) unusedAliases.delete(normalized);
-  const hit = aliasId
-    ? candidates.find((row) => row.entity_id === aliasId)
-    : candidates.find(
-        (row) =>
-          typeof row.display_name === 'string' && normalizeName(row.display_name) === normalized,
-      );
-  if (!hit) {
-    // An unlinked name still belongs on the wall; a wrong link does not.
-    return { name };
+function extractLinkFields(row) {
+  if (!row || typeof row !== 'object' || typeof row.entityId !== 'string' || !row.entityId.trim()) {
+    return null;
   }
-  const entry = {
-    name,
-    entityId: hit.entity_id,
-  };
+  const link = { entityId: row.entityId.trim() };
+  if (typeof row.locationLabel === 'string' && row.locationLabel.trim()) {
+    link.locationLabel = plainEmDash(row.locationLabel);
+  }
+  if (
+    typeof row.lat === 'number' &&
+    Number.isFinite(row.lat) &&
+    typeof row.lng === 'number' &&
+    Number.isFinite(row.lng)
+  ) {
+    link.lat = row.lat;
+    link.lng = row.lng;
+  }
+  if (typeof row.locationPrecision === 'string' && row.locationPrecision.trim()) {
+    link.locationPrecision = row.locationPrecision.trim();
+  }
+  return link;
+}
+
+function readCommittedSnapshot() {
+  if (!existsSync(outPath)) return null;
+  try {
+    return JSON.parse(readFileSync(outPath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchDbCandidates() {
+  const databaseUrl = process.env.DATABASE_URL?.trim() || process.env.APP_DATABASE_URL?.trim();
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL (or APP_DATABASE_URL) is required for --from-db mode');
+  }
+  const requireFromOpsData = createRequire(
+    resolve(here, '../../../packages/ops-data/package.json'),
+  );
+  const pg = requireFromOpsData('pg');
+  const { normalizePgConnectionString } =
+    await import('../../../packages/ops-data/scripts/lib/pg-connection.ts');
+  const conn = normalizePgConnectionString(databaseUrl);
+  const client = new pg.Client({
+    connectionString: conn.connectionString,
+    ...(conn.ssl ? { ssl: conn.ssl } : {}),
+  });
+  await client.connect();
+  const { rows: candidates } = await client.query(`
+    SELECT entity_id, display_name, lat, lng,
+           location->>'precision' AS location_precision,
+           projection->>'locationLabel' AS location_label,
+           projection->>'jurisdictionLabel' AS jurisdiction_label
+    FROM published.release_entities
+    WHERE release_id = (SELECT release_id FROM published.active_release WHERE id = 'active')
+      AND kind = 'person'
+  `);
+  await client.end();
+  return candidates;
+}
+
+function linkFromDbRow(hit) {
+  const link = { entityId: hit.entity_id };
   if (typeof hit.location_label === 'string' && hit.location_label.trim()) {
-    entry.locationLabel = hit.location_label;
-  }
-  if (typeof hit.jurisdiction_label === 'string' && hit.jurisdiction_label.trim()) {
-    entry.placeLabel = hit.jurisdiction_label;
+    link.locationLabel = plainEmDash(hit.location_label);
   }
   if (typeof hit.lat === 'number' && typeof hit.lng === 'number') {
-    entry.lat = hit.lat;
-    entry.lng = hit.lng;
+    link.lat = hit.lat;
+    link.lng = hit.lng;
   }
-  if (typeof hit.location_precision === 'string') {
-    entry.locationPrecision = hit.location_precision;
+  if (typeof hit.location_precision === 'string' && hit.location_precision.trim()) {
+    link.locationPrecision = hit.location_precision.trim();
   }
-  return entry;
-});
-
-// A stale alias would quietly revert its name to unlinked, so fail instead of shipping that.
-if (unusedAliases.size > 0) {
-  throw new Error(
-    `VERIFIED_ENTITY_ALIASES has ${unusedAliases.size} entr(ies) matching no memorial name: ` +
-      `${[...unusedAliases].join(', ')}. Remove them or fix the spelling.`,
-  );
-}
-const unresolvedAliases = [...VERIFIED_ENTITY_ALIASES.entries()].filter(
-  ([, id]) => !candidates.some((row) => row.entity_id === id),
-);
-if (unresolvedAliases.length > 0) {
-  throw new Error(
-    `VERIFIED_ENTITY_ALIASES points at entity ids absent from the active release: ` +
-      `${unresolvedAliases.map(([name, id]) => `${name} -> ${id}`).join(', ')}`,
-  );
+  return link;
 }
 
-const linked = entries.filter((e) => e.entityId).length;
-const withCoords = entries.filter((e) => typeof e.lat === 'number').length;
+export async function buildMemorialCatalogSnapshot({ fromDb = false } = {}) {
+  if (MEMORIAL_ENTRIES.length === 0) {
+    throw new Error('MEMORIAL_ENTRIES import returned no entries');
+  }
 
-const snapshot = {
-  version: 'memorial-seed-2026-07-24',
-  generatedAt: new Date().toISOString(),
-  incompleteByDesign: true,
-  names: entries,
-};
+  const alphabetical = memorialEntriesAlphabetical();
+  const committed = readCommittedSnapshot();
+  const existingLinksById = new Map();
+  for (const row of committed?.names ?? []) {
+    if (typeof row?.id === 'string') {
+      const link = extractLinkFields(row);
+      if (link) existingLinksById.set(row.id, link);
+    }
+  }
 
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, `${JSON.stringify(snapshot, null, 2)}\n`);
-console.log(
-  `Wrote ${outPath} (${entries.length} names, ${linked} entity links, ${withCoords} map anchors)`,
-);
+  const nameCounts = new Map();
+  for (const entry of alphabetical) {
+    const key = normalizeName(entry.name);
+    nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1);
+  }
+
+  let dbCandidates = null;
+  let dbByEntityId = null;
+  if (fromDb) {
+    dbCandidates = await fetchDbCandidates();
+    dbByEntityId = new Map(dbCandidates.map((row) => [row.entity_id, row]));
+  }
+
+  const unusedAliases = new Set(VERIFIED_ENTITY_ALIASES.keys());
+  const seenIds = new Set();
+
+  const entries = alphabetical.map((item) => {
+    if (seenIds.has(item.id)) {
+      throw new Error(`Duplicate memorial composite id: ${item.id}`);
+    }
+    seenIds.add(item.id);
+
+    const normalized = normalizeName(item.name);
+    const aliasId = VERIFIED_ENTITY_ALIASES.get(normalized);
+    if (aliasId) unusedAliases.delete(normalized);
+
+    let link = existingLinksById.get(item.id) ?? null;
+    let fallbackPlaceLabel;
+
+    if (fromDb && dbCandidates && dbByEntityId) {
+      let hit = null;
+      if (aliasId) {
+        hit = dbByEntityId.get(aliasId) ?? null;
+      } else if (link?.entityId && dbByEntityId.has(link.entityId)) {
+        hit = dbByEntityId.get(link.entityId) ?? null;
+      } else if (nameCounts.get(normalized) === 1) {
+        // Only exact-name auto-link when the normalized name is unique on the memorial wall,
+        // so two distinct victims sharing a name are never collapsed onto one entity.
+        hit =
+          dbCandidates.find(
+            (row) =>
+              typeof row.display_name === 'string' &&
+              normalizeName(row.display_name) === normalized,
+          ) ?? null;
+      }
+      link = hit ? linkFromDbRow(hit) : null;
+      if (hit && typeof hit.jurisdiction_label === 'string' && hit.jurisdiction_label.trim()) {
+        fallbackPlaceLabel = plainEmDash(hit.jurisdiction_label);
+      }
+    }
+
+    const placeLabel = item.place ? plainEmDash(item.place) : fallbackPlaceLabel;
+    const entry = {
+      id: item.id,
+      name: plainEmDash(item.name),
+      ...(item.year !== undefined ? { year: item.year } : {}),
+      ...(placeLabel ? { placeLabel } : {}),
+      ...(item.alternateNote ? { alternateNote: plainEmDash(item.alternateNote) } : {}),
+      ...(link ?? {}),
+    };
+    return entry;
+  });
+
+  if (unusedAliases.size > 0) {
+    throw new Error(
+      `VERIFIED_ENTITY_ALIASES has ${unusedAliases.size} entr(ies) matching no memorial name: ` +
+        `${[...unusedAliases].join(', ')}. Remove them or fix the spelling.`,
+    );
+  }
+  if (fromDb && dbByEntityId) {
+    const unresolvedAliases = [...VERIFIED_ENTITY_ALIASES.entries()].filter(
+      ([, id]) => !dbByEntityId.has(id),
+    );
+    if (unresolvedAliases.length > 0) {
+      throw new Error(
+        `VERIFIED_ENTITY_ALIASES points at entity ids absent from the active release: ` +
+          `${unresolvedAliases.map(([name, id]) => `${name} -> ${id}`).join(', ')}`,
+      );
+    }
+  }
+
+  return {
+    version: committed?.version ?? DEFAULT_VERSION,
+    generatedAt: fromDb
+      ? new Date().toISOString()
+      : (committed?.generatedAt ?? DEFAULT_GENERATED_AT),
+    incompleteByDesign: true,
+    names: entries,
+  };
+}
+
+function stripGeneratedAt(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return snapshot;
+  const copy = { ...snapshot };
+  delete copy.generatedAt;
+  return copy;
+}
+
+async function formatJson(snapshot) {
+  const raw = `${JSON.stringify(snapshot, null, 2)}\n`;
+  try {
+    const requireFromMobile = createRequire(resolve(here, '../package.json'));
+    const prettier = requireFromMobile('prettier');
+    const prettierConfig = JSON.parse(readFileSync(resolve(repoRoot, '.prettierrc.json'), 'utf8'));
+    return await prettier.format(raw, { ...prettierConfig, parser: 'json' });
+  } catch {
+    return raw;
+  }
+}
+
+async function main() {
+  const checkOnly = process.argv.includes('--check');
+  const fromDb = process.argv.includes('--from-db');
+
+  const snapshot = await buildMemorialCatalogSnapshot({ fromDb });
+  const formatted = await formatJson(snapshot);
+  if (formatted.includes('\u2014')) {
+    throw new Error('Refusing to emit memorial catalog seed containing an em dash (U+2014).');
+  }
+
+  const linked = snapshot.names.filter((e) => e.entityId).length;
+  const withCoords = snapshot.names.filter((e) => typeof e.lat === 'number').length;
+
+  if (checkOnly) {
+    if (!existsSync(outPath)) {
+      console.error(`Memorial catalog seed is missing: ${outPath}`);
+      process.exit(1);
+    }
+    const rawExisting = readFileSync(outPath, 'utf8');
+    if (rawExisting.includes('\u2014')) {
+      console.error(`Memorial catalog seed contains em dashes (U+2014): ${outPath}`);
+      process.exit(1);
+    }
+    const existing = JSON.parse(rawExisting);
+    if (
+      existing.names?.length !== MEMORIAL_ENTRIES.length ||
+      JSON.stringify(stripGeneratedAt(existing)) !== JSON.stringify(stripGeneratedAt(snapshot))
+    ) {
+      console.error(
+        `Memorial catalog seed drifted from MEMORIAL_ENTRIES (${existing.names?.length ?? 0} vs ${MEMORIAL_ENTRIES.length}): ${outPath}\n` +
+          'Run "node --conditions=development --import tsx apps/mobile/scripts/export-memorial-seed.mjs" and commit the result.',
+      );
+      process.exit(1);
+    }
+    console.log(
+      `Memorial catalog seed: no drift (${snapshot.names.length} entries, ${linked} entity links, ${withCoords} map anchors).`,
+    );
+    return;
+  }
+
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, formatted, 'utf8');
+  console.log(
+    `Wrote ${outPath} (${snapshot.names.length} names, ${linked} entity links, ${withCoords} map anchors)`,
+  );
+}
+
+const isEntrypoint = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntrypoint) {
+  await main();
+}
