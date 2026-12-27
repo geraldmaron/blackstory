@@ -275,3 +275,9 @@ test('a claim that names its author is attributed to that author, not the row', 
   );
   assert.equal(prepared.find((entry) => entry.paraphrase)?.producer.actorId, 'session-x');
 });
+
+test('locateQuote treats curly and straight quote marks as the same character', () => {
+  const capture = "If I had a son, he'd look like Trayvon.";
+  assert.equal(locateQuote(capture, 'he’d look like Trayvon')?.exact, "he'd look like Trayvon");
+  assert.equal(locateQuote('She said “no” twice.', 'said "no" twice')?.exact, 'said “no” twice');
+});

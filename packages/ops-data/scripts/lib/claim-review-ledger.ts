@@ -108,6 +108,9 @@ function normalizeSpacing(text: string): Haystack {
     normalized += kept;
     for (let unit = 0; unit < kept.length; unit += 1) origin.push(index);
   });
+  // Curly and straight quote marks are the same character to a reader, and a drafter's editor
+  // swaps one for the other. One code unit each way, so `origin` still lines up.
+  normalized = normalized.replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"');
   return { points, normalized, origin };
 }
 
