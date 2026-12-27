@@ -10,7 +10,7 @@
  *   quick `PresidentScorecardSheet` inspector with prev/next stepping.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image as ExpoImage } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import {

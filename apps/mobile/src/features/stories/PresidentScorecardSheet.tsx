@@ -5,7 +5,7 @@
  * legal durability tier, domain weight, evidence note, and tappable primary source link.
  */
 import { useEffect, useRef } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView } from 'expo-symbols';
 import {
   Modal,

@@ -16,7 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   CHROME_MAX_FONT_SCALE,
   MIN_TOUCH_TARGET,

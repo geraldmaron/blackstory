@@ -7,13 +7,18 @@
  * exact same calm human hand across web and iOS/Android.
  */
 import { useFonts } from 'expo-font';
-import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold } from '@expo-google-fonts/geist';
-import { Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold } from '@expo-google-fonts/outfit';
-import { Newsreader_400Regular, Newsreader_400Regular_Italic } from '@expo-google-fonts/newsreader';
-import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono';
-import { Caveat_400Regular } from '@expo-google-fonts/caveat';
-import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand';
-import { ShadowsIntoLight_400Regular } from '@expo-google-fonts/shadows-into-light';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
+import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
+import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
+import { Outfit_800ExtraBold } from '@expo-google-fonts/outfit/800ExtraBold';
+import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
+import { Newsreader_400Regular_Italic } from '@expo-google-fonts/newsreader/400Regular_Italic';
+import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium';
+import { Caveat_400Regular } from '@expo-google-fonts/caveat/400Regular';
+import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand/400Regular';
+import { ShadowsIntoLight_400Regular } from '@expo-google-fonts/shadows-into-light/400Regular';
 
 const REGISTERED_FONTS = {
   'Outfit-SemiBold': Outfit_600SemiBold,

@@ -20,7 +20,7 @@
  */
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
 
 import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';

@@ -2,7 +2,7 @@
  * Compact flat-matte hairline pill button for section header actions (`Library`, `All stories`,
  * `See all`) so header actions read as deliberate controls rather than bare text links.
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { NavIcon, type NavIconName } from './NavIcon';

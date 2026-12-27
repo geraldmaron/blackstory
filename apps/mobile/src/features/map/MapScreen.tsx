@@ -33,7 +33,7 @@ import {
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native';
 import { ErrorState, duration, MIN_TOUCH_TARGET, radius, space, useThemeName } from '@/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMapPlateChrome, type MapPlateChrome } from './map-plate-ink';
 import { MapAttribution } from './MapAttribution';
 import { buildBasemapStyle } from './mapStyle';

@@ -3,7 +3,7 @@
  * chip differs from its neighbors by shape and fill and not by hue alone.
  */
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { NavIcon, type NavIconName } from './NavIcon';
 import { Text } from './Text';

@@ -7,7 +7,7 @@
  * without the 3-bar meter. A grade is an assessment; the banned per-record COUNT
  * stays off the search contract entirely (`packages/public-contracts/src/v1/search.ts`).
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { type ConfidenceTier } from '@repo/public-contracts/evidence';
 import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';

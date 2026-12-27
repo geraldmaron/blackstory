@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 
 import { ApiStatusBanner } from '@/ui/ApiStatusBanner';

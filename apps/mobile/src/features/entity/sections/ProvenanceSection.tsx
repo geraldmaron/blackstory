@@ -8,7 +8,7 @@
  * shared meter. The vocabulary sentence is gone: it addressed the archive, not the reader.
  */
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { RecordMeter, Text, radius, space, useThemeColors } from '@/ui';
 import { EntityEditionPanel } from '../EntityEditionPanel';

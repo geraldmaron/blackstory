@@ -4,7 +4,7 @@
  * same rule the site follows, so a shared link opens the same piece on both.
  */
 import { useCallback, useEffect, useRef } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   Pressable,
   ScrollView,

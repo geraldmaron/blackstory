@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from './Text';
 import { Divider } from './Divider';
 import { MIN_TOUCH_TARGET, space, useThemeColors } from './tokens';

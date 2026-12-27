@@ -3,7 +3,7 @@
  * signal — visible mono labels always pair with glyphs (WCAG 1.4.1). When a
  * glyph cannot resolve, the label alone remains readable.
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 import { navIconForEntityKind, useConfidenceColors, useThemeColors } from '@/ui';
 import type { ConfidenceTierKey } from './entity-anatomy-facts';

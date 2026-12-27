@@ -3,7 +3,7 @@
  * Flat-matte archival plates with 2px ink top rules, 16:9 orthographic vitrine plates framed
  * on Black Ink (`brandCore.ebonyInk`) inside compact crop marks, and copper CTAs.
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image as ExpoImage } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
