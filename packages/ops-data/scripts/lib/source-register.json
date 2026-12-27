@@ -3393,6 +3393,63 @@
       "verifiedAt": "2026-12-08T04:54:03.331Z"
     },
     {
+      "host": "museumofflight.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "museum",
+      "label": "The Museum of Flight",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "The Museum of Flight",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The Museum of Flight is a named independent non-profit air and space museum in Seattle whose exhibits date to 1965. The Smithsonian lists it as an affiliate and notes that it preserves artifacts and provides resources for scholarly research.",
+            "evidence": [
+              {
+                "url": "https://my.si.edu/locations/the-museum-of-flight",
+                "quote": "The Museum collects and preserves significant air and space artifacts, providing resources for scholarly research."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "museum",
+            "reason": "The site is published by The Museum of Flight, an independent nonprofit operated through The Museum of Flight Foundation, founded in 1965 and governed by named trustees and leadership. Accountability includes public board contacts and a curator contact, although no formal corrections policy was established from the pages reviewed. The Smithsonian independently recognizes its museum status and scholarly research role. While the site promotes visits and donations, its historical collections, archives, and research services justify registration as an accountable museum publisher.",
+            "evidence": [
+              {
+                "url": "https://www.museumofflight.org/support/giving-faqs",
+                "quote": "The Museum of Flight Foundation is a fully accredited 501(c)(3) organization."
+              },
+              {
+                "url": "https://archives.museumofflight.org/agents/corporate_entities/94",
+                "quote": "The Museum of Flight is an independent air and space museum founded in 1965 and located in Seattle, Washington."
+              },
+              {
+                "url": "https://www.museumofflight.org/about/trustees-leadership",
+                "quote": "Questions or comments for our Board of Trustees can be sent to BoardofTrustees@museumofflight.org."
+              },
+              {
+                "url": "https://my.si.edu/locations/the-museum-of-flight",
+                "quote": "The Museum collects and preserves significant air and space artifacts, providing resources for scholarly research."
+              },
+              {
+                "url": "https://www.museumofflight.org/exhibits-and-events/collections-and-research/",
+                "quote": "The Museum's Library and Archives are available for in-person research. Appointments required."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-27T04:06:33.009Z",
+      "verifiedAt": "2026-12-27T04:06:33.009Z"
+    },
+    {
       "host": "myfloridahistory.org",
       "sourceClass": "reputable_secondary",
       "orgType": "historical_society",
@@ -3537,6 +3594,71 @@
       "reviewedBy": "Gerald Dagher (Claude Code session dac5d62c, 2026-09-10)",
       "reviewedAt": "2026-09-10T04:12:18.573Z",
       "verifiedAt": "2026-09-10T04:11:11.854Z"
+    },
+    {
+      "host": "njstatelib.org",
+      "sourceClass": "reputable_secondary",
+      "orgType": "library",
+      "label": "New Jersey State Library",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "New Jersey State Library",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "The New Jersey State Library is a named public library, led by a State Librarian and affiliated with Thomas Edison State University. LibraryLinkNJ and the Rutgers-hosted New Jersey Digital Newspaper Project describe its role.",
+            "evidence": [
+              {
+                "url": "https://librarylinknj.org/node/1500",
+                "quote": "the State Library left the Department of Education and became affiliated with Thomas Edison College"
+              },
+              {
+                "url": "https://njdnp.libraries.rutgers.edu/partners/",
+                "quote": "The New Jersey State Library, an affiliate of Thomas Edison State University, is led by State Librarian Mary L. Chute"
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "library",
+            "reason": "New Jersey State Library publishes this site; established by the State in 1796, it became an affiliate of Thomas Edison State University in 2001 under the university’s Board of Trustees. Named library leadership, maintained research guides, and a problem-reporting contact provide institutional accountability, although no formal editorial corrections policy was found. The Library of Congress recommends its digital collections, and Rutgers identifies it as a newspaper-preservation partner. Its research collections and public information services support registration as a library rather than a primarily promotional publisher.",
+            "evidence": [
+              {
+                "url": "https://www.tesu.edu/compliance/_media/fy25-single-audit-federal-awards.pdf",
+                "quote": "The Library has existed as part of the State since 1796"
+              },
+              {
+                "url": "https://www.tesu.edu/compliance/_media/fy25-single-audit-federal-awards.pdf",
+                "quote": "under the control of the University’s Board of Trustees."
+              },
+              {
+                "url": "https://www.njla.org/event-contacts/new-jersey-state-library",
+                "quote": "Jennifer Nelson\n\nState Librarian"
+              },
+              {
+                "url": "https://libguides.njstatelib.org/usdocs/docsatstatelib",
+                "quote": "Report a problem (hhusted@njstatelib.org)"
+              },
+              {
+                "url": "https://guides.loc.gov/new-jersey-state-guide/external-websites",
+                "quote": "The N.J. State Library Digital Collections includes the New Jersey State Publications Digital Library and the Digital Jerseyana Collection."
+              },
+              {
+                "url": "https://njdnp.libraries.rutgers.edu/partners/",
+                "quote": "A collaboration of Rutgers University Libraries, the New Jersey State Archives and the New Jersey State Library"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-27T04:06:33.009Z",
+      "verifiedAt": "2026-12-27T04:06:33.009Z"
     },
     {
       "host": "nkaa.uky.edu",
@@ -4249,6 +4371,63 @@
       "verifiedAt": "2026-12-08T17:29:41.191Z"
     },
     {
+      "host": "rutgers.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "Rutgers, The State University of New Jersey",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "Rutgers, The State University of New Jersey",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Rutgers is a named public research university chartered in 1766 as Queen's College. Forbes independently profiles it as New Jersey's flagship public research university.",
+            "evidence": [
+              {
+                "url": "https://www.forbes.com/colleges/rutgers-university-new-brunswick/",
+                "quote": "Founded in 1766 as Queen's College."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "Rutgers publishes rutgers.edu as a public university chartered in 1766 and governed by its Board of Governors. Its news operation identifies University Communications and Marketing as producer and Andrea Alexander as editor, providing named accountability; a formal corrections policy was not established from the pages reviewed. MSCHE independently confirms its accredited status. Although the central website and university news chiefly describe and promote Rutgers itself, the publisher qualifies as an accountable university, with institutional material best treated as primary-source evidence.",
+            "evidence": [
+              {
+                "url": "https://www.governingboards.rutgers.edu/board-governors/bylaws-board-governors",
+                "quote": "by Royal Charter dated November 10, 1766"
+              },
+              {
+                "url": "https://www.governingboards.rutgers.edu/board-governors/bylaws-board-governors",
+                "quote": "The Board exercises the final authority in the government of the University, within the limits fixed by law."
+              },
+              {
+                "url": "https://www.rutgers.edu/news/about",
+                "quote": "Produced by University Communications and Marketing, Rutgers Today is your official source for university news."
+              },
+              {
+                "url": "https://www.rutgers.edu/news/about",
+                "quote": "Andrea Alexander\n\nEditor, Rutgers Today"
+              },
+              {
+                "url": "https://www.msche.org/institution/0273/?pss=true",
+                "quote": "Phase: Accredited\n  * Status: Accreditation Reaffirmed\n  * Accreditation Granted: 1921\n  * Last Reaffirmation: 2018"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-27T04:06:33.009Z",
+      "verifiedAt": "2026-12-27T04:06:33.009Z"
+    },
+    {
       "host": "saintpaulhistorical.com",
       "sourceClass": "reputable_secondary",
       "orgType": "cultural_institution",
@@ -4490,6 +4669,67 @@
       "reviewedBy": "agent assessment: claude-session:claude-sonnet-5-5 + codex-review:gpt-6.1-sol",
       "reviewedAt": "2026-11-26T02:16:44.685Z",
       "verifiedAt": "2026-11-26T02:16:44.685Z"
+    },
+    {
+      "host": "sfgate.com",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "SFGATE",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "SFGATE",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "SFGATE is a Hearst-owned news site with a named editor in chief and its own newsroom, separate from the San Francisco Chronicle. Press Gazette independently reports on its staff and journalism.",
+            "evidence": [
+              {
+                "url": "https://pressgazette.co.uk/?p=240749",
+                "quote": "We completely separated from the Chronicle and became independent newsrooms on different floors of the same building."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "SFGATE is a Hearst-owned news publisher launched in 1994, with a newsroom separate from the San Francisco Chronicle since 2019. It has named editorial leadership and published standards requiring factual corrections and senior editorial oversight. The independent San Francisco Press Club recognizes its reporting and awarded it Overall Excellence honors in 2026. Its principal purpose is reporting news and features about California and beyond, rather than promoting its owner.",
+            "evidence": [
+              {
+                "url": "https://www.hearstcalifornia.com/about",
+                "quote": "Launched 1994"
+              },
+              {
+                "url": "https://www.hearstcalifornia.com/about",
+                "quote": "Hearst acquired SFGATE in the early 2000s"
+              },
+              {
+                "url": "https://www.sfgate.com/home/article/about-sfgate-15613713.php",
+                "quote": "Grant Marek has served as the Editor in Chief since 2019."
+              },
+              {
+                "url": "https://www.sfgate.com/standards/",
+                "quote": "Factual errors or corrections of misleading statements that would warrant a correction in print should also be reflected online."
+              },
+              {
+                "url": "https://sfpressclub.org/2026/12/08/san-francisco-press-club-announces-winners-of-49th-annual-journalism-awards/",
+                "quote": "Five newsrooms earned Overall Excellence honors: SFGATE among large print and digital newsrooms"
+              },
+              {
+                "url": "https://www.hearstcalifornia.com/about",
+                "quote": "SFGATE reports on entertainment and news in hidden corners of the Bay Area"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-27T04:06:33.009Z",
+      "verifiedAt": "2026-12-27T04:06:33.009Z"
     },
     {
       "host": "snccdigital.org",
@@ -5044,6 +5284,63 @@
       "reviewedBy": "Claude session (backlog burn-down day 2, 2026-12-07)",
       "reviewedAt": "2026-12-08T04:44:42.228Z",
       "verifiedAt": "2026-12-08T04:44:08.786Z"
+    },
+    {
+      "host": "umich.edu",
+      "sourceClass": "reputable_secondary",
+      "orgType": "university",
+      "label": "University of Michigan",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "claude-session:sonnet",
+            "family": "anthropic",
+            "label": "University of Michigan",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Michigan is a named public research university founded in 1817. Times Higher Education independently profiles it.",
+            "evidence": [
+              {
+                "url": "https://www.timeshighereducation.com/world-university-rankings/university-michigan-ann-arbor",
+                "quote": "A public university founded in 1817, the University of Michigan had a rustic beginning."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "university",
+            "reason": "The University of Michigan is a public university founded in 1817 and governed by its elected Board of Regents; AAU independently lists it as a member since 1900. Its scholarly press has faculty oversight and peer review, while its library maintains curated digital collections and a public feedback channel; no domain-wide corrections policy was established. Although institutional pages promote the university, its substantial scholarly publishing, libraries, and archives extend beyond self-description and support registration as an accountable history source.",
+            "evidence": [
+              {
+                "url": "https://almanac.obp.umich.edu/chapter/university-overview/",
+                "quote": "Founded in 1817 as the Catholepistemiad or University of Michigania, it was officially renamed in 1821 as the University of Michigan."
+              },
+              {
+                "url": "https://regents.umich.edu/governance/",
+                "quote": "Policies on the use of the U-M Seal, Block M, and materials copyrighted by the Regents of the University of Michigan."
+              },
+              {
+                "url": "https://press.umich.edu/About/About-the-Press/",
+                "quote": "It is composed of nine voting members of the University of Michigan (Ann Arbor) faculty."
+              },
+              {
+                "url": "https://www.aau.edu/resource-library/aau-member-universities-by-year-of-entry",
+                "quote": "University of Michigan (1900)"
+              },
+              {
+                "url": "https://www.lib.umich.edu/collections/digital-collections/",
+                "quote": "Our digital collections preserve and provide access to our partners’ collected and curated physical materials."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: claude-session:sonnet + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-27T04:06:33.009Z",
+      "verifiedAt": "2026-12-27T04:06:33.009Z"
     },
     {
       "host": "virginiahistory.org",
