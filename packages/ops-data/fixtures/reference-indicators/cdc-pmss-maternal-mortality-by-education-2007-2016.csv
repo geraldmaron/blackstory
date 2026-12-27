@@ -1,0 +1,14 @@
+# Source: Centers for Disease Control and Prevention (CDC), Morbidity and Mortality Weekly Report (MMWR),
+# Petersen et al., "Racial/Ethnic Disparities in Pregnancy-Related Deaths - United States, 2007-2016",
+# Vol. 68, No. 35, Sept. 6, 2019, Table 1 (Pregnancy Mortality Surveillance System, PMSS).
+# URL: https://www.cdc.gov/mmwr/volumes/68/wr/mm6835a3.htm
+# Fetched 2026-12-26; SHA-256 f460c01c55d0423b7c128bf253aaaeed4d7a245fd179d72d73e1086e25e9844f
+# PRMR = pregnancy-related deaths per 100,000 live births (death during pregnancy or within 1 year of end of pregnancy;
+# note that NVSS maternal mortality covers death during pregnancy or within 42 days).
+# Black and White groups are non-Hispanic; 687 deaths with unknown educational level excluded from education rows.
+period,education_level,total_prmr,white_nh_prmr,black_nh_prmr,black_to_white_ratio
+2007-2016,Total,16.7,12.7,40.8,3.2
+2007-2016,Less than high school,21.6,25.0,45.6,1.8
+2007-2016,High school,27.4,25.2,59.1,2.3
+2007-2016,Some college,16.4,11.7,41.0,3.5
+2007-2016,College graduate or higher,10.9,7.8,40.2,5.2

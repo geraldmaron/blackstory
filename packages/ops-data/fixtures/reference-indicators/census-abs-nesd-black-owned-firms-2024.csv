@@ -1,0 +1,17 @@
+# Source: U.S. Census Bureau, 2024 Annual Business Survey (ABS) and Nonemployer Statistics by Demographics (NES-D),
+# Multi-Year Employer and Nonemployer Business Statistics by Race (All Sectors, NAICS 00, United States).
+# Employer file: https://www2.census.gov/programs-surveys/abs/data/2024/AB00MYCSA01C.zip
+#   Fetched 2026-12-26; SHA-256 4840940257437398e59f6de5eb72d1ba2100edc0f58f29246fd29b645c157411
+# Combined / nonemployer file: https://www2.census.gov/programs-surveys/abs/data/2024/AB00MYNESD01C.zip
+#   Fetched 2026-12-26; SHA-256 f9699077325b32f86fb572bf97f79049af42ef27202c3b4248c2b212ff7efb3a
+# Receipts and payroll values are in thousands of U.S. dollars ($1,000), matching Census RCP* / PAYANN columns.
+# Owner race reflects majority ownership (51% or more stock/equity) among classifiable firms.
+year,race_code,race_label,all_firms,all_receipts_k_usd,nonemployer_firms,nonemployer_receipts_k_usd,employer_firms,employer_receipts_k_usd,employer_employees,employer_payroll_k_usd
+2024,00,Total,37951390,54621909352,31990000,1861386279,5961390,52760523073,135282588,9606016725
+2024,30,White,27984369,19839668922,23290000,1368155638,4694369,18471513284,58469912,3558369127
+2024,40,Black or African American,4915127,425389490,4695000,138319664,220127,287069826,1984670,82506587
+2024,50,American Indian and Alaska Native,453197,88104083,400000,16807088,53197,71296995,372386,17496710
+2024,60,Asian,3865714,1589276040,3109000,180872440,756714,1408403600,5988015,293720980
+2024,70,Native Hawaiian and Other Pacific Islander,117216,19023078,107000,4745407,10216,14277671,71414,3387764
+2024,96,Classifiable,36880912,21953734020,31170000,1698519843,5710912,20255214177,66888825,3959234748
+2024,98,Unclassifiable,1069479,32668175332,819000,162866436,250479,32505308896,68393762,5646781976
