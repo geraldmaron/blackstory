@@ -456,7 +456,7 @@ async function webApply(): Promise<void> {
               entityId: line.id,
               textHash: current.textHash,
               policy: WEB_CHECK_POLICY,
-              cleared: clearedSentences(recordText(current.text), outcome),
+              cleared: clearedSentences(recordText(current.text), line.verdict),
             },
             independenceBasis:
               `${lineActor} (${lineFamily}) checked the exact name and public text drafted by ` +

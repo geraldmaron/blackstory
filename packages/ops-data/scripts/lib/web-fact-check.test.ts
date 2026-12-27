@@ -216,8 +216,7 @@ test('supplied pages replace the open web only for a checker that cannot search'
 
 test('a later check holds a passed sentence only for a high finding, and a prior needs its sentence', () => {
   const text = 'It opened in 1923. Twenty-six people were killed.';
-  const first = webCheckOutcome({ pagesOpened: 2, findings: [], couldNotCheck: [] }, [], { text });
-  const cleared = clearedSentences(text, first);
+  const cleared = clearedSentences(text, { pagesOpened: 2, findings: [], couldNotCheck: [] });
   assert.deepEqual(cleared, ['It opened in 1923.', 'Twenty-six people were killed.']);
   const redraw = (severity: string, sentence = 'It opened in 1923.') =>
     webCheckOutcome(
@@ -241,8 +240,16 @@ test('a later check holds a passed sentence only for a high finding, and a prior
     ).holds.length,
     1,
   );
-  // A held sentence is not cleared, and still_present must name a sentence of the text.
-  assert.deepEqual(clearedSentences(text, redraw('high')), []);
+  // A sentence a finding names in part is not cleared; one that matches no sentence clears nothing.
+  const raised = (sentence: string) => ({
+    findings: [{ ...finding, sentence }],
+    couldNotCheck: [],
+  });
+  assert.deepEqual(clearedSentences(text, raised('opened in 1923')), [
+    'Twenty-six people were killed.',
+  ]);
+  assert.deepEqual(clearedSentences(text, raised('It opened in 1922.')), []);
+  // still_present must name a sentence of the text.
   const prior = ['high: "Opened in 1922." wrong year'];
   const answer = (sentence: string) =>
     webCheckOutcome(

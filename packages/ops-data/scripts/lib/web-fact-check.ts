@@ -153,14 +153,25 @@ export function recordText(text: {
 }
 
 /**
- * The sentences of a checked text that the check passed: no hold or note quotes them. A later
+ * The sentences of a checked text that the check passed: it raised nothing on them. A later
  * check of an edited record does not hold these again for a contested or unconfirmed reading.
  * Without this every one-sentence fix redrew the whole record, and untouched sentences that had
  * passed drew new holds (2026-12-26: Emanuel, Clemente and Sampson passed, then were held).
  */
-export function clearedSentences(text: string, outcome: WebCheckOutcome): readonly string[] {
-  const raised = flat([...outcome.holds, ...outcome.notes].join(' '));
-  return splitSentences(flat(text)).filter((sentence) => !raised.includes(sentence));
+export function clearedSentences(text: string, verdict: unknown): readonly string[] {
+  const { findings, couldNotCheck, priorFindings } = (verdict ?? {}) as Partial<WebCheckVerdict>;
+  const raised = [
+    ...(findings ?? []).map((finding) => finding.sentence),
+    ...(couldNotCheck ?? []),
+    ...(priorFindings ?? []).filter((e) => e.status === 'still_present').map((e) => e.sentence),
+  ].map((statement) => flat(String(statement ?? '')));
+  const sentences = splitSentences(flat(text));
+  const touches = (sentence: string, statement: string): boolean =>
+    statement !== '' && (sentence.includes(statement) || statement.includes(sentence));
+  // A raised statement that matches no sentence could be about any of them: clear nothing.
+  if (!raised.every((statement) => sentences.some((sentence) => touches(sentence, statement))))
+    return [];
+  return sentences.filter((sentence) => !raised.some((statement) => touches(sentence, statement)));
 }
 
 /** Contradicted statements only. An unconfirmed one is asked again by couldNotCheck. */
