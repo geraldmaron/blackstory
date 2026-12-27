@@ -59,8 +59,9 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
             <NavigationProgress />
           </Suspense>
           <SiteShellHeader />
-          {/* Straight after the bar: the switches that stop motion come before the content that moves. */}
-          <WorldControls memorial={pathname === '/memorial'} />
+          {/* Straight after the bar: the switches that stop motion come before the content that moves.
+              /memorial is a still flat-matte ledger (P-01 amendment, 2026-12-23) with no motion to hold. */}
+          {pathname === '/memorial' ? null : <WorldControls />}
           <OfflineNotice />
           <div className="ds-shell-body">
             {globeRoute ? <NightStage>{children}</NightStage> : children}

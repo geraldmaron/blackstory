@@ -6,6 +6,7 @@
  * matte obsidian with their year and place where documented.
  */
 import React from 'react';
+import { MEMORIAL_ENTITY_LINKS } from '../../components/patterns/memorial-wall/memorial-entity-links';
 import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
 import { MEMORIAL_PAGE_DESCRIPTION } from './memorial-copy';
 import { MemorialSections } from './MemorialSections';
@@ -21,7 +22,7 @@ export const metadata = buildStaticPageMetadata({
 export default function MemorialPage() {
   return (
     <main className="bs-memorial" id="main" data-quiet="">
-      <MemorialSections />
+      <MemorialSections entityLinksByName={MEMORIAL_ENTITY_LINKS} />
     </main>
   );
 }

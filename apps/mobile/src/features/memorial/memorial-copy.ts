@@ -25,7 +25,7 @@ export const MEMORIAL_LIST = {
   searchPlaceholder: 'Find a name, year, or place…',
   emptyTitle: 'No names matched',
   emptyBody: 'Try a broader spelling or clear the search.',
-  note: 'This list is incomplete and always will be. If a name belongs here and is missing, use Submit to send the evidence, or contact Gerald directly.',
+  note: 'This list is incomplete and always will be. If a name belongs here and is missing, send the evidence through Submit, or write to gerald@blackstory.app.',
   standaloneNote: 'Each name stands on its own, never as a map pin or a counter.',
 } as const;
 

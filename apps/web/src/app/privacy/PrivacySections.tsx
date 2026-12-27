@@ -94,6 +94,18 @@ const MOBILE_INVENTORY = [
     definition:
       'When the Explore basemap is shown, the mobile app requests public vector map tiles and font files directly from OpenFreeMap (tiles.openfreemap.org) to draw roads, water, and place labels.',
   },
+  {
+    id: 'mobile-updates',
+    term: 'App updates (Expo Updates)',
+    definition:
+      'Release builds check Expo Updates (u.expo.dev) over HTTPS for over-the-air code updates. That check sends only the app build and channel metadata needed to fetch a bundle, with no user account or personal identifier.',
+  },
+  {
+    id: 'mobile-media-hosts',
+    term: 'Record photographs and covers',
+    definition:
+      'When a record displays a photograph, document scan, or book cover, the mobile app loads that public image directly from its third-party host (such as Wikimedia Commons, Open Library, or the Internet Archive) and caches it on the device. Those hosts receive a standard image request with the device IP address.',
+  },
 ] as const;
 
 const NOT_COLLECTED_RULES = [

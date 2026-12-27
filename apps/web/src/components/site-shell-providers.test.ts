@@ -39,4 +39,13 @@ describe('the shell renders on the server', () => {
     const stageClose = code.indexOf('</MapStageProvider>');
     assert.ok(stageOpen >= 0 && shellDiv > stageOpen && shellDiv < stageClose);
   });
+
+  it('omits WorldControls on /memorial and carries no retired memorial motion toggle', () => {
+    assert.match(code, /pathname === '\/memorial' \? null : <WorldControls \/>/);
+    assert.doesNotMatch(code, /<WorldControls[^>]*memorial/);
+    const worldControlsSource = readFileSync(path.join(here, 'shell', 'WorldControls.tsx'), 'utf8');
+    const worldControlsCss = readFileSync(path.join(here, 'shell', 'world-controls.css'), 'utf8');
+    assert.doesNotMatch(worldControlsSource, /\bmemorial\b|data-memorial|Memorial motion/);
+    assert.doesNotMatch(worldControlsCss, /data-memorial|ds-memorial-wall/);
+  });
 });

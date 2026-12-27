@@ -41,4 +41,9 @@ test('privacy documents the mobile app on-device practices accurately', () => {
   assert.match(sectionsSource, /SecureStore/);
   assert.match(sectionsSource, /SQLite/);
   assert.ok(new Set(sectionsSource.split(/[\s()'"]+/)).has('tiles.openfreemap.org'));
+  assert.match(sectionsSource, /Expo Updates/);
+  assert.ok(new Set(sectionsSource.split(/[\s()'"]+/)).has('u.expo.dev'));
+  assert.match(sectionsSource, /Wikimedia Commons/);
+  assert.match(sectionsSource, /Open Library/);
+  assert.match(sectionsSource, /Internet Archive/);
 });

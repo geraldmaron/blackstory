@@ -51,6 +51,11 @@ test('every section in the on-page nav is a section that rendered', () => {
   }
 });
 
+test('the scope section explicitly covers both blackstory.app and the mobile app', () => {
+  assert.ok(TEXT.includes('blackstory.app'));
+  assert.ok(TEXT.includes('the BlackStory mobile app (iOS and Android)'));
+});
+
 test('the license deed link is a real, working href a reader can follow', () => {
   assert.ok(
     HTML.includes('href="https://creativecommons.org/licenses/by/4.0/"'),

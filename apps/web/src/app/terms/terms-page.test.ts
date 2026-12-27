@@ -41,13 +41,14 @@ test('terms is a room on the walk, and ends without the BlackStory off-ramp card
   assert.doesNotMatch(pageSource, /['"`]\/design-system/);
 });
 
-test('terms is BlackStory on the website, not a leftover product', () => {
+test('terms is BlackStory on the website and mobile app, not a leftover product', () => {
   for (const source of [pageSource, sectionsSource]) {
     assert.match(source, /BlackStory/);
     assert.doesNotMatch(source, /blackbook\.app/);
     assert.doesNotMatch(source, /—/);
   }
   assert.match(sectionsSource, /blackstory\.app/);
+  assert.match(flat, /BlackStory mobile app \(iOS and Android\)/);
 });
 
 test('the operator is a named individual, and the contact is imported', () => {
