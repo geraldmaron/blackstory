@@ -27,7 +27,7 @@
  * with an in-memory store that can fault at any step (migrations.test.ts).
  */
 import { CACHE_SCHEMA_VERSION } from './schema';
-import { META_KEYS, type CacheStore, type MigrationState } from './store';
+import { META_KEYS, preserveLegacyUserState, type CacheStore, type MigrationState } from './store';
 
 export type MigrationOutcome =
   | { readonly action: 'up-to-date'; readonly schemaVersion: number }
@@ -91,10 +91,13 @@ export async function runMigrations(
  * rather than leaving a half-migrated cache marked valid.
  */
 async function rebuild(store: CacheStore, version: number): Promise<void> {
+  // 0. Copy any legacy bookmarks/preferences still living in `cache_meta` into
+  //    persistent `user_state` before dropping the cache tables.
+  await preserveLegacyUserState(store);
   // 1. Persist intent FIRST. If we crash after this, next launch sees
   //    `in_progress` and rebuilds again.
   await store.setMeta(META_KEYS.migrationState, 'in_progress');
-  // 2. Destroy and recreate. Idempotent — safe to repeat after a crash.
+  // 2. Destroy and recreate disposable cache tables. Idempotent — safe to repeat after a crash.
   await store.dropAll();
   await store.ensureSchema();
   // 3. Re-persist intent (dropAll may have cleared meta) and stamp the version.

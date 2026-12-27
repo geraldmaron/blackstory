@@ -23,6 +23,7 @@ import {
 } from 'react-native';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Ionicons } from '@expo/vector-icons';
+import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openExternalMaps } from '@/features/entity/maps-handoff';
@@ -67,6 +68,7 @@ import {
   useFloatShadowStyle,
   useReduceMotion,
   useThemeColors,
+  useBackDismiss,
   type NavIconName,
 } from '@/ui';
 
@@ -362,8 +364,31 @@ export function PocketExploreScreen({
   const [viewportBbox, setViewportBbox] = useState<Bbox | null>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
   const [cameraCommand, setCameraCommand] = useState<MapCameraCommand | null>(null);
+  const isFocused = useIsFocused();
 
   const spatial = useSpatialState();
+
+  const hasSearchQuery = query.trim().length > 0;
+  const hasBackDismissState =
+    isFocused && (sheetIndex === 2 || hasSearchQuery || selectedId !== undefined);
+
+  const handleBackDismiss = useCallback(() => {
+    Keyboard.dismiss();
+    if (sheetIndex === 2) {
+      sheetRef.current?.snapToIndex(1);
+      setSheetIndex(1);
+      return;
+    }
+    if (hasSearchQuery) {
+      setQuery('');
+      return;
+    }
+    if (selectedId !== undefined) {
+      setSelectedId(undefined);
+    }
+  }, [hasSearchQuery, selectedId, sheetIndex]);
+
+  useBackDismiss(hasBackDismissState, handleBackDismiss);
 
   // Hydrate previously granted location silently once on mount
   useEffect(() => {
@@ -790,6 +815,7 @@ export function PocketExploreScreen({
             accessibilityRole="button"
             accessibilityLabel={sheetIndex === 2 ? 'Show map' : 'Expand list'}
             hitSlop={6}
+            testID="pocket-explore-sheet-toggle"
             onPress={() => {
               triggerLightImpact();
               sheetRef.current?.snapToIndex(sheetIndex === 2 ? 0 : 2);
@@ -942,8 +968,10 @@ const styles = StyleSheet.create({
   sheetTogglePill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: space['1'],
-    minHeight: 34,
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,

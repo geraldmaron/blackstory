@@ -54,9 +54,14 @@ export interface StoredEntry {
 }
 
 export interface CacheStore {
-  // --- meta (singleton key/value; NOT release-coupled) ---
+  // --- meta (singleton key/value; NOT release-coupled, dropped on cache rebuild/clear) ---
   getMeta(key: string): Promise<string | undefined>;
   setMeta(key: string, value: string): Promise<void>;
+
+  // --- persistent user state (NOT dropped by cache migrations or clearCache) ---
+  getUserState(key: string): Promise<string | undefined>;
+  setUserState(key: string, value: string): Promise<void>;
+  deleteUserState(key: string): Promise<void>;
 
   // --- entries ---
   put(entry: StoredEntry): Promise<void>;
@@ -76,7 +81,7 @@ export interface CacheStore {
   deleteReleaseCoupledExcept(activeStamp: string): Promise<number>;
 
   // --- migration lifecycle ---
-  /** Drop ALL cache tables (entries + meta) — the destructive migration step. */
+  /** Drop disposable cache tables (entries + meta) — preserves `user_state`. */
   dropAll(): Promise<void>;
   /** (Re)create the empty schema. Idempotent. */
   ensureSchema(): Promise<void>;
@@ -92,5 +97,87 @@ export const META_KEYS = {
   releaseId: 'release_id',
   fetchedAt: 'release_fetched_at',
 } as const;
+
+/** Persistent user-owned keys kept in `user_state` (never dropped by cache migrations or clearCache). */
+export const USER_STATE_KEYS = {
+  readerSaved: 'reader.saved_v1',
+  readerRecent: 'reader.recent_v1',
+  themePreference: 'ui.theme_preference_v1',
+  openingSeen: 'opening.seen_v1',
+  welcomeDismissed: 'welcome.dismissed_v1',
+} as const;
+
+export const LEGACY_META_USER_STATE_KEYS: readonly string[] = Object.values(USER_STATE_KEYS);
+
+/**
+ * Minimal store surface accepted by user-state callers. Full `CacheStore` implementations
+ * supply `getUserState`/`setUserState`; legacy meta-only test doubles remain compatible.
+ */
+export interface UserStateCapableStore {
+  getUserState?(key: string): Promise<string | undefined>;
+  setUserState?(key: string, value: string): Promise<void>;
+  deleteUserState?(key: string): Promise<void>;
+  getMeta?(key: string): Promise<string | undefined>;
+  setMeta?(key: string, value: string): Promise<void>;
+}
+
+/**
+ * Reads a key from persistent `user_state`, falling back once to legacy `cache_meta` if absent
+ * and promoting any found value into `user_state` so upgrades never lose saved items or prefs.
+ */
+export async function readUserStateWithLegacyFallback(
+  store: UserStateCapableStore,
+  key: string,
+): Promise<string | undefined> {
+  if (store.getUserState) {
+    const current = await store.getUserState(key);
+    if (current !== undefined) return current;
+    if (store.getMeta) {
+      const legacy = await store.getMeta(key);
+      if (legacy !== undefined) {
+        if (store.setUserState) {
+          await store.setUserState(key, legacy).catch(() => {});
+        }
+        return legacy;
+      }
+    }
+    return undefined;
+  }
+  return store.getMeta ? store.getMeta(key) : undefined;
+}
+
+/** Writes a key to persistent `user_state` (falling back to `setMeta` only on legacy doubles). */
+export async function writeUserState(
+  store: UserStateCapableStore,
+  key: string,
+  value: string,
+): Promise<void> {
+  if (store.setUserState) {
+    await store.setUserState(key, value);
+    return;
+  }
+  if (store.setMeta) {
+    await store.setMeta(key, value);
+  }
+}
+
+/**
+ * Copies any legacy user-state keys still sitting in `cache_meta` into `user_state` before a
+ * destructive cache drop. Best-effort so a corrupt `cache_meta` never blocks cache recovery.
+ */
+export async function preserveLegacyUserState(store: CacheStore): Promise<void> {
+  for (const key of LEGACY_META_USER_STATE_KEYS) {
+    try {
+      const existing = await store.getUserState(key);
+      if (existing !== undefined) continue;
+      const legacy = await store.getMeta(key);
+      if (legacy !== undefined) {
+        await store.setUserState(key, legacy);
+      }
+    } catch {
+      // Corrupt or unreadable legacy meta must never block cache rebuild or clear.
+    }
+  }
+}
 
 export type MigrationState = 'clean' | 'in_progress';

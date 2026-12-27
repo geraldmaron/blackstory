@@ -17,6 +17,10 @@ export const CACHE_SCHEMA_VERSION = 1;
 
 export const ENTRIES_TABLE = 'cache_entries';
 export const META_TABLE = 'cache_meta';
+/** Persistent reader-owned state (bookmarks, recent history, theme, onboarding flags).
+ * Intentionally excluded from `DROP_TABLES` so cache schema bumps and `clearCache()` never
+ * erase user bookmarks or preferences. */
+export const USER_STATE_TABLE = 'user_state';
 
 /**
  * NOTE: there is intentionally NO table for query text, correction content, or
@@ -30,6 +34,13 @@ export const META_TABLE = 'cache_meta';
  */
 export const CREATE_META_TABLE = `
   CREATE TABLE IF NOT EXISTS ${META_TABLE} (
+    key   TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+`;
+
+export const CREATE_USER_STATE_TABLE = `
+  CREATE TABLE IF NOT EXISTS ${USER_STATE_TABLE} (
     key   TEXT PRIMARY KEY NOT NULL,
     value TEXT NOT NULL
   );
@@ -54,6 +65,7 @@ export const CREATE_INDEXES = `
   CREATE INDEX IF NOT EXISTS idx_entries_stamp  ON ${ENTRIES_TABLE} (release_stamp);
 `;
 
+/** Drops ONLY disposable cache tables. `USER_STATE_TABLE` is deliberately preserved. */
 export const DROP_TABLES = `
   DROP TABLE IF EXISTS ${ENTRIES_TABLE};
   DROP TABLE IF EXISTS ${META_TABLE};

@@ -1,8 +1,9 @@
 /**
  * Persisted in-app theme preference (`system` | `light` | `dark`).
  *
- * Reads and writes `ui.theme_preference_v1` in the app's local SQLite metadata store via
- * `getAppRuntime()` (same pattern as `opening-seen.ts`). Degrades cleanly to `'system'`
+ * Reads and writes `ui.theme_preference_v1` in the persistent `user_state` table via
+ * `getAppRuntime()` (with automatic one-time fallback migration from legacy `cache_meta`),
+ * so cache rebuilds and `clearCache()` never reset the reader's theme choice. Degrades cleanly
  * when the runtime is unavailable (such as isolated unit tests or degraded boots).
  */
 import {
@@ -17,6 +18,11 @@ import {
 } from 'react';
 import { useColorScheme, type ColorSchemeName } from 'react-native';
 
+import {
+  readUserStateWithLegacyFallback,
+  writeUserState,
+  type UserStateCapableStore,
+} from '@/data';
 import { getAppRuntime } from '@/runtime/create-app-runtime';
 
 import type { ThemeName } from './generated/colors.generated';
@@ -25,10 +31,7 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export const THEME_PREFERENCE_KEY = 'ui.theme_preference_v1';
 
-export interface ThemePreferenceStore {
-  getMeta(key: string): Promise<string | undefined>;
-  setMeta(key: string, value: string): Promise<void>;
-}
+export type ThemePreferenceStore = UserStateCapableStore;
 
 export interface ThemePreferenceContextValue {
   readonly preference: ThemePreference;
@@ -84,9 +87,9 @@ export function ThemePreferenceProvider({ children, store }: ThemePreferenceProv
   useEffect(() => {
     let canceled = false;
     const read = store
-      ? store.getMeta(THEME_PREFERENCE_KEY)
+      ? readUserStateWithLegacyFallback(store, THEME_PREFERENCE_KEY)
       : getAppRuntime().then(({ store: runtimeStore }) =>
-          runtimeStore.getMeta(THEME_PREFERENCE_KEY),
+          readUserStateWithLegacyFallback(runtimeStore, THEME_PREFERENCE_KEY),
         );
 
     void read
@@ -111,9 +114,9 @@ export function ThemePreferenceProvider({ children, store }: ThemePreferenceProv
       userSelectedRef.current = true;
       setPreferenceState(next);
       const write = store
-        ? store.setMeta(THEME_PREFERENCE_KEY, next)
+        ? writeUserState(store, THEME_PREFERENCE_KEY, next)
         : getAppRuntime().then(({ store: runtimeStore }) =>
-            runtimeStore.setMeta(THEME_PREFERENCE_KEY, next),
+            writeUserState(runtimeStore, THEME_PREFERENCE_KEY, next),
           );
       void write.catch(() => {
         // Persistence is best-effort; keep the in-memory preference for this session.

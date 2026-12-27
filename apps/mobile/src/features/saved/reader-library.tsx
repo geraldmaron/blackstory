@@ -1,10 +1,11 @@
 /**
  * Local-only reader library: bookmarked records/stories and recently viewed items.
  *
- * Persisted strictly on-device via `store.getMeta` / `store.setMeta` through `getAppRuntime()`
- * (same pattern as `theme-preference.tsx`). Zero account, zero sync, zero tracking.
- * Degrades cleanly to safe no-op defaults outside `ReaderLibraryProvider` so standalone
- * screen unit tests never crash.
+ * Persisted strictly on-device in the persistent `user_state` table via `getAppRuntime()`
+ * (with automatic one-time fallback migration from legacy `cache_meta`), so cache schema
+ * rebuilds and `clearCache()` never erase bookmarks or reading history. Zero account, zero
+ * sync, zero tracking. Degrades cleanly to safe no-op defaults outside `ReaderLibraryProvider`
+ * so standalone screen unit tests never crash.
  */
 import {
   createContext,
@@ -17,6 +18,11 @@ import {
   type ReactNode,
 } from 'react';
 
+import {
+  readUserStateWithLegacyFallback,
+  writeUserState,
+  type UserStateCapableStore,
+} from '@/data';
 import { getAppRuntime } from '@/runtime/create-app-runtime';
 
 export type LibraryItemKind = 'entity' | 'story';
@@ -53,10 +59,7 @@ export const READER_RECENT_KEY = 'reader.recent_v1';
 export const MAX_SAVED_ITEMS = 100;
 export const MAX_RECENT_ITEMS = 10;
 
-export interface ReaderLibraryStore {
-  getMeta(key: string): Promise<string | undefined>;
-  setMeta(key: string, value: string): Promise<void>;
-}
+export type ReaderLibraryStore = UserStateCapableStore;
 
 export interface ReaderLibraryContextValue {
   readonly saved: readonly SavedItem[];
@@ -213,16 +216,21 @@ const DEFAULT_READER_LIBRARY: ReaderLibraryContextValue = {
   clearRecent: noop,
 };
 
-function readMeta(store: ReaderLibraryStore | undefined, key: string): Promise<string | undefined> {
+function readState(
+  store: ReaderLibraryStore | undefined,
+  key: string,
+): Promise<string | undefined> {
   return store
-    ? store.getMeta(key)
-    : getAppRuntime().then(({ store: runtimeStore }) => runtimeStore.getMeta(key));
+    ? readUserStateWithLegacyFallback(store, key)
+    : getAppRuntime().then(({ store: runtimeStore }) =>
+        readUserStateWithLegacyFallback(runtimeStore, key),
+      );
 }
 
-function writeMeta(store: ReaderLibraryStore | undefined, key: string, value: string): void {
+function writeState(store: ReaderLibraryStore | undefined, key: string, value: string): void {
   const write = store
-    ? store.setMeta(key, value)
-    : getAppRuntime().then(({ store: runtimeStore }) => runtimeStore.setMeta(key, value));
+    ? writeUserState(store, key, value)
+    : getAppRuntime().then(({ store: runtimeStore }) => writeUserState(runtimeStore, key, value));
   void write.catch(() => {
     // Persistence is best-effort; keep the in-memory library for this session.
   });
@@ -242,7 +250,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
   useEffect(() => {
     let canceled = false;
 
-    void readMeta(store, READER_SAVED_KEY)
+    void readState(store, READER_SAVED_KEY)
       .then((raw) => {
         if (canceled || savedMutatedRef.current) return;
         const parsed = parseSavedItems(raw);
@@ -255,7 +263,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
         // Runtime or SQLite may be unavailable in tests or degraded boots; stay empty.
       });
 
-    void readMeta(store, READER_RECENT_KEY)
+    void readState(store, READER_RECENT_KEY)
       .then((raw) => {
         if (canceled || recentMutatedRef.current) return;
         const parsed = parseRecentItems(raw);
@@ -313,7 +321,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
 
       savedRef.current = next;
       setSaved(next);
-      writeMeta(store, READER_SAVED_KEY, JSON.stringify(next));
+      writeState(store, READER_SAVED_KEY, JSON.stringify(next));
     },
     [store],
   );
@@ -331,7 +339,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
       savedMutatedRef.current = true;
       savedRef.current = next;
       setSaved(next);
-      writeMeta(store, READER_SAVED_KEY, JSON.stringify(next));
+      writeState(store, READER_SAVED_KEY, JSON.stringify(next));
     },
     [store],
   );
@@ -361,7 +369,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
 
       recentRef.current = next;
       setRecent(next);
-      writeMeta(store, READER_RECENT_KEY, JSON.stringify(next));
+      writeState(store, READER_RECENT_KEY, JSON.stringify(next));
     },
     [store],
   );
@@ -370,7 +378,7 @@ export function ReaderLibraryProvider({ children, store }: ReaderLibraryProvider
     recentMutatedRef.current = true;
     recentRef.current = [];
     setRecent([]);
-    writeMeta(store, READER_RECENT_KEY, JSON.stringify([]));
+    writeState(store, READER_RECENT_KEY, JSON.stringify([]));
   }, [store]);
 
   const value = useMemo<ReaderLibraryContextValue>(

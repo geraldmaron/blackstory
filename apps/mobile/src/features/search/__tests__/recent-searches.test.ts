@@ -155,4 +155,23 @@ describe('createRecentSearchesStore — SecureStore-backed integration (fake bac
     // the internals of a file this bead does not own).
     expect(Buffer.byteLength(raw, 'utf8')).toBeLessThan(512);
   });
+
+  it('evicts oldest entries instead of throwing SecretTooLargeError when long queries exceed 512 bytes', async () => {
+    const backend = fakeBackend();
+    const store = createRecentSearchesStore(backend);
+
+    let lastResult: RecentSearchEntry[] = [];
+    for (let i = 0; i < MAX_RECENT_ITEMS; i += 1) {
+      const longTerm = `term-${i}-` + 'x'.repeat(MAX_RECENT_TERM_LENGTH - 10);
+      lastResult = await store.add(longTerm, 1_700_000_000_000 + i);
+    }
+
+    const raw = backend.store.get(RECENT_SEARCHES_SECRET_KEY) ?? '';
+    expect(Buffer.byteLength(raw, 'utf8')).toBeLessThanOrEqual(512);
+    // Newest entry is preserved at the front; oldest entries were evicted to stay within budget.
+    expect(lastResult.length).toBeGreaterThan(0);
+    expect(lastResult.length).toBeLessThan(MAX_RECENT_ITEMS);
+    expect(lastResult[0]?.term).toContain(`term-${MAX_RECENT_ITEMS - 1}-`);
+    expect(await store.list()).toEqual(lastResult);
+  });
 });

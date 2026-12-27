@@ -54,6 +54,9 @@ function makeFakeRuntime(): AppRuntime {
     store: {
       getMeta: async () => undefined,
       setMeta: async () => {},
+      getUserState: async () => undefined,
+      setUserState: async () => {},
+      deleteUserState: async () => {},
       delete: async () => {},
       // minimal stubs — not exercised by this smoke
     } as unknown as AppRuntime['store'],
@@ -123,14 +126,41 @@ describe('AppProviders', () => {
     warn.mockRestore();
   });
 
-  it('shares ThemePreferenceProvider state across children and persists to runtime store', async () => {
-    const setMeta = jest.fn(async () => {});
+  it('suppresses dev-setup console.warn calls when __DEV__ is false', async () => {
+    const g = globalThis as unknown as { __DEV__: boolean };
+    const prevDev = g.__DEV__;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const failed = Promise.reject(new Error('sqlite open failed'));
+    void failed.catch(() => {});
+    __resetAppRuntimeForTests(failed);
+
+    try {
+      g.__DEV__ = false;
+      render(
+        <AppProviders>
+          <Text testID="shell-prod">shell</Text>
+        </AppProviders>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('shell-prod')).toBeTruthy();
+      });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      g.__DEV__ = prevDev;
+      warn.mockRestore();
+    }
+  });
+
+  it('shares ThemePreferenceProvider state across children and persists to runtime user_state', async () => {
+    const setUserState = jest.fn(async () => {});
     const base = makeFakeRuntime();
     const runtime: AppRuntime = {
       ...base,
       store: {
         ...base.store,
-        setMeta,
+        setUserState,
       },
     };
 
@@ -145,18 +175,18 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('theme-pref').props.children).toBe('dark');
     expect(screen.getByTestId('theme-active').props.children).toBe('dark');
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith('ui.theme_preference_v1', 'dark');
+      expect(setUserState).toHaveBeenCalledWith('ui.theme_preference_v1', 'dark');
     });
   });
 
-  it('shares ReaderLibraryProvider state across children and persists to runtime store', async () => {
-    const setMeta = jest.fn(async () => {});
+  it('shares ReaderLibraryProvider state across children and persists to runtime user_state', async () => {
+    const setUserState = jest.fn(async () => {});
     const base = makeFakeRuntime();
     const runtime: AppRuntime = {
       ...base,
       store: {
         ...base.store,
-        setMeta,
+        setUserState,
       },
     };
 
@@ -170,7 +200,7 @@ describe('AppProviders', () => {
     await fireEvent.press(screen.getByTestId('lib-toggle'));
     expect(screen.getByTestId('lib-saved').props.children).toBe('yes');
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(
+      expect(setUserState).toHaveBeenCalledWith(
         READER_SAVED_KEY,
         expect.stringContaining('"Bethel AME Church"'),
       );

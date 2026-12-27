@@ -15,9 +15,12 @@ type PlatformAppConfig = {
   };
   android?: {
     package?: string;
+    allowBackup?: boolean;
+    blockedPermissions?: string[];
     softwareKeyboardLayoutMode?: string;
     predictiveBackGestureEnabled?: boolean;
   };
+  plugins?: unknown[];
 };
 
 type AppConfigModule = {
@@ -65,6 +68,13 @@ describe('platform configuration (app.config.ts)', () => {
       const config = configFor(variant);
       expect(config.android?.softwareKeyboardLayoutMode).toBe('resize');
       expect(config.android?.package).toBe(expectedId);
+      expect(config.android?.allowBackup).toBe(false);
+      expect(config.android?.blockedPermissions).toEqual([
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ]);
+      expect(config.plugins).toContain('./plugins/with-android-gradle-memory');
       expect(config.ios?.supportsTablet).toBe(true);
       expect(config.ios?.bundleIdentifier).toBe(expectedId);
     },

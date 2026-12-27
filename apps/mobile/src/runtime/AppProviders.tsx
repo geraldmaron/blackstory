@@ -105,7 +105,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
         try {
           await initializeObservability(next.store, next.connectivity);
         } catch (obsErr) {
-          console.warn('[blackstory] observability init failed (non-fatal)', obsErr);
+          if (typeof __DEV__ !== 'undefined' && __DEV__) {
+            console.warn('[blackstory] observability init failed (non-fatal)', obsErr);
+          }
         }
 
         let syncResult = next.lastBootstrapSync;
@@ -118,7 +120,7 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
         const runtimeWithSync = { ...next, lastBootstrapSync: syncResult };
         logDev(`apiBaseUrl=${resolveApiBaseUrl()}`, { bootstrapSync: syncResult });
 
-        if (syncResult.status === 'offline') {
+        if (syncResult.status === 'offline' && typeof __DEV__ !== 'undefined' && __DEV__) {
           console.warn(
             `[blackstory] bootstrapSync offline (could not reach ${resolveApiBaseUrl()}/v1/bootstrap). ` +
               (usesLocalDevApi()
@@ -150,7 +152,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
           retryInterval = setInterval(scheduleRetry, 10_000);
         }
       } catch (err) {
-        console.warn('[blackstory] AppProviders init failed; attempting degraded runtime', err);
+        if (typeof __DEV__ !== 'undefined' && __DEV__) {
+          console.warn('[blackstory] AppProviders init failed; attempting degraded runtime', err);
+        }
         try {
           const fallback = await getAppRuntime();
           if (!canceled) {
@@ -160,10 +164,12 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
             });
           }
         } catch (fallbackErr) {
-          console.warn(
-            '[blackstory] runtime unavailable; features run without shared providers',
-            fallbackErr,
-          );
+          if (typeof __DEV__ !== 'undefined' && __DEV__) {
+            console.warn(
+              '[blackstory] runtime unavailable; features run without shared providers',
+              fallbackErr,
+            );
+          }
           if (!canceled) setLoadedRuntime(null);
         }
       }

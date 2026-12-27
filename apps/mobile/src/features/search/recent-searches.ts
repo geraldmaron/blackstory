@@ -46,7 +46,7 @@
  * source file here references the platform logging global at all) and never transmits a term
  * anywhere -- it is purely a local, on-device, user-visible and user-clearable list.
  */
-import { assertSmallSecret, type SecretBackend } from '@/data';
+import { assertSmallSecret, SecretTooLargeError, type SecretBackend } from '@/data';
 import { foldForComparison, normalizeSearchQuery } from './query-normalization';
 
 /** Dedicated SecureStore key for this feature. Intentionally NOT part of `SECRET_KEYS`
@@ -148,13 +148,23 @@ export interface RecentSearchesStore {
   clear(): Promise<void>;
 }
 
+function fitsSecretBudget(serialized: string): boolean {
+  try {
+    assertSmallSecret(serialized);
+    return true;
+  } catch (err) {
+    if (err instanceof SecretTooLargeError) return false;
+    throw err;
+  }
+}
+
 /**
  * Builds the store against an injected `SecretBackend` (the same narrow port
  * apps/mobile/src/data/secure-store.ts's `SecretBackend` type describes -- imported as a type
- * only, so this module has no runtime dependency on that file's internals). Every write runs
- * through `assertSmallSecret` first; if a caller somehow assembled an oversized payload, the
- * write is refused rather than silently truncated (defense in depth -- MAX_RECENT_ITEMS/
- * MAX_RECENT_TERM_LENGTH are what actually keeps it small, this is the backstop).
+ * only, so this module has no runtime dependency on that file's internals). Every write evicts
+ * the oldest entries from the tail until the serialized UTF-8 byte length fits within
+ * `MAX_SECRET_BYTES` (512 bytes) and verifies the result with `assertSmallSecret` before
+ * writing, so long search terms never throw `SecretTooLargeError`.
  */
 export function createRecentSearchesStore(backend: SecretBackend): RecentSearchesStore {
   async function readAll(): Promise<RecentSearchEntry[]> {
@@ -162,10 +172,16 @@ export function createRecentSearchesStore(backend: SecretBackend): RecentSearche
     return parseRecentSearches(raw ?? undefined);
   }
 
-  async function writeAll(entries: readonly RecentSearchEntry[]): Promise<void> {
-    const serialized = serializeRecentSearches(entries);
+  async function writeAll(entries: readonly RecentSearchEntry[]): Promise<RecentSearchEntry[]> {
+    const fitted = entries.slice(0, MAX_RECENT_ITEMS);
+    let serialized = serializeRecentSearches(fitted);
+    while (fitted.length > 0 && !fitsSecretBudget(serialized)) {
+      fitted.pop();
+      serialized = serializeRecentSearches(fitted);
+    }
     assertSmallSecret(serialized);
     await backend.setItemAsync(RECENT_SEARCHES_SECRET_KEY, serialized);
+    return fitted;
   }
 
   return {
@@ -173,14 +189,12 @@ export function createRecentSearchesStore(backend: SecretBackend): RecentSearche
     async add(term, now = Date.now()) {
       const current = await readAll();
       const next = addRecentSearch(current, term, now);
-      await writeAll(next);
-      return next;
+      return writeAll(next);
     },
     async remove(term) {
       const current = await readAll();
       const next = removeRecentSearch(current, term);
-      await writeAll(next);
-      return next;
+      return writeAll(next);
     },
     async clear() {
       await backend.deleteItemAsync(RECENT_SEARCHES_SECRET_KEY);

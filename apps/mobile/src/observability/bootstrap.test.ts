@@ -55,6 +55,59 @@ describe('resolveReportContext', () => {
     const connectivity = createManualConnectivity('unknown');
     await expect(resolveReportContext(store, connectivity)).resolves.toBeDefined();
   });
+
+  it('prefers Constants.nativeBuildVersion over expoConfig build numbers and falls back when absent', async () => {
+    const store = createMemoryStore();
+    await store.ensureSchema();
+    const connectivity = createManualConnectivity('online');
+
+    async function loadAndResolve(mockConstants: Record<string, unknown>) {
+      let isolatedResolve!: typeof resolveReportContext;
+      jest.isolateModules(() => {
+        jest.doMock('expo-constants', () => ({
+          __esModule: true,
+          default: mockConstants,
+        }));
+        /* eslint-disable-next-line @typescript-eslint/no-require-imports */
+        isolatedResolve = (require('./bootstrap') as typeof import('./bootstrap'))
+          .resolveReportContext;
+      });
+      return isolatedResolve(store, connectivity);
+    }
+
+    try {
+      const withNative = await loadAndResolve({
+        nativeBuildVersion: '47',
+        expoConfig: {
+          version: '1.0.1',
+          ios: { buildNumber: '12' },
+          android: { versionCode: 12 },
+        },
+      });
+      expect(withNative.buildNumber).toBe('47');
+
+      const fallbackIos = await loadAndResolve({
+        nativeBuildVersion: null,
+        expoConfig: {
+          version: '1.0.1',
+          ios: { buildNumber: '12' },
+          android: { versionCode: 19 },
+        },
+      });
+      expect(fallbackIos.buildNumber).toBe('12');
+
+      const fallbackAndroid = await loadAndResolve({
+        nativeBuildVersion: '   ',
+        expoConfig: {
+          version: '1.0.1',
+          android: { versionCode: 19 },
+        },
+      });
+      expect(fallbackAndroid.buildNumber).toBe('19');
+    } finally {
+      jest.dontMock('expo-constants');
+    }
+  });
 });
 
 describe('initializeObservability', () => {

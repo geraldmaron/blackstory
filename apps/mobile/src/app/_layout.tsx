@@ -3,16 +3,27 @@
  * not-found route and matched parameters are validated by their destinations. AppProviders owns
  * bootstrap, transport and observability so routes share one runtime.
  */
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { reportError } from '@/observability';
 import { AppProviders } from '@/runtime';
 import { useEditionStackScreenOptions } from '@/shell/edition-chrome';
-import { useBrandFonts, useThemeName } from '@/ui';
+import {
+  Button,
+  MIN_TOUCH_TARGET,
+  ScreenCanvas,
+  Text,
+  radius,
+  space,
+  useBrandFonts,
+  useThemeColors,
+  useThemeName,
+} from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
   // Already hidden or unsupported on this platform (e.g. web) — non-fatal.
@@ -137,6 +148,47 @@ function EditionStack() {
   );
 }
 
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const theme = useThemeColors();
+
+  useEffect(() => {
+    reportError(error, { fatal: true, context: { boundary: 'root' } });
+  }, [error]);
+
+  return (
+    <ScreenCanvas edges={['top', 'bottom', 'left', 'right']}>
+      <View
+        accessibilityRole="alert"
+        accessibilityLiveRegion="assertive"
+        style={styles.errorContainer}
+        testID="root-error-boundary"
+      >
+        <View
+          style={[styles.errorCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <Text variant="headline" isHeading style={styles.errorText}>
+            Something went wrong
+          </Text>
+          <Text variant="body" colorRole="inkMuted" style={styles.errorText}>
+            BlackStory hit an unexpected problem on this screen. Your saved records are still on
+            this device.
+          </Text>
+          <View style={styles.errorAction}>
+            <Button
+              label="Try again"
+              variant="primary"
+              onPress={() => {
+                void retry();
+              }}
+              testID="root-error-boundary-retry"
+            />
+          </View>
+        </View>
+      </View>
+    </ScreenCanvas>
+  );
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useBrandFonts();
 
@@ -161,4 +213,27 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: space['6'],
+  },
+  errorCard: {
+    width: '100%',
+    maxWidth: 420,
+    padding: space['6'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    gap: space['3'],
+  },
+  errorText: {
+    textAlign: 'center',
+  },
+  errorAction: {
+    marginTop: space['2'],
+    minHeight: MIN_TOUCH_TARGET,
+    width: '100%',
+  },
 });

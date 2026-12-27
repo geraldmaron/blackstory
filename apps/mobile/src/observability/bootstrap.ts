@@ -14,6 +14,10 @@ import { setActiveReportContext, setObservabilityConfig } from './crash-reporter
 import { buildReportContext, resolveRuntimeVersion, type ReportContext } from './report-context';
 
 function resolveBuildNumber(): string | undefined {
+  const nativeBuild = Constants.nativeBuildVersion;
+  if (typeof nativeBuild === 'string' && nativeBuild.trim().length > 0) {
+    return nativeBuild.trim();
+  }
   const ios = Constants.expoConfig?.ios?.buildNumber;
   const android = Constants.expoConfig?.android?.versionCode;
   if (typeof ios === 'string' && ios.length > 0) {

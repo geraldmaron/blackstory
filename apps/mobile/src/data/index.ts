@@ -54,11 +54,19 @@ export type { OpenCacheResult, CacheMode } from './open-cache';
 
 export { runMigrations } from './db/migrations';
 export type { MigrationOutcome } from './db/migrations';
-export { CACHE_SCHEMA_VERSION } from './db/schema';
+export { CACHE_SCHEMA_VERSION, USER_STATE_TABLE } from './db/schema';
 export { createMemoryStore } from './db/memory-store';
 export { createSqliteStore } from './db/sqlite-store';
-export { META_KEYS, RELEASE_COUPLED_NAMESPACES } from './db/store';
-export type { CacheStore, StoredEntry, CacheNamespace } from './db/store';
+export {
+  META_KEYS,
+  RELEASE_COUPLED_NAMESPACES,
+  USER_STATE_KEYS,
+  LEGACY_META_USER_STATE_KEYS,
+  readUserStateWithLegacyFallback,
+  writeUserState,
+  preserveLegacyUserState,
+} from './db/store';
+export type { CacheStore, StoredEntry, CacheNamespace, UserStateCapableStore } from './db/store';
 
 export { createManualConnectivity, createNetInfoConnectivity } from './offline';
 export type { Connectivity, ConnectivityState } from './offline';

@@ -1,7 +1,8 @@
+import { clearCache } from '../diagnostics';
 import { runMigrations } from './migrations';
 import { createMemoryStore } from './memory-store';
-import { META_KEYS } from './store';
-import { CACHE_SCHEMA_VERSION } from '../db/schema';
+import { META_KEYS, USER_STATE_KEYS } from './store';
+import { CACHE_SCHEMA_VERSION, DROP_TABLES, USER_STATE_TABLE } from '../db/schema';
 
 async function seedEntry(store: ReturnType<typeof createMemoryStore>, key = 'e1') {
   await store.put({
@@ -67,5 +68,46 @@ describe('runMigrations — drop-and-rebuild (carryover: "Mobile cache and OTA r
     expect(await store.get('entity', 'e1')).toBeUndefined(); // stale data gone
     expect(await store.getMeta(META_KEYS.migrationState)).toBe('clean');
     expect(await store.getMeta(META_KEYS.schemaVersion)).toBe('2');
+  });
+
+  it('never drops the persistent user_state table in DROP_TABLES', () => {
+    expect(DROP_TABLES).not.toContain(USER_STATE_TABLE);
+  });
+
+  it('preserves user bookmarks, theme preference, and onboarding flags across schema version bumps', async () => {
+    const store = createMemoryStore();
+    await runMigrations(store, 1);
+    await seedEntry(store);
+    await store.setUserState(USER_STATE_KEYS.readerSaved, '[{"id":"e1"}]');
+    await store.setUserState(USER_STATE_KEYS.themePreference, 'light');
+    await store.setUserState(USER_STATE_KEYS.openingSeen, '1');
+
+    const outcome = await runMigrations(store, 2);
+    expect(outcome).toMatchObject({ action: 'rebuilt', reason: 'version-mismatch' });
+    expect(await store.get('entity', 'e1')).toBeUndefined();
+    expect(await store.getUserState(USER_STATE_KEYS.readerSaved)).toBe('[{"id":"e1"}]');
+    expect(await store.getUserState(USER_STATE_KEYS.themePreference)).toBe('light');
+    expect(await store.getUserState(USER_STATE_KEYS.openingSeen)).toBe('1');
+  });
+
+  it('migrates legacy cache_meta user keys into user_state before dropping on schema bump or clearCache', async () => {
+    const store = createMemoryStore();
+    await runMigrations(store, 1);
+    await seedEntry(store);
+    await store.setMeta(USER_STATE_KEYS.readerSaved, '[{"id":"legacy-e1"}]');
+    await store.setMeta(USER_STATE_KEYS.themePreference, 'light');
+    await store.setMeta(META_KEYS.releaseId, 'rel-1');
+
+    await clearCache(store);
+    expect(await store.get('entity', 'e1')).toBeUndefined();
+    expect(await store.getMeta(META_KEYS.releaseId)).toBeUndefined();
+    expect(await store.getUserState(USER_STATE_KEYS.readerSaved)).toBe('[{"id":"legacy-e1"}]');
+    expect(await store.getUserState(USER_STATE_KEYS.themePreference)).toBe('light');
+
+    // A subsequent schema version bump still keeps those migrated user_state entries intact.
+    const outcome = await runMigrations(store, CACHE_SCHEMA_VERSION + 1);
+    expect(outcome).toMatchObject({ action: 'rebuilt', reason: 'version-mismatch' });
+    expect(await store.getUserState(USER_STATE_KEYS.readerSaved)).toBe('[{"id":"legacy-e1"}]');
+    expect(await store.getUserState(USER_STATE_KEYS.themePreference)).toBe('light');
   });
 });

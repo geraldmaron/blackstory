@@ -302,6 +302,14 @@ const config: ExpoConfig = {
     // Native minimum OS floor per `docs/decisions-carryover.md`, "Mobile
     // stack" (OS floors): Android 8.0 (API 26)+.
     package: bundleIdentifier,
+    // Never back up the local SQLite store or preferences to Android Auto Backup.
+    allowBackup: false,
+    // Strip unused overlay and legacy external-storage permissions from merged manifests.
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
     adaptiveIcon: {
       // Archive Paper, the ground the launcher icon is drawn on (brand/scripts/build-kit.mjs).
       backgroundColor: '#F4EFE5',
@@ -412,6 +420,8 @@ const config: ExpoConfig = {
     // iOS 27 refuses to launch apps without the UIScene life cycle; Expo SDK 57's template does
     // not adopt it yet. See the plugin's header for what it changes and when to retire it.
     './plugins/with-scene-lifecycle',
+    // Raises Android Gradle JVM heap + Metaspace so prebuild/EAS Release builds do not OOM.
+    './plugins/with-android-gradle-memory',
   ],
   experiments: {
     typedRoutes: true,
