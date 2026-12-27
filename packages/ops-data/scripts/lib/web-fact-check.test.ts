@@ -143,6 +143,11 @@ test('the publisher accepts only a pass on file for this exact text under the cu
   const pass = { entityId: 'r', checkKey: webCheckKey(textHash), decision: 'approve' };
   assert.deepEqual(assessWebCheck('r', textHash, [pass]), { ok: true });
   assert.equal(assessWebCheck('r', textHash, []).ok, false);
+  // A page-gap hold yields to a later pass; alone it holds, and a real hold always binds.
+  const gap = { ...pass, decision: 'reject', pageGapOnly: true };
+  assert.deepEqual(assessWebCheck('r', textHash, [gap, pass]), { ok: true });
+  assert.equal(assessWebCheck('r', textHash, [gap]).ok, false);
+  assert.equal(assessWebCheck('r', textHash, [{ ...pass, decision: 'reject' }, pass]).ok, false);
   assert.equal(assessWebCheck('other', textHash, [pass]).ok, false);
   assert.equal(assessWebCheck('r', 'd'.repeat(64), [pass]).ok, false);
   // A pass keyed on the bare text hash was made under an older rule set.

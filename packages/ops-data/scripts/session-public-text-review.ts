@@ -396,9 +396,11 @@ async function webApply(): Promise<void> {
       ).rows;
       if (profiles.length !== 1)
         throw new Error(`Expected one active research profile, found ${profiles.length}`);
-      const onFile = new Set(
-        (await loadWebCheckReviews(client, ids)).map((r) => `${r.entityId} ${r.checkKey}`),
-      );
+      const reviewsOnFile = await loadWebCheckReviews(client, ids);
+      const keyed = (r: { entityId: string; checkKey: string }) => `${r.entityId} ${r.checkKey}`;
+      // A hold for unconfirmed statements alone can be answered once, by a check given pages.
+      const onFile = new Set(reviewsOnFile.filter((r) => r.pageGapOnly !== true).map(keyed));
+      const pageGap = new Set(reviewsOnFile.filter((r) => r.pageGapOnly === true).map(keyed));
       const report = {
         passed: [] as string[],
         held: [] as string[],
@@ -416,6 +418,10 @@ async function webApply(): Promise<void> {
           continue;
         }
         const suppliedPages = (line.suppliedUrls?.length ?? 0) > 0;
+        if (pageGap.has(`${line.id} ${line.checkKey}`) && !suppliedPages) {
+          report.skipped.push(line.id);
+          continue;
+        }
         if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages, line)) {
           report.needsMorePages.push(line.id);
           continue;

@@ -116,10 +116,16 @@ export type WebCheckReview = {
   readonly entityId: string;
   readonly checkKey: string;
   readonly decision: string;
+  /** A hold made only of statements no page confirmed: a gap in the pages, not a finding. */
+  readonly pageGapOnly?: boolean;
 };
 
 export const WEB_CHECK_REVIEWS_SQL = `
-SELECT a.extensions->>'entityId' AS "entityId", a.content_hash AS "checkKey", r.decision
+SELECT a.extensions->>'entityId' AS "entityId", a.content_hash AS "checkKey", r.decision,
+  (r.decision = 'reject' AND NOT EXISTS (
+    SELECT 1 FROM jsonb_array_elements(r.findings) f
+    WHERE f->>'disposition' = 'holds' AND f->>'finding' NOT LIKE 'unconfirmed:%'
+  )) AS "pageGapOnly"
 FROM research.artifacts a
 JOIN research.review_decisions r ON r.artifact_id = a.id
 WHERE a.artifact_type = '${WEB_CHECK_ARTIFACT}' AND a.extensions->>'entityId' = ANY($1::text[])`;
@@ -196,6 +202,8 @@ export async function loadWebCheckReviews(
 /**
  * The publisher's question: did this exact name, text and claim set pass the web check under the
  * current rule set, with no hold on record? Verdicts in a work directory answer nothing here.
+ * A hold for unconfirmed statements alone is a gap in the pages: a later pass, made once a
+ * confirming page was supplied, stands over it. A hold with a finding binds until the text changes.
  */
 export function assessWebCheck(
   entityId: string,
@@ -207,7 +215,13 @@ export function assessWebCheck(
   if (matching.length === 0) {
     return { ok: false, detail: 'No web fact check covers this exact name, text and claim set' };
   }
-  return matching.every((r) => r.decision === 'approve')
+  const binding = matching.filter((r) => r.pageGapOnly !== true);
+  if (binding.length === 0)
+    return {
+      ok: false,
+      detail: 'No page confirmed some statements; supply a confirming page and check again',
+    };
+  return binding.every((r) => r.decision === 'approve')
     ? { ok: true }
     : { ok: false, detail: 'The web fact check held this exact text; it must change first' };
 }

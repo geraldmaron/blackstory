@@ -75,7 +75,9 @@ the closed list below. Fewer holds come from finishing the work, never from a we
   corrector first looks for a page the record does not cite that states the fact, and hands it to
   the next web check (`research_fetch_pages`, then `webCheckPagesPath`). It cuts the statement
   only when no such page exists. In the eval every wrong reviewer finding was an "unconfirmed"
-  hold on a true statement, so cutting first loses true facts.
+  hold on a true statement, so cutting first loses true facts. The text does not have to change
+  for that second check: a hold made only of unconfirmed statements is a gap in the pages, and a
+  later pass that was given pages stands over it. A hold with a finding still binds the text.
 - **Passing the gates is not improvement.** The gates stop false statements. They do not notice a
   true one that went missing. In the 2026-12-26 eval, 15 gate-passing drafts held no false
   statement and only 3 were better than the live text. So nothing publishes on gate results alone:
