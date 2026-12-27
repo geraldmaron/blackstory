@@ -5,6 +5,7 @@ import { ENTITY_ENRICHMENT_SYSTEM_PROMPT } from './entity-enrichment-llm.ts';
 import { buildPublicTextPrompt } from './public-text-review.ts';
 import {
   assessWebCheck,
+  clearedSentences,
   needsMorePages,
   pagesWereAdded,
   webCheckKey,
@@ -173,7 +174,10 @@ test('rewording cannot outrun an earlier finding', () => {
     prior,
   );
   assert.deepEqual(settled.holds, []);
-  assert.match(settled.notes[0]!, /^settled by a higher-standing source: high: "Founded in 1882/u);
+  assert.match(
+    settled.notes[0]!,
+    /^settled by the source the text follows: high: "Founded in 1882/u,
+  );
 });
 
 test('missing pages can be added, but a finding still binds the text', () => {
@@ -208,4 +212,49 @@ test('supplied pages replace the open web only for a checker that cannot search'
   assert.ok(both.includes('Check it against the open web.'));
   assert.ok(!both.includes('Every quote must be copied verbatim from one of those pages'));
   assert.ok(both.includes('https://example.org/a'));
+});
+
+test('a later check holds a passed sentence only for a high finding, and a prior needs its sentence', () => {
+  const text = 'It opened in 1923. Twenty-six people were killed.';
+  const first = webCheckOutcome({ pagesOpened: 2, findings: [], couldNotCheck: [] }, [], { text });
+  const cleared = clearedSentences(text, first);
+  assert.deepEqual(cleared, ['It opened in 1923.', 'Twenty-six people were killed.']);
+  const redraw = (severity: string, sentence = 'It opened in 1923.') =>
+    webCheckOutcome(
+      {
+        pagesOpened: 2,
+        findings: [{ ...finding, severity, sentence }],
+        couldNotCheck: ['Twenty-six people were killed.'],
+      },
+      [],
+      { text, cleared },
+    );
+  assert.deepEqual(redraw('medium').holds, []);
+  assert.equal(redraw('medium').notes.length, 2);
+  assert.equal(redraw('high').holds.length, 1);
+  // A sentence that was not passed before is held as always.
+  assert.equal(
+    webCheckOutcome(
+      { pagesOpened: 2, findings: [{ ...finding, severity: 'medium' }], couldNotCheck: [] },
+      [],
+      { text, cleared: ['Another sentence.'] },
+    ).holds.length,
+    1,
+  );
+  // A held sentence is not cleared, and still_present must name a sentence of the text.
+  assert.deepEqual(clearedSentences(text, redraw('high')), []);
+  const prior = ['high: "Opened in 1922." wrong year'];
+  const answer = (sentence: string) =>
+    webCheckOutcome(
+      {
+        pagesOpened: 2,
+        findings: [],
+        couldNotCheck: [],
+        priorFindings: [{ number: 1, status: 'still_present', sentence, quote: '', url: '' }],
+      },
+      prior,
+      { text },
+    );
+  assert.equal(answer('It opened in 1923.').holds.length, 1);
+  assert.equal(answer('Opened in 1922.').usable, false);
 });

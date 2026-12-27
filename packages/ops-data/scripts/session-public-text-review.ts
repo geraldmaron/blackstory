@@ -50,8 +50,11 @@ import {
   WEB_CHECK_MODEL,
   loadWebCheckReviews,
   webCheckKey,
+  clearedSentences,
   needsMorePages,
+  recordText,
   webCheckOutcome,
+  WEB_CHECK_POLICY,
 } from './lib/web-fact-check.ts';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
@@ -362,6 +365,8 @@ async function webApply(): Promise<void> {
       id: string;
       checkKey: string;
       priorFindings?: readonly string[];
+      text?: string;
+      cleared?: readonly string[];
       suppliedUrls?: readonly string[];
       verdict: unknown;
       reviewerActorId?: string;
@@ -372,12 +377,14 @@ async function webApply(): Promise<void> {
     id: string;
     checkKey: string;
     priorFindings?: readonly string[];
+    text?: string;
+    cleared?: readonly string[];
     suppliedUrls?: readonly string[];
     verdict: unknown;
     reviewerActorId?: string;
     reviewerFamily?: string;
   }>(join(workDir, 'web-check.jsonl'))) {
-    if (webCheckOutcome(line.verdict, line.priorFindings).usable) latest.set(line.id, line);
+    if (webCheckOutcome(line.verdict, line.priorFindings, line).usable) latest.set(line.id, line);
   }
   const ids = [...latest.keys()];
   await withDb(async (client) => {
@@ -409,11 +416,11 @@ async function webApply(): Promise<void> {
           continue;
         }
         const suppliedPages = (line.suppliedUrls?.length ?? 0) > 0;
-        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages)) {
+        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages, line)) {
           report.needsMorePages.push(line.id);
           continue;
         }
-        const outcome = webCheckOutcome(line.verdict, line.priorFindings);
+        const outcome = webCheckOutcome(line.verdict, line.priorFindings, line);
         const passed = outcome.holds.length === 0;
         (passed ? report.passed : report.held).push(line.id);
         if (!write) continue;
@@ -445,7 +452,12 @@ async function webApply(): Promise<void> {
             type: WEB_CHECK_ARTIFACT,
             schemaId: 'WebFactCheck',
             contentHash: line.checkKey,
-            extensions: { entityId: line.id, textHash: current.textHash },
+            extensions: {
+              entityId: line.id,
+              textHash: current.textHash,
+              policy: WEB_CHECK_POLICY,
+              cleared: clearedSentences(recordText(current.text), outcome),
+            },
             independenceBasis:
               `${lineActor} (${lineFamily}) checked the exact name and public text drafted by ` +
               `${drafter.actorId} (${drafter.modelFamily}) against pages on the open web outside ` +

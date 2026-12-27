@@ -87,6 +87,14 @@ the closed list below. Fewer holds come from finishing the work, never from a we
   commemoration. Only sources of equal standing make a fact contested. A lower-standing outlier
   is left out, not reported, and it is no reason to cut a specific. A count the authorities made at
   the time does not outrank later research that disputes it.
+- **A slight gap between top sources is not contested** (owner decision 2026-12-26). A year or two
+  apart, or a few in a count of dozens: the record states the one value its best cited source
+  gives, with no range and no "about". The web check notes the other value and does not hold. A
+  wider gap, or a disagreement about a name, a place, a cause or a "first", is still contested.
+- **A later web check holds a passed sentence only when it is false.** Each check files the
+  sentences it passed. When an edited record is checked again, a new "contested" or "unconfirmed"
+  reading of one of those sentences is a note, and a high finding still holds. A prior finding
+  called still present must name the sentence of the current text that makes the claim.
 - **A contradiction with live text is corrected in the session,** because a hold leaves the wrong
   text live. Replace the live value only when its own source does not say it or an official record
   of the subject settles it. Otherwise state both values. An auditor that did not draft it must
@@ -131,7 +139,9 @@ named as dropped with the reason. A draft written from scratch loses true facts 
 - A specific from the record of the fact, or from research on the subject, stands on that one
   source. Other specifics need two independent publishers.
 - State facts directly. Attribute in the sentence only for a contested fact. A range that covers the
-  values the best sources give is better than a list of who said which number.
+  values the best sources give is better than a list of who said which number. Use a range only
+  for a wide gap: when top sources are a year or two apart, or a few apart in a count of dozens,
+  state the value your best captured source gives and cite it.
 - Stop when the sourced facts run out. The floor is 300 characters.
 - A range or looser wording for a contested fact cites a captured passage for each end. Text
   review sees only the record's own sources: with one source cited, it asks for that source's
