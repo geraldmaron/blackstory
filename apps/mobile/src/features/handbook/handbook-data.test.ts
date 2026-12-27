@@ -202,15 +202,17 @@ describe('handbook-data safety and integrity', () => {
       );
     }
 
-    // All four evidence lanes and all seven topics are populated
+    // All four evidence lanes and all seven topics are populated across checks and briefs
     expect(seenLanes).toEqual(new Set(['confirmed', 'nuanced', 'contradicted', 'unverified_myth']));
     const configuredTopics = RECORD_CHECK_TOPICS.filter((t) => t.id !== 'all').map((t) => t.id);
     expect(seenTopics).toEqual(new Set(configuredTopics));
 
+    const seenBriefTopics = new Set<string>();
     for (const brief of DISCUSSION_BRIEFS) {
       expect(brief.statSource.length).toBeGreaterThan(5);
       expect(brief.points.length).toBeGreaterThan(0);
       expect(brief.wherePeopleTalkPastEachOther.length).toBeGreaterThan(20);
+      seenBriefTopics.add(brief.topic);
       allStrings.push(
         brief.title,
         brief.leadStat,
@@ -221,6 +223,8 @@ describe('handbook-data safety and integrity', () => {
         ...brief.questions,
       );
     }
+    expect(seenBriefTopics).toEqual(new Set(configuredTopics));
+    expect(DISCUSSION_BRIEFS.length).toBeGreaterThanOrEqual(20);
 
     for (const text of allStrings) {
       expect(text).not.toContain('—');

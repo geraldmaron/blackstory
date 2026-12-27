@@ -95,6 +95,8 @@ export function HandbookScreen() {
   const [recordIndex, setRecordIndex] = useState(0);
   const [recordRevealed, setRecordRevealed] = useState(false);
   const [recordBrowseOpen, setRecordBrowseOpen] = useState(false);
+  const [briefTopic, setBriefTopic] = useState<RecordCheckTopicFilter>('all');
+  const [briefsBrowseOpen, setBriefsBrowseOpen] = useState(false);
   const [activeBrief, setActiveBrief] = useState<DiscussionBrief | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -111,6 +113,14 @@ export function HandbookScreen() {
         ? RECORD_CHECKS
         : RECORD_CHECKS.filter((item) => item.topic === recordTopic),
     [recordTopic],
+  );
+
+  const filteredBriefs = useMemo(
+    () =>
+      briefTopic === 'all'
+        ? DISCUSSION_BRIEFS
+        : DISCUSSION_BRIEFS.filter((brief) => brief.topic === briefTopic),
+    [briefTopic],
   );
 
   const currentTimeline = timelineChecks[timelineIndex % timelineChecks.length];
@@ -890,7 +900,7 @@ export function HandbookScreen() {
           </View>
         </View>
 
-        {/* 3. Horizontal Apple News-style Pocket Discussion Briefs */}
+        {/* 3. Filterable Pocket Discussion Briefs (Cards or Vertical Topic Ledger) */}
         <View style={styles.briefsSection} testID="handbook-briefs-section">
           <View style={[styles.briefsHeader, styles.hPad]}>
             <View style={styles.briefsHeaderLeft}>
@@ -899,67 +909,148 @@ export function HandbookScreen() {
                 Discussion briefs
               </Text>
             </View>
-            <Text variant="meta" colorRole="inkMuted">
-              {DISCUSSION_BRIEFS.length} BRIEFS · FOR THE TABLE
-            </Text>
+            <View style={styles.briefsHeaderRight}>
+              <Text variant="meta" colorRole="inkMuted">
+                {filteredBriefs.length} {filteredBriefs.length === 1 ? 'TOPIC' : 'TOPICS'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                testID="handbook-briefs-view-toggle"
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setBriefsBrowseOpen((prev) => !prev);
+                }}
+                style={[
+                  styles.toolbarTextBtn,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+              >
+                <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
+                  {briefsBrowseOpen ? 'Cards' : 'List all'}
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.briefsRail}
+            contentContainerStyle={[styles.modeRow, styles.hPad]}
+            testID="handbook-briefs-topic-rail"
           >
-            {DISCUSSION_BRIEFS.map((brief) => (
-              <Pressable
-                key={brief.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Open discussion brief: ${brief.title}`}
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  setActiveBrief(brief);
-                }}
-                testID={`handbook-brief-${brief.id}`}
-                style={({ pressed }) => [
-                  styles.briefCard,
-                  {
-                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                    borderColor: theme.border,
-                  },
-                ]}
-              >
-                <NightClothStrip kind="law" height={3} />
-                <View style={styles.briefCardBody}>
-                  <View style={styles.cardTopRow}>
+            {RECORD_CHECK_TOPICS.map((topic) => {
+              const count =
+                topic.id === 'all'
+                  ? DISCUSSION_BRIEFS.length
+                  : DISCUSSION_BRIEFS.filter((b) => b.topic === topic.id).length;
+              return (
+                <Chip
+                  key={topic.id}
+                  label={`${topic.label} (${count})`}
+                  selected={briefTopic === topic.id}
+                  testID={`handbook-brief-topic-${topic.id}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setBriefTopic(topic.id);
+                  }}
+                />
+              );
+            })}
+          </ScrollView>
+
+          {briefsBrowseOpen ? (
+            <View style={[styles.browseList, styles.hPad]} testID="handbook-briefs-browse-list">
+              {filteredBriefs.map((brief) => (
+                <Pressable
+                  key={brief.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open discussion brief: ${brief.title}`}
+                  testID={`handbook-brief-list-${brief.id}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setActiveBrief(brief);
+                  }}
+                  style={({ pressed }) => [
+                    styles.briefListRow,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.briefListCopy}>
                     <View style={styles.kickerBadge}>
-                      <NavIcon name={brief.icon} size={15} color={theme.accent} />
+                      <NavIcon name={brief.icon} size={14} color={theme.accent} />
                       <Text variant="meta" colorRole="accent" numberOfLines={1}>
-                        {brief.tag}
+                        {brief.tag} · {brief.leadStat}
                       </Text>
                     </View>
-                    <Text variant="meta" colorRole="inkMuted">
-                      {brief.readTime}
+                    <Text variant="bodyEmphasis" numberOfLines={2}>
+                      {brief.title}
                     </Text>
                   </View>
-                  <Text variant="title" numberOfLines={2}>
-                    {brief.title}
-                  </Text>
-                  <View style={[styles.briefStatRow, { backgroundColor: theme.surfaceSunken }]}>
-                    <Text variant="headline" colorRole="accent">
-                      {brief.leadStat}
+                  <Ionicons name="chevron-forward" size={16} color={theme.inkMuted} />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.briefsRail}
+            >
+              {filteredBriefs.map((brief) => (
+                <Pressable
+                  key={brief.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open discussion brief: ${brief.title}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setActiveBrief(brief);
+                  }}
+                  testID={`handbook-brief-${brief.id}`}
+                  style={({ pressed }) => [
+                    styles.briefCard,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                >
+                  <NightClothStrip kind="law" height={3} />
+                  <View style={styles.briefCardBody}>
+                    <View style={styles.cardTopRow}>
+                      <View style={styles.kickerBadge}>
+                        <NavIcon name={brief.icon} size={15} color={theme.accent} />
+                        <Text variant="meta" colorRole="accent" numberOfLines={1}>
+                          {brief.tag}
+                        </Text>
+                      </View>
+                      <Text variant="meta" colorRole="inkMuted">
+                        {brief.readTime}
+                      </Text>
+                    </View>
+                    <Text variant="title" numberOfLines={2}>
+                      {brief.title}
                     </Text>
-                    <Text
-                      variant="caption"
-                      colorRole="inkMuted"
-                      numberOfLines={2}
-                      style={styles.briefStatLabel}
-                    >
-                      {brief.leadStatLabel}
-                    </Text>
+                    <View style={[styles.briefStatRow, { backgroundColor: theme.surfaceSunken }]}>
+                      <Text variant="headline" colorRole="accent">
+                        {brief.leadStat}
+                      </Text>
+                      <Text
+                        variant="caption"
+                        colorRole="inkMuted"
+                        numberOfLines={2}
+                        style={styles.briefStatLabel}
+                      >
+                        {brief.leadStatLabel}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
         </View>
       </ScrollView>
 
@@ -1373,10 +1464,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space['2'],
   },
   briefsHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space['1'],
+  },
+  briefsHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  briefListRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  briefListCopy: {
+    flex: 1,
     gap: space['1'],
   },
   briefsRail: {

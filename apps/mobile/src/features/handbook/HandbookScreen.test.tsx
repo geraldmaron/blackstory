@@ -74,9 +74,15 @@ describe('HandbookScreen', () => {
     expect(getByTestId('handbook-record-reveal')).toBeTruthy();
   });
 
-  it('opens a Discussion Brief sheet with Where people talk past each other seam note', async () => {
+  it('filters Discussion Briefs by topic, toggles vertical list view, and opens brief modal with seam note', async () => {
     const { getByTestId } = await render(<HandbookScreen />);
-    await fireEvent.press(getByTestId('handbook-brief-brief-hbcu-ledger'));
+    expect(getByTestId('handbook-briefs-topic-rail')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('handbook-brief-topic-health'));
+    await fireEvent.press(getByTestId('handbook-briefs-view-toggle'));
+    expect(getByTestId('handbook-briefs-browse-list')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('handbook-brief-list-brief-maternal-health'));
     expect(getByTestId('handbook-brief-seams')).toBeTruthy();
   });
 });

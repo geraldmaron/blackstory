@@ -104,7 +104,7 @@ export const RECORD_CHECK_TOPICS: readonly {
   { id: 'education', label: 'Education & HBCUs', icon: 'school' },
   { id: 'voting', label: 'Voting & Power', icon: 'voting' },
   { id: 'health', label: 'Health', icon: 'health' },
-  { id: 'myths', label: 'Myths & Hoaxes', icon: 'questions' },
+  { id: 'myths', label: 'Myths & History', icon: 'questions' },
 ];
 
 export type RecordCheckItem = {
@@ -123,6 +123,7 @@ export type RecordCheckItem = {
 
 export type DiscussionBrief = {
   readonly id: string;
+  readonly topic: RecordCheckTopic;
   readonly tag: string;
   readonly icon: NavIconName;
   readonly title: string;
@@ -830,34 +831,11 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
 ];
 
 export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
-  {
-    id: 'brief-hbcu-ledger',
-    tag: 'EDUCATION & FISCAL RECORD',
-    icon: 'school',
-    title: 'Who Actually Funded HBCUs? Reading the Federal Ledger',
-    readTime: '2 min brief',
-    leadStat: '$396.0M',
-    leadStatLabel:
-      'FY 2023-24 recurring Title III Part B baseline (up from $244.7M in FY 2016-18), separate from $85M/yr permanent mandatory funds and one-time COVID relief',
-    statSource: 'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) & P.L. 116-91',
-    points: [
-      'Obama enacted the 10-year $85M/yr mandatory HBCU stream in the 2010 SAFRA Act (P.L. 111-152) alongside FY16 Title III Part B funding of $244.7M.',
-      'Trump signed the 2019 FUTURE Act (P.L. 116-91) making that $85M/yr mandatory stream permanent, raised recurring Title III Part B from $244.7M to $324.8M (and $337.6M enacted Dec. 2020), and signed $562M in CARES Act HEERF I plus a $1.6B HBCU Capital Financing debt discharge.',
-      'Biden raised recurring Title III Part B further to $362.8M (FY22) and $396.0M (FY23-24), executed the $1.6B debt discharge in 2021, and signed $2.7B in one-time American Rescue Plan HEERF III relief.',
-      'NCES IPEDS (2021-22) shows those 99 HBCUs enroll 9% of Black college students yet award 13% of all Black bachelor’s degrees and 10% of Black doctoral degrees.',
-    ],
-    wherePeopleTalkPastEachOther:
-      'Partisan talking points either credit permanent $85M/yr reauthorization as brand-new money or add one-time COVID relief ($562M CARES / $2.7B ARP) and debt cancellation onto recurring annual budgets. Congress appropriates; presidents sign and agencies execute.',
-    questions: [
-      'Why does separating recurring Title III baselines from one-time emergency grants change how every administration’s record looks?',
-      'How should federal matching shortfalls at 1890 land-grant HBCUs enter the same conversation?',
-    ],
-    relatedRoute: '/presidents',
-    relatedRouteLabel: 'Open Presidential ledger',
-  },
+  // --- WEALTH & BUSINESS ---
   {
     id: 'brief-income-vs-wealth',
-    tag: 'WEALTH & INTERGENERATIONAL ASSETS',
+    topic: 'wealth',
+    tag: 'WEALTH & ASSETS',
     icon: 'wealth',
     title: 'Why Income Alone Does Not Explain a 9.1x Wealth Gap',
     readTime: '2 min brief',
@@ -881,57 +859,61 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     relatedRouteLabel: 'Open Wealth Gap theme',
   },
   {
-    id: 'brief-reconstruction-congress',
-    tag: 'VOTING & REPRESENTATION',
-    icon: 'voting',
-    title: 'From 8 Seats to Zero for 28 Years: Congress 1869 to 2025',
+    id: 'brief-black-business',
+    topic: 'wealth',
+    tag: 'BUSINESS & CREDIT',
+    icon: 'work',
+    title: 'Black Entrepreneurship: Beyond the "6-Hour Dollar" Myth',
     readTime: '2 min brief',
-    leadStat: '28 years at 0',
+    leadStat: '4.92M firms',
     leadStatLabel:
-      'Zero Black members in Congress from 1901 to 1929 after peaking at 8 during Reconstruction (44th Congress, 1875); 71 in 2025',
-    statSource: 'Office of the Historian, U.S. House of Representatives (1869 to 2025)',
+      'Black-owned U.S. businesses in 2024 ($425.4B revenue): 4.70M solo nonemployers and 220,127 employer firms employing 1.98M workers',
+    statSource: 'U.S. Census Bureau 2024 ABS & NES-D (AB00MYCSA01C / AB00MYNESD01C)',
     points: [
-      'Reconstruction voters seated Black members in both chambers by 1870, reaching 8 members in the 44th Congress (1875 to 1877).',
-      'Jim Crow state disfranchisement constitutions (poll taxes, literacy tests, grandfather clauses) drove Black congressional representation to zero for fourteen consecutive Congresses from 1901 to 1929.',
-      'Northern Great Migration districts returned a single seat in 1929 (Oscar De Priest, Chicago), and the 1965 Voting Rights Act opened Southern representation again, rising to 71 members in the 119th Congress (2025).',
+      'No federal agency measures how many hours a dollar circulates inside a racial group; the viral "6 hours" claim traces to a 1996 personal-finance book citing an unlocated study.',
+      'Primary 2024 Census tables document 4,915,127 Black-owned firms (13.0% of all 37.95M U.S. firms) generating $425.4B in receipts, including 220,127 employer firms ($287.1B revenue, $82.5B annual payroll, 1,984,670 employees).',
+      'Scale and credit access show the real structural gap: 95.5% of Black-owned businesses are solo nonemployers (vs. 83.2% of White-owned firms), Black employer firms average $1.30M in revenue vs. $3.93M for White employer firms, and Federal Reserve SBCS reports consistently document higher financing denial rates for Black applicants.',
     ],
     wherePeopleTalkPastEachOther:
-      'Treating civil rights progress as a straight line erases Reconstruction’s rapid gains and the deliberate 28-year statutory rollback that followed. Similarly, debating Shelby County v. Holder (2013) requires distinguishing Section 2 (still active) from Section 5 preclearance (disabled when Section 4(b) fell).',
+      'Repeating an unverified velocity stat invites people to dismiss real business capital gaps altogether. Swapping the myth for exact 2024 Census employer-firm counts and Federal Reserve credit data keeps the focus on scale, procurement, and lending access.',
     questions: [
-      'Why does remembering the 1901 to 1929 gap change how people evaluate voting-law debates today?',
-      'How did Northern urban migration restore Black representation in Congress 36 years before the 1965 VRA?',
+      'Why is the jump from solo nonemployer business to first paid employee such a critical bottleneck in Black entrepreneurship?',
+      'How do community development banks and credit unions bridge small-business credit gaps documented by the Federal Reserve?',
     ],
-    relatedDataRoute: '/data',
-    relatedRoute: '/law/shelby-county-v-holder',
-    relatedRouteLabel: 'Read Shelby County explainer',
+    relatedRoute: '/themes/wealth_gap',
+    relatedRouteLabel: 'Open Wealth Gap theme',
   },
   {
-    id: 'brief-two-trajectories',
-    tag: 'NATIONAL OVERVIEW',
-    icon: 'data',
-    title: 'Two Trajectories at Once: What Closed and What Held Fast',
+    id: 'brief-poverty-work',
+    topic: 'wealth',
+    tag: 'POVERTY & WORKPLACE LAW',
+    icon: 'work',
+    title: 'Poverty Fell From 55.1% to 17.3%, Yet a 2.3x Gap Remains',
     readTime: '2 min brief',
-    leadStat: '7.7% to 91.3%',
+    leadStat: '55.1% to 17.3%',
     leadStatLabel:
-      'Black adult high school completion (1940 to 2023) vs. persistent 9.1x wealth, 29.6-pt homeownership, 3.5x maternal mortality, and 5.3x prison gaps',
-    statSource: 'NCES Table 104.10 · Fed SCF (2025) · CDC/NCHS (2023) · BJS (2023)',
+      'Black official poverty rate from 1959 to 2025 vs. 7.5% for White non-Hispanic Americans in 2025 (2.3x ratio)',
+    statSource: 'U.S. Census Bureau CPS Table 2 (1959 to 2025) · Civil Rights Act of 1964',
     points: [
-      'Where explicit legal exclusion fell, Black Americans closed huge ground fast: adult high school completion rose from 7.7% (1940) to 91.3% (2023), Black voter turnout surpassed White turnout in 2012 (66.2% vs. 64.1%), and Black representation in Congress rose from 0 to 71.',
-      'Where compounding assets, local lending, healthcare access, and state sentencing systems govern outcomes, wide gaps held fast: 2025 median wealth (9.1x), 2025 homeownership (44.7% vs. 74.3%), 2023 maternal mortality (50.3 vs. 14.5 per 100k, persisting at 5.2x among college graduates in CDC PMSS), and 2023 adult imprisonment (5.3x).',
-      'Holding both halves of the primary record side by side prevents both erasure of historic progress and denial of structural gaps.',
+      'In 1959, more than half of Black Americans (55.1%) lived below the official federal poverty threshold. Following the 1964 Civil Rights Act (Title VII workplace protections) and economic growth, Black poverty fell to 32.2% by 1969 and reached a historic low of 17.1% in 2022 (17.3% in 2025).',
+      'Even after cutting poverty by more than two-thirds, Black Americans remained 2.3 times as likely to live below the poverty line as White non-Hispanic Americans (7.5% in 2025, identical to 7.5% in 1973).',
+      'Title VII of the 1964 Civil Rights Act created the EEOC and opened formal private-sector jobs previously closed by law and custom, yet occupational sorting and wealth buffers still shape vulnerability during downturns.',
     ],
     wherePeopleTalkPastEachOther:
-      'Public arguments routinely cherry-pick one column: pointing only to high school graduation and Congress seats to say barriers vanished, or ignoring real breakthroughs to argue nothing changed. The federal record documents both simultaneously.',
+      'Focusing only on the long-run drop from 55.1% to 17.3% hides that the White non-Hispanic rate has stayed near 7.5% to 10% for half a century; focusing only on the 2.3x ratio erases one of the largest poverty reductions in U.S. history.',
     questions: [
-      'Why did credential and ballot gaps narrow faster than wealth, homeownership, and maternal health gaps?',
-      'Which single primary table in BlackStory’s Data tab most surprised you when read alongside the others?',
+      'Why did Black poverty fall sharply in the 1960s and again from 2011 (27.6%) to 2022 (17.1%) while stalling during the 1970s and 1980s?',
+      'What does the official cash poverty line miss compared with asset and housing security?',
     ],
     relatedDataRoute: '/data',
-    relatedRoute: '/data',
-    relatedRouteLabel: 'Open full Data series',
+    relatedRoute: '/law/civil-rights-act-1964',
+    relatedRouteLabel: 'Read Civil Rights Act (1964)',
   },
+
+  // --- HOUSING & LAND ---
   {
     id: 'brief-wealth-housing',
+    topic: 'housing',
     tag: 'ECONOMICS & PLACE',
     icon: 'housing',
     title: 'Black Banking, Homeownership & Urban Renewal',
@@ -956,7 +938,297 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     relatedRouteLabel: 'Open Housing data',
   },
   {
+    id: 'brief-redlining-hmda',
+    topic: 'housing',
+    tag: 'CREDIT & FAIR HOUSING',
+    icon: 'housing',
+    title: 'Redlining, Mortgage Denials & Modern Lending Gaps',
+    readTime: '2 min brief',
+    leadStat: '17.1% vs 6.8%',
+    leadStatLabel:
+      'Home-purchase mortgage denial rates for Black vs. White non-Hispanic applicants in 2023 (more than 2x every year 2018 to 2023)',
+    statSource: 'CFPB HMDA Data Point Table 4A (Dec. 2024) · Fair Housing Act (1968)',
+    points: [
+      'Under CFPB HMDA Table 4A (closed-end first-lien single-family home purchases), Black applicants were denied at 15.3% to 18.1% every year from 2018 through 2023, compared with 6.3% to 7.9% for White non-Hispanic applicants.',
+      'Even though the 1968 Fair Housing Act outlawed explicit racial redlining and the 1977 Community Reinvestment Act pushed banks to serve local neighborhoods, the 29.6-point homeownership gap in 2025 is wider than in 1960.',
+      'Federal Reserve SCF data shows young White families own homes at more than double the rate of young Black families, creating decades of compounded equity advantage.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Raw HMDA denial rates are not adjusted for credit score, debt-to-income ratio, or down payment size. One side treats raw denials as automatic proof of overt bias; the other ignores how prior wealth gaps, appraisal disparities, and credit scoring structure those exact underwriting inputs.',
+    questions: [
+      'Why does the homeownership gap open so early among young households before retirement age?',
+      'How do down-payment assistance and non-traditional credit histories affect first-time buyer approval rates?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/law/fair-housing-act-1968',
+    relatedRouteLabel: 'Read Fair Housing Act (1968)',
+  },
+  {
+    id: 'brief-black-farmers',
+    topic: 'housing',
+    tag: 'LAND & AGRICULTURE',
+    icon: 'place',
+    title: 'Black Land & Agriculture: From 925,708 Operators to 1%',
+    readTime: '2 min brief',
+    leadStat: '14.4% to 1.0%',
+    leadStatLabel:
+      'Black share of U.S. principal farm operators from 1920 (925,708) to 1997 (18,451); 41,807 Black-alone producers on 32,653 farms in 2022',
+    statSource: 'USDA Census of Agriculture (1900 to 2022) & NASS Highlights ACH22-10',
+    points: [
+      'Black principal farm operators rose from 746,717 in 1900 to a peak of 925,708 in 1920 (14.4% of all 6.45M U.S. farms). Roughly three-quarters were tenants and sharecroppers, while about 218,612 were farm owners.',
+      'Between 1920 and 1997, total U.S. farms fell ~70% to 1.91M through mechanization and consolidation, while Black principal operators dropped 98% to 18,451 (1.0% of U.S. farms).',
+      'Starting in 2002, USDA switched from counting one principal operator per farm to up to four producers per farm, yielding 41,807 Black-alone producers (46,738 alone or in combination) operating 32,653 farms (1.7%) in 2022.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Social media often states "Black farmers owned 1 million farms in 1920," confusing all farm operators with deeded landowners, or subtracts 2022 multi-producer counts directly from 1997 principal-operator counts across a USDA methodology break.',
+    questions: [
+      'Why did Black farm share fall far faster than White farm share even during nationwide agricultural mechanization?',
+      'How do heirs’ property rules and federal farm-credit access shape Black land retention today?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Open Population & Land data',
+  },
+  {
+    id: 'brief-great-migration',
+    topic: 'housing',
+    tag: 'POPULATION & PLACE',
+    icon: 'population',
+    title: 'The Great Migration & the Confederate Stock Paradox',
+    readTime: '2 min brief',
+    leadStat: '89.7% to 53.0%',
+    leadStatLabel:
+      'Share of Black Americans living in the South from 1900 to 1970 (rebounding to 57.4% by 2020)',
+    statSource: 'U.S. Census Bureau Working Paper 56 & Decennial Census (1900 to 2020)',
+    points: [
+      'Even as millions moved north and west, 7 of the 11 former Confederate states still grew in absolute Black population between 1910 and 1960 because natural increase outpaced departures (only Mississippi, Georgia, Arkansas, and South Carolina declined).',
+      'Black principal farm operators fell from a 1920 peak of 925,708 (14.4% of U.S. farms, roughly three-quarters tenants and sharecroppers) to 18,451 in 1997 (1.0%) as cotton mechanized and federal farm credit bypassed Black growers.',
+      'Receiving states transformed: Illinois rose from 109,049 Black residents in 1910 (1.9%) to 1.43 million in 1970 (12.8%); California rose from 21,645 (0.9%) to 1.40 million (7.0%).',
+    ],
+    wherePeopleTalkPastEachOther:
+      'People often confuse regional population share with raw population headcount, or treat 925,708 farm operators in 1920 as 925,708 deeded landowners when three-quarters were tenants and sharecroppers.',
+    questions: [
+      'Why can a region lose roughly two-fifths of its national share while 7 of its 11 states still grow in raw headcount?',
+      'How did agricultural displacement in the South connect to northern housing segregation documented in the archive?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Open Great Migration exhibit',
+  },
+
+  // --- LAW & JUSTICE ---
+  {
+    id: 'brief-13th-justice',
+    topic: 'justice',
+    tag: 'LAW & JUSTICE',
+    icon: 'justice',
+    title: 'The Thirteenth Amendment’s Exception Clause',
+    readTime: '2 min brief',
+    leadStat: '5.3x ratio',
+    leadStatLabel:
+      'Black-to-White adult imprisonment rate ratio in 2023 (1,218 vs. 231 per 100,000 adults)',
+    statSource: 'Bureau of Justice Statistics, Prisoners in 2023 (Table 6)',
+    points: [
+      'Ratified Dec. 6, 1865, the Thirteenth Amendment abolished slavery nationwide, including by private actors, unlike the wartime Emancipation Proclamation.',
+      'Its text preserves involuntary servitude "as a punishment for crime whereof the party shall have been duly convicted."',
+      'Post-war Black Codes used vagrancy arrests and convict leasing to re-extract forced labor legally under that clause.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Reading Section 1 alone misses Section 2 (Congress’s power to abolish badges and incidents of slavery, upheld in Jones v. Mayer in 1968), while ignoring the punishment clause misses how post-war convict leasing stayed technically constitutional.',
+    questions: [
+      'How did Section 2 of the Thirteenth Amendment still become a foundation for modern civil-rights housing law (Jones v. Mayer, 1968)?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/law/thirteenth-amendment',
+    relatedRouteLabel: 'Read Thirteenth Amendment',
+  },
+  {
+    id: 'brief-cocaine-custody',
+    topic: 'justice',
+    tag: 'SENTENCING & JURISDICTION',
+    icon: 'law',
+    title: '21 U.S.C. 841: Crack vs. Powder & the 88% State Split',
+    readTime: '2 min brief',
+    leadStat: '88.1% state',
+    leadStatLabel:
+      '426,601 imprisoned Black Americans in state custody vs. 57,542 in federal prisons (2023)',
+    statSource: '21 U.S.C. 841 · BJS Prisoners in 2023 (Tables 17, 20 & Appendix Table 1)',
+    points: [
+      'The Anti-Drug Abuse Act of 1986 attached a 5-year mandatory federal prison floor to 5 grams of crack (about two pennies in weight) versus 500 grams (half a kilogram) of powder cocaine.',
+      'Across FY2016 to FY2025, 73.0% to 82.6% of sentenced federal crack defendants were Black; the 2010 Fair Sentencing Act narrowed 100:1 to 18:1 (28g vs. 500g) and the 2018 First Step Act made relief retroactive.',
+      'Federal prisons hold 11.9% of imprisoned Black Americans (and are 45.2% drug offenses overall), while state prisons hold 88.1% and are 62.3% violent offenses overall (67.7% violent, 10.1% drug among Black state prisoners).',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Debates routinely treat federal drug statutes as the entire U.S. prison system, ignoring the 88.1% state custody share and the stark difference between federal offense mix (45.2% drug) and state offense mix (62.3% violent, 12.6% drug).',
+    questions: [
+      'Why do federal average crack and powder sentences look close after 2014 when the statutory weight threshold still runs 18 to 1?',
+      'What changes when sentencing analysis separates federal drug dockets from state prison jurisdiction?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/law/anti-drug-abuse-act-1986',
+    relatedRouteLabel: 'Read 1986 Anti-Drug Abuse Act',
+  },
+  {
+    id: 'brief-jails-prisons-offenses',
+    topic: 'justice',
+    tag: 'CRIMINAL JUSTICE',
+    icon: 'justice',
+    title: 'Jails vs. Prisons & State vs. Federal Offenses',
+    readTime: '2 min brief',
+    leadStat: '67.7% violent',
+    leadStatLabel:
+      'Share of Black sentenced state prisoners serving for a violent most-serious offense (2022), vs. 10.1% drug; federal prisons run 39.7% drug and 35.6% weapons',
+    statSource: 'BJS Prisoners in 2023 (Tables 6, 17, 20) & Jail Inmates 2024 (Table 10)',
+    points: [
+      'County and city jails are separate from prisons: jails hold mostly people awaiting trial or serving short local sentences (566 Black vs. 149 White per 100k all-ages residents in 2024, a 3.8x ratio), whereas prisons hold sentenced adults (>1 year: 1,218 vs. 231 per 100k adults in 2023, 5.3x).',
+      'State prisons hold nearly nine in ten prisoners and are majority violent offenses (62.3% overall, 67.7% Black, 54.0% White in 2022), while drug offenses account for 12.6% overall (10.1% Black, only 2.4% simple possession).',
+      'Federal prisons look completely different: 45.2% drug offenses and 43.5% public order (including 35.6% weapons among Black federal prisoners) with only 7.6% violent offenses overall in 2023.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'One side argues releasing nonviolent drug offenders would empty U.S. prisons (true mainly of federal prisons, not state prisons); the other uses single-day stock snapshots to overlook pretrial jail churn, plea-bargained enhancements, and decades of longer state sentencing.',
+    questions: [
+      'Why do local county prosecutors and state legislatures matter far more to prison populations than federal drug statutes alone?',
+      'How does separating pretrial detention in local jails from post-conviction prison sentences change reform priorities?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Inspect Justice series',
+  },
+  {
+    id: 'brief-social-security-1935',
+    topic: 'justice',
+    tag: 'NEW DEAL & LABOR',
+    icon: 'law',
+    title: 'The 1935 Social Security Act: Exclusion & Historian Debate',
+    readTime: '2 min brief',
+    leadStat: '65% excluded',
+    leadStatLabel:
+      'Share of the Black workforce in agricultural and domestic jobs excluded from original 1935 coverage (vs. 27% of White workers), until the 1950 Amendments',
+    statSource: 'Social Security Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1, ssa.gov)',
+    points: [
+      'Using 1930 Census occupational counts, SSA Bulletin Table 1 shows the agricultural and domestic carve-out excluded 65% of Black workers (3,564,044 of 5,503,535), 27% of White workers (11,460,906 of 42,584,497, who made up 74% of all excluded workers), and 66% of other races.',
+      'Even after Congress brought regular farm and domestic workers into Social Security in the 1950 Amendments, fifteen years of missed payroll credits depressed early Black retirement benefits.',
+      'Primary records preserve a genuine historian dispute over motive: scholars like Ira Katznelson emphasize Southern Democratic leverage over New Deal labor design, whereas SSA historian Larry DeWitt documents Treasury Secretary Henry Morgenthau Jr.’s surprise tax-collection testimony driving the Title II exclusion while contemporaries noted Southern racial pressure on Title I old-age assistance.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Debates often collapse disparate impact and legislative intent into a single claim. Holding both the verified 65% vs. 27% exclusion table and the documented historical conflict over Title I vs. Title II keeps the record honest.',
+    questions: [
+      'How can a statute with race-neutral occupational text still produce a 65% vs. 27% racial coverage gap?',
+      'Why does keeping documented scholarly disagreements visible make historical arguments more trustworthy?',
+    ],
+    relatedRoute: '/law',
+    relatedRouteLabel: 'Browse Law explainers',
+  },
+
+  // --- EDUCATION & HBCUs ---
+  {
+    id: 'brief-hbcu-ledger',
+    topic: 'education',
+    tag: 'EDUCATION & FISCAL RECORD',
+    icon: 'school',
+    title: 'Who Actually Funded HBCUs? Reading the Federal Ledger',
+    readTime: '2 min brief',
+    leadStat: '$396.0M',
+    leadStatLabel:
+      'FY 2023-24 recurring Title III Part B baseline (up from $244.7M in FY 2016-18), separate from $85M/yr permanent mandatory funds and one-time COVID relief',
+    statSource: 'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) & P.L. 116-91',
+    points: [
+      'Obama enacted the 10-year $85M/yr mandatory HBCU stream in the 2010 SAFRA Act (P.L. 111-152) alongside FY16 Title III Part B funding of $244.7M.',
+      'Trump signed the 2019 FUTURE Act (P.L. 116-91) making that $85M/yr mandatory stream permanent, raised recurring Title III Part B from $244.7M to $324.8M (and $337.6M enacted Dec. 2020), and signed $562M in CARES Act HEERF I plus a $1.6B HBCU Capital Financing debt discharge.',
+      'Biden raised recurring Title III Part B further to $362.8M (FY22) and $396.0M (FY23-24), executed the $1.6B debt discharge in 2021, and signed $2.7B in one-time American Rescue Plan HEERF III relief.',
+      'NCES IPEDS (2021-22) shows those 99 HBCUs enroll 9% of Black college students yet award 13% of all Black bachelor’s degrees and 10% of Black doctoral degrees.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Partisan talking points either credit permanent $85M/yr reauthorization as brand-new money or add one-time COVID relief ($562M CARES / $2.7B ARP) and debt cancellation onto recurring annual budgets. Congress appropriates; presidents sign and agencies execute.',
+    questions: [
+      'Why does separating recurring Title III baselines from one-time emergency grants change how every administration’s record looks?',
+      'How should federal matching shortfalls at 1890 land-grant HBCUs enter the same conversation?',
+    ],
+    relatedRoute: '/presidents',
+    relatedRouteLabel: 'Open Presidential ledger',
+  },
+  {
+    id: 'brief-education-brown-sffa',
+    topic: 'education',
+    tag: 'EDUCATION & COURTS',
+    icon: 'school',
+    title: 'From Brown (1954) to SFFA (2023): Attainment vs. Access',
+    readTime: '2 min brief',
+    leadStat: '91.3% HS / 29% BA',
+    leadStatLabel:
+      'Black adult (25+) high school and bachelor’s completion in 2023 (up from 7.7% and 1.3% in 1940); 13.3-pt bachelor’s gap remains',
+    statSource: 'NCES Digest Table 104.10 · Brown (347 U.S. 483) · SFFA (600 U.S. 181)',
+    points: [
+      'In Brown v. Board of Education (1954), a unanimous Supreme Court ruled "separate educational facilities are inherently unequal." Over the decades that followed, Black adult high school completion rose from 21.7% (1960) to 91.3% (2023), cutting the gap with White adults from 21.5 points to 4.2 points.',
+      'Black four-year college attainment climbed from 3.5% in 1960 to 29.0% in 2023, yet White attainment rose to 42.3%, keeping a 13.3-point degree gap.',
+      'In June 2023, Students for Fair Admissions v. Harvard (600 U.S. 181) ended race-conscious admissions at Harvard (under Title VI) and UNC (under the Fourteenth Amendment), sharpening focus on K-12 funding, HBCU capacity, and socioeconomic admissions pathways.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Debates over selective college admissions often obscure where the largest pipeline bottleneck sits: 99 HBCUs enroll 9% of Black college students yet award 13% of Black bachelor’s degrees, while K-12 property-tax funding disparities still shape college readiness before applications begin.',
+    questions: [
+      'Why did the high school completion gap narrow to 4.2 points while the bachelor’s degree gap stayed above 13 points?',
+      'How do HBCUs and regional public universities change access after SFFA v. Harvard?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/law/brown-v-board-of-education',
+    relatedRouteLabel: 'Read Brown v. Board explainer',
+  },
+  {
+    id: 'brief-banned-books',
+    topic: 'education',
+    tag: 'LITERATURE & SCHOOLS',
+    icon: 'books',
+    title: 'Challenged & Banned Books: From Classics to Classrooms',
+    readTime: '2 min brief',
+    leadStat: '77 cited titles',
+    leadStatLabel:
+      'Documented challenged or removed books by Black authors in BlackStory’s catalog, spanning Nobel and Pulitzer classics alongside modern YA',
+    statSource: 'BlackStory Cited Challenged Books Catalog / District & PEN Records',
+    points: [
+      'District challenge records show bans are not limited to obscure or recent titles: Toni Morrison’s Beloved and The Bluest Eye, Alice Walker’s The Color Purple, Ralph Ellison’s Invisible Man, Richard Wright’s Native Son, and Maya Angelou’s I Know Why the Caged Bird Sings all appear on documented challenge lists.',
+      'Modern young-adult titles dealing with policing, race, and history (such as Angie Thomas’s The Hate U Give and Ibram X. Kendi & Jason Reynolds’s Stamped) face parallel district removals.',
+      'Tracking individual titles alongside their district citations distinguishes documented removals from viral rumors.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Supporters of restrictions frame removals as age-appropriateness reviews while critics call every challenge a blanket ban. Inspecting which specific books were challenged, in which grade bands, and by what district process grounds the conversation in real records.',
+    questions: [
+      'Why do canonical Pulitzer and Nobel works like Beloved and Invisible Man keep reappearing on school challenge lists?',
+      'What is the difference between a classroom syllabus choice and removing a book from a school library?',
+    ],
+    relatedRoute: '/books',
+    relatedRouteLabel: 'Browse 77 challenged books',
+  },
+
+  // --- VOTING & POWER ---
+  {
+    id: 'brief-reconstruction-congress',
+    topic: 'voting',
+    tag: 'VOTING & REPRESENTATION',
+    icon: 'voting',
+    title: 'From 8 Seats to Zero for 28 Years: Congress 1869 to 2025',
+    readTime: '2 min brief',
+    leadStat: '28 years at 0',
+    leadStatLabel:
+      'Zero Black members in Congress from 1901 to 1929 after peaking at 8 during Reconstruction (44th Congress, 1875); 71 in 2025',
+    statSource: 'Office of the Historian, U.S. House of Representatives (1869 to 2025)',
+    points: [
+      'Reconstruction voters seated Black members in both chambers by 1870, reaching 8 members in the 44th Congress (1875 to 1877).',
+      'Jim Crow state disfranchisement constitutions (poll taxes, literacy tests, grandfather clauses) drove Black congressional representation to zero for fourteen consecutive Congresses from 1901 to 1929.',
+      'Northern Great Migration districts returned a single seat in 1929 (Oscar De Priest, Chicago), and the 1965 Voting Rights Act opened Southern representation again, rising to 71 members in the 119th Congress (2025).',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Treating civil rights progress as a straight line erases Reconstruction’s rapid gains and the deliberate 28-year statutory rollback that followed. Similarly, debating Shelby County v. Holder (2013) requires distinguishing Section 2 (still active) from Section 5 preclearance (disabled when Section 4(b) fell).',
+    questions: [
+      'Why does remembering the 1901 to 1929 gap change how people evaluate voting-law debates today?',
+      'How did Northern urban migration restore Black representation in Congress 36 years before the 1965 VRA?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/law/shelby-county-v-holder',
+    relatedRouteLabel: 'Read Shelby County explainer',
+  },
+  {
     id: 'brief-vra',
+    topic: 'voting',
     tag: 'VOTING RIGHTS',
     icon: 'voting',
     title: 'What the 1965 Voting Rights Act Changed Overnight',
@@ -981,78 +1253,212 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     relatedRouteLabel: 'Read Voting Rights Act',
   },
   {
-    id: 'brief-13th-justice',
-    tag: 'LAW & JUSTICE',
-    icon: 'justice',
-    title: 'The Thirteenth Amendment’s Exception Clause',
+    id: 'brief-voting-post-shelby',
+    topic: 'voting',
+    tag: 'ELECTION LAW TODAY',
+    icon: 'voting',
+    title: 'Modern Voting Rules After Shelby County (2013 to Present)',
     readTime: '2 min brief',
-    leadStat: '5.3x ratio',
+    leadStat: 'Sec. 4(b) struck',
     leadStatLabel:
-      'Black-to-White adult imprisonment rate ratio in 2023 (1,218 vs. 231 per 100,000 adults)',
-    statSource: 'Bureau of Justice Statistics, Prisoners in 2023 (Table 6)',
+      'Shelby County (570 U.S. 529) disabled Section 5 advance federal review while leaving Section 2 lawsuits intact; state codes like Georgia S.B. 202 reshaped mail and drop-box rules',
+    statSource: 'Shelby County v. Holder (570 U.S. 529, 2013) · Georgia S.B. 202 (2021)',
     points: [
-      'Ratified Dec. 6, 1865, the Thirteenth Amendment abolished slavery nationwide, including by private actors, unlike the wartime Emancipation Proclamation.',
-      'Its text preserves involuntary servitude "as a punishment for crime whereof the party shall have been duly convicted."',
-      'Post-war Black Codes used vagrancy arrests and convict leasing to re-extract forced labor legally under that clause.',
+      'In Shelby County v. Holder (2013), the Supreme Court struck down the VRA’s Section 4(b) coverage formula as outdated, ending Section 5 advance federal preclearance without formally repealing Section 2.',
+      'States subsequently passed major election-code rewrites without federal pre-review. For example, Georgia S.B. 202 (2021) replaced absentee signature matching with ID-number checks, capped drop boxes to at most one per 100,000 active voters inside advance-voting sites, and expanded state oversight of county boards.',
+      'At the same time, Census CPS Table A-1 shows Black citizen presidential turnout reached 66.2% in 2012 (exceeding White turnout at 64.1%) and fluctuates with mobilization, candidate races, and registration access.',
     ],
     wherePeopleTalkPastEachOther:
-      'Reading Section 1 alone misses Section 2 (Congress’s power to abolish badges and incidents of slavery, upheld in Jones v. Mayer in 1968), while ignoring the punishment clause misses how post-war convict leasing stayed technically constitutional.',
+      'One side argues any election-code change is "Jim Crow 2.0" even when overall turnout stays high in contested cycles; the other points to high aggregate turnout to dismiss real administrative burdens and the loss of preventive federal review.',
     questions: [
-      'How did Section 2 of the Thirteenth Amendment still become a foundation for modern civil-rights housing law (Jones v. Mayer, 1968)?',
+      'What is the practical difference between stopping a discriminatory rule before an election (Section 5) and challenging it in court years later (Section 2)?',
+      'Which specific provisions in state voting laws (hours, ID rules, drop boxes, registration deadlines) matter most in your county?',
     ],
-    relatedDataRoute: '/data',
-    relatedRoute: '/law/thirteenth-amendment',
-    relatedRouteLabel: 'Read Thirteenth Amendment',
+    relatedRoute: '/law/georgia-sb202-2021',
+    relatedRouteLabel: 'Read Georgia S.B. 202 explainer',
   },
+
+  // --- HEALTH ---
   {
-    id: 'brief-great-migration',
-    tag: 'POPULATION & PLACE',
-    icon: 'population',
-    title: 'The Great Migration & the Confederate Stock Paradox',
+    id: 'brief-maternal-health',
+    topic: 'health',
+    tag: 'HEALTH & CARE',
+    icon: 'health',
+    title: 'Maternal & Infant Mortality Across Education Levels',
     readTime: '2 min brief',
-    leadStat: '89.7% to 53.0%',
+    leadStat: '5.2x ratio',
     leadStatLabel:
-      'Share of Black Americans living in the South from 1900 to 1970 (rebounding to 57.4% by 2020)',
-    statSource: 'U.S. Census Bureau Working Paper 56 & Decennial Census (1900 to 2020)',
+      'College-educated Black vs. White pregnancy-related mortality (40.2 vs. 7.8 per 100k, CDC PMSS 2007-2016); overall 2023 NVSS maternal mortality stood at 50.3 vs. 14.5 (3.5x)',
+    statSource: 'CDC MMWR 68(35) Table 1 (PMSS) · CDC/NCHS Health E-Stats (2023-2024)',
     points: [
-      'Even as millions moved north and west, 7 of the 11 former Confederate states still grew in absolute Black population between 1910 and 1960 because natural increase outpaced departures (only Mississippi, Georgia, Arkansas, and South Carolina declined).',
-      'Black principal farm operators fell from a 1920 peak of 925,708 (14.4% of U.S. farms, roughly three-quarters tenants and sharecroppers) to 18,451 in 1997 (1.0%) as cotton mechanized and federal farm credit bypassed Black growers.',
-      'Receiving states transformed: Illinois rose from 109,049 Black residents in 1910 (1.9%) to 1.43 million in 1970 (12.8%); California rose from 21,645 (0.9%) to 1.40 million (7.0%).',
+      'In CDC/NCHS Health E-Stats (NVSS), Black non-Hispanic maternal mortality ran 2.5x to 3.5x White rates every year from 2018 through 2023, reaching 50.3 vs. 14.5 deaths per 100,000 live births in 2023 (peaking at 69.9 in 2021).',
+      'CDC PMSS Table 1 (2007 to 2016) disproves the claim that schooling explains the gap: Black mothers with a college degree or higher died at 40.2 per 100,000 live births, 5.2x college-educated White mothers (7.8) and higher than White mothers without a high school diploma (25.0).',
+      'Black infant mortality fell over 90% since 1915 (195.2 to 10.5 per 1,000 in 2024), yet Black infants still die at 2.3x the White rate (4.6).',
     ],
     wherePeopleTalkPastEachOther:
-      'People often confuse regional population share with raw population headcount, or treat 925,708 farm operators in 1920 as 925,708 deeded landowners when three-quarters were tenants and sharecroppers.',
+      'Readers often mix two distinct CDC series: NVSS maternal mortality counts deaths during pregnancy or within 42 days (restarted in 2018 with a national checkbox), while PMSS counts pregnancy-related deaths up to one full year after pregnancy. Both show persistent multi-fold racial gaps.',
     questions: [
-      'Why can a region lose roughly two-fifths of its national share while 7 of its 11 states still grow in raw headcount?',
-      'How did agricultural displacement in the South connect to northern housing segregation documented in the archive?',
+      'Why does a college degree sharply reduce maternal mortality for White women (25.0 to 7.8) far more than for Black women (45.6 to 40.2)?',
+      'What clinical practices (postpartum Medicaid extensions, hospital hemorrhage protocols, doula care) target preventable deaths?',
     ],
     relatedDataRoute: '/data',
     relatedRoute: '/data',
-    relatedRouteLabel: 'Open Great Migration exhibit',
+    relatedRouteLabel: 'Open Health series',
   },
   {
-    id: 'brief-cocaine-custody',
-    tag: 'SENTENCING & JURISDICTION',
-    icon: 'law',
-    title: '21 U.S.C. 841: Crack vs. Powder & the 88% State Split',
+    id: 'brief-life-expectancy',
+    topic: 'health',
+    tag: 'LIFE & LONGEVITY',
+    icon: 'health',
+    title: 'A Century of Life Expectancy Gains & the COVID-19 Shock',
     readTime: '2 min brief',
-    leadStat: '88.1% state',
+    leadStat: '33.0 to 74.8 yrs',
     leadStatLabel:
-      '426,601 imprisoned Black Americans in state custody vs. 57,542 in federal prisons (2023)',
-    statSource: '21 U.S.C. 841 · BJS Prisoners in 2023 (Tables 17, 20 & Appendix Table 1)',
+      'Black life expectancy at birth from 1900 (nonwhite) to 2024 vs. White 47.6 to 78.9 years (4.1-year gap in 2024)',
+    statSource: 'CDC/NCHS United States Life Tables (1900 to 2024)',
     points: [
-      'The Anti-Drug Abuse Act of 1986 attached a 5-year mandatory federal prison floor to 5 grams of crack (about two pennies in weight) versus 500 grams (half a kilogram) of powder cocaine.',
-      'Across FY2016 to FY2025, 73.0% to 82.6% of sentenced federal crack defendants were Black; the 2010 Fair Sentencing Act narrowed 100:1 to 18:1 (28g vs. 500g) and the 2018 First Step Act made relief retroactive.',
-      'Federal prisons hold 11.9% of imprisoned Black Americans (and are 45.2% drug offenses overall), while state prisons hold 88.1% and are 62.3% violent offenses overall (67.7% violent, 10.1% drug among Black state prisoners).',
+      'In 1900, nonwhite life expectancy at birth stood at just 33.0 years vs. 47.6 for White Americans (a 14.6-year gap). Public sanitation, vaccines, antibiotics, and hospital desegregation lifted Black life expectancy to 75.5 years by 2015, shrinking the gap to 3.4 years.',
+      'COVID-19 hit Black communities disproportionately hard: non-Hispanic Black life expectancy dropped 3.6 years from 74.8 (2019) to 71.2 (2021), compared with a 2.1-year drop for White non-Hispanic Americans (78.8 to 76.7), widening the gap back to 5.5 years.',
+      'By 2024, Black life expectancy recovered to its pre-pandemic 74.8 years (vs. 78.9 White, a 4.1-year gap).',
     ],
     wherePeopleTalkPastEachOther:
-      'Debates routinely treat federal drug statutes as the entire U.S. prison system, ignoring the 88.1% state custody share and the stark difference between federal offense mix (45.2% drug) and state offense mix (62.3% violent, 12.6% drug).',
+      'Pre-1970 NCHS life tables report "nonwhite" rather than Black alone, and 2018+ switched to non-Hispanic single-race definitions. Reading the full century shows both extraordinary progress and how quickly shocks widen underlying vulnerability.',
     questions: [
-      'Why do federal average crack and powder sentences look close after 2014 when the statutory weight threshold still runs 18 to 1?',
-      'What changes when sentencing analysis separates federal drug dockets from state prison jurisdiction?',
+      'Which public health shifts closed 11 years of the life-expectancy gap between 1900 and 2015?',
+      'Why did COVID-19 erase three times more years of life expectancy in Black communities than in White communities during 2020?',
     ],
     relatedDataRoute: '/data',
-    relatedRoute: '/law/anti-drug-abuse-act-1986',
-    relatedRouteLabel: 'Read 1986 Anti-Drug Abuse Act',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Inspect Life Expectancy data',
+  },
+
+  // --- MYTHS & HISTORY ---
+  {
+    id: 'brief-two-trajectories',
+    topic: 'myths',
+    tag: 'NATIONAL OVERVIEW',
+    icon: 'data',
+    title: 'Two Trajectories at Once: What Closed and What Held Fast',
+    readTime: '2 min brief',
+    leadStat: '7.7% to 91.3%',
+    leadStatLabel:
+      'Black adult high school completion (1940 to 2023) vs. persistent 9.1x wealth, 29.6-pt homeownership, 3.5x maternal mortality, and 5.3x prison gaps',
+    statSource: 'NCES Table 104.10 · Fed SCF (2025) · CDC/NCHS (2023) · BJS (2023)',
+    points: [
+      'Where explicit legal exclusion fell, Black Americans closed huge ground fast: adult high school completion rose from 7.7% (1940) to 91.3% (2023), Black voter turnout surpassed White turnout in 2012 (66.2% vs. 64.1%), and Black representation in Congress rose from 0 to 71.',
+      'Where compounding assets, local lending, healthcare access, and state sentencing systems govern outcomes, wide gaps held fast: 2025 median wealth (9.1x), 2025 homeownership (44.7% vs. 74.3%), 2023 maternal mortality (50.3 vs. 14.5 per 100k, persisting at 5.2x among college graduates in CDC PMSS), and 2023 adult imprisonment (5.3x).',
+      'Holding both halves of the primary record side by side prevents both erasure of historic progress and denial of structural gaps.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Public arguments routinely cherry-pick one column: pointing only to high school graduation and Congress seats to say barriers vanished, or ignoring real breakthroughs to argue nothing changed. The federal record documents both simultaneously.',
+    questions: [
+      'Why did credential and ballot gaps narrow faster than wealth, homeownership, and maternal health gaps?',
+      'Which single primary table in BlackStory’s Data tab most surprised you when read alongside the others?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Open full Data series',
+  },
+  {
+    id: 'brief-black-fatherhood',
+    topic: 'myths',
+    tag: 'FAMILY & COMMUNITY',
+    icon: 'population',
+    title: 'Black Fatherhood: Household Structure vs. Daily Involvement',
+    readTime: '2 min brief',
+    leadStat: '50.1% with dad',
+    leadStatLabel:
+      'Share of Black-alone children under 18 living with a father in 2023 (44.6% two-parent, 5.5% father-only); CDC NSFG found Black coresidential fathers led on daily care tasks',
+    statSource: 'U.S. Census Table CH-3 (1960-2023) · CDC/NCHS NHSR No. 71 (2013)',
+    points: [
+      'U.S. Census Table CH-3 (2023, Black alone) records 11.23M children under 18: 5.01M (44.6%) living with two parents, 623k (5.5%) with a father only, and 4.96M (44.2%) with a mother only. Historically, two-parent living stood at 67.0% among Nonwhite children in 1960.',
+      'CDC/NCHS NHSR No. 71 (NSFG 2006 to 2010, men aged 15 to 44) measured direct daily parenting separately from marital status: among coresidential fathers, 70% of Black dads bathed or dressed young children daily (vs. 60% White, 45% Hispanic), 78% ate meals daily (vs. 74% White), and 41% helped older kids with homework daily (vs. 28% White).',
+      'Among fathers living apart from children, Black fathers were also less likely than White or Hispanic fathers to report zero contact over 4 weeks on meals, bathing, play, talking about the day, and homework.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Commentators routinely equate unmarried childbearing or living apart with absent parenting, ignoring NHSR-71’s daily engagement data. Equally, citing NHSR-71 without noting its 2006 to 2010 vintage, the higher share of Black men living apart from a child (23.8% vs. 8.2% White), and lower daily reading rates skips half the primary report.',
+    questions: [
+      'How does separating marriage rates, household co-residence, and daily hands-on parenting change community conversations about fatherhood?',
+      'What economic and incarceration trends between 1970 and 1990 coincided with the sharpest decline in two-parent Black households?',
+    ],
+    relatedDataRoute: '/data',
+    relatedRoute: '/data',
+    relatedRouteLabel: 'Open Population data',
+  },
+  {
+    id: 'brief-1705-slave-codes',
+    topic: 'myths',
+    tag: 'COLONIAL LAW & LITERACY',
+    icon: 'questions',
+    title: 'Viral Hoaxes vs. Colonial Law: The 1705 Virginia Slave Codes',
+    readTime: '2 min brief',
+    leadStat: 'Oct. 1705',
+    leadStatLabel:
+      'Virginia’s actual "Act concerning Servants and Slaves" (Hening’s Statutes Vol. 3, pp. 447-463), enacted seven years before the forged "1712 Willie Lynch Letter"',
+    statSource: 'Hening’s Statutes at Large, Vol. 3, Ch. XLIX (Oct. 1705) · Encyclopedia Virginia',
+    points: [
+      'No 1712 manuscript of the "Willie Lynch Letter" exists in any archive. The viral text uses late-20th-century language ("self-refueling", "reverse psychology") and falsely ties the word "lynching" to 1712 decades before Revolutionary-era Charles Lynch.',
+      'The real legal architecture of racial slavery sits in primary colonial statutes, led by Virginia’s October 1705 omnibus "Act concerning Servants and Slaves" (Hening’s Statutes Vol. 3, pp. 447 to 463).',
+      'Section IV of the 1705 Act explicitly decreed that non-Christian servants imported into Virginia "shall be accounted and be slaves, and such be here bought and sold notwithstanding a conversion to christianity afterward," sharpening legal privileges for white indentured servants over enslaved Africans.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'People defend the Willie Lynch speech because the social divisions it describes feel real. Replacing a documented forgery with actual 1662 and 1705 Virginia statutes makes historical literacy far harder to dismiss.',
+    questions: [
+      'Why do viral historical hoaxes spread faster than primary colonial statutes, and how can readers check a document’s provenance quickly?',
+      'How did Virginia’s 1705 law separate white indentured servants from enslaved Africans in legal status and punishment?',
+    ],
+    relatedRoute: '/law/thirteenth-amendment',
+    relatedRouteLabel: 'Read constitutional history',
+  },
+  {
+    id: 'brief-black-inventors',
+    topic: 'myths',
+    tag: 'SCIENCE & PATENTS',
+    icon: 'invention',
+    title: 'Black Inventors: Separating Real Patents from Viral Memes',
+    readTime: '2 min brief',
+    leadStat: 'USPTO primary',
+    leadStatLabel:
+      'Verified patent grants in BlackStory’s archive from Norbert Rillieux (1843) to Mark E. Dean (1985), preserving exact claims and co-inventors',
+    statSource: 'USPTO Primary Patent Specifications · BlackStory Archive',
+    points: [
+      'Viral graphics often overclaim famous Black patents ("Henry Sampson invented the cell phone," "Garrett Morgan invented the traffic light"), handing critics an easy debunk.',
+      'The primary USPTO record is extraordinary on its own terms: Norbert Rillieux patented multiple-effect sugar evaporation (US 3,237, 1843); Garrett A. Morgan patented the safety breathing hood (US 1,090,936, 1914) and three-position warning traffic signal (US 1,475,024, 1923); Frederick M. Jones patented truck refrigeration (US 2,303,857, 1942).',
+      'Modern electronics patents also name real co-inventors: James E. West and Gerhard M. Sessler co-patented the foil electret microphone (US 3,118,022, 1964); Henry T. Sampson and George H. Miley co-patented the gamma-electric nuclear radiation cell (US 3,591,860, 1971); Mark E. Dean and Dennis L. Moeller co-patented the IBM PC bus controller (US 4,528,626, 1985).',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Exaggerating a patent claim or dropping a co-inventor weakens credibility when someone checks the USPTO filing. Stating exactly what the patent claims honors the true engineering achievement.',
+    questions: [
+      'Why does citing the exact USPTO patent number and specification make Black STEM history stronger in classrooms?',
+      'Which documented Black patent in the archive affects daily life in ways most people never realize?',
+    ],
+    relatedRoute: '/entity/inv_dean_isa_bus_controller',
+    relatedRouteLabel: 'Open Mark Dean patent record',
+  },
+  {
+    id: 'brief-black-press-networks',
+    topic: 'myths',
+    tag: 'MEDIA & INFRASTRUCTURE',
+    icon: 'publication',
+    title: 'The Black Press & Travel Networks: Defender to Green Book',
+    readTime: '2 min brief',
+    leadStat: '1875 to 1966',
+    leadStatLabel:
+      'Nine decades of Black-owned newspapers and travel guides documented in the archive, from the Savannah Tribune (1875) to the final Green Book (1966)',
+    statSource: 'Library of Congress Chronicling America · NYPL Schomburg Center',
+    points: [
+      'Independent Black newspapers built national information networks across Jim Crow: the Savannah Tribune (1875), Richmond Planet (1883), Indianapolis Recorder (1897), Chicago Defender (1905), and Jackson Advocate (1939).',
+      'Robert S. Abbott’s Chicago Defender launched with 300 copies and used Pullman porters to carry papers south, publishing Northern job listings, train timetables, and editorials that helped coordinate Great Migration routes.',
+      'Beginning in Harlem in 1936, postal worker Victor Hugo Green published The Negro Motorist Green Book for thirty years (through 1966), mapping Black-friendly hotels, restaurants, barbershops, and gas stations coast to coast.',
+    ],
+    wherePeopleTalkPastEachOther:
+      'Jim Crow history is often told solely through restrictions imposed from outside. Tracing the Black press, Pullman porters, banks, and Green Book businesses reveals the parallel civic and commercial infrastructure Black communities built to navigate and change the country.',
+    questions: [
+      'How did Pullman porters connect Black-owned Northern newspapers with Southern towns where those papers were restricted?',
+      'What local Green Book businesses or historic Black newspapers operated in your state?',
+    ],
+    relatedRoute: '/entity/ent_green_book_001',
+    relatedRouteLabel: 'Open Green Book record',
   },
 ];
 
