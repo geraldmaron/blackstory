@@ -117,7 +117,11 @@ export function StoryTopicPills({
           if (!slug) return null;
           return (
             <li key={`${slug}-${label}`}>
-              <Link href={`/topics/${slug}`} className={pillClass} prefetch={false}>
+              <Link
+                href={`/stories?tag=${encodeURIComponent(slug)}`}
+                className={pillClass}
+                prefetch={false}
+              >
                 {label}
               </Link>
             </li>

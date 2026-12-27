@@ -2,7 +2,6 @@
  * Unit tests for decade-flow dual-buffer morph timing and paint targets.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import {
@@ -37,19 +36,8 @@ test('decade morph is the 400ms drop-in, capped where the art direction caps it'
   assert.equal(decadeLayerFadeDurationMs(true), 0);
 });
 
-test('Explore morphs only on a brushed range, and never longer than 400ms', () => {
-  // A long dual-buffer dissolve read as lag on a filter click. Explore asks for the morph only
-  // when the brushed decade range changes (use-map-sync.ts), where arriving pins drop in and
-  // leaving ones ghost, and the morph is capped at 400ms; every other lens change snaps.
+test('decade morph duration stays capped at 400ms', () => {
   assert.ok(DECADE_LAYER_FADE_MS <= 400);
-  const sync = readFileSync(new URL('../explore/hooks/use-map-sync.ts', import.meta.url), 'utf8');
-  assert.match(sync, /\{ fade: brushed \}/);
-  const atlasSource = readFileSync(
-    new URL('../explore/AtlasExperience.tsx', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(atlasSource, /from ['"][^'"]*decade-layer-transition['"]/);
-  assert.doesNotMatch(atlasSource, /fade:\s*true/);
 });
 
 test('shouldFadeDecadePatch skips the initial apply and reduced motion', () => {

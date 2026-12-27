@@ -1,6 +1,8 @@
 /**
  * Shareable URL state for Lives Across the Decades.
- * The guided reader is `/lives`; this state belongs to the decade × area evidence appendix.
+ * Lives lives at one canonical route (`/lives`), with the decade x region evidence appendix
+ * addressed via hash (`#appendix` or `#appendix?area=...&decade=...&race=...`) so query
+ * normalization on `/lives` never triggers a second redirect hop or fragments the page cache.
  * Every group stays on screen; `race` only changes emphasis. Unknown values fall back to defaults.
  */
 import {
@@ -18,6 +20,12 @@ export type LivesViewState = {
   readonly decade: LivesDecade;
 };
 
+export type LivesAppendixHashState = {
+  readonly open: boolean;
+  readonly areaSlug: string;
+  readonly view: LivesViewState;
+};
+
 export const DEFAULT_LIVES_VIEW: LivesViewState = {
   race: 'black',
   // The latest decade, so the appendix opens on a published finding, not on an absence.
@@ -27,7 +35,11 @@ export const DEFAULT_LIVES_VIEW: LivesViewState = {
 /** Immersive Lives room. Data Act II still deep-links with `#lives` into a compact entry. */
 export const LIVES_CANONICAL_PATH = '/lives';
 
-export const LIVES_EXPLORER_PATH = '/lives/explorer';
+/** Fragment anchor for the consolidated evidence appendix tab on `/lives`. */
+export const LIVES_APPENDIX_HASH = 'appendix';
+
+/** Canonical appendix href on `/lives` (replaces the retired `/lives/explorer` route). */
+export const LIVES_EXPLORER_PATH = `${LIVES_CANONICAL_PATH}#${LIVES_APPENDIX_HASH}`;
 
 export const LIVES_DATA_ENTRY_PATH = '/data';
 
@@ -60,7 +72,7 @@ export function buildLivesSearchParams(state: LivesViewState): string {
   return params.toString();
 }
 
-/** Decade × area evidence href. */
+/** Decade x area evidence appendix href on `/lives` using the `#appendix` fragment. */
 export function buildLivesHref(areaSlug: string, state: LivesViewState): string {
   const params = new URLSearchParams();
   if (areaSlug !== LIVES_NATIONAL.slug) params.set('area', areaSlug);
@@ -68,6 +80,41 @@ export function buildLivesHref(areaSlug: string, state: LivesViewState): string 
   if (state.decade !== DEFAULT_LIVES_VIEW.decade) params.set('decade', String(state.decade));
   const query = params.toString();
   return query ? `${LIVES_EXPLORER_PATH}?${query}` : LIVES_EXPLORER_PATH;
+}
+
+/** Parse a `#appendix`, `#appendix-<region>`, `#appendix?...`, or `#L-0x` hash on `/lives`. */
+export function parseLivesAppendixHash(hash: string): LivesAppendixHashState {
+  const trimmed = hash.replace(/^#/, '').trim();
+  if (!trimmed) {
+    return { open: false, areaSlug: LIVES_NATIONAL.slug, view: DEFAULT_LIVES_VIEW };
+  }
+  if (/^L-0[1-3]$/.test(trimmed)) {
+    return { open: true, areaSlug: LIVES_NATIONAL.slug, view: DEFAULT_LIVES_VIEW };
+  }
+  if (trimmed === LIVES_APPENDIX_HASH) {
+    return { open: true, areaSlug: LIVES_NATIONAL.slug, view: DEFAULT_LIVES_VIEW };
+  }
+  if (trimmed.startsWith(`${LIVES_APPENDIX_HASH}?`)) {
+    const params = new URLSearchParams(trimmed.slice(LIVES_APPENDIX_HASH.length + 1));
+    const bag: Record<string, string> = {};
+    for (const [key, value] of params.entries()) {
+      if (!(key in bag)) bag[key] = value;
+    }
+    return {
+      open: true,
+      areaSlug: parseLivesAreaSlug(bag),
+      view: parseLivesSearchParams(bag),
+    };
+  }
+  if (trimmed.startsWith(`${LIVES_APPENDIX_HASH}-`)) {
+    const candidate = trimmed.slice(LIVES_APPENDIX_HASH.length + 1);
+    return {
+      open: true,
+      areaSlug: parseLivesAreaSlug({ area: candidate }),
+      view: DEFAULT_LIVES_VIEW,
+    };
+  }
+  return { open: false, areaSlug: LIVES_NATIONAL.slug, view: DEFAULT_LIVES_VIEW };
 }
 
 /** Compact Data Act II entry that still scrolls to `#lives`. */

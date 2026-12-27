@@ -203,7 +203,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
                     {profile.expertiseTags.map((tag) => (
                       <li key={tag.slug}>
                         <Link
-                          href={`/topics/${tag.slug}`}
+                          href={`/stories?tag=${encodeURIComponent(tag.slug)}`}
                           className="bs-tag-pill bs-tag-pill--dark"
                           prefetch={false}
                         >

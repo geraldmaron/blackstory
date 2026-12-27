@@ -284,16 +284,6 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
                     </Link>
                   );
                 })}
-                {activeTagSlug ? (
-                  <Link
-                    href={`/topics/${activeTagSlug}`}
-                    prefetch={false}
-                    className="bs-btn bs-btn--sm bs-btn--light"
-                    style={{ marginLeft: 'auto' }}
-                  >
-                    View full topic hub
-                  </Link>
-                ) : null}
               </nav>
             ) : null}
 

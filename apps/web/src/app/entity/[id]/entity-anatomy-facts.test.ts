@@ -17,7 +17,7 @@ test('buildEntityAnatomyInputs links resolvable decades to the Lives evidence ap
   const inputs = buildEntityAnatomyInputs(entity, undefined);
   assert.notEqual(inputs.eraLabel, 'Undated');
   if (inputs.eraHref) {
-    assert.match(inputs.eraHref, /^\/lives\/explorer(\?decade=\d+)?$/);
+    assert.match(inputs.eraHref, /^\/lives#appendix(\?decade=\d+)?$/);
   }
 });
 

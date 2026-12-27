@@ -1870,7 +1870,7 @@ export function DataConditionsExplorer({
 
             <div className="bs-dx__insp-col bs-dx__insp-links">
               <h4 className="bs-dx__subhead">Connected surfaces</h4>
-              <Link href="/records">Browse archive records</Link>
+              <Link href="/archive">Browse archive records</Link>
               <Link href="/law">Open Law &amp; Rights</Link>
               <Link href="/lives">Open Lives across decades</Link>
               <Link href="/sources#data-agencies">Inspect agency sources</Link>

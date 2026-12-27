@@ -49,12 +49,19 @@ describe('surface class resolution', () => {
     for (const path of ['/archive', '/archive?view=map', '/archive?view=timeline&kind=people']) {
       assert.equal(surfaceClassFor(path), 'reading', path);
     }
-    // The 4a addresses keep their pages for the one-line rollback, and stay out of every list.
+    // Legacy Archive addresses redirect permanently and stay out of every menu/sitemap list.
     for (const path of ['/explore', '/explore?state=DC', '/records']) {
       assert.equal(surfaceClassFor(path), 'reading', path);
       assert.ok(!CLASSIFIED_PATHS.includes(path.split('?')[0]!), path);
     }
     assert.equal(surfaceClassFor('/collections'), null);
+  });
+
+  it('no longer classifies retired /topics/* or /lives/* child routes as reading surfaces', () => {
+    assert.equal(surfaceClassFor('/lives'), 'reading');
+    assert.equal(surfaceClassFor('/lives/explorer'), 'utility');
+    assert.equal(surfaceClassFor('/lives/deep-south'), 'utility');
+    assert.equal(surfaceClassFor('/topics/civil-rights'), 'utility');
   });
 
   it('separates a catalog index from its record pages', () => {

@@ -3,7 +3,6 @@
  * Consumed by `app/sitemap.xml/route.ts`; keeps release-scoped routing logic testable.
  */
 import type { MetadataRoute } from 'next';
-import { ARCHIVE_REDIRECTS_ENABLED } from '../redirects/archive-redirects.mjs';
 import { crawlableDestinations } from '../nav/destination-registry';
 import { canStandHere } from '../place/public-place-path';
 import { publicRecordHref, placeSlugCollisionCounts } from '../place/place-slug';
@@ -37,10 +36,6 @@ export type BuildSitemapOptions = {
   readonly extraPaths?: readonly string[];
 };
 
-const ARCHIVE_PATHS_BEFORE: Readonly<Record<string, string>> = {
-  '/archive': '/records',
-};
-
 /**
  * The static routes, derived from the destination registry rather than restated here (SP-19).
  *
@@ -55,11 +50,7 @@ function staticRoutes(): readonly {
   readonly priority: number;
 }[] {
   return crawlableDestinations().map((destination) => ({
-    // With the phase 4b redirects switched off, the Archive's 4a addresses are the canonical
-    // ones again, so they are the ones listed.
-    path: ARCHIVE_REDIRECTS_ENABLED
-      ? destination.path
-      : (ARCHIVE_PATHS_BEFORE[destination.path] ?? destination.path),
+    path: destination.path,
     changeFrequency: destination.crawl?.changeFrequency,
     priority: destination.crawl?.priority ?? 0.5,
   }));
@@ -163,6 +154,10 @@ export function buildPublicSitemapEntries(
   for (const path of options.extraPaths ?? []) {
     const trimmed = path.trim();
     if (trimmed.length === 0) continue;
+    // Retired topic hubs and consolidated Lives sub-routes permanently 308; never list them.
+    if (trimmed === '/topics' || trimmed.startsWith('/topics/') || trimmed.startsWith('/lives/')) {
+      continue;
+    }
     const url = toAbsolute(siteUrl, trimmed);
     if (seenExtra.has(url)) continue;
     seenExtra.add(url);

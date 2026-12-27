@@ -1,15 +1,19 @@
 /**
- * `/lives`: ground-up Archive Paper decade exhibit for Lives across the decades.
+ * `/lives`: single consolidated Archive Paper surface for Lives across the decades, combining
+ * the milestone-led guided reader and the regional/decade evidence appendix (`#appendix`).
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClockRotateLeft } from '@fortawesome/free-solid-svg-icons';
-import { LIVES_NATIONAL, LIVES_REGIONS } from '@repo/domain/statistics/lives';
-import { buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
+import { LIVES_AREAS, LIVES_NATIONAL, LIVES_REGIONS } from '@repo/domain/statistics/lives';
+import { absolutePublicUrl, buildStaticPageMetadata } from '../../lib/seo/metadata-builders';
 import { emptyLivesAreaBundle, loadLivesAreaView } from '../../lib/lives/lives-source';
-import { LIVES_EXPLORER_PATH, type RawLivesSearchParams } from '../../lib/lives/lives-url-state';
+import {
+  DEFAULT_LIVES_VIEW,
+  buildLivesHref,
+  type RawLivesSearchParams,
+} from '../../lib/lives/lives-url-state';
 import { parseLivesMilestone } from '../../lib/lives/lives-milestones';
 import { LivesSourceNotice } from '../../components/lives/LivesSourceNotice';
 import { LivesMilestoneExperience } from '../../components/lives/LivesMilestoneExperience';
@@ -19,6 +23,7 @@ import {
   mapLivesNarrativesToEras,
   renumberLivesNarrativeReferences,
 } from '../../lib/lives/lives-narratives';
+import { LivesFolioTabs, type LivesAreaEntry } from './LivesFolioTabs';
 import './lives.css';
 
 void React;
@@ -39,13 +44,27 @@ export default async function LivesIndexPage({
 }) {
   const raw = await searchParams;
   const milestone = parseLivesMilestone(raw.milestone);
-  const loaded = await loadLivesAreaView(LIVES_NATIONAL.slug);
-  const bundle = loaded?.bundle ?? emptyLivesAreaBundle(LIVES_NATIONAL);
-  const mapping = mapLivesNarrativesToEras(
-    await resolveStoryCollection(livesNarrativeSeriesId(milestone.key)),
-  );
+  const [loadedAreas, storyCollection] = await Promise.all([
+    Promise.all(LIVES_AREAS.map((area) => loadLivesAreaView(area.slug))),
+    resolveStoryCollection(livesNarrativeSeriesId(milestone.key)),
+  ]);
+
+  const areas: LivesAreaEntry[] = LIVES_AREAS.map((area, index) => {
+    const loaded = loadedAreas[index];
+    return {
+      slug: area.slug,
+      bundle: loaded?.bundle ?? emptyLivesAreaBundle(area),
+      source: loaded?.source ?? 'unreadable',
+    };
+  });
+  const national = areas.find((entry) => entry.slug === LIVES_NATIONAL.slug) ?? areas[0]!;
+  const mapping = mapLivesNarrativesToEras(storyCollection);
   for (const problem of mapping.problems) console.warn(`[lives] narrative: ${problem}`);
   const narratives = renumberLivesNarrativeReferences(mapping.byEraId);
+  const frame = {
+    origin: absolutePublicUrl('/').replace(/\/$/, ''),
+    accessed: new Date().toISOString(),
+  };
 
   return (
     <main id="main" className="bs-surface bs-surface--obsidian">
@@ -69,15 +88,14 @@ export default async function LivesIndexPage({
             style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 22 }}
           >
             {LIVES_REGIONS.map((region) => (
-              <Link
+              <a
                 key={region.slug}
                 className="bs-btn bs-btn--sm"
-                href={`${LIVES_EXPLORER_PATH}?area=${region.slug}`}
-                prefetch={false}
+                href={buildLivesHref(region.slug, DEFAULT_LIVES_VIEW)}
                 title={region.summary}
               >
                 {region.name}
-              </Link>
+              </a>
             ))}
           </nav>
         </div>
@@ -86,15 +104,23 @@ export default async function LivesIndexPage({
       <div className="bs-folio">
         <div className="bs-folio__layout bs-folio__layout--wide">
           <div>
-            <LivesSourceNotice
-              source={loaded?.source ?? 'unreadable'}
-              areaName={bundle.areaName}
-              retryHref="/lives"
-            />
-            <LivesMilestoneExperience
-              bundle={bundle}
-              milestone={milestone}
-              narratives={narratives}
+            <LivesFolioTabs
+              areas={areas}
+              frame={frame}
+              readerSlot={
+                <>
+                  <LivesSourceNotice
+                    source={national.source}
+                    areaName={national.bundle.areaName}
+                    retryHref="/lives"
+                  />
+                  <LivesMilestoneExperience
+                    bundle={national.bundle}
+                    milestone={milestone}
+                    narratives={narratives}
+                  />
+                </>
+              }
             />
           </div>
         </div>

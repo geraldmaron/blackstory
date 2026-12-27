@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const mapStage = read('../../components/map-stage/MapStage.tsx');
 const mapControlsCss = read('../../components/map-experience/map-controls.css');
-const atlasCss = read('./explore.css');
 const columnCss = read('../../components/map-experience/explore-column.css');
 const shellCss = read('../shell.css');
 
@@ -35,7 +34,7 @@ test('the map controls slide by transform, never by animating an inset', () => {
   assert.doesNotMatch(mapControlsCss, /transition:[^;]*\b(right|bottom)\b/);
   assert.match(mapControlsCss, /transition:\s*transform/);
   assert.doesNotMatch(
-    mapControlsCss + atlasCss,
+    mapControlsCss,
     /\.ds-atlas\[data-sheet-open='true'\] \.ds-map-controls\s*\{[^}]*\bbottom:/s,
   );
 });

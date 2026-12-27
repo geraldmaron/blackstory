@@ -73,14 +73,13 @@ test('the rules stand as facts: no section opener describes the page', () => {
   for (const value of allCopy) assert.doesNotMatch(value, /rules hold for every figure/i);
 });
 
-test('lives is an immersive room; Data Act II is a compact door into it', () => {
+test('lives is one consolidated room; Data Act II is a compact door into it', () => {
   const livesIndex = readFileSync(join(here, '../lives/page.tsx'), 'utf8');
-  const livesRegion = readFileSync(join(here, '../lives/[region]/page.tsx'), 'utf8');
-  const livesExplorer = readFileSync(join(here, '../lives/explorer/page.tsx'), 'utf8');
+  const livesTabs = readFileSync(join(here, '../lives/LivesFolioTabs.tsx'), 'utf8');
   assert.match(livesIndex, /LivesMilestoneExperience/);
+  assert.match(livesIndex, /LivesFolioTabs/);
   assert.doesNotMatch(livesIndex, /permanentRedirect/);
-  assert.match(livesRegion, /permanentRedirect/);
-  assert.match(livesExplorer, /LivesTimeline/);
+  assert.match(livesTabs, /LivesDecadePanel/);
   assert.match(sectionsSource, /Open Lives/);
   assert.doesNotMatch(sectionsSource, /LivesAreaNav/);
 });

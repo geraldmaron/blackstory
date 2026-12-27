@@ -1,5 +1,5 @@
 /**
- * Lives: the guided reader (`/lives`) and the evidence appendix (`/lives/explorer`).
+ * Lives: the guided reader and consolidated evidence appendix (`#appendix`) on `/lives`.
  *
  * The figures inside both are drawn by `components/data/data-charts.css`, which DataChartFrame
  * imports itself. This sheet lays out the instruments around them: the question picker, the era
@@ -1420,7 +1420,82 @@ details[open] > summary > .lives-caret {
   color: var(--ds-ink-muted);
 }
 
-/* —— /lives/explorer: one control row, one result panel ————————————————————— */
+/* —— /lives folio tabs: Guided reader + Evidence appendix ——————————————————— */
+.lives-folio-tabs {
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+.lives-folio-tabs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  border-bottom: var(--ds-border-width) solid var(--ds-rule);
+}
+
+.lives-folio-tabs__tab {
+  position: relative;
+  min-height: 2.75rem;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lives-folio-tabs__tab:hover {
+  color: var(--ds-ink);
+}
+
+.lives-folio-tabs__tab[aria-selected='true'] {
+  color: var(--ds-ink);
+  border-bottom-color: var(--ds-accent);
+}
+
+.lives-folio-tabs__tab:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.lives-folio-tabs__appendix {
+  display: grid;
+  gap: var(--ds-space-8);
+  scroll-margin-top: calc(var(--ds-island-clearance, 56px) + var(--ds-space-6));
+}
+
+.lives-folio-tabs__appendix[hidden],
+.lives-folio-tabs [role='tabpanel'][hidden] {
+  display: none;
+}
+
+.lives-folio-tabs__intro {
+  display: grid;
+  gap: var(--ds-space-2);
+  max-width: 44rem;
+}
+
+.lives-folio-tabs__title {
+  margin: 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-headline);
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+
+.lives-folio-tabs__dek {
+  margin: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body);
+  line-height: var(--ds-leading-body);
+  color: var(--ds-ink-muted);
+}
+
+/* —— Appendix instrument: one control row, one result panel ————————————————— */
 .lives-toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -8,7 +8,7 @@
  * the list would not read without JavaScript.
  */
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { archiveMapHref } from '../../lib/redirects/archive-routing';
 import { ListView, listMetadata, type ArchiveParams } from './list-view';
 
@@ -31,6 +31,6 @@ export async function generateMetadata({ searchParams }: ArchivePageProps): Prom
 export default async function ArchivePage({ searchParams }: ArchivePageProps) {
   const params = await searchParams;
   const list = mapAsList(params);
-  if (list) redirect(list);
+  if (list) permanentRedirect(list);
   return <ListView params={params} />;
 }

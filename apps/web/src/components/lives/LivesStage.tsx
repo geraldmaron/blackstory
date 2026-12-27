@@ -11,7 +11,7 @@ import { LIVES_REGIONS } from '@repo/domain/statistics/lives';
 import { watchBand } from '../night/NightHold';
 import { StateShapes } from '../night/StateShapes';
 import { useNightStage } from '../night/NightStage';
-import { LIVES_EXPLORER_PATH } from '../../lib/lives/lives-url-state';
+import { DEFAULT_LIVES_VIEW, buildLivesHref } from '../../lib/lives/lives-url-state';
 
 /** The scrubber says which era it shows: a window event carrying the era id (`1900-1930`). */
 export const LIVES_ERA_EVENT = 'lives:era';
@@ -128,7 +128,7 @@ export function LivesStage({
             code: POSTAL_BY_FIPS[fips] ?? fips,
             tip: region.name,
             step: region.slug === area ? 2 : 0,
-            href: `${LIVES_EXPLORER_PATH}?area=${region.slug}`,
+            href: buildLivesHref(region.slug, DEFAULT_LIVES_VIEW),
             chosen: region.slug === area,
             group: region.slug,
           })),

@@ -22,7 +22,11 @@ import {
   type LivesLens,
 } from '@repo/domain/statistics/lives';
 import { describeLivesCell, formatLivesPercent } from '../../lib/lives/lives-format';
-import { buildLivesHref, type LivesViewState } from '../../lib/lives/lives-url-state';
+import {
+  LIVES_CANONICAL_PATH,
+  buildLivesHref,
+  type LivesViewState,
+} from '../../lib/lives/lives-url-state';
 import { FigureBody } from '../data/figures/FigureBody';
 import {
   FIGURE_VIEWS,
@@ -56,6 +60,8 @@ export type LivesFigureFrame = {
   readonly origin: string;
   /** ISO date of the server render. */
   readonly accessed: string;
+  /** Toggle Plain and Numbers in place (without a query string round trip). */
+  readonly inPlace?: boolean;
 };
 
 /** A cell as the table prints it: the value, then its margin, coverage or the reason it is absent. */
@@ -79,10 +85,13 @@ function LivesFigure({
   readonly headingLevel: 2 | 3;
 }) {
   const page = buildLivesHref(frame.areaSlug, frame.state);
+  const inPlace = frame.inPlace ?? true;
   const href = (view: FigureView) => {
+    if (page.includes('#')) return `${LIVES_CANONICAL_PATH}#${id}`;
     const param = figureViewsParam(frame.views, id, view);
     return `${page}${param ? `${page.includes('?') ? '&' : '?'}view=${param}` : ''}#${id}`;
   };
+  const citeUrl = page.includes('#') ? `${frame.origin}${page}` : `${frame.origin}${page}#${id}`;
   return (
     <FigureBody
       id={id}
@@ -94,9 +103,10 @@ function LivesFigure({
           string
         >
       }
-      citeUrl={`${frame.origin}${page}#${id}`}
+      citeUrl={citeUrl}
       accessed={frame.accessed}
       headingLevel={headingLevel}
+      inPlace={inPlace}
     />
   );
 }

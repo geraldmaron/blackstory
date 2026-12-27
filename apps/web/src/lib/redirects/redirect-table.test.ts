@@ -14,9 +14,12 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { mapHistoryQueryToRecordsHref, decadeParamToEra } from './history-href';
+import { legacyArchiveRedirect } from './archive-routing';
 import { redirectsForNextConfig } from './next-config-redirects.mjs';
 import { THEME_CHAPTER_SLUGS } from './theme-alias-table.mjs';
 import { mapSearchQueryToRecordsHref } from '../search/search-href';
+import { needsQueryNormalizationRedirect } from '../runtime-hardening/query-normalization';
+import { EXHIBIT_MEDIA } from '../exhibit-media';
 import { LEGACY_ALIASES, canonicalPathForLegacy } from '@repo/public-contracts/destinations';
 
 const RULES = redirectsForNextConfig();
@@ -27,13 +30,13 @@ function patternPrefix(source: string): string {
   return cut === -1 ? source : source.slice(0, cut);
 }
 
-/** The path part of a destination, without the query string a transform route would add. */
+/** The path part of a destination, without any query string or hash fragment. */
 function destinationPath(destination: string): string {
-  const [path] = destination.split('?');
+  const [path] = destination.split(/[?#]/);
   return path ?? destination;
 }
 
-/** True when `path` is matched by `source`, treating `/:path*` as a prefix wildcard. */
+/** True when `path` is matched by `source`, treating `/:path*` as multi-segment and `/:param` as single-segment. */
 function matches(source: string, path: string): boolean {
   if (source.endsWith('/:path*')) {
     const prefix = patternPrefix(source);
@@ -41,7 +44,9 @@ function matches(source: string, path: string): boolean {
   }
   if (source.includes('/:')) {
     const prefix = patternPrefix(source);
-    return path.startsWith(`${prefix}/`) && path.slice(prefix.length + 1).length > 0;
+    if (!path.startsWith(`${prefix}/`)) return false;
+    const rest = path.slice(prefix.length + 1);
+    return rest.length > 0 && !rest.includes('/');
   }
   return source === path;
 }
@@ -71,21 +76,10 @@ test('no redirect destination is itself the source of another rule', () => {
   }
 });
 
-test('a rule onto /archive is temporary; every other config rule is permanent', () => {
-  // Phase 4b (docs/ui/archive-url-contract.md, 10.4): the Archive's redirects stay temporary
-  // until the owner has watched production search and traffic. Everything else is a settled fold.
+test('every config redirect rule is permanent (308)', () => {
   for (const rule of RULES) {
-    const ontoArchive = destinationPath(rule.destination) === '/archive';
-    assert.equal(
-      rule.permanent,
-      !ontoArchive,
-      `${rule.source} must be ${ontoArchive ? 'temporary' : 'permanent'}`,
-    );
+    assert.equal(rule.permanent, true, `${rule.source} must be permanent (308)`);
   }
-  assert.deepEqual(
-    RULES.filter((rule) => !rule.permanent).map((rule) => rule.source),
-    ['/facts', '/facts/:path*', '/library', '/rooms', '/inventions'],
-  );
 });
 
 test('specific rules precede the catch-all for their family', () => {
@@ -96,6 +90,14 @@ test('specific rules precede the catch-all for their family', () => {
   assert.ok(
     indexOfSource('/chapters/mosaic-credits') < indexOfSource('/chapters/:slug'),
     'the mosaic-credits rule must win over the /chapters slug rule',
+  );
+  assert.ok(
+    indexOfSource('/topics/:slug') < indexOfSource('/topics/:path*'),
+    'the /topics/:slug rule must win over the /topics catch-all',
+  );
+  assert.ok(
+    indexOfSource('/lives/explorer') < indexOfSource('/lives/:region'),
+    'the /lives/explorer rule must win over /lives/:region',
   );
   for (const themeId of Object.keys(THEME_CHAPTER_SLUGS)) {
     assert.ok(
@@ -137,7 +139,12 @@ test('every folded path reaches its surface in exactly one hop', () => {
     ['/themes/wealth_gap', '/stories/the-gap-that-never-closed'],
     ['/themes/unknown-theme', '/stories'],
     ['/topics', '/stories'],
-    ['/topics/anything', '/stories'],
+    ['/topics/civil-rights', '/stories'],
+    ['/topics/deep/nested', '/stories'],
+    ['/exhibits', '/data'],
+    ['/exhibits/great-migration', '/data'],
+    ['/lives/explorer', '/lives'],
+    ['/lives/deep-south', '/lives'],
     ['/myths', '/stories'],
     ['/myths/anything', '/stories'],
     ['/legal', '/law'],
@@ -149,6 +156,48 @@ test('every folded path reaches its surface in exactly one hop', () => {
     assert.equal(final, to, `${from} should resolve to ${to}`);
     assert.equal(hops, 1, `${from} should take exactly one hop, took ${hops}`);
   }
+});
+
+test('/topics/:slug maps directly to /stories?tag=:slug without triggering query normalization', () => {
+  const slugRule = RULES.find((entry) => entry.source === '/topics/:slug');
+  assert.equal(slugRule?.destination, '/stories?tag=:slug');
+  assert.equal(slugRule?.permanent, true);
+  assert.equal(
+    needsQueryNormalizationRedirect(new URL('/stories?tag=civil-rights', 'https://blackstory.app')),
+    false,
+  );
+});
+
+test('/exhibits redirects to /data#exhibits without capturing shipped static exhibit stills', () => {
+  const bare = RULES.find((entry) => entry.source === '/exhibits');
+  const slug = RULES.find((entry) => entry.source === '/exhibits/:slug');
+  assert.equal(bare?.destination, '/data#exhibits');
+  assert.equal(slug?.destination, '/data#exhibits');
+  assert.equal(
+    RULES.some((entry) => entry.source === '/exhibits/:path*'),
+    false,
+    '/exhibits/:path* would redirect static WebP stills under public/exhibits/',
+  );
+  for (const mediaPath of EXHIBIT_MEDIA) {
+    assert.equal(
+      RULES.some((rule) => matches(rule.source, mediaPath)),
+      false,
+      `${mediaPath} must serve static bytes instead of matching a redirect rule`,
+    );
+  }
+});
+
+test('/lives/explorer and /lives/:region permanently redirect to /lives#appendix in one hop', () => {
+  const explorer = RULES.find((entry) => entry.source === '/lives/explorer');
+  const region = RULES.find((entry) => entry.source === '/lives/:region');
+  assert.equal(explorer?.destination, '/lives#appendix');
+  assert.equal(region?.destination, '/lives#appendix');
+  assert.equal(explorer?.permanent, true);
+  assert.equal(region?.permanent, true);
+  assert.equal(
+    needsQueryNormalizationRedirect(new URL('/lives#appendix', 'https://blackstory.app')),
+    false,
+  );
 });
 
 test('/legal keeps its slug rather than dumping every statute on the index', () => {
@@ -271,12 +320,28 @@ test('decadeParamToEra rejects anything that is not a decade boundary', () => {
 test('no rule redirects away from a route that still has a page', () => {
   const appDir = fileURLToPath(new URL('../../app/', import.meta.url));
   for (const rule of RULES) {
-    const literal = patternPrefix(rule.source);
-    const pageDir = literal === '/' ? appDir : `${appDir}${literal.slice(1)}/`;
+    // Only check literal route directories when the rule itself matches that bare path.
+    // A child rule like `/lives/:region` redirects child segments without conflicting with `/lives/page.tsx`.
+    const isWildcardOnly = rule.source.includes('/:');
+    if (isWildcardOnly) {
+      const literal = patternPrefix(rule.source);
+      if (rule.source.endsWith('/:path*')) {
+        // Check literal directory only if there is no live parent surface intentionally kept.
+        const pageDir = literal === '/' ? appDir : `${appDir}${literal.slice(1)}/`;
+        for (const page of ['page.tsx', 'page.ts', 'route.ts']) {
+          assert.ok(
+            !existsSync(`${pageDir}${page}`),
+            `${rule.source} → ${rule.destination} redirects away from a live route (${literal}/${page})`,
+          );
+        }
+      }
+      continue;
+    }
+    const pageDir = rule.source === '/' ? appDir : `${appDir}${rule.source.slice(1)}/`;
     for (const page of ['page.tsx', 'page.ts', 'route.ts']) {
       assert.ok(
         !existsSync(`${pageDir}${page}`),
-        `${rule.source} → ${rule.destination} redirects away from a live route (${literal}/${page}); a browser that follows a permanent redirect keeps it after the route returns`,
+        `${rule.source} → ${rule.destination} redirects away from a live route (${rule.source}/${page}); a browser that follows a permanent redirect keeps it after the route returns`,
       );
     }
   }
@@ -288,26 +353,29 @@ const WEB_ARCHIVE_ADDRESS: Readonly<Record<string, string>> = {
   '/collections': '/archive',
 };
 
-test('every legacy alias in the semantic catalog is honored by the redirect table', () => {
-  // The catalog is the shared statement of what an old address means; this table is the web
-  // mechanism that honors it. Native honors the same catalog through deep-link normalization.
-  // Without this test the two can disagree, which is how `/myths` spent months resolving to
-  // Methodology on the site while the product model said it was a Story.
+test('every legacy alias in the semantic catalog is honored by the redirect table or proxy', () => {
+  // The catalog is the shared statement of what an old address means; the config redirect table
+  // and `legacyArchiveRedirect` in `proxy.ts` are the web mechanisms that honor it in one 308 hop.
   for (const alias of LEGACY_ALIASES) {
     const { final, hops } = resolve(alias.from);
     if (hops === 0) {
-      // `/history` and `/search` deliberately have no config rule: both carry a query value a
-      // config rule cannot read (`decade` becomes `era`, and `q` has to survive), so the
-      // filesystem route runs and does the transform. `/how-it-works` and `/apparatus` are the
-      // same shape: `?s=` must map to different rooms, which a static rule cannot do.
+      const proxyTarget = legacyArchiveRedirect(new URL(alias.from, 'https://blackstory.app'));
+      if (proxyTarget !== null) {
+        assert.equal(
+          destinationPath(proxyTarget),
+          alias.to,
+          `${alias.from} proxy redirect should land on ${alias.to}`,
+        );
+        continue;
+      }
+      // `/how-it-works` and `/apparatus` inspect `?s=` to route into different rooms, so their
+      // thin filesystem routes handle the permanent redirect.
       assert.ok(
-        ['/history', '/search', '/how-it-works', '/apparatus'].includes(alias.from),
-        `${alias.from} is a catalog alias with no redirect rule`,
+        ['/how-it-works', '/apparatus'].includes(alias.from),
+        `${alias.from} is a catalog alias with no config or proxy redirect rule`,
       );
       continue;
     }
-    // The catalog is also the app's and still names the Archive's 4a addresses; on the web they
-    // are one hop further on, so the table lands on `/archive` directly.
     const to = WEB_ARCHIVE_ADDRESS[alias.to] ?? alias.to;
     assert.equal(final, to, `${alias.from} should resolve to ${to}`);
     assert.equal(hops, 1, `${alias.from} should take exactly one hop, took ${hops}`);
@@ -325,11 +393,9 @@ test('no redirect destination is itself a legacy alias', () => {
   }
 });
 
-test('the value-transform routes still resolve to Records', () => {
-  // Asserted here rather than left implicit above: these two are the reason the table is not
-  // simply generated from the catalog.
-  assert.equal(canonicalPathForLegacy('/history'), '/records');
-  assert.equal(canonicalPathForLegacy('/search'), '/records');
+test('the value-transform routes resolve to Archive in the semantic catalog', () => {
+  assert.equal(canonicalPathForLegacy('/history'), '/archive');
+  assert.equal(canonicalPathForLegacy('/search'), '/archive');
 });
 
 test('legacy search and history retain supported collection narrowing and bibliography order', () => {
