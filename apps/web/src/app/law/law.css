@@ -53,6 +53,9 @@
 }
 
 .ds-law-lines__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-family: var(--ds-font-display);
   font-weight: 700;
 }

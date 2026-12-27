@@ -43,18 +43,47 @@
     line-height: 1.4;
   }
 
-  /* Single-row scrollable collection strip on phones instead of wrapping 5 chips across 3 rows. */
-  .ds-archive-head__lenses {
+  /* Single-row scrollable collection strip on phones with a subtle right-edge fade cue and
+     trailing clearance so chips never hard-clip mid-word without affordance. */
+  .ds-archive-head .ds-archive-head__lenses,
+  main.ds-records .ds-archive-head .ds-archive-head__lenses {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     gap: var(--ds-space-2);
     padding-bottom: var(--ds-space-1);
+    padding-inline-end: var(--ds-space-12);
+    scroll-padding-inline-end: var(--ds-space-12);
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--ds-fixed-ink) 0%,
+      var(--ds-fixed-ink) calc(100% - var(--ds-space-10)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-fixed-ink) 0%,
+      var(--ds-fixed-ink) calc(100% - var(--ds-space-10)),
+      transparent 100%
+    );
   }
 
-  .ds-archive-head__lenses::-webkit-scrollbar {
+  .ds-archive-head .ds-archive-head__lenses::-webkit-scrollbar,
+  main.ds-records .ds-archive-head .ds-archive-head__lenses::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Guarantee full 44px touch targets on the phone List/Timeline switch. */
+  .ds-archive-head .ds-archive-head__views .ds-segmented__option,
+  main.ds-records .ds-archive-head .ds-archive-head__views .ds-segmented__option {
+    min-height: 2.75rem;
+  }
+
+  .ds-archive-head .ds-archive-head__views .ds-segmented__option::before,
+  main.ds-records .ds-archive-head .ds-archive-head__views .ds-segmented__option::before {
+    inset: 0;
   }
 }
 

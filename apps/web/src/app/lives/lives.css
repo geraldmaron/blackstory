@@ -136,6 +136,7 @@ details[open] > summary > .lives-caret {
 
 .lives-milestone__picker .ds-segmented__option,
 .lives-toolbar .ds-segmented__option {
+  min-height: 2.75rem;
   padding: 0 var(--ds-space-1);
   border-radius: 0;
   border-bottom: 3px solid transparent;
@@ -172,12 +173,14 @@ details[open] > summary > .lives-caret {
   .lives-toolbar .ds-segmented {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-2) var(--ds-space-3);
     width: 100%;
   }
 
   .lives-milestone__picker .ds-segmented__option,
   .lives-toolbar .ds-segmented__option {
-    padding: var(--ds-space-1) var(--ds-space-2);
+    min-height: 2.75rem;
+    padding: var(--ds-space-2);
     white-space: normal;
     text-align: center;
   }
@@ -630,15 +633,17 @@ details[open] > summary > .lives-caret {
   }
 
   .lives-scrub--relief .lives-scrub__era {
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     grid-template-rows: auto auto;
+    column-gap: var(--ds-space-4);
+    row-gap: var(--ds-space-2);
     padding: var(--ds-space-3) var(--ds-space-2);
   }
 
   .lives-scrub--relief .lives-scrub__values-list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ds-space-1) var(--ds-space-3);
+    gap: var(--ds-space-2) var(--ds-space-4);
     grid-column: 2;
   }
 }
@@ -848,10 +853,10 @@ details[open] > summary > .lives-caret {
   }
 
   .lives-scrub__era {
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     grid-template-rows: 2rem auto auto;
-    column-gap: var(--ds-space-3);
-    row-gap: var(--ds-space-1);
+    column-gap: var(--ds-space-4);
+    row-gap: var(--ds-space-2);
     /* Side padding keeps the label off the edge of the selected era's ink block. */
     padding: var(--ds-space-3) var(--ds-space-2);
   }
@@ -916,7 +921,7 @@ details[open] > summary > .lives-caret {
   .lives-scrub__readout {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ds-space-1) var(--ds-space-3);
+    gap: var(--ds-space-2) var(--ds-space-4);
     min-height: 1.4em;
     font-family: var(--ds-font-mono);
     font-size: var(--ds-text-micro);
@@ -932,6 +937,41 @@ details[open] > summary > .lives-caret {
 
   .lives-scrub__none {
     left: 0;
+  }
+}
+
+/* On phones, stack the era label cleanly above the metric rows so ranges such as 1900s-1930s
+   never collide with the first group swatch dot, with comfortable spacing between wrapped rows. */
+@media (max-width: 47.99rem) {
+  .lives-scrub__era,
+  .lives-scrub--relief .lives-scrub__era {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: var(--ds-space-2);
+    padding: var(--ds-space-3);
+  }
+
+  .lives-scrub__label {
+    grid-column: 1;
+    grid-row: auto;
+    order: -1;
+    padding-bottom: var(--ds-space-1);
+  }
+
+  .lives-scrub--relief .lives-scrub__values-list,
+  .lives-scrub__plot,
+  .lives-scrub__readout,
+  .lives-scrub__missing {
+    grid-column: 1;
+  }
+
+  .lives-scrub__plot {
+    min-height: 2rem;
+  }
+
+  .lives-scrub--relief .lives-scrub__values-list,
+  .lives-scrub__readout {
+    gap: var(--ds-space-2) var(--ds-space-4);
   }
 }
 
@@ -1435,6 +1475,9 @@ details[open] > summary > .lives-caret {
 
 .lives-folio-tabs__tab {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.75rem;
   padding: var(--ds-space-2) var(--ds-space-4);
   border: 0;

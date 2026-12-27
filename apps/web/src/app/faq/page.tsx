@@ -45,10 +45,12 @@ function FaqLinkRow({ link }: { readonly link: FaqLink }) {
 export default function FaqPage() {
   const rail = (
     <div className="ds-faq-rail">
-      <p className="ds-faq-rail__label">Topics</p>
-      <ContentsList
-        sections={FAQ_SECTIONS.map((section) => ({ id: section.id, label: section.heading }))}
-      />
+      <div className="ds-faq-rail__topics">
+        <p className="ds-faq-rail__label">Topics</p>
+        <ContentsList
+          sections={FAQ_SECTIONS.map((section) => ({ id: section.id, label: section.heading }))}
+        />
+      </div>
       <div className="ds-faq-rail__card">
         <p className="ds-faq-rail__card-title">Still looking for an answer?</p>
         <p className="ds-faq-rail__card-body">
@@ -96,6 +98,32 @@ export default function FaqPage() {
     >
       <TrustSheet>
         <FaqHashOpener />
+        <details className="ds-faq-jump">
+          <summary className="ds-faq-jump__summary">
+            <span>Jump to topic</span>
+            <svg className="ds-faq__chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="m4 6 4 4 4-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </summary>
+          <nav className="ds-faq-jump__nav" aria-label="Jump to topic">
+            <ol className="ds-faq-jump__list">
+              {FAQ_SECTIONS.map((section) => (
+                <li key={section.id}>
+                  <a className="ds-faq-jump__link" href={`#${section.id}`}>
+                    {section.heading}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
         <FaqFinder sections={FAQ_SECTIONS.map((section) => section.id)} />
 
         {FAQ_SECTIONS.map((section) => (

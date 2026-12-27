@@ -160,3 +160,20 @@ test('user-facing copy avoids em dashes', () => {
     assert.doesNotMatch(value, /—/);
   }
 });
+
+test('mobile FAQ offers a top Jump to topic disclosure and hides the bottom rail TOC below 48rem', () => {
+  const faqCss = readFileSync(join(here, 'faq.css'), 'utf8');
+  const finderSource = readFileSync(join(here, 'FaqFinder.tsx'), 'utf8');
+  assert.match(pageSource, /<details className="ds-faq-jump">/);
+  assert.ok(
+    pageSource.indexOf('ds-faq-jump') < pageSource.indexOf('<FaqFinder'),
+    'Jump to topic disclosure appears before the question list',
+  );
+  assert.match(pageSource, /className="ds-faq-rail__topics"/);
+  assert.match(
+    faqCss,
+    /@media \(max-width: 47\.99rem\)[\s\S]*\.ds-faq-rail__topics\s*\{\s*display:\s*none;/,
+  );
+  assert.match(faqCss, /\.ds-faq-jump__link\s*\{[^}]*min-height:\s*2\.75rem/s);
+  assert.match(finderSource, /ds-faq-jump__link/);
+});

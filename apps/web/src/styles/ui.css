@@ -562,8 +562,10 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 
 .bs-kicker {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2);
+  row-gap: var(--ds-space-1);
   margin: 0 0 var(--ds-space-4);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
@@ -571,6 +573,11 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--bs-sand);
+}
+
+.bs-kicker > span:first-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bs-kicker--light {
@@ -1458,6 +1465,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   padding-top: var(--ds-space-8);
   margin-top: var(--ds-space-8);
   border-top: 1px solid var(--bs-folio-rule);
+  scroll-margin-top: calc(var(--bs-topbar-h) + var(--ds-space-6));
 }
 
 .bs-section:first-child {
@@ -1584,47 +1592,6 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   min-height: 100vh;
 }
 
-.bs-memorial-wall {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  background: var(--ds-reg-ink-deep);
-}
-
-.bs-memorial-wall__header {
-  position: relative;
-  z-index: 3; /* local: memorial header sits above floating names wall */
-  max-width: var(--bs-grid-max);
-  width: 100%;
-  margin: 0 auto;
-  padding: calc(var(--bs-topbar-h) + var(--ds-space-12)) var(--ds-space-6) var(--ds-space-16);
-  pointer-events: none;
-}
-
-.bs-memorial-wall__kicker {
-  margin: 0 0 var(--ds-space-3);
-  font-family: var(--ds-font-mono), monospace;
-  font-size: var(--ds-text-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(233, 191, 133, 0.72);
-}
-
-.bs-memorial-wall__title {
-  margin: 0;
-  font-family: var(--ds-font-editorial), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--ds-text-headline);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  color: rgba(247, 243, 238, 0.94);
-  max-width: 18ch;
-}
-
 .bs-memorial-list-section {
   position: relative;
   z-index: 2; /* local: memorial remembrance list sits above backdrop */
@@ -1639,10 +1606,6 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 }
 
 @media (max-width: 47.9375rem) {
-  .bs-memorial-wall__header {
-    padding: var(--ds-space-10) var(--ds-space-4) var(--ds-space-12);
-  }
-
   .bs-memorial-list-section {
     padding: var(--ds-space-12) var(--ds-space-4) var(--ds-space-18);
   }
@@ -1715,6 +1678,13 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 }
 
 /* Law Interactive Vertical Chronology */
+.bs-law-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-8);
+}
+
 .bs-chronology {
   position: relative;
   border-left: 2px solid var(--bs-folio-rule-strong);
@@ -1749,6 +1719,112 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--bs-folio-accent);
+}
+
+.bs-chronology__title {
+  margin: 0 0 var(--ds-space-2);
+  font-family: var(--ds-font-display), system-ui, sans-serif;
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bs-chronology__title-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--bs-folio-text);
+  text-decoration: none;
+}
+
+.bs-chronology__title-link:hover {
+  color: var(--bs-folio-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bs-chronology__title-link:focus-visible,
+.bs-chronology__cta:focus-visible,
+.bs-law-era-link:focus-visible {
+  outline: 2px solid var(--bs-folio-accent);
+  outline-offset: 2px;
+}
+
+.bs-chronology__summary {
+  margin: 0 0 var(--ds-space-3);
+  font-family: var(--ds-font-editorial), Georgia, serif;
+  font-size: var(--ds-text-body);
+  line-height: 1.55;
+  color: var(--bs-folio-muted);
+  max-width: 64ch;
+}
+
+.bs-chronology__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 2.75rem;
+  padding-block: var(--ds-space-2);
+  font-family: var(--ds-font-mono), monospace;
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-folio-accent);
+  text-decoration: none;
+}
+
+.bs-chronology__cta:hover {
+  color: var(--bs-folio-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bs-law-era-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.bs-law-era-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-height: 2.75rem;
+  padding-block: var(--ds-space-2);
+  border-bottom: 1px solid var(--bs-folio-rule);
+  font-size: var(--ds-text-caption);
+  color: var(--bs-folio-text);
+  text-decoration: none;
+}
+
+.bs-law-era-list li:last-child .bs-law-era-link {
+  border-bottom: 0;
+}
+
+.bs-law-era-link:hover {
+  color: var(--bs-folio-accent);
+}
+
+.bs-law-era-link__count {
+  font-family: var(--ds-font-mono), monospace;
+  color: var(--bs-folio-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 47.99rem) {
+  .bs-law-filters .bs-btn {
+    min-height: 2.75rem;
+  }
+
+  .bs-folio__toc-link,
+  .bs-folio__toc-sources {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
 }
 
 /* Du Bois Inspired Data Exhibits */
@@ -4468,6 +4544,80 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   white-space: normal;
 }
 
+@media (max-width: 47.99rem) {
+  .bs-pres-funding__table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bs-pres-funding__table .bs-pres-matrix-table__sticky {
+    position: static;
+    left: auto;
+    z-index: auto;
+    border-right: 0;
+  }
+
+  .bs-pres-funding__note {
+    max-width: none;
+  }
+
+  .bs-pres-funding .bs-pres-matrix-table-wrap:has(td[data-label]) {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .bs-pres-funding__table:has(td[data-label]),
+  .bs-pres-funding__table:has(td[data-label]) tbody {
+    display: grid;
+    gap: var(--ds-space-3);
+  }
+
+  .bs-pres-funding__table:has(td[data-label]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .bs-pres-funding__table:has(td[data-label]) tbody tr {
+    display: grid;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--bs-folio-rule-strong);
+    background: var(--bs-folio-surface);
+  }
+
+  .bs-pres-funding__table:has(td[data-label]) tbody th,
+  .bs-pres-funding__table:has(td[data-label]) tbody td {
+    display: grid;
+    gap: var(--ds-space-1);
+    padding: 0 !important;
+    border-bottom: 1px solid var(--bs-folio-rule);
+    padding-bottom: var(--ds-space-2) !important;
+  }
+
+  .bs-pres-funding__table:has(td[data-label]) tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0 !important;
+  }
+
+  .bs-pres-funding__table:has(td[data-label]) td::before {
+    content: attr(data-label);
+    font-family: var(--ds-font-mono), monospace;
+    font-size: var(--ds-text-micro);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bs-folio-muted);
+  }
+}
+
 .bs-pres-funding__val {
   font-family: var(--ds-font-display), system-ui, sans-serif;
   font-size: var(--ds-text-body);
@@ -5510,7 +5660,8 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   .bs-pres-chip,
   .bs-pres-view-btn,
   .bs-pres-card__toggle,
-  .bs-pres-card__dossier-link {
+  .bs-pres-card__dossier-link,
+  .bs-pres-reset-btn {
     min-height: 44px;
   }
 
@@ -5519,7 +5670,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
     width: 100%;
   }
 
-  /* Phone Presidents controls: search spans full row; Area and Sort share a clean 2-col row. */
+  /* Tablet Presidents controls: search spans full row; Area and Sort share a 2-col row. */
   .bs-pres-toolbar__filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5542,12 +5693,24 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
   .bs-pres-toolbar__filters .bs-pres-select {
     width: 100%;
     min-width: 0;
+    min-height: 2.75rem;
   }
 
   .bs-pres-row__title-line {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  /* Phone Presidents controls: stack Area and Sort full-width so option labels never clip. */
+  .bs-pres-toolbar__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-pres-toolbar__filters .bs-pres-select {
+    min-height: 2.75rem;
   }
 }
 
@@ -6166,32 +6329,6 @@ header.ds-bar[data-world='night'] .ds-world-controls__button {
   color: var(--bs-text-on-dark);
 }
 
-header.ds-bar .ds-bar__contact {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 var(--ds-space-2);
-  color: var(--bs-muted-on-dark);
-  font-family: var(--ds-font-sans), system-ui, sans-serif;
-  font-size: var(--ds-text-caption);
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-header.ds-bar .ds-bar__contact:hover,
-header.ds-bar .ds-bar__contact[aria-current='page'] {
-  color: var(--bs-text-on-dark);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (max-width: 64rem) {
-  header.ds-bar .ds-bar__contact {
-    display: none;
-  }
-}
-
 .ds-night-ribbon__axis span:first-child {
   display: none;
 }
@@ -6586,11 +6723,6 @@ header.ds-bar .ds-bar__contact[aria-current='page'] {
     margin-left: 0 !important;
     font-size: var(--ds-text-caption) !important;
     gap: var(--ds-space-2) !important;
-  }
-
-  /* Keep Contact in the mobile drawer under About so the phone header stays spacious. */
-  header.ds-bar .ds-bar__contact {
-    display: none;
   }
 
   /* Compact the dark-to-cream dissolve and keep hero quick-links 44px touch targets on phones. */
@@ -7183,6 +7315,19 @@ main.ds-records {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: var(--ds-space-1);
+    padding-inline-end: var(--ds-space-8);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--ds-reg-ink) 0%,
+      var(--ds-reg-ink) calc(100% - var(--ds-space-8)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-reg-ink) 0%,
+      var(--ds-reg-ink) calc(100% - var(--ds-space-8)),
+      transparent 100%
+    );
   }
 
   .bs-books-filter-rail::-webkit-scrollbar,
@@ -7822,6 +7967,58 @@ header.ds-bar .ds-menu__link:focus-visible {
   color: var(--ds-accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+@media (max-width: 47.99rem) {
+  .bs-dx__bar {
+    gap: var(--ds-space-2);
+  }
+
+  .bs-dx__lens {
+    min-height: 2.75rem;
+    padding: var(--ds-space-2);
+  }
+
+  .bs-dx-seg {
+    min-height: 2.75rem;
+  }
+
+  .bs-dx-time__controls,
+  .bs-dx-place__bar,
+  .bs-dx__readout {
+    gap: var(--ds-space-2);
+  }
+
+  .bs-dx__readout-yr,
+  .bs-dx__readout-actions {
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    white-space: normal;
+  }
+
+  .bs-dx__readout-ctx {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ds-space-1) var(--ds-space-2);
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .bs-dx__readout-ctx > span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  .bs-dx__unpin,
+  .bs-dx__fig-link,
+  .bs-dx__picker-summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
 }
 
 .bs-dx__live-kpi {
@@ -9268,6 +9465,10 @@ header.ds-bar .ds-menu__link:focus-visible {
 }
 
 /* —— Trust & Utility Pages (/about, /faq, /methodology, /sources): TOC, bands, flow, links —— */
+.bs-folio .ds-doc-section {
+  scroll-margin-top: calc(var(--bs-topbar-h) + var(--ds-space-6));
+}
+
 .ds-doc-toc {
   margin: 0 0 var(--ds-space-8);
   padding: var(--ds-space-3) 0;
@@ -9279,7 +9480,7 @@ header.ds-bar .ds-menu__link:focus-visible {
 .ds-doc-toc__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-1) var(--ds-space-5);
+  gap: var(--ds-space-2) var(--ds-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -9289,7 +9490,7 @@ header.ds-bar .ds-menu__link:focus-visible {
 .ds-doc-toc__link {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
   font-weight: 600;
@@ -9301,6 +9502,13 @@ header.ds-bar .ds-menu__link:focus-visible {
   transition:
     color 150ms ease,
     border-color 150ms ease;
+}
+
+@media (max-width: 47.99rem) {
+  .bs-prose .ds-doc-toc__list,
+  .ds-doc-toc__list {
+    gap: var(--ds-space-2) var(--ds-space-4);
+  }
 }
 
 .bs-prose .ds-doc-toc__link:hover,
@@ -9322,12 +9530,12 @@ header.ds-bar .ds-menu__link:focus-visible {
 
 .bs-folio__rail .ds-doc-toc__list {
   flex-direction: column;
-  gap: 0;
+  gap: var(--ds-space-1);
 }
 
 .bs-folio__rail .ds-doc-toc__link {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding-left: var(--ds-space-3);
   border-bottom: 0;
   border-left: 2px solid var(--bs-folio-rule);
@@ -9402,10 +9610,27 @@ header.ds-bar .ds-menu__link:focus-visible {
 .ds-trust-list {
   display: grid;
   gap: var(--ds-space-4);
-  margin: var(--ds-space-5) 0 0;
+  margin: var(--ds-space-5) 0 var(--ds-space-4);
   padding: var(--ds-space-4) 0 0;
   list-style: none;
   border-top: 1px solid var(--ds-border);
+}
+
+.ds-doc-prose,
+.ds-trust-note {
+  margin-block: var(--ds-space-4);
+}
+
+.ds-trust-note {
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.55;
+  color: var(--ds-ink-muted);
+}
+
+:is(.ds-doc-facts, .ds-trust-list, .ds-trust-links, .ds-trust-dl)
+  + :is(.ds-doc-prose, p, .ds-trust-note) {
+  margin-block: var(--ds-space-4);
 }
 
 .ds-doc-facts > li,
@@ -9565,7 +9790,7 @@ header.ds-bar .ds-menu__link:focus-visible {
 
 .bs-prose .ds-trust-links,
 .ds-trust-links {
-  margin: var(--ds-space-5) 0 0;
+  margin: var(--ds-space-5) 0 var(--ds-space-4);
   padding: 0;
   list-style: none;
   display: grid;
@@ -9667,6 +9892,70 @@ header.ds-bar .ds-menu__link:focus-visible {
 
 .ds-recpage__table tr:last-child td {
   border-bottom: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .ds-recpage__table-wrap:has(td[data-label]) {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .ds-recpage__table:has(td[data-label]),
+  .ds-recpage__table:has(td[data-label]) tbody {
+    display: grid;
+    gap: var(--ds-space-3);
+  }
+
+  .ds-recpage__table:has(td[data-label]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ds-recpage__table:has(td[data-label]) tbody tr {
+    display: grid;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--ds-border-strong);
+    background: var(--ds-surface-raised);
+  }
+
+  .ds-recpage__table:has(td[data-label]) td {
+    display: grid;
+    grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--ds-space-3);
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-recpage__table:has(td[data-label]) td:has(a) {
+    align-items: center;
+  }
+
+  .ds-recpage__table:has(td[data-label]) td::before {
+    content: attr(data-label);
+    font-family: var(--ds-font-mono), monospace;
+    font-size: var(--ds-text-micro);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-ink-muted);
+  }
+
+  .ds-recpage__table:has(td[data-label]) td a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
 }
 
 .ds-recpage__plain-list {
@@ -9889,5 +10178,22 @@ header.ds-bar .ds-menu__link:focus-visible {
   .ds-trust-dl--split > div {
     grid-template-columns: 13rem minmax(0, 1fr);
     column-gap: var(--ds-space-6);
+  }
+}
+
+/* Full 44px touch targets on phone Archive lens and active filter chips (kept in ui.css per page-kit). */
+@media (max-width: 47.9375rem) {
+  .ds-archive-head .ds-archive-head__lenses .ds-chip,
+  main.ds-records .ds-archive-head .ds-archive-head__lenses .ds-chip,
+  main.ds-records .ds-records-active .ds-chip {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 2.75rem;
+  }
+
+  .ds-archive-head .ds-archive-head__lenses .ds-chip::before,
+  main.ds-records .ds-archive-head .ds-archive-head__lenses .ds-chip::before,
+  main.ds-records .ds-records-active .ds-chip::before {
+    inset: 0;
   }
 }

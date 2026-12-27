@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faChevronRight, faList, faMap } from '@fortawesome/free-solid-svg-icons';
+import './archive.css';
 
 void React;
 

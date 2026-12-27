@@ -72,7 +72,7 @@ export default async function LawPage({ searchParams }: LawPageProps) {
         <div className="bs-folio__layout">
           <div>
             {/* Order & Filter Bar */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 32 }}>
+            <div className="bs-law-filters">
               {(
                 [
                   ['chronological', 'Chronological'],
@@ -114,51 +114,19 @@ export default async function LawPage({ searchParams }: LawPageProps) {
                         {item.effectiveYear ?? 'Undated'}
                         {item.citation ? ` · ${item.citation}` : ''}
                       </span>
-                      <h3
-                        style={{
-                          margin: '0 0 8px',
-                          fontFamily: 'var(--ds-font-display), system-ui, sans-serif',
-                          fontSize: 'var(--ds-text-title)',
-                          fontWeight: 700,
-                        }}
-                      >
+                      <h3 className="bs-chronology__title">
                         <Link
                           href={item.href}
                           prefetch={false}
-                          style={{ color: 'var(--bs-folio-text)', textDecoration: 'none' }}
+                          className="bs-chronology__title-link"
                         >
                           {item.title}
                         </Link>
                       </h3>
                       {item.summary ? (
-                        <p
-                          style={{
-                            margin: '0 0 12px',
-                            fontFamily: 'var(--ds-font-editorial), Georgia, serif',
-                            fontSize: 'var(--ds-text-body)',
-                            lineHeight: 1.55,
-                            color: 'var(--bs-folio-muted)',
-                            maxWidth: '64ch',
-                          }}
-                        >
-                          {item.summary}
-                        </p>
+                        <p className="bs-chronology__summary">{item.summary}</p>
                       ) : null}
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          fontFamily: 'var(--ds-font-mono), monospace',
-                          fontSize: 'var(--ds-text-micro)',
-                          letterSpacing: '0.08em',
-                          textTransform: 'uppercase',
-                          color: 'var(--bs-folio-accent)',
-                          textDecoration: 'none',
-                        }}
-                      >
+                      <Link href={item.href} prefetch={false} className="bs-chronology__cta">
                         <span>
                           {item.hasExplainer ? 'Read plain-language explainer' : 'Open record'}
                         </span>
@@ -178,28 +146,12 @@ export default async function LawPage({ searchParams }: LawPageProps) {
           <aside className="bs-folio__rail" aria-label="Jump to historical era">
             <div className="bs-folio__card">
               <p className="bs-folio__card-title">Jump to era</p>
-              <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+              <ol className="bs-law-era-list">
                 {view.groups.map((group) => (
                   <li key={group.era.id}>
-                    <a
-                      href={`#${group.era.id}`}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: 'var(--ds-text-caption)',
-                        color: 'var(--bs-folio-text)',
-                        textDecoration: 'none',
-                      }}
-                    >
+                    <a href={`#${group.era.id}`} className="bs-law-era-link">
                       <span>{group.era.name}</span>
-                      <span
-                        style={{
-                          fontFamily: 'var(--ds-font-mono), monospace',
-                          color: 'var(--bs-folio-muted)',
-                        }}
-                      >
-                        {group.items.length}
-                      </span>
+                      <span className="bs-law-era-link__count">{group.items.length}</span>
                     </a>
                   </li>
                 ))}

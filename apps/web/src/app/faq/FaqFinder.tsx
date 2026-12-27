@@ -43,8 +43,13 @@ export function FaqFinder({ sections }: { readonly sections: readonly string[] }
         if (match) sectionMatches += 1;
       });
       if (section) section.hidden = sectionMatches === 0;
-      const link = document.querySelector(`.ds-doc-toc__link[href="#${id}"]`);
-      if (link?.parentElement) link.parentElement.hidden = sectionMatches === 0;
+      document
+        .querySelectorAll<HTMLElement>(
+          `.ds-doc-toc__link[href="#${id}"], .ds-faq-jump__link[href="#${id}"]`,
+        )
+        .forEach((link) => {
+          if (link.parentElement) link.parentElement.hidden = sectionMatches === 0;
+        });
       matched += sectionMatches;
     }
     setShown({ matched, total });

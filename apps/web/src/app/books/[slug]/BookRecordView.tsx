@@ -262,7 +262,7 @@ export function BookRecordView({
               <tbody>
                 {challenges.map((challenge, index) => (
                   <tr key={`${challenge.state}-${index}`}>
-                    <td className="ds-recpage__cell--state">
+                    <td className="ds-recpage__cell--state" data-label="State">
                       <Link
                         href={`/books?state=${encodeURIComponent(challenge.state)}`}
                         prefetch={false}
@@ -270,16 +270,16 @@ export function BookRecordView({
                         {stateName(challenge.state)}
                       </Link>
                     </td>
-                    <td className="ds-recpage__cell--district">
+                    <td className="ds-recpage__cell--district" data-label="District">
                       {challenge.jurisdictionLabel ?? 'District not stated'}
                     </td>
-                    <td className="ds-recpage__cell--year">
+                    <td className="ds-recpage__cell--year" data-label="School year">
                       {challenge.schoolYear ?? challenge.challengeYear ?? 'Not stated'}
                     </td>
-                    <td className="ds-recpage__cell--status">
+                    <td className="ds-recpage__cell--status" data-label="Status">
                       {STATUS_WORDS[challenge.status] ?? 'Not stated'}
                     </td>
-                    <td className="ds-recpage__cell--source">
+                    <td className="ds-recpage__cell--source" data-label="Source">
                       <a href={challenge.citation.href} rel="noopener noreferrer">
                         {challenge.citation.publisher ?? challenge.citation.label}
                       </a>

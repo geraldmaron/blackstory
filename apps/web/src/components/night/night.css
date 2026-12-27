@@ -83,6 +83,7 @@ html:has(.ds-night-near) {
   z-index: 0; /* local: the stage sits under the page; its layers order themselves inside it */
   isolation: isolate;
   min-height: 100svh;
+  overflow-x: clip;
   color: var(--night-text);
   font-family: var(--ds-font-sans);
   -webkit-font-smoothing: antialiased;
@@ -771,12 +772,14 @@ html:has(.ds-night-near) {
 .ds-night-main {
   position: relative;
   z-index: 10; /* local: night stage layer: the captions over the map and its tether */
+  overflow-x: clip;
   pointer-events: none;
 }
 
 .ds-night-scene {
   position: relative;
   height: calc(var(--screens, 1) * 100vh);
+  overflow-x: clip;
 }
 
 .ds-night-pin {
@@ -844,6 +847,30 @@ html:has(.ds-night-near) {
     color-mix(in srgb, var(--ds-night-ink) 80%, transparent) 30%,
     transparent
   );
+}
+
+/* Strengthen the hero's flat-matte obsidian backing scrim so white lede copy holds >= 4.5:1 AA
+   contrast even when bright map pins shine behind it. */
+.ds-night-scene--hero .ds-night-card--bare::before {
+  inset: calc(var(--ds-space-5) * -1);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-night-ink) 88%, transparent);
+}
+
+/* Start here direct-entry links: full 44px tap targets across viewports. */
+.ds-night .bs-welcome-strip__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  padding-top: var(--ds-space-1);
+}
+
+.ds-night .bs-welcome-strip__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: var(--ds-space-2);
 }
 
 .ds-night-year {
@@ -1940,16 +1967,17 @@ html:has(.ds-night-near) {
     width: auto;
   }
 
+  /* Keep map attribution tucked at bottom-right above safe area, clear of the hero headline. */
   .ds-night .maplibregl-ctrl-bottom-right {
-    top: calc(var(--night-bar) + var(--ds-space-16));
-    bottom: auto;
+    top: auto;
+    right: var(--ds-space-2);
+    bottom: calc(var(--night-bottom) + var(--ds-space-2));
   }
 
-  /* On narrow phones the hero pins near the top so Headline, intro, Primary CTAs, and
-     Direct Entry doors all land cleanly above the fold instead of leaving a 360px void. */
-  .ds-night-scene--hero .ds-night-pin {
-    align-items: flex-start;
-    padding-top: calc(var(--night-bar) + var(--ds-space-4));
+  /* On Nearby the bottom sheet owns the lower half, so attribution stays under the ribbon. */
+  .ds-night:has(.ds-night-near) .maplibregl-ctrl-bottom-right {
+    top: calc(var(--night-bar) + var(--ds-space-16));
+    bottom: auto;
   }
 
   /* On the home globe route on phones, Near me is already the primary hero button and the top
@@ -1958,9 +1986,25 @@ html:has(.ds-night-near) {
     display: none;
   }
 
+  /* Restore top clearance below the fixed RECORDS BY DECADE ribbon and bottom clearance above
+     the tucked map attribution control. */
   .ds-night-pin {
-    padding: calc(var(--night-bar) + var(--ds-space-4)) var(--ds-space-2)
-      calc(var(--night-bottom) + var(--ds-space-2));
+    padding: calc(var(--night-bar) + var(--ds-space-18) + var(--ds-space-2)) var(--ds-space-2)
+      calc(var(--night-bottom) + var(--ds-space-16));
+  }
+
+  /* On narrow phones the hero pins below the fixed decade ribbon and expands cleanly to fit
+     the headline, lede, primary CTAs, Start here strip, and direct-entry links without overlap. */
+  .ds-night-scene--hero {
+    height: auto;
+    min-height: calc(var(--screens, 1) * 100vh);
+  }
+
+  .ds-night-scene--hero .ds-night-pin {
+    align-items: flex-start;
+    height: auto;
+    min-height: 100svh;
+    padding-top: calc(var(--night-bar) + var(--ds-space-18) + var(--ds-space-2));
   }
 
   /* The caption keeps to the lower half, so the place it describes shows above it. */
@@ -1979,11 +2023,29 @@ html:has(.ds-night-near) {
   }
 
   .ds-night-card--bare {
-    padding: 0 var(--ds-space-2) var(--ds-space-2);
+    padding: var(--ds-space-3) var(--ds-space-2) var(--ds-space-2);
   }
 
+  /* Match .ds-night-pin horizontal padding (var(--ds-space-2)) so the backdrop never causes
+     horizontal overflow on 360px/375px/390px viewports. */
   .ds-night-card--bare::before {
-    inset: -2.5rem -1rem -1rem;
+    inset: calc(var(--ds-space-2) * -1);
+  }
+
+  .ds-night-scene--hero .ds-night-card--bare::before {
+    inset: calc(var(--ds-space-2) * -1);
+    background: color-mix(in srgb, var(--ds-night-ink) 92%, transparent);
+  }
+
+  .ds-night .bs-welcome-strip__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-1) var(--ds-space-3);
+  }
+
+  .ds-night .bs-welcome-strip__links a {
+    min-height: 2.75rem;
+    padding-block: var(--ds-space-2);
   }
 
   .ds-night-body.is-clamped {
@@ -2341,6 +2403,7 @@ a.ds-night-row {
 
   .ds-night:has(.ds-night-doc) .maplibregl-ctrl-bottom-right {
     top: calc(var(--night-bar) + var(--ds-space-16));
+    bottom: auto;
   }
 
   /* Below the timeline and the map's credit, however short the window. */
