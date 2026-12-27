@@ -51,6 +51,7 @@ async function withServer(
     await run(`http://127.0.0.1:${port}`);
   } finally {
     server.close();
+    server.closeAllConnections?.();
     await once(server, 'close');
   }
 }
@@ -149,12 +150,14 @@ test('ADVERSARIAL: rotating spoofed leftmost x-forwarded-for cannot bypass rate 
         headers: { 'x-forwarded-for': `10.0.0.${i + 1}, 198.51.100.42` },
       });
       assert.equal(res.status, 200, `request ${i + 1} should succeed`);
+      await res.arrayBuffer();
     }
     const blocked = await fetch(`${base}/v1/bootstrap`, {
       headers: { 'x-forwarded-for': '10.0.99.99, 198.51.100.42' },
     });
     assert.equal(blocked.status, 429, 'rightmost proxy-appended IP must stay rate-limited');
     assert.ok(blocked.headers.get('retry-after'));
+    await blocked.arrayBuffer();
   });
 });
 
@@ -169,6 +172,7 @@ test('ADVERSARIAL: spoofed cf-connecting-ip cannot bypass x-vercel-forwarded-for
         },
       });
       assert.equal(res.status, 200);
+      await res.arrayBuffer();
     }
 
     const blocked = await fetch(`${base}/v1/bootstrap`, {
@@ -183,6 +187,7 @@ test('ADVERSARIAL: spoofed cf-connecting-ip cannot bypass x-vercel-forwarded-for
       429,
       'forged cf-connecting-ip must be ignored when api-public is not behind an origin-locked Cloudflare proxy',
     );
+    await blocked.arrayBuffer();
   });
 });
 
@@ -198,6 +203,7 @@ test('cf-connecting-ip is honored when trustCloudflareIpHeader is explicitly ena
           },
         });
         assert.equal(res.status, 200);
+        await res.arrayBuffer();
       }
 
       const sameReader = await fetch(`${base}/v1/bootstrap`, {
@@ -208,6 +214,7 @@ test('cf-connecting-ip is honored when trustCloudflareIpHeader is explicitly ena
         },
       });
       assert.equal(sameReader.status, 429);
+      await sameReader.arrayBuffer();
 
       const otherReader = await fetch(`${base}/v1/bootstrap`, {
         headers: {
@@ -221,6 +228,7 @@ test('cf-connecting-ip is honored when trustCloudflareIpHeader is explicitly ena
         200,
         'a distinct cf-connecting-ip behind an origin-locked Cloudflare proxy must keep its own quota',
       );
+      await otherReader.arrayBuffer();
     },
     { trustCloudflareIpHeader: true },
   );
