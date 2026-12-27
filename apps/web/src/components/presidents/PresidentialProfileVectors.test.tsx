@@ -80,6 +80,10 @@ test('PresidentsFundingLedger consumes @repo/domain/presidents exports cleanly w
   assert.ok(comparable.length >= 4);
 
   const html = renderToStaticMarkup(React.createElement(PresidentsFundingLedger));
+  assert.ok(html.includes('bs-pres-funding__table-wrap'), 'keeps desktop funding table intact');
+  assert.ok(html.includes('bs-pres-funding__cards'), 'renders stacked mobile funding cards');
+  assert.ok(html.includes('bs-pres-funding__card-grid'), 'renders 2-column mobile metric grid');
+  assert.ok(html.includes('bs-pres-funding__card-note'), 'renders full-width attribution note');
   for (const row of comparable) {
     assert.ok(html.includes(row.label), `expected administration "${row.label}"`);
     assert.ok(html.includes(formatUsdCompact(row.annualizedNcsesRealUsd)));

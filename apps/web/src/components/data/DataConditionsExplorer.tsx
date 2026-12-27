@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -15,6 +15,7 @@ import {
   faHouseChimney,
   faLayerGroup,
   faMapLocationDot,
+  faSliders,
   faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import type { DataPageValueUnit } from '@repo/domain';
@@ -369,6 +370,20 @@ export function DataConditionsExplorer({
       model.tracks.slice(0, 3).map((t) => t.figureId),
   );
   const [showPresStrip, setShowPresStrip] = useState<boolean>(true);
+  const mobileControlsRef = useRef<HTMLDetailsElement | null>(null);
+
+  useEffect(() => {
+    if (lens !== 'time') return;
+    const el = mobileControlsRef.current;
+    if (!el || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 48rem)');
+    const sync = () => {
+      el.open = mq.matches;
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, [lens]);
 
   const trackById = useMemo(
     () => new Map(model.tracks.map((track) => [track.figureId, track])),
@@ -608,124 +623,144 @@ export function DataConditionsExplorer({
 
       {lens === 'time' ? (
         <div className="bs-dx-time">
-          {/* Row 2: Single-line thematic stories + chart mode + era zoom + inline track drawer */}
-          <div className="bs-dx-time__controls">
-            <div className="bs-dx-time__group" role="group" aria-label="Thematic storylines">
-              {model.presets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={preset.id === activePresetId}
-                  className={
-                    preset.id === activePresetId ? 'bs-dx__pill bs-dx__pill--active' : 'bs-dx__pill'
-                  }
-                  onClick={() => applyPreset(preset.id)}
-                >
-                  <FontAwesomeIcon
-                    icon={presetIcon(preset.id)}
-                    className="bs-ico"
-                    style={{ marginRight: 6 }}
-                    aria-hidden="true"
-                  />
-                  {preset.label}
-                </button>
-              ))}
-            </div>
+          {/* Row 2: Secondary controls fold cleanly into a native disclosure below 48rem */}
+          <details ref={mobileControlsRef} className="bs-dx__mobile-controls">
+            <summary className="bs-dx__mobile-controls-summary">
+              <span className="bs-dx__mobile-controls-label">
+                <FontAwesomeIcon icon={faSliders} className="bs-ico" aria-hidden="true" />
+                <span>Controls &amp; filters</span>
+              </span>
+              <span className="bs-dx__mobile-controls-meta">
+                {activePreset ? activePreset.label : `${windowStart}-${windowEnd}`} ·{' '}
+                {chartMode === 'absolute' ? 'Absolute' : chartMode === 'gap' ? 'Gap' : 'Indexed'} ·{' '}
+                {activeTracks.length}/{MAX_TRACKS}
+              </span>
+            </summary>
 
-            <div className="bs-dx-time__right">
-              <div className="bs-dx-segmented" role="group" aria-label="Chart representation mode">
-                {(
-                  [
-                    { id: 'absolute', label: 'Absolute' },
-                    { id: 'gap', label: 'Disparity gap' },
-                    { id: 'indexed', label: 'Indexed = 100' },
-                  ] as const
-                ).map((m) => (
+            <div className="bs-dx-time__controls">
+              <div className="bs-dx-time__group" role="group" aria-label="Thematic storylines">
+                {model.presets.map((preset) => (
                   <button
-                    key={m.id}
+                    key={preset.id}
                     type="button"
-                    aria-pressed={chartMode === m.id}
-                    className={chartMode === m.id ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
-                    onClick={() => setChartMode(m.id)}
+                    aria-pressed={preset.id === activePresetId}
+                    className={
+                      preset.id === activePresetId
+                        ? 'bs-dx__pill bs-dx__pill--active'
+                        : 'bs-dx__pill'
+                    }
+                    onClick={() => applyPreset(preset.id)}
                   >
-                    {m.label}
+                    <FontAwesomeIcon
+                      icon={presetIcon(preset.id)}
+                      className="bs-ico"
+                      style={{ marginRight: 6 }}
+                      aria-hidden="true"
+                    />
+                    {preset.label}
                   </button>
                 ))}
               </div>
 
-              <div className="bs-dx-segmented" role="group" aria-label="Chart timeline framing">
+              <div className="bs-dx-time__right">
+                <div
+                  className="bs-dx-segmented"
+                  role="group"
+                  aria-label="Chart representation mode"
+                >
+                  {(
+                    [
+                      { id: 'absolute', label: 'Absolute' },
+                      { id: 'gap', label: 'Disparity gap' },
+                      { id: 'indexed', label: 'Indexed = 100' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={chartMode === m.id}
+                      className={chartMode === m.id ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
+                      onClick={() => setChartMode(m.id)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="bs-dx-segmented" role="group" aria-label="Chart timeline framing">
+                  <button
+                    type="button"
+                    aria-pressed={fitTrackSpan}
+                    className={fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
+                    onClick={() => setFitTrackSpan(true)}
+                  >
+                    Fit each chart
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!fitTrackSpan}
+                    className={!fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
+                    onClick={() => setFitTrackSpan(false)}
+                  >
+                    Aligned years
+                  </button>
+                </div>
+
+                <div className="bs-dx-time__eras" role="group" aria-label="Era zoom">
+                  {ERA_WINDOWS.map((win) => {
+                    const active =
+                      windowStart === win.start && windowEnd === Math.min(win.end, model.maxYear);
+                    return (
+                      <button
+                        key={win.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={active ? 'bs-dx__era bs-dx__era--active' : 'bs-dx__era'}
+                        onClick={() => applyEraWindow(win.start, win.end)}
+                      >
+                        {win.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <button
                   type="button"
-                  aria-pressed={fitTrackSpan}
-                  className={fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
-                  onClick={() => setFitTrackSpan(true)}
+                  aria-expanded={pickerOpen}
+                  className={pickerOpen ? 'bs-dx__era bs-dx__era--active' : 'bs-dx__era'}
+                  onClick={() => setPickerOpen((v) => !v)}
                 >
-                  Fit each chart
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!fitTrackSpan}
-                  className={!fitTrackSpan ? 'bs-dx-seg bs-dx-seg--active' : 'bs-dx-seg'}
-                  onClick={() => setFitTrackSpan(false)}
-                >
-                  Aligned years
+                  Tracks ({activeTracks.length}/{MAX_TRACKS})
                 </button>
               </div>
+            </div>
 
-              <div className="bs-dx-time__eras" role="group" aria-label="Era zoom">
-                {ERA_WINDOWS.map((win) => {
-                  const active =
-                    windowStart === win.start && windowEnd === Math.min(win.end, model.maxYear);
+            {pickerOpen ? (
+              <div className="bs-dx__picker-grid" role="group" aria-label="Select indicator tracks">
+                {model.tracks.map((track) => {
+                  const checked = selectedIds.includes(track.figureId);
                   return (
                     <button
-                      key={win.id}
+                      key={track.figureId}
                       type="button"
-                      aria-pressed={active}
-                      className={active ? 'bs-dx__era bs-dx__era--active' : 'bs-dx__era'}
-                      onClick={() => applyEraWindow(win.start, win.end)}
+                      aria-pressed={checked}
+                      disabled={checked && selectedIds.length <= 1}
+                      className={
+                        checked ? 'bs-dx__track-btn bs-dx__track-btn--active' : 'bs-dx__track-btn'
+                      }
+                      onClick={() => toggleTrack(track.figureId)}
                     >
-                      {win.label}
+                      <span className="bs-dx__track-btn-id">{track.figureId}</span>
+                      <span>{track.shortLabel}</span>
+                      <span className="bs-dx__track-btn-span">
+                        {track.startYear}-{track.endYear}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                aria-expanded={pickerOpen}
-                className={pickerOpen ? 'bs-dx__era bs-dx__era--active' : 'bs-dx__era'}
-                onClick={() => setPickerOpen((v) => !v)}
-              >
-                Tracks ({activeTracks.length}/{MAX_TRACKS})
-              </button>
-            </div>
-          </div>
-
-          {pickerOpen ? (
-            <div className="bs-dx__picker-grid" role="group" aria-label="Select indicator tracks">
-              {model.tracks.map((track) => {
-                const checked = selectedIds.includes(track.figureId);
-                return (
-                  <button
-                    key={track.figureId}
-                    type="button"
-                    aria-pressed={checked}
-                    disabled={checked && selectedIds.length <= 1}
-                    className={
-                      checked ? 'bs-dx__track-btn bs-dx__track-btn--active' : 'bs-dx__track-btn'
-                    }
-                    onClick={() => toggleTrack(track.figureId)}
-                  >
-                    <span className="bs-dx__track-btn-id">{track.figureId}</span>
-                    <span>{track.shortLabel}</span>
-                    <span className="bs-dx__track-btn-span">
-                      {track.startYear}-{track.endYear}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
+            ) : null}
+          </details>
 
           <p className="bs-dx__takeaway">{timeTakeaway}</p>
 

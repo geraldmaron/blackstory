@@ -234,3 +234,41 @@
   color: var(--bs-folio-text);
   font-weight: 600;
 }
+
+.bs-detail-scorecard .bs-pres-drawer__act {
+  margin-bottom: var(--ds-space-3);
+}
+
+.ds-pres-tab:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+  outline-offset: var(--ds-focus-offset);
+}
+
+@media (max-width: 47.99rem) {
+  .ds-pres-tab {
+    min-height: 2.75rem;
+  }
+
+  .bs-detail-scorecard .bs-detail-scorecard__rubric {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .ds-pres-acts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-detail-scorecard .bs-detail-fiscal__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-detail-scorecard .bs-detail-fiscal__stat {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .bs-detail-scorecard .bs-detail-scorecard__controls {
+    gap: var(--ds-space-2);
+  }
+}

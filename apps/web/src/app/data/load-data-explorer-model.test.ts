@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { DATA_PAGE_INDICATOR_FIXTURE_BUNDLE } from '@repo/domain/statistics/data-page-series';
 import type { PublicStoryProjectionDoc } from '@repo/schemas';
+import { DataConditionsExplorer } from '../../components/data/DataConditionsExplorer';
 import { getBannedBooksListingSnapshot } from '../../data/banned-books-seed';
 import { seedLegalCatalog } from '../../lib/legal/public-source';
 import type { HydratedStory } from '../../lib/stories/hydrate';
@@ -156,4 +159,22 @@ test('buildDataExplorerModel builds 3-lens tracks, 51 states, decade histogram, 
 test('cleanExplorerText replaces prose dashes and number ranges cleanly', () => {
   assert.equal(cleanExplorerText('1869–2025 — Federal House'), '1869-2025: Federal House');
   assert.equal(cleanExplorerText('A — B'), 'A: B');
+});
+
+test('DataConditionsExplorer wraps secondary controls in native mobile disclosure with no em dashes', async () => {
+  const model = await buildDataExplorerModel({
+    loadIndicators: async () => ({ bundle: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE }),
+    loadTimeline: async () => null,
+    loadPresidents: async () => [stubPresident('joe-biden', 'Joe Biden', '2021-2025', 46)],
+    loadLegal: async () => seedLegalCatalog(),
+    loadArchive: async () => ({ data: [] }),
+    loadBooks: async () => getBannedBooksListingSnapshot(),
+    currentYear: 2026,
+  });
+
+  const html = renderToStaticMarkup(React.createElement(DataConditionsExplorer, { model }));
+  assert.ok(html.includes('<details class="bs-dx__mobile-controls">'));
+  assert.ok(html.includes('<summary class="bs-dx__mobile-controls-summary">'));
+  assert.ok(html.includes('Controls &amp; filters'));
+  assert.equal(html.includes('—'), false, 'no em dashes in DataConditionsExplorer markup');
 });

@@ -4,7 +4,11 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PresidentsGallery } from './PresidentsGallery';
 import { PresidentsReliefExhibit } from '../../../components/presidents/PresidentsReliefExhibit';
-import { PresidentsVisualPlot } from '../../../components/presidents/PresidentsVisualPlot';
+import {
+  PresidentsVisualPlot,
+  computePlotLabelLayout,
+} from '../../../components/presidents/PresidentsVisualPlot';
+import { selectScoreView } from '../../../lib/presidents/presidential-scoring';
 import { PresidentInspectorDrawer } from '../../../components/presidents/PresidentInspectorDrawer';
 import {
   PRESIDENTIAL_SCORECARDS,
@@ -104,9 +108,84 @@ test('PresidentsVisualPlot renders SVG points for every scored president', () =>
     }),
   );
   assert.ok(html.includes('<svg'));
+  assert.ok(html.includes('bs-pres-plot__svg--scatter'));
+  assert.ok(html.includes('Documented harms'));
+  assert.ok(html.includes('Documented advances'));
   assert.ok(html.includes('Timeline'));
   assert.ok(html.includes('Advances vs. Harms'));
   assert.equal(html.includes('—'), false);
+});
+
+test('computePlotLabelLayout prevents label collisions across all 45 presidents and always shows active label', () => {
+  const width = 640;
+  const height = 440;
+  const padLeft = 64;
+  const padRight = 72;
+  const padTop = 30;
+  const padBottom = 58;
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+  const bounds = { minX: padLeft + 2, maxX: width - 8, minY: 6, maxY: height - padBottom - 4 };
+
+  for (const lens of ['structural', 'equal'] as const) {
+    const scored = PRESIDENTIAL_SCORECARDS.map((card) => {
+      const breakdown = getPresidentialScoreBreakdown(card.slug)!;
+      const view = selectScoreView(breakdown, lens);
+      return { slug: card.slug, advances: view.advances, harms: view.harms };
+    });
+    const maxAxis =
+      Math.ceil(scored.reduce((a, p) => Math.max(a, p.advances, p.harms), 10) / 5) * 5;
+    const xForHarm = (harm: number) => padLeft + (harm / Math.max(maxAxis, 1)) * plotW;
+    const yForAdv = (adv: number) => padTop + (1 - adv / Math.max(maxAxis, 1)) * plotH;
+
+    for (const activeSlug of [
+      null,
+      'joe-biden',
+      'abraham-lincoln',
+      'ulysses-s-grant',
+      'gerald-ford',
+    ]) {
+      const candidates = scored
+        .filter((p) => p.slug === activeSlug || p.advances > 0 || p.harms > 0)
+        .map((p) => ({
+          slug: p.slug,
+          text: p.slug.split('-').at(-1) ?? p.slug,
+          cx: xForHarm(p.harms),
+          cy: yForAdv(p.advances),
+          priority: p.slug === activeSlug ? 0 : 1,
+          tieBreak: p.advances + p.harms,
+          isActive: p.slug === activeSlug,
+        }));
+
+      const placed = computePlotLabelLayout(candidates, 'scatter', bounds);
+      const list = [...placed.values()];
+      assert.ok(list.length > 0, `expected placed labels for ${lens}`);
+      if (activeSlug) {
+        assert.ok(placed.has(activeSlug), `active president ${activeSlug} must always be labeled`);
+      }
+
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i]!;
+        assert.ok(
+          a.box.x1 >= bounds.minX &&
+            a.box.x2 <= bounds.maxX &&
+            a.box.y1 >= bounds.minY &&
+            a.box.y2 <= bounds.maxY,
+          `label ${a.slug} clipped outside plot bounds`,
+        );
+        for (let j = i + 1; j < list.length; j++) {
+          const b = list[j]!;
+          const overlaps = !(
+            a.box.x2 <= b.box.x1 ||
+            b.box.x2 <= a.box.x1 ||
+            a.box.y2 <= b.box.y1 ||
+            b.box.y2 <= a.box.y1
+          );
+          assert.equal(overlaps, false, `${lens}: ${a.slug} overlaps ${b.slug}`);
+        }
+      }
+    }
+  }
 });
 
 test('PresidentInspectorDrawer renders fixed slide-over dialog with legal durability tier pills', () => {

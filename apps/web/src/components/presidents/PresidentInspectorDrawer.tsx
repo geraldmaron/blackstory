@@ -26,6 +26,7 @@ import {
   type VectorScoreState,
 } from '../../lib/presidents/presidential-scoring';
 import { IMPACT_VECTOR_ICONS } from './vector-icons';
+import './presidents-story-stage.css';
 
 void React;
 
