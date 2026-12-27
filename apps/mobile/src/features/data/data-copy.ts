@@ -8,6 +8,19 @@ export const DATA_INTRO = {
   lede: 'Two trajectories at once: where federal law opened schools and the ballot, Black Americans closed steep gaps within a generation; where wealth, housing, maternal survival and prison compound, wide gaps endured. Every figure cites its source.',
 } as const;
 
+export const DATA_METHOD_DISCLOSURE = {
+  title: 'How to read these figures',
+  juxtapositionHeading: 'Juxtaposition is not causation',
+  juxtapositionBody:
+    'Context indicators are published measurements from named federal and scholarly custodians. Placing two series side by side, or alongside a statute or presidency, does not establish that one caused the other. Causal claims require separately evidenced peer-reviewed identification.',
+  denominatorsHeading: 'Period-honest denominators & seams',
+  denominatorsBody:
+    'Historical classifications and price bases shift across eras (such as the 1870 Southern undercount, the 2000 Black-alone Census definition change, Constant 2025 dollars for SCF wealth, and Constant FY 2024 USD for OMB-deflated HBCU appropriations). Unmeasured periods remain blank rather than zero.',
+  federalFundingHeading: 'Appropriations vs. execution',
+  federalFundingBody:
+    'Congress appropriates federal funding while presidents sign statutes and agencies execute obligations. Observed federal HBCU agency totals sit strictly outside presidential rubric scores.',
+} as const;
+
 export const DATA_ORIENTATION_BEATS = [
   {
     kicker: 'National first',

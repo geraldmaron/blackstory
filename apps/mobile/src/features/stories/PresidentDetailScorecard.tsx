@@ -33,6 +33,7 @@ import {
   useThemeColors,
 } from '@/ui';
 import { triggerSelectionHaptic } from '@/lib/haptics';
+import { PresidentFiscalLedgerSection } from './PresidentFiscalLedgerSection';
 import {
   PRESIDENTIAL_CHROME_ICONS,
   PRESIDENTIAL_VECTOR_ICONS,
@@ -196,6 +197,14 @@ export function PresidentDetailScorecard({
           </View>
         </View>
       </View>
+
+      <Text variant="caption" colorRole="inkMuted" testID="detail-scorecard-rubric-note">
+        <Text variant="caption" colorRole="ink" style={styles.boldText}>
+          Documented-action rubric (not measured causal effect).
+        </Text>{' '}
+        Scores weigh documented official acts by legal durability across era-applicable areas, not
+        measured population-level causal outcomes.
+      </Text>
 
       <Segmented<ScoringLens>
         options={[
@@ -403,6 +412,8 @@ export function PresidentDetailScorecard({
           ) : null}
         </View>
       ) : null}
+
+      <PresidentFiscalLedgerSection slug={slug} title={title} testIDPrefix="detail-fiscal" />
     </View>
   );
 }

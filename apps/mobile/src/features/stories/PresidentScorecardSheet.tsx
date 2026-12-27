@@ -43,6 +43,7 @@ import {
 } from '@/ui';
 import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { plainRangeText } from '../record-facts/record-facts';
+import { PresidentFiscalLedgerSection } from './PresidentFiscalLedgerSection';
 import {
   PRESIDENTIAL_CHROME_ICONS,
   PRESIDENTIAL_VECTOR_ICONS,
@@ -364,6 +365,13 @@ export function PresidentScorecardSheet({
               accessibilityLabel="Scoring weight lens"
               testID="scorecard-sheet-lens"
             />
+
+            <Text variant="caption" colorRole="inkMuted" testID="scorecard-sheet-rubric-note">
+              <Text variant="caption" colorRole="ink" style={styles.actBold}>
+                Documented-action rubric (not measured causal effect).
+              </Text>{' '}
+              Scores weigh documented official acts by legal durability across era-applicable areas.
+            </Text>
           </View>
 
           {/* Non-cancellable enslavement standing note (P-04) */}
@@ -510,6 +518,13 @@ export function PresidentScorecardSheet({
               </Text>
             </View>
           ) : null}
+
+          <PresidentFiscalLedgerSection
+            slug={president.slug}
+            title={president.title}
+            compact
+            testIDPrefix="sheet-fiscal"
+          />
         </ScrollView>
 
         <Divider />
