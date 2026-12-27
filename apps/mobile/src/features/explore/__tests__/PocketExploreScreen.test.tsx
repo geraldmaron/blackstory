@@ -1,8 +1,13 @@
 import React from 'react';
 import { BackHandler, FlatList, StyleSheet, View } from 'react-native';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
 
 import { MIN_TOUCH_TARGET } from '@/ui';
+import {
+  createLayoutTestWrapper,
+  resetTestWindowSize,
+  setTestWindowSize,
+} from '@/ui/layout/testing';
 
 import { PocketExploreScreen } from '../PocketExploreScreen';
 
@@ -14,9 +19,13 @@ jest.mock('expo-router', () => ({
   useIsFocused: () => mockFocused,
 }));
 
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  return {
+    ...actual,
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  };
+});
 
 jest.mock('@gorhom/bottom-sheet', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -114,11 +123,18 @@ function installBackHandlerSpy() {
 void FlatList;
 void View;
 
+const wrapper = createLayoutTestWrapper();
+
 describe('PocketExploreScreen', () => {
   beforeEach(() => {
     mockFocused = true;
     mockSnapToIndex.mockClear();
     latestSheetOnChange = undefined;
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetTestWindowSize();
   });
 
   it('sizes sheetTogglePill at or above MIN_TOUCH_TARGET', async () => {
@@ -129,6 +145,7 @@ describe('PocketExploreScreen', () => {
         onOpenEntity={jest.fn()}
         onOpenUtility={jest.fn()}
       />,
+      { wrapper },
     );
 
     const toggle = getByTestId('pocket-explore-sheet-toggle');
@@ -147,6 +164,7 @@ describe('PocketExploreScreen', () => {
           onOpenEntity={jest.fn()}
           onOpenUtility={jest.fn()}
         />,
+        { wrapper },
       );
 
       // Nothing expanded/selected/searched: Back falls through to OS.
@@ -189,6 +207,7 @@ describe('PocketExploreScreen', () => {
           onOpenEntity={jest.fn()}
           onOpenUtility={jest.fn()}
         />,
+        { wrapper },
       );
 
       await fireEvent.changeText(getByTestId('pocket-explore-search-input'), 'Bethel');
@@ -196,5 +215,32 @@ describe('PocketExploreScreen', () => {
     } finally {
       back.restore();
     }
+  });
+
+  it('centers search chrome and bottom sheet content at maxWidth 760 on tablet viewports', async () => {
+    setTestWindowSize({ width: 1024, height: 1366 });
+    const { getByTestId } = await render(
+      <PocketExploreScreen
+        source={SAMPLE_SOURCE}
+        loadState={{ kind: 'ready' }}
+        onOpenEntity={jest.fn()}
+        onOpenUtility={jest.fn()}
+      />,
+      { wrapper },
+    );
+
+    const chromeStyle = StyleSheet.flatten(getByTestId('pocket-explore-chrome-inner').props.style);
+    expect(chromeStyle.maxWidth).toBe(760);
+    expect(chromeStyle.alignSelf).toBe('center');
+
+    const headerStyle = StyleSheet.flatten(getByTestId('pocket-explore-sheet-header').props.style);
+    expect(headerStyle.maxWidth).toBe(760);
+    expect(headerStyle.alignSelf).toBe('center');
+
+    const listStyle = StyleSheet.flatten(
+      getByTestId('pocket-explore-sheet-list').props.contentContainerStyle,
+    );
+    expect(listStyle.maxWidth).toBe(760);
+    expect(listStyle.alignSelf).toBe('center');
   });
 });

@@ -20,7 +20,7 @@ export default function OpeningRoute() {
   return (
     <OpeningScreen
       isFocused={isFocused}
-      onDone={() => leaveFor('/archive')}
+      onDone={() => leaveFor('/')}
       onOpenRoute={leaveFor}
       onOpenRecord={(id) => router.push(`/entity/${id}`)}
       onReachedEnd={() => void markOpeningSeen().catch(() => undefined)}

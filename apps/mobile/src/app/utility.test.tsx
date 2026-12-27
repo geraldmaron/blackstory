@@ -1,8 +1,15 @@
 /**
- * Unit tests for `/utility` modal sheet: header mark discipline, Privacy & Terms links,
- * and honest web archive subtitle.
+ * Unit tests for `/utility` modal sheet: header mark discipline, native Collections,
+ * Trust & Policy links, honest web archive subtitle, and tablet maxWidth centering.
  */
-import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { cleanup, fireEvent, render } from '@testing-library/react-native';
+
+import {
+  createLayoutTestWrapper,
+  resetTestWindowSize,
+  setTestWindowSize,
+} from '@/ui/layout/testing';
 
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();
@@ -23,12 +30,18 @@ jest.mock('@/features/saved', () => ({
   useReaderLibrary: () => ({ saved: [], recent: [] }),
 }));
 
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  return {
+    ...actual,
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  };
+});
 
 // eslint-disable-next-line import/first
 import UtilitySheetScreen from './utility';
+
+const wrapper = createLayoutTestWrapper();
 
 describe('UtilitySheetScreen', () => {
   beforeEach(() => {
@@ -39,38 +52,74 @@ describe('UtilitySheetScreen', () => {
   });
 
   afterEach(() => {
+    cleanup();
+    resetTestWindowSize();
     jest.useRealTimers();
   });
 
   it('uses a compact NavIcon in the header instead of an undersized clamped Logo mark', async () => {
-    const { getByTestId, queryByRole } = await render(<UtilitySheetScreen />);
+    const { getByTestId, queryByRole } = await render(<UtilitySheetScreen />, { wrapper });
     expect(getByTestId('utility-header-icon')).toBeTruthy();
     // Official Logo renders accessibilityRole="image" accessibilityLabel="BlackStory" clamped to 96dp.
     expect(queryByRole('image', { name: 'BlackStory' })).toBeNull();
   });
 
-  it('exposes direct Privacy and Terms rows under Archive & Trust', async () => {
-    const { getByTestId, getByText } = await render(<UtilitySheetScreen />);
+  it('exposes native Collections rows for Presidents, Law, Banned books, and 3D Exhibits', async () => {
+    const { getByTestId, getByText } = await render(<UtilitySheetScreen />, { wrapper });
 
-    expect(getByText('Privacy')).toBeTruthy();
-    expect(getByText('Terms of service')).toBeTruthy();
+    expect(getByTestId('utility-collections-section')).toBeTruthy();
+    for (const [id, label, route] of [
+      ['presidents', 'Presidents', '/presidents'],
+      ['law', 'Law', '/law'],
+      ['books', 'Banned books', '/books'],
+      ['exhibits', '3D Exhibits', '/exhibits'],
+    ] as const) {
+      expect(getByText(label)).toBeTruthy();
+      await fireEvent.press(getByTestId(`utility-row-${id}`));
+      jest.advanceTimersByTime(50);
+      expect(mockPush).toHaveBeenCalledWith(route);
+    }
+  });
 
-    await fireEvent.press(getByTestId('utility-row-privacy'));
-    jest.advanceTimersByTime(50);
-    expect(mockDismiss).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/privacy');
+  it('exposes Trust rows (About, Methodology, Questions, Errata, Support, Submit a lead, Report an error) and Policy rows (Privacy, Terms)', async () => {
+    const { getByTestId, getByText } = await render(<UtilitySheetScreen />, { wrapper });
 
-    await fireEvent.press(getByTestId('utility-row-terms'));
-    jest.advanceTimersByTime(50);
-    expect(mockPush).toHaveBeenCalledWith('/terms');
+    for (const [id, label, route] of [
+      ['about', 'About', '/about'],
+      ['methodology', 'Methodology', '/methodology'],
+      ['faq', 'Questions', '/faq'],
+      ['errata', 'Errata', '/errata'],
+      ['support', 'Support', '/support'],
+      ['submit', 'Submit a lead', '/submit'],
+      ['corrections', 'Report an error', '/corrections/submit'],
+      ['privacy', 'Privacy', '/privacy'],
+      ['terms', 'Terms of service', '/terms'],
+    ] as const) {
+      expect(getByText(label)).toBeTruthy();
+      await fireEvent.press(getByTestId(`utility-row-${id}`));
+      jest.advanceTimersByTime(50);
+      expect(mockPush).toHaveBeenCalledWith(route);
+    }
+    expect(mockDismiss).toHaveBeenCalled();
   });
 
   it('describes Full web archive honestly without claiming native screens are web-only', async () => {
-    const { getByTestId, queryByText } = await render(<UtilitySheetScreen />);
+    const { getByTestId, queryByText } = await render(<UtilitySheetScreen />, { wrapper });
 
     expect(queryByText(/Banned books, Presidents, Errata/)).toBeNull();
 
     await fireEvent.press(getByTestId('utility-row-web-archive'));
     expect(mockOpenInAppWeb).toHaveBeenCalledWith('https://blackstory.app/archive');
+  });
+
+  it('centers sheet content at maxWidth 760 on tablet viewports', async () => {
+    setTestWindowSize({ width: 1024, height: 1366 });
+    const { getByTestId } = await render(<UtilitySheetScreen />, { wrapper });
+
+    const scrollStyle = StyleSheet.flatten(
+      getByTestId('utility-scroll').props.contentContainerStyle,
+    );
+    expect(scrollStyle.maxWidth).toBe(760);
+    expect(scrollStyle.alignSelf).toBe('center');
   });
 });

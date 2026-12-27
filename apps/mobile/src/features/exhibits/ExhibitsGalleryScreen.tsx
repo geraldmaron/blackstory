@@ -34,7 +34,7 @@ export function ExhibitsGalleryScreen({
     navigation.setOptions({
       title: 'Inventions & Models',
       headerTitle: 'Inventions & Models',
-      headerBackTitle: 'Archive',
+      headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
     });

@@ -1,17 +1,8 @@
 /**
- * The Explore experience: the map-led instrument, its chrome, its filters, its records rail and
- * its preview — everything that is Explore rather than "a map".
- *
- * Generally reusable map machinery stays in `features/map`. This feature used to be split across
- * both trees, with `features/map/explore/` holding half the chrome and each barrel re-exporting
- * from the other; the route imported `ExploreView` from here and the sheet from there.
+ * The Explore feature barrel: PocketExploreScreen plus the shared map-source, filtering,
+ * clustering, and feature-shaping utilities reused by Explore, Handbook, and Search.
  */
-export { ExploreView, type ExploreViewProps } from './ExploreView';
-export {
-  EntityPreviewSheet,
-  type EntityPreviewSheetProps,
-  type EntityPreviewPreviewFeature,
-} from './EntityPreviewSheet';
+export { PocketExploreScreen, type PocketExploreScreenProps } from './PocketExploreScreen';
 export {
   formatExploreCountLabel,
   EXPLORE_SCOPE_NEARBY,
@@ -31,7 +22,6 @@ export {
   clearFilterKey,
   type ActiveFilterChip,
 } from './active-filter-chips';
-export { ExploreChromeFrame, ExploreListChrome } from './explore-chrome';
 export {
   featureMetaLine,
   featureKindSlug,
@@ -39,37 +29,6 @@ export {
   type AtAGlanceFact,
   type PreviewMetaFeature,
 } from './explore-meta';
-export {
-  ExploreFiltersPanel,
-  filterStateFromPanel,
-  EXPLORE_ERA_OPTIONS,
-  type ExploreFiltersPanelProps,
-  type ExploreEraOption,
-} from './ExploreFiltersPanel';
-export { MapColorKey, type MapColorKeyProps } from './MapColorKey';
-export { ExploreRecordsRail, type ExploreRecordsRailProps } from './ExploreRecordsRail';
-export { ExploreSideRail, type ExploreSideRailProps } from './ExploreSideRail';
-export {
-  explorePaneLayout,
-  EXPLORE_MAP_MIN_WIDTH,
-  EXPLORE_RAIL_MAX_WIDTH,
-  EXPLORE_RAIL_MIN_WIDTH,
-  EXPLORE_RAIL_WIDTH_FRACTION,
-  type ExplorePaneLayout,
-} from './explore-pane-layout';
-export {
-  ExploreInstrumentsPanel,
-  type ExploreInstrumentsPanelProps,
-  type ExploreInstrumentsTab,
-} from './ExploreInstrumentsPanel';
-export {
-  ExploreEditionSegmentTabs,
-  ExploreEditionKicker,
-  ExploreFacetRow,
-  ExplorePanelHeader,
-  ExploreRestoreChip,
-  ExploreInstrumentsFrame,
-} from './explore-edition-chrome';
 export { exploreRecordFacts } from './explore-preview-facts';
 export { useReduceMotion } from './useReduceMotion';
 export {
@@ -84,7 +43,6 @@ export {
   type MapSourceDeps,
   type MapSourceFetchResult,
 } from './map-source-client';
-
 export {
   exploreReducer,
   initialExploreState,

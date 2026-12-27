@@ -56,16 +56,16 @@ export const ABOUT_PUBLISH = {
 
 export const ABOUT_DESTINATIONS = [
   {
-    href: '/archive',
-    label: 'Map',
-    detail: 'Everything published, across the country. Explore adds filters and browsing by place.',
+    href: '/',
+    label: 'Explore',
+    detail: 'Everything published, across the country. Filter and browse by place, kind or era.',
     icon: 'explore' as const,
   },
   {
-    href: '/archive?view=list',
-    label: 'Records',
-    detail: 'The archive as a list. Browse by era, kind and place, or search by name or keyword.',
-    icon: 'records' as const,
+    href: '/handbook',
+    label: 'Handbook',
+    detail: 'Verified archive facts, source checks and discussion briefs.',
+    icon: 'handbook' as const,
   },
   {
     href: '/stories',

@@ -111,10 +111,10 @@ export function isSupportingSection(routeId: string): boolean {
 
 /**
  * Tab root to land on when a content screen has no history (deep link or cold start).
- * Supporting pages return to More; Stories returns to the Stories tab.
+ * Supporting pages return to Explore (`/`), and Stories returns to the Read tab (`/stories`).
  */
-export function sectionBackFallback(routeId: string): '/more' | '/stories' {
-  return isSupportingSection(routeId) ? '/more' : '/stories';
+export function sectionBackFallback(routeId: string): '/' | '/stories' {
+  return isSupportingSection(routeId) ? '/' : '/stories';
 }
 
 /**

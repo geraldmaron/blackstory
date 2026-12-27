@@ -11,8 +11,8 @@ export default function SavedRoute() {
   const navigation = useNavigation();
 
   useEditionStackBack({
-    fallbackHref: '/archive',
-    accessibilityHint: 'Returns to Archive when there is no previous screen',
+    fallbackHref: '/',
+    accessibilityHint: 'Returns to Explore when there is no previous screen',
   });
 
   useLayoutEffect(() => {

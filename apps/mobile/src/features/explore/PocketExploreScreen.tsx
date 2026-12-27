@@ -66,6 +66,7 @@ import {
   typeScale,
   useConfidenceColors,
   useFloatShadowStyle,
+  useLayoutSize,
   useReduceMotion,
   useThemeColors,
   useBackDismiss,
@@ -353,6 +354,8 @@ export function PocketExploreScreen({
 }: PocketExploreScreenProps) {
   const insets = useSafeAreaInsets();
   const theme = useThemeColors();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const floatShadow = useFloatShadowStyle();
   const reduceMotion = useReduceMotion();
   const sheetRef = useRef<BottomSheet>(null);
@@ -618,153 +621,159 @@ export function PocketExploreScreen({
         pointerEvents="box-none"
         testID="pocket-explore-chrome"
       >
-        <View style={styles.searchRow}>
-          <NightGlassSurface radiusKey="full" style={[styles.searchBar, floatShadow]}>
-            <NavIcon name="search" size={17} color={nightStage.ember} />
-            <TextInput
-              value={query}
-              onChangeText={(text) => {
-                setQuery(text);
-                if (text.trim().length > 0 && sheetIndex < 2) {
-                  sheetRef.current?.snapToIndex(2);
-                }
-              }}
-              placeholder={`Search ${allFeatures.length > 0 ? allFeatures.length.toLocaleString('en-US') : 'archive'} places, people, laws...`}
-              placeholderTextColor={nightStage.paperMuted}
-              returnKeyType="search"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              accessibilityLabel="Search the archive"
-              testID="pocket-explore-search-input"
-              style={[styles.searchInput, { color: nightStage.paper }]}
-            />
-            {query.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Clear search"
-                onPress={() => {
-                  setQuery('');
-                  Keyboard.dismiss();
-                }}
-                hitSlop={8}
-                style={styles.clearBtn}
-              >
-                <Ionicons name="close-circle" size={18} color={nightStage.paperMuted} />
-              </Pressable>
-            ) : null}
-          </NightGlassSurface>
-
-          <UtilityHeaderButton
-            overMap
-            onPress={onOpenUtility}
-            testID="pocket-explore-utility-button"
-          />
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.pillRow}
-          keyboardShouldPersistTaps="handled"
-          testID="pocket-explore-pills"
+        <View
+          style={[styles.topChromeInner, isTablet ? styles.tabletFrame : undefined]}
+          pointerEvents="box-none"
+          testID="pocket-explore-chrome-inner"
         >
-          {/* 1-tap Near Me pill right at the front of the category row */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              spatial.status === 'locating'
-                ? 'Finding your location'
-                : spatial.anchor
-                  ? `Near ${placeHeadingName(spatial.anchor)}. Tap to clear.`
-                  : 'Near me'
-            }
-            disabled={spatial.status === 'locating'}
-            hitSlop={6}
-            onPress={() => {
-              void handleLocateNearMe();
-            }}
-            testID="pocket-explore-near-me"
-            style={({ pressed }) => [
-              styles.pill,
-              floatShadow,
-              {
-                backgroundColor: spatial.anchor
-                  ? nightStage.ember
-                  : pressed
-                    ? nightStage.sand
-                    : nightStage.ember,
-                borderColor: nightStage.ember,
-              },
-            ]}
-          >
-            {spatial.status === 'locating' ? (
-              <ActivityIndicator size="small" color={nightStage.ink} />
-            ) : (
-              <Ionicons
-                name={spatial.anchor ? 'close-circle' : 'locate'}
-                size={15}
-                color={nightStage.ink}
+          <View style={styles.searchRow}>
+            <NightGlassSurface radiusKey="full" style={[styles.searchBar, floatShadow]}>
+              <NavIcon name="search" size={17} color={nightStage.ember} />
+              <TextInput
+                value={query}
+                onChangeText={(text) => {
+                  setQuery(text);
+                  if (text.trim().length > 0 && sheetIndex < 2) {
+                    sheetRef.current?.snapToIndex(2);
+                  }
+                }}
+                placeholder={`Search ${allFeatures.length > 0 ? allFeatures.length.toLocaleString('en-US') : 'archive'} places, people, laws...`}
+                placeholderTextColor={nightStage.paperMuted}
+                returnKeyType="search"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                accessibilityLabel="Search the archive"
+                testID="pocket-explore-search-input"
+                style={[styles.searchInput, { color: nightStage.paper }]}
               />
-            )}
-            <Text
-              variant="caption"
-              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-              style={[styles.pillText, { color: nightStage.ink }]}
-            >
-              {spatial.status === 'locating'
-                ? 'Locating...'
-                : spatial.anchor
-                  ? placeHeadingName(spatial.anchor)
-                  : 'Near me'}
-            </Text>
-          </Pressable>
-
-          {CATEGORY_LENSES.map((lens) => {
-            const active = selectedKind === lens.id;
-            return (
-              <Pressable
-                key={lens.label}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Filter by ${lens.label}`}
-                hitSlop={6}
-                onPress={() => handleSelectKind(lens.id)}
-                testID={`pocket-explore-lens-${lens.id ?? 'all'}`}
-                style={({ pressed }) => [
-                  styles.pill,
-                  floatShadow,
-                  {
-                    backgroundColor: active
-                      ? nightStage.paper
-                      : pressed
-                        ? nightStage.glass
-                        : nightStage.glassFill,
-                    borderColor: active ? nightStage.paper : nightStage.glassRim,
-                    borderWidth: active ? 1.5 : 1,
-                  },
-                ]}
-              >
-                {active ? (
-                  <Ionicons
-                    name="checkmark"
-                    size={14}
-                    color={nightStage.ink}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no"
-                  />
-                ) : (
-                  <NavIcon name={lens.icon} size={15} selected={false} color={nightStage.sand} />
-                )}
-                <Text
-                  variant="caption"
-                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
-                  style={[styles.pillText, { color: active ? nightStage.ink : nightStage.paper }]}
+              {query.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  onPress={() => {
+                    setQuery('');
+                    Keyboard.dismiss();
+                  }}
+                  hitSlop={8}
+                  style={styles.clearBtn}
                 >
-                  {lens.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+                  <Ionicons name="close-circle" size={18} color={nightStage.paperMuted} />
+                </Pressable>
+              ) : null}
+            </NightGlassSurface>
+
+            <UtilityHeaderButton
+              overMap
+              onPress={onOpenUtility}
+              testID="pocket-explore-utility-button"
+            />
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.pillRow}
+            keyboardShouldPersistTaps="handled"
+            testID="pocket-explore-pills"
+          >
+            {/* 1-tap Near Me pill right at the front of the category row */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                spatial.status === 'locating'
+                  ? 'Finding your location'
+                  : spatial.anchor
+                    ? `Near ${placeHeadingName(spatial.anchor)}. Tap to clear.`
+                    : 'Near me'
+              }
+              disabled={spatial.status === 'locating'}
+              hitSlop={6}
+              onPress={() => {
+                void handleLocateNearMe();
+              }}
+              testID="pocket-explore-near-me"
+              style={({ pressed }) => [
+                styles.pill,
+                floatShadow,
+                {
+                  backgroundColor: spatial.anchor
+                    ? nightStage.ember
+                    : pressed
+                      ? nightStage.sand
+                      : nightStage.ember,
+                  borderColor: nightStage.ember,
+                },
+              ]}
+            >
+              {spatial.status === 'locating' ? (
+                <ActivityIndicator size="small" color={nightStage.ink} />
+              ) : (
+                <Ionicons
+                  name={spatial.anchor ? 'close-circle' : 'locate'}
+                  size={15}
+                  color={nightStage.ink}
+                />
+              )}
+              <Text
+                variant="caption"
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                style={[styles.pillText, { color: nightStage.ink }]}
+              >
+                {spatial.status === 'locating'
+                  ? 'Locating...'
+                  : spatial.anchor
+                    ? placeHeadingName(spatial.anchor)
+                    : 'Near me'}
+              </Text>
+            </Pressable>
+
+            {CATEGORY_LENSES.map((lens) => {
+              const active = selectedKind === lens.id;
+              return (
+                <Pressable
+                  key={lens.label}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Filter by ${lens.label}`}
+                  hitSlop={6}
+                  onPress={() => handleSelectKind(lens.id)}
+                  testID={`pocket-explore-lens-${lens.id ?? 'all'}`}
+                  style={({ pressed }) => [
+                    styles.pill,
+                    floatShadow,
+                    {
+                      backgroundColor: active
+                        ? nightStage.paper
+                        : pressed
+                          ? nightStage.glass
+                          : nightStage.glassFill,
+                      borderColor: active ? nightStage.paper : nightStage.glassRim,
+                      borderWidth: active ? 1.5 : 1,
+                    },
+                  ]}
+                >
+                  {active ? (
+                    <Ionicons
+                      name="checkmark"
+                      size={14}
+                      color={nightStage.ink}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no"
+                    />
+                  ) : (
+                    <NavIcon name={lens.icon} size={15} selected={false} color={nightStage.sand} />
+                  )}
+                  <Text
+                    variant="caption"
+                    maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                    style={[styles.pillText, { color: active ? nightStage.ink : nightStage.paper }]}
+                  >
+                    {lens.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
       </View>
 
       {/* Subtle Floating Reset-to-US Map Button when sheet is lowered */}
@@ -798,51 +807,60 @@ export function PocketExploreScreen({
         ]}
         handleIndicatorStyle={{ backgroundColor: theme.borderControl, width: 40 }}
       >
-        <View style={[styles.sheetHeader, { borderBottomColor: theme.border }]}>
-          <View style={styles.sheetHeaderLeft}>
-            <Text variant="title" isHeading numberOfLines={1}>
-              {sheetTitle}
-            </Text>
-            <Text variant="meta" colorRole="inkMuted">
-              {loadState.kind === 'loading'
-                ? 'Loading archive...'
-                : `${listFeatures.length.toLocaleString('en-US')} ${
-                    listFeatures.length === 1 ? 'record' : 'records'
-                  }`}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={sheetIndex === 2 ? 'Show map' : 'Expand list'}
-            hitSlop={6}
-            testID="pocket-explore-sheet-toggle"
-            onPress={() => {
-              triggerLightImpact();
-              sheetRef.current?.snapToIndex(sheetIndex === 2 ? 0 : 2);
-            }}
-            style={[
-              styles.sheetTogglePill,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
+        <View style={[styles.sheetHeaderBorder, { borderBottomColor: theme.border }]}>
+          <View
+            style={[styles.sheetHeader, isTablet ? styles.tabletFrame : undefined]}
+            testID="pocket-explore-sheet-header"
           >
-            <NavIcon
-              name={sheetIndex === 2 ? 'explore' : 'records'}
-              size={14}
-              color={theme.accent}
-            />
-            <Text variant="caption" colorRole="accent" style={styles.sheetToggleText}>
-              {sheetIndex === 2 ? 'Map' : 'List'}
-            </Text>
-          </Pressable>
+            <View style={styles.sheetHeaderLeft}>
+              <Text variant="title" isHeading numberOfLines={1}>
+                {sheetTitle}
+              </Text>
+              <Text variant="meta" colorRole="inkMuted">
+                {loadState.kind === 'loading'
+                  ? 'Loading archive...'
+                  : `${listFeatures.length.toLocaleString('en-US')} ${
+                      listFeatures.length === 1 ? 'record' : 'records'
+                    }`}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={sheetIndex === 2 ? 'Show map' : 'Expand list'}
+              hitSlop={6}
+              testID="pocket-explore-sheet-toggle"
+              onPress={() => {
+                triggerLightImpact();
+                sheetRef.current?.snapToIndex(sheetIndex === 2 ? 0 : 2);
+              }}
+              style={[
+                styles.sheetTogglePill,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <NavIcon
+                name={sheetIndex === 2 ? 'explore' : 'records'}
+                size={14}
+                color={theme.accent}
+              />
+              <Text variant="caption" colorRole="accent" style={styles.sheetToggleText}>
+                {sheetIndex === 2 ? 'Map' : 'List'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <BottomSheetFlatList
           data={listFeatures.slice(0, 120)}
           keyExtractor={(item: ExploreFeature) => item.entityId}
           renderItem={renderItem}
-          contentContainerStyle={styles.sheetListContent}
+          contentContainerStyle={[
+            styles.sheetListContent,
+            isTablet ? styles.tabletFrame : undefined,
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          testID="pocket-explore-sheet-list"
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <NavIcon name="compass" size={28} color={theme.accent} />
@@ -883,6 +901,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: nightStage.ink,
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   topChrome: {
     position: 'absolute',
     top: 0,
@@ -890,6 +913,8 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: Z_LAYER.overlay,
     paddingHorizontal: space['3'],
+  },
+  topChromeInner: {
     gap: space['2'],
   },
   searchRow: {
@@ -952,13 +977,15 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.md,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  sheetHeaderBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: space['4'],
     paddingBottom: space['3'],
-    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: space['2'],
   },
   sheetHeaderLeft: {

@@ -1,5 +1,12 @@
+import { StyleSheet } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { fireEvent, render } from '@testing-library/react-native';
+import { cleanup, fireEvent, render } from '@testing-library/react-native';
+
+import {
+  createLayoutTestWrapper,
+  resetTestWindowSize,
+  setTestWindowSize,
+} from '@/ui/layout/testing';
 
 import { HandbookScreen } from './HandbookScreen';
 
@@ -26,7 +33,9 @@ jest.mock('react-native-safe-area-context', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
   const React = require('react');
   const { View } = require('react-native');
+  const actual = jest.requireActual('react-native-safe-area-context');
   return {
+    ...actual,
     SafeAreaView: ({ children, style }: { children?: unknown; style?: unknown }) =>
       React.createElement(View, { style }, children as never),
     SafeAreaProvider: ({ children }: { children?: unknown }) => children,
@@ -34,14 +43,23 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
+const wrapper = createLayoutTestWrapper();
+
 describe('HandbookScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
     (Clipboard.setStringAsync as jest.Mock).mockClear();
   });
 
+  afterEach(() => {
+    cleanup();
+    resetTestWindowSize();
+  });
+
   it('renders swipeable Did you know deck with receipts, exercises, and discussion briefs', async () => {
-    const { getAllByTestId, getByTestId, queryByTestId } = await render(<HandbookScreen />);
+    const { getAllByTestId, getByTestId, queryByTestId } = await render(<HandbookScreen />, {
+      wrapper,
+    });
 
     expect(getAllByTestId('handbook-fact-card').length).toBeGreaterThan(0);
     expect(getAllByTestId('handbook-fact-receipt').length).toBeGreaterThan(0);
@@ -75,7 +93,7 @@ describe('HandbookScreen', () => {
   });
 
   it('filters Discussion Briefs by topic, toggles vertical list view, and opens brief modal with seam note', async () => {
-    const { getByTestId } = await render(<HandbookScreen />);
+    const { getByTestId } = await render(<HandbookScreen />, { wrapper });
     expect(getByTestId('handbook-briefs-topic-rail')).toBeTruthy();
 
     await fireEvent.press(getByTestId('handbook-brief-topic-health'));
@@ -84,5 +102,28 @@ describe('HandbookScreen', () => {
 
     await fireEvent.press(getByTestId('handbook-brief-list-brief-maternal-health'));
     expect(getByTestId('handbook-brief-seams')).toBeTruthy();
+  });
+
+  it('exposes quiet Reference quick links to Law and Banned books', async () => {
+    const { getByTestId } = await render(<HandbookScreen />, { wrapper });
+
+    expect(getByTestId('handbook-reference-strip')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('handbook-reference-law'));
+    expect(mockPush).toHaveBeenCalledWith('/law');
+
+    await fireEvent.press(getByTestId('handbook-reference-books'));
+    expect(mockPush).toHaveBeenCalledWith('/books');
+  });
+
+  it('centers handbook content at maxWidth 760 on tablet viewports', async () => {
+    setTestWindowSize({ width: 1024, height: 1366 });
+    const { getByTestId } = await render(<HandbookScreen />, { wrapper });
+
+    const scrollStyle = StyleSheet.flatten(
+      getByTestId('handbook-scroll').props.contentContainerStyle,
+    );
+    expect(scrollStyle.maxWidth).toBe(760);
+    expect(scrollStyle.alignSelf).toBe('center');
   });
 });

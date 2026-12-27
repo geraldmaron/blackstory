@@ -23,6 +23,7 @@ import {
   EditorialSkeleton,
   ErrorState,
   Image,
+  MIN_TOUCH_TARGET,
   NavIcon,
   NightClothStrip,
   Notice,
@@ -33,8 +34,10 @@ import {
   radius,
   space,
   useConfidenceColors,
+  useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
+  type NavIconName,
 } from '@/ui';
 
 import { frontSafeCover } from './cover-safety';
@@ -49,6 +52,18 @@ const FILTERS: readonly { readonly id: FilterMode; readonly label: string }[] = 
   { id: 'entry', label: 'Shorter pieces' },
 ];
 
+const READ_COLLECTIONS: readonly {
+  readonly id: string;
+  readonly label: string;
+  readonly route: `/${string}`;
+  readonly icon: NavIconName;
+}[] = [
+  { id: 'presidents', label: 'Presidents', route: '/presidents', icon: 'institution' },
+  { id: 'law', label: 'Law', route: '/law', icon: 'law' },
+  { id: 'books', label: 'Banned books', route: '/books', icon: 'books' },
+  { id: 'exhibits', label: 'Exhibits', route: '/exhibits', icon: 'artifact' },
+];
+
 function formatKindLabel(story: StoryListItemV1): string {
   return story.format === 'chapter' ? 'Chapter' : 'Article';
 }
@@ -58,6 +73,8 @@ export function PocketReadScreen() {
   const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const { state, retry } = useStoryList();
   const [filter, setFilter] = useState<FilterMode>('all');
 
@@ -83,6 +100,7 @@ export function PocketReadScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
+          isTablet ? styles.tabletFrame : undefined,
           {
             paddingTop: safeInsets.top + space['2'],
             paddingBottom: scrollInsets.paddingBottom + space['5'],
@@ -136,6 +154,44 @@ export function PocketReadScreen() {
             );
           })}
         </ScrollView>
+
+        {/* Native Reference Collections Rail */}
+        <View style={styles.collectionsSection} testID="pocket-read-collections">
+          <Text variant="meta" colorRole="inkMuted" style={styles.collectionsKicker}>
+            COLLECTIONS
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.collectionsRow}
+          >
+            {READ_COLLECTIONS.map((item) => (
+              <Pressable
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${item.label}`}
+                testID={`pocket-read-collection-${item.id}`}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  router.push(item.route as never);
+                }}
+                style={({ pressed }) => [
+                  styles.collectionPill,
+                  {
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <NavIcon name={item.icon} size={15} color={theme.accent} />
+                <Text variant="caption" style={styles.collectionLabel}>
+                  {item.label}
+                </Text>
+                <Ionicons name="chevron-forward" size={13} color={theme.inkMuted} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
 
         {state.kind === 'loading' ? (
           <EditorialSkeleton variant="list" label="Loading articles" />
@@ -319,6 +375,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['4'],
     gap: space['4'],
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -335,6 +396,28 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     gap: space['2'],
+  },
+  collectionsSection: {
+    gap: space['2'],
+  },
+  collectionsKicker: {
+    letterSpacing: 1.1,
+  },
+  collectionsRow: {
+    flexDirection: 'row',
+    gap: space['2'],
+  },
+  collectionPill: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+  },
+  collectionLabel: {
+    fontWeight: '600',
   },
   featuredCard: {
     borderRadius: radius.sm,

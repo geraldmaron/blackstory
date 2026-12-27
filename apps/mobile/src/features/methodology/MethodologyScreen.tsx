@@ -94,7 +94,7 @@ export function MethodologyScreen() {
     navigation.setOptions({
       title: 'Methodology',
       headerTitle: 'Methodology',
-      headerBackTitle: 'More',
+      headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
     });

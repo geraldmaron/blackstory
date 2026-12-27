@@ -13,8 +13,8 @@ import { themeColors } from '@/ui/tokens';
 export default function MemorialRoute() {
   const navigation = useNavigation();
   useEditionStackBack({
-    fallbackHref: '/more',
-    accessibilityHint: 'Returns to More when there is no previous screen',
+    fallbackHref: '/',
+    accessibilityHint: 'Returns to Explore when there is no previous screen',
   });
   useLayoutEffect(() => {
     navigation.setOptions({

@@ -6,8 +6,8 @@ import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 
 export default function LawBrowseRoute() {
   useEditionStackBack({
-    fallbackHref: '/more',
-    accessibilityHint: 'Returns to More when there is no previous screen',
+    fallbackHref: '/handbook',
+    accessibilityHint: 'Returns to Handbook when there is no previous screen',
   });
   return <LawBrowseScreen />;
 }

@@ -73,7 +73,7 @@ function EditionStack() {
         {/* The Stories stack owns its own header; the group renders none of its own. Leaving a
           route unregistered here is what made `/stories/{slug}` show the raw segment "stories"
           as a title with a second back chevron under the stack's own. */}
-        <Stack.Screen name="stories" options={{ headerShown: false, title: 'Stories' }} />
+        <Stack.Screen name="stories" options={{ headerShown: false, title: 'Read' }} />
         <Stack.Screen name="about" options={{ title: 'About', headerBackTitle: 'Back' }} />
         <Stack.Screen name="faq" options={{ title: 'Questions', headerBackTitle: 'Back' }} />
         <Stack.Screen
@@ -107,28 +107,6 @@ function EditionStack() {
           options={{
             title: 'Saved & recent',
             headerBackTitle: 'Back',
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name="filters-sheet"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 0.92],
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 16,
-            title: 'Filters',
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name="color-key-sheet"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 0.92],
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 16,
-            title: 'Color key',
             headerShown: true,
           }}
         />

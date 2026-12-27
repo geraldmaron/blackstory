@@ -20,6 +20,7 @@ import {
   MOBILE_TAB_ROOTS,
   nativeLegacyRoutes,
   nativeRouteForWebPath,
+  normalizeMobileDeepLink,
   normalizeMobileTabRoot,
 } from './mobile-nav';
 
@@ -84,10 +85,10 @@ describe('MOBILE_MORE_SECTIONS', () => {
       'Policies',
     ]);
     expect(MOBILE_MORE_SECTIONS[0]?.rows.map((row) => row.title)).toEqual([
-      'Presidents',
       'Law',
-      'Lives',
       'Banned books',
+      'Presidents',
+      'Lives',
       'Memorial',
     ]);
     expect(MOBILE_MORE_SECTIONS[1]?.rows.map((row) => row.title)).toEqual([
@@ -192,16 +193,23 @@ describe('MOBILE_MORE_SECTIONS', () => {
 });
 
 describe('normalizeMobileTabRoot', () => {
-  it('sends the old tabs and the legacy find-in-time roots to the Archive', () => {
+  it('sends the old tabs and legacy archive aliases to the Archive', () => {
     expect(normalizeMobileTabRoot('/explore')).toBe('/archive');
     expect(normalizeMobileTabRoot('/records')).toBe('/archive');
     expect(normalizeMobileTabRoot(MOBILE_LEGACY_SEARCH_ROUTE)).toBe('/archive');
     expect(normalizeMobileTabRoot('/history')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/collections')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/library')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/rooms')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/inventions')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/locate')).toBe('/archive');
+    expect(normalizeMobileTabRoot('/more')).toBe('/utility');
   });
 
   it('sends the legacy narrative roots to Stories', () => {
     expect(normalizeMobileTabRoot('/learn')).toBe('/stories');
     expect(normalizeMobileTabRoot('/topics')).toBe('/stories');
+    expect(normalizeMobileTabRoot('/themes')).toBe('/stories');
     expect(normalizeMobileTabRoot('/myths')).toBe('/stories');
   });
 
@@ -218,22 +226,57 @@ describe('normalizeMobileTabRoot', () => {
   });
 
   it('agrees with the shared catalog wherever the catalog has an opinion', () => {
-    // The phone may normalize a route the site never had (`/learn`), but where both know an
-    // address they must land in the same place — otherwise a shared link opens two products.
     for (const [from, target] of nativeLegacyRoutes()) {
       const shared = canonicalPathForLegacy(from);
       if (shared === null) continue;
-      // Through the one declared platform equivalence: the web hub `/collections` is the phone's More.
       expect(target).toBe(nativeRouteForWebPath(shared));
     }
   });
 
-  it('declares the web-to-native route differences, and says why', () => {
-    // The hub is More; and until the web merges its map and list (DESIGN.md phase 4b) both are
-    // the phone's one Archive. Every other destination uses the same path on both platforms.
-    expect(nativeRouteForWebPath('/collections')).toBe('/more');
+  it('declares the web-to-native route differences clearly', () => {
+    expect(nativeRouteForWebPath('/collections')).toBe('/archive');
     expect(nativeRouteForWebPath('/explore')).toBe('/archive');
     expect(nativeRouteForWebPath('/records')).toBe('/archive');
+    expect(nativeRouteForWebPath('/search')).toBe('/archive');
+    expect(nativeRouteForWebPath('/history')).toBe('/archive');
+    expect(nativeRouteForWebPath('/more')).toBe('/utility');
+    expect(nativeRouteForWebPath('/handbook')).toBe('/handbook');
+    expect(nativeRouteForWebPath('/exhibits')).toBe('/exhibits');
+    expect(nativeRouteForWebPath('/law')).toBe('/law');
+    expect(nativeRouteForWebPath('/books')).toBe('/books');
+    expect(nativeRouteForWebPath('/presidents')).toBe('/presidents');
+    expect(nativeRouteForWebPath('/data')).toBe('/data');
     expect(nativeRouteForWebPath('/stories')).toBe('/stories');
+    expect(nativeRouteForWebPath('/memorial')).toBe('/memorial');
+  });
+});
+
+describe('normalizeMobileDeepLink', () => {
+  it('resolves archive aliases to the Explore root and preserves native destinations', () => {
+    for (const alias of [
+      '/archive',
+      '/explore',
+      '/records',
+      '/search',
+      '/history',
+      '/collections',
+      '/library',
+      '/rooms',
+      '/facts',
+      '/inventions',
+      '/locate',
+    ]) {
+      expect(normalizeMobileDeepLink(alias)).toBe('/');
+    }
+    expect(normalizeMobileDeepLink('/more')).toBe('/utility');
+    expect(normalizeMobileDeepLink('/handbook')).toBe('/handbook');
+    expect(normalizeMobileDeepLink('/exhibits')).toBe('/exhibits');
+    expect(normalizeMobileDeepLink('/law')).toBe('/law');
+    expect(normalizeMobileDeepLink('/books')).toBe('/books');
+    expect(normalizeMobileDeepLink('/presidents')).toBe('/presidents');
+    expect(normalizeMobileDeepLink('/data')).toBe('/data');
+    expect(normalizeMobileDeepLink('/stories')).toBe('/stories');
+    expect(normalizeMobileDeepLink('/memorial')).toBe('/memorial');
+    expect(normalizeMobileDeepLink('/learn')).toBe('/stories');
   });
 });

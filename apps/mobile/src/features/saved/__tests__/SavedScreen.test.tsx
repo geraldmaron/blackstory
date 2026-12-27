@@ -51,7 +51,7 @@ describe('SavedScreen', () => {
     mockPush.mockClear();
   });
 
-  it('shows empty Saved state with bookmark icon badge and navigates to /archive from the primary button', async () => {
+  it('shows empty Saved state with bookmark icon badge and navigates to / from the primary button', async () => {
     const store = makeStore();
     const { getByText, getByTestId } = await render(
       <ReaderLibraryProvider store={store}>
@@ -67,7 +67,7 @@ describe('SavedScreen', () => {
     ).toBeTruthy();
 
     await fireEvent.press(getByText('Explore the archive'));
-    expect(mockPush).toHaveBeenCalledWith('/archive');
+    expect(mockPush).toHaveBeenCalledWith('/');
   });
 
   it('lists saved items, opens a route on press, and removes an item', async () => {

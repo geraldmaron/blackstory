@@ -42,6 +42,7 @@ import {
   radius,
   space,
   useConfidenceColors,
+  useLayoutSize,
   useScreenScrollInsets,
   useStatusColors,
   useThemeColors,
@@ -77,13 +78,16 @@ export function HandbookScreen() {
   const insets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
   const { width: windowWidth } = useWindowDimensions();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const mapSource = useExploreMapSource();
 
   const readySource = mapSource.loadState.kind === 'ready' ? mapSource.source : undefined;
   const facts = useMemo(() => buildArchiveFacts(readySource), [readySource]);
   const timelineChecks = useMemo(() => buildLiveTimelineChecks(readySource), [readySource]);
 
-  const cardWidth = Math.max(280, windowWidth - space['4'] * 2);
+  const effectiveWidth = isTablet ? Math.min(windowWidth, 760) : windowWidth;
+  const cardWidth = Math.max(280, effectiveWidth - space['4'] * 2);
   const snapStride = cardWidth + space['3'];
 
   const [deckIndex, setDeckIndex] = useState(0);
@@ -291,6 +295,7 @@ export function HandbookScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
+          isTablet ? styles.tabletFrame : undefined,
           {
             paddingTop: insets.top + space['2'],
             paddingBottom: scrollInsets.paddingBottom + space['5'],
@@ -361,6 +366,66 @@ export function HandbookScreen() {
               testID="handbook-fact-deck"
             />
           )}
+        </View>
+
+        {/* Quiet Reference quick-link strip bridging Handbook to Law and Banned books */}
+        <View style={[styles.hPad, styles.referenceSection]} testID="handbook-reference-strip">
+          <Text variant="meta" colorRole="inkMuted" style={styles.referenceKicker}>
+            REFERENCE
+          </Text>
+          <View style={styles.referenceRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open Law statutes and rulings"
+              testID="handbook-reference-law"
+              onPress={() => {
+                triggerSelectionHaptic();
+                router.push('/law' as never);
+              }}
+              style={({ pressed }) => [
+                styles.referenceCard,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <NavIcon name="law" size={17} color={theme.accent} />
+              <View style={styles.referenceCopy}>
+                <Text variant="bodyEmphasis">Law</Text>
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  Statutes &amp; rulings
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={15} color={theme.inkMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open Banned books catalog"
+              testID="handbook-reference-books"
+              onPress={() => {
+                triggerSelectionHaptic();
+                router.push('/books' as never);
+              }}
+              style={({ pressed }) => [
+                styles.referenceCard,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <NavIcon name="books" size={17} color={theme.accent} />
+              <View style={styles.referenceCopy}>
+                <Text variant="bodyEmphasis">Banned books</Text>
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  Book challenges
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={15} color={theme.inkMuted} />
+            </Pressable>
+          </View>
         </View>
 
         {/* 2. Self-paced Archive Checks & Receipts */}
@@ -1083,7 +1148,12 @@ export function HandbookScreen() {
                 <Ionicons name="close" size={18} color={theme.ink} />
               </Pressable>
             </View>
-            <ScrollView contentContainerStyle={styles.modalScroll}>
+            <ScrollView
+              contentContainerStyle={[
+                styles.modalScroll,
+                isTablet ? styles.tabletFrame : undefined,
+              ]}
+            >
               <Text variant="headline" isHeading>
                 {activeBrief.title}
               </Text>
@@ -1199,8 +1269,38 @@ const styles = StyleSheet.create({
   scroll: {
     gap: space['5'],
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   hPad: {
     paddingHorizontal: space['4'],
+  },
+  referenceSection: {
+    gap: space['2'],
+  },
+  referenceKicker: {
+    letterSpacing: 1.1,
+  },
+  referenceRow: {
+    flexDirection: 'row',
+    gap: space['2'],
+  },
+  referenceCard: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET + space['2'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  referenceCopy: {
+    flex: 1,
+    gap: 1,
   },
   header: {
     flexDirection: 'row',

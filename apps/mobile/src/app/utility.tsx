@@ -1,9 +1,9 @@
 /**
- * Header Utility Sheet (`/utility`): compact native modal sheet replacing the 16-row `More` tab.
+ * Header Utility Sheet (`/utility`): compact native modal sheet replacing the retired `More` tab.
  *
- * Keeps the four primary tabs focused on Explore, Handbook, Data, and Read while keeping the
- * National Memorial (P-01 quiet obsidian threshold), Saved bookmarks, Appearance toggle,
- * Corrections, and Trust/Web handoff one tap away from every screen.
+ * Keeps the four primary tabs focused on Explore, Handbook, Data, and Read while exposing native
+ * Collections (Presidents, Law, Banned books, 3D Exhibits), the quiet National Memorial (P-01),
+ * Saved bookmarks, Appearance toggle, Trust & participation, and Policy one tap away.
  */
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +23,7 @@ import {
   radius,
   resolveFontFamily,
   space,
+  useLayoutSize,
   useThemeColors,
   useThemePreference,
   type NavIconName,
@@ -56,8 +57,41 @@ function navigateFromSheet(route: `/${string}`) {
 export default function UtilitySheetScreen() {
   const theme = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const { saved, recent } = useReaderLibrary();
   const { preference, setPreference } = useThemePreference();
+
+  const collectionRows: readonly UtilityActionRow[] = [
+    {
+      id: 'presidents',
+      title: 'Presidents',
+      subtitle: 'Every president, in order, with primary sources',
+      icon: 'institution',
+      onPress: () => navigateFromSheet('/presidents'),
+    },
+    {
+      id: 'law',
+      title: 'Law',
+      subtitle: 'Statutes and court rulings, in plain language',
+      icon: 'law',
+      onPress: () => navigateFromSheet('/law'),
+    },
+    {
+      id: 'books',
+      title: 'Banned books',
+      subtitle: 'Documented challenges, with the reports cited',
+      icon: 'books',
+      onPress: () => navigateFromSheet('/books'),
+    },
+    {
+      id: 'exhibits',
+      title: '3D Exhibits',
+      subtitle: 'Interactive patent models and spatial plates',
+      icon: 'artifact',
+      onPress: () => navigateFromSheet('/exhibits'),
+    },
+  ];
 
   const trustRows: readonly UtilityActionRow[] = [
     {
@@ -68,39 +102,53 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/opening'),
     },
     {
-      id: 'corrections',
-      title: 'Submit a correction',
-      subtitle: 'Flag an error and receive a receipt',
-      icon: 'correction',
-      onPress: () => navigateFromSheet('/corrections/submit'),
-    },
-    {
-      id: 'methodology',
-      title: 'About & Methodology',
-      subtitle: 'How records enter the archive and what grades mean',
-      icon: 'methodology',
+      id: 'about',
+      title: 'About',
+      subtitle: 'What this archive is for, and what it will not do',
+      icon: 'about',
       onPress: () => navigateFromSheet('/about'),
     },
     {
+      id: 'methodology',
+      title: 'Methodology',
+      subtitle: 'How records enter the archive and what grades mean',
+      icon: 'methodology',
+      onPress: () => navigateFromSheet('/methodology'),
+    },
+    {
+      id: 'faq',
+      title: 'Questions',
+      subtitle: 'Plain answers about how this archive works',
+      icon: 'questions',
+      onPress: () => navigateFromSheet('/faq'),
+    },
+    {
+      id: 'errata',
+      title: 'Errata',
+      subtitle: 'Mistakes the archive found and published',
+      icon: 'errata',
+      onPress: () => navigateFromSheet('/errata'),
+    },
+    {
       id: 'support',
-      title: 'Contact & support',
-      subtitle: 'Email Gerald or report an issue',
+      title: 'Support',
+      subtitle: 'Email Gerald or get help',
       icon: 'support',
       onPress: () => navigateFromSheet('/support'),
     },
     {
-      id: 'privacy',
-      title: 'Privacy',
-      subtitle: 'What stays on your device and third-party services',
-      icon: 'privacy',
-      onPress: () => navigateFromSheet('/privacy'),
+      id: 'submit',
+      title: 'Submit a lead',
+      subtitle: 'Point the archive at something it missed',
+      icon: 'submit',
+      onPress: () => navigateFromSheet('/submit'),
     },
     {
-      id: 'terms',
-      title: 'Terms of service',
-      subtitle: 'CC BY 4.0 reuse, takedowns, and archive limits',
-      icon: 'terms',
-      onPress: () => navigateFromSheet('/terms'),
+      id: 'corrections',
+      title: 'Report an error',
+      subtitle: 'Flag an error and receive a receipt',
+      icon: 'correction',
+      onPress: () => navigateFromSheet('/corrections/submit'),
     },
     {
       id: 'web-archive',
@@ -115,54 +163,123 @@ export default function UtilitySheetScreen() {
     },
   ];
 
+  const policyRows: readonly UtilityActionRow[] = [
+    {
+      id: 'privacy',
+      title: 'Privacy',
+      subtitle: 'What stays on your device and third-party services',
+      icon: 'privacy',
+      onPress: () => navigateFromSheet('/privacy'),
+    },
+    {
+      id: 'terms',
+      title: 'Terms of service',
+      subtitle: 'CC BY 4.0 reuse, takedowns, and archive limits',
+      icon: 'terms',
+      onPress: () => navigateFromSheet('/terms'),
+    },
+  ];
+
   const savedSubtitle =
     saved.length > 0
       ? `${saved.length} saved · ${recent.length} recent on this device`
       : 'Bookmark records and stories for quick recall';
 
+  function renderActionCard(rows: readonly UtilityActionRow[]) {
+    return (
+      <View
+        style={[
+          styles.card,
+          styles.listCard,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        {rows.map((row, index) => (
+          <Pressable
+            key={row.id}
+            accessibilityRole="button"
+            accessibilityLabel={row.title}
+            accessibilityHint={row.external ? EXTERNAL_LINK_HINT : undefined}
+            onPress={row.onPress}
+            testID={`utility-row-${row.id}`}
+            style={({ pressed }) => [
+              styles.rowButton,
+              index < rows.length - 1
+                ? {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: theme.border,
+                  }
+                : null,
+              { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
+            ]}
+          >
+            <View style={[styles.iconBadge, { backgroundColor: theme.surfaceSunken }]}>
+              <NavIcon name={row.icon} size={17} color={theme.accent} />
+            </View>
+            <View style={styles.rowCopy}>
+              <Text variant="bodyEmphasis">{row.title}</Text>
+              <Text variant="caption" colorRole="inkMuted">
+                {row.subtitle}
+              </Text>
+            </View>
+            <Ionicons
+              name={row.external ? 'open-outline' : 'chevron-forward'}
+              size={17}
+              color={theme.inkMuted}
+            />
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: theme.canvas }]}>
-      <View style={[styles.header, { borderBottomColor: theme.border }]}>
-        <View style={styles.headerBrand}>
-          <View
-            style={[
-              styles.headerIconBadge,
-              { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-            ]}
-            testID="utility-header-icon"
-          >
-            <NavIcon name="utility" size={18} color={theme.accent} />
+      <View style={[styles.headerBorder, { borderBottomColor: theme.border }]}>
+        <View style={[styles.header, isTablet ? styles.tabletFrame : undefined]}>
+          <View style={styles.headerBrand}>
+            <View
+              style={[
+                styles.headerIconBadge,
+                { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+              ]}
+              testID="utility-header-icon"
+            >
+              <NavIcon name="utility" size={18} color={theme.accent} />
+            </View>
+            <Text variant="title" isHeading>
+              Library &amp; Settings
+            </Text>
           </View>
-          <Text variant="title" isHeading>
-            Library &amp; Settings
-          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close Library and Settings"
+            onPress={() => {
+              triggerLightImpact();
+              router.dismiss();
+            }}
+            testID="utility-close-button"
+            style={({ pressed }) => [
+              styles.closeButton,
+              {
+                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                borderColor: theme.border,
+              },
+            ]}
+          >
+            <Ionicons name="close" size={18} color={theme.ink} />
+          </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close Library and Settings"
-          onPress={() => {
-            triggerLightImpact();
-            router.dismiss();
-          }}
-          testID="utility-close-button"
-          style={({ pressed }) => [
-            styles.closeButton,
-            {
-              backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <Ionicons name="close" size={18} color={theme.ink} />
-        </Pressable>
       </View>
 
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
+          isTablet ? styles.tabletFrame : undefined,
           { paddingBottom: Math.max(insets.bottom, space['4']) + space['4'] },
         ]}
         showsVerticalScrollIndicator={false}
+        testID="utility-scroll"
       >
         {/* Quiet National Memorial threshold (P-01 protected, never gamified or mapped) */}
         <Pressable
@@ -232,6 +349,14 @@ export default function UtilitySheetScreen() {
           </Pressable>
         </View>
 
+        {/* Native Collections */}
+        <View style={styles.section} testID="utility-collections-section">
+          <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
+            COLLECTIONS
+          </Text>
+          {renderActionCard(collectionRows)}
+        </View>
+
         {/* Appearance */}
         <View style={styles.section}>
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
@@ -261,53 +386,19 @@ export default function UtilitySheetScreen() {
         </View>
 
         {/* Trust, Participation & Web Handoff */}
-        <View style={styles.section}>
+        <View style={styles.section} testID="utility-trust-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
             ARCHIVE &amp; TRUST
           </Text>
-          <View
-            style={[
-              styles.card,
-              styles.listCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            {trustRows.map((row, index) => (
-              <Pressable
-                key={row.id}
-                accessibilityRole="button"
-                accessibilityLabel={row.title}
-                accessibilityHint={row.external ? EXTERNAL_LINK_HINT : undefined}
-                onPress={row.onPress}
-                testID={`utility-row-${row.id}`}
-                style={({ pressed }) => [
-                  styles.rowButton,
-                  index < trustRows.length - 1
-                    ? {
-                        borderBottomWidth: StyleSheet.hairlineWidth,
-                        borderBottomColor: theme.border,
-                      }
-                    : null,
-                  { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
-                ]}
-              >
-                <View style={[styles.iconBadge, { backgroundColor: theme.surfaceSunken }]}>
-                  <NavIcon name={row.icon} size={17} color={theme.accent} />
-                </View>
-                <View style={styles.rowCopy}>
-                  <Text variant="bodyEmphasis">{row.title}</Text>
-                  <Text variant="caption" colorRole="inkMuted">
-                    {row.subtitle}
-                  </Text>
-                </View>
-                <Ionicons
-                  name={row.external ? 'open-outline' : 'chevron-forward'}
-                  size={17}
-                  color={theme.inkMuted}
-                />
-              </Pressable>
-            ))}
-          </View>
+          {renderActionCard(trustRows)}
+        </View>
+
+        {/* Product Policy */}
+        <View style={styles.section} testID="utility-policy-section">
+          <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
+            POLICY
+          </Text>
+          {renderActionCard(policyRows)}
         </View>
       </ScrollView>
     </View>
@@ -318,13 +409,20 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  headerBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: space['4'],
     paddingVertical: space['3'],
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerBrand: {
     flexDirection: 'row',

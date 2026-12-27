@@ -95,6 +95,8 @@ describe('Apple App Site Association fixture', () => {
     for (const requiredRoute of [
       '/archive',
       '/records',
+      '/handbook',
+      '/exhibits',
       '/data',
       '/law/*',
       '/books/*',
@@ -102,8 +104,24 @@ describe('Apple App Site Association fixture', () => {
       '/presidents/*',
       '/entity/*',
       '/stories/*',
+      '/corrections',
+      '/corrections/submit',
     ]) {
       expect(paths).toContain(requiredRoute);
+    }
+
+    // Retired or web-only paths stay out of Universal Links so receipt status lookups
+    // (`/corrections/status/*`) and pruned legacy routes stay on the web.
+    for (const retiredRoute of [
+      '/myths',
+      '/myths/*',
+      '/facts',
+      '/facts/*',
+      '/more',
+      '/learn',
+      '/corrections/*',
+    ]) {
+      expect(paths).not.toContain(retiredRoute);
     }
 
     for (const excludedApi of ['NOT /locate/api/*', 'NOT /submit/api/*']) {
@@ -111,9 +129,11 @@ describe('Apple App Site Association fixture', () => {
     }
 
     // Apple evaluates AASA paths in order (first match wins); API exclusions must precede
-    // any wildcard that would otherwise match them.
+    // any route or wildcard that shares the same prefix.
     expect(paths.indexOf('NOT /corrections/api/*')).toBeGreaterThanOrEqual(0);
-    expect(paths.indexOf('NOT /corrections/api/*')).toBeLessThan(paths.indexOf('/corrections/*'));
+    expect(paths.indexOf('NOT /corrections/api/*')).toBeLessThan(
+      paths.indexOf('/corrections/submit'),
+    );
     expect(paths.indexOf('NOT /history/api/*')).toBeGreaterThanOrEqual(0);
     expect(paths.indexOf('NOT /history/api/*')).toBeLessThan(paths.indexOf('/history/*'));
   });

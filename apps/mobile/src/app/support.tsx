@@ -92,8 +92,8 @@ export default function SupportPageScreen() {
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEditionStackBack({
-    fallbackHref: '/more',
-    accessibilityHint: 'Returns to More when there is no previous screen',
+    fallbackHref: '/',
+    accessibilityHint: 'Returns to Explore when there is no previous screen',
   });
 
   useEffect(() => {
