@@ -276,8 +276,8 @@ describe('HomeScreen', () => {
     expect(
       within(walkSection).queryByText(/Proximity on a map is a route, not a cause/),
     ).toBeNull();
-    expect(within(walkSection).getByText('Partly evidenced · 4 sources')).toBeTruthy();
-    expect(within(walkSection).getByText('Well evidenced · 2 sources')).toBeTruthy();
+    expect(within(walkSection).getByText('Grade B · 4 sources')).toBeTruthy();
+    expect(within(walkSection).getByText('Grade A · 2 sources')).toBeTruthy();
     expect(within(walkSection).queryByTestId('evidence-grade')).toBeNull();
   });
 });

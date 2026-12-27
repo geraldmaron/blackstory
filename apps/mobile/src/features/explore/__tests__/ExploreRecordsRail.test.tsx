@@ -241,7 +241,7 @@ describe('ExploreRecordsRail', () => {
       includeHiddenElements: true,
     });
     expect(evidenceLines).toHaveLength(2);
-    expect(evidenceLines[0]).toHaveTextContent(/Well evidenced · 2 sources/);
+    expect(evidenceLines[0]).toHaveTextContent(/Grade A · 2 sources/);
     expect(getByText('Howard Theatre')).toBeTruthy();
     expect(queryByLabelText(/^Evidence:/)).toBeNull();
   });

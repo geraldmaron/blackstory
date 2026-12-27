@@ -21,9 +21,7 @@
  * "ADR-021's two invariants": the client/server boundary). Legal copy states
  * only what the program's own accepted invariants already establish (CLAUDE.md's program
  * invariants; `docs/decisions-carryover.md`, "ADR-021's two invariants", "Mobile data boundary"
- * and "Mobile cache and OTA release") rather than fabricating legal commitments. One sentence of
- * the bundled privacy page has since drifted past that rule — see "Mobile data boundary" for
- * which one.
+ * and "Mobile cache and OTA release") rather than fabricating legal commitments.
  *
  * FAQ/Support prose below is condensed the same way, from `apps/web/src/app/faq/faq-copy.ts` and
  * `apps/web/src/app/support/page.tsx`. Neither invents a contact channel, a process, or a
@@ -31,6 +29,7 @@
  * `SUPPORT_CONTACT` default (`apps/web/src/lib/config/contact.ts`).
  */
 import type { CitationV1, ContentPageV1 } from './content-types';
+import { ERRATA_BODY_SECTIONS, ERRATA_PUBLISHED_AT } from './errata-seed.generated';
 
 /**
  * The narrative partition. One id, not three.
@@ -279,8 +278,8 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
     page: {
       slug: 'faq',
       title: 'Questions',
-      dek: 'Plain answers to what people actually ask, including the two most people are too polite to ask: who is behind this, and how much of it is made by a machine.',
-      publishedAt: '2026-07-01',
+      dek: 'Direct answers about who runs BlackStory, how AI is used, how records are checked, and how to report an error.',
+      publishedAt: '2026-12-27',
       eraLabel: '',
       placeLabel: '',
       relatedEntityIds: [],
@@ -289,32 +288,47 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
         {
           heading: 'Who runs this',
           paragraphs: [
-            'One person: Gerald Dagher. There’s no staff, no department, and no institution behind the name. This is a personal project that publishes public records with their sources attached, so the only thing holding a claim up is the citation next to it.',
+            'One person: Gerald Dagher. There’s no staff, no department, and no institution behind the name. This is an independent project that publishes public records with their sources attached, so every claim links directly to the source behind it.',
           ],
         },
         {
           heading: 'Is any of this made by AI?',
           paragraphs: [
-            'Partly. The history comes from sources: archives, agency databases, court reporters, library catalogs, National Register nominations, and published scholarship. AI does a lot of the work of finding those sources, reading them, and drafting the text. Accepted claims carry the citations they rest on.',
-            "AI finds and reads sources and drafts record summaries and long-form writing. For most records AI also checks proposed claims against the captured sources. Green Book listings skip that check, and a program confirms the listing appears exactly in the library's digitized listing data instead. That check tests what a source supports, and it can still miss an error in the source. I don't check every record by hand, so if something doesn't match its source, tell me and I'll fix it.",
+            'Partly. The history comes from sources: archives, agency databases, court reporters, library catalogs, National Register nominations, and published scholarship. AI does much of the work of finding those sources, reading them, and drafting record summaries and articles. Accepted claims carry the citations they rest on.',
+            "For most records AI also checks proposed claims against the captured sources. Green Book listings skip that check, and a script confirms the name, address, business type, and edition year match the New York Public Library's digitized listing data instead. That check tests what a source supports, though it can still miss an error in the original source. I don't read every record by hand, so if something doesn't match its source, tell me and I'll fix it.",
+          ],
+        },
+        {
+          heading: 'Does AI read what I send?',
+          paragraphs: [
+            'Incoming leads, corrections, and emails are kept and run through an automated screen before they reach my regular queue. Sites covering Black history attract coordinated abuse, so likely-hate messages are held aside separately. Everything sent remains reviewable, and held mail never goes live.',
+            'That screen only filters abuse. It does not decide whether a historical claim is true or whether a record gets published.',
+          ],
+        },
+        {
+          heading: 'What happens to a chapter after the draft?',
+          paragraphs: [
+            'Every chapter goes through two editorial reviews and automated checks before release. First, a review checks the draft line by line against the written style guide for accuracy and respectful framing. Second, a separate critical review looks for unsupported claims, overstated language, or misleading omissions, and any finding blocks publication until it is resolved.',
+            'Automated code checks then verify source tiers, citation links, and length before a person triggers the release. Style edits never override evidence requirements.',
           ],
         },
         {
           heading: 'What does a confidence grade mean?',
           paragraphs: [
-            'Established: several independent, high-authority sources agree and there’s no serious dispute. Corroborated: two or more independent sources support it. Single source: one source that meets the citation bar, not yet checked against another. Contested: credible sources disagree, and the record names the disagreement. A grade measures independence and closeness to the event, nothing else.',
+            'Every record carries one grade: Grade A, Grade B, Grade C, or Not graded. Grade A means the strongest claim is graded high and backed by two or more independent sources. Grade B means a high claim resting on one independent source, or medium claims backed by two or more. Grade C means low claims, or medium claims resting on one independent source. Not graded means no claim on the record cites a source yet, which is an absence of assessment rather than a poor grade.',
+            'Wikipedia and a record’s own registry listing may be cited when relevant, but neither counts toward independent corroboration. Grades are always printed in text beside the meter so they never rely on color alone.',
           ],
         },
         {
           heading: 'I found a mistake. What do I do?',
           paragraphs: [
-            'Use the corrections form. You get a receipt code, the only credential for checking what happened to your report. A person reads it against the published sources; if accepted, the record changes and the change is published in the errata with the earlier wording still readable. There’s no promised turnaround. One person reads these.',
+            'Use the corrections form. You get a receipt code; save it, because it is the only way to check what happened to your report. I review each report against the published sources. Accepted fixes update the record and appear in the public errata with the earlier wording preserved. If a report is closed and you disagree, you can file one appeal using the same receipt code. There’s no guaranteed turnaround, because one person reviews every report.',
           ],
         },
         {
           heading: 'Can I add something that’s missing?',
           paragraphs: [
-            'Yes. Use the lead form. You don’t need an account, an affiliation or a credential. Every lead is read before anything is published, and nothing goes public without a source someone else can check.',
+            'Yes. Use the lead form. You don’t need an account, an affiliation, or credentials. Every lead is read before anything is published, and nothing goes public without a verifiable source.',
           ],
         },
         {
@@ -342,25 +356,51 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
     page: {
       slug: 'privacy',
       title: 'Privacy',
-      dek: 'What this app collects, and what it deliberately doesn’t.',
-      publishedAt: '2026-06-01',
+      dek: 'What this app collects, what goes to third parties, and what it deliberately doesn’t.',
+      publishedAt: '2026-12-27',
       eraLabel: '',
       placeLabel: '',
       relatedEntityIds: [],
       relatedFactIds: [],
       body: [
         {
+          heading: 'Scope and data controller',
+          paragraphs: [
+            'This policy describes how the BlackStory mobile app (iOS and Android) handles information. Data controller: Gerald Dagher (individual). There is no company behind BlackStory. For a privacy request or question, write to gerald@blackstory.app.',
+          ],
+        },
+        {
           heading: 'What this app doesn’t do',
           paragraphs: [
-            'This app has no advertising or tracking code in it. There are no user accounts. What you type into search, what you write in a correction, and your location never show up in logs or crash reports.',
+            'This app has no user accounts, no advertising, no ad identifiers, and no tracking or analytics SDKs. What you type into search, what you write in a correction, and your location never show up in logs or remote crash reports. I don’t sell personal information.',
           ],
         },
         {
           heading: 'What stays on your device',
           paragraphs: [
-            'Recent searches and saved bookmarks stay on your device and are never uploaded. You can clear recent searches or remove saved items at any time.',
-            'Optional "When In Use" location is only requested when you tap a location control, and it stays on your device.',
-            'Records, evidence, and pages you’ve already opened are cached on your device so you can read them offline. Cached search results are filed under a salted hash of the shape of your search, never the text you typed.',
+            'Recent searches you enter are stored locally in the operating system’s encrypted key store (SecureStore) and are cleared on a fresh install. Nothing in that store is sent to BlackStory for profiling or advertising.',
+            'Saved bookmarks, recently opened records, and cached catalog pages live in a local SQLite database on your device so you can read offline, and are cleared when the app is uninstalled. Cached search results are filed under a salted hash of the shape of your search, never the text you typed.',
+          ],
+        },
+        {
+          heading: 'Optional location and OS geocoders',
+          paragraphs: [
+            'Location lookup starts only after you tap a labeled control such as "Near me". Background location, always-on location, and motion tracking are turned off.',
+            'Optional foreground "When In Use" coordinates stay in memory on your device and are never sent to BlackStory servers. When you resolve a place label or search by place name, your phone uses Apple CLGeocoder on iOS or Google Geocoder on Android, which may transmit the coordinates or query to Apple or Google under their operating system privacy terms.',
+          ],
+        },
+        {
+          heading: 'Network requests and third-party services',
+          paragraphs: [
+            'Published records and catalog data are fetched over HTTPS from api.blackstory.app. Hosting infrastructure may record standard operational access logs (IP address, user agent, request path, and timestamp) for security and reliability. Those logs are operational and never sold or linked to an account.',
+            'When the Explore map is shown, the app requests public vector map tiles and font glyphs directly from OpenFreeMap (tiles.openfreemap.org). Record photographs and book covers are loaded directly from third-party public image hosts (such as Wikimedia Commons, Open Library, and the Internet Archive) via expo-image and cached locally on your device.',
+            'Preview and production builds check u.expo.dev over HTTPS via Expo Updates for over-the-air JavaScript bundle updates, with no user-identifying payload.',
+          ],
+        },
+        {
+          heading: 'Corrections, leads, and support',
+          paragraphs: [
+            'Corrections, research leads, and support messages open on blackstory.app in an in-app browser rather than posting directly from the app. Submissions go into a private queue, are never published as sent, and aren’t used to train models. An automated screen runs over incoming submissions before I read them so likely-hate or coordinated abuse is held aside separately. Optional contact fields are used only to follow up on that submission.',
           ],
         },
       ],
@@ -385,7 +425,7 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
       slug: 'terms',
       title: 'Terms of service',
       dek: 'What the app is, what the license permits, and where a correction or a copyright complaint goes.',
-      publishedAt: '2026-09-13',
+      publishedAt: '2026-12-27',
       eraLabel: '',
       placeLabel: '',
       relatedEntityIds: [],
@@ -408,14 +448,14 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
         {
           heading: 'Corrections, and a record about you',
           paragraphs: [
-            'A correction, a research lead, or an abuse report goes through the in-app forms. Nothing sent is published as sent, and nothing sent is visible to other readers. A person reads it, you get a receipt code to check the outcome, and one appeal if a closed correction still looks wrong. If a record changes, the change is published in the errata log rather than swapped in quietly.',
-            'If a record is about you, say so when you flag it, or write to corrections@blackstory.app directly. A living-person concern is flagged as one from the start and read by a person, not a filter.',
+            'A correction, a research lead, or an abuse report opens the moderation forms on blackstory.app. Nothing sent is published as sent, and nothing sent is visible to other readers. A person reads it, you get a receipt code to check the outcome, and one appeal if a closed correction still looks wrong. If a record changes, the change is published in the errata log rather than swapped in quietly.',
+            'If a record is about you, say so when you flag it, or write to gerald@blackstory.app directly. A living-person concern is flagged as one from the start and read by a person, not a filter.',
           ],
         },
         {
           heading: 'Copyright complaints',
           paragraphs: [
-            'If something published here is yours, write to corrections@blackstory.app. Say what the material is, the address of the page it is on, what right you hold in it, and how to reach you.',
+            'If something published here is yours, write to gerald@blackstory.app. Say what the material is, the address of the page it is on, what right you hold in it, and how to reach you.',
             'I acknowledge a copyright complaint within 72 hours and reach a decision within 30 days. Material found to be infringing is removed. If I think the use was lawful I will say so and say why, and the material stays up while that is settled.',
           ],
         },
@@ -431,7 +471,7 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
     },
   },
 
-  // --- Errata (digest of the corrections log; each entry becomes one body section) --------------
+  // --- Errata (generated from apps/web/src/lib/trust/errata-seed.ts via export-errata-seed.mjs) --
   {
     section: 'errata',
     contentVersion: BUNDLED_CONTENT_VERSION,
@@ -439,25 +479,12 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
       slug: 'errata',
       title: 'Errata log',
       dek: 'Corrections, clarifications, updates and editor’s notes, newest first.',
-      publishedAt: '2026-07-15',
+      publishedAt: ERRATA_PUBLISHED_AT,
       eraLabel: '',
       placeLabel: '',
       relatedEntityIds: [],
       relatedFactIds: [],
-      body: [
-        {
-          heading: '2026-07-15 · Correction · Dunbar founding year',
-          paragraphs: [
-            'Corrected a caption that implied the 1916 renaming was the school’s founding. The founding date (1870) and the two earlier names now appear on the same timeline.',
-          ],
-        },
-        {
-          heading: '2026-06-02 · Update · Landmark listing added',
-          paragraphs: [
-            'Added the 1975 D.C. Inventory of Historic Sites listing as a distinct, dated event separate from the 2013 building.',
-          ],
-        },
-      ],
+      body: ERRATA_BODY_SECTIONS,
     },
   },
 

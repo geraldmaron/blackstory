@@ -5,30 +5,40 @@ import { cleanup, render } from '@testing-library/react-native';
 import { PRECISION_HONESTY_LINES, PrecisionPlate, precisionMarkFor } from '../PrecisionPlate';
 
 describe('precisionMarkFor', () => {
-  it.each(['exact', 'site', 'address', 'building', 'institution', 'campus'])(
+  it.each(['exact', 'site', 'address', 'building', 'institution'])(
     'maps %s to dot',
     (precision) => {
       expect(precisionMarkFor(precision)).toBe('dot');
     },
   );
 
-  it.each(['neighborhood', 'city', 'locality', 'county', 'region', 'corridor', 'district'])(
+  it.each(['campus', 'neighborhood', 'city', 'locality', 'corridor', 'district'])(
     'maps %s to ring',
     (precision) => {
       expect(precisionMarkFor(precision)).toBe('ring');
     },
   );
 
-  it.each(['state', 'national', 'country', 'jurisdiction', 'none', undefined, '', 'unknown'])(
-    'maps %s to none',
-    (precision) => {
-      expect(precisionMarkFor(precision)).toBe('none');
-    },
-  );
+  it.each([
+    'county',
+    'region',
+    'state',
+    'national',
+    'country',
+    'jurisdiction',
+    'none',
+    undefined,
+    '',
+    'unknown',
+  ])('maps %s to none', (precision) => {
+    expect(precisionMarkFor(precision)).toBe('none');
+  });
 
   it('normalizes case and surrounding whitespace', () => {
     expect(precisionMarkFor('  Institution  ')).toBe('dot');
+    expect(precisionMarkFor('Campus')).toBe('ring');
     expect(precisionMarkFor('CITY')).toBe('ring');
+    expect(precisionMarkFor(' County ')).toBe('none');
     expect(precisionMarkFor(' State ')).toBe('none');
   });
 });

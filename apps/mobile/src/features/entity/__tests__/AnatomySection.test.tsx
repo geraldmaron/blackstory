@@ -44,7 +44,7 @@ describe('AnatomySection', () => {
     expect(getByText('Place')).toBeTruthy();
     expect(getByText('Reconstruction')).toBeTruthy();
     // One citation source across both claims: uncorroborated, so grade B, not A.
-    expect(getByText(/Partly evidenced · 2 sources/)).toBeTruthy();
+    expect(getByText(/Grade B · 2 sources/)).toBeTruthy();
   });
 
   it('shows Place not pinned when geo is absent', async () => {
@@ -161,7 +161,7 @@ describe('AnatomySection evidence', () => {
     expect(
       getByTestId('entity-anatomy-evidence-meter', { includeHiddenElements: true }),
     ).toBeTruthy();
-    // The row's own value carries the grade; the meter beside it must not repeat the letter.
-    expect(getByText(/^(Well|Partly|Thinly) evidenced · \d+ sources?$|^Not graded$/)).toBeTruthy();
+    // The row's own value carries the canonical grade; the meter beside it is purely graphic.
+    expect(getByText(/^Grade [ABC] · \d+ sources?$|^Not graded$/)).toBeTruthy();
   });
 });

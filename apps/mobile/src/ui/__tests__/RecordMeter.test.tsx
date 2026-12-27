@@ -10,25 +10,25 @@ import { RecordMeter } from '../RecordMeter';
 describe('RecordMeter', () => {
   it('speaks the grade and the source count in one sentence', async () => {
     const { getByLabelText } = await render(<RecordMeter tier="high" sourceCount={4} />);
-    expect(getByLabelText('Well evidenced, 4 sources')).toBeTruthy();
+    expect(getByLabelText('Evidence grade A, 4 sources')).toBeTruthy();
   });
 
   it('says one source, singular, when there is one', async () => {
     const { getByLabelText } = await render(<RecordMeter tier="low" sourceCount={1} />);
-    expect(getByLabelText('Thinly evidenced, 1 source')).toBeTruthy();
+    expect(getByLabelText('Evidence grade C, 1 source')).toBeTruthy();
   });
 
   it('says nothing about sources when the surface does not know the count', async () => {
     const { getByLabelText } = await render(<RecordMeter tier="medium" />);
-    expect(getByLabelText('Partly evidenced')).toBeTruthy();
+    expect(getByLabelText('Evidence grade B')).toBeTruthy();
   });
 
   it('treats unrated as unassessed, not as a low grade', async () => {
     const { getByLabelText } = await render(<RecordMeter tier="unrated" sourceCount={0} />);
-    expect(getByLabelText('Not graded, 0 sources')).toBeTruthy();
+    expect(getByLabelText('Evidence not graded, 0 sources')).toBeTruthy();
   });
 
-  it('prints no letter: the filled bars are the glyph and the words sit beside it', async () => {
+  it('prints no bare letter inside the bars: the filled bars pair with text labels outside', async () => {
     const { queryByText } = await render(<RecordMeter tier="high" />);
     expect(queryByText(/^[ABC·]$/)).toBeNull();
   });
@@ -37,7 +37,7 @@ describe('RecordMeter', () => {
     const { queryByLabelText, getByTestId } = await render(
       <RecordMeter tier="high" sourceCount={2} decorative testID="meter" />,
     );
-    expect(queryByLabelText('Well evidenced, 2 sources')).toBeNull();
+    expect(queryByLabelText('Evidence grade A, 2 sources')).toBeNull();
     expect(
       getByTestId('meter', { includeHiddenElements: true }).props.accessibilityElementsHidden,
     ).toBe(true);

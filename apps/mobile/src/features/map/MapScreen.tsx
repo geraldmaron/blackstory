@@ -41,6 +41,8 @@ import {
   ENTITY_SELECTED_PULSE_DURATION_MS,
   entitySelectedPulseLayerStyle,
   entitySelectedPulseStaticLayerStyle,
+  isQuietFeature,
+  isQuietMapFeature,
   nightGlowLayerStyle,
   placeLeaderLayerStyle,
   placeTokenHitLayerStyle,
@@ -288,6 +290,20 @@ export function MapScreen({
   const selectedEntityFilter = useMemo(
     () => ['==', ['get', 'entityId'], selectedEntityId ?? ''],
     [selectedEntityId],
+  );
+  const selectedFeatureIsQuiet = useMemo(() => {
+    if (!selectedEntityId) return false;
+    const match = encodedSource.features.find(
+      (feature) => feature.properties.entityId === selectedEntityId,
+    );
+    return isQuietMapFeature(
+      match?.properties as
+        { readonly mapTone?: unknown; readonly sensitivityClass?: unknown } | undefined,
+    );
+  }, [encodedSource, selectedEntityId]);
+  const selectedPulseFilter = useMemo(
+    () => ['all', selectedEntityFilter, ['!', isQuietFeature()]],
+    [selectedEntityFilter],
   );
   // MapLibre Native forbids `["zoom"]` inside layer `filter` expressions, so
   // zoom bands live on each `<Layer minzoom={} maxzoom={} />` instead.
@@ -653,11 +669,14 @@ export function MapScreen({
             filter={selectedEntityFilter as never}
             style={selectedStyle}
           />
-          <SelectedPulseRing
-            active={Boolean(selectedEntityId)}
-            filter={selectedEntityFilter}
-            reduceMotion={reduceMotion}
-          />
+          {/* P-04: never mount a copper pulse ring around harm-adjacent or quiet records. */}
+          {!selectedFeatureIsQuiet ? (
+            <SelectedPulseRing
+              active={Boolean(selectedEntityId)}
+              filter={selectedPulseFilter}
+              reduceMotion={reduceMotion}
+            />
+          ) : null}
         </GeoJSONSource>
         {userLocationGeoJson ? (
           <GeoJSONSource id="user-location" data={userLocationGeoJson}>

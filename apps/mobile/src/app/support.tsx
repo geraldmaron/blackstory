@@ -1,25 +1,26 @@
 /**
- * `/support` — native contact & support screen matching `apps/web/src/app/support/page.tsx`.
+ * `/support` native contact & support screen matching `apps/web/src/app/support/page.tsx`.
  *
- * Provides a lightweight in-app "Send a message" form (POSTing to `/support/api` on the
- * canonical web host with graceful fallback to email/copy), a primary "Report a correction"
- * action, direct `@blackstory.app` mailto rows with 1-tap Copy, and existing reference pages.
+ * Uses the same web-handoff intake pattern as `/corrections/submit` and `/submit`: opens the
+ * moderated contact form on `blackstory.app` in an in-app browser sheet (preserving mobile
+ * `NSPrivacyCollectedDataTypes: []` and web CSRF integrity), pairs it with a direct
+ * `gerald@blackstory.app` email card (1-tap Copy + mailto), and links to existing reference pages.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { CANONICAL_WEB_ORIGIN } from '@/features/entity/share';
-import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
+import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
+import { openInAppWeb } from '@/lib/in-app-browser';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 import {
   BrowseScreenShell,
   Button,
-  CorrectionTextField,
+  EXTERNAL_LINK_HINT,
   LedgerRow,
   LedgerSectionLabel,
-  MIN_TOUCH_TARGET,
   NavIcon,
   Notice,
   Surface,
@@ -30,43 +31,8 @@ import {
   type NavIconName,
 } from '@/ui';
 
-const MESSAGE_TOPICS = [
-  { id: 'general', label: 'General' },
-  { id: 'feedback', label: 'Feedback' },
-  { id: 'memorial_or_record', label: 'Missing name' },
-  { id: 'partnership', label: 'Press' },
-  { id: 'accessibility_privacy', label: 'Privacy & access' },
-] as const;
-
-const DIRECT_CONTACTS: readonly {
-  readonly id: string;
-  readonly title: string;
-  readonly address: string;
-  readonly summary: string;
-  readonly icon: NavIconName;
-}[] = [
-  {
-    id: 'gerald',
-    title: 'Email Gerald',
-    address: 'gerald@blackstory.app',
-    summary: 'How the archive is run, partnerships, or press',
-    icon: 'submit',
-  },
-  {
-    id: 'corrections',
-    title: 'Corrections & takedowns',
-    address: 'corrections@blackstory.app',
-    summary: 'Send documents, living-person concerns, or rights requests',
-    icon: 'correction',
-  },
-  {
-    id: 'support',
-    title: 'App support & privacy',
-    address: 'support@blackstory.app',
-    summary: 'App issues, accessibility barriers, or privacy questions',
-    icon: 'support',
-  },
-];
+const SUPPORT_WEB_URL = `${CANONICAL_WEB_ORIGIN}/support`;
+const DIRECT_EMAIL = 'gerald@blackstory.app';
 
 const EXISTING_ANSWERS: readonly {
   readonly id: string;
@@ -100,8 +66,15 @@ const EXISTING_ANSWERS: readonly {
     id: 'privacy',
     route: '/privacy',
     title: 'Privacy',
-    summary: 'What stays on your device, and what this app doesn’t collect.',
+    summary: 'What stays on your device, third-party services, and what this app doesn’t collect.',
     icon: 'privacy',
+  },
+  {
+    id: 'terms',
+    route: '/terms',
+    title: 'Terms of service',
+    summary: 'CC BY 4.0 reuse, takedowns, and the limits of this archive.',
+    icon: 'terms',
   },
   {
     id: 'about',
@@ -115,73 +88,46 @@ const EXISTING_ANSWERS: readonly {
 export default function SupportPageScreen() {
   const theme = useThemeColors();
   const [mailNotice, setMailNotice] = useState<string | undefined>(undefined);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [topic, setTopic] = useState<string>('general');
-  const [replyEmail, setReplyEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [sendState, setSendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [sendError, setSendError] = useState<string | undefined>(undefined);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEditionStackBack({
     fallbackHref: '/more',
     accessibilityHint: 'Returns to More when there is no previous screen',
   });
 
-  async function openMailto(address: string) {
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function openMailto() {
     setMailNotice(undefined);
     try {
-      await Linking.openURL(`mailto:${address}`);
+      await Linking.openURL(`mailto:${DIRECT_EMAIL}`);
     } catch {
-      setMailNotice(`No mail app is set up on this device. Copy ${address} instead.`);
+      setMailNotice(`No mail app is set up on this device. Copy ${DIRECT_EMAIL} instead.`);
     }
   }
 
-  async function copyAddress(id: string, address: string) {
+  async function copyEmail() {
     triggerSelectionHaptic();
+    setMailNotice(undefined);
     try {
-      await Clipboard.setStringAsync(address);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000);
-    } catch {
-      setMailNotice(`Write directly to ${address}.`);
-    }
-  }
-
-  async function handleSendMessage() {
-    const trimmed = message.trim();
-    if (trimmed.length < 10) {
-      setSendState('error');
-      setSendError('Please write at least 10 characters.');
-      return;
-    }
-
-    setSendState('sending');
-    setSendError(undefined);
-    try {
-      const response = await fetch(`${CANONICAL_WEB_ORIGIN}/support/api`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          topic,
-          replyEmail: replyEmail.trim() || undefined,
-          message: trimmed,
-        }),
-      });
-      if (!response.ok) {
-        setSendState('error');
-        setSendError(
-          'Could not send from the app right now. Tap Email Gerald or Copy below to reach us directly.',
-        );
-        return;
+      await Clipboard.setStringAsync(DIRECT_EMAIL);
+      setCopied(true);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
       }
-      triggerSuccessHaptic();
-      setSendState('sent');
-      setMessage('');
+      copyTimerRef.current = setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
-      setSendState('error');
-      setSendError(
-        'You appear to be offline or unreachable. Tap Copy below to email gerald@blackstory.app.',
-      );
+      setMailNotice(`Write directly to ${DIRECT_EMAIL}.`);
     }
   }
 
@@ -199,105 +145,73 @@ export default function SupportPageScreen() {
       title="How to get an answer"
       dek="One person runs BlackStory and reads everything that comes in."
     >
-      {/* Direct Message Form */}
+      {/* Web Contact Form Handoff */}
       <Surface tone="surface" bordered radiusKey="sm" paddingKey="4" style={styles.primaryCard}>
         <Text variant="title" isHeading>
           Send a message
         </Text>
         <Text variant="bodySmall" colorRole="inkMuted">
-          Ask a question, share feedback, or suggest a name for the memorial.
+          Ask a question, share feedback, report an accessibility barrier, or suggest a name for the
+          memorial. Messages are submitted on the BlackStory website without an account.
         </Text>
-
-        {sendState === 'sent' ? (
-          <View style={styles.sentBlock} testID="support-message-sent">
-            <Notice
-              tone="info"
-              title="Message received"
-              description="Gerald reads every note personally and replies when an email is included."
-            />
-            <View style={styles.primaryAction}>
-              <Button
-                label="Send another message"
-                variant="secondary"
-                density="compact"
-                onPress={() => setSendState('idle')}
-              />
-            </View>
-          </View>
-        ) : (
-          <View style={styles.formStack}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.topicRow}
-            >
-              {MESSAGE_TOPICS.map((item) => {
-                const selected = topic === item.id;
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selected }}
-                    onPress={() => {
-                      triggerSelectionHaptic();
-                      setTopic(item.id);
-                    }}
-                    style={[
-                      styles.topicPill,
-                      {
-                        backgroundColor: selected ? theme.ink : theme.surfaceRaised,
-                        borderColor: selected ? theme.ink : theme.borderControl,
-                      },
-                    ]}
-                  >
-                    <Text variant="caption" colorRole={selected ? 'inverseInk' : 'ink'}>
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-
-            <CorrectionTextField
-              value={message}
-              onChangeText={setMessage}
-              multiline
-              placeholder="Write your message..."
-              accessibilityLabel="Message"
-              style={styles.messageInput}
-              testID="support-message-input"
-            />
-
-            <CorrectionTextField
-              value={replyEmail}
-              onChangeText={setReplyEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              placeholder="Your email for a reply (optional)"
-              accessibilityLabel="Your email for a reply, optional"
-              testID="support-email-input"
-            />
-
-            {sendState === 'error' && sendError ? (
-              <Notice tone="warning" title="Could not send" description={sendError} compact />
-            ) : null}
-
-            <View style={styles.primaryAction}>
-              <Button
-                label={sendState === 'sending' ? 'Sending...' : 'Send message'}
-                variant="primary"
-                disabled={sendState === 'sending'}
-                onPress={() => {
-                  triggerLightImpact();
-                  void handleSendMessage();
-                }}
-                testID="support-send-button"
-              />
-            </View>
-          </View>
-        )}
+        <View style={styles.primaryAction}>
+          <Button
+            label="Open contact form on blackstory.app"
+            variant="primary"
+            onPress={() => {
+              triggerLightImpact();
+              void openInAppWeb(SUPPORT_WEB_URL);
+            }}
+            accessibilityHint={EXTERNAL_LINK_HINT}
+            testID="support-open-web-form"
+          />
+        </View>
       </Surface>
+
+      {/* Direct Email Card */}
+      <View style={styles.section}>
+        <LedgerSectionLabel ruleAbove>Reach Gerald directly</LedgerSectionLabel>
+        <Surface
+          tone="surface"
+          bordered
+          radiusKey="sm"
+          paddingKey="4"
+          style={styles.primaryCard}
+          testID="support-email-card"
+        >
+          <View style={styles.emailHeader}>
+            <NavIcon name="submit" size={20} color={theme.accent} />
+            <View style={styles.emailCopy}>
+              <Text variant="bodyEmphasis">{DIRECT_EMAIL}</Text>
+              <Text variant="caption" colorRole="inkMuted">
+                How the archive is run, privacy requests, copyright takedowns, partnerships, or
+                press.
+              </Text>
+            </View>
+          </View>
+          <View style={styles.actionRow}>
+            <Button
+              label="Email Gerald"
+              variant="secondary"
+              density="compact"
+              onPress={() => void openMailto()}
+              accessibilityHint={`Opens your mail app to email ${DIRECT_EMAIL}`}
+              testID="support-email-gerald"
+            />
+            <Button
+              label={copied ? 'Copied' : 'Copy email'}
+              variant="ghost"
+              density="compact"
+              onPress={() => void copyEmail()}
+              accessibilityLabel={`Copy ${DIRECT_EMAIL}`}
+              testID="support-copy-email"
+            />
+          </View>
+        </Surface>
+        {mailNotice ? (
+          <Notice tone="info" title="Mail unavailable" description={mailNotice} />
+        ) : null}
+      </View>
 
       {/* Structured Record Correction */}
       <Surface tone="surface" bordered radiusKey="sm" paddingKey="4" style={styles.primaryCard}>
@@ -317,60 +231,6 @@ export default function SupportPageScreen() {
           />
         </View>
       </Surface>
-
-      <View style={styles.section}>
-        <LedgerSectionLabel ruleAbove>Reach Gerald directly</LedgerSectionLabel>
-        <View accessibilityRole="list" testID="support-contacts-plate" style={plateStyle}>
-          {DIRECT_CONTACTS.map((contact, index) => (
-            <View
-              key={contact.id}
-              style={[
-                styles.contactRowWrap,
-                index < DIRECT_CONTACTS.length - 1
-                  ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border }
-                  : undefined,
-              ]}
-            >
-              <View style={styles.contactRowLead}>
-                <LedgerRow
-                  title={contact.title}
-                  slug={contact.address}
-                  summary={contact.summary}
-                  leading={<NavIcon name={contact.icon} size={20} />}
-                  showChevron={false}
-                  showDivider={false}
-                  onPress={() => void openMailto(contact.address)}
-                  accessibilityHint={`Opens your mail app to email ${contact.address}`}
-                />
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Copy ${contact.address}`}
-                onPress={() => void copyAddress(contact.id, contact.address)}
-                style={({ pressed }) => [
-                  styles.copyChip,
-                  {
-                    borderColor: copiedId === contact.id ? theme.accent : theme.borderControl,
-                    backgroundColor: pressed ? theme.surfacePressed : theme.surfaceRaised,
-                  },
-                ]}
-                testID={`support-copy-${contact.id}`}
-              >
-                <Text
-                  variant="caption"
-                  colorRole={copiedId === contact.id ? 'accent' : 'ink'}
-                  style={styles.copyChipText}
-                >
-                  {copiedId === contact.id ? 'Copied' : 'Copy'}
-                </Text>
-              </Pressable>
-            </View>
-          ))}
-        </View>
-        {mailNotice ? (
-          <Notice tone="info" title="Mail unavailable" description={mailNotice} />
-        ) : null}
-      </View>
 
       <View style={styles.section}>
         <LedgerSectionLabel ruleAbove>Answers that already exist</LedgerSectionLabel>
@@ -400,55 +260,27 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginTop: space['1'],
   },
-  formStack: {
-    gap: space['2'],
-    marginTop: space['1'],
-  },
-  sentBlock: {
-    gap: space['2'],
-  },
-  topicRow: {
-    flexDirection: 'row',
-    gap: space['2'],
-    paddingVertical: 2,
-  },
-  topicPill: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  messageInput: {
-    minHeight: 96,
-    textAlignVertical: 'top',
-  },
   section: {
     gap: space['2'],
+  },
+  emailHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space['2'],
+  },
+  emailCopy: {
+    flex: 1,
+    gap: space['1'],
+  },
+  actionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space['2'],
+    marginTop: space['1'],
   },
   plate: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
     overflow: 'hidden',
-  },
-  contactRowWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: space['3'],
-  },
-  contactRowLead: {
-    flex: 1,
-  },
-  copyChip: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  copyChipText: {
-    fontWeight: '600',
   },
 });

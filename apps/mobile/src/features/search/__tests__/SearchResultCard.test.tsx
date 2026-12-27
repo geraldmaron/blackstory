@@ -163,15 +163,15 @@ describe('SearchResultCard — evidence meter (a tier is an assessment, not a ra
     expect(
       getByTestId('search-result-evidence-meter', { includeHiddenElements: true }),
     ).toBeTruthy();
-    // Color is never the only cue: the grade in words rides in the row's meta line and the sentence
-    // rides in the row's own accessibility label.
-    expect(getAllByLabelText(/Well evidenced/i).length).toBeGreaterThan(0);
+    // Color is never the only cue: the canonical grade rides in the row's meta line and the
+    // sentence rides in the row's own accessibility label.
+    expect(getAllByLabelText(/Evidence grade A/i).length).toBeGreaterThan(0);
   });
 
-  it('renders the grade in words as visible text without the 3-bar RecordMeter', async () => {
+  it('renders the canonical grade as visible text without the 3-bar RecordMeter', async () => {
     const props = toSearchResultCardProps(baseResult({ confidenceTier: 'medium' }));
     const { getByText, queryByTestId } = await render(<SearchResultCard {...props} />);
-    expect(getByText(/Partly evidenced/, { includeHiddenElements: true })).toBeTruthy();
+    expect(getByText(/Grade B/, { includeHiddenElements: true })).toBeTruthy();
     expect(queryByTestId('evidence-grade', { includeHiddenElements: true })).toBeNull();
   });
 

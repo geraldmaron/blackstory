@@ -15,7 +15,6 @@ import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   EXTERNAL_LINK_HINT,
-  Logo,
   MIN_TOUCH_TARGET,
   NavIcon,
   Segmented,
@@ -90,9 +89,23 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/support'),
     },
     {
+      id: 'privacy',
+      title: 'Privacy',
+      subtitle: 'What stays on your device and third-party services',
+      icon: 'privacy',
+      onPress: () => navigateFromSheet('/privacy'),
+    },
+    {
+      id: 'terms',
+      title: 'Terms of service',
+      subtitle: 'CC BY 4.0 reuse, takedowns, and archive limits',
+      icon: 'terms',
+      onPress: () => navigateFromSheet('/terms'),
+    },
+    {
       id: 'web-archive',
       title: 'Full web archive',
-      subtitle: 'Banned books, Presidents, Errata, and Source library',
+      subtitle: 'Open blackstory.app for Source library and web tools',
       icon: 'source',
       external: true,
       onPress: () => {
@@ -111,7 +124,15 @@ export default function UtilitySheetScreen() {
     <View style={[styles.root, { backgroundColor: theme.canvas }]}>
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <View style={styles.headerBrand}>
-          <Logo variant="symbol" size={26} />
+          <View
+            style={[
+              styles.headerIconBadge,
+              { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+            ]}
+            testID="utility-header-icon"
+          >
+            <NavIcon name="utility" size={18} color={theme.accent} />
+          </View>
           <Text variant="title" isHeading>
             Library &amp; Settings
           </Text>
@@ -309,6 +330,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['2'],
+  },
+  headerIconBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   closeButton: {
     width: MIN_TOUCH_TARGET,
