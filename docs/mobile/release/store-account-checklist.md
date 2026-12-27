@@ -115,7 +115,7 @@ Store listings require live HTTPS URLs on the production domain.
 
 - [x] Engineering: `/support` and `/privacy` routes exist in `apps/web` (bead `repo-tbpa`).
 - [x] Production `https://blackstory.app/support` and `https://blackstory.app/privacy` return **HTTP 200**.
-- [x] Store-facing support/privacy contacts: **Gerald Dagher** (`gerald@blackstory.app` / `support@blackstory.app`).
+- [x] Store-facing support/privacy contacts: **Gerald Dagher** (`gerald@blackstory.app`).
 - [x] Privacy policy **data controller** name matches individual Apple/Google agreements (Gerald Dagher).
 - [ ] Re-verify both URLs return **200** (link crawler / manual check) at final MOB-020 store metadata entry.
 
@@ -142,8 +142,9 @@ Store listings require live HTTPS URLs on the production domain.
 
 ## 8. Signing / submit secrets in 1Password
 
-**Superseded for v1 mobilMobile API requests carry a forgeable client-version header. Signing and submission credentials
-belong in 1Password and the intended build provider; the header grants no server authorization.Submit automation (store when ready):
+Mobile API requests carry a forgeable client-version header. Signing and submission credentials belong in 1Password and the intended build provider; the header grants no server authorization.
+
+Submit automation (store when ready):
 
 - [ ] Apple Developer / App Store Connect API key (Issuer ID, Key ID, `.p8`) in 1Password
 - [ ] Google Play service account JSON (if using EAS Submit for Android)
