@@ -1,11 +1,13 @@
 /**
- * Handbook tab screen (v2): fluid swipeable pocket deck + dynamic archive-backed checks +
- * Apple News-style discussion briefs.
+ * Handbook tab screen (v3): fluid swipeable pocket deck + P-04-safe archive checks +
+ * four-lane "Check the record" receipts with topic filters & 1-tap Copy Receipt +
+ * structured discussion briefs.
  *
  * Strictly honors PROTECTED-EXPERIENCES.md (P-01, P-02, P-04): zero scores, streaks, or
- * gamification; zero harm-adjacent or Memorial records; every card carries a real receipt.
+ * gamification; zero harm-adjacent, Memorial, or living-person records; every card carries
+ * an explicit primary source receipt and limits note.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -40,6 +42,7 @@ import {
   space,
   useConfidenceColors,
   useScreenScrollInsets,
+  useStatusColors,
   useThemeColors,
 } from '@/ui';
 
@@ -49,21 +52,27 @@ import {
   DISCUSSION_BRIEFS,
   PLACE_CHECKS,
   RECORD_CHECKS,
+  RECORD_CHECK_TOPICS,
+  VERDICT_LANE_META,
   type DiscussionBrief,
   type HandbookFact,
+  type RecordCheckItem,
+  type RecordCheckTopicFilter,
+  type VerdictLane,
 } from './handbook-data';
 
 type ExerciseMode = 'timeline' | 'place' | 'record';
 
 const EXERCISE_MODES: readonly { readonly id: ExerciseMode; readonly label: string }[] = [
-  { id: 'timeline', label: 'Which came first?' },
+  { id: 'timeline', label: 'Timeline' },
   { id: 'place', label: 'Place it' },
-  { id: 'record', label: 'Check the record' },
+  { id: 'record', label: 'Check record' },
 ];
 
 export function HandbookScreen() {
   const theme = useThemeColors();
   const confidence = useConfidenceColors();
+  const status = useStatusColors();
   const insets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
   const { width: windowWidth } = useWindowDimensions();
@@ -82,19 +91,53 @@ export function HandbookScreen() {
   const [timelinePicked, setTimelinePicked] = useState<'A' | 'B' | null>(null);
   const [placeIndex, setPlaceIndex] = useState(0);
   const [placePicked, setPlacePicked] = useState<string | null>(null);
+  const [recordTopic, setRecordTopic] = useState<RecordCheckTopicFilter>('all');
   const [recordIndex, setRecordIndex] = useState(0);
   const [recordRevealed, setRecordRevealed] = useState(false);
+  const [recordBrowseOpen, setRecordBrowseOpen] = useState(false);
   const [activeBrief, setActiveBrief] = useState<DiscussionBrief | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    };
+  }, []);
+
+  const filteredRecordChecks = useMemo(
+    () =>
+      recordTopic === 'all'
+        ? RECORD_CHECKS
+        : RECORD_CHECKS.filter((item) => item.topic === recordTopic),
+    [recordTopic],
+  );
 
   const currentTimeline = timelineChecks[timelineIndex % timelineChecks.length];
   const currentPlace = PLACE_CHECKS[placeIndex % PLACE_CHECKS.length];
-  const currentRecordCheck = RECORD_CHECKS[recordIndex % RECORD_CHECKS.length];
+  const safeRecordIndex =
+    filteredRecordChecks.length > 0 ? recordIndex % filteredRecordChecks.length : 0;
+  const currentRecordCheck = filteredRecordChecks[safeRecordIndex];
+
+  function verdictPalette(lane: VerdictLane) {
+    switch (lane) {
+      case 'confirmed':
+        return confidence.high;
+      case 'nuanced':
+        return status.warning;
+      case 'contradicted':
+        return status.dispute;
+      case 'unverified_myth':
+        return confidence.low;
+    }
+  }
 
   function flashStatus(msg: string) {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     setStatusMessage(msg);
-    setTimeout(() => {
+    statusTimerRef.current = setTimeout(() => {
       setStatusMessage((prev) => (prev === msg ? null : prev));
+      statusTimerRef.current = null;
     }, 2200);
   }
 
@@ -108,12 +151,23 @@ export function HandbookScreen() {
     }
   }
 
+  async function handleCopyReceipt(check: RecordCheckItem) {
+    triggerSuccessHaptic();
+    try {
+      await Clipboard.setStringAsync(check.shareReceipt);
+      flashStatus('Receipt copied for chat');
+    } catch {
+      await Share.share({ message: check.shareReceipt });
+    }
+  }
+
   async function handleShareBrief(brief: DiscussionBrief) {
     triggerLightImpact();
     const lines = [
       brief.title,
       `Key figure: ${brief.leadStat} (${brief.leadStatLabel}). Source: ${brief.statSource}.`,
       ...brief.points.map((point) => `- ${point}`),
+      `Where people talk past each other: ${brief.wherePeopleTalkPastEachOther}`,
     ].join('\n');
     try {
       await Share.share({ message: lines });
@@ -155,10 +209,10 @@ export function HandbookScreen() {
           </View>
         </View>
 
-        <Text variant="headline" isHeading numberOfLines={3}>
+        <Text variant="headline" isHeading numberOfLines={4}>
           {item.headline}
         </Text>
-        <Text variant="bodySmall" colorRole="inkMuted" style={styles.factBody} numberOfLines={4}>
+        <Text variant="bodySmall" colorRole="inkMuted" style={styles.factBody} numberOfLines={6}>
           {item.body}
         </Text>
 
@@ -170,7 +224,7 @@ export function HandbookScreen() {
           <Text
             variant="caption"
             style={[styles.receiptText, { color: confidence.high.fg }]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {item.source}
           </Text>
@@ -241,7 +295,7 @@ export function HandbookScreen() {
               <Logo variant="lockup" size={136} />
             </View>
             <Text variant="meta" colorRole="inkMuted" style={styles.headerSub}>
-              POCKET HANDBOOK · SWIPE FOR FACTS
+              POCKET HANDBOOK · RECEIPTS & RECORD
             </Text>
           </View>
           <UtilityHeaderButton testID="handbook-utility-button" />
@@ -298,7 +352,7 @@ export function HandbookScreen() {
           )}
         </View>
 
-        {/* 2. Self-paced Archive Checks (dynamically expanded from live catalog) */}
+        {/* 2. Self-paced Archive Checks & Receipts */}
         <View style={styles.hPad}>
           <View
             style={[
@@ -317,7 +371,7 @@ export function HandbookScreen() {
                   Quick checks
                 </Text>
                 <Text variant="caption" colorRole="inkMuted">
-                  Drawn from live archive records · zero scores, real receipts
+                  Primary sources and limits · zero scores, real receipts
                 </Text>
               </View>
             </View>
@@ -332,7 +386,9 @@ export function HandbookScreen() {
                 return (
                   <Chip
                     key={mode.id}
-                    label={mode.label}
+                    label={
+                      mode.id === 'record' ? `${mode.label} (${RECORD_CHECKS.length})` : mode.label
+                    }
                     selected={active}
                     testID={`handbook-mode-${mode.id}`}
                     onPress={() => {
@@ -523,86 +579,312 @@ export function HandbookScreen() {
               </View>
             ) : null}
 
-            {exerciseMode === 'record' && currentRecordCheck ? (
+            {exerciseMode === 'record' ? (
               <View style={styles.exerciseBody}>
-                <View
-                  style={[
-                    styles.clueBox,
-                    { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-                  ]}
+                {/* Topic filter rail for mid-conversation lookup */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.modeRow}
+                  testID="handbook-topic-rail"
                 >
-                  <Text variant="meta" colorRole="accent" style={styles.assumptionKicker}>
-                    COMMON ASSUMPTION
+                  {RECORD_CHECK_TOPICS.map((topic) => {
+                    const count =
+                      topic.id === 'all'
+                        ? RECORD_CHECKS.length
+                        : RECORD_CHECKS.filter((c) => c.topic === topic.id).length;
+                    return (
+                      <Chip
+                        key={topic.id}
+                        label={`${topic.label} (${count})`}
+                        selected={recordTopic === topic.id}
+                        testID={`handbook-topic-${topic.id}`}
+                        onPress={() => {
+                          triggerSelectionHaptic();
+                          setRecordTopic(topic.id);
+                          setRecordIndex(0);
+                          setRecordRevealed(false);
+                        }}
+                      />
+                    );
+                  })}
+                </ScrollView>
+
+                {/* Stepper + Browse List toggle */}
+                <View style={styles.recordToolbar}>
+                  <Text variant="meta" colorRole="inkMuted">
+                    {safeRecordIndex + 1} of {filteredRecordChecks.length} claims
                   </Text>
-                  <Text variant="bodyEmphasis">{currentRecordCheck.assumption}</Text>
+                  <View style={styles.recordToolbarActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Previous claim"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordIndex(
+                          (prev) =>
+                            (prev - 1 + filteredRecordChecks.length) % filteredRecordChecks.length,
+                        );
+                        setRecordRevealed(false);
+                      }}
+                      style={[
+                        styles.toolbarIconBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Ionicons name="chevron-back" size={16} color={theme.ink} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Next claim"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordIndex((prev) => (prev + 1) % filteredRecordChecks.length);
+                        setRecordRevealed(false);
+                      }}
+                      style={[
+                        styles.toolbarIconBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Ionicons name="chevron-forward" size={16} color={theme.ink} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      testID="handbook-record-view-toggle"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordBrowseOpen((prev) => !prev);
+                      }}
+                      style={[
+                        styles.toolbarTextBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
+                        {recordBrowseOpen ? 'Card view' : 'List all'}
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
 
-                {!recordRevealed ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      triggerLightImpact();
-                      setRecordRevealed(true);
-                    }}
-                    testID="handbook-record-reveal-btn"
-                    style={[styles.primaryPillBtn, { backgroundColor: theme.accentGraphic }]}
-                  >
-                    <NavIcon name="evidence" size={16} color={theme.inverseInk} />
-                    <Text variant="bodyEmphasis" style={{ color: theme.inverseInk }}>
-                      Check the archive record
-                    </Text>
-                  </Pressable>
-                ) : (
-                  <View
-                    style={[
-                      styles.clueBox,
-                      { backgroundColor: confidence.high.bg, borderColor: confidence.high.border },
-                    ]}
-                    testID="handbook-record-reveal"
-                  >
-                    <Text variant="meta" style={{ color: confidence.high.fg }}>
-                      ON THE RECORD
-                    </Text>
-                    <Text variant="bodyEmphasis">{currentRecordCheck.verdict}</Text>
-                    <Text variant="caption" colorRole="inkMuted">
-                      {currentRecordCheck.detail}
-                    </Text>
-                    <View style={styles.revealFooter}>
-                      {currentRecordCheck.routeTarget ? (
+                {recordBrowseOpen ? (
+                  <View style={styles.browseList} testID="handbook-record-browse-list">
+                    {filteredRecordChecks.map((item, idx) => {
+                      const laneMeta = VERDICT_LANE_META[item.verdictLane];
+                      const palette = verdictPalette(item.verdictLane);
+                      return (
                         <Pressable
+                          key={item.id}
                           accessibilityRole="button"
-                          hitSlop={8}
+                          testID={`handbook-browse-item-${item.id}`}
                           onPress={() => {
                             triggerSelectionHaptic();
-                            router.push(currentRecordCheck.routeTarget as never);
+                            setRecordIndex(idx);
+                            setRecordRevealed(true);
+                            setRecordBrowseOpen(false);
                           }}
+                          style={[
+                            styles.browseRow,
+                            {
+                              backgroundColor: theme.surfaceRaised,
+                              borderColor: idx === safeRecordIndex ? theme.accent : theme.border,
+                            },
+                          ]}
                         >
-                          <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
-                            {currentRecordCheck.routeLabel ?? 'Inspect source'}
+                          <View
+                            style={[
+                              styles.lanePillInline,
+                              { backgroundColor: palette.bg, borderColor: palette.border },
+                            ]}
+                          >
+                            <Text variant="meta" style={{ color: palette.fg }}>
+                              {laneMeta.shortLabel.toUpperCase()}
+                            </Text>
+                          </View>
+                          <Text variant="bodySmall" numberOfLines={2}>
+                            {item.assumption}
                           </Text>
                         </Pressable>
-                      ) : (
-                        <Text variant="meta" colorRole="inkMuted" style={styles.revealSource}>
-                          {currentRecordCheck.source}
-                        </Text>
-                      )}
+                      );
+                    })}
+                  </View>
+                ) : currentRecordCheck ? (
+                  <View style={styles.exerciseBody}>
+                    <View
+                      style={[
+                        styles.clueBox,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Text variant="meta" colorRole="accent" style={styles.assumptionKicker}>
+                        COMMON ARGUMENT
+                      </Text>
+                      <Text variant="bodyEmphasis">{currentRecordCheck.assumption}</Text>
+                    </View>
+
+                    {!recordRevealed ? (
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => {
-                          triggerSelectionHaptic();
-                          setRecordIndex((prev) => (prev + 1) % RECORD_CHECKS.length);
-                          setRecordRevealed(false);
+                          triggerLightImpact();
+                          setRecordRevealed(true);
                         }}
-                        style={styles.nextLink}
+                        testID="handbook-record-reveal-btn"
+                        style={[styles.primaryPillBtn, { backgroundColor: theme.accentGraphic }]}
                       >
-                        <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
-                          Next check
+                        <NavIcon name="evidence" size={16} color={theme.inverseInk} />
+                        <Text variant="bodyEmphasis" style={{ color: theme.inverseInk }}>
+                          Check the archive record
                         </Text>
-                        <Ionicons name="arrow-forward" size={14} color={theme.accent} />
                       </Pressable>
-                    </View>
+                    ) : (
+                      (() => {
+                        const laneMeta = VERDICT_LANE_META[currentRecordCheck.verdictLane];
+                        const palette = verdictPalette(currentRecordCheck.verdictLane);
+                        return (
+                          <View
+                            style={[
+                              styles.clueBox,
+                              { backgroundColor: theme.surfaceRaised, borderColor: palette.border },
+                            ]}
+                            testID="handbook-record-reveal"
+                          >
+                            <View
+                              style={[
+                                styles.verdictBadge,
+                                { backgroundColor: palette.bg, borderColor: palette.border },
+                              ]}
+                              testID="handbook-record-verdict-lane"
+                            >
+                              <NavIcon name={laneMeta.icon} size={14} color={palette.fg} />
+                              <Text variant="meta" style={{ color: palette.fg }}>
+                                {laneMeta.label}
+                              </Text>
+                            </View>
+
+                            <Text variant="bodyEmphasis">{currentRecordCheck.verdict}</Text>
+                            <Text variant="bodySmall" colorRole="inkMuted">
+                              {currentRecordCheck.detail}
+                            </Text>
+
+                            <View
+                              style={[
+                                styles.limitsBox,
+                                {
+                                  backgroundColor: theme.surfaceSunken,
+                                  borderLeftColor: status.warning.border,
+                                },
+                              ]}
+                              testID="handbook-record-limits"
+                            >
+                              <Text variant="meta" style={{ color: status.warning.fg }}>
+                                WHAT THIS DOES NOT PROVE
+                              </Text>
+                              <Text variant="caption" colorRole="inkMuted">
+                                {currentRecordCheck.whatItDoesNotProve}
+                              </Text>
+                            </View>
+
+                            <View style={[styles.receiptRow, { borderTopColor: theme.border }]}>
+                              <Ionicons
+                                name="shield-checkmark"
+                                size={14}
+                                color={confidence.high.fg}
+                              />
+                              <Text
+                                variant="caption"
+                                style={[styles.receiptText, { color: confidence.high.fg }]}
+                              >
+                                {currentRecordCheck.source}
+                              </Text>
+                            </View>
+
+                            <View style={styles.factActions}>
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Copy sourced receipt for chat"
+                                testID="handbook-record-copy-btn"
+                                onPress={() => {
+                                  void handleCopyReceipt(currentRecordCheck);
+                                }}
+                                style={[
+                                  styles.actionButton,
+                                  {
+                                    backgroundColor: theme.surfaceSunken,
+                                    borderColor: theme.accent,
+                                  },
+                                ]}
+                              >
+                                <NavIcon name="share" size={15} color={theme.accent} />
+                                <Text
+                                  variant="caption"
+                                  colorRole="accent"
+                                  style={styles.actionLabel}
+                                >
+                                  Copy receipt
+                                </Text>
+                              </Pressable>
+
+                              {currentRecordCheck.routeTarget ? (
+                                <Pressable
+                                  accessibilityRole="button"
+                                  testID="handbook-record-deeplink-btn"
+                                  onPress={() => {
+                                    triggerSelectionHaptic();
+                                    router.push(currentRecordCheck.routeTarget as never);
+                                  }}
+                                  style={[
+                                    styles.actionButton,
+                                    {
+                                      backgroundColor: theme.surface,
+                                      borderColor: theme.borderControl,
+                                    },
+                                  ]}
+                                >
+                                  <NavIcon name="explore" size={15} color={theme.ink} />
+                                  <Text
+                                    variant="caption"
+                                    numberOfLines={1}
+                                    style={styles.actionLabel}
+                                  >
+                                    {currentRecordCheck.routeLabel ?? 'Inspect source'}
+                                  </Text>
+                                </Pressable>
+                              ) : null}
+                            </View>
+
+                            <View style={styles.revealFooter}>
+                              <Text variant="meta" colorRole="inkMuted" style={styles.revealSource}>
+                                Primary agency and statutory records
+                              </Text>
+                              <Pressable
+                                accessibilityRole="button"
+                                onPress={() => {
+                                  triggerSelectionHaptic();
+                                  setRecordIndex(
+                                    (prev) => (prev + 1) % filteredRecordChecks.length,
+                                  );
+                                  setRecordRevealed(false);
+                                }}
+                                style={styles.nextLink}
+                              >
+                                <Text
+                                  variant="caption"
+                                  colorRole="accent"
+                                  style={styles.actionLabel}
+                                >
+                                  Next check
+                                </Text>
+                                <Ionicons name="arrow-forward" size={14} color={theme.accent} />
+                              </Pressable>
+                            </View>
+                          </View>
+                        );
+                      })()
+                    )}
                   </View>
-                )}
+                ) : null}
               </View>
             ) : null}
           </View>
@@ -618,7 +900,7 @@ export function HandbookScreen() {
               </Text>
             </View>
             <Text variant="meta" colorRole="inkMuted">
-              FOR THE TABLE
+              {DISCUSSION_BRIEFS.length} BRIEFS · FOR THE TABLE
             </Text>
           </View>
 
@@ -650,7 +932,7 @@ export function HandbookScreen() {
                   <View style={styles.cardTopRow}>
                     <View style={styles.kickerBadge}>
                       <NavIcon name={brief.icon} size={15} color={theme.accent} />
-                      <Text variant="meta" colorRole="accent">
+                      <Text variant="meta" colorRole="accent" numberOfLines={1}>
                         {brief.tag}
                       </Text>
                     </View>
@@ -745,6 +1027,24 @@ export function HandbookScreen() {
                 ))}
               </View>
 
+              <View
+                style={[
+                  styles.limitsBox,
+                  {
+                    backgroundColor: theme.surfaceSunken,
+                    borderLeftColor: status.warning.border,
+                  },
+                ]}
+                testID="handbook-brief-seams"
+              >
+                <Text variant="meta" style={{ color: status.warning.fg }}>
+                  WHERE PEOPLE TALK PAST EACH OTHER
+                </Text>
+                <Text variant="bodySmall" colorRole="inkMuted">
+                  {activeBrief.wherePeopleTalkPastEachOther}
+                </Text>
+              </View>
+
               <View style={styles.modalSection}>
                 <Text variant="meta" colorRole="accent">
                   QUESTIONS FOR DISCUSSION
@@ -775,11 +1075,11 @@ export function HandbookScreen() {
                     Share brief with sources
                   </Text>
                 </Pressable>
-                {activeBrief.relatedDataRoute ? (
+                {activeBrief.relatedRoute || activeBrief.relatedDataRoute ? (
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
-                      const target = activeBrief.relatedDataRoute!;
+                      const target = (activeBrief.relatedRoute ?? activeBrief.relatedDataRoute)!;
                       setActiveBrief(null);
                       router.push(target as never);
                     }}
@@ -789,7 +1089,9 @@ export function HandbookScreen() {
                     ]}
                   >
                     <NavIcon name="data" size={16} color={theme.ink} />
-                    <Text variant="bodySmall">Open full Data series</Text>
+                    <Text variant="bodySmall">
+                      {activeBrief.relatedRouteLabel ?? 'Open full Data series'}
+                    </Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -930,6 +1232,66 @@ const styles = StyleSheet.create({
   },
   exerciseBody: {
     gap: space['2'],
+  },
+  recordToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  recordToolbarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  toolbarIconBtn: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toolbarTextBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  browseList: {
+    gap: space['2'],
+  },
+  browseRow: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  lanePillInline: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: space['2'],
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  verdictBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+    paddingHorizontal: space['2'],
+    paddingVertical: space['1'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  limitsBox: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderLeftWidth: 3,
+    gap: space['1'],
   },
   choiceCard: {
     flexDirection: 'row',

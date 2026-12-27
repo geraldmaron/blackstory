@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { fireEvent, render } from '@testing-library/react-native';
 
 import { HandbookScreen } from './HandbookScreen';
@@ -36,6 +37,7 @@ jest.mock('react-native-safe-area-context', () => {
 describe('HandbookScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    (Clipboard.setStringAsync as jest.Mock).mockClear();
   });
 
   it('renders swipeable Did you know deck with receipts, exercises, and discussion briefs', async () => {
@@ -51,10 +53,30 @@ describe('HandbookScreen', () => {
     await fireEvent.press(getByTestId('handbook-timeline-option-A'));
     expect(getByTestId('handbook-timeline-reveal')).toBeTruthy();
 
-    // Switch to Check the Record mode and reveal the sourced archive receipt
+    // Switch to Check the Record mode, filter by topic, reveal verdict + limits, and copy receipt
     await fireEvent.press(getByTestId('handbook-mode-record'));
+    expect(getByTestId('handbook-topic-rail')).toBeTruthy();
+    await fireEvent.press(getByTestId('handbook-topic-education'));
+
     expect(queryByTestId('handbook-record-reveal')).toBeNull();
     await fireEvent.press(getByTestId('handbook-record-reveal-btn'));
     expect(getByTestId('handbook-record-reveal')).toBeTruthy();
+    expect(getByTestId('handbook-record-verdict-lane')).toBeTruthy();
+    expect(getByTestId('handbook-record-limits')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('handbook-record-copy-btn'));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
+
+    // Open list view and jump straight to a specific claim's revealed receipt
+    await fireEvent.press(getByTestId('handbook-record-view-toggle'));
+    expect(getByTestId('handbook-record-browse-list')).toBeTruthy();
+    await fireEvent.press(getByTestId('handbook-browse-item-rc-hbcu-degree-share'));
+    expect(getByTestId('handbook-record-reveal')).toBeTruthy();
+  });
+
+  it('opens a Discussion Brief sheet with Where people talk past each other seam note', async () => {
+    const { getByTestId } = await render(<HandbookScreen />);
+    await fireEvent.press(getByTestId('handbook-brief-brief-hbcu-ledger'));
+    expect(getByTestId('handbook-brief-seams')).toBeTruthy();
   });
 });
