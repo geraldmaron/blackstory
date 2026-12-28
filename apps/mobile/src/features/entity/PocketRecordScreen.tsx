@@ -38,6 +38,7 @@ import {
 import { GENERIC_ERROR_COPY, OFFLINE_NO_CACHE_COPY } from './copy';
 import { isQuietRecord } from './entity-view-model';
 import { openExternalMaps } from './maps-handoff';
+import { RecordPlacePreview } from './record-place-preview';
 import { CabinetBedExhibit } from './sections/cabinet-bed-exhibit';
 import { NotPublicState } from './sections/NotPublicState';
 import { OfflineBanner } from './sections/OfflineBanner';
@@ -238,6 +239,31 @@ export function PocketRecordScreen({
           ) : null}
         </View>
       </View>
+
+      {/* Still-plate map locator at stored public precision (P-03 / P-04) */}
+      {publicCoords ? (
+        <RecordPlacePreview
+          place={{
+            lat: publicCoords.lat,
+            lng: publicCoords.lng,
+            label: placeLabel,
+            precision: precision ?? 'city',
+          }}
+          quiet={quiet}
+          onOpenInMaps={
+            canNavigate
+              ? () => {
+                  triggerLightImpact();
+                  void openExternalMaps({
+                    lat: publicCoords.lat,
+                    lng: publicCoords.lng,
+                    label: entity.displayName,
+                  });
+                }
+              : undefined
+          }
+        />
+      ) : null}
 
       {/* Precision Honesty Note when record is city/county/state level (P-03) */}
       {precision && !canNavigate ? (

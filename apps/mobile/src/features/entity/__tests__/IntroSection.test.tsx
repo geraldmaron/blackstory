@@ -58,9 +58,10 @@ describe('IntroSection photograph', () => {
         }}
       />,
     );
-    expect(mockExpoImageProps[0]?.source).toBe(
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/960px-Historic_Schoolhouse.jpg',
-    );
+    expect(mockExpoImageProps[0]?.source).toEqual({
+      uri: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/960px-Historic_Schoolhouse.jpg',
+      headers: { 'User-Agent': 'BlackStory/1.0 (https://blackstory.app; gerald@blackstory.app)' },
+    });
 
     mockExpoImageProps.length = 0;
     const { width: _w, ...imageWithoutWidth } = plain.primaryImage!;
@@ -72,12 +73,16 @@ describe('IntroSection photograph', () => {
         }}
       />,
     );
-    expect(mockExpoImageProps[0]?.source).toBe(
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/500px-Historic_Schoolhouse.jpg',
-    );
+    expect(mockExpoImageProps[0]?.source).toEqual({
+      uri: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Historic_Schoolhouse.jpg/500px-Historic_Schoolhouse.jpg',
+      headers: { 'User-Agent': 'BlackStory/1.0 (https://blackstory.app; gerald@blackstory.app)' },
+    });
 
     mockExpoImageProps.length = 0;
     await render(<IntroSection entity={plain} />);
-    expect(mockExpoImageProps[0]?.source).toBe(plain.primaryImage!.url);
+    expect(mockExpoImageProps[0]?.source).toEqual({
+      uri: plain.primaryImage!.url,
+      headers: { 'User-Agent': 'BlackStory/1.0 (https://blackstory.app; gerald@blackstory.app)' },
+    });
   });
 });
