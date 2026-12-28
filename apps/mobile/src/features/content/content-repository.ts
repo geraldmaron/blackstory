@@ -106,12 +106,30 @@ export function createContentRepository(deps: ContentRepositoryDeps): ContentRep
       degraded: true,
       now: now(),
     });
-    if (!cached) return { status: 'offline-miss' };
+    if (cached) {
+      return {
+        status: 'ok',
+        value: cached.value,
+        source: 'cache',
+        fetchedAt: cached.freshness.fetchedAt,
+        degraded: true,
+      };
+    }
+
+    // FAQ, Errata, Privacy, Terms, and Support are bundled in the app binary.
+    // Serve the bundled catalog entry offline rather than failing with offline-miss.
+    const bundled = findCatalogEntry(section, slug);
+    if (!bundled) return { status: 'offline-miss' };
     return {
       status: 'ok',
-      value: cached.value,
+      value: {
+        page: bundled.page,
+        sources: bundled.sources ?? [],
+        requiresCitation: bundled.requiresCitation ?? false,
+        contentVersion: bundled.contentVersion,
+      },
       source: 'cache',
-      fetchedAt: cached.freshness.fetchedAt,
+      fetchedAt: now(),
       degraded: true,
     };
   }

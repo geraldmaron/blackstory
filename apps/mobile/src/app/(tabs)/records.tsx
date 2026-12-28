@@ -1,8 +1,11 @@
 /**
- * Legacy `/records` tab alias: forwards directly to the live Explore root (`/`).
+ * Legacy `/records` tab alias: redirects directly to the live Explore root (`/`) while preserving
+ * query parameters.
  */
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 
 export default function RecordsRedirectScreen() {
-  return <Redirect href="/" />;
+  const params = useLocalSearchParams();
+  const hasParams = Object.keys(params).length > 0;
+  return <Redirect href={hasParams ? { pathname: '/', params } : '/'} />;
 }

@@ -56,20 +56,24 @@ export const EASING_STANDARD_CSS = motion.easingStandard;
  */
 export const TYPE_SCALE = {
   /** Web --ds-weight-display 800. Once per screen: a record's name, a story's title, tab-root headers. */
-  display: { size: 28, lineHeight: 33, weight: '800', family: 'display' as const },
+  display: { size: 32, lineHeight: 38, weight: '800', family: 'display' as const },
   /** Web --ds-weight-headline 700. Screen and section titles. */
-  headline: { size: 22, lineHeight: 27, weight: '700', family: 'display' as const },
+  headline: { size: 24, lineHeight: 30, weight: '700', family: 'display' as const },
   /** Web --ds-weight-title 650; the nearest loaded Outfit cut is 600. Rows and sub-sections. */
-  title: { size: 17, lineHeight: 23, weight: '600', family: 'display' as const },
-  body: { size: 15, lineHeight: 22, weight: '400', family: 'uiBody' as const },
-  bodyEmphasis: { size: 15, lineHeight: 21, weight: '600', family: 'uiBody' as const },
-  bodySmall: { size: 13.5, lineHeight: 19, weight: '400', family: 'uiBody' as const },
-  caption: { size: 12, lineHeight: 16, weight: '500', family: 'uiBody' as const },
-  editorial: { size: 16, lineHeight: 25, weight: '400', family: 'editorial' as const },
-  /** Compact uppercase Geist Mono caption/kicker scale (11px floor on phone). */
-  meta: { size: 11, lineHeight: 15, weight: '500', family: 'dataMono' as const },
+  title: { size: 19, lineHeight: 25, weight: '600', family: 'display' as const },
+  /** Apple HIG Body baseline (17pt). */
+  body: { size: 17, lineHeight: 24, weight: '400', family: 'uiBody' as const },
+  bodyEmphasis: { size: 17, lineHeight: 23, weight: '600', family: 'uiBody' as const },
+  /** Apple HIG Subheadline baseline (15pt) for dense cards and secondary descriptions. */
+  bodySmall: { size: 15, lineHeight: 21, weight: '400', family: 'uiBody' as const },
+  /** Apple HIG Footnote baseline (13pt) for receipts, subtitles, and controls. */
+  caption: { size: 13, lineHeight: 18, weight: '500', family: 'uiBody' as const },
+  /** Long-form archival reading body (18pt Newsreader). */
+  editorial: { size: 18, lineHeight: 28, weight: '400', family: 'editorial' as const },
+  /** Compact uppercase Geist Mono caption/kicker scale (12pt Apple HIG Caption 1 floor). */
+  meta: { size: 12, lineHeight: 16, weight: '500', family: 'dataMono' as const },
   /** Web --ds-weight-numeral 800. A year, decade, or hero figure sized for compact phones & Dynamic Type. */
-  numeral: { size: 32, lineHeight: 36, weight: '800', family: 'display' as const },
+  numeral: { size: 36, lineHeight: 42, weight: '800', family: 'display' as const },
 } as const;
 
 /**

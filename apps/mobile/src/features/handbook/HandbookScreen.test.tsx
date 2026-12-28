@@ -66,7 +66,8 @@ describe('HandbookScreen', () => {
     expect(getByTestId('handbook-exercises-section')).toBeTruthy();
     expect(getByTestId('handbook-briefs-section')).toBeTruthy();
 
-    // Timeline check reveals year and receipt upon selection (zero score/streak chrome)
+    // Defaults to Ask & check (record) mode; switch to Timeline to verify date check reveal
+    await fireEvent.press(getByTestId('handbook-mode-timeline'));
     expect(queryByTestId('handbook-timeline-reveal')).toBeNull();
     await fireEvent.press(getByTestId('handbook-timeline-option-A'));
     expect(getByTestId('handbook-timeline-reveal')).toBeTruthy();

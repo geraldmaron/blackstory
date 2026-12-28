@@ -52,7 +52,45 @@ function toEntry(row: EntryRow): StoredEntry {
   };
 }
 
-export function createSqliteStore(db: SqliteDatabase): CacheStore {
+export type UserStateBacking = Pick<
+  CacheStore,
+  'getUserState' | 'setUserState' | 'deleteUserState'
+>;
+
+export function createSqliteUserStateBacking(userStateDb: SqliteDatabase): UserStateBacking & {
+  ensureUserStateSchema(): Promise<void>;
+} {
+  return {
+    async ensureUserStateSchema() {
+      await userStateDb.execAsync(CREATE_USER_STATE_TABLE);
+    },
+    async getUserState(key) {
+      const row = await userStateDb.getFirstAsync<{ value: string }>(
+        `SELECT value FROM ${USER_STATE_TABLE} WHERE key = ?`,
+        [key],
+      );
+      return row?.value ?? undefined;
+    },
+    async setUserState(key, value) {
+      await userStateDb.runAsync(
+        `INSERT INTO ${USER_STATE_TABLE} (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        [key, value],
+      );
+    },
+    async deleteUserState(key) {
+      await userStateDb.runAsync(`DELETE FROM ${USER_STATE_TABLE} WHERE key = ?`, [key]);
+    },
+  };
+}
+
+export function createSqliteStore(
+  db: SqliteDatabase,
+  userStateDb: SqliteDatabase = db,
+): CacheStore {
+  const userStateBacking = createSqliteUserStateBacking(userStateDb);
+  const separateUserStateDb = userStateDb !== db;
+
   return {
     async getMeta(key) {
       const row = await db.getFirstAsync<{ value: string }>(
@@ -70,21 +108,33 @@ export function createSqliteStore(db: SqliteDatabase): CacheStore {
     },
 
     async getUserState(key) {
-      const row = await db.getFirstAsync<{ value: string }>(
-        `SELECT value FROM ${USER_STATE_TABLE} WHERE key = ?`,
-        [key],
-      );
-      return row?.value ?? undefined;
+      const current = await userStateBacking.getUserState(key);
+      if (current !== undefined || !separateUserStateDb) {
+        return current;
+      }
+      // One-time promotion from legacy `blackstory-cache.db` `user_state` into `blackstory-user.db`.
+      try {
+        const legacy = await db.getFirstAsync<{ value: string }>(
+          `SELECT value FROM ${USER_STATE_TABLE} WHERE key = ?`,
+          [key],
+        );
+        if (legacy?.value !== undefined) {
+          await userStateBacking.setUserState(key, legacy.value).catch(() => {});
+          return legacy.value;
+        }
+      } catch {
+        // Legacy table may not exist in a freshly created cache DB.
+      }
+      return undefined;
     },
     async setUserState(key, value) {
-      await db.runAsync(
-        `INSERT INTO ${USER_STATE_TABLE} (key, value) VALUES (?, ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-        [key, value],
-      );
+      await userStateBacking.setUserState(key, value);
     },
     async deleteUserState(key) {
-      await db.runAsync(`DELETE FROM ${USER_STATE_TABLE} WHERE key = ?`, [key]);
+      await userStateBacking.deleteUserState(key);
+      if (separateUserStateDb) {
+        await db.runAsync(`DELETE FROM ${USER_STATE_TABLE} WHERE key = ?`, [key]).catch(() => {});
+      }
     },
 
     async put(entry) {
@@ -162,7 +212,7 @@ export function createSqliteStore(db: SqliteDatabase): CacheStore {
     async ensureSchema() {
       await db.execAsync(CREATE_META_TABLE);
       await db.execAsync(CREATE_ENTRIES_TABLE);
-      await db.execAsync(CREATE_USER_STATE_TABLE);
+      await userStateBacking.ensureUserStateSchema();
       await db.execAsync(CREATE_INDEXES);
     },
     async isHealthy() {

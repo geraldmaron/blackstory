@@ -30,7 +30,8 @@ import {
 } from '../../../lib/presidents/presidential-context';
 import { presidentSlugForEntity } from '../../../lib/presidents/presidential-scorecards';
 import { resolveStory } from '../../../lib/stories/source';
-import { Timeline } from '@repo/ui';
+import { Timeline, WhatThisMeans } from '@repo/ui';
+import { getPlainMeaning } from '@repo/public-contracts/plain-meaning';
 import { containsInternalId, stripInternalIds } from '@repo/public-contracts/narrative-text';
 import { RecordPrecision } from '../../../components/map-experience/precision-diagram';
 import { GradeMeter } from '../../../components/evidence/EvidenceList';
@@ -634,6 +635,7 @@ export function EntityRecordView({
       {evidence.length > 0 ? (
         <RecordBeat id="sources" title="What the sources say">
           <RecordAuthoritySeals items={evidence} />
+          <WhatThisMeans {...getPlainMeaning('evidenceGrades')} compact />
           <EvidenceList items={evidence} />
         </RecordBeat>
       ) : null}

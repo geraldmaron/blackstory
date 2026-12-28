@@ -15,6 +15,7 @@ import type { SyncResult } from '@/data';
 import { ReaderLibraryProvider } from '@/features/saved/reader-library';
 import { initializeObservability } from '@/observability';
 import { DEFAULT_API_BASE_URL, resolveApiBaseUrl } from '@/security';
+import { TextScaleProvider } from '@/ui/tokens/text-scale-preference';
 import { ThemePreferenceProvider } from '@/ui/tokens/theme-preference';
 
 import { getAppRuntime, type AppRuntime } from './create-app-runtime';
@@ -102,6 +103,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
     void (async () => {
       try {
         const next = await getAppRuntime();
+        // Mount local runtime immediately so cold start never blocks on network /v1/bootstrap.
+        if (!canceled) setLoadedRuntime(next);
+
         try {
           await initializeObservability(next.store, next.connectivity);
         } catch (obsErr) {
@@ -130,7 +134,11 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
                   'set apps/mobile/.env.local API_BASE_URL to your LAN http://IP:8080, then restart Metro.'),
           );
         }
-        if (!canceled) setLoadedRuntime(runtimeWithSync);
+        if (!canceled) {
+          setLoadedRuntime((prev) =>
+            prev ? { ...prev, lastBootstrapSync: syncResult } : runtimeWithSync,
+          );
+        }
 
         if (!canceled && syncResult.status === 'offline' && usesLocalDevApi()) {
           // api-public is often started after Metro; poll bootstrap so the banner
@@ -213,7 +221,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
 
   return (
     <ThemePreferenceProvider store={injected?.store}>
-      <ReaderLibraryProvider store={injected?.store}>{content}</ReaderLibraryProvider>
+      <TextScaleProvider store={injected?.store}>
+        <ReaderLibraryProvider store={injected?.store}>{content}</ReaderLibraryProvider>
+      </TextScaleProvider>
     </ThemePreferenceProvider>
   );
 }

@@ -752,7 +752,8 @@ export function PresidentsScreen({ initialView }: PresidentsScreenProps = {}) {
           {isListAvailable ? (
             <Text variant="caption" colorRole="ink" style={styles.tabular}>
               {enrichedPresidents.length} presidents · {IMPACT_VECTORS.length} areas ·{' '}
-              {stats.totalAssessments} sourced assessments · {stats.enslavedTotal} enslaved people
+              {stats.totalAssessments} sourced assessments · {stats.enslavedTotal} who enslaved
+              others
             </Text>
           ) : null}
 

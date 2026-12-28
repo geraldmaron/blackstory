@@ -85,7 +85,9 @@ describe('AnatomySection', () => {
   it('frames the map as an exhibit on ink, labeled with its stored precision', async () => {
     const entity = normalizeEntity(fullEntityFixture('place'))!;
     const { getByTestId } = await render(<RecordMapSection entity={entity} />);
-    expect(getByTestId('exhibit-label').props.children).toMatch(/^Map · \w+ precision$/);
+    expect(getByTestId('exhibit-label').props.children).toMatch(
+      /^Map · (Documented site|.+ area|Statewide|Regional|National)$/,
+    );
   });
 
   it('pairs the mapped exhibit with the compact precision plate and omits it when unpinned', async () => {

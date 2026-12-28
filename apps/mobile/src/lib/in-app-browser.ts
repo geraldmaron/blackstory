@@ -32,17 +32,29 @@ export function parseSafeHttpsUrl(raw: string): string | null {
   }
 }
 
+export type OpenInAppWebOptions = {
+  readonly toolbarColor?: string;
+  readonly controlsColor?: string;
+};
+
 /**
  * Opens an https:// URL in an in-app browser sheet (`PAGE_SHEET` on iOS, Custom Tabs on Android),
  * falling back to the system browser via `Linking.openURL` if the sheet throws.
  */
-export async function openInAppWeb(rawUrl: string): Promise<InAppWebResult> {
+export async function openInAppWeb(
+  rawUrl: string,
+  appearance?: OpenInAppWebOptions,
+): Promise<InAppWebResult> {
   const url = parseSafeHttpsUrl(rawUrl);
   if (!url) return 'rejected';
 
   try {
     const options = WebBrowser.WebBrowserPresentationStyle
-      ? { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET }
+      ? {
+          presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
+          ...(appearance?.toolbarColor ? { toolbarColor: appearance.toolbarColor } : {}),
+          ...(appearance?.controlsColor ? { controlsColor: appearance.controlsColor } : {}),
+        }
       : undefined;
     await WebBrowser.openBrowserAsync(url, options);
     return 'opened';

@@ -49,7 +49,7 @@ test('PresidentialProfileVectors renders visible P-02 rubric framing and @repo/d
     React.createElement(PresidentialProfileVectors, { entry: bidenEntry }),
   );
   assert.ok(
-    html.includes('Documented-action rubric (not measured causal effect)'),
+    html.includes('Documented official actions (not measured economic outcomes)'),
     'renders visible P-02 non-causal rubric label on president profile scorecard',
   );
   assert.ok(html.includes(bidenFiscal.regimeMeta.badgeLabel.replace(/&/g, '&amp;')));
@@ -69,7 +69,7 @@ test('PresidentialProfileVectors renders period-honest non-dollar regime for pre
   const html = renderToStaticMarkup(
     React.createElement(PresidentialProfileVectors, { entry: washingtonEntry }),
   );
-  assert.ok(html.includes('Documented-action rubric (not measured causal effect)'));
+  assert.ok(html.includes('Documented official actions (not measured economic outcomes)'));
   assert.ok(html.includes(washingtonFiscal.regimeMeta.badgeLabel));
   assert.equal(html.includes('Multi-agency S&amp;E obligations'), false);
   assert.equal(html.includes('—'), false);

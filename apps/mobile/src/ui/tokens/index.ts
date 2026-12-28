@@ -37,6 +37,14 @@ import {
   useThemePreferenceContext,
   type ThemePreference,
 } from './theme-preference';
+import {
+  DEFAULT_TEXT_SCALE,
+  TEXT_SCALE_STEPS,
+  TextScaleProvider,
+  useTextScale,
+  useTextScaleValue,
+  type TextScaleStep,
+} from './text-scale-preference';
 
 export {
   brandCore,
@@ -57,12 +65,18 @@ export {
   resolveThemeName,
   ThemePreferenceProvider,
   useThemePreference,
+  DEFAULT_TEXT_SCALE,
+  TEXT_SCALE_STEPS,
+  TextScaleProvider,
+  useTextScale,
+  useTextScaleValue,
 };
 export type {
   ConfidenceLevel,
   StatusName,
   ThemeName,
   ThemePreference,
+  TextScaleStep,
   ThemeRole,
   RadiusKey,
   SpaceKey,

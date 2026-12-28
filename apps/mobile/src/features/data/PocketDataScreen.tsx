@@ -13,7 +13,7 @@
  *   Chart <-> Numbers full table toggle, collapsible "How to read these figures" disclosure with
  *   snapshot publication date, and clean handoffs to `/presidents?view=funding` and `/exhibits`.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ED_HBCU_APPROPRIATIONS_2016_2024,
@@ -32,23 +32,27 @@ import {
   formatUsdCompact,
 } from '@repo/domain/presidents';
 
-import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
+import { formatShortReceipt } from '@/features/cite/receipt';
+import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   Chip,
   Divider,
+  LedgerSectionLabel,
   MIN_TOUCH_TARGET,
   NavIcon,
   ScreenCanvas,
   SectionActionPill,
   Text,
   UtilityHeaderButton,
+  brandCore,
   radius,
   space,
   useConfidenceColors,
   useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
+  useThemeName,
   type NavIconName,
 } from '@/ui';
 
@@ -86,6 +90,24 @@ const TOPICS: readonly { readonly id: DataTopic; readonly icon: NavIconName }[] 
   { id: 'Justice', icon: 'justice' },
   { id: 'Work', icon: 'work' },
 ];
+
+const DATA_STARTER_QUESTIONS: readonly {
+  readonly id: string;
+  readonly prompt: string;
+  readonly topic: Exclude<DataTopic, 'All'>;
+}[] = [
+  { id: 'q-wealth', prompt: 'What is the household wealth gap?', topic: 'Wealth' },
+  { id: 'q-housing', prompt: 'Why is the homeownership gap wider than in 1960?', topic: 'Housing' },
+  { id: 'q-voting', prompt: 'What changed after the 1965 Voting Rights Act?', topic: 'Voting' },
+  { id: 'q-justice', prompt: 'How did federal cocaine sentencing differ?', topic: 'Justice' },
+];
+
+function resolveTopicParam(raw: string | string[] | undefined): DataTopic | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) return undefined;
+  const lowered = value.trim().toLowerCase();
+  return TOPICS.find((t) => t.id.toLowerCase() === lowered)?.id;
+}
 
 type ExhibitLink = {
   readonly label: string;
@@ -436,7 +458,7 @@ function buildPocketCards(): {
       badge: '10 states',
       caption: indicators.southernRegistration.caption,
       sources: indicators.southernRegistration.sources,
-      citeCopy: `Following the 1965 Voting Rights Act, registered nonwhite voting-age share rose from 6.7% to 59.8% in Mississippi and 19.3% to 51.6% in Alabama across all ten Southern states. Source: U.S. Commission on Civil Rights (1968), via BlackStory.`,
+      citeCopy: `Following the 1965 Voting Rights Act, registered nonwhite voting-age share rose from 6.7% to 59.8% in Mississippi and 19.3% to 51.6% in Alabama (gains across all ten Southern states). Source: U.S. Commission on Civil Rights (1968), via BlackStory.`,
       kind: 'beforeAfter',
       grouped: indicators.southernRegistration,
     },
@@ -1754,18 +1776,28 @@ function CardVisual({
 
 export function PocketDataScreen() {
   const theme = useThemeColors();
+  const themeName = useThemeName();
   const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
   const layout = useLayoutSize();
   const isTabletWidth = layout.widthClass !== 'compact';
+  const params = useLocalSearchParams<{ topic?: string | string[] }>();
+  const paramTopic = resolveTopicParam(params.topic);
 
   const { cards: allCards, snapshotAsOf } = useMemo(() => buildPocketCards(), []);
-  const [selectedTopic, setSelectedTopic] = useState<DataTopic>('All');
+  const [selectedTopic, setSelectedTopic] = useState<DataTopic>(paramTopic ?? 'All');
+  const [lastParamTopic, setLastParamTopic] = useState<DataTopic | undefined>(paramTopic);
+  if (paramTopic !== lastParamTopic) {
+    setLastParamTopic(paramTopic);
+    if (paramTopic) setSelectedTopic(paramTopic);
+  }
   const [methodDisclosureOpen, setMethodDisclosureOpen] = useState(false);
   const [viewModeById, setViewModeById] = useState<Record<string, 'chart' | 'table'>>({});
   const [notesOpenById, setNotesOpenById] = useState<Record<string, boolean>>({});
   const [copiedBanner, setCopiedBanner] = useState<string | null>(null);
+  const [copiedCardId, setCopiedCardId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const visibleCards = useMemo(
     () =>
@@ -1775,12 +1807,34 @@ export function PocketDataScreen() {
 
   async function handleCopyCite(card: PocketCardItem) {
     triggerSuccessHaptic();
+    const formatted = formatShortReceipt(
+      card.citeCopy,
+      `/data?topic=${encodeURIComponent(card.topic)}`,
+    );
     try {
-      await Clipboard.setStringAsync(card.citeCopy);
-      setCopiedBanner(`${card.topic} citation copied`);
-      setTimeout(() => setCopiedBanner(null), 2200);
+      await Clipboard.setStringAsync(formatted);
+      setCopiedBanner(`${card.topic} citation copied with link`);
+      setCopiedCardId(card.id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedBanner(null);
+        setCopiedCardId(null);
+        copyTimerRef.current = null;
+      }, 2200);
     } catch {
-      await Share.share({ message: card.citeCopy });
+      await Share.share({ message: formatted });
+    }
+  }
+
+  async function handleShareCite(card: PocketCardItem) {
+    triggerLightImpact();
+    const route = `/data?topic=${encodeURIComponent(card.topic)}`;
+    const formatted = formatShortReceipt(card.citeCopy, route);
+    try {
+      await Share.share({ message: formatted, url: `https://blackstory.app${route}` });
+    } catch {
+      await Clipboard.setStringAsync(formatted);
+      setCopiedBanner(`${card.topic} citation copied with link`);
     }
   }
 
@@ -1802,7 +1856,7 @@ export function PocketDataScreen() {
         <View style={styles.headerRow}>
           <View style={styles.headerCopy}>
             <Text variant="meta" colorRole="accent" style={styles.kicker}>
-              VERIFIED FIGURES · 20 SERIES · 2 V5 EXHIBITS · T1 HBCU LEDGER
+              NATIONAL DATA · CITED BY PRIMARY AGENCY
             </Text>
             <Text variant="display" isHeading>
               Data Reference
@@ -1812,6 +1866,61 @@ export function PocketDataScreen() {
             </Text>
           </View>
           <UtilityHeaderButton testID="data-utility-button" />
+        </View>
+
+        {/* Guided Question Entry Band (archival paper / sunken surface separation) */}
+        <View
+          style={[
+            styles.questionBand,
+            {
+              backgroundColor: themeName === 'light' ? brandCore.archivePaper : theme.surfaceSunken,
+              borderTopColor: theme.borderStrong,
+              borderBottomColor: theme.border,
+            },
+          ]}
+          testID="pocket-data-question-band"
+        >
+          <LedgerSectionLabel>Start with a question</LedgerSectionLabel>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.questionRail}
+          >
+            {DATA_STARTER_QUESTIONS.map((q) => {
+              const active = selectedTopic === q.topic;
+              return (
+                <Pressable
+                  key={q.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  testID={`pocket-data-question-${q.id}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setSelectedTopic(active ? 'All' : q.topic);
+                  }}
+                  style={({ pressed }) => [
+                    styles.questionCard,
+                    {
+                      backgroundColor: pressed
+                        ? theme.surfacePressed
+                        : active
+                          ? theme.surfaceRaised
+                          : theme.surface,
+                      borderColor: active ? theme.accent : theme.borderControl,
+                      borderLeftColor: theme.accent,
+                    },
+                  ]}
+                >
+                  <Text variant="meta" colorRole="accent">
+                    {q.topic.toUpperCase()}
+                  </Text>
+                  <Text variant="bodyEmphasis" numberOfLines={2}>
+                    {q.prompt}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
 
         {/* Collapsible "How to read these figures" Disclosure + Snapshot Date */}
@@ -2061,21 +2170,48 @@ export function PocketDataScreen() {
                       </Text>
                     </Pressable>
                   </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Copy citation for ${card.title}`}
-                    hitSlop={6}
-                    onPress={() => {
-                      void handleCopyCite(card);
-                    }}
-                    style={styles.copyBtn}
-                  >
-                    <NavIcon name="cite" size={14} color={theme.accent} />
-                    <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
-                      Copy cite
-                    </Text>
-                  </Pressable>
+                  <View style={styles.footerLeft}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Copy citation for ${card.title}`}
+                      hitSlop={6}
+                      onPress={() => {
+                        void handleCopyCite(card);
+                      }}
+                      style={styles.copyBtn}
+                    >
+                      <NavIcon name="cite" size={14} color={theme.accent} />
+                      <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
+                        {copiedCardId === card.id ? 'Copied' : 'Copy cite'}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Share citation for ${card.title}`}
+                      hitSlop={6}
+                      onPress={() => {
+                        void handleShareCite(card);
+                      }}
+                      style={styles.copyBtn}
+                    >
+                      <Ionicons name="share-outline" size={14} color={theme.accent} />
+                      <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
+                        Share
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
+
+                {card.sources[0] ? (
+                  <Text
+                    variant="meta"
+                    colorRole="inkMuted"
+                    numberOfLines={1}
+                    style={{ marginTop: space['1'] }}
+                  >
+                    Source: {card.sources[0].label} · blackstory.app/data
+                  </Text>
+                ) : null}
 
                 {notesOpen ? (
                   <View
@@ -2537,5 +2673,26 @@ const styles = StyleSheet.create({
   },
   tabular: {
     fontVariant: ['tabular-nums'],
+  },
+  questionBand: {
+    marginHorizontal: -space['4'],
+    paddingHorizontal: space['4'],
+    paddingVertical: space['3'],
+    borderTopWidth: 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: space['2'],
+  },
+  questionRail: {
+    flexDirection: 'row',
+    gap: space['2'],
+    paddingRight: space['2'],
+  },
+  questionCard: {
+    width: 236,
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: 3,
+    gap: space['1'],
   },
 });

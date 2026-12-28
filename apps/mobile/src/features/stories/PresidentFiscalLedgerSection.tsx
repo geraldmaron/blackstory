@@ -12,7 +12,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatUsdCompact, getPresidentialFiscalLedger } from '@repo/domain/presidents';
-import { Divider, Link, Text, radius, space, useThemeColors } from '@/ui';
+import { Divider, Link, Text, WhatThisMeans, radius, space, useThemeColors } from '@/ui';
 
 export type PresidentFiscalLedgerSectionProps = {
   readonly slug: string;
@@ -76,9 +76,11 @@ export function PresidentFiscalLedgerSection({
         </Text>
 
         <Text variant="caption" colorRole="inkMuted">
-          Outside 12-area score arithmetic. Congress appropriates funds; presidents sign statutes
-          and agencies execute obligations.
+          Tracked separately from the scorecard. Congress sets the budget; presidents sign bills and
+          agencies spend funds.
         </Text>
+
+        <WhatThisMeans meaningKey="hbcuFunding" />
 
         <Text variant="bodySmall" colorRole="ink">
           {fiscalLedger.coverageNote}
@@ -101,15 +103,14 @@ export function PresidentFiscalLedgerSection({
               ]}
             >
               <Text variant="meta" colorRole="inkMuted" style={styles.statKicker}>
-                RECURRING MULTI-AGENCY S&amp;E (AVG/YR)
+                FEDERAL SCIENCE &amp; RESEARCH FUNDING TO HBCUS (AVG/YR)
               </Text>
               <Text variant="title" style={styles.tabular}>
                 {formatUsdCompact(fiscalLedger.annualizedNcsesRealUsd)}/yr
               </Text>
               <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
-                Constant FY 2024 USD (OMB Table 10.1) ·{' '}
-                {fiscalLedger.avgNcsesShareNddPct?.toFixed(3)}% of non-defense discretionary (OMB
-                Table 8.1) · NSF/NCSES ({fiscalLedger.ncsesRows.length} audited FY
+                Adjusted to 2024 dollars · {fiscalLedger.avgNcsesShareNddPct?.toFixed(3)}% of
+                federal non-defense budget · NSF/NCSES ({fiscalLedger.ncsesRows.length} audited FY
                 {fiscalLedger.ncsesRows.length === 1 ? '' : 's'})
               </Text>
             </View>

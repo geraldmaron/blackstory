@@ -12,7 +12,14 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { MIN_TOUCH_TARGET, radius, space, typeScale, useThemeColors } from './tokens';
+import {
+  MIN_TOUCH_TARGET,
+  radius,
+  space,
+  typeScale,
+  useTextScaleValue,
+  useThemeColors,
+} from './tokens';
 
 export type SearchFieldProps = Omit<
   TextInputProps,
@@ -31,6 +38,7 @@ export type SearchFieldProps = Omit<
 /** Defaults: search return key that dismisses the keyboard, no autocorrect or capitalization. */
 export function SearchField({ value, onChangeText, ...rest }: SearchFieldProps) {
   const theme = useThemeColors();
+  const textScale = useTextScaleValue();
   return (
     <View
       style={[styles.field, { borderColor: theme.borderControl, backgroundColor: theme.surface }]}
@@ -52,7 +60,14 @@ export function SearchField({ value, onChangeText, ...rest }: SearchFieldProps) 
         autoCapitalize="none"
         spellCheck={false}
         {...rest}
-        style={[styles.input, { color: theme.ink }]}
+        style={[
+          styles.input,
+          {
+            color: theme.ink,
+            fontSize: Math.round(typeScale.caption.size * textScale),
+            lineHeight: Math.round(typeScale.caption.lineHeight * textScale),
+          },
+        ]}
       />
       {value.length > 0 ? (
         <Pressable

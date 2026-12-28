@@ -42,8 +42,8 @@ describe('EditionBrandHeader', () => {
     expect(getByText('History pinned to place')).toBeTruthy();
     expect(getByRole('header')).toBeTruthy();
     const kickerStyle = StyleSheet.flatten(getByText('Stories').props.style);
-    expect(kickerStyle.fontSize).toBe(11);
-    expect(kickerStyle.lineHeight).toBe(15);
+    expect(kickerStyle.fontSize).toBe(12);
+    expect(kickerStyle.lineHeight).toBe(16);
     expect(kickerStyle.letterSpacing).toBe(1.1);
     expect(kickerStyle.textTransform).toBe('uppercase');
   });

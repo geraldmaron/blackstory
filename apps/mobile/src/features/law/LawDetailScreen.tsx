@@ -15,6 +15,7 @@ import {
   ScreenCanvas,
   ScreenHeader,
   Text,
+  WhatThisMeans,
   screenScrollInsets,
   space,
   EXTERNAL_LINK_HINT,
@@ -147,11 +148,12 @@ export function LawDetailScreen({ slug }: LawDetailScreenProps) {
 
             <View style={styles.section}>
               <LedgerSectionLabel ruleAbove>{LAW_DETAIL.sourcesTitle}</LedgerSectionLabel>
+              <WhatThisMeans meaningKey="legalStatus" />
               {explainer.primarySources.map((source, index) => (
                 <LedgerRow
                   key={`${source.url}-${index}`}
                   title={plainDashCopy(source.label)}
-                  slug={source.licenseTag}
+                  slug={source.licenseTag === 'public-domain' ? 'Public domain' : source.licenseTag}
                   leading={<NavIcon name="methodology" size={20} />}
                   showChevron
                   showDivider={index < explainer.primarySources.length - 1}

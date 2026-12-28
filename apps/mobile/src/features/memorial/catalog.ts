@@ -8,7 +8,8 @@ import type { MemorialCatalogSnapshot, MemorialNameEntry } from './types';
 export function plainDashCopy(value: string): string {
   return value
     .replace(/\u2014/g, ' - ')
-    .replace(/\u2013/g, ' to ')
+    .replace(/(\d)\s*\u2013\s*(\d)/g, '$1 to $2')
+    .replace(/\u2013/g, '-')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

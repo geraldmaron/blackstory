@@ -66,22 +66,33 @@ describe('content repository — offline cache behavior', () => {
     }
   });
 
-  it('reports an explicit "offline-miss" rather than a silent failure when nothing is cached yet', async () => {
+  it('falls back to bundled catalog pages offline rather than failing with offline-miss', async () => {
     const { repo } = makeRepo({ online: false, stamp: STAMP_A });
     const result = await repo.getPage('privacy', 'privacy');
+    expect(result.status).toBe('ok');
+    if (result.status === 'ok') {
+      expect(result.degraded).toBe(true);
+      expect(result.value.page.slug).toBe('privacy');
+    }
+  });
+
+  it('reports offline-miss for an unknown slug not in cache or bundle when offline', async () => {
+    const { repo } = makeRepo({ online: false, stamp: STAMP_A });
+    const result = await repo.getPage('stories', 'not-in-bundle-slug');
     expect(result.status).toBe('offline-miss');
   });
 
-  it('drops a cached row written under a superseded release stamp (global release-stamp invalidation), reporting offline-miss rather than stale content', async () => {
+  it('drops a cached row written under a superseded release stamp and falls back to bundled catalog when offline', async () => {
     const { repo, setOnline, setStamp } = makeRepo({ online: true, stamp: STAMP_A });
     await repo.getPage('privacy', 'privacy'); // cached under STAMP_A
 
     setStamp(STAMP_B); // simulate a new release becoming active
     setOnline(false);
     const result = await repo.getPage('privacy', 'privacy');
-    // The real release-cache.read() drops rows from a superseded stamp and reports a miss (T5) —
-    // this is production behavior, not something this repository re-implements.
-    expect(result.status).toBe('offline-miss');
+    expect(result.status).toBe('ok');
+    if (result.status === 'ok') {
+      expect(result.degraded).toBe(true);
+    }
   });
 
   it('methodology and story pages are independently cache-addressable (no key collision across sections)', async () => {

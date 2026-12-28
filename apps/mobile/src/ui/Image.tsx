@@ -21,6 +21,44 @@ export type ImageProps = {
   fallback: Omit<EntityMarkProps, 'entityName'> & { entityName?: string };
 };
 
+/**
+ * Descriptive User-Agent sent on remote image fetches so Wikimedia Commons and archival CDNs
+ * do not rate-limit or block default iOS CFNetwork/SDWebImage requests.
+ */
+const ARCHIVE_IMAGE_USER_AGENT = 'BlackStory/1.0 (https://blackstory.app; gerald@blackstory.app)';
+
+function withArchiveImageHeaders(
+  source: ImageSource | string | number | null | undefined,
+): ImageSource | string | number | null | undefined {
+  if (typeof source === 'string' && /^https?:\/\//i.test(source)) {
+    return { uri: source, headers: { 'User-Agent': ARCHIVE_IMAGE_USER_AGENT } };
+  }
+  if (
+    source &&
+    typeof source === 'object' &&
+    'uri' in source &&
+    typeof source.uri === 'string' &&
+    /^https?:\/\//i.test(source.uri)
+  ) {
+    const existing = source.headers ?? {};
+    if ('User-Agent' in existing || 'user-agent' in existing) return source;
+    return {
+      ...source,
+      headers: { ...existing, 'User-Agent': ARCHIVE_IMAGE_USER_AGENT },
+    };
+  }
+  return source;
+}
+
+function resolveSourceKey(source: ImageProps['source']): string {
+  if (source === null || source === undefined) return '';
+  if (typeof source === 'string' || typeof source === 'number') return String(source);
+  if (typeof source === 'object' && 'uri' in source && typeof source.uri === 'string') {
+    return source.uri;
+  }
+  return '';
+}
+
 export function Image({
   source,
   alt,
@@ -29,9 +67,16 @@ export function Image({
   fallback,
 }: ImageProps) {
   const theme = useThemeColors();
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const sourceKey = resolveSourceKey(source);
+  const [status, setStatus] = useState<{
+    readonly key: string;
+    readonly failed: boolean;
+    readonly loaded: boolean;
+  }>({ key: sourceKey, failed: false, loaded: false });
+  const failed = status.key === sourceKey ? status.failed : false;
+  const loaded = status.key === sourceKey ? status.loaded : false;
   const hasSource = source !== null && source !== undefined && source !== '';
+  const resolvedSource = withArchiveImageHeaders(source);
 
   const containerStyle = [
     styles.container,
@@ -68,15 +113,16 @@ export function Image({
         />
       ) : null}
       <ExpoImage
-        source={source}
+        source={resolvedSource}
+        recyclingKey={sourceKey || undefined}
         alt={alt}
         accessible
         accessibilityLabel={alt}
         contentFit={contentFit}
         transition={150}
         style={StyleSheet.absoluteFill}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
+        onLoad={() => setStatus({ key: sourceKey, failed: false, loaded: true })}
+        onError={() => setStatus({ key: sourceKey, failed: true, loaded: false })}
       />
     </View>
   );

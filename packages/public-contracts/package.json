@@ -35,6 +35,11 @@
       "types": "./dist/evidence.d.ts",
       "import": "./dist/evidence.js"
     },
+    "./plain-meaning": {
+      "development": "./src/plain-meaning.ts",
+      "types": "./dist/plain-meaning.d.ts",
+      "import": "./dist/plain-meaning.js"
+    },
     "./narrative-text": {
       "development": "./src/narrative-text.ts",
       "types": "./dist/narrative-text.d.ts",

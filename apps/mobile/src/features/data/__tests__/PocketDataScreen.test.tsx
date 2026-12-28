@@ -17,6 +17,7 @@ const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
+  useLocalSearchParams: () => ({}),
 }));
 
 jest.mock('react-native-safe-area-context', () => {
@@ -42,7 +43,7 @@ describe('PocketDataScreen', () => {
     const { getByTestId, getByText, queryByTestId, queryByText } = await render(
       <PocketDataScreen />,
     );
-    expect(getByText(/20 SERIES · 2 V5 EXHIBITS/)).toBeTruthy();
+    expect(getByText(/NATIONAL DATA · CITED BY PRIMARY AGENCY/)).toBeTruthy();
     expect(getByTestId('pocket-data-card-exhibit:great-migration-1900-1980')).toBeTruthy();
     expect(
       getByTestId('pocket-data-card-exhibit:cocaine-sentencing-and-jurisdiction'),
@@ -137,8 +138,8 @@ describe('PocketDataScreen', () => {
 
     await fireEvent.press(getByTestId('pocket-data-method-toggle'));
     expect(getByTestId('pocket-data-method-body')).toBeTruthy();
-    expect(getByText(/JUXTAPOSITION IS NOT CAUSATION/)).toBeTruthy();
-    expect(getByText(/PERIOD-HONEST DENOMINATORS & SEAMS/)).toBeTruthy();
+    expect(getByText(/SIDE BY SIDE DOES NOT MEAN CAUSE/)).toBeTruthy();
+    expect(getByText(/HOW THE NUMBERS ARE ADJUSTED/)).toBeTruthy();
   });
 
   it('expands v5 CoverageManifest notes and deep-links to synced 21 U.S.C. 841 statutes', async () => {

@@ -6,18 +6,25 @@ import { useLayoutEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router, useNavigation } from 'expo-router';
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
-import { haytiCorridor, trafficSignal } from '@repo/public-contracts/schematic-exhibits';
+import {
+  SCHEMATIC_EXHIBITS,
+  haytiCorridor,
+  trafficSignal,
+} from '@repo/public-contracts/schematic-exhibits';
 
 import { CabinetBedExhibit } from '@/features/entity/sections/cabinet-bed-exhibit';
 import { SchematicExhibit } from '@/features/entity/sections/schematic-exhibit';
 import {
   Button,
+  LedgerRow,
   LedgerSectionLabel,
+  NavIcon,
   ScreenCanvas,
   ScreenHeader,
   screenScrollInsets,
   space,
 } from '@/ui';
+import { REMOTE_INVENTION_MEDIA } from './remote-exhibit-media';
 
 export type ExhibitsGalleryScreenProps = {
   readonly isOnline?: boolean;
@@ -95,6 +102,30 @@ export function ExhibitsGalleryScreen({
             accessibilityLabel="Open full sourced record for Durham’s Hayti Corridor"
             onPress={() => handleOpenEntity(haytiCorridor.entityIds[0] ?? 'ent_hayti_durham_001')}
           />
+        </View>
+
+        <View style={styles.exhibitBlock}>
+          <LedgerSectionLabel
+            ruleAbove
+            meta={`${Object.keys(REMOTE_INVENTION_MEDIA).length} models`}
+          >
+            More 3D patent models
+          </LedgerSectionLabel>
+          {SCHEMATIC_EXHIBITS.filter(
+            (spec) => spec.id in REMOTE_INVENTION_MEDIA && spec.entityIds.length > 0,
+          ).map((spec, index, list) => (
+            <LedgerRow
+              key={spec.id}
+              title={spec.title}
+              slug={spec.label}
+              summary={spec.description}
+              leading={<NavIcon name="invention" size={20} />}
+              showChevron
+              showDivider={index < list.length - 1}
+              onPress={() => handleOpenEntity(spec.entityIds[0]!)}
+              accessibilityLabel={`${spec.title}. Opens 3D patent model and sourced record.`}
+            />
+          ))}
         </View>
       </ScrollView>
     </ScreenCanvas>

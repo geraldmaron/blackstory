@@ -53,6 +53,7 @@ const {
   Timeline,
   Toolbar,
   ToolbarField,
+  WhatThisMeans,
 } = kit;
 
 /** Every component the kit exports: a function whose name is capitalized. */
@@ -440,6 +441,17 @@ export const FIXTURES: Readonly<Record<string, () => ReactNode>> = {
     <ToolbarField label="State">
       <input name="state" defaultValue="Georgia" />
     </ToolbarField>
+  ),
+  WhatThisMeans: () => (
+    <WhatThisMeans
+      summary="Grades measure how many independent primary sources back a record, never a guess or percentage chance."
+      bullets={[
+        'Well evidenced (Grade A): corroborated by two or more independent primary sources.',
+        'Partly evidenced (Grade B): documented by a reliable source, or waiting on a second independent source.',
+      ]}
+      learnMoreHref="/methodology"
+      learnMoreLabel="Read full methodology"
+    />
   ),
 };
 

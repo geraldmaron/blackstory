@@ -15,6 +15,7 @@
  */
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { formatLocationPrecision } from '@repo/public-contracts/plain-meaning';
 import { ExhibitFrame, Receipt, Text, space } from '@/ui';
 import {
   MapAttribution,
@@ -56,11 +57,12 @@ export function RecordPlacePreview({
             kind: 'place',
             displayName: place.label,
             precision,
+            ...(quiet ? { mapTone: 'quiet' as const } : {}),
           },
         },
       ],
     };
-  }, [place, precision]);
+  }, [place, precision, quiet]);
 
   const camera = useMemo<MapCameraCommand | undefined>(
     () =>
@@ -97,6 +99,7 @@ export function RecordPlacePreview({
         colorScheme="dark"
         gesturesEnabled={false}
         clustering={false}
+        reduceMotion
         showAttribution={false}
         selectedEntityId="record-place"
       />
@@ -109,7 +112,7 @@ export function RecordPlacePreview({
   return (
     <ExhibitFrame
       kind="map"
-      basis={`${precision} precision`}
+      basis={formatLocationPrecision(precision)}
       variant={quiet ? 'quiet' : 'full'}
       ground="ink"
       receipt={<Receipt source={place.label} />}

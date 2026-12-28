@@ -3,7 +3,7 @@
 - **Bead**: `repo-fsxq` (MOB-001 human gates)
 - **Blocks**: `black-book-mobile-020` (MOB-020), first real EAS preview submit, TestFlight/Play closed testing
 - **Source**: identity/gate decision record (removed 2026-07-24; proposed bundle IDs are now implemented in `apps/mobile/app.config.ts`)
-- **Status**: **none complete** for account enrollment — verified 2026-07-22; store-search research notes added 2026-07-22
+- **Status**: **Apple & Expo/EAS provisioned; Google Play Console enrollment open** — updated 2026-12-27 (App Store Connect `6793730696` metadata, privacy, US-only pricing, and App Review details saved; store display name and iOS-first / Play-parallel sequencing locked)
 
 Owner-ordered checklist. Complete in sequence where noted; do not mark items done until evidence is recorded (account IDs, screenshots of console settings, or 1Password item links — never paste secrets into git).
 
@@ -22,7 +22,7 @@ Owner-ordered checklist. Complete in sequence where noted; do not mark items don
 ## 1. Apple Developer Program
 
 - [x] Enroll at [developer.apple.com/programs](https://developer.apple.com/programs/) under the legal entity that will sign store agreements.
-  - **Owner 2026-07-22 / verified 2026-12-22:** individual; legal name **Gerald Dagher**; Team ID **`4Q2XU7D33G`** confirmed (wired in `eas.json` + AASA); App Store Connect record **`6793730696`** (`SKU: 1001`) configured with Explicit App ID `app.blackstory.mobile` (+ Associated Domains), Age Rating `13+`, Privacy Published (`Data Not Collected`), Free pricing, and v1.0 listing metadata.
+  - **Owner 2026-07-22 / verified 2026-12-27:** individual; legal name **Gerald Dagher**; Team ID **`4Q2XU7D33G`** confirmed (wired in `eas.json` + AASA); App Store Connect record **`6793730696`** (`SKU: 1001`) configured and saved with English (U.S.) display name **`BlackStory: US History`** (home-screen `CFBundleDisplayName` stays **`BlackStory`**), Subtitle **`History, pinned to place.`**, Explicit App ID `app.blackstory.mobile` (+ Associated Domains), Categories `Reference` / `Education`, Age Rating `13+`, Privacy Published (`Data Not Collected`, `https://blackstory.app/privacy`), Support URL `https://blackstory.app/support`, Marketing URL `https://blackstory.app`, Pricing & Availability restricted to **United States only** (`1 Available` / `174 Not Available`, Free `$0.00`), and App Review contact (`Gerald Dagher`, `gerald@blackstory.app`, phone stored in ASC only) + review notes saved. Remaining before Apple submission: preview/release build upload + App Store screenshots.
 - [ ] Enable **phishing-resistant MFA** (hardware security key or platform passkey) on the Apple ID that owns the account.
 - [ ] Record custody: primary owner, recovery contact, and where account recovery codes live (1Password item — not in repo).
 - [x] Note **Team ID** (needed later for `apple-app-site-association` / universal links — MOB-008/MOB-020) — `4Q2XU7D33G`.
@@ -38,9 +38,10 @@ Owner-ordered checklist. Complete in sequence where noted; do not mark items don
 - [ ] Record custody (same standard as Apple).
 - [ ] Create the app shell **only after** trademark + bundle-id gates (#4–5) — Play app IDs are permanent.
 
-**Play closed-test lead time** (start as soon as a distributable preview build exists):
+**Play closed-test lead time & launch sequencing (locked 2026-12-27):**
 
-- [ ] Recruit **12 testers** opted into a closed test track.
+- **Owner decision (2026-12-27):** **Ship iOS App Store as soon as TestFlight + release attestations clear; run the Google Play 14-day / 12-tester closed test track in parallel** rather than holding iOS launch for Android's closed-test clock.
+- [ ] Recruit **12 testers** opted into a closed test track (start as soon as a distributable Android preview build exists).
 - [ ] Keep them active for **14 continuous days** before requesting production access (Google policy for new personal/developer accounts).
 
 **Evidence**: Play Console developer account ID, closed-test track name (once created).
@@ -89,7 +90,8 @@ Proposed identifiers (from `apps/mobile/app.config.ts` / MOB-001):
   - **Checked 2026-12-22:** No exact live USPTO federal registrations found for `"BlackStory"` or `"Black Story"` in Classes 9, 41, or 42. Note: Apple App Store Connect reports the exact standalone App Store Name `BlackStory` is already held by another developer in English (U.S.); use a qualified App Store display name (e.g., `BlackStory: US History`) while keeping the home-screen `CFBundleDisplayName` as `BlackStory`.
 - [x] App Store search for name collisions on **BlackStory** / **Black Stories** — agent pass 2026-07-22 (see notes below).
 - [x] Play Store search for name collisions on **BlackStory** / **Black Stories** — agent pass 2026-07-22 (see notes below).
-- [ ] Document owner outcome: proceed, rename subtitle only, or escalate to legal before creating store listings.
+- [x] Document owner outcome: proceed, rename subtitle only, or escalate to legal before creating store listings.
+  - **Owner decision 2026-12-27:** Proceed with US App Store display name **`BlackStory: US History`** (saved in App Store Connect `6793730696`) + subtitle **`History, pinned to place.`**, while keeping the home-screen `CFBundleDisplayName` as **`BlackStory`**.
 
 **Agent research notes (2026-07-22 — not legal advice):**
 
@@ -117,7 +119,7 @@ Store listings require live HTTPS URLs on the production domain.
 - [x] Production `https://blackstory.app/support` and `https://blackstory.app/privacy` return **HTTP 200**.
 - [x] Store-facing support/privacy contacts: **Gerald Dagher** (`gerald@blackstory.app`).
 - [x] Privacy policy **data controller** name matches individual Apple/Google agreements (Gerald Dagher).
-- [ ] Re-verify both URLs return **200** (link crawler / manual check) at final MOB-020 store metadata entry.
+- [x] Re-verify both URLs return **200** (link crawler / manual check) at final MOB-020 store metadata entry — verified HTTP `200` on production (`9d90a6de3`, 2026-12-27) alongside `/.well-known/apple-app-site-association`.
 
 **Do not** point store listings at `/methodology` or other editorial routes as a privacy-policy substitute unless counsel approves.
 
@@ -131,9 +133,9 @@ Store listings require live HTTPS URLs on the production domain.
 | Google Play Console | One-time registration | One-time budget |
 | EAS Build / Submit | Usage or subscription tier | Set monthly $ ceiling + Expo billing alert |
 
-- [ ] Document approved **monthly EAS spend ceiling** and who receives alerts.
-  - **Ceiling:** $10 USD/mo beyond Supabase. **Plan:** Expo Free only. **Alerts:** `gerald@blackstory.app`.
-- [ ] Document **annual Apple renewal** owner — Gerald Dagher (individual).
+- [x] Document approved **monthly EAS spend ceiling** and who receives alerts.
+  - **Ceiling:** $10 USD/mo beyond Supabase. **Plan:** Expo Free only. **Alerts:** `gerald@blackstory.app`. (Vercel team Spend Management is also enabled at **$100 USD/mo** on-demand cap with production deployment pause at 100% — see `docs/security/cost-resource-controls.md`.)
+- [x] Document **annual Apple renewal** owner — Gerald Dagher (individual).
 - [x] Align with the ADR-024 free-tier posture (OTA code signing is a paid upgrade — accepted risk until budget allows). ADR-024 is the mobile build/release/OTA decision, removed in the 2026-07-24 `docs/adr/` purge and restated in [`docs/decisions-carryover.md`](../../decisions-carryover.md), "Mobile cache and OTA release"; this line cited "ADR-023" before the mobile ADRs were renumbered.
 
 **Evidence**: written ceiling amount + alert recipient (bead note).
@@ -157,11 +159,11 @@ Submit automation (store when ready):
 
 All must be true before `eas build --profile preview` is submitted to TestFlight or Play internal testing:
 
-- [ ] Items **1–3** complete (Apple, Google, Expo/EAS org + MFA custody recorded).
-- [ ] Item **4** availability confirmed for `app.blackstory.mobile.preview`.
-- [ ] Item **5** trademark/name collision reviewed (no blocking conflict) — store searches drafted; USPTO owner pass still open.
-- [x] Item **6** `/support` and `/privacy` live on `blackstory.app` returning HTTP 200.
-- [ ] Item **7** spend ceiling documented.
+- [ ] Items **1–3** complete (Apple Developer + ASC `6793730696` and Expo/EAS `@gerald-maron/blackstory` complete; Google Play Console enrollment + MFA/custody notes still open).
+- [ ] Item **4** availability confirmed (`app.blackstory.mobile` registered on Apple Team `4Q2XU7D33G`; `.preview` / Google Play applicationId registration still open).
+- [x] Item **5** trademark/name collision reviewed and resolved (`BlackStory: US History` saved in US App Store Connect; `BlackStory` on home screen; USPTO checked 2026-12-22).
+- [x] Item **6** `/support` and `/privacy` live on `blackstory.app` returning HTTP 200 (re-verified 2026-12-27).
+- [x] Item **7** spend ceilings documented (Expo Free $10/mo ceiling; Vercel $100/mo Spend Management cap verified 2026-12-27).
 - [ ] Item **8** ASC/Play/EAS submit secrets in 1Password **if** using automated submit (manual upload acceptable for first beta).
 
 > **Android build note (Gradle memory):** Keep `expo-build-properties` clean in `apps/mobile/app.config.ts`; if EAS or local Android release builds hit JVM heap/Metaspace pressure during R8/dexing, configure `org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m` in Gradle properties rather than adding speculative build-property flags.

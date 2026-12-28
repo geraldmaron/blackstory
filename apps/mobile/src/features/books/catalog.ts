@@ -87,11 +87,16 @@ function isSnapshot(value: unknown): value is BannedBooksListingSnapshot {
   return typeof snap.version === 'string' && Array.isArray(snap.books);
 }
 
-/** Sorted unique USPS codes from reported/unknown challenges. */
+/** True for active challenge rows (excludes rescinded challenges only). */
+export function isActiveChallengeStatus(status: string): boolean {
+  return status !== 'rescinded';
+}
+
+/** Sorted unique USPS codes from active challenges (reported, banned, restricted, unknown). */
 export function reportedStateCodes(book: BannedBookRecord): readonly string[] {
   const states = new Set<string>();
   for (const challenge of book.challenges) {
-    if (challenge.status !== 'reported' && challenge.status !== 'unknown') continue;
+    if (!isActiveChallengeStatus(challenge.status)) continue;
     const code = challenge.state.toUpperCase();
     if (!USPS_STATE_CODES.has(code)) continue;
     states.add(code);
@@ -105,9 +110,7 @@ export function authorNames(book: BannedBookRecord): string {
 
 export function toCatalogRow(book: BannedBookRecord): BooksCatalogRow {
   const states = reportedStateCodes(book);
-  const challenges = book.challenges.filter(
-    (c) => c.status === 'reported' || c.status === 'unknown',
-  );
+  const challenges = book.challenges.filter((c) => isActiveChallengeStatus(c.status));
   return {
     id: book.id,
     slug: book.slug,

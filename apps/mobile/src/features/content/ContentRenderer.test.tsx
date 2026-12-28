@@ -104,9 +104,9 @@ describe('ContentRenderer', () => {
     // The longform paragraph must inherit the shared `editorial` variant (16/25 Newsreader)
     // rather than a one-off override that drifts from the type scale.
     const flattened = Object.assign({}, ...[paragraph.props.style].flat());
-    expect(flattened.fontSize).toBe(16);
+    expect(flattened.fontSize).toBe(18);
     // Written unscaled: React Native scales lineHeight with the font (see `Text.tsx`).
-    expect(flattened.lineHeight).toBe(25);
+    expect(flattened.lineHeight).toBe(28);
     expect(flattened.fontFamily).toBe('Newsreader-Regular');
   });
 

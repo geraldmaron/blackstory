@@ -89,3 +89,4 @@ export { useAnnounceOnMount } from './useAnnounceOnMount';
 export { useAnnounceOnChange } from './useAnnounceOnChange';
 export { useBackDismiss } from './useBackDismiss';
 export { linesForFontScale, LARGE_TYPE_THRESHOLD } from './large-type';
+export { WhatThisMeans, type WhatThisMeansProps } from './WhatThisMeans';

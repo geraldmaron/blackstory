@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import {
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -8,21 +10,30 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { SchematicExhibitSpec } from '@repo/public-contracts/schematic-exhibits';
 import {
   Button,
   Chip,
   ExhibitFrame,
   Image,
+  MIN_TOUCH_TARGET,
   Receipt,
   Segmented,
   Text,
+  nightStage,
+  radius,
   space,
   useReduceMotion,
   useThemeColors,
 } from '@/ui';
+import {
+  remoteExhibitStillUri,
+  remoteExhibitVideoUri,
+} from '@/features/exhibits/remote-exhibit-media';
 import { CitationLink } from '../CitationLink';
 import { EntityEditionPanel } from '../EntityEditionPanel';
 
@@ -54,7 +65,7 @@ export type SchematicStepSlide = {
   readonly id: string;
   readonly title: string;
   readonly caption: string;
-  readonly source: number;
+  readonly source: number | { readonly uri: string };
 };
 
 /**
@@ -74,9 +85,11 @@ export function SchematicStepDeck({
   const theme = useThemeColors();
   const scrollRef = useRef<ScrollView>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
   // Fractional image heights can leave iOS a fraction of a point short of the last caption line.
   const [deckWidth, setDeckWidth] = useState(0);
   const clampedIndex = Math.min(activeIndex, Math.max(steps.length - 1, 0));
+  const activeStep = steps[clampedIndex];
   const stillRatio = deckWidth ? deckWidth / Math.round((deckWidth * 9) / 16) : 16 / 9;
 
   function handleLayout(event: LayoutChangeEvent) {
@@ -145,20 +158,47 @@ export function SchematicStepDeck({
             style={[styles.stepSlide, deckWidth > 0 ? { width: deckWidth } : undefined]}
           >
             <View style={styles.stepHeader}>
-              <Text variant="meta" colorRole="accent" style={styles.stepCounter}>
-                {`Plate ${index + 1} of ${steps.length}`}
-              </Text>
+              <View style={styles.stepHeaderTop}>
+                <Text variant="meta" colorRole="accent" style={styles.stepCounter}>
+                  {`Plate ${index + 1} of ${steps.length}`}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${step.title} in full screen`}
+                  testID={`exhibit-plate-fullscreen-btn-${step.id}`}
+                  onPress={() => {
+                    selectStep(index);
+                    setFullscreenOpen(true);
+                  }}
+                  style={styles.expandHint}
+                >
+                  <Ionicons name="expand-outline" size={14} color={theme.accent} />
+                  <Text variant="meta" colorRole="accent">
+                    Full screen
+                  </Text>
+                </Pressable>
+              </View>
               <Text variant="bodyEmphasis">
                 {index + 1}. {step.title}
               </Text>
             </View>
-            <Image
-              source={step.source}
-              alt={step.title}
-              aspectRatio={stillRatio}
-              contentFit="contain"
-              fallback={{ shape: 'book', kindLabel: 'Diagram' }}
-            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`View ${step.title} full screen`}
+              testID={`exhibit-plate-pressable-${step.id}`}
+              onPress={() => {
+                selectStep(index);
+                setFullscreenOpen(true);
+              }}
+            >
+              <Image
+                source={step.source}
+                alt={step.title}
+                aspectRatio={stillRatio}
+                contentFit="contain"
+                fallback={{ shape: 'book', kindLabel: 'Diagram' }}
+              />
+            </Pressable>
             <Text variant="bodySmall">{step.caption}</Text>
           </View>
         ))}
@@ -203,6 +243,107 @@ export function SchematicStepDeck({
           onPress={() => selectStep(clampedIndex + 1)}
         />
       </View>
+
+      {activeStep ? (
+        <Modal
+          visible={fullscreenOpen}
+          animationType={reducedMotion ? 'none' : 'fade'}
+          presentationStyle="fullScreen"
+          supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']}
+          onRequestClose={() => setFullscreenOpen(false)}
+          testID="exhibit-fullscreen-modal"
+        >
+          <SafeAreaView
+            style={[
+              styles.fullscreenRoot,
+              {
+                backgroundColor: nightStage.ink,
+                paddingTop: space['3'],
+                paddingBottom: space['3'],
+              },
+            ]}
+          >
+            <View style={[styles.fullscreenHeader, { borderBottomColor: nightStage.glassRim }]}>
+              <View style={styles.fullscreenTitleWrap}>
+                <Text variant="meta" style={{ color: nightStage.sand }}>
+                  {`${exhibitTitle.toUpperCase()} · PLATE ${clampedIndex + 1} OF ${steps.length}`}
+                </Text>
+                <Text variant="title" style={{ color: nightStage.paper }} numberOfLines={1}>
+                  {activeStep.title}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close full screen view"
+                testID="exhibit-fullscreen-close"
+                onPress={() => setFullscreenOpen(false)}
+                style={[styles.fullscreenCloseBtn, { borderColor: nightStage.glassRim }]}
+              >
+                <Ionicons name="close" size={20} color={nightStage.paper} />
+              </Pressable>
+            </View>
+
+            <View style={styles.fullscreenStage}>
+              <Image
+                source={activeStep.source}
+                alt={activeStep.title}
+                aspectRatio={16 / 9}
+                contentFit="contain"
+                fallback={{ shape: 'book', kindLabel: 'Diagram' }}
+              />
+            </View>
+
+            <View style={[styles.fullscreenFooter, { borderTopColor: nightStage.glassRim }]}>
+              <Text variant="bodySmall" style={{ color: nightStage.paperMuted }}>
+                {activeStep.caption}
+              </Text>
+              {steps.length > 1 ? (
+                <View style={styles.fullscreenNavRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Previous plate"
+                    disabled={clampedIndex === 0}
+                    onPress={() => selectStep(clampedIndex - 1)}
+                    style={[
+                      styles.fullscreenNavBtn,
+                      {
+                        borderColor: nightStage.glassRim,
+                        opacity: clampedIndex === 0 ? 0.4 : 1,
+                      },
+                    ]}
+                  >
+                    <Ionicons name="chevron-back" size={16} color={nightStage.paper} />
+                    <Text variant="caption" style={{ color: nightStage.paper }}>
+                      Previous
+                    </Text>
+                  </Pressable>
+                  <Text variant="meta" style={{ color: nightStage.sand }}>
+                    {`${clampedIndex + 1} / ${steps.length}`}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Next plate"
+                    disabled={clampedIndex >= steps.length - 1}
+                    onPress={() => selectStep(clampedIndex + 1)}
+                    style={[
+                      styles.fullscreenNavBtn,
+                      {
+                        borderColor: nightStage.glassRim,
+                        opacity: clampedIndex >= steps.length - 1 ? 0.4 : 1,
+                      },
+                    ]}
+                  >
+                    <Text variant="caption" style={{ color: nightStage.paper }}>
+                      Next
+                    </Text>
+                    <Ionicons name="chevron-forward" size={16} color={nightStage.paper} />
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
+          </SafeAreaView>
+        </Modal>
+      ) : null}
     </View>
   );
 }
@@ -212,10 +353,12 @@ function SchematicFilm({
   accessibilityLabel,
   onFailure,
 }: {
-  readonly source: number;
+  readonly source: number | string;
   readonly accessibilityLabel: string;
   readonly onFailure: () => void;
 }) {
+  const theme = useThemeColors();
+  const videoRef = useRef<VideoView>(null);
   const player = useVideoPlayer(source, (video) => {
     video.muted = true;
     video.loop = true;
@@ -226,14 +369,35 @@ function SchematicFilm({
     if (status === 'error') onFailure();
   });
   return (
-    <VideoView
-      player={player}
-      nativeControls
-      contentFit="contain"
-      {...(Platform.OS === 'android' ? { surfaceType: 'textureView' as const } : {})}
-      accessibilityLabel={accessibilityLabel}
-      style={styles.film}
-    />
+    <View style={styles.filmWrap}>
+      <VideoView
+        ref={videoRef}
+        player={player}
+        nativeControls
+        fullscreenOptions={{ enable: true }}
+        contentFit="contain"
+        {...(Platform.OS === 'android' ? { surfaceType: 'textureView' as const } : {})}
+        accessibilityLabel={accessibilityLabel}
+        style={styles.film}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${accessibilityLabel} in full screen`}
+        testID="exhibit-video-fullscreen-btn"
+        onPress={() => {
+          void videoRef.current?.enterFullscreen();
+        }}
+        style={[
+          styles.filmFullscreenBar,
+          { backgroundColor: theme.surfaceSunken, borderTopColor: theme.border },
+        ]}
+      >
+        <Ionicons name="expand-outline" size={15} color={theme.accent} />
+        <Text variant="caption" colorRole="accent" style={styles.filmFullscreenLabel}>
+          Open full screen
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -245,21 +409,33 @@ export function SchematicExhibit({
   readonly exhibit: SchematicExhibitSpec;
   readonly isOnline: boolean;
 }) {
-  const assets = EXHIBIT_ASSETS[exhibit.id];
+  const bundled = EXHIBIT_ASSETS[exhibit.id];
+  const remoteVideo = bundled ? undefined : remoteExhibitVideoUri(exhibit.id);
+  const videoSource: number | string | undefined =
+    bundled?.video ?? (isOnline ? remoteVideo : undefined);
   const reduced = useReduceMotion();
   const [failed, setFailed] = useState(false);
-  const hasVideo = Boolean(assets?.video);
+  const hasVideo = Boolean(videoSource);
   const [mode, setMode] = useState<'animation' | 'steps'>(hasVideo ? 'animation' : 'steps');
   const showStepsOnly = !hasVideo || reduced || failed;
 
-  if (!assets) return null;
+  const slides: SchematicStepSlide[] = exhibit.steps.reduce<SchematicStepSlide[]>(
+    (acc, { id, title, caption }) => {
+      const bundledStill = bundled?.stills[id];
+      if (bundledStill !== undefined) {
+        acc.push({ id, title, caption, source: bundledStill });
+        return acc;
+      }
+      const remoteUri = remoteExhibitStillUri(exhibit.id, id);
+      if (remoteUri) {
+        acc.push({ id, title, caption, source: { uri: remoteUri } });
+      }
+      return acc;
+    },
+    [],
+  );
 
-  const slides: SchematicStepSlide[] = exhibit.steps.map(({ id, title, caption }) => ({
-    id,
-    title,
-    caption,
-    source: assets.stills[id]!,
-  }));
+  if (slides.length === 0) return null;
 
   return (
     <EntityEditionPanel
@@ -296,7 +472,7 @@ export function SchematicExhibit({
           <SchematicStepDeck exhibitTitle={exhibit.title} steps={slides} reducedMotion={reduced} />
         ) : (
           <SchematicFilm
-            source={assets.video!}
+            source={videoSource!}
             accessibilityLabel={exhibit.videoAriaLabel ?? exhibit.title}
             onFailure={() => setFailed(true)}
           />
@@ -307,11 +483,37 @@ export function SchematicExhibit({
 }
 
 const styles = StyleSheet.create({
+  filmWrap: { width: '100%' },
   film: { width: '100%', aspectRatio: 16 / 9 },
+  filmFullscreenBar: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['1'],
+  },
+  filmFullscreenLabel: { fontWeight: '600' },
   deck: { gap: space['3'] },
   pillRow: { gap: space['2'], paddingVertical: space['1'] },
   stepSlide: { gap: space['2'] },
   stepHeader: { gap: space['1'] },
+  stepHeaderTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  expandHint: {
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 4,
+    paddingHorizontal: space['1'],
+  },
   stepCounter: { letterSpacing: 1, textTransform: 'uppercase' },
   progressTrack: {
     flexDirection: 'row',
@@ -330,5 +532,55 @@ const styles = StyleSheet.create({
   },
   stepPagerMeta: {
     letterSpacing: 1,
+  },
+  fullscreenRoot: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  fullscreenHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['3'],
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  fullscreenTitleWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  fullscreenCloseBtn: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullscreenStage: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: space['2'],
+  },
+  fullscreenFooter: {
+    paddingHorizontal: space['4'],
+    paddingTop: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: space['3'],
+  },
+  fullscreenNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  fullscreenNavBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
   },
 });

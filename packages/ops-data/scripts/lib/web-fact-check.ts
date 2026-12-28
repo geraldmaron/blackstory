@@ -378,7 +378,11 @@ const unusable = (why: string): WebCheckOutcome => ({ usable: false, holds: [why
 export function webCheckOutcome(
   verdict: unknown,
   prior: readonly string[] = [],
-  scope: { readonly text?: string; readonly cleared?: readonly string[] } = {},
+  scope: {
+    readonly text?: string;
+    readonly name?: string;
+    readonly cleared?: readonly string[];
+  } = {},
 ): WebCheckOutcome {
   const { pagesOpened, findings, couldNotCheck, priorFindings } = (verdict ??
     {}) as Partial<WebCheckVerdict>;
@@ -404,11 +408,26 @@ export function webCheckOutcome(
       'the reviewer called a prior finding settled with no quote or page; run the record again',
     );
   const text = scope.text === undefined ? undefined : flat(scope.text);
+  const name = scope.name === undefined ? undefined : flat(scope.name);
   const inText = (sentence: unknown): boolean =>
     text === undefined ||
     (flat(String(sentence ?? '')) !== '' && text.includes(flat(String(sentence))));
+  const matchesPriorTarget = (entry: {
+    readonly number?: number;
+    readonly sentence?: unknown;
+  }): boolean => {
+    const priorText = prior[(entry.number ?? 0) - 1] ?? '';
+    if (/^(still present: )?(high|medium|low) \(name\):/u.test(priorText)) {
+      const value = flat(String(entry.sentence ?? ''));
+      if (value === '') return false;
+      return name === undefined ? true : value === name || inText(entry.sentence);
+    }
+    return inText(entry.sentence);
+  };
   // A removed sentence was once held as still present (Prince Hall, 2026-12-26).
-  if (!priorAnswers.every((entry) => entry?.status !== 'still_present' || inText(entry.sentence)))
+  if (
+    !priorAnswers.every((entry) => entry?.status !== 'still_present' || matchesPriorTarget(entry))
+  )
     return unusable(
       'the reviewer called a prior finding still present without naming a sentence of the text; run the record again',
     );

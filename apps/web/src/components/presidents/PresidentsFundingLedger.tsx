@@ -20,6 +20,8 @@ import {
   formatUsdCompact,
   listModernComparableAdministrations,
 } from '@repo/domain/presidents';
+import { getPlainMeaning } from '@repo/public-contracts/plain-meaning';
+import { WhatThisMeans } from '@repo/ui';
 import './presidents-story-stage.css';
 
 void React;
@@ -33,18 +35,18 @@ export function PresidentsFundingLedger() {
       <header className="bs-pres-funding__head">
         <p className="bs-kicker bs-kicker--light">
           <FontAwesomeIcon icon={faLandmark} className="bs-ico bs-ico--copper" aria-hidden="true" />
-          <span>Parallel Fiscal Allocation Ledger · Outside 12-area score arithmetic</span>
+          <span>Federal HBCU Funding Ledger · Tracked separately from the scorecard</span>
         </p>
         <h2 id="pres-funding-heading" className="bs-pres-funding__title">
           Federal HBCU &amp; Black-serving institutional funding
         </h2>
         <p className="bs-pres-funding__lead">
-          Congress appropriates funds; presidents propose budgets, sign or veto statutes, and
-          execute agency obligations. Dollar comparisons below are restricted to the Modern Audited
-          HBCU Framework (1965 to present), normalized to Constant FY 2024 USD (OMB Table 10.1
-          nondefense deflator) and % of federal non-defense discretionary outlays (OMB Table 8.1).
-          One-time pandemic relief and debt forgiveness are isolated from recurring baselines.
+          Congress sets the budget; presidents propose funding, sign or veto bills, and agencies
+          spend it. Dollar comparisons below cover 1965 to the present, adjusted to 2024 dollars and
+          shown as a share of the federal non-defense budget. One-time pandemic relief and debt
+          forgiveness are counted separately from yearly base funding.
         </p>
+        <WhatThisMeans {...getPlainMeaning('hbcuFunding')} compact />
       </header>
 
       <div className="bs-pres-matrix-table-wrap bs-pres-funding__table-wrap">
@@ -55,13 +57,13 @@ export function PresidentsFundingLedger() {
           <thead>
             <tr>
               <th scope="col" className="bs-pres-matrix-table__sticky">
-                Administration (Modern Regime)
+                Administration (1965 to present)
               </th>
-              <th scope="col">Multi-Agency S&amp;E (Real FY24 $/yr)</th>
-              <th scope="col">% Non-Defense Discr.</th>
-              <th scope="col">ED Title III Baseline (Real FY24 $/yr)</th>
-              <th scope="col">Isolated Emergency Relief (Real FY24 $)</th>
-              <th scope="col">Isolated Debt Discharge (Real FY24 $)</th>
+              <th scope="col">Federal science &amp; research (2024 $/yr)</th>
+              <th scope="col">% of non-defense budget</th>
+              <th scope="col">Dept. of Education annual HBCU funding (2024 $/yr)</th>
+              <th scope="col">One-time pandemic relief (2024 $)</th>
+              <th scope="col">One-time debt discharge (2024 $)</th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +111,7 @@ export function PresidentsFundingLedger() {
                         </div>
                       </>
                     ) : (
-                      <span className="bs-pres-funding__sub">Phase 2 backfill</span>
+                      <span className="bs-pres-funding__sub">Not yet entered</span>
                     )}
                   </td>
                   <td>
@@ -193,7 +195,7 @@ export function PresidentsFundingLedger() {
                         </div>
                       </>
                     ) : (
-                      <span className="bs-pres-funding__sub">Phase 2 backfill</span>
+                      <span className="bs-pres-funding__sub">Not yet entered</span>
                     )}
                   </dd>
                 </div>

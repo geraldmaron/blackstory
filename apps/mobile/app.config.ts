@@ -260,6 +260,11 @@ const config: ExpoConfig = {
     infoPlist: {
       NSLocationWhenInUseUsageDescription:
         'BlackStory uses your location on this device to show nearby historical records. Your coordinates are never sent to BlackStory.',
+      // Required by Apple ITMS-90683: expo-location (~57.0.24) ships a prebuilt
+      // ExpoLocation.xcframework that unconditionally references CoreMotion
+      // (CMMotionActivity), even though BlackStory never requests motion access at runtime.
+      NSMotionUsageDescription:
+        'BlackStory uses motion activity only on-device alongside location services to support showing nearby historical records. Motion data is never sent to BlackStory.',
       NSAppTransportSecurity:
         APP_VARIANT === 'production'
           ? { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false }
@@ -365,7 +370,8 @@ const config: ExpoConfig = {
           'BlackStory uses your location on this device to show nearby historical records. Your coordinates are never sent to BlackStory.',
         locationAlwaysAndWhenInUsePermission: false,
         locationAlwaysPermission: false,
-        motionUsagePermission: false,
+        motionUsagePermission:
+          'BlackStory uses motion activity only on-device alongside location services to support showing nearby historical records. Motion data is never sent to BlackStory.',
         isIosBackgroundLocationEnabled: false,
         isAndroidBackgroundLocationEnabled: false,
       },
@@ -420,6 +426,8 @@ const config: ExpoConfig = {
     // iOS 27 refuses to launch apps without the UIScene life cycle; Expo SDK 57's template does
     // not adopt it yet. See the plugin's header for what it changes and when to retire it.
     './plugins/with-scene-lifecycle',
+    // Registers hardware-keyboard text-size shortcuts (⌘+, ⌘=, ⌘-, ⌘0) and View -> Text Size menu on iOS/iPadOS/macOS.
+    './plugins/with-text-scale-shortcuts',
     // Raises Android Gradle JVM heap + Metaspace so prebuild/EAS Release builds do not OOM.
     './plugins/with-android-gradle-memory',
   ],

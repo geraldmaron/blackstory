@@ -13,6 +13,8 @@ import React from 'react';
 import Link from 'next/link';
 import { faArrowUpRightFromSquare, faScaleBalanced } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { getPlainMeaning } from '@repo/public-contracts/plain-meaning';
+import { WhatThisMeans } from '@repo/ui';
 import {
   formatRecordDate,
   RecordBeat,
@@ -324,6 +326,7 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
 
       <RecordBeat id="sources" title="What the sources say">
         <RecordAuthoritySeals items={sources} />
+        <WhatThisMeans {...getPlainMeaning('legalStatus')} compact />
         <EvidenceList items={sources} />
       </RecordBeat>
     </RecordPage>

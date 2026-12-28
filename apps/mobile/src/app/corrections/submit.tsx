@@ -9,7 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { CANONICAL_WEB_ORIGIN } from '@/features/entity/share';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import { parseEntityId, parseReturnTo } from '@/lib/route-params';
-import { Button, Text, UtilityScreenShell, space } from '@/ui';
+import { Button, Text, UtilityScreenShell, WhatThisMeans, space } from '@/ui';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 
 function correctionsWebUrl(entityId: string | null): string {
@@ -45,6 +45,7 @@ export default function CorrectionsSubmitSheet() {
           Corrections are filed on the BlackStory website. You get a receipt code there to check on
           it later.
         </Text>
+        <WhatThisMeans meaningKey="correctionsFlow" />
         <View style={styles.actions}>
           <Button
             label="Open corrections form"
