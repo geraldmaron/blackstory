@@ -23,6 +23,7 @@ import {
   EditorialSkeleton,
   ErrorState,
   Image,
+  LedgerSectionLabel,
   MIN_TOUCH_TARGET,
   NavIcon,
   NightClothStrip,
@@ -30,6 +31,7 @@ import {
   ScreenCanvas,
   Text,
   UtilityHeaderButton,
+  brandCore,
   nightStage,
   radius,
   space,
@@ -37,6 +39,7 @@ import {
   useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
+  useThemeName,
   type NavIconName,
 } from '@/ui';
 
@@ -70,6 +73,7 @@ function formatKindLabel(story: StoryListItemV1): string {
 
 export function PocketReadScreen() {
   const theme = useThemeColors();
+  const themeName = useThemeName();
   const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
@@ -155,11 +159,19 @@ export function PocketReadScreen() {
           })}
         </ScrollView>
 
-        {/* Native Reference Collections Rail */}
-        <View style={styles.collectionsSection} testID="pocket-read-collections">
-          <Text variant="meta" colorRole="inkMuted" style={styles.collectionsKicker}>
-            COLLECTIONS
-          </Text>
+        {/* Native Reference Collections Band (archival ground separation) */}
+        <View
+          style={[
+            styles.collectionsSection,
+            {
+              backgroundColor: themeName === 'light' ? brandCore.archivePaper : theme.surfaceSunken,
+              borderTopColor: theme.borderStrong,
+              borderBottomColor: theme.border,
+            },
+          ]}
+          testID="pocket-read-collections"
+        >
+          <LedgerSectionLabel>Reference collections</LedgerSectionLabel>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -179,7 +191,7 @@ export function PocketReadScreen() {
                   styles.collectionPill,
                   {
                     backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                    borderColor: theme.border,
+                    borderColor: theme.borderControl,
                   },
                 ]}
               >
@@ -192,6 +204,8 @@ export function PocketReadScreen() {
             ))}
           </ScrollView>
         </View>
+
+        <LedgerSectionLabel ruleAbove>Reading shelf</LedgerSectionLabel>
 
         {state.kind === 'loading' ? (
           <EditorialSkeleton variant="list" label="Loading articles" />
@@ -398,6 +412,11 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   collectionsSection: {
+    marginHorizontal: -space['4'],
+    paddingHorizontal: space['4'],
+    paddingVertical: space['3'],
+    borderTopWidth: 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: space['2'],
   },
   collectionsKicker: {

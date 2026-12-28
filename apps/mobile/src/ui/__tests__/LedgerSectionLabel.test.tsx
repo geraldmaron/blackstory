@@ -42,12 +42,12 @@ describe('LedgerSectionLabel', () => {
     const titleStyle = StyleSheet.flatten(getByText('Start here').props.style);
     const metaStyle = StyleSheet.flatten(getByText('4 stories').props.style);
     expect(titleStyle.color).toBe(themeColors.light.ink);
-    expect(titleStyle.fontSize).toBe(11);
-    expect(titleStyle.lineHeight).toBe(15);
+    expect(titleStyle.fontSize).toBe(12);
+    expect(titleStyle.lineHeight).toBe(16);
     expect(titleStyle.letterSpacing).toBe(1.1);
     expect(metaStyle.color).toBe(themeColors.light.inkMuted);
-    expect(metaStyle.fontSize).toBe(11);
-    expect(metaStyle.lineHeight).toBe(15);
+    expect(metaStyle.fontSize).toBe(12);
+    expect(metaStyle.lineHeight).toBe(16);
     expect(metaStyle.letterSpacing).toBe(0.7);
   });
 

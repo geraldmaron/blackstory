@@ -19,7 +19,7 @@
  * device.
  */
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
-import { brandCore, useThemeColors } from './tokens';
+import { brandCore, useTextScaleValue, useThemeColors } from './tokens';
 import { typeScale, type TypeScaleRole } from './tokens';
 import { resolveFontFamily } from './fonts';
 
@@ -62,10 +62,14 @@ export function Text({
   ...rest
 }: TextProps) {
   const theme = useThemeColors();
+  const textScale = useTextScaleValue();
   const scale = typeScale[variant];
   const family = resolveFontFamily(scale.family, scale.weight);
   const headingRoles: TextRole[] = ['display', 'headline', 'title'];
   const resolvedHeading = isHeading ?? headingRoles.includes(variant);
+  const scaledSize = textScale === 1 ? scale.size : Math.round(scale.size * textScale * 10) / 10;
+  const scaledLineHeight =
+    textScale === 1 ? scale.lineHeight : Math.round(scale.lineHeight * textScale);
 
   return (
     <RNText
@@ -75,8 +79,8 @@ export function Text({
       style={[
         {
           fontFamily: family,
-          fontSize: scale.size,
-          lineHeight: scale.lineHeight,
+          fontSize: scaledSize,
+          lineHeight: scaledLineHeight,
           fontWeight: scale.weight as TextStyle['fontWeight'],
           color: theme[colorRole],
         },

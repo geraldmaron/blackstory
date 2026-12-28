@@ -91,15 +91,33 @@ export function UtilityHeaderButton({
       onPress={handlePress}
       testID={testID}
       style={({ pressed }) => [
-        styles.surfaceCircle,
+        styles.surfacePill,
         {
           backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-          borderColor: theme.border,
+          borderColor: theme.borderControl,
         },
       ]}
     >
       {icon}
-      {badge}
+      <Text variant="caption" style={styles.pillLabel} maxFontSizeMultiplier={1.4}>
+        Library
+      </Text>
+      {savedCount > 0 ? (
+        <View
+          style={[styles.inlineBadge, { backgroundColor: theme.accentGraphic }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          testID={`${testID}-badge`}
+        >
+          <Text
+            variant="meta"
+            style={[styles.badgeText, { color: theme.inverseInk }]}
+            maxFontSizeMultiplier={1.2}
+          >
+            {savedCount > 9 ? '9+' : String(savedCount)}
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -120,13 +138,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  surfaceCircle: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
+  surfacePill: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space['1'],
+  },
+  pillLabel: {
+    fontWeight: '600',
+  },
+  inlineBadge: {
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: space['1'],
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
   },
   badge: {
     position: 'absolute',

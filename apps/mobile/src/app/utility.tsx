@@ -24,6 +24,7 @@ import {
   resolveFontFamily,
   space,
   useLayoutSize,
+  useTextScale,
   useThemeColors,
   useThemePreference,
   type NavIconName,
@@ -61,6 +62,15 @@ export default function UtilitySheetScreen() {
   const isTablet = widthClass !== 'compact';
   const { saved, recent } = useReaderLibrary();
   const { preference, setPreference } = useThemePreference();
+  const {
+    scale: textScale,
+    percentLabel,
+    canDecrease,
+    canIncrease,
+    stepDown,
+    stepUp,
+    reset,
+  } = useTextScale();
 
   const collectionRows: readonly UtilityActionRow[] = [
     {
@@ -382,6 +392,82 @@ export default function UtilitySheetScreen() {
             <Text variant="caption" colorRole="inkMuted">
               Dark Night Stage is the house default; Light uses clean paper
             </Text>
+
+            <View style={[styles.textScaleDivider, { borderTopColor: theme.border }]}>
+              <View style={styles.textScaleHeader}>
+                <Text variant="bodyEmphasis">Text size</Text>
+                <Text variant="meta" colorRole="accent">
+                  {percentLabel}
+                </Text>
+              </View>
+              <View style={styles.textScaleRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Smaller text"
+                  disabled={!canDecrease}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    stepDown();
+                  }}
+                  testID="utility-text-scale-decrease"
+                  style={({ pressed }) => [
+                    styles.textScaleBtn,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
+                      borderColor: theme.borderControl,
+                      opacity: canDecrease ? 1 : 0.45,
+                    },
+                  ]}
+                >
+                  <Text variant="bodyEmphasis">A−</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset text size to 100 percent"
+                  disabled={textScale === 1}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    reset();
+                  }}
+                  testID="utility-text-scale-reset"
+                  style={({ pressed }) => [
+                    styles.textScaleResetBtn,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                      borderColor: theme.border,
+                      opacity: textScale === 1 ? 0.55 : 1,
+                    },
+                  ]}
+                >
+                  <Text variant="caption" colorRole="inkMuted">
+                    Reset ({percentLabel})
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Bigger text"
+                  disabled={!canIncrease}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    stepUp();
+                  }}
+                  testID="utility-text-scale-increase"
+                  style={({ pressed }) => [
+                    styles.textScaleBtn,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
+                      borderColor: theme.borderControl,
+                      opacity: canIncrease ? 1 : 0.45,
+                    },
+                  ]}
+                >
+                  <Text variant="title">A+</Text>
+                </Pressable>
+              </View>
+              <Text variant="caption" colorRole="inkMuted">
+                Also works with ⌘+, ⌘−, and ⌘0 on hardware keyboards
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -502,6 +588,40 @@ const styles = StyleSheet.create({
   appearanceCard: {
     padding: space['3'],
     gap: space['2'],
+  },
+  textScaleDivider: {
+    marginTop: space['2'],
+    paddingTop: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: space['2'],
+  },
+  textScaleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  textScaleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  textScaleBtn: {
+    minWidth: 56,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textScaleResetBtn: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowButton: {
     minHeight: MIN_TOUCH_TARGET + space['3'],

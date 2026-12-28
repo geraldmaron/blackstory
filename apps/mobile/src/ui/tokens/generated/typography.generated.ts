@@ -24,62 +24,62 @@ export const fontFamilies = {
 /** Role -> size/lineHeight/weight/family-role scale (see supplementary-source.ts for provenance). */
 export const typeScale = {
   "display": {
-    "size": 28,
-    "lineHeight": 33,
+    "size": 32,
+    "lineHeight": 38,
     "weight": "800",
     "family": "display"
   },
   "headline": {
-    "size": 22,
-    "lineHeight": 27,
+    "size": 24,
+    "lineHeight": 30,
     "weight": "700",
     "family": "display"
   },
   "title": {
-    "size": 17,
-    "lineHeight": 23,
+    "size": 19,
+    "lineHeight": 25,
     "weight": "600",
     "family": "display"
   },
   "body": {
-    "size": 15,
-    "lineHeight": 22,
+    "size": 17,
+    "lineHeight": 24,
     "weight": "400",
     "family": "uiBody"
   },
   "bodyEmphasis": {
-    "size": 15,
-    "lineHeight": 21,
+    "size": 17,
+    "lineHeight": 23,
     "weight": "600",
     "family": "uiBody"
   },
   "bodySmall": {
-    "size": 13.5,
-    "lineHeight": 19,
+    "size": 15,
+    "lineHeight": 21,
     "weight": "400",
     "family": "uiBody"
   },
   "caption": {
-    "size": 12,
-    "lineHeight": 16,
+    "size": 13,
+    "lineHeight": 18,
     "weight": "500",
     "family": "uiBody"
   },
   "editorial": {
-    "size": 16,
-    "lineHeight": 25,
+    "size": 18,
+    "lineHeight": 28,
     "weight": "400",
     "family": "editorial"
   },
   "meta": {
-    "size": 11,
-    "lineHeight": 15,
+    "size": 12,
+    "lineHeight": 16,
     "weight": "500",
     "family": "dataMono"
   },
   "numeral": {
-    "size": 32,
-    "lineHeight": 36,
+    "size": 36,
+    "lineHeight": 42,
     "weight": "800",
     "family": "display"
   }

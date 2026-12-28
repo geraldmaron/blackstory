@@ -42,8 +42,8 @@ describe('component tokens', () => {
       expect(role.size).toBeGreaterThanOrEqual(11);
       expect(role.lineHeight).toBeGreaterThanOrEqual(role.size);
     }
-    expect(typeScale.display).toMatchObject({ size: 28, lineHeight: 33 });
-    expect(typeScale.numeral).toMatchObject({ size: 32, lineHeight: 36 });
+    expect(typeScale.display).toMatchObject({ size: 32, lineHeight: 38 });
+    expect(typeScale.numeral).toMatchObject({ size: 36, lineHeight: 42 });
   });
 
   it('no component hard-codes a corner radius', () => {

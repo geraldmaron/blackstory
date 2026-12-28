@@ -15,6 +15,7 @@ import type { SyncResult } from '@/data';
 import { ReaderLibraryProvider } from '@/features/saved/reader-library';
 import { initializeObservability } from '@/observability';
 import { DEFAULT_API_BASE_URL, resolveApiBaseUrl } from '@/security';
+import { TextScaleProvider } from '@/ui/tokens/text-scale-preference';
 import { ThemePreferenceProvider } from '@/ui/tokens/theme-preference';
 
 import { getAppRuntime, type AppRuntime } from './create-app-runtime';
@@ -213,7 +214,9 @@ export function AppProviders({ children, runtime: injected }: AppProvidersProps)
 
   return (
     <ThemePreferenceProvider store={injected?.store}>
-      <ReaderLibraryProvider store={injected?.store}>{content}</ReaderLibraryProvider>
+      <TextScaleProvider store={injected?.store}>
+        <ReaderLibraryProvider store={injected?.store}>{content}</ReaderLibraryProvider>
+      </TextScaleProvider>
     </ThemePreferenceProvider>
   );
 }
