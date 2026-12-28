@@ -294,7 +294,10 @@ Explore bodies differ); `/entity/*` with `rsc: 1` stays `DYNAMIC` with a `text/x
 A correction written to `published.*` under the same release id reaches Vercel's cache within
 five minutes on its own (`s-maxage=300`) but stays in Cloudflare for up to an hour. After the
 catalog republish in `CLAUDE.md` ("Republishing the CDN catalog after a published write"),
-purge the zone; Free supports purge-everything and single-URL purge only:
+purge the zone using the dedicated token stored in 1Password (**`Cloudflare · BlackStory cache purge · Production`**,
+vault `geralddagher-projects` / `orsmn55mjwru7jkycit6p3cmne`, item `4k7hfw4e755pzk7mqlsj25jgf4`,
+scoped strictly to `blackstory.app` → `Cache Purge: Purge`, provisioned 2026-12-27); Free supports
+purge-everything and single-URL purge only:
 
 ```bash
 curl -X POST "https://api.cloudflare.com/client/v4/zones/653abe0dbd1b10d22411306cb1f645be/purge_cache" \
@@ -474,7 +477,7 @@ Operator dashboard checklist to pair with this deploy:
 - Cloudflare WAF: run `scripts/cloudflare-bot-rules.mts --apply`.
 - Cloudflare Rate Limiting: include `/data`, `/archive`, `/records`, `/explore`, `/books`, `/search/api`.
 - Cloudflare Network: switch WebSockets **OFF**.
-- Vercel: configure Spend Management hard cap (`repo-n7jq`); review Vercel Agent billing.
+- Vercel: ~~configure Spend Management hard cap (`repo-n7jq`)~~ **DONE 2026-12-27** (`geraldmarons-projects` Spend Management enabled: **$100 USD** monthly on-demand cap, alerts at 50%/75%/100%, **Pause production deployments** at 100%); review Vercel Agent billing as needed.
 - Supabase: run `build-data-page-indicators-snapshot.ts`, `SNAPSHOTS_ONLY=1 publish-release-catalog-artifacts.ts`,
   and `fix-public-media-cache-control.ts` (with apply flags), and switch Auth DB connection
   allocation to percentage mode.
@@ -573,12 +576,12 @@ a DNS decision for the owner (`repo-4wb0e.7`). The admin alias is a second, smal
 ## Platform spend backstop
 
 Optional GCP billing budgets do not cover Vercel or Supabase, where the Aug 2026 spend
-actually landed. Two gaps remain **operator-only** (dashboard, not code):
+actually landed. Status of operator-only dashboard controls:
 
-| Gap | Control | Issue |
-|-----|---------|-------|
-| No hard cap on Vercel on-demand spend | Spend Management → amount + pause-on-threshold | `repo-n7jq` |
-| Supabase compute billed on 3 active projects | Two of the three are not BlackStory — see [foreign Supabase projects](../operations/foreign-supabase-projects.md). Their fate is an owner call, not this backlog's. | — |
+| Surface | Control & Status | Issue |
+|---------|------------------|-------|
+| Vercel on-demand spend (`geraldmarons-projects`) | **Enabled & verified 2026-12-27** — Spend Management (`All Metered Resources`, `budget_01kydt6dmwe4fv8xyeggwbzc8q`), **$100 USD** monthly on-demand cap, web/email alerts at 50%/75%/100%, **Pause production deployments** enabled at 100%. | `repo-n7jq` |
+| Supabase compute billed on 3 active projects | Two of the three are not BlackStory — see [foreign Supabase projects](../operations/foreign-supabase-projects.md). Owner decision 2026-12-27: leave untouched for now. | — |
 
 The precedent for why a cap matters is recorded in
 [`packages/ops-data/scripts/check-public-read-egress.ts`](../../packages/ops-data/scripts/check-public-read-egress.ts):
