@@ -389,9 +389,14 @@ export async function webCheckHolds(
     Array.isArray(value) ? value.map(String) : [];
   const priorFor = (id: string): readonly string[] =>
     priorFindingsToAnswer(options.priorFindings?.get(id) ?? []);
-  type Scope = { readonly text?: string; readonly cleared?: readonly string[] };
+  type Scope = {
+    readonly text?: string;
+    readonly name?: string;
+    readonly cleared?: readonly string[];
+  };
   const scopeOf = (line: Record<string, unknown>): Scope => ({
     ...(typeof line.text === 'string' ? { text: line.text } : {}),
+    ...(typeof line.displayName === 'string' ? { name: line.displayName } : {}),
     cleared: strings(line.cleared),
   });
   const settle = (id: string, verdict: unknown, from: string, scope: Scope): void => {
@@ -429,14 +434,15 @@ export async function webCheckHolds(
       const before = standing.get(key(record.id, webCheckKey(record.textHash)));
       if (before === undefined) return true;
       const earlierPages = strings(before.suppliedUrls);
+      const nowPages = pageUrls(record.id, record.citedUrls);
       if (
         needsMorePages(
           before.verdict,
           strings(before.priorFindings),
-          earlierPages.length > 0,
+          earlierPages.length > 0 || nowPages.length > 0,
           scopeOf(before),
         ) &&
-        pagesWereAdded(earlierPages, pageUrls(record.id, record.citedUrls))
+        pagesWereAdded(earlierPages, nowPages)
       )
         return true;
       settle(record.id, before.verdict, ' before, record unchanged', scopeOf(before));
@@ -448,6 +454,7 @@ export async function webCheckHolds(
     (record, verdict) => {
       const line = {
         id: record.id,
+        displayName: record.displayName,
         textHash: record.textHash,
         checkKey: webCheckKey(record.textHash),
         priorFindings: record.priorFindings ?? [],
@@ -459,7 +466,11 @@ export async function webCheckHolds(
         verdict: verdict ?? null,
       };
       appendFileSync(file, `${JSON.stringify(line)}\n`);
-      settle(record.id, verdict, '', { text: recordText(record), cleared: record.cleared ?? [] });
+      settle(record.id, verdict, '', {
+        text: recordText(record),
+        name: record.displayName,
+        cleared: record.cleared ?? [],
+      });
     },
     {
       backend,

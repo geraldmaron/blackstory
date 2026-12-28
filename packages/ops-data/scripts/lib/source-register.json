@@ -5196,6 +5196,82 @@
       "verifiedAt": "2026-12-12T20:27:59.699Z"
     },
     {
+      "host": "thelocalreporter.press",
+      "sourceClass": "news_reportage",
+      "orgType": "news_publisher",
+      "label": "The Local Reporter",
+      "basis": {
+        "kind": "agent-assessment",
+        "assessments": [
+          {
+            "actorId": "agy-session:gemini-flash",
+            "family": "google",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The Local Reporter is a nonprofit local newspaper serving Chapel Hill, Carrboro, and southern Orange County, North Carolina, published since 2019 by the 501(c)(3) organization Friends of Local Journalism. It has a named Editor-in-Chief (Michelle V. Cassell), named bylined correspondents, published editorial independence, conflict-of-interest, donor, and corrections policies with visible inline corrections on articles, and is listed as an Online Member of the North Carolina Press Association. While local coverage in INDY Week and Nieman Journalism Lab noted earlier criticism over undisclosed board and writer ties to local advocacy group CHALT, it operates as a genuine local news publisher rather than a self-published promotional site.",
+            "evidence": [
+              {
+                "url": "https://thelocalreporter.press/about-trl/",
+                "quote": "The Local Reporter is published by Friends of Local Journalism, a 501(c)(3) organization. Donations are tax-deductible."
+              },
+              {
+                "url": "https://thelocalreporter.press/about-trl/",
+                "quote": "If the error is substantive, we’ll make the change and annotate the article to describe the change and its purpose."
+              },
+              {
+                "url": "https://ncpress.com/stories/online-members,254",
+                "quote": "The Local Reporter Rudy Juliano POB 16341 Chapel Hill NC 27516-6341 919 619 2001"
+              },
+              {
+                "url": "https://www.niemanlab.org/2024/06/triangle-blog-blog-aims-for-a-sweet-spot-between-local-news-and-progressive-politics/",
+                "quote": "Her first story took The Local Reporter to task for insufficient disclosures and transparency surrounding its CHALT ties (though she did explicitly distinguish it from “pink slime” local outlets driven by national political operations )."
+              },
+              {
+                "url": "https://indyweek.com/firstperson/letters-to-the-editor/backtalk-so-much-wrong-w/",
+                "quote": "a News & Observer analysis of stories on The Local Reporter ’s website found that several stories authored by members of CHALT, the editor, or board members or that quoted CHALT members didn’t identify those writers or their affiliations with CHALT."
+              }
+            ]
+          },
+          {
+            "actorId": "codex-review:gpt-6.1-sol",
+            "family": "openai",
+            "recommendation": "register",
+            "orgType": "news_publisher",
+            "reason": "The Local Reporter is a local newspaper published by Friends of Local Journalism, a nonprofit formed in 2019, serving Chapel Hill, Carrboro, and southern Orange County. It publishes bylined community and government reporting rather than primarily promoting its owner, and has named editorial leadership and a published corrections policy requiring substantive changes to be annotated. North Carolina Press Services independently lists Rudy Juliano as publisher and Michelle Cassell as editor. Historical criticism of board influence and political connections warrants caution, but the identifiable publisher, editorial accountability, and reporting support registration.",
+            "evidence": [
+              {
+                "url": "https://thelocalreporter.press/about-trl/",
+                "quote": "The Local Reporter is published by Friends of Local Journalism, a 501(c)(3) organization."
+              },
+              {
+                "url": "https://thelocalreporter.press/about-trl/",
+                "quote": "TLR will correct the errors as soon as possible."
+              },
+              {
+                "url": "https://www.causeiq.com/organizations/friends-of-local-journalism,834390359/",
+                "quote": "Year formed\n    2019"
+              },
+              {
+                "url": "https://alpha.creativecirclecdn.com/ncp/files/20251104-123634-d1c-NCPA%20Directory%20Revamp%2011.4.25.pdf#page=33",
+                "quote": "Publisher: Rudy Juliano\nEditor: Michelle Cassell"
+              },
+              {
+                "url": "https://thelocalreporter.press/",
+                "quote": "GOVERNMENT By Adam Powell Correspondent CHAPEL HILL — It took nearly a decade of planning"
+              },
+              {
+                "url": "https://triangleblogblog.com/2022/08/12/another-shakeup-at-the-local-reporter/",
+                "quote": "has struggled with disclosing connections between its board, sources, funders, and CHALT, a local organization with a PAC that is heavily involved in local elections"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewedBy": "agent assessment: agy-session:gemini-flash + codex-review:gpt-6.1-sol",
+      "reviewedAt": "2026-12-28T03:45:22.117Z",
+      "verifiedAt": "2026-12-28T03:45:22.117Z"
+    },
+    {
       "host": "uark.edu",
       "sourceClass": "reputable_secondary",
       "orgType": "university",

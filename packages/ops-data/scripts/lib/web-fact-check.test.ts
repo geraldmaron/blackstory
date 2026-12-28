@@ -269,4 +269,20 @@ test('a later check holds a passed sentence only for a high finding, and a prior
     );
   assert.equal(answer('It opened in 1923.').holds.length, 1);
   assert.equal(answer('Opened in 1922.').usable, false);
+  // A still_present name finding matches the record name even when absent from summary/context.
+  const namePrior = ['low (name): "Old School Name" Current name is New School Name.'];
+  const nameAnswer = (sentence: string) =>
+    webCheckOutcome(
+      {
+        pagesOpened: 2,
+        findings: [],
+        couldNotCheck: [],
+        priorFindings: [{ number: 1, status: 'still_present', sentence, quote: '', url: '' }],
+      },
+      namePrior,
+      { text, name: 'Old School Name' },
+    );
+  assert.equal(nameAnswer('Old School Name').usable, true);
+  assert.equal(nameAnswer('Old School Name').holds.length, 1);
+  assert.equal(nameAnswer('Other Name').usable, false);
 });
