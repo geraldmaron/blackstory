@@ -12,8 +12,17 @@
  * modules directly.
  */
 import { openCache, type OpenCacheResult } from './open-cache';
-import { createSqliteStore } from './db/sqlite-store';
-import { openMobileDatabase, deleteMobileDatabase } from './db/sqlite-database';
+import {
+  createSqliteStore,
+  createSqliteUserStateBacking,
+  type UserStateBacking,
+} from './db/sqlite-store';
+import {
+  openMobileDatabase,
+  openMobileUserStateDatabase,
+  deleteMobileDatabase,
+  type SqliteDatabase,
+} from './db/sqlite-database';
 
 export {
   createTransport,
@@ -56,7 +65,8 @@ export { runMigrations } from './db/migrations';
 export type { MigrationOutcome } from './db/migrations';
 export { CACHE_SCHEMA_VERSION, USER_STATE_TABLE } from './db/schema';
 export { createMemoryStore } from './db/memory-store';
-export { createSqliteStore } from './db/sqlite-store';
+export { createSqliteStore, createSqliteUserStateBacking } from './db/sqlite-store';
+export type { UserStateBacking } from './db/sqlite-store';
 export {
   META_KEYS,
   RELEASE_COUPLED_NAMESPACES,
@@ -96,11 +106,25 @@ export type {
 
 /**
  * Opens the real on-disk cache with the full degradation ladder (open-cache.ts).
- * The only runtime entry point that binds expo-sqlite; call once at app start.
+ * User state (`reader.saved_v1`, `reader.recent_v1`, theme, onboarding) lives in its own isolated
+ * `blackstory-user.db` so disposable cache corruption/deletion never wipes saved bookmarks.
  */
 export async function createRuntimeCache(): Promise<OpenCacheResult> {
+  let userStateDb: SqliteDatabase | undefined;
+  let userStateBacking: UserStateBacking | undefined;
+  try {
+    userStateDb = await openMobileUserStateDatabase();
+    const backing = createSqliteUserStateBacking(userStateDb);
+    await backing.ensureUserStateSchema();
+    userStateBacking = backing;
+  } catch {
+    userStateDb = undefined;
+    userStateBacking = undefined;
+  }
+
   return openCache({
-    openSqliteStore: async () => createSqliteStore(await openMobileDatabase()),
+    openSqliteStore: async () => createSqliteStore(await openMobileDatabase(), userStateDb),
     deleteDatabaseFile: deleteMobileDatabase,
+    userStateBacking,
   });
 }

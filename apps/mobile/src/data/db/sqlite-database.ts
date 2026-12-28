@@ -27,6 +27,7 @@ export interface SqliteDatabase {
 }
 
 export const MOBILE_DB_NAME = 'blackstory-cache.db';
+export const MOBILE_USER_STATE_DB_NAME = 'blackstory-user.db';
 
 /**
  * Opens (or creates) the on-disk cache database. Throws if the native store is
@@ -42,8 +43,19 @@ export async function openMobileDatabase(): Promise<SqliteDatabase> {
   return db as unknown as SqliteDatabase;
 }
 
-/** Deletes the on-disk database file entirely — the nuclear recovery path used
- * when even a drop-and-rebuild fails (e.g. an unreadable file). */
+/**
+ * Opens (or creates) the dedicated on-disk user-state database (`blackstory-user.db`), isolated
+ * from the disposable HTTP/catalog cache so a cache wipe or corruption recovery never deletes
+ * saved bookmarks, recent reading history, theme preference, or onboarding flags.
+ */
+export async function openMobileUserStateDatabase(): Promise<SqliteDatabase> {
+  const SQLite = await import('expo-sqlite');
+  const db = await SQLite.openDatabaseAsync(MOBILE_USER_STATE_DB_NAME);
+  await db.execAsync('PRAGMA journal_mode = WAL;');
+  return db as unknown as SqliteDatabase;
+}
+
+/** Deletes ONLY the disposable on-disk cache database file — never `blackstory-user.db`. */
 export async function deleteMobileDatabase(): Promise<void> {
   const SQLite = await import('expo-sqlite');
   await SQLite.deleteDatabaseAsync(MOBILE_DB_NAME);

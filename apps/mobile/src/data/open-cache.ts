@@ -22,6 +22,7 @@
  */
 import { runMigrations, type MigrationOutcome } from './db/migrations';
 import { createMemoryStore } from './db/memory-store';
+import type { UserStateBacking } from './db/sqlite-store';
 import type { CacheStore } from './db/store';
 
 export type CacheMode = 'sqlite' | 'memory-fallback';
@@ -37,8 +38,26 @@ export interface OpenCacheResult {
 export interface OpenCacheDeps {
   /** Opens/creates the SQLite-backed store. Throws on unrecoverable failure. */
   openSqliteStore: () => Promise<CacheStore>;
-  /** Nukes the on-disk DB file (last-ditch recovery before memory fallback). */
+  /** Nukes ONLY the disposable on-disk cache DB file (never `blackstory-user.db`). */
   deleteDatabaseFile?: () => Promise<void>;
+  /**
+   * Optional isolated persistent user-state backing (`blackstory-user.db`). When supplied,
+   * even a `memory-fallback` for the disposable cache keeps bookmarks and preferences durable.
+   */
+  userStateBacking?: UserStateBacking;
+}
+
+function attachUserStateBacking(
+  memoryStore: CacheStore,
+  backing: UserStateBacking | undefined,
+): CacheStore {
+  if (!backing) return memoryStore;
+  return {
+    ...memoryStore,
+    getUserState: (key) => backing.getUserState(key),
+    setUserState: (key, value) => backing.setUserState(key, value),
+    deleteUserState: (key) => backing.deleteUserState(key),
+  };
 }
 
 export async function openCache(deps: OpenCacheDeps): Promise<OpenCacheResult> {
@@ -47,7 +66,7 @@ export async function openCache(deps: OpenCacheDeps): Promise<OpenCacheResult> {
     const migration = await runMigrations(store);
     return { store, mode: 'sqlite', migration };
   } catch (firstError) {
-    // Attempt a hard reset of the on-disk file, then retry once.
+    // Attempt a hard reset of the disposable cache file, then retry once.
     if (deps.deleteDatabaseFile) {
       try {
         await deps.deleteDatabaseFile();
@@ -58,7 +77,7 @@ export async function openCache(deps: OpenCacheDeps): Promise<OpenCacheResult> {
         // fall through to memory
       }
     }
-    const store = createMemoryStore();
+    const store = attachUserStateBacking(createMemoryStore(), deps.userStateBacking);
     await runMigrations(store);
     return {
       store,
