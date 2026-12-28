@@ -36,7 +36,7 @@ export function AboutScreen() {
     navigation.setOptions({
       title: 'About',
       headerTitle: 'About',
-      headerBackTitle: 'More',
+      headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
     });
@@ -57,7 +57,7 @@ export function AboutScreen() {
             label="Open the map"
             variant="accent"
             density="compact"
-            onPress={() => router.push('/archive')}
+            onPress={() => router.push('/')}
             accessibilityHint="Opens the Archive map"
           />
           <Button
@@ -211,7 +211,7 @@ export function AboutScreen() {
               label="Explore the map"
               variant="accent"
               density="compact"
-              onPress={() => router.push('/archive')}
+              onPress={() => router.push('/')}
               accessibilityHint="Opens the Archive map"
             />
             <Button

@@ -45,7 +45,7 @@
  * alone, and so does a record the publisher's own gates skip.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -72,6 +72,8 @@ import {
   needsMorePages,
   pagesWereAdded,
   priorFindingsToAnswer,
+  recordText,
+  WEB_CHECK_CLEARED_SQL,
   usableOutsidePages,
   WEB_CHECK_PRIOR_FINDINGS_SQL,
   type WebCheckSuppliedPage,
@@ -351,7 +353,7 @@ const jsonlIfPresent = (path: string): Record<string, unknown>[] => {
 };
 
 /**
- * Check each text-approved record against the open web and return the held ones with why. Every
+ * Check each record against the open web and return the held ones with why. Every
  * record starts held and a passing verdict clears it, so one that was never checked cannot slip
  * through. Verdicts land in web-check.jsonl one by one. The latest usable verdict for the exact
  * name, text and claims stands, pass or hold: a held record must change before it is sent again,
@@ -370,6 +372,8 @@ export async function webCheckHolds(
     readonly suppliedPagesByEntity?: ReadonlyMap<string, readonly WebCheckSuppliedPage[]>;
     /** Findings that held each record before, from the ledger. */
     readonly priorFindings?: ReadonlyMap<string, readonly string[]>;
+    /** Sentences an earlier check passed, from the ledger. */
+    readonly cleared?: ReadonlyMap<string, readonly string[]>;
   } = {},
 ): Promise<Record<string, readonly string[]>> {
   const backend: ReviewerBackend = options.backend ?? 'codex';
@@ -385,8 +389,13 @@ export async function webCheckHolds(
     Array.isArray(value) ? value.map(String) : [];
   const priorFor = (id: string): readonly string[] =>
     priorFindingsToAnswer(options.priorFindings?.get(id) ?? []);
-  const settle = (id: string, verdict: unknown, from: string): void => {
-    const outcome = webCheckOutcome(verdict, priorFor(id));
+  type Scope = { readonly text?: string; readonly cleared?: readonly string[] };
+  const scopeOf = (line: Record<string, unknown>): Scope => ({
+    ...(typeof line.text === 'string' ? { text: line.text } : {}),
+    cleared: strings(line.cleared),
+  });
+  const settle = (id: string, verdict: unknown, from: string, scope: Scope): void => {
+    const outcome = webCheckOutcome(verdict, priorFor(id), scope);
     if (outcome.holds.length > 0) held[id] = outcome.holds;
     else delete held[id];
     if (outcome.notes.length > 0) notes[id] = outcome.notes;
@@ -397,7 +406,7 @@ export async function webCheckHolds(
     usableOutsidePages(citedUrls, options.suppliedPagesByEntity?.get(id) ?? []).map((p) => p.url);
   const standing = new Map<string, Record<string, unknown>>();
   for (const line of jsonlIfPresent(file)) {
-    if (webCheckOutcome(line.verdict, line.priorFindings as string[] | undefined).usable)
+    if (webCheckOutcome(line.verdict, strings(line.priorFindings), scopeOf(line)).usable)
       standing.set(key(line.id, line.checkKey), line);
   }
   // The text packets hold the exact text and citations the text review just approved.
@@ -411,17 +420,26 @@ export async function webCheckHolds(
       ...packet.text,
       citedUrls: [...new Set(packet.claims.map((claim) => claim.citationHref))],
       priorFindings: priorFor(packet.entityId),
+      // Only what is still in the text: a sentence that was edited is checked afresh.
+      cleared: (options.cleared?.get(packet.entityId) ?? []).filter((sentence) =>
+        recordText(packet.text).replace(/\s+/gu, ' ').includes(sentence),
+      ),
     }))
     .filter((record) => {
       const before = standing.get(key(record.id, webCheckKey(record.textHash)));
       if (before === undefined) return true;
       const earlierPages = strings(before.suppliedUrls);
       if (
-        needsMorePages(before.verdict, strings(before.priorFindings), earlierPages.length > 0) &&
+        needsMorePages(
+          before.verdict,
+          strings(before.priorFindings),
+          earlierPages.length > 0,
+          scopeOf(before),
+        ) &&
         pagesWereAdded(earlierPages, pageUrls(record.id, record.citedUrls))
       )
         return true;
-      settle(record.id, before.verdict, ' before, record unchanged');
+      settle(record.id, before.verdict, ' before, record unchanged', scopeOf(before));
       return false;
     });
   await runWebChecks(
@@ -433,13 +451,15 @@ export async function webCheckHolds(
         textHash: record.textHash,
         checkKey: webCheckKey(record.textHash),
         priorFindings: record.priorFindings ?? [],
+        text: recordText(record),
+        cleared: record.cleared ?? [],
         suppliedUrls: pageUrls(record.id, record.citedUrls),
         ...(reviewerActorId !== undefined ? { reviewerActorId } : {}),
         ...(options.family !== undefined ? { reviewerFamily: options.family } : {}),
         verdict: verdict ?? null,
       };
       appendFileSync(file, `${JSON.stringify(line)}\n`);
-      settle(record.id, verdict, '');
+      settle(record.id, verdict, '', { text: recordText(record), cleared: record.cleared ?? [] });
     },
     {
       backend,
@@ -598,6 +618,11 @@ async function main(): Promise<void> {
     [ids],
   ))
     priorFindings.set(row.entityId, [...(priorFindings.get(row.entityId) ?? []), row.finding]);
+  const cleared = new Map<string, string[]>();
+  for (const row of await query<{ entityId: string; sentence: string }>(WEB_CHECK_CLEARED_SQL, [
+    ids,
+  ]))
+    cleared.set(row.entityId, [...(cleared.get(row.entityId) ?? []), row.sentence]);
   const reportWebHolds = (heldAtWebCheck: Record<string, readonly string[]>): void => {
     log.heldAtWebCheck = heldAtWebCheck;
     // Low findings hold nothing, and every one is on the run log for whoever corrects the record.
@@ -622,6 +647,7 @@ async function main(): Promise<void> {
       actorId: reviewerActorIdFor(webCheckReviewer.backend, webCheckReviewer.model, 'web-check'),
       ...(suppliedPagesByEntity !== undefined ? { suppliedPagesByEntity } : {}),
       priorFindings,
+      cleared,
     });
     reportWebHolds(heldAtWebCheck);
     const heldCount = Object.keys(heldAtWebCheck).length;
@@ -823,9 +849,13 @@ async function main(): Promise<void> {
   if ((textDry.refused ?? []).length > 0)
     console.log(`Text ledger refused: ${JSON.stringify(textDry.refused)}`);
   step('text ledger write', text, applyText, { DRY_RUN: '0', PUBLIC_TEXT_REVIEW_APPLY: '1' });
-  const approved = textDry.approved ?? [];
+  // Text already approved as it stands is not reviewed again; the prepare step lists it.
+  const onFilePath = join(workDir, 'text-on-file.json');
+  const onFile = existsSync(onFilePath)
+    ? ((JSON.parse(readFileSync(onFilePath, 'utf8')) as { approved?: string[] }).approved ?? [])
+    : [];
+  const approved = [...new Set([...(textDry.approved ?? []), ...onFile])];
   log.clearedTextReview = approved;
-  if (approved.length === 0) throw new Error('no record passed text review; nothing to publish');
 
   // Both reviews prove the text matches its sources, not that the sources are right, so the open
   // web is checked before anything publishes.
@@ -835,13 +865,16 @@ async function main(): Promise<void> {
     'web-check',
   );
   console.log(`\n== web fact check (${webCheckReviewer.backend}:${webCheckReviewer.model}) ==`);
-  const heldAtWebCheck = await webCheckHolds(approved, kindOf, workDir, webCheckNotes, {
+  // Records held at text review are checked too: a corrector then gets both sets of findings in
+  // one pass, where a text hold used to hide the web findings until the next full review.
+  const heldAtWebCheck = await webCheckHolds(passing, kindOf, workDir, webCheckNotes, {
     backend: webCheckReviewer.backend,
     model: webCheckReviewer.model,
     family: webCheckReviewer.family,
     actorId: webActorId,
     ...(suppliedPagesByEntity !== undefined ? { suppliedPagesByEntity } : {}),
     priorFindings,
+    cleared,
   });
   reportWebHolds(heldAtWebCheck);
   // The publisher reads these verdicts from the ledger; the file in the work directory is a cache.
@@ -860,6 +893,7 @@ async function main(): Promise<void> {
       PUBLIC_TEXT_REVIEW_APPLY: '1',
     },
   );
+  if (approved.length === 0) throw new Error('no record passed text review; nothing to publish');
   const checked = approved.filter((id) => heldAtWebCheck[id] === undefined);
   if (checked.length === 0) throw new Error('no record passed the web check; nothing to publish');
 

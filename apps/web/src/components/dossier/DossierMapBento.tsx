@@ -202,9 +202,7 @@ export function DossierMapBento({
         <aside className="bs-split-atlas__rail" aria-label="Nearby documented places">
           <div>
             <p className="bs-kicker">Split Atlas · Proximity</p>
-            <h2 className="bs-bento__title" style={{ fontSize: '1.65rem' }}>
-              {title}
-            </h2>
+            <h2 className="bs-bento__title bs-bento__title--rail">{title}</h2>
             <p className="bs-bento__place">
               <FontAwesomeIcon
                 icon={faLocationDot}

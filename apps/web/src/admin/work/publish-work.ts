@@ -767,6 +767,34 @@ export async function finalizeEditorialRelease(
   );
   const storyPath = `releases/${releaseId}/stories.json`;
   const storyPayload = { releaseId, stories: storyRows.rows.map((r) => r.payload) };
+  const hasEvidenceExhibitsTable = (
+    await db.query<{ present: boolean }>(
+      "SELECT to_regclass('published.release_evidence_exhibits') IS NOT NULL AS present",
+    )
+  ).rows[0]?.present;
+  const evidenceExhibitRows = hasEvidenceExhibitsTable
+    ? (
+        await db.query<{
+          exhibit_id: string;
+          slug: string;
+          theme_id: string;
+          content_hash: string;
+        }>(
+          'SELECT exhibit_id, slug, theme_id, content_hash FROM published.release_evidence_exhibits WHERE release_id=$1 ORDER BY exhibit_id',
+          [releaseId],
+        )
+      ).rows
+    : [];
+  const evidenceExhibitsPath = `releases/${releaseId}/evidence-exhibits.json`;
+  const evidenceExhibitsPayload = {
+    releaseId,
+    exhibits: evidenceExhibitRows.map((row) => ({
+      exhibitId: row.exhibit_id,
+      slug: row.slug,
+      themeId: row.theme_id,
+      contentHash: row.content_hash,
+    })),
+  };
   const manifest = signReleaseManifest(
     buildReleaseManifest({
       releaseId,
@@ -780,6 +808,14 @@ export async function finalizeEditorialRelease(
               { path: artifacts.searchIndexPath, hash: artifacts.searchIndexHash },
             ]),
         { path: storyPath, hash: sha256Json(storyPayload as unknown as JsonValue) },
+        ...(evidenceExhibitRows.length > 0
+          ? [
+              {
+                path: evidenceExhibitsPath,
+                hash: sha256Json(evidenceExhibitsPayload as unknown as JsonValue),
+              },
+            ]
+          : []),
       ],
       artifacts: rows.rows.map(({ projection }) => ({
         entityId: String((projection as Json).id),
@@ -798,6 +834,9 @@ export async function finalizeEditorialRelease(
   );
   const uploads = [
     [storyPath, storyPayload] as const,
+    ...(evidenceExhibitRows.length > 0
+      ? ([[evidenceExhibitsPath, evidenceExhibitsPayload]] as const)
+      : ([] as const)),
     ...(mobile
       ? mobile.artifacts.map((a) => [a.path, a.json] as const)
       : ([

@@ -104,13 +104,49 @@ function byTier(steps: readonly [number, number, number]): readonly unknown[] {
   return ['match', ['get', 'tier'], 2, steps[2], 1, steps[1], steps[0]] as const;
 }
 
-function isQuietFeature(): readonly unknown[] {
+/**
+ * Harm-adjacent and quiet semantic tones under P-04 (must never pulse or glow copper).
+ */
+export const QUIET_MAP_TONES = [
+  'quiet',
+  'massacre',
+  'plantation',
+  'sensitive',
+  'harm',
+  'memorial',
+  'violence',
+] as const;
+
+const QUIET_MAP_TONE_SET: ReadonlySet<string> = new Set(QUIET_MAP_TONES);
+
+/** Quiet paper-white pin fill/stroke for P-04 harm-adjacent records (never copper or alarm red). */
+export const QUIET_PIN_PAPER = '#F7F3EE';
+/** Muted paper keyline around a selected quiet dot on dark plates. */
+export const QUIET_PIN_RING_DARK = '#C4B9AA';
+
+export function isQuietFeature(): readonly unknown[] {
   return [
     'any',
-    ['==', ['get', 'mapTone'], 'quiet'],
-    ['==', ['get', 'mapTone'], 'massacre'],
-    ['==', ['get', 'sensitivityClass'], 'violence'],
+    ['match', ['coalesce', ['get', 'mapTone'], ''], [...QUIET_MAP_TONES], true, false],
+    ['==', ['coalesce', ['get', 'sensitivityClass'], ''], 'violence'],
   ] as const;
+}
+
+/**
+ * True when a map feature is harm-adjacent/quiet under P-04 (must never pulse or glow copper).
+ */
+export function isQuietMapFeature(
+  properties: { readonly mapTone?: unknown; readonly sensitivityClass?: unknown } | undefined,
+): boolean {
+  if (!properties) return false;
+  const tone =
+    typeof properties.mapTone === 'string' ? properties.mapTone.trim().toLowerCase() : '';
+  if (QUIET_MAP_TONE_SET.has(tone)) return true;
+  const sensitivity =
+    typeof properties.sensitivityClass === 'string'
+      ? properties.sensitivityClass.trim().toLowerCase()
+      : '';
+  return sensitivity === 'violence';
 }
 
 /**
@@ -150,7 +186,7 @@ export function nightGlowLayerStyle(plate: MapPlate): Record<string, unknown> {
  *  - Zoom ramp: 30% at portrait national zoom -> 55% at state zoom -> 100% at z12
  */
 export function precisionPinLayerStyle(plate: MapPlate): Record<string, unknown> {
-  const dotColor = ['case', isQuietFeature(), '#F7F3EE', plate.markInk];
+  const dotColor = ['case', isQuietFeature(), QUIET_PIN_PAPER, plate.markInk];
   return {
     circleRadius: byZoom(
       byMark(PIN_RADIUS_PX * MARK_SMALL_SCALE, RING_RADIUS_PX * MARK_SMALL_SCALE),
@@ -189,14 +225,18 @@ export function precisionPinLayerStyle(plate: MapPlate): Record<string, unknown>
  * Selected record mark (web `EXPLORE_SELECTED_POINT_LAYER_ID` parity):
  * grows 1.6x in its own shape — a site disc stays a solid disc with a crisp keyline,
  * and an area/city ring stays an open ring so selection never sharpens precision.
+ * Harm-adjacent/quiet records stay quiet paper-white (non-copper) per P-04 & Amendment 2026-12-23.
  */
 export function precisionSelectedLayerStyle(plate: MapPlate): Record<string, unknown> {
+  const selectedInk = ['case', isQuietFeature(), QUIET_PIN_PAPER, plate.markInk];
+  const quietDotRing = plate.scheme === 'dark' ? QUIET_PIN_RING_DARK : plate.markRing;
+  const selectedDotRing = ['case', isQuietFeature(), quietDotRing, plate.markRing];
   return {
     circleRadius: byMark(PIN_RADIUS_PX * SELECTED_SCALE, RING_RADIUS_PX * SELECTED_SCALE),
-    circleColor: byMark(plate.markInk, 'rgba(0,0,0,0)'),
+    circleColor: byMark(selectedInk, 'rgba(0,0,0,0)'),
     circleOpacity: 1,
     circleStrokeWidth: byMark(SELECTED_PIN_RING_PX, SELECTED_RING_STROKE_PX),
-    circleStrokeColor: byMark(plate.markRing, plate.markInk),
+    circleStrokeColor: byMark(selectedDotRing, selectedInk),
     circleStrokeOpacity: 1,
   };
 }

@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 
 import {
@@ -111,7 +111,7 @@ export function SavedScreen({ onOpenRoute }: SavedScreenProps) {
                 description="Bookmark any record or story while reading to keep it handy here."
                 action={{
                   label: 'Explore the archive',
-                  onPress: () => openRoute('/archive'),
+                  onPress: () => openRoute('/'),
                 }}
               />
             </View>
@@ -170,7 +170,7 @@ export function SavedScreen({ onOpenRoute }: SavedScreenProps) {
               description="Records and stories you open appear here so you can return to them."
               action={{
                 label: 'Explore the archive',
-                onPress: () => openRoute('/archive'),
+                onPress: () => openRoute('/'),
               }}
             />
           </View>

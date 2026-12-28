@@ -356,6 +356,77 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
     factId: 'BB-F-000021',
     effectiveYear: 2023,
   },
+  {
+    id: 'legal-adaa-1986',
+    slug: 'anti-drug-abuse-act-1986',
+    canonicalEntityId: 'ent_law_anti_drug_abuse_act_1986',
+    kind: 'federal-statute',
+    title: 'Anti-Drug Abuse Act of 1986',
+    jurisdictionId: 'us',
+    lawStatus: 'amended',
+    topics: ['criminal-justice', 'policing'],
+    citation: {
+      canonicalCitation:
+        'Pub. L. 99-570, 100 Stat. 3207 (Oct. 27, 1986) (codified as amended at 21 U.S.C. § 841(b)(1))',
+      licenseTag: 'public-domain',
+      archive: archive(
+        'https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf',
+        '1986-10-27:Pub. L. 99-570',
+      ),
+    },
+    externalIds: [
+      { source: 'congress-gov-v3', externalId: '99/pub/570' },
+      { source: 'us-code-olrc', externalId: 'title21/section841' },
+    ],
+    factId: 'BB-F-000022',
+    effectiveYear: 1986,
+  },
+  {
+    id: 'legal-fsa-2010',
+    slug: 'fair-sentencing-act-2010',
+    canonicalEntityId: 'ent_law_fair_sentencing_act_2010',
+    kind: 'federal-statute',
+    title: 'Fair Sentencing Act of 2010',
+    jurisdictionId: 'us',
+    lawStatus: 'in_force',
+    topics: ['criminal-justice'],
+    citation: {
+      canonicalCitation:
+        'Pub. L. 111-220, 124 Stat. 2372 (Aug. 3, 2010) (amending 21 U.S.C. §§ 841(b)(1), 844(a))',
+      licenseTag: 'public-domain',
+      archive: archive(
+        'https://www.govinfo.gov/content/pkg/STATUTE-124/pdf/STATUTE-124-Pg2372.pdf',
+        '2010-08-03:Pub. L. 111-220',
+      ),
+    },
+    externalIds: [
+      { source: 'congress-gov-v3', externalId: '111/pub/220' },
+      { source: 'us-code-olrc', externalId: 'title21/section841' },
+    ],
+    factId: 'BB-F-000023',
+    effectiveYear: 2010,
+  },
+  {
+    id: 'legal-first-step-2018',
+    slug: 'first-step-act-2018',
+    kind: 'federal-statute',
+    title: 'First Step Act of 2018',
+    jurisdictionId: 'us',
+    lawStatus: 'in_force',
+    topics: ['criminal-justice'],
+    citation: {
+      canonicalCitation:
+        'Pub. L. 115-391, 132 Stat. 5194 (Dec. 21, 2018) (Section 404 retroactive application of Pub. L. 111-220)',
+      licenseTag: 'public-domain',
+      archive: archive(
+        'https://www.govinfo.gov/content/pkg/STATUTE-132/pdf/STATUTE-132-Pg5194.pdf',
+        '2018-12-21:Pub. L. 115-391',
+      ),
+    },
+    externalIds: [{ source: 'congress-gov-v3', externalId: '115/pub/391' }],
+    factId: 'BB-F-000024',
+    effectiveYear: 2018,
+  },
 ];
 
 export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
@@ -993,6 +1064,136 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       },
     ),
   },
+  {
+    snapshotId: 'legal-adaa-1986',
+    explainer: explainer(
+      'The Anti-Drug Abuse Act of 1986, enacted October 27, 1986 (Pub. L. 99-570), created quantity-triggered federal mandatory minimum prison terms under 21 U.S.C. 841(b)(1) that punished crack cocaine 100 times more severely by weight than powder cocaine.',
+      [
+        'Five grams of a mixture containing cocaine base (crack, roughly the weight of two pennies) triggered the same 5-year mandatory federal prison floor with no parole as 500 grams (half a kilogram) of powder cocaine.',
+        'Fifty grams of crack triggered a 10-year mandatory federal prison floor, compared with 5,000 grams (5 kilograms) of powder cocaine.',
+        'The Anti-Drug Abuse Act of 1988 later added a 5-year mandatory minimum for simple possession of more than 5 grams of crack, the only federal simple-possession felony floor for a first drug offense.',
+      ],
+      [
+        'Crack cocaine (cocaine base) and powder cocaine (cocaine hydrochloride) are two forms of the same chemical drug, yet street-level crack enforcement concentrated heavily in Black urban neighborhoods.',
+        'In repeated reports to Congress (1995, 1997, 2002, and 2007), the U.S. Sentencing Commission found that the 100-to-1 ratio overstated the relative harm of crack and fell overwhelmingly on Black defendants.',
+        'Even in post-reform federal caseloads tracked by USSC Quick Facts (FY2016 to FY2025), Black defendants accounted for 73 to 83 percent of sentenced federal crack-trafficking cases.',
+      ],
+      [
+        {
+          label: 'U.S. Sentencing Commission crack and powder sentencing reports',
+          agencyUrl: 'https://www.ussc.gov/research/quick-facts',
+        },
+        {
+          label: 'Find a federal public defender office (Administrative Office of the U.S. Courts)',
+          agencyUrl: 'https://www.uscourts.gov/services-forms/defender-services',
+        },
+      ],
+      [
+        {
+          url: 'https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf',
+          label: 'Statutes at Large: 100 Stat. 3207 (GovInfo PDF)',
+          licenseTag: 'public-domain',
+        },
+        {
+          url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title21-section841&num=0&edition=prelim',
+          label: 'Office of the Law Revision Counsel: 21 U.S.C. 841',
+          licenseTag: 'public-domain',
+        },
+      ],
+      [{ term: 'mandatory minimum', wexUrl: 'https://www.law.cornell.edu/wex/mandatory_minimum' }],
+      {
+        standing:
+          'Congress amended the 5-gram and 50-gram crack thresholds in the Fair Sentencing Act of 2010 (raising them to 28 grams and 280 grams, an 18-to-1 weight ratio) and authorized retroactive resentencing in Section 404 of the First Step Act of 2018.',
+        today: [
+          'Federal law still punishes crack 18 times more severely by weight than powder cocaine under 21 U.S.C. 841(b)(1), leaving an ounce of crack (28 grams) subject to the same 5-year mandatory minimum as half a kilogram (500 grams) of powder.',
+        ],
+      },
+    ),
+  },
+  {
+    snapshotId: 'legal-fsa-2010',
+    explainer: explainer(
+      'The Fair Sentencing Act of 2010, enacted August 3, 2010 (Pub. L. 111-220), raised the federal 5-year and 10-year mandatory minimum weight thresholds for crack cocaine from 5 and 50 grams to 28 and 280 grams, narrowing the 1986 100-to-1 weight ratio against powder cocaine to roughly 18-to-1 and ending the 5-year mandatory minimum for simple crack possession.',
+      [
+        'Section 2 substituted 28 grams for 5 grams (5-year mandatory minimum) and 280 grams for 50 grams (10-year mandatory minimum) in 21 U.S.C. 841(b)(1), while leaving powder thresholds unchanged at 500 grams and 5,000 grams.',
+        'Section 3 eliminated the separate 5-year federal mandatory minimum for simple possession of crack cocaine under 21 U.S.C. 844(a).',
+        'As enacted in 2010, the lower thresholds applied prospectively (and, after Dorsey v. United States in 2012, to pre-Act conduct sentenced after August 3, 2010), leaving thousands already serving pre-2010 sentences outside relief until 2018.',
+      ],
+      [
+        'The statute reduced new federal crack mandatory-minimum filings, yet kept an 18-to-1 weight disparity for two forms of the same drug in a federal crack docket that remained more than three-quarters Black.',
+        'Because an ounce of crack (28 grams) still triggers the same 5-year floor as half a kilogram (500 grams) of powder, post-2014 unconditional average federal sentences for crack and powder appear close in months even while per-gram punishment stays 18 times steeper for crack.',
+        'Peer-reviewed federal docket analysis (Tuttle 2026, Review of Economic Studies) also documents increased bunching of recorded drug weights just above the new 280-gram 10-year trigger after 2010, concentrated among Black defendants.',
+      ],
+      [
+        {
+          label: 'U.S. Sentencing Commission Quick Facts on crack cocaine offenses',
+          agencyUrl: 'https://www.ussc.gov/research/quick-facts',
+        },
+        {
+          label: 'Office of the Pardon Attorney clemency and commutation information (DOJ)',
+          agencyUrl: 'https://www.justice.gov/pardon',
+        },
+      ],
+      [
+        {
+          url: 'https://www.govinfo.gov/content/pkg/STATUTE-124/pdf/STATUTE-124-Pg2372.pdf',
+          label: 'Statutes at Large: 124 Stat. 2372 (GovInfo PDF)',
+          licenseTag: 'public-domain',
+        },
+        {
+          url: 'https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title21-section841&num=0&edition=prelim',
+          label: 'Office of the Law Revision Counsel: 21 U.S.C. 841',
+          licenseTag: 'public-domain',
+        },
+      ],
+      undefined,
+      {
+        standing:
+          'The Fair Sentencing Act of 2010 remains in force, and Section 404 of the First Step Act of 2018 made its 28-gram and 280-gram thresholds retroactively available to people sentenced before August 3, 2010.',
+        today: [
+          'Proposals to equalize federal crack and powder weight thresholds at 1-to-1 (such as the EQUAL Act) have not been enacted into federal law, so the 28-gram and 280-gram triggers still govern federal prosecutions.',
+        ],
+      },
+    ),
+  },
+  {
+    snapshotId: 'legal-first-step-2018',
+    explainer: explainer(
+      'The First Step Act of 2018, enacted December 21, 2018 (Pub. L. 115-391), authorized federal courts under Section 404 to apply the Fair Sentencing Act of 2010 retroactively to people sentenced for crack cocaine offenses committed before August 3, 2010, while narrowing certain federal repeat-offender drug enhancements and expanding earned-time credits.',
+      [
+        'Section 404 allowed people serving pre-August 2010 federal crack sentences, along with prosecutors and Bureau of Prisons officials, to move for a reduced sentence as if the 2010 Fair Sentencing Act had been in effect when the offense occurred.',
+        'Title IV prospectively reduced mandatory minimums for certain prior drug felonies under 21 U.S.C. 841, broadened the federal drug safety valve for low-history defendants, and ended stacking of 18 U.S.C. 924(c) firearm counts within a single first prosecution.',
+        'The statute applies exclusively to the federal prison system, which held 12.5 percent of U.S. prisoners (and 11.9 percent of imprisoned Black Americans) at year-end 2023.',
+      ],
+      [
+        'According to U.S. Sentencing Commission First Step Act resentencing reports, more than 90 percent of people granted retroactive crack sentence reductions under Section 404 were Black, cutting average sentences by roughly six years for thousands of families.',
+        'In Concepcion v. United States, 597 U.S. 481 (2022), the Supreme Court held that district judges deciding Section 404 motions may consider intervening changes of law and post-sentencing rehabilitation.',
+        'Because state prisons hold 88.1 percent of imprisoned Black Americans (426,601 people in 2023 vs. 57,542 in federal custody), federal First Step Act relief could not reach the state felony codes and county charging practices driving most U.S. imprisonment.',
+      ],
+      [
+        {
+          label: 'U.S. Sentencing Commission First Step Act data reports',
+          agencyUrl: 'https://www.ussc.gov/topic/first-step-act',
+        },
+        {
+          label: 'Federal Bureau of Prisons First Step Act overview',
+          agencyUrl: 'https://www.bop.gov/inmates/fsa/overview.jsp',
+        },
+      ],
+      [
+        {
+          url: 'https://www.govinfo.gov/content/pkg/STATUTE-132/pdf/STATUTE-132-Pg5194.pdf',
+          label: 'Statutes at Large: 132 Stat. 5194 (GovInfo PDF)',
+          licenseTag: 'public-domain',
+        },
+      ],
+      undefined,
+      {
+        standing:
+          'The First Step Act of 2018 is in force across the federal court and Bureau of Prisons system. Its retroactive crack-resentencing window applies to pre-August 3, 2010 federal offenses not previously adjudicated or denied on the merits under Section 404(c).',
+      },
+    ),
+  },
 ];
 
 export const SEED_LEGAL_FACTS: readonly FactRecord[] = [
@@ -1101,11 +1302,38 @@ export const SEED_LEGAL_FACTS: readonly FactRecord[] = [
     'BB-F-000021',
     'sffa-v-harvard-2023-holding',
     'In Students for Fair Admissions v. Harvard (2023), the Supreme Court held that race-based affirmative action in college admissions violates the Equal Protection Clause.',
-    'SFFA v. Harvard — race-conscious admissions barred',
+    'SFFA v. Harvard: race-conscious admissions barred',
     'ent_seed_law_sffa_2023',
     '2023',
     'https://www.supremecourt.gov/opinions/22pdf/20-1199_hgdj.pdf',
     'legal_case',
+  ),
+  lawFact(
+    'BB-F-000022',
+    'anti-drug-abuse-act-1986-enacted',
+    'The Anti-Drug Abuse Act of 1986 (Pub. L. 99-570, 100 Stat. 3207) set 5-year and 10-year federal mandatory minimum prison terms at 5 and 50 grams of cocaine base (crack) versus 500 and 5,000 grams of powder cocaine.',
+    'Anti-Drug Abuse Act of 1986 (100-to-1 cocaine thresholds)',
+    'ent_law_anti_drug_abuse_act_1986',
+    '1986',
+    'https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf',
+  ),
+  lawFact(
+    'BB-F-000023',
+    'fair-sentencing-act-2010-enacted',
+    'The Fair Sentencing Act of 2010 (Pub. L. 111-220, 124 Stat. 2372) raised federal crack-cocaine mandatory-minimum thresholds to 28 and 280 grams (roughly 18-to-1 against powder) and repealed the 5-year mandatory minimum for simple crack possession.',
+    'Fair Sentencing Act of 2010 (18-to-1 cocaine thresholds)',
+    'ent_law_fair_sentencing_act_2010',
+    '2010',
+    'https://www.govinfo.gov/content/pkg/STATUTE-124/pdf/STATUTE-124-Pg2372.pdf',
+  ),
+  lawFact(
+    'BB-F-000024',
+    'first-step-act-2018-enacted',
+    'Section 404 of the First Step Act of 2018 (Pub. L. 115-391, 132 Stat. 5194) authorized federal courts to apply the Fair Sentencing Act of 2010 retroactively to pre-August 3, 2010 crack-cocaine sentences.',
+    'First Step Act of 2018 (Section 404 crack retroactivity)',
+    'ent_seed_law_first_step_2018',
+    '2018',
+    'https://www.govinfo.gov/content/pkg/STATUTE-132/pdf/STATUTE-132-Pg5194.pdf',
   ),
 ];
 

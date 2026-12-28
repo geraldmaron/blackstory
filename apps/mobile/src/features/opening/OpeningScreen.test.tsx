@@ -191,7 +191,7 @@ describe('OpeningScreen', () => {
     expect(onOpenRecord).toHaveBeenCalledWith('ent-hayti');
   });
 
-  it('offers 1-tap Use my location on Scene 4 and opens /archive with an in-memory anchor on grant', async () => {
+  it('offers 1-tap Use my location on Scene 4 and opens / with an in-memory anchor on grant', async () => {
     jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce({
       status: Location.PermissionStatus.GRANTED,
       granted: true,
@@ -242,7 +242,7 @@ describe('OpeningScreen', () => {
     }
 
     await fireEvent.press(getByTestId('opening-use-location'));
-    await waitFor(() => expect(onOpenRoute).toHaveBeenCalledWith('/archive'));
+    await waitFor(() => expect(onOpenRoute).toHaveBeenCalledWith('/'));
     expect(getSpatialState().anchor?.label).toBe('Durham, NC');
   });
 
@@ -273,7 +273,7 @@ describe('OpeningScreen', () => {
     expect(onOpenRoute).not.toHaveBeenCalled();
   });
 
-  it('includes the Inventions & Models destination row on Scene 6', async () => {
+  it('includes the Explore and Inventions & Models destination rows on Scene 6', async () => {
     const onOpenRoute = jest.fn();
     const { getByTestId, getByText } = await render(
       <OpeningScreen
@@ -287,6 +287,10 @@ describe('OpeningScreen', () => {
     for (let step = 0; step < 5; step += 1) {
       await fireEvent.press(getByTestId('opening-next'));
     }
+
+    expect(getByText('Every record: on the map, in a list or along time.')).toBeTruthy();
+    await fireEvent.press(getByText('Explore'));
+    expect(onOpenRoute).toHaveBeenCalledWith('/');
 
     expect(
       getByText('Interactive patent models and spatial plates built from primary filings.'),

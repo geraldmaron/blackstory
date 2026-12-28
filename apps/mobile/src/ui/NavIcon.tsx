@@ -8,7 +8,7 @@
  * the same ids to its own glyphs, so the two surfaces cannot end up drawing different pictures
  * for one idea.
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Platform, StyleSheet, View } from 'react-native';
 

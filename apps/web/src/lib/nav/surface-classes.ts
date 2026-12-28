@@ -38,8 +38,7 @@ const SURFACE_CLASS_BY_PATH: ReadonlyMap<string, SurfaceClass> = new Map([
 
   // Reading: one scrolling column. The Archive is one too in both views.
   ['/archive', 'reading'],
-  // The Archive's 4a addresses. Their pages stay so that switching the phase 4b redirects off
-  // brings them back (`lib/redirects/archive-redirects.mjs`); see `UNLISTED_PATHS`.
+  // Legacy Archive addresses kept off every menu/footer/sitemap (`UNLISTED_PATHS`).
   ['/explore', 'reading'],
   ['/records', 'reading'],
   ['/presidents', 'reading'],
@@ -85,10 +84,8 @@ const SURFACE_CLASS_PREFIXES: readonly (readonly [string, SurfaceClass])[] = [
   ['/near', 'reading'],
   ['/stories/', 'reading'],
   ['/authors/', 'reading'],
-  ['/topics/', 'reading'],
   ['/presidents/', 'reading'],
   ['/data/', 'reading'],
-  ['/lives/', 'reading'],
   ['/place/', 'record'],
   ['/invention/', 'record'],
   ['/entity/', 'record'],

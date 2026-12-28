@@ -4,6 +4,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
+import { CACHE_SCHEMA_VERSION, clearCache, createMemoryStore, runMigrations } from '@/data';
 import { __resetAppRuntimeForTests, type AppRuntime } from '@/runtime/create-app-runtime';
 
 import {
@@ -22,16 +23,32 @@ import {
 
 function makeStore(initial?: Record<string, string>): {
   store: ReaderLibraryStore;
+  userState: Map<string, string>;
   meta: Map<string, string>;
+  getUserState: jest.Mock<Promise<string | undefined>, [string]>;
+  setUserState: jest.Mock<Promise<void>, [string, string]>;
   getMeta: jest.Mock<Promise<string | undefined>, [string]>;
   setMeta: jest.Mock<Promise<void>, [string, string]>;
 } {
-  const meta = new Map<string, string>(Object.entries(initial ?? {}));
+  const userState = new Map<string, string>(Object.entries(initial ?? {}));
+  const meta = new Map<string, string>();
+  const getUserState = jest.fn(async (key: string) => userState.get(key));
+  const setUserState = jest.fn(async (key: string, value: string) => {
+    userState.set(key, value);
+  });
   const getMeta = jest.fn(async (key: string) => meta.get(key));
   const setMeta = jest.fn(async (key: string, value: string) => {
     meta.set(key, value);
   });
-  return { store: { getMeta, setMeta }, meta, getMeta, setMeta };
+  return {
+    store: { getUserState, setUserState, getMeta, setMeta },
+    userState,
+    meta,
+    getUserState,
+    setUserState,
+    getMeta,
+    setMeta,
+  };
 }
 
 function LibraryProbe() {
@@ -198,7 +215,7 @@ describe('ReaderLibraryProvider', () => {
         viewedAt: 2000,
       },
     ];
-    const { store, getMeta } = makeStore({
+    const { store, getUserState } = makeStore({
       [READER_SAVED_KEY]: JSON.stringify(initialSaved),
       [READER_RECENT_KEY]: JSON.stringify(initialRecent),
     });
@@ -214,12 +231,12 @@ describe('ReaderLibraryProvider', () => {
       expect(getByTestId('recent-count').props.children).toBe('1');
       expect(getByTestId('is-e1-saved').props.children).toBe('yes');
     });
-    expect(getMeta).toHaveBeenCalledWith(READER_SAVED_KEY);
-    expect(getMeta).toHaveBeenCalledWith(READER_RECENT_KEY);
+    expect(getUserState).toHaveBeenCalledWith(READER_SAVED_KEY);
+    expect(getUserState).toHaveBeenCalledWith(READER_RECENT_KEY);
   });
 
   it('toggles saved, removes saved, records recent with deduplication, and clears recent', async () => {
-    const { store, setMeta } = makeStore();
+    const { store, setUserState } = makeStore();
 
     const { getByTestId } = await render(
       <ReaderLibraryProvider store={store}>
@@ -253,8 +270,8 @@ describe('ReaderLibraryProvider', () => {
     expect(getByTestId('recent-count').props.children).toBe('0');
 
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(READER_SAVED_KEY, '[]');
-      expect(setMeta).toHaveBeenCalledWith(READER_RECENT_KEY, '[]');
+      expect(setUserState).toHaveBeenCalledWith(READER_SAVED_KEY, '[]');
+      expect(setUserState).toHaveBeenCalledWith(READER_RECENT_KEY, '[]');
     });
   });
 
@@ -263,12 +280,12 @@ describe('ReaderLibraryProvider', () => {
     const savedPromise = new Promise<string | undefined>((resolve) => {
       resolveSaved = resolve;
     });
-    const setMeta = jest.fn(async () => {});
+    const setUserState = jest.fn(async () => {});
     const store: ReaderLibraryStore = {
-      getMeta: jest.fn((key: string) =>
+      getUserState: jest.fn((key: string) =>
         key === READER_SAVED_KEY ? savedPromise : Promise.resolve(undefined),
       ),
-      setMeta,
+      setUserState,
     };
 
     const { getByTestId } = await render(
@@ -295,9 +312,62 @@ describe('ReaderLibraryProvider', () => {
     );
 
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(READER_SAVED_KEY, expect.stringContaining('"e1"'));
+      expect(setUserState).toHaveBeenCalledWith(READER_SAVED_KEY, expect.stringContaining('"e1"'));
     });
     expect(getByTestId('saved-ids').props.children).toBe('entity:e1');
+  });
+
+  it('falls back once to legacy cache_meta bookmarks and promotes them into user_state', async () => {
+    const store = createMemoryStore();
+    await runMigrations(store, CACHE_SCHEMA_VERSION);
+    await store.setMeta(
+      READER_SAVED_KEY,
+      JSON.stringify([
+        { id: 'e1', kind: 'entity', title: 'Bethel AME Church', route: '/entity/e1', savedAt: 10 },
+      ]),
+    );
+
+    const { getByTestId } = await render(
+      <ReaderLibraryProvider store={store}>
+        <LibraryProbe />
+      </ReaderLibraryProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('is-e1-saved').props.children).toBe('yes');
+    });
+    expect(await store.getUserState(READER_SAVED_KEY)).toContain('"Bethel AME Church"');
+  });
+
+  it('preserves saved bookmarks across CACHE_SCHEMA_VERSION bumps and clearCache()', async () => {
+    const store = createMemoryStore();
+    await runMigrations(store, CACHE_SCHEMA_VERSION);
+
+    const first = await render(
+      <ReaderLibraryProvider store={store}>
+        <LibraryProbe />
+      </ReaderLibraryProvider>,
+    );
+
+    await fireEvent.press(first.getByTestId('toggle-e1'));
+    await waitFor(async () => {
+      expect(await store.getUserState(READER_SAVED_KEY)).toContain('"e1"');
+    });
+    first.unmount();
+
+    await runMigrations(store, CACHE_SCHEMA_VERSION + 1);
+    await clearCache(store);
+
+    const afterReset = await render(
+      <ReaderLibraryProvider store={store}>
+        <LibraryProbe />
+      </ReaderLibraryProvider>,
+    );
+
+    await waitFor(() => {
+      expect(afterReset.getByTestId('is-e1-saved').props.children).toBe('yes');
+      expect(afterReset.getByTestId('saved-ids').props.children).toBe('entity:e1');
+    });
   });
 
   it('hydrates from getAppRuntime when no store prop is provided', async () => {

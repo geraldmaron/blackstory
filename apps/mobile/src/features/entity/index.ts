@@ -2,7 +2,7 @@
  * Public surface of the entity detail feature (MOB-014). The route
  * (`src/app/entity/[id].tsx`) imports ONLY from this barrel.
  */
-export { EntityDetailScreen, type EntityDetailScreenProps } from './EntityDetailScreen';
+export { PocketRecordScreen, type PocketRecordScreenProps } from './PocketRecordScreen';
 export { EntitySessionNav, type EntitySessionNavProps } from './EntitySessionNav';
 export { EntitySessionNavHost, type EntitySessionNavHostProps } from './EntitySessionNavHost';
 export {

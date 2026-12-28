@@ -106,7 +106,6 @@ describe('shell wordmark', () => {
 
 describe('horizontal overflow guards', () => {
   const baseCss = readFileSync(join(here, '../../../../packages/ui/src/styles/base.css'), 'utf8');
-  const mapSurfacesCss = readFileSync(join(here, 'explore/explore.css'), 'utf8');
 
   it('clips document sideways overflow without clipping the shell or orphaning overflow-y', () => {
     assert.match(baseCss, /html\s*\{[^}]*overflow-x:\s*clip/s);
@@ -121,10 +120,8 @@ describe('horizontal overflow guards', () => {
       join(here, '../components/map-experience/explore-column.css'),
       'utf8',
     );
-    for (const source of [mapSurfacesCss, columnCss]) {
-      assert.doesNotMatch(source, /calc\(\s*100vw/);
-      assert.doesNotMatch(source, /min\(\s*\d+vw/);
-    }
+    assert.doesNotMatch(columnCss, /calc\(\s*100vw/);
+    assert.doesNotMatch(columnCss, /min\(\s*\d+vw/);
     // The column and the histogram dock are inset from the viewport edges, never sized to it.
     // Both float one gutter in from the edges.
     assert.match(
@@ -147,14 +144,12 @@ describe('horizontal overflow guards', () => {
   it('Explore chrome never blurs: the column, dock and controls are solid sheets (DESIGN.md 7.4)', () => {
     const mapCss = (file: string) =>
       readFileSync(join(here, '../components/map-experience', file), 'utf8');
-    const atlasCss = readFileSync(join(here, 'explore/explore.css'), 'utf8');
     for (const [name, source] of [
       ['column', mapCss('explore-column.css')],
       ['controls', mapCss('map-controls.css')],
       ['list', mapCss('explore-record-list.css')],
       ['inspector', mapCss('record-inspector.css')],
       ['histogram', mapCss('decade-brush.css')],
-      ['atlas', atlasCss],
     ] as const) {
       assert.doesNotMatch(source, /backdrop-filter/, `${name} must not blur`);
       assert.doesNotMatch(source, /box-shadow:\s*0\s+\d+px/, `${name} must not elevate`);
@@ -205,8 +200,6 @@ describe('maker credit theme marks', () => {
 });
 
 describe('the plate is styled globally, not from the route group', () => {
-  const mapSurfacesCss = readFileSync(join(here, 'explore/explore.css'), 'utf8');
-
   it('styles the plate from the sheet the root layout loads on every route', () => {
     // The provider was hoisted to the root shell, so `.ds-map-stage` renders as a sibling of
     // `.ds-shell`, not a descendant of the group's `.ds-map-surface`. Every plate rule left in
@@ -214,7 +207,6 @@ describe('the plate is styled globally, not from the route group', () => {
     assert.match(shellCss, /\.ds-map-stage\s*\{[^}]*position:\s*fixed/s);
     assert.match(shellCss, /\.ds-map-stage\s*\{[^}]*isolation:\s*isolate/s);
     assert.match(shellCss, /\.ds-map-stage__canvas\s*\{/);
-    assert.doesNotMatch(mapSurfacesCss, /\.ds-map-stage\b/);
   });
 
   it('covers the plate on every surface class but the Instrument', () => {

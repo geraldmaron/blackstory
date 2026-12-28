@@ -21,8 +21,8 @@ import {
   faArrowRight,
   faBookOpen,
   faBoxArchive,
-  faBuildingColumns,
   faCalendarDay,
+  faChartColumn,
   faClockRotateLeft,
   faCompass,
   faLandmark,
@@ -356,19 +356,23 @@ export default async function HomePage() {
                     className="ds-night-ico"
                     aria-hidden="true"
                   />
-                  <span>Archive</span>
+                  <span>Explore</span>
                 </Link>
-                <Link className="ds-night-door" href="/stories">
-                  <FontAwesomeIcon icon={faBookOpen} className="ds-night-ico" aria-hidden="true" />
-                  <span>Reading</span>
+                <Link className="ds-night-door" href="/law">
+                  <FontAwesomeIcon icon={faScroll} className="ds-night-ico" aria-hidden="true" />
+                  <span>Law</span>
                 </Link>
-                <Link className="ds-night-door" href="/presidents">
+                <Link className="ds-night-door" href="/data">
                   <FontAwesomeIcon
-                    icon={faBuildingColumns}
+                    icon={faChartColumn}
                     className="ds-night-ico"
                     aria-hidden="true"
                   />
-                  <span>Presidents</span>
+                  <span>Data</span>
+                </Link>
+                <Link className="ds-night-door" href="/stories">
+                  <FontAwesomeIcon icon={faBookOpen} className="ds-night-ico" aria-hidden="true" />
+                  <span>Read</span>
                 </Link>
                 <Link className="ds-night-door ds-night-door--quiet" href="/memorial">
                   <span>Memorial</span>
@@ -482,21 +486,25 @@ export default async function HomePage() {
                   className="ds-night-doors ds-night-doors--compact"
                   aria-label="Continue exploring"
                 >
+                  <Link className="ds-night-door" href="/law">
+                    <FontAwesomeIcon icon={faScroll} className="ds-night-ico" aria-hidden="true" />
+                    <span>Law</span>
+                  </Link>
+                  <Link className="ds-night-door" href="/data">
+                    <FontAwesomeIcon
+                      icon={faChartColumn}
+                      className="ds-night-ico"
+                      aria-hidden="true"
+                    />
+                    <span>Data</span>
+                  </Link>
                   <Link className="ds-night-door" href="/stories">
                     <FontAwesomeIcon
                       icon={faBookOpen}
                       className="ds-night-ico"
                       aria-hidden="true"
                     />
-                    <span>Reading</span>
-                  </Link>
-                  <Link className="ds-night-door" href="/presidents">
-                    <FontAwesomeIcon
-                      icon={faBuildingColumns}
-                      className="ds-night-ico"
-                      aria-hidden="true"
-                    />
-                    <span>Presidents</span>
+                    <span>Read</span>
                   </Link>
                   <Link className="ds-night-door ds-night-door--quiet" href="/memorial">
                     <span>Memorial</span>

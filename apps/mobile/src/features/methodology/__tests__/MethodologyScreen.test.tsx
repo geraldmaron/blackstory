@@ -66,12 +66,12 @@ describe('MethodologyScreen', () => {
     expect(getByText(MAP_PRECISION_PRIVACY_NOTE)).toBeTruthy();
   });
 
-  it('renders plain-language evidence grade definitions with RecordMeter', async () => {
+  it('renders canonical Grade A/B/C/Not graded definitions with RecordMeter', async () => {
     const { getByTestId, getByText } = await render(<MethodologyScreen />);
 
-    expect(getByText('Well evidenced')).toBeTruthy();
-    expect(getByText('Partly evidenced')).toBeTruthy();
-    expect(getByText('Thinly evidenced')).toBeTruthy();
+    expect(getByText('Grade A')).toBeTruthy();
+    expect(getByText('Grade B')).toBeTruthy();
+    expect(getByText('Grade C')).toBeTruthy();
     expect(getByText('Not graded')).toBeTruthy();
 
     expect(getByTestId('methodology-grade-meter-high')).toBeTruthy();

@@ -17,7 +17,7 @@
   /* 960 x 500, the viewBox of apps/web/public/geo/us-locator.svg. */
   aspect-ratio: 960 / 500;
   border: var(--ds-border-width) solid var(--ds-rule);
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
   background: var(--ds-first-paint-ground);
   overflow: hidden;
 }
@@ -224,4 +224,10 @@
 
 .footprint__kind-share {
   color: var(--ds-ink-subtle);
+}
+
+@media (max-width: 48rem) {
+  .footprint__chip-link {
+    min-height: 2.75rem;
+  }
 }

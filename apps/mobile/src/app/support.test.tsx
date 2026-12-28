@@ -1,12 +1,23 @@
 /**
- * Unit tests for native `/support` action screen.
+ * Unit tests for native `/support` web-handoff, direct email, copy, and reference links.
  */
+import * as Clipboard from 'expo-clipboard';
+import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
-import SupportPageScreen from './support';
-
 const mockPush = jest.fn();
+
+jest.mock('expo-web-browser', () => ({
+  openBrowserAsync: jest.fn(),
+  WebBrowserPresentationStyle: {
+    PAGE_SHEET: 'pageSheet',
+  },
+}));
+
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: jest.fn(),
+}));
 
 jest.mock('expo-router', () => ({
   router: {
@@ -31,46 +42,82 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
+// eslint-disable-next-line import/first
+import SupportPageScreen from './support';
+
+const mockOpenBrowserAsync = WebBrowser.openBrowserAsync as jest.Mock;
+const mockSetStringAsync = Clipboard.setStringAsync as jest.Mock;
+
 describe('SupportPageScreen', () => {
+  const originalFetch = global.fetch;
+  let mockFetch: jest.Mock;
+
   beforeEach(() => {
     mockPush.mockClear();
+    mockOpenBrowserAsync.mockReset();
+    mockOpenBrowserAsync.mockResolvedValue({ type: 'dismiss' });
+    mockSetStringAsync.mockReset();
+    mockSetStringAsync.mockResolvedValue(true);
+    mockFetch = jest.fn();
+    global.fetch = mockFetch as unknown as typeof fetch;
   });
 
-  it('renders primary correction action, direct @blackstory.app contacts, and existing answer routes', async () => {
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('hands off contact form to blackstory.app/support and never calls /support/api', async () => {
+    const { getByText, queryByTestId } = await render(<SupportPageScreen />);
+
+    expect(getByText('How to get an answer')).toBeTruthy();
+    expect(queryByTestId('support-message-input')).toBeNull();
+    expect(queryByTestId('support-send-button')).toBeNull();
+
+    await fireEvent.press(getByText('Open contact form on blackstory.app'));
+    expect(mockOpenBrowserAsync).toHaveBeenCalledWith('https://blackstory.app/support', {
+      presentationStyle: 'pageSheet',
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('supports 1-tap Copy email and mailto for gerald@blackstory.app', async () => {
     const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined);
     const { getByText, getByTestId } = await render(<SupportPageScreen />);
 
-    expect(getByText('How to get an answer')).toBeTruthy();
-    expect(getByText('Something in a record is wrong')).toBeTruthy();
-    expect(getByText('Reach Gerald directly')).toBeTruthy();
-    expect(getByTestId('support-contacts-plate')).toBeTruthy();
+    expect(getByTestId('support-email-card')).toBeTruthy();
+    expect(getByText('gerald@blackstory.app')).toBeTruthy();
+
+    await fireEvent.press(getByText('Copy email'));
+    expect(mockSetStringAsync).toHaveBeenCalledWith('gerald@blackstory.app');
+    expect(getByText('Copied')).toBeTruthy();
+
+    await fireEvent.press(getByText('Email Gerald'));
+    expect(openUrlSpy).toHaveBeenCalledWith('mailto:gerald@blackstory.app');
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    openUrlSpy.mockRestore();
+  });
+
+  it('routes to corrections and all reference pages including Terms', async () => {
+    const { getByText, getByTestId } = await render(<SupportPageScreen />);
+
     expect(getByTestId('support-answers-plate')).toBeTruthy();
 
     await fireEvent.press(getByText('Report a correction'));
     expect(mockPush).toHaveBeenCalledWith('/corrections/submit');
-
-    await fireEvent.press(getByText('Email Gerald'));
-    expect(openUrlSpy).toHaveBeenCalledWith('mailto:gerald@blackstory.app');
-
-    openUrlSpy.mockResolvedValueOnce(undefined);
-    await fireEvent.press(getByText('Corrections & takedowns'));
-    expect(openUrlSpy).toHaveBeenCalledWith('mailto:corrections@blackstory.app');
-
-    openUrlSpy.mockResolvedValueOnce(undefined);
-    await fireEvent.press(getByText('App support & privacy'));
-    expect(openUrlSpy).toHaveBeenCalledWith('mailto:support@blackstory.app');
 
     for (const [label, route] of [
       ['Methodology', '/methodology'],
       ['Errata', '/errata'],
       ['Questions', '/faq'],
       ['Privacy', '/privacy'],
+      ['Terms of service', '/terms'],
       ['About', '/about'],
     ] as const) {
       await fireEvent.press(getByText(label));
       expect(mockPush).toHaveBeenCalledWith(route);
     }
 
-    openUrlSpy.mockRestore();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

@@ -29,10 +29,14 @@ describe('formatDataValue', () => {
     expect(formatDataValue(60, 'months')).toBe('60 mo');
   });
 
-  it('formats years and per-1,000 rates with at most one decimal', () => {
+  it('formats years, per-1,000, ratio, and count units', () => {
     expect(formatDataValue(74.8, 'years')).toBe('74.8 years');
     expect(formatDataValue(10.5, 'per_1k')).toBe('10.5 per 1,000');
     expect(formatDataValue(195.2, 'per_1k')).toBe('195.2 per 1,000');
+    expect(formatDataValue(56.3, 'ratio')).toBe('56.3x');
+    expect(formatDataValue(925_708, 'count')).toBe('925,708');
+    expect(formatStripValue(925_708, 'count')).toBe('926k');
+    expect(formatStripValue(71, 'count')).toBe('71');
   });
 });
 
@@ -104,5 +108,32 @@ describe('getDataPageModel', () => {
     }
     const before = points.map((point) => point.values.before!);
     expect(before).toEqual([...before].sort((a, b) => a - b));
+  });
+
+  it('includes all v5 reconciled national series and frozen relational evidence exhibits', () => {
+    const model = getDataPageModel();
+    const b = model.indicators;
+    expect(b.bundleSchemaVersion).toBe(2);
+    expect(b.highSchoolCompletion.points.at(-1)?.values.black).toBe(91.3);
+    expect(b.bachelorsAttainment.points.at(-1)?.values.black).toBe(29.0);
+    expect(b.maternalMortality.points.at(-1)?.values.black).toBe(50.3);
+    expect(b.blackFarmOperators.points.at(-1)?.values.black).toBe(41_807);
+    expect(b.blackMembersOfCongress.points.at(-1)?.values.total).toBe(71);
+    expect(b.hmdaDenialRates.points.at(-1)?.values.black).toBe(17.1);
+    expect(b.wealthTrend.tablePoints).toHaveLength(13);
+    expect(b.wealthRatioLongArc.points[0]?.values.ratio).toBe(56.3);
+
+    const { greatMigration, cocaineSentencing } = model.exhibits;
+    expect(greatMigration.schemaVersion).toBe('evidence.exhibit.v5');
+    expect(greatMigration.contentHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(greatMigration.payload.confederateStockParadox.grewCount1910To1960).toBe(7);
+    expect(greatMigration.payload.confederateStockParadox.totalConfederateStates).toBe(11);
+
+    expect(cocaineSentencing.schemaVersion).toBe('evidence.exhibit.v5');
+    expect(cocaineSentencing.contentHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(cocaineSentencing.payload.custodyHeadcountShares.at(-1)?.stateBlack).toBe(426_601);
+    expect(
+      cocaineSentencing.payload.custodyHeadcountShares.at(-1)?.stateShareOfBlackPrisonersPct,
+    ).toBe(88.11);
   });
 });

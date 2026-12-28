@@ -441,15 +441,12 @@ const CONTENTS: readonly {
   readonly line: string;
 }[] = [
   {
-    title: 'Archive',
-    route: '/archive',
+    title: semanticDestinationById('archive')?.label ?? 'Explore',
+    route: '/',
     icon: 'explore',
-    line: [
-      semanticDestinationById('explore')?.description,
-      semanticDestinationById('records')?.description,
-    ]
-      .filter(Boolean)
-      .join(' '),
+    line:
+      semanticDestinationById('archive')?.description ??
+      'Every record: on the map, in a list or along time.',
   },
   ...(['stories', 'data', 'memorial'] as const).map((id) => {
     const destination = semanticDestinationById(id)!;
@@ -536,7 +533,7 @@ export function OpeningScreen({
         <OpeningFilmPlayer
           onSkip={onDone}
           onSwitchToScenes={() => setMode('scenes')}
-          onOpenNearbyArchive={() => onOpenRoute('/archive')}
+          onOpenNearbyArchive={() => onOpenRoute('/')}
           onFinished={onReachedEnd}
           onPlaybackError={() => {
             setFilmFailed(true);
@@ -696,7 +693,7 @@ export function OpeningScreen({
                     <TownSlip
                       transport={deps?.transport}
                       onOpenRecord={onOpenRecord}
-                      onOpenNearbyArchive={() => onOpenRoute('/archive')}
+                      onOpenNearbyArchive={() => onOpenRoute('/')}
                     />
                   ) : null}
                 </>

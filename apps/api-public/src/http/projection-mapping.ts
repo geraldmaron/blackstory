@@ -13,7 +13,7 @@ import {
   type EntityV1,
 } from '@repo/public-contracts/v1/entity';
 import type { ClaimV1 } from '@repo/public-contracts/v1/claim';
-import type { PublicClaimProjectionDoc, PublicEntityProjectionDoc } from '@repo/ops-data';
+import type { PublicClaimProjectionDoc, PublicEntityProjectionDoc } from '@repo/schemas';
 
 /** Bounds entity-collection fallback reads when no `publicSearchIndex` rows exist for the active
  * release (a safety net, not the primary search path). Index-backed search uses the
@@ -136,12 +136,26 @@ export function mapProjectionToEntityV1(
         }
       : undefined;
 
+  const resolvedStatus =
+    projection.status ?? (projection.kind === 'person' ? projection.livingStatus : undefined);
+  const notabilityBasis =
+    projection.notabilityBasis && projection.notabilityBasis.length > 0
+      ? projection.notabilityBasis.slice(0, 100).map((entry) => ({
+          criterion: entry.criterion,
+          note: entry.note.slice(0, 2000),
+          evidenceIds: entry.evidenceIds.slice(0, 500),
+        }))
+      : undefined;
+
   const candidate: EntityV1 = {
     id: projection.id,
     kind: projection.kind as EntityV1['kind'],
     displayName: projection.displayName,
     summary: projection.summary,
     topicTags: projection.topicTags ?? [],
+    ...(projection.topicIds && projection.topicIds.length > 0
+      ? { topicIds: [...projection.topicIds] }
+      : {}),
     jurisdictionLabel: resolveJurisdictionLabel(projection),
     locationPrecision: mapLocationPrecision(location?.precision),
     locationLabel: projection.locationLabel ?? projection.displayName,
@@ -166,11 +180,12 @@ export function mapProjectionToEntityV1(
       generatedAt: projection.generatedAt ?? '',
       recordUpdatedAt: projection.recordUpdatedAt ?? '',
     },
-    ...(projection.status !== undefined ? { status: projection.status } : {}),
+    ...(resolvedStatus !== undefined ? { status: resolvedStatus } : {}),
     ...(projection.eraBuckets !== undefined ? { eraBuckets: [...projection.eraBuckets] } : {}),
     ...(projection.notabilityLabels !== undefined
       ? { notabilityLabels: [...projection.notabilityLabels] }
       : {}),
+    ...(notabilityBasis !== undefined ? { notabilityBasis } : {}),
     ...(projection.sensitivityClass !== undefined
       ? { sensitivityClass: projection.sensitivityClass }
       : {}),

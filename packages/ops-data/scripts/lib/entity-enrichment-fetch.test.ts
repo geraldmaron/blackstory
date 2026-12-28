@@ -113,6 +113,11 @@ test('a finished draft is checked against the whole page, not the drafting windo
   const [page] = wholeEvidence([row('long', 'tier2', 60_000), row('empty', 'tier2', 0)]);
   assert.equal(page?.text.length, 60_000);
   assert.equal(wholeEvidence([row('empty', 'tier2', 0)]).length, 0);
+  const blog = {
+    ...row('blog', 'tier2', 500),
+    source_url: 'https://random-unknown-blog.example/x',
+  };
+  assert.equal(wholeEvidence([blog]).length, 0);
 });
 
 test('drafting evidence drops Wikipedia and unrecognized hosts but keeps a citable one', () => {

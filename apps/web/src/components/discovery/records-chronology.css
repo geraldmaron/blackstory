@@ -99,7 +99,7 @@
 }
 
 .ds-records-timeline__year .ds-numeral {
-  font-size: clamp(2.75rem, 1rem + 4vw, 4.5rem);
+  font-size: var(--ds-text-numeral);
 }
 
 /* A decade with three records or fewer gets a smaller mark and less air, so the sparse early
@@ -167,7 +167,7 @@
 }
 
 .ds-records .ds-records-timeline__year .ds-numeral {
-  font-size: clamp(1.75rem, 2.2vw, 2.25rem);
+  font-size: var(--ds-text-display-3);
 }
 
 .ds-records .ds-records-timeline__total {

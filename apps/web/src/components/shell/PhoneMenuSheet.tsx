@@ -1,7 +1,8 @@
 /**
- * The phone's menu sheet: the same sections as the desktop menu, full width, in a native modal
- * `<dialog>` (the UI kit has no sheet primitive). The browser moves focus in on `showModal()`,
- * traps it and closes on Escape; this adds the scroll lock and the return of focus.
+ * The phone's menu sheet: the four pillars plus quiet standalone Memorial, followed by the
+ * supporting About and Take part sections and policy links, in a native modal `<dialog>`.
+ * The browser moves focus in on `showModal()`, traps it and closes on Escape; this adds the
+ * scroll lock and the return of focus.
  */
 'use client';
 
@@ -12,7 +13,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { BRAND_ASSETS } from '@repo/config';
 import { ShellWordmark } from '@repo/ui';
-import { NAV_SECTIONS } from '../../lib/nav/destination-registry';
+import {
+  NAV_SECTIONS,
+  phoneSupportingColumns,
+  policyLinks,
+} from '../../lib/nav/destination-registry';
 import { LocateGlyph, NearLink } from '../night/NearLink';
 import { DestinationIcon } from '../patterns/DestinationIcon';
 
@@ -34,6 +39,8 @@ export function PhoneMenuSheet({
 }: PhoneMenuSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname() || '/';
+  const supportingColumns = phoneSupportingColumns();
+  const policies = policyLinks();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -112,6 +119,7 @@ export function PhoneMenuSheet({
                   aria-current={pathname === section.href ? 'page' : undefined}
                   onClick={onClose}
                 >
+                  {section.id === 'memorial' ? null : <DestinationIcon id={section.icon} />}
                   {section.label}
                 </Link>
               </div>
@@ -126,7 +134,7 @@ export function PhoneMenuSheet({
                 </h2>
                 <ul className="ds-menu-sheet__list">
                   {section.items.map((link) => {
-                    const targetPath = link.href.split('?')[0]?.split('#')[0];
+                    const targetPath = link.href.split('?')[0];
                     const active = pathname === targetPath;
                     return (
                       <li key={link.href}>
@@ -147,16 +155,49 @@ export function PhoneMenuSheet({
               </section>
             ),
           )}
+          {supportingColumns.map((column) => {
+            const headingId = `sheet-support-${column.title.toLowerCase().replace(/\s+/g, '-')}`;
+            return (
+              <section
+                key={column.title}
+                className="ds-menu-sheet__group"
+                aria-labelledby={headingId}
+              >
+                <h2 className="ds-menu-sheet__heading" id={headingId}>
+                  {column.title}
+                </h2>
+                <ul className="ds-menu-sheet__list">
+                  {column.items.map((link) => {
+                    const targetPath = link.href.split('?')[0];
+                    const active = pathname === targetPath;
+                    return (
+                      <li key={link.href}>
+                        <Link
+                          prefetch={false}
+                          className="ds-menu-sheet__link"
+                          href={link.href}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={onClose}
+                        >
+                          <DestinationIcon id={link.icon} />
+                          {link.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </nav>
 
         <footer className="ds-menu-sheet__foot">
           <div className="ds-menu-sheet__util">
-            <Link prefetch={false} href="/corrections" onClick={onClose}>
-              Report an error
-            </Link>
-            <Link prefetch={false} href="/submit" onClick={onClose}>
-              Submit a lead
-            </Link>
+            {policies.map((item) => (
+              <Link key={item.href} prefetch={false} href={item.href} onClick={onClose}>
+                {item.label}
+              </Link>
+            ))}
           </div>
           <p className="ds-menu-sheet__tagline">History, pinned to place.</p>
         </footer>

@@ -16,7 +16,7 @@ import {
   type ListRenderItemInfo,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { triggerSelectionHaptic } from '@/lib/haptics';
 import {
   Chip,
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: space['2'],
     paddingHorizontal: space['3'],
     paddingVertical: space['1'],
     borderRadius: radius.sm,

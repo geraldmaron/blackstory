@@ -45,7 +45,12 @@ function makeDeps(overrides: Partial<HandlerDeps> = {}): HandlerDeps {
 
 function makeRequest(
   path: string,
-  init: { query?: string; headers?: Record<string, string>; requestId?: string } = {},
+  init: {
+    query?: string;
+    headers?: Record<string, string>;
+    requestId?: string;
+    clientIp?: string;
+  } = {},
 ): ApiRequest {
   return {
     method: 'GET',
@@ -55,6 +60,7 @@ function makeRequest(
       Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]),
     ),
     requestId: init.requestId ?? 'req_test_fixed',
+    ...(init.clientIp ? { clientIp: init.clientIp } : {}),
   };
 }
 
@@ -333,4 +339,59 @@ test('GET /v1/map and GET /v1/entity/:id are edge-cacheable for an hour', async 
     entity.headers['Cache-Control'],
     'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
   );
+});
+
+test('GET /v1/bootstrap enforces rate limits and stops calling getReleasePointer once 429', async () => {
+  let pointerReads = 0;
+  const baseDataAccess = createInMemoryPublicDataAccess({
+    pointer: SAMPLE_POINTER,
+    entities: [makeEntity()],
+  });
+  const deps = makeDeps({
+    dataAccess: {
+      ...baseDataAccess,
+      async getReleasePointer() {
+        pointerReads += 1;
+        return baseDataAccess.getReleasePointer();
+      },
+    },
+  });
+
+  // anonymous/entityRetrieval rolling window cap is 40/min; 41st sequential call must return 429.
+  for (let i = 0; i < 40; i += 1) {
+    const res = await dispatch(makeRequest('/v1/bootstrap', { clientIp: '203.0.113.21' }), deps);
+    assert.equal(res.status, 200, `request ${i + 1} should succeed`);
+  }
+  assert.equal(pointerReads, 40);
+
+  const denied = await dispatch(makeRequest('/v1/bootstrap', { clientIp: '203.0.113.21' }), deps);
+  assert.equal(denied.status, 429);
+  assert.ok(denied.headers['Retry-After'], '429 must include Retry-After header');
+  assert.equal(publicApiErrorEnvelopeSchema.parse(denied.body).error.code, 'RATE_LIMITED');
+  assert.equal(pointerReads, 40, 'rate-limited request must not touch Postgres release pointer');
+});
+
+test('GET /v1/compatibility enforces rate limits and returns 429 once quota is exhausted', async () => {
+  const deps = makeDeps();
+  for (let i = 0; i < 40; i += 1) {
+    const res = await dispatch(
+      makeRequest('/v1/compatibility', {
+        headers: { 'X-BlackStory-Client': 'mobile/1.4.0; api=1' },
+        clientIp: '203.0.113.22',
+      }),
+      deps,
+    );
+    assert.equal(res.status, 200, `request ${i + 1} should succeed`);
+  }
+
+  const denied = await dispatch(
+    makeRequest('/v1/compatibility', {
+      headers: { 'X-BlackStory-Client': 'mobile/1.4.0; api=1' },
+      clientIp: '203.0.113.22',
+    }),
+    deps,
+  );
+  assert.equal(denied.status, 429);
+  assert.ok(denied.headers['Retry-After'], '429 must include Retry-After header');
+  assert.equal(publicApiErrorEnvelopeSchema.parse(denied.body).error.code, 'RATE_LIMITED');
 });

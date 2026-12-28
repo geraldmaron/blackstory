@@ -4,8 +4,9 @@
  * Rules (standards come from packages/ui/src/tokens, not from this file):
  *   hex          raw #rgb/#rrggbb outside the token definition file; use a color token.
  *   spacing      padding/margin/gap length other than 0, 1px or 2px; use var(--ds-space-*).
- *   font-size    literal font-size; use var(--ds-text-*).
+ *   font-size    literal font-size (including clamp/min/max/calc without var(--ds-text-*)).
  *   breakpoint   @media min/max-width off the grid (grid.breakpoints: 40/48/64/72/80rem).
+ *   undef-var    var(--ds-*) or var(--bs-*) with no fallback that is not defined in CSS or TSX.
  *
  * Existing violations are recorded per file in scripts/design-token-baseline.json. The check
  * fails when a file's count for a rule rises above its baseline (or a new file has any), so
@@ -23,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'design-token-baseline.json');
 const SCAN_ROOTS = ['apps/web/src', 'packages/ui/src/styles'];
+const TS_SCAN_ROOTS = ['apps/web/src', 'packages/ui/src'];
 /** Files that DEFINE tokens: raw values are the point there. */
 const TOKEN_FILES = new Set(['packages/ui/src/styles/tokens.css']);
 
@@ -32,16 +34,31 @@ const SPACING_ALLOWED_PX = new Set([0, 1, 2]);
 const SPACING_PROPERTY =
   /^(padding|margin|gap|row-gap|column-gap)(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/;
 
-const RULES = ['hex', 'spacing', 'font-size', 'breakpoint'];
+const RULES = ['hex', 'spacing', 'font-size', 'breakpoint', 'undef-var'];
 
-function walk(dir, out = []) {
+function walk(dir, exts = ['.css'], out = []) {
   for (const entry of readdirSync(dir)) {
     if (entry === 'node_modules' || entry === '.next') continue;
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (full.endsWith('.css')) out.push(full);
+    if (statSync(full).isDirectory()) walk(full, exts, out);
+    else if (exts.some((ext) => full.endsWith(ext))) out.push(full);
   }
   return out;
+}
+
+function collectDefinedVars(cssFiles) {
+  const defined = new Set();
+  for (const file of cssFiles) {
+    const src = stripComments(readFileSync(file, 'utf8'));
+    for (const m of src.matchAll(/(--(?:ds|bs)-[a-z0-9-]+)\s*:/gi)) defined.add(m[1]);
+  }
+  for (const root of TS_SCAN_ROOTS) {
+    for (const file of walk(join(ROOT, root), ['.ts', '.tsx'])) {
+      const src = readFileSync(file, 'utf8');
+      for (const m of src.matchAll(/['"`](--(?:ds|bs)-[a-z0-9-]+)['"`]/gi)) defined.add(m[1]);
+    }
+  }
+  return defined;
 }
 
 function toPx(value, unit) {
@@ -61,7 +78,7 @@ function breakpointOnGrid(px) {
 }
 
 /** Returns [{rule, line, text}] for one CSS file. */
-function scanFile(file, rel) {
+function scanFile(file, rel, definedVars) {
   const isTokenFile = TOKEN_FILES.has(rel);
   const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
   const found = [];
@@ -91,10 +108,20 @@ function scanFile(file, rel) {
 
       if (!isTokenFile && /#[0-9a-f]{3,8}\b/i.test(value)) found.push({ rule: 'hex', line, text });
 
+      for (const m of value.matchAll(/var\(\s*(--(?:ds|bs)-[a-z0-9-]+)\s*\)/gi)) {
+        if (!definedVars.has(m[1])) found.push({ rule: 'undef-var', line, text });
+      }
+
       if (isCustomProperty || isTokenFile) continue;
 
       const shorthandSize = property === 'font' && /(^|\s)[\d.]+(px|rem|em)(\/|\s|$)/.test(value);
-      if ((property === 'font-size' && /^[\d.]+(px|rem|em)\b/.test(value)) || shorthandSize) {
+      const rawFontSize =
+        property === 'font-size' &&
+        (/^[\d.]+(px|rem|em)\b/.test(value) ||
+          (/^(clamp|min|max|calc)\(/.test(value) &&
+            !/var\(\s*--ds-text-/.test(value) &&
+            /\b[\d.]+(px|rem|em)\b/.test(value)));
+      if (rawFontSize || shorthandSize) {
         found.push({ rule: 'font-size', line, text });
       }
 
@@ -120,14 +147,14 @@ function scanFile(file, rel) {
 function scanAll() {
   const result = {};
   const details = {};
-  for (const scanRoot of SCAN_ROOTS) {
-    for (const file of walk(join(ROOT, scanRoot))) {
-      const rel = relative(ROOT, file);
-      for (const hit of scanFile(file, rel)) {
-        result[hit.rule] ??= {};
-        result[hit.rule][rel] = (result[hit.rule][rel] ?? 0) + 1;
-        (details[`${hit.rule}:${rel}`] ??= []).push(hit);
-      }
+  const cssFiles = SCAN_ROOTS.flatMap((scanRoot) => walk(join(ROOT, scanRoot)));
+  const definedVars = collectDefinedVars(cssFiles);
+  for (const file of cssFiles) {
+    const rel = relative(ROOT, file);
+    for (const hit of scanFile(file, rel, definedVars)) {
+      result[hit.rule] ??= {};
+      result[hit.rule][rel] = (result[hit.rule][rel] ?? 0) + 1;
+      (details[`${hit.rule}:${rel}`] ??= []).push(hit);
     }
   }
   return { counts: result, details };

@@ -1,7 +1,7 @@
 # Pattern: Visual-Essay Exhibits (Blender & Scrollytelling)
 
-**Status:** Binding UI & evidence pattern (2026-12-24)  
-**Applies to:** Blender-rendered narrative plates, progressive multi-beat story exhibits, and 3D WebGL archival tables (`docs/ui/prototypes/bs_blender_kit.py`, `apps/web/public/exhibits/`, `/stories`, `/presidents`, `/lives`).  
+**Status:** Binding UI & evidence pattern (amended 2026-12-26)  
+**Applies to:** Blender-rendered narrative plates, progressive multi-beat story exhibits, `/data` relational evidence exhibits (`GreatMigrationEvidenceExhibit.tsx`, `CocaineJurisdictionAndThresholdExhibit.tsx`), and 3D WebGL archival tables (`docs/ui/prototypes/bs_blender_kit.py`, `apps/web/public/exhibits/`, `/data`, `/stories`, `/presidents`, `/lives`).  
 **Binds with:** [PROTECTED-EXPERIENCES.md](./PROTECTED-EXPERIENCES.md) (P-02, P-03, P-04, P-06), [juxtaposition-not-causation.md](../methodology/juxtaposition-not-causation.md), [brand.md](./brand.md), [story.md](./story.md).
 
 ## Purpose
@@ -32,4 +32,5 @@ Every visual-essay frame must encode its evidence lane directly in material and 
 1. Every frame displays an in-frame evidence-lane key distinguishing `Observed`, `Statutory rule`, `Modeled`, and `Archival gap` where present.
 2. Any `statutory_rule` beat is paired with an `observed` enforcement or system-scale beat so readers see both what the law wrote and what happened in practice.
 3. Every reporting gap or dataset vintage seam is rendered as an explicit break or carved recess—never bridged silently.
-4. Both light (`#F7F3EE`) and dark (`#141311`) themes and reduced-motion step navigation are verified.
+4. Statutory gram thresholds (`5g / 28g / 50g / 280g / 500g`) use a flat 2D ruled calibration scale rather than ungrounded 3D powder volume cones, and multi-jurisdiction studies carry in-frame sample-scope badges (`68 non-Southern SMSAs`, `130 non-Southern CZs`) alongside dynamic yearly federal-versus-state custody shares.
+5. Both light (`#F7F3EE`) and dark (`#141311`) themes and reduced-motion step navigation are verified.

@@ -10,7 +10,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,9 +19,11 @@ import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import { triggerSelectionHaptic } from '@/lib/haptics';
 import { storyDisplayImageUrl } from '@/lib/story-image';
 import {
+  Chip,
   EditorialSkeleton,
   ErrorState,
   Image,
+  MIN_TOUCH_TARGET,
   NavIcon,
   NightClothStrip,
   Notice,
@@ -32,8 +34,10 @@ import {
   radius,
   space,
   useConfidenceColors,
+  useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
+  type NavIconName,
 } from '@/ui';
 
 import { frontSafeCover } from './cover-safety';
@@ -48,6 +52,18 @@ const FILTERS: readonly { readonly id: FilterMode; readonly label: string }[] = 
   { id: 'entry', label: 'Shorter pieces' },
 ];
 
+const READ_COLLECTIONS: readonly {
+  readonly id: string;
+  readonly label: string;
+  readonly route: `/${string}`;
+  readonly icon: NavIconName;
+}[] = [
+  { id: 'presidents', label: 'Presidents', route: '/presidents', icon: 'institution' },
+  { id: 'law', label: 'Law', route: '/law', icon: 'law' },
+  { id: 'books', label: 'Banned books', route: '/books', icon: 'books' },
+  { id: 'exhibits', label: 'Exhibits', route: '/exhibits', icon: 'artifact' },
+];
+
 function formatKindLabel(story: StoryListItemV1): string {
   return story.format === 'chapter' ? 'Chapter' : 'Article';
 }
@@ -57,6 +73,8 @@ export function PocketReadScreen() {
   const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const { state, retry } = useStoryList();
   const [filter, setFilter] = useState<FilterMode>('all');
 
@@ -82,6 +100,7 @@ export function PocketReadScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
+          isTablet ? styles.tabletFrame : undefined,
           {
             paddingTop: safeInsets.top + space['2'],
             paddingBottom: scrollInsets.paddingBottom + space['5'],
@@ -104,7 +123,7 @@ export function PocketReadScreen() {
             <Text variant="meta" colorRole="accent" style={styles.kicker}>
               ARCHIVE JOURNAL · CITED LINE BY LINE
             </Text>
-            <Text variant="display" isHeading style={styles.title}>
+            <Text variant="display" isHeading>
               Read
             </Text>
             <Text variant="caption" colorRole="inkMuted">
@@ -123,35 +142,56 @@ export function PocketReadScreen() {
           {FILTERS.map((item) => {
             const active = filter === item.id;
             return (
-              <Pressable
+              <Chip
                 key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                label={item.label}
+                selected={active}
                 onPress={() => {
                   triggerSelectionHaptic();
                   setFilter(item.id);
                 }}
-                style={[
-                  styles.filterPill,
-                  {
-                    backgroundColor: active ? theme.accentGraphic : theme.surface,
-                    borderColor: active ? theme.accentGraphic : theme.border,
-                  },
-                ]}
-              >
-                <Text
-                  variant="caption"
-                  style={{
-                    color: active ? theme.inverseInk : theme.ink,
-                    fontWeight: active ? '600' : '500',
-                  }}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </ScrollView>
+
+        {/* Native Reference Collections Rail */}
+        <View style={styles.collectionsSection} testID="pocket-read-collections">
+          <Text variant="meta" colorRole="inkMuted" style={styles.collectionsKicker}>
+            COLLECTIONS
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.collectionsRow}
+          >
+            {READ_COLLECTIONS.map((item) => (
+              <Pressable
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${item.label}`}
+                testID={`pocket-read-collection-${item.id}`}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  router.push(item.route as never);
+                }}
+                style={({ pressed }) => [
+                  styles.collectionPill,
+                  {
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <NavIcon name={item.icon} size={15} color={theme.accent} />
+                <Text variant="caption" style={styles.collectionLabel}>
+                  {item.label}
+                </Text>
+                <Ionicons name="chevron-forward" size={13} color={theme.inkMuted} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
 
         {state.kind === 'loading' ? (
           <EditorialSkeleton variant="list" label="Loading articles" />
@@ -225,7 +265,7 @@ export function PocketReadScreen() {
               <Text variant="meta" colorRole="accent">
                 {formatKindLabel(lead).toUpperCase()} · {lead.eraLabel}
               </Text>
-              <Text variant="headline" isHeading style={styles.featuredTitle}>
+              <Text variant="headline" isHeading>
                 {lead.title}
               </Text>
               {lead.summary ? (
@@ -291,9 +331,7 @@ export function PocketReadScreen() {
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={theme.inkMuted} />
                   </View>
-                  <Text variant="title" style={styles.storyTitle}>
-                    {story.title}
-                  </Text>
+                  <Text variant="title">{story.title}</Text>
                   {story.summary ? (
                     <Text
                       variant="bodySmall"
@@ -337,6 +375,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['4'],
     gap: space['4'],
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -350,24 +393,34 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 1.1,
   },
-  title: {
-    fontSize: 28,
-    lineHeight: 33,
-  },
   filterRow: {
     flexDirection: 'row',
     gap: space['2'],
   },
-  filterPill: {
-    minHeight: 36,
+  collectionsSection: {
+    gap: space['2'],
+  },
+  collectionsKicker: {
+    letterSpacing: 1.1,
+  },
+  collectionsRow: {
+    flexDirection: 'row',
+    gap: space['2'],
+  },
+  collectionPill: {
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: space['1'],
+  },
+  collectionLabel: {
+    fontWeight: '600',
   },
   featuredCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -388,10 +441,6 @@ const styles = StyleSheet.create({
     padding: space['4'],
     gap: space['2'],
   },
-  featuredTitle: {
-    fontSize: 22,
-    lineHeight: 27,
-  },
   summary: {
     lineHeight: 20,
   },
@@ -407,7 +456,7 @@ const styles = StyleSheet.create({
   receiptRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
     flex: 1,
     minWidth: 0,
   },
@@ -417,7 +466,7 @@ const styles = StyleSheet.create({
   readCta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     flexShrink: 0,
   },
   readCtaText: {
@@ -427,7 +476,7 @@ const styles = StyleSheet.create({
     gap: space['3'],
   },
   storyCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -443,15 +492,11 @@ const styles = StyleSheet.create({
   storyMetaLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  storyTitle: {
-    fontSize: 17,
-    lineHeight: 22,
+    gap: space['1'],
   },
   emptyCard: {
     padding: space['6'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     gap: space['2'],

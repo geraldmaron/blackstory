@@ -139,39 +139,50 @@ export function handleHealth(request: ApiRequest): ApiResponse {
 // GET /v1/compatibility
 // ---------------------------------------------------------------------------
 
-export function handleCompatibility(request: ApiRequest): ApiResponse {
-  const clientApiVersion =
-    parseClientApiVersion(request.headers['x-blackstory-client']) ?? API_VERSION;
-  const compat = evaluateCompatibility({ clientApiVersion });
+export async function handleCompatibility(
+  request: ApiRequest,
+  deps: HandlerDeps,
+): Promise<ApiResponse> {
+  const attestation = await deps.clientAttestationGuard({ headers: request.headers });
+  const rateLimited = await runRateLimit(request, '/v1/compatibility', deps, attestation);
+  if (rateLimited.limitResponse) return rateLimited.limitResponse;
 
-  if (!compat.supported) {
-    return errorResponse(
-      'CLIENT_VERSION_UNSUPPORTED',
-      'This app version is no longer supported. Please update to continue.',
-      {
-        requestId: request.requestId,
-        details: {
-          minSupportedApiVersion: compat.minSupportedApiVersion,
-          currentApiVersion: compat.currentApiVersion,
+  try {
+    const clientApiVersion =
+      parseClientApiVersion(request.headers['x-blackstory-client']) ?? API_VERSION;
+    const compat = evaluateCompatibility({ clientApiVersion });
+
+    if (!compat.supported) {
+      return errorResponse(
+        'CLIENT_VERSION_UNSUPPORTED',
+        'This app version is no longer supported. Please update to continue.',
+        {
+          requestId: request.requestId,
+          details: {
+            minSupportedApiVersion: compat.minSupportedApiVersion,
+            currentApiVersion: compat.currentApiVersion,
+          },
         },
-      },
-    );
-  }
+      );
+    }
 
-  // A supported older client receives a Deprecation signal from the compatibility endpoint. The
-  // signal is inactive when the current and minimum-supported versions are equal.
-  const extraHeaders = compat.softDeprecated ? { Deprecation: 'true' } : undefined;
-  return {
-    status: 200,
-    headers: {
-      ...API_SECURITY_HEADERS,
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': CACHE_CONTROL.operational,
-      'X-Request-Id': request.requestId,
-      ...extraHeaders,
-    },
-    body: compat,
-  };
+    // A supported older client receives a Deprecation signal from the compatibility endpoint. The
+    // signal is inactive when the current and minimum-supported versions are equal.
+    const extraHeaders = compat.softDeprecated ? { Deprecation: 'true' } : undefined;
+    return {
+      status: 200,
+      headers: {
+        ...API_SECURITY_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': CACHE_CONTROL.operational,
+        'X-Request-Id': request.requestId,
+        ...extraHeaders,
+      },
+      body: compat,
+    };
+  } finally {
+    rateLimited.release();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -186,33 +197,39 @@ export async function handleBootstrap(
   if (floor) return floor;
 
   // client-header check as a signal only — never denies (fail-open, T2).
-  await deps.clientAttestationGuard({ headers: request.headers });
+  const attestation = await deps.clientAttestationGuard({ headers: request.headers });
+  const rateLimited = await runRateLimit(request, '/v1/bootstrap', deps, attestation);
+  if (rateLimited.limitResponse) return rateLimited.limitResponse;
 
-  const pointer = await deps.dataAccess.getReleasePointer();
-  if (!pointer) {
-    return errorResponse('UPSTREAM_UNAVAILABLE', 'No active release is available yet.', {
+  try {
+    const pointer = await deps.dataAccess.getReleasePointer();
+    if (!pointer) {
+      return errorResponse('UPSTREAM_UNAVAILABLE', 'No active release is available yet.', {
+        requestId: request.requestId,
+      });
+    }
+
+    const body = {
+      apiVersion: API_VERSION,
+      minSupportedApiVersion: MIN_SUPPORTED_API_VERSION,
+      deprecationWindowDays: DEPRECATION_WINDOW_DAYS,
+      activeRelease: pointer.activeRelease,
+      ...(pointer.searchIndexVersion ? { searchIndexVersion: pointer.searchIndexVersion } : {}),
+      ...(pointer.contentVersion ? { contentVersion: pointer.contentVersion } : {}),
+    };
+
+    const parsed = bootstrapResponseV1Schema.safeParse(body);
+    if (!parsed.success) {
+      return internalContractError(request);
+    }
+    return jsonRead(parsed.data, {
       requestId: request.requestId,
+      cacheControl: CACHE_CONTROL.releasePointer,
+      ifNoneMatch: request.headers['if-none-match'],
     });
+  } finally {
+    rateLimited.release();
   }
-
-  const body = {
-    apiVersion: API_VERSION,
-    minSupportedApiVersion: MIN_SUPPORTED_API_VERSION,
-    deprecationWindowDays: DEPRECATION_WINDOW_DAYS,
-    activeRelease: pointer.activeRelease,
-    ...(pointer.searchIndexVersion ? { searchIndexVersion: pointer.searchIndexVersion } : {}),
-    ...(pointer.contentVersion ? { contentVersion: pointer.contentVersion } : {}),
-  };
-
-  const parsed = bootstrapResponseV1Schema.safeParse(body);
-  if (!parsed.success) {
-    return internalContractError(request);
-  }
-  return jsonRead(parsed.data, {
-    requestId: request.requestId,
-    cacheControl: CACHE_CONTROL.releasePointer,
-    ifNoneMatch: request.headers['if-none-match'],
-  });
 }
 
 // ---------------------------------------------------------------------------

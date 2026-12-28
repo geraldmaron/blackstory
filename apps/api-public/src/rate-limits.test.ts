@@ -6,7 +6,10 @@ import { test } from 'node:test';
 import { createPublicRateLimitGuard, resolvePublicEndpointClass } from './rate-limits.ts';
 
 test('resolvePublicEndpointClass maps read paths to endpoint classes', () => {
+  assert.equal(resolvePublicEndpointClass('/v1/bootstrap', 'GET'), 'entityRetrieval');
+  assert.equal(resolvePublicEndpointClass('/v1/compatibility', 'GET'), 'entityRetrieval');
   assert.equal(resolvePublicEndpointClass('/v1/search', 'GET'), 'search');
+  assert.equal(resolvePublicEndpointClass('/v1/search/nearest', 'GET'), 'search');
   assert.equal(resolvePublicEndpointClass('/v1/map', 'GET'), 'entityRetrieval');
   assert.equal(resolvePublicEndpointClass('/v1/locations/geocode', 'GET'), 'geocoding');
   assert.equal(resolvePublicEndpointClass('/v1/locations/nearby', 'GET'), 'nearbyDiscovery');

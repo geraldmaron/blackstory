@@ -5,8 +5,8 @@
 
 # Juxtaposition is not causation
 
-**Status:** Binding product methodology (amended 2026-12-24 by owner decision)  
-**Date:** 2026-07-21 (amended 2026-12-24)  
+**Status:** Binding product methodology (amended 2026-12-26 by owner decision)  
+**Date:** 2026-07-21 (amended 2026-12-26)  
 **Related:** [context-data-source-matrix.md](../research/context-data-source-matrix.md), [confidence-lineage.md](../research/confidence-lineage.md), [scholarship-principles.md](./scholarship-principles.md), [patterns-visual-essay.md](../ui/patterns-visual-essay.md), `../decisions-carryover.md`, constitution `policy.v1.json`, `reference.entity_context_bindings`
 
 ## Problem
@@ -25,6 +25,19 @@ Users (and MCP clients) will ask: *What was the impact of this law on Black comm
 | **Juxtaposition** binding | `entity_context_bindings` + story / research packet | "This law entity is shown beside these indicators for the same jurisdiction and era — for context, not as proof of effect" |
 | **Gated causal claim** (`gated_causal_claim`) | Heritage **claim** + packet `causalClaimIds` | Allowed on **any theme** backed by peer-reviewed quasi-experimental identification (boundary discontinuity, difference-in-differences, instrumental variables, or equivalent consensus scholarship); never auto-generated from indicator deltas |
 | **Normative action rubric** (non-causal) | Curated exhibits such as `/presidents` (`presidential-scoring.ts`) | Scores documented official acts weighted by legal-instrument durability. Must be labeled as a documented-action rubric, never as a measured population-level causal effect |
+
+## Four Modeling Modes (Relational Evidence Spine v5)
+
+| Mode | Status | Exact Scope & Postgres / Domain Enforcement |
+|---|---|---|
+| **Mode 1. Enumerated Stocks & Birthplace Matrices** | **Allowed (`observed` / `tabulated`)** | Direct public-domain enumerations in `reference.statistical_observations` and `reference.statistical_flows` (including `origin = destination` stayer cells for `birth_residence_stock`), fenced by `reference.measurement_regimes` (`negro`, `nonwhite`, `black`, `black_alone`) so incompatible race universes or price bases cannot be subtracted in `computeGrowthRecord`. |
+| **Mode 2. Survival-Ratio Net Migration & Statutory Exposure Mechanics** | **Allowed (`modeled` / `reconstructed_scholarly` / `statutory_rule`)** | Census-survival-ratio net-migration estimates (`reference.derived_measurements`, labeled `modeled` and `White / Nonwhite` through `1979`) and deterministic multi-jurisdiction rule schedules (`reference.statutory_rule_schedules` + `statutory-sentencing-rule.ts`), paired with `reference.stratified_observations` enforcing `cell_count >= 10` small-cell suppression and separating `STATMIN` statutory floors from `USSG 1B1.3` relevant-conduct weight. |
+| **Mode 3. Scope-Matched Quasi-Experimental Study Overlays** | **Allowed (`gated_causal_claim`)** | Peer-reviewed causal estimates in `reference.study_findings` (`instrumental_variables`, `boundary_discontinuity`, `difference_in_differences`, `regression_discontinuity_bunching`) locked to the exact geography, period, and sample count estimated in the paper (`130` non-Southern CZs, `68` non-Southern SMSAs, federal threshold windows) and anchored to a reviewed `canonical.claims` row. |
+| **Mode 4. Live Aggregate Regressions or Local `beta * pop` Transfer** | **FORBIDDEN** | Never run regressions across warehouse tables and never multiply a multi-CZ/MSA/national coefficient onto a finer neighborhood, city, or campus (`evaluateStudyDisplayEligibility` forces `allowLocalEffectAttribution: false`), nor chain 2-hop area crosswalks or modern housing weights onto pre-1970 polygons (`assertDirectSingleHopCrosswalk`). |
+
+### Bulk Redistribution & Release Immutability
+
+Every external source entering `published.evidence_artifact_blobs` (content-addressed, `<= 256 KB` uncompressed UTF-8, `O(1)` storage across `copyRelease()`) must hold an explicit `evidence.source_policy_redistribution_clearances` status (`public_domain_direct`, `cc_by_open_replication`, or `written_permission_granted`). Restricted intermediary extracts (unapproved bulk IPUMS NHGIS, ICPSR, or noncommercial `CC BY-NC-SA` polygons) remain `internal_research_only_blocked_public` or cite-only.
 
 ## Source conflicts (statute vs. manual vs. enforcement)
 

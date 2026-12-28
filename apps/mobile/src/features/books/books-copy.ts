@@ -27,7 +27,7 @@ export const BOOKS_CATALOG = {
 export const BOOKS_ABOUT = {
   kicker: 'About',
   title: 'How to read this list',
-  lede: 'Entries document reported school and library restrictions with public citations. State codes follow cited public reports, not a claim of statewide removal. Bookshop.org links use BlackStory affiliate referral to support independent bookstores.',
+  lede: 'Entries document reported school and library restrictions with public citations. State codes follow cited public reports, not a claim of statewide removal. Bookshop.org links are affiliate links; BlackStory earns a commission, which never decides which titles appear.',
 } as const;
 
 export const BOOKS_DETAIL = {
@@ -39,7 +39,7 @@ export const BOOKS_DETAIL = {
   evidenceTitle: 'Citations',
   lookupTitle: 'Purchase and identifiers',
   lookupFootnote:
-    'Bookshop.org links support independent bookstores via BlackStory affiliate referral. Open Library is a free catalog reference, not a purchase path.',
+    'Affiliate link. BlackStory earns a commission, which never decides which titles appear.',
   relatedTitle: 'More in this catalog',
   entityCta: 'Open linked place record',
   missingTitle: 'Book not found',

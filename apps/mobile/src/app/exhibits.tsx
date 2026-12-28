@@ -6,8 +6,8 @@ import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 
 export default function ExhibitsRoute() {
   useEditionStackBack({
-    fallbackHref: '/archive',
-    accessibilityHint: 'Returns to Archive when there is no previous screen',
+    fallbackHref: '/data',
+    accessibilityHint: 'Returns to Data when there is no previous screen',
   });
 
   return <ExhibitsGalleryScreen />;

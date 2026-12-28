@@ -18,6 +18,7 @@ import { DATA_FIGURE_GROUPS, DATA_INTRO, DATA_PAGE_DESCRIPTION } from './data-co
 import { DataSections } from './DataSections';
 import { loadDataExplorerModel } from './load-data-explorer-model';
 import { loadDataPageModel } from './load-data-page-model';
+import { loadRelationalEvidenceExhibits } from '../../lib/public-data/release-evidence-exhibits';
 import { DataPageShell } from '../../components/data/DataPageShell';
 import { parseFigureViews } from '../../components/data/figures/registry';
 
@@ -44,7 +45,11 @@ export default async function DataPage({
     permanentRedirect(buildLivesHref(parseLivesAreaSlug(raw), parseLivesSearchParams(raw)));
   }
 
-  const [model, explorerModel] = await Promise.all([loadDataPageModel(), loadDataExplorerModel()]);
+  const [model, explorerModel, relationalExhibits] = await Promise.all([
+    loadDataPageModel(),
+    loadDataExplorerModel(),
+    loadRelationalEvidenceExhibits(),
+  ]);
   const latest = model.latestCensus;
   const hubFigureIds = Object.values(DATA_FIGURE_GROUPS).flat();
   const drawnFigureCount = hubFigureIds.filter((id) => model.figures.includes(id)).length;
@@ -62,7 +67,9 @@ export default async function DataPage({
             />
             <span>Indicators · Census & Published Series</span>
           </p>
-          <h1 className="bs-opener__title">What the numbers show, and what they leave out</h1>
+          <h1 className="bs-opener__title">
+            Where doors opened for Black America, and where the gaps held
+          </h1>
           <p className="bs-opener__lede">{DATA_INTRO.lede}</p>
           <div className="bs-opener__meta" aria-label="Published data coverage">
             {latest ? (
@@ -94,6 +101,11 @@ export default async function DataPage({
               </a>
             </span>
             <span>
+              <a href="#exhibits" style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}>
+                Relational evidence exhibits
+              </a>
+            </span>
+            <span>
               <Link href="/lives" style={{ color: 'var(--bs-sand)', textDecoration: 'underline' }}>
                 Lives across the decades
               </Link>
@@ -108,6 +120,7 @@ export default async function DataPage({
             explorerModel={explorerModel}
             figureCount={drawnFigureCount}
             initialHasFigureView={initialHasFigureView}
+            relationalExhibits={relationalExhibits}
             figuresSlot={
               <DataSections
                 figures={model.figures}

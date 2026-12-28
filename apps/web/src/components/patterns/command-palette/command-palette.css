@@ -45,7 +45,7 @@
   background: transparent;
   color: var(--ds-ink);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--ds-text-body);
 }
 
 .ds-palette__input::placeholder {
@@ -101,7 +101,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ds-ink);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
 }
 
 /* Why the row matched, when that was a subject rather than the name or place already on screen. */
@@ -116,7 +116,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ds-ink-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
 }
 
 /*
@@ -133,7 +133,7 @@
 .ds-palette__empty {
   padding: var(--ds-space-4) var(--ds-space-5);
   color: var(--ds-ink-muted);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
 }
 
 /* ---- keys ---------------------------------------------------------------- */
@@ -147,13 +147,13 @@
   display: inline-grid;
   place-items: center;
   min-width: 1.5em;
-  padding: 0.1em 0.4em;
+  padding: 1px var(--ds-space-1);
   border: var(--ds-border-width) solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
   background: var(--ds-canvas);
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-micro);
   line-height: 1.5;
 }
 
@@ -168,7 +168,7 @@
   padding: var(--ds-space-2) var(--ds-space-5);
   border-top: var(--ds-border-width) solid var(--ds-rule);
   background: var(--ds-surface);
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-micro);
   color: var(--ds-ink-subtle);
 }
 
@@ -176,7 +176,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35em;
+  gap: var(--ds-space-1);
 }
 
 .ds-palette__count {
@@ -186,7 +186,7 @@
 
 /* On a phone the palette is the whole screen: 640px of dialog inside 375px of viewport is a card
    with nowhere to go, and the keyboard takes half of what is left. */
-@media (max-width: 480px) {
+@media (max-width: 39.9375rem) {
   .ds-palette {
     padding-top: 0;
   }
@@ -197,5 +197,16 @@
     height: 100dvh;
     border: 0;
     border-radius: 0;
+  }
+}
+
+@media (max-width: 47.9375rem), (pointer: coarse) {
+  .ds-palette__input,
+  .ds-palette__row {
+    min-height: 2.75rem;
+  }
+
+  .ds-palette__row {
+    align-items: center;
   }
 }

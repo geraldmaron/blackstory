@@ -15,13 +15,15 @@ import { nightStage } from '@/ui/tokens';
 
 const mockPush = jest.fn();
 
-jest.mock('@expo/vector-icons', () => {
+jest.mock('@expo/vector-icons/Ionicons', () => {
   /* eslint-disable @typescript-eslint/no-require-imports */
   const React = require('react');
   const { View } = require('react-native');
+  const MockIonicons = ({ name }: { name: string }) =>
+    React.createElement(View, { testID: `ionicon-${name}` });
   return {
-    Ionicons: ({ name }: { name: string }) =>
-      React.createElement(View, { testID: `ionicon-${name}` }),
+    __esModule: true,
+    default: MockIonicons,
   };
 });
 

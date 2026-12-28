@@ -2,8 +2,7 @@
  * Where an old Archive address goes, in one hop (docs/ui/archive-url-contract.md, 10.3 and 10.4).
  *
  * The proxy calls both functions before query normalization, so the answer is already the
- * canonical `/archive` address and no second redirect follows. Every answer is temporary (307):
- * permanence waits on the owner watching production search and traffic.
+ * canonical `/archive` address and no second redirect follows. Every answer is permanent (308).
  */
 import { isPlatformPassthroughQueryKey } from '../runtime-hardening/constants';
 import { buildNormalizedUrl } from '../runtime-hardening/query-normalization';
@@ -11,7 +10,6 @@ import { mapSearchQueryToRecordsHref } from '../search/search-href';
 import { ARCHIVE_PATH, recordsHref } from '../records/records-query';
 import { recordsQueryFromExplore } from '../discovery/explore-collection';
 import { parseExploreSearchParams } from '../map-experience/url-state';
-import { ARCHIVE_REDIRECTS_ENABLED } from './archive-redirects.mjs';
 import { mapHistoryQueryToRecordsHref } from './history-href';
 
 /** The books lens's own keys (contract section 7). `view=states` is no longer a view. */
@@ -58,21 +56,16 @@ function queryOf(href: string): URLSearchParams {
 }
 
 /**
- * The `/archive` address for a retired one, or null when the path is not one or the switch is
- * off. `/collections` is outside the switch: its page is deleted, so it always lands on the
- * Archive, whose lens chips replaced it.
+ * The canonical `/archive` (or `/`) address for a retired public path, or null when the path is
+ * not a retired address.
  */
-export function legacyArchiveRedirect(
-  url: URL,
-  enabled = ARCHIVE_REDIRECTS_ENABLED,
-): string | null {
+export function legacyArchiveRedirect(url: URL): string | null {
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
   if (path === '/collections') return ARCHIVE_PATH;
   // `/story` was the retelling on trial; it is the front page now (docs/ui/DESIGN.md 9.7).
   if (path === '/story') return '/';
   // The retired locate page opens the map's place finder (the locate API is a separate path).
-  if (path === '/locate') return enabled ? mapAt(url, { find: 'place' }) : '/explore?find=place';
-  if (!enabled) return null;
+  if (path === '/locate') return mapAt(url, { find: 'place' });
   const query = new URLSearchParams(url.search);
   if (path === '/records') {
     // On the list `view` only ever spelled the timeline; it must not open the map from here.
@@ -92,8 +85,7 @@ export function legacyArchiveRedirect(
 /**
  * `/archive?lens=`: the law and books lenses answer on `/law` and `/books`, which are their own
  * canonical addresses, and the presidents are a story collection. `lens=inventions` is a filter
- * on the shared model: it moves to `kind=inventions` here, temporarily like the rest, so the
- * `/archive` normalizer never answers it with a permanent redirect.
+ * on the shared model: it moves permanently to `kind=inventions` in one canonical hop.
  */
 export function archiveLensRedirect(url: URL): string | null {
   if (url.pathname !== ARCHIVE_PATH) return null;

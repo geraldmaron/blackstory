@@ -29,25 +29,26 @@ type EvidenceGradeDefinition = {
 const EVIDENCE_GRADES: readonly EvidenceGradeDefinition[] = [
   {
     tier: 'high',
-    title: 'Well evidenced',
-    meaning: 'Strongest claim is graded high and backed by two or more independent sources.',
+    title: 'Grade A',
+    meaning:
+      'The strongest claim is graded high, and two or more independent sources back the record.',
   },
   {
     tier: 'medium',
-    title: 'Partly evidenced',
+    title: 'Grade B',
     meaning:
-      'A high claim resting on one independent source, or medium claims backed by two or more independent sources.',
+      'A high claim that rests on one independent source, or medium claims backed by two or more.',
   },
   {
     tier: 'low',
-    title: 'Thinly evidenced',
-    meaning: 'Low claims, or medium claims resting on a single independent source.',
+    title: 'Grade C',
+    meaning: 'Low claims, or medium claims that rest on one independent source.',
   },
   {
     tier: 'unrated',
     title: 'Not graded',
     meaning:
-      'No claim on the record cites a source yet. An ungraded record has not been assessed, which is different from a weak grade.',
+      'No claim on the record cites a source yet. That means it has not been assessed, which is different from a poor grade.',
   },
 ];
 
@@ -93,7 +94,7 @@ export function MethodologyScreen() {
     navigation.setOptions({
       title: 'Methodology',
       headerTitle: 'Methodology',
-      headerBackTitle: 'More',
+      headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
     });
@@ -114,8 +115,8 @@ export function MethodologyScreen() {
         <View style={styles.section} testID="methodology-evidence-grades">
           <LedgerSectionLabel ruleAbove>Evidence grades</LedgerSectionLabel>
           <Text variant="caption" colorRole="inkMuted">
-            Every record pairs plain words with a three-bar meter, so strength is never carried by
-            color alone.
+            Every record carries one letter (Grade A, Grade B, Grade C, or Not graded) beside a
+            three-bar meter, so strength is never carried by color alone.
           </Text>
           <View style={styles.gradeList}>
             {EVIDENCE_GRADES.map((grade, index) => (

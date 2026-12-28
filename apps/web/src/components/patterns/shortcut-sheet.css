@@ -51,7 +51,7 @@
 .ds-shortcuts__title {
   margin: 0;
   font-family: var(--ds-font-display);
-  font-size: 1.125rem;
+  font-size: var(--ds-text-subtitle);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ds-ink);
@@ -61,9 +61,9 @@
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--ds-space-1);
   font-family: var(--ds-font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-micro);
   color: var(--ds-ink-muted);
 }
 
@@ -77,7 +77,7 @@
   align-items: center;
   gap: var(--ds-space-2);
   min-height: 44px;
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   color: var(--ds-ink);
   cursor: pointer;
 }
@@ -149,14 +149,14 @@
 }
 
 .ds-shortcuts__label {
-  font-size: 0.8125rem;
+  font-size: var(--ds-text-caption);
   color: var(--ds-ink);
 }
 
 .ds-shortcuts__keys {
   margin: 0 0 0 auto;
   display: inline-flex;
-  gap: 3px;
+  gap: var(--ds-space-1);
   flex: none;
 }
 
@@ -164,9 +164,9 @@
 
 .ds-kbd {
   display: inline-block;
-  padding: 3px 5px;
+  padding: 2px var(--ds-space-1);
   border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: 4px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-canvas);
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-mono);
@@ -175,9 +175,16 @@
   letter-spacing: 0.04em;
 }
 
-@media (max-width: 819px) {
+@media (max-width: 47.9375rem) {
   .ds-shortcuts__body {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-space-5);
+  }
+}
+
+@media (max-width: 47.9375rem), (pointer: coarse) {
+  .ds-shortcuts__close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 }

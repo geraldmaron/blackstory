@@ -13,7 +13,7 @@ import { triggerLightImpact } from '@/lib/haptics';
 import { NavIcon } from './NavIcon';
 import { NightGlassSurface } from './NightGlassSurface';
 import { Text } from './Text';
-import { MIN_TOUCH_TARGET, nightStage, radius, useThemeColors } from './tokens';
+import { MIN_TOUCH_TARGET, nightStage, radius, space, typeScale, useThemeColors } from './tokens';
 
 export type UtilityHeaderButtonProps = {
   /** Floating glass surface over the live Night Stage map. */
@@ -130,18 +130,18 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    minWidth: 16,
-    height: 16,
-    paddingHorizontal: 3,
+    top: 0,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: space['1'],
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
-    fontSize: 9.5,
-    lineHeight: 12,
+    fontSize: typeScale.meta.size,
+    lineHeight: typeScale.meta.lineHeight,
     fontWeight: '700',
   },
 });

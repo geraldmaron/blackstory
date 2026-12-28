@@ -29,7 +29,7 @@ export default function CorrectionsSubmitSheet() {
   const entityId = parseEntityId(params.entityId);
 
   useEditionStackBack({
-    fallbackHref: parseReturnTo(params.returnTo) ?? '/more',
+    fallbackHref: parseReturnTo(params.returnTo) ?? '/',
     accessibilityHint: 'Closes this sheet when there is no previous screen',
   });
 

@@ -44,7 +44,7 @@
   min-height: 2rem;
   padding: 0 var(--ds-space-3);
   border: 1px solid var(--ds-border-strong);
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-sm);
   background: transparent;
   color: var(--ds-ink);
   font: inherit;
@@ -147,7 +147,7 @@
   padding: var(--ds-space-2) var(--ds-space-3);
   background: var(--ds-surface);
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
   font-size: var(--ds-text-body-sm);
 }
 .studio-body {
@@ -203,7 +203,7 @@
   min-height: 12rem;
   max-height: 280px;
   background: var(--ds-surface-sunken);
-  border-radius: var(--ds-radius-lg);
+  border-radius: 0;
   transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
 }
 .studio-cover--empty[data-over='true'] {
@@ -214,7 +214,7 @@
   height: auto;
   max-height: 28rem;
   object-fit: cover;
-  border-radius: var(--ds-radius-lg);
+  border-radius: 0;
 }
 .studio-cover__line,
 .studio-cover__fields {
@@ -394,7 +394,7 @@
 @media (pointer: coarse) {
   .studio-chip,
   .studio-tag {
-    min-height: 44px;
+    min-height: 2.75rem;
   }
 }
 .studio-popover {
@@ -408,7 +408,7 @@
   padding: var(--ds-space-3);
   background: var(--ds-surface-raised);
   border: 1px solid var(--ds-border-strong);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
 }
 .studio-popover__actions {
   display: flex;
@@ -558,14 +558,14 @@
   gap: var(--ds-space-3);
   padding: var(--ds-space-3);
   background: var(--ds-surface-sunken);
-  border-radius: var(--ds-radius-md);
+  border-radius: 0;
 }
 .studio-snippet__thumb {
   flex: none;
   width: 3.5rem;
   height: 3.5rem;
   object-fit: cover;
-  border-radius: var(--ds-radius-sm);
+  border-radius: 0;
 }
 .studio-snippet p {
   margin: 0;
@@ -669,7 +669,7 @@
 }
 
 /* Narrow screens: the margin is a sheet. */
-@media (max-width: 767px) {
+@media (max-width: 48rem) {
   .studio-bar {
     padding: 0 var(--ds-space-3);
   }
@@ -679,6 +679,20 @@
   }
   .studio-manuscript {
     padding-inline: var(--ds-space-3);
+  }
+  .studio-btn,
+  .studio-btn--small,
+  .studio-btn--icon,
+  .studio input,
+  .studio select,
+  .studio-chip,
+  .studio-tag,
+  .studio-popover__list button,
+  .studio-section h2 button {
+    min-height: 2.75rem;
+  }
+  .studio-btn--icon {
+    min-width: 2.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

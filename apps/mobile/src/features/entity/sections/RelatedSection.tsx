@@ -11,7 +11,7 @@
 import { StyleSheet, View } from 'react-native';
 import { confidenceTierFromEvidenceInputs } from '@repo/public-contracts/evidence';
 import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ListRow,
   NavIcon,

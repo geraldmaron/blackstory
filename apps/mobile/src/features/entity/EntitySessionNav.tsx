@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontSize: 11,
   },
   row: {
     flexDirection: 'row',

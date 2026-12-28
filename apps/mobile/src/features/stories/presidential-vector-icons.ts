@@ -6,7 +6,7 @@
  * resolvers can be shared across `PresidentsScreen`, `PresidentScorecardSheet`, and
  * `PresidentDetailScorecard`.
  */
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 import type { SFSymbol } from 'expo-symbols';
 import {
   SCORE_LABELS,

@@ -22,6 +22,7 @@ android
 # byte-match the generator's committed output (see src/ui/tokens/__tests__/no-drift.test.ts) —
 # reformatting them here would only make that drift check fail on the next `tokens:generate` run.
 src/ui/tokens/generated
+src/features/data/data-snapshot.generated.ts
 
 # typescript
 *.tsbuildinfo

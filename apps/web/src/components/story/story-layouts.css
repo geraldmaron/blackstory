@@ -98,7 +98,7 @@
 
 .bs-opener__essay-head {
   text-align: center;
-  max-width: var(--ds-width-reading);
+  max-width: var(--ds-width-read);
   margin-inline: auto;
 }
 

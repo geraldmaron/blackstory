@@ -147,6 +147,18 @@ jobs:
         # Deliberate deviations are declared in package.json `expo.install.exclude`, with the
         # reason beside them. Anything not declared there is drift and fails here.
         run: npm run deps:check
+      - name: Setup pnpm (for linked workspace contract builds)
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        with:
+          version: 9.12.3
+      - name: Build linked workspace packages for production Metro export
+        # `expo export` sets NODE_ENV=production so Metro resolves @repo/{public-contracts,domain,domain-core}
+        # via their built dist/ exports; this reuses the exact EAS pre-bundle step.
+        run: npm run eas-build-post-install
+      - name: Bundle size gate (iOS and Android expo export)
+        run: |
+          npm run bundle-size -- --platform ios --check
+          npm run bundle-size -- --platform android --check
 
   unit-py:
     name: Unit Tests (Python)

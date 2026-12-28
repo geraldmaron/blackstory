@@ -21,7 +21,10 @@ import {
   getNationalPopulationTimelineSnapshot,
   getStatePopulationChanges,
 } from '../../lib/demographics/public-stats-source';
+import { loadLawRecords, type LawRecordInput } from '../../lib/legal/public-law-records';
 import { loadLegalCatalog, type LegalCatalogSource } from '../../lib/legal/public-source';
+import { instrumentRecordHref } from '../../lib/place/place-slug';
+import { lawRecordYear } from '../law/law-record-years';
 import { buildPresidentialEraContext } from '../../lib/presidents/presidential-context';
 import { PRESIDENTIAL_SCORECARD_MAP } from '../../lib/presidents/presidential-scorecards';
 import { IMPACT_VECTOR_MAP, type ImpactVectorKey } from '../../lib/presidents/presidential-scoring';
@@ -310,7 +313,7 @@ function timelineToPopulationTrack(
     unit: 'percent',
     geographyLabel: 'United States',
     caption:
-      'Decennial U.S. Census counts. Before 1870, free and enslaved Black residents were enumerated in separate statuses; since 2000, respondents may report more than one race.',
+      'The Black population grew 54-fold from 757,208 people in 1790 (92% enslaved) to 41.1 million Black-alone residents in 2020, while its share of the U.S. total shifted alongside non-Black immigration, Emancipation, the Great Migration, and multiracial reporting added in 2000.',
     startYear: points[0]!.year,
     endYear: points.at(-1)!.year,
     adverseDirection: 'neutral',
@@ -377,9 +380,52 @@ function buildPresidents(
   return items.sort((a, b) => a.termStart - b.termStart || a.position - b.position);
 }
 
-function buildLawEvents(catalog: LegalCatalogSource): ExplorerLawEvent[] {
+function inferRecordDomains(record: LawRecordInput): ExplorerDomain[] {
+  const domainSet = new Set<ExplorerDomain>();
+  const tags = [...record.topicTags, ...(record.topicIds ?? [])];
+  for (const tag of tags) {
+    if (tag === 'voting-rights') domainSet.add('vote');
+    if (tag === 'housing' || tag === 'fair-housing') {
+      domainSet.add('housing');
+      domainSet.add('wealth');
+    }
+    if (tag === 'education') domainSet.add('education');
+    if (tag === 'employment') domainSet.add('work');
+    if (tag === 'criminal-justice' || tag === 'policing') domainSet.add('justice');
+    if (tag === 'constitutional-law') {
+      domainSet.add('vote');
+      domainSet.add('justice');
+    }
+  }
+  const lower = `${record.id} ${record.displayName}`.toLowerCase();
+  if (/housing|home|loan|readjustment|mortgage|covenant/.test(lower)) {
+    domainSet.add('housing');
+    domainSet.add('wealth');
+  }
+  if (/school|college|brown|milliken|swann|bakke|berea/.test(lower)) domainSet.add('education');
+  if (/labor|social_security|griggs|employment|8802|9981/.test(lower)) domainSet.add('work');
+  if (/drug|sentencing|prison|black_codes|bailey|powell|norris|batson|cruikshank/.test(lower)) {
+    domainSet.add('justice');
+  }
+  if (/vote|voting|poll_tax|grandfather|primary|guinn|smith_v_allwright|gomillion/.test(lower)) {
+    domainSet.add('vote');
+  }
+  if (/emancipation|fugitive_slave|dred_scott|missouri_compromise|exclusion/.test(lower)) {
+    domainSet.add('population');
+    domainSet.add('justice');
+  }
+  if (domainSet.size === 0) domainSet.add('vote');
+  return [...domainSet];
+}
+
+function buildLawEvents(
+  catalog: LegalCatalogSource,
+  lawRecords: readonly LawRecordInput[] = [],
+): ExplorerLawEvent[] {
   const events: ExplorerLawEvent[] = [];
+  const coveredEntityIds = new Set<string>();
   for (const snapshot of catalog.snapshots) {
+    if (snapshot.canonicalEntityId) coveredEntityIds.add(snapshot.canonicalEntityId);
     if (typeof snapshot.effectiveYear !== 'number' || !Number.isFinite(snapshot.effectiveYear)) {
       continue;
     }
@@ -388,14 +434,34 @@ function buildLawEvents(catalog: LegalCatalogSource): ExplorerLawEvent[] {
       for (const domain of LEGAL_TOPIC_TO_DOMAIN[topic] ?? []) domainSet.add(domain);
     }
     if (domainSet.size === 0) domainSet.add('vote');
+    const href = `/law/${snapshot.slug}`;
     events.push({
       slug: snapshot.slug,
+      href,
       title: cleanExplorerText(snapshot.title),
       kind: cleanExplorerText(snapshot.kind.replace(/-/g, ' ')),
       effectiveYear: snapshot.effectiveYear,
       domains: [...domainSet],
       citation: cleanExplorerText(snapshot.citation.canonicalCitation),
       officialUrl: snapshot.citation.archive.officialUrl ?? snapshot.citation.archive.sourceUrl,
+    });
+  }
+  for (const record of lawRecords) {
+    if (coveredEntityIds.has(record.id)) continue;
+    coveredEntityIds.add(record.id);
+    const effectiveYear = lawRecordYear(record.id);
+    if (typeof effectiveYear !== 'number' || !Number.isFinite(effectiveYear)) continue;
+    const href = instrumentRecordHref(record);
+    if (!href) continue;
+    events.push({
+      slug: record.id,
+      href,
+      title: cleanExplorerText(record.displayName),
+      kind: record.kind === 'case' ? 'case record' : 'law record',
+      effectiveYear,
+      domains: inferRecordDomains(record),
+      citation: cleanExplorerText(record.displayName),
+      officialUrl: href,
     });
   }
   return events.sort((a, b) => a.effectiveYear - b.effectiveYear || a.title.localeCompare(b.title));
@@ -417,11 +483,11 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
   return [
     {
       id: 'wealth-and-land',
-      label: 'Land, Home & Wealth',
+      label: 'Land Lost, Equity Locked Out',
       finding:
-        'Black principal farm operators fell from 925,708 in 1920 (14.4% of U.S. farms, about 76% tenants) to 18,451 in 1997 (1.0%) as total U.S. farms fell roughly 70%, while the Black-White homeownership gap ranged between 22.5 and 31.2 percentage points (29.6 pp in 2025).',
+        'Black principal farm operators fell from 925,708 in 1920 (14.4% of U.S. farms, about 76% tenants) to 18,451 in 1997 (1.0%) alongside rural credit exclusion and mechanization, while FHA-era housing barriers left a 29.6 pp Black-White homeownership gap in 2025.',
       summary:
-        'Synchronizes Black farm operator/producer counts, national homeownership by race, and the White-to-Black per-capita wealth ratio from 1860 to 2025.',
+        'Tracks how the collapse of Black Southern farming and persistent homeownership barriers kept the White-to-Black wealth ratio wide from 1860 to 2025.',
       startYear: 1860,
       endYear: 2025,
       focusYear: 1920,
@@ -429,11 +495,11 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
     },
     {
       id: 'education-and-franchise',
-      label: 'Education & Representation',
+      label: 'Schools & Ballot Opened',
       finding:
-        'Black high school completion rose from 7.7% in 1940 to 91.3% in 2023, while Congressional seats fell from 8 in Reconstruction to zero between March 1901 and March 1929 before rising after 1965.',
+        'Once litigation and federal enforcement opened classrooms and polling places, Black high school completion surged from 7.7% in 1940 to 91.3% in 2023 and Congressional representation rebuilt from zero seats (March 1901 to March 1929) to 71 in 2025.',
       summary:
-        'Follows Black Members of Congress alongside high school and college degree attainment from post-Civil War Reconstruction to the present.',
+        'Shows how rapidly Black communities closed secondary-school and political representation gaps whenever legal exclusion was dismantled.',
       startYear: 1865,
       endYear: 2025,
       focusYear: 1965,
@@ -441,13 +507,13 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
     },
     {
       id: 'health-and-survival',
-      label: 'Life, Birth & Survival',
+      label: 'Childbirth & Survival Divide',
       finding: hasFullHealth
-        ? 'Black (nonwhite pre-1970) life expectancy gained more than 40 years since 1900 (narrowing the racial gap from 14.6 to 4.1 years), yet Black infant and maternal mortality remain more than double White rates.'
+        ? 'Black (nonwhite pre-1970) life expectancy gained more than 40 years since 1900 (narrowing the racial gap from 14.6 to 4.1 years), yet Black infant and maternal mortality remain more than double White rates inside U.S. medical care.'
         : 'From 2018 to 2023 under the revised national death-certificate standard, Black non-Hispanic maternal mortality stayed 2.5 to 3.5 times the White non-Hispanic rate, peaking at 69.9 per 100,000 live births in 2021.',
       summary: hasFullHealth
-        ? 'Aligns life expectancy at birth, infant mortality per 1,000 live births, and CDC/NCHS maternal mortality per 100,000 live births.'
-        : 'Shows CDC/NCHS maternal mortality per 100,000 live births from 2018 to 2023.',
+        ? 'Contrasts a 40-year gain in Black life expectancy since 1900 with enduring racial disparities in infant and maternal survival.'
+        : 'Tracks CDC/NCHS maternal mortality per 100,000 live births from 2018 to 2023, where Black mothers face 3.5x the White mortality rate.',
       startYear: hasFullHealth ? 1900 : 2018,
       endYear: hasFullHealth ? 2024 : 2023,
       focusYear: 2023,
@@ -457,13 +523,13 @@ function buildPresets(availableIds: ReadonlySet<FigureId>): ExplorerPreset[] {
     },
     {
       id: 'justice-and-economy',
-      label: 'Modern Wealth, Work & Justice',
+      label: 'Post-1980 Wealth & Imprisonment',
       finding: hasFullModernEconomy
-        ? 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (6 to 11 times since 1992; 9.1x in 2025) even as unemployment, poverty, and imprisonment disparities shifted.'
-        : 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (6 to 11 times since 1992; 9.1x in 2025) alongside wide homeownership and college-attainment gaps.',
+        ? 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (9.1x in 2025 at $332.1k vs. $36.4k) while Black adults remained imprisoned at more than 5 times the White rate (1,218 vs. 231 per 100k in 2023).'
+        : 'Since 1989, median White family net worth stayed 6 to 17 times Black family net worth (9.1x in 2025 at $332.1k vs. $36.4k) even as Black college attainment climbed to 29.0%.',
       summary: hasFullModernEconomy
-        ? 'Focuses on the post-1980 modern window where Survey of Consumer Finances wealth, unemployment, poverty, and BJS imprisonment series overlap.'
-        : 'Focuses on the post-1980 modern window where Survey of Consumer Finances wealth, bachelor attainment, and national homeownership series overlap.',
+        ? 'Follows post-1980 family wealth, jobs, poverty, and adult imprisonment to show why educational gains alone have not equalized household security or justice exposure.'
+        : 'Follows post-1980 Survey of Consumer Finances wealth alongside rising Black college attainment and persistent homeownership barriers.',
       startYear: 1980,
       endYear: 2025,
       focusYear: 2013,
@@ -687,6 +753,7 @@ export type ExplorerReaders = {
   readonly loadTimeline: () => Promise<NationalPopulationTimelineSnapshot | null>;
   readonly loadPresidents: () => Promise<readonly HydratedStory[]>;
   readonly loadLegal: () => Promise<LegalCatalogSource>;
+  readonly loadLawRecords?: () => Promise<readonly LawRecordInput[]>;
   readonly loadArchiveSummary?: () => Promise<ArchiveSummarySnapshot | undefined>;
   readonly loadArchive?: () => Promise<{ readonly data: readonly ArchiveCatalogEntryLike[] }>;
   readonly loadBooks?: () => Promise<BannedBooksListingSnapshot | null>;
@@ -702,6 +769,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     timelineResult,
     presidentStories,
     legalCatalog,
+    lawRecords,
     archiveSummary,
     booksResult,
     shifts2010,
@@ -711,6 +779,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     readers.loadTimeline().catch(() => null),
     readers.loadPresidents().catch(() => []),
     readers.loadLegal().catch(() => ({ snapshots: [], explainerFor: () => undefined })),
+    readers.loadLawRecords ? readers.loadLawRecords().catch(() => []) : Promise.resolve([]),
     readers.loadArchiveSummary
       ? readers.loadArchiveSummary().catch(() => undefined)
       : Promise.resolve(undefined),
@@ -858,7 +927,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
     maxYear: Math.max(2025, currentYear),
     tracks,
     presidents: buildPresidents(presidentStories, currentYear),
-    lawEvents: buildLawEvents(legalCatalog),
+    lawEvents: buildLawEvents(legalCatalog, lawRecords),
     presets: buildPresets(availableIds),
     archiveByDecade: archiveSummary
       ? Array.from({ length: 24 }, (_, idx) => {
@@ -879,7 +948,7 @@ export async function buildDataExplorerModel(readers: ExplorerReaders): Promise<
 }
 
 const dataExplorerModelCache = createReleaseScopedCache<DataExplorerModel>({
-  kind: 'data-explorer-model-v2',
+  kind: 'data-explorer-model-v4',
 });
 
 function buildLiveDataExplorerModel(): Promise<DataExplorerModel> {
@@ -888,6 +957,7 @@ function buildLiveDataExplorerModel(): Promise<DataExplorerModel> {
     loadTimeline: getNationalPopulationTimelineSnapshot,
     loadPresidents: () => resolveStoryCollection('presidents', { hydrateLinkedData: false }),
     loadLegal: loadLegalCatalog,
+    loadLawRecords,
     loadArchiveSummary: getArchiveSummarySnapshot,
     loadArchive: loadRecordsCatalog,
     loadBooks: loadBannedBooksListing,

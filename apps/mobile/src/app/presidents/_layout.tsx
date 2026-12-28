@@ -14,7 +14,7 @@ export default function PresidentsStackLayout() {
         title: 'Presidents',
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Presidents', headerBackTitle: 'More' }} />
+      <Stack.Screen name="index" options={{ title: 'Presidents', headerBackTitle: 'Data' }} />
       <Stack.Screen name="[slug]" options={{ title: 'President', headerBackTitle: 'Presidents' }} />
     </Stack>
   );

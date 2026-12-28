@@ -52,12 +52,12 @@
 .ds-pin-photo-card__name {
   margin: 0;
   color: var(--ds-ink);
-  font-size: 0.8125rem;
+  font-size: var(--ds-text-caption);
   font-weight: 600;
   line-height: 1.25;
 }
 
 .ds-pin-photo-card__credit {
   margin-top: var(--ds-space-1);
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-micro);
 }

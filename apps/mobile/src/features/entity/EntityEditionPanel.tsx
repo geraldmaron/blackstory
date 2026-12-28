@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text, space, useThemeColors } from '@/ui';
 import { SectionHeading, type SectionHeadingLevel } from './sections/SectionHeading';
 
@@ -57,14 +57,14 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   header: {
-    gap: 3,
+    gap: space['1'],
     paddingTop: space['2'],
     borderTopWidth: 2,
   },
   kickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: space['1'],
   },
   label: {
     letterSpacing: 0.6,

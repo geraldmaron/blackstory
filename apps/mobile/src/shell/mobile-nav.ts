@@ -15,6 +15,7 @@
 import {
   allSemanticDestinations,
   canonicalPathForLegacy,
+  normalizeDestinationPath,
   semanticDestinationById,
   semanticDestinationsInFamily,
   type DestinationFamily,
@@ -154,15 +155,33 @@ const section = (
     .map(moreRow),
 });
 
+const collectionsRows = (): readonly MobileMoreRow[] =>
+  allSemanticDestinations()
+    .filter(
+      (destination) =>
+        destination.isPublic &&
+        ((destination.family === 'axis' && destination.axis === 'reference') ||
+          destination.family === 'reference' ||
+          destination.family === 'data' ||
+          destination.family === 'memorial'),
+    )
+    // A tab duplicated inside More/Utility is a second, worse route to somewhere the bar already goes.
+    .filter((destination) => !MOBILE_PRIMARY_TABS.some((tab) => tab.id === destination.id))
+    .map(moreRow);
+
 /**
- * The More ledger: the web's collections, then the trust pages and forms About lists, grouped the
- * way the web footer groups them, rendered as native rows rather than cards squeezed onto a phone.
+ * The supporting ledger: Reference, Data companions, and quiet Memorial under Collections, then
+ * trust pages, participation forms, and product policies grouped like the web footer.
  *
- * The product axes are deliberately absent — a tab duplicated inside More is a second, worse
- * route to somewhere the tab bar already goes.
+ * Primary tabs are deliberately absent so the sheet never duplicates the bottom bar.
  */
 export const MOBILE_MORE_SECTIONS: readonly MobileMoreSection[] = [
-  section('read', 'Collections', 'Read in order', 'read'),
+  {
+    id: 'collections',
+    title: 'Collections',
+    meta: 'Reference, data & memorial',
+    rows: collectionsRows(),
+  },
   section('trust', 'Trust & About', 'Method & corrections', 'trust'),
   section('take-part', 'Take part', 'Community', 'participate'),
   section('policies', 'Policies', 'Product policy', 'policy'),
@@ -174,12 +193,11 @@ export const MOBILE_TAB_ROOTS: readonly `/${string}`[] = MOBILE_PRIMARY_TABS.map
 );
 
 /**
- * Native routes that still have to resolve, and the tab root each becomes.
+ * Native routes that still have to resolve, and the canonical root each becomes.
  *
- * `/explore` and `/records` were tabs until the Archive merged them; `/learn`, `/history` and
- * `/search` are older still. Each keeps a route file that redirects with the reader's query, so
- * an old deep link, a saved link and restored navigation state all land (`(tabs)/explore.tsx`,
- * `(tabs)/records.tsx`, `(tabs)/search.tsx`, `(tabs)/history.tsx`, `learn/[...legacy].tsx`).
+ * `/explore`, `/records`, `/search`, `/history`, `/collections`, `/library`, `/rooms`, `/facts`,
+ * `/inventions`, and `/locate` normalize to `/archive`, whose thin route redirects immediately to
+ * the live Explore root (`/`). `/more` normalizes to `/utility`.
  */
 const NATIVE_LEGACY_ROUTES: Readonly<Record<string, `/${string}`>> = Object.freeze({
   '/explore': ARCHIVE_ROUTE,
@@ -188,11 +206,18 @@ const NATIVE_LEGACY_ROUTES: Readonly<Record<string, `/${string}`>> = Object.free
   '/history': ARCHIVE_ROUTE,
   '/search': ARCHIVE_ROUTE,
   '/topics': '/stories',
+  '/themes': '/stories',
   '/myths': '/stories',
   '/chapters': '/stories',
   '/articles': '/stories',
   '/facts': ARCHIVE_ROUTE,
-  '/library': '/more',
+  '/inventions': ARCHIVE_ROUTE,
+  '/collections': ARCHIVE_ROUTE,
+  '/library': ARCHIVE_ROUTE,
+  '/rooms': ARCHIVE_ROUTE,
+  '/locate': ARCHIVE_ROUTE,
+  '/legal': '/law',
+  '/more': '/utility',
 });
 
 /** Kept for the deep-link tests and callers that still name the old search root. */
@@ -202,7 +227,7 @@ export const MOBILE_LEGACY_SEARCH_ROUTE = '/search' as const;
  * Normalizes a legacy tab root to its canonical one.
  *
  * Cross-checked against the catalog rather than trusting the local table: if the product decides
- * `/history` now means something other than Records, this stops agreeing and the test fails.
+ * `/history` now means something other than Archive, this stops agreeing and the test fails.
  */
 export function normalizeMobileTabRoot(route: `/${string}`): `/${string}` {
   return NATIVE_LEGACY_ROUTES[route] ?? route;
@@ -214,20 +239,57 @@ export function nativeLegacyRoutes(): readonly (readonly [string, string])[] {
 }
 
 /**
- * Where a canonical WEB path lands on the phone, when the two platforms name the same job
- * differently: the web hub `/collections` is the phone's `More`, and the web's map and list are
- * the phone's one Archive. Anything not listed here uses the same path on both.
+ * Where a web path lands on the phone when platform naming differs.
+ *
+ * `/explore`, `/records`, `/search`, `/history`, and `/collections` resolve to `/archive` (which
+ * redirects directly to the native Explore root `/`), and retired `/more` lands on `/utility`.
+ * Every other destination (`/handbook`, `/exhibits`, `/law`, `/books`, `/presidents`, `/data`,
+ * `/stories`, `/memorial`) uses its own native path directly.
  */
 export const WEB_TO_NATIVE_ROUTE: Readonly<Record<string, `/${string}`>> = Object.freeze({
-  '/collections': '/more',
-  // Until the web's own Archive lands (DESIGN.md phase 4b) its map and list are two addresses.
   '/explore': ARCHIVE_ROUTE,
   '/records': ARCHIVE_ROUTE,
+  '/search': ARCHIVE_ROUTE,
+  '/history': ARCHIVE_ROUTE,
+  '/collections': ARCHIVE_ROUTE,
+  '/more': '/utility',
 });
 
-/** The native route for a canonical web path. */
+/** The native route for a web path. */
 export function nativeRouteForWebPath(path: string): string {
   return WEB_TO_NATIVE_ROUTE[path] ?? path;
+}
+
+/** Native destinations preserved directly even when the web catalog aliases them elsewhere. */
+const NATIVE_DIRECT_DEEP_LINKS = new Set<string>(['/exhibits', '/handbook', '/utility']);
+
+/**
+ * Resolves any web or legacy deep-link path to its active native Expo Router path.
+ *
+ * All Archive aliases (`/archive`, `/explore`, `/records`, `/search`, `/history`, `/collections`,
+ * `/library`, `/rooms`, `/facts`, `/inventions`, `/locate`) resolve cleanly to `/`, retired
+ * `/more` resolves to `/utility`, and active native surfaces (`/handbook`, `/exhibits`, `/law`,
+ * `/books`, `/presidents`, `/data`, `/stories`, `/memorial`) stay on their native routes.
+ */
+export function normalizeMobileDeepLink(path: string): `/${string}` {
+  const normalized = normalizeDestinationPath(path);
+  const leadingSlash = (normalized.startsWith('/') ? normalized : `/${normalized}`) as `/${string}`;
+
+  if (NATIVE_DIRECT_DEEP_LINKS.has(leadingSlash)) return leadingSlash;
+  if (leadingSlash === '/more') return '/utility';
+  if (leadingSlash === ARCHIVE_ROUTE) return '/';
+
+  const nativeLegacy = NATIVE_LEGACY_ROUTES[leadingSlash];
+  if (nativeLegacy) {
+    return nativeLegacy === ARCHIVE_ROUTE ? '/' : nativeLegacy;
+  }
+
+  const catalogCanonical = canonicalPathForLegacy(leadingSlash);
+  if (catalogCanonical) {
+    return catalogCanonical === ARCHIVE_ROUTE ? '/' : (catalogCanonical as `/${string}`);
+  }
+
+  return leadingSlash;
 }
 
 /**

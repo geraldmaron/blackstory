@@ -21,7 +21,7 @@ const PUBLISHERS = [
   { file: 'app/support/page.tsx', constant: 'SUPPORT_CONTACT' },
   { file: 'app/privacy/PrivacySections.tsx', constant: 'SUPPORT_CONTACT' },
   { file: 'app/.well-known/security.txt/route.ts', constant: 'SECURITY_CONTACT' },
-  { file: 'app/memorial/memorial-copy.ts', constant: 'CORRECTIONS_CONTACT' },
+  { file: 'app/memorial/memorial-copy.ts', constant: 'SUPPORT_CONTACT' },
 ] as const;
 
 for (const publisher of PUBLISHERS) {

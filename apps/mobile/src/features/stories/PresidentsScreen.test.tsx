@@ -2,19 +2,23 @@
  * Unit tests for the rebuilt iOS Presidents Exhibition (`PresidentsScreen`),
  * `PresidentScorecardSheet`, `PresidentDetailScorecard`, and `presidential-vector-icons`.
  */
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { fireEvent, render } from '@testing-library/react-native';
 import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import {
+  FISCAL_REGIMES,
   IMPACT_VECTORS,
+  PRESIDENTIAL_SCORECARDS,
   formatSignedScore,
+  getAllFiscalSlugs,
   getPresidentialScoreBreakdown,
 } from '@repo/domain/presidents';
 import { confidenceColors, statusColors, themeColors } from '@/ui';
 
 import { PresidentsScreen } from './PresidentsScreen';
 import { PresidentDetailScorecard } from './PresidentDetailScorecard';
+import { BUNDLED_PRESIDENT_STORIES, parsePresidentsViewParam } from './presidents-offline-roster';
 import {
   PRESIDENTIAL_VECTOR_ICONS,
   parsePresidentTermYears,
@@ -65,6 +69,7 @@ jest.mock('react-native-safe-area-context', () => {
     SafeAreaView: ({ children, style }: { children?: unknown; style?: unknown }) =>
       React.createElement(View, { style }, children as never),
     SafeAreaProvider: ({ children }: { children?: unknown }) => children,
+    SafeAreaInsetsContext: React.createContext({ top: 0, bottom: 0, left: 0, right: 0 }),
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   };
 });
@@ -363,10 +368,105 @@ describe('PresidentsScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/presidents/abraham-lincoln');
   });
 
-  it('shows the offline state when nothing is cached', async () => {
+  it('falls back seamlessly to all 45 bundled presidents offline with a quiet notice and opens scorecard sheet on row tap', async () => {
     mockState = { kind: 'offline-no-cache' };
-    const { getByText } = await render(<PresidentsScreen />);
-    expect(getByText('You’re offline')).toBeTruthy();
+    const { getByTestId, getByText } = await render(<PresidentsScreen />);
+
+    expect(getByTestId('presidents-bundled-notice')).toBeTruthy();
+    expect(getByText('Offline mode: showing bundled 45-president ledger')).toBeTruthy();
+    expect(getByText(/45 presidents · 12 impact areas/)).toBeTruthy();
+    expect(getByTestId('president-card-donald-trump')).toBeTruthy();
+
+    // Tapping a row in offline bundled mode opens the scorecard sheet (with fiscal ledger)
+    // instead of pushing to a dead offline biography screen.
+    await fireEvent.press(getByTestId('president-row-donald-trump'));
+    expect(getByTestId('president-scorecard-sheet')).toBeTruthy();
+    expect(getByTestId('scorecard-sheet-rubric-note')).toBeTruthy();
+    expect(getByTestId('sheet-fiscal-ledger')).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('shows the mandatory P-02 rubric framing label and switches between Index and Funding views', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(<PresidentsScreen />);
+
+    expect(getByTestId('presidents-rubric-note')).toBeTruthy();
+    expect(getByText(/Documented-action rubric \(not measured causal effect\)\./)).toBeTruthy();
+    expect(queryByTestId('presidents-funding-view')).toBeNull();
+
+    // Switch to Funding view via Segmented toggle
+    await fireEvent.press(getByTestId('presidents-view-toggle-funding'));
+    expect(getByTestId('presidents-funding-view')).toBeTruthy();
+    expect(getByTestId('funding-admin-card-joe-biden')).toBeTruthy();
+    expect(getByTestId('funding-admin-card-donald-trump')).toBeTruthy();
+    expect(getByTestId('funding-admin-card-barack-obama')).toBeTruthy();
+    expect(getByTestId('funding-admin-card-george-w-bush')).toBeTruthy();
+
+    // All five period-honest historical fiscal regimes render cleanly
+    for (const regime of Object.values(FISCAL_REGIMES)) {
+      expect(getByTestId(`funding-regime-${regime.id}`)).toBeTruthy();
+    }
+
+    // Primary T1 sources are linked
+    expect(getByTestId('funding-source-ncses')).toBeTruthy();
+    expect(getByTestId('funding-source-ed-title-iii')).toBeTruthy();
+    expect(getByTestId('funding-source-omb-historical')).toBeTruthy();
+
+    // Tapping a modern administration in live mode navigates to its profile
+    await fireEvent.press(getByTestId('funding-admin-open-joe-biden'));
+    expect(mockPush).toHaveBeenCalledWith('/presidents/joe-biden');
+  });
+
+  it('opens directly in Funding view when initialView="funding" is passed', async () => {
+    const { getByTestId, queryByTestId } = await render(<PresidentsScreen initialView="funding" />);
+    expect(getByTestId('presidents-funding-view')).toBeTruthy();
+    expect(queryByTestId('president-card-donald-trump')).toBeNull();
+  });
+
+  it('centers content to maxWidth 760 on tablet widths', async () => {
+    const rn = jest.requireActual('react-native');
+    const spy = jest.spyOn(rn, 'useWindowDimensions').mockReturnValue({
+      width: 820,
+      height: 1180,
+      scale: 2,
+      fontScale: 1,
+    });
+    try {
+      const { getByTestId } = await render(<PresidentsScreen />);
+      const flatList = getByTestId('presidents-flat-list');
+      const flattened = StyleSheet.flatten(flatList.props.contentContainerStyle);
+      expect(flattened.maxWidth).toBe(760);
+      expect(flattened.alignSelf).toBe('center');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('presidents-offline-roster', () => {
+  it('covers every one of the 45 scorecards and fiscal ledger slugs 1-to-1 with zero em dashes', () => {
+    const bundledSlugs = new Set(BUNDLED_PRESIDENT_STORIES.map((s) => s.slug));
+    const scorecardSlugs = new Set(PRESIDENTIAL_SCORECARDS.map((s) => s.slug));
+    const fiscalSlugs = new Set(getAllFiscalSlugs());
+
+    expect(BUNDLED_PRESIDENT_STORIES).toHaveLength(45);
+    expect(bundledSlugs).toEqual(scorecardSlugs);
+    expect(bundledSlugs).toEqual(fiscalSlugs);
+
+    for (const story of BUNDLED_PRESIDENT_STORIES) {
+      expect(story.title).not.toContain('\u2014');
+      expect(story.eraLabel).not.toContain('\u2014');
+      expect(story.summary).not.toContain('\u2014');
+    }
+  });
+
+  it('parses funding and index route view params cleanly', () => {
+    expect(parsePresidentsViewParam('funding')).toBe('funding');
+    expect(parsePresidentsViewParam('fiscal-ledger')).toBe('funding');
+    expect(parsePresidentsViewParam('#fiscal-ledger')).toBe('funding');
+    expect(parsePresidentsViewParam(['funding'])).toBe('funding');
+    expect(parsePresidentsViewParam('index')).toBe('index');
+    expect(parsePresidentsViewParam('unknown')).toBeUndefined();
+    expect(parsePresidentsViewParam(undefined)).toBeUndefined();
   });
 });
 
@@ -410,13 +510,36 @@ describe('PresidentDetailScorecard', () => {
     expect(getByTestId('detail-vector-row-freedom')).toBeTruthy();
   });
 
-  it('omits enslavement callout for presidents who did not enslave people', async () => {
-    const { getByTestId, queryByTestId } = await render(
+  it('omits enslavement callout for presidents who did not enslave people and renders period-honest fiscal ledger', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(
       <PresidentDetailScorecard slug="abraham-lincoln" title="Abraham Lincoln" />,
     );
 
     expect(getByTestId('president-detail-scorecard-abraham-lincoln')).toBeTruthy();
     expect(queryByTestId('detail-scorecard-enslavement')).toBeNull();
+    expect(getByTestId('detail-scorecard-rubric-note')).toBeTruthy();
+    expect(getByText(/Documented-action rubric \(not measured causal effect\)\./)).toBeTruthy();
+
+    // Period-honest Reconstruction fiscal regime (never plotted with modern $0 stats)
+    expect(getByTestId('detail-fiscal-ledger')).toBeTruthy();
+    expect(getByTestId('detail-fiscal-regime-badge')).toBeTruthy();
+    expect(queryByTestId('detail-fiscal-stats')).toBeNull();
+    expect(getByTestId('detail-fiscal-milestones')).toBeTruthy();
+  });
+
+  it('renders audited modern HBCU obligations, isolated emergency streams, and milestones on modern presidents', async () => {
+    const { getByTestId, getByText } = await render(
+      <PresidentDetailScorecard slug="joe-biden" title="Joe Biden" />,
+    );
+
+    expect(getByTestId('detail-fiscal-ledger')).toBeTruthy();
+    expect(getByTestId('detail-fiscal-stats')).toBeTruthy();
+    expect(getByText(/RECURRING MULTI-AGENCY S&E/)).toBeTruthy();
+    expect(getByText(/RECURRING ED TITLE III BASELINE/)).toBeTruthy();
+    expect(getByText(/ISOLATED ONE-TIME EMERGENCY RELIEF/)).toBeTruthy();
+    expect(getByText(/ISOLATED CAPITAL FINANCING DEBT DISCHARGE/)).toBeTruthy();
+    expect(getByTestId('detail-fiscal-milestones')).toBeTruthy();
+    expect(getByTestId('detail-fiscal-source-0')).toBeTruthy();
   });
 });
 

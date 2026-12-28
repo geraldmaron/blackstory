@@ -10,7 +10,7 @@
  *   quick `PresidentScorecardSheet` inspector with prev/next stepping.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image as ExpoImage } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import {
@@ -45,18 +45,19 @@ import {
   Divider,
   EditorialSkeleton,
   EmptyState,
-  ErrorState,
   MIN_TOUCH_TARGET,
   Notice,
   ScreenCanvas,
   SearchField,
   Segmented,
   Text,
+  layoutWidthBreakpoints,
   linesForFontScale,
   radius,
   space,
   useBackDismiss,
   useConfidenceColors,
+  useLayoutSize,
   useScreenScrollInsets,
   useStatusColors,
   useThemeColors,
@@ -69,6 +70,8 @@ import { collectionMembers } from './story-client';
 import { storyHref } from './story-index';
 import { useStoryList } from './use-stories';
 import { PresidentScorecardSheet } from './PresidentScorecardSheet';
+import { PresidentsFundingView } from './PresidentsFundingView';
+import { BUNDLED_PRESIDENT_STORIES, type PresidentsViewMode } from './presidents-offline-roster';
 import {
   PRESIDENTIAL_CHROME_ICONS,
   PRESIDENTIAL_VECTOR_ICONS,
@@ -299,7 +302,7 @@ function PresidentLedgerRow({
           <View style={styles.rowIdentity}>
             {metaLine ? (
               <Text
-                variant="caption"
+                variant="meta"
                 colorRole="inkMuted"
                 numberOfLines={linesForFontScale(1, fontScale, 2)}
                 style={styles.rowMeta}
@@ -311,7 +314,6 @@ function PresidentLedgerRow({
             <Text
               variant="bodyEmphasis"
               numberOfLines={linesForFontScale(1, fontScale, 2)}
-              style={styles.rowName}
               testID={`president-name-${president.slug}`}
             >
               {president.title}
@@ -340,7 +342,7 @@ function PresidentLedgerRow({
                   })}
                 </View>
                 <Text
-                  variant="caption"
+                  variant="meta"
                   colorRole="inkMuted"
                   numberOfLines={1}
                   style={styles.rowCountText}
@@ -361,7 +363,7 @@ function PresidentLedgerRow({
                   color={status.error.fg}
                 />
                 <Text
-                  variant="caption"
+                  variant="meta"
                   numberOfLines={1}
                   style={[styles.enslavementInlineText, { color: status.error.fg }]}
                 >
@@ -409,17 +411,17 @@ function PresidentLedgerRow({
             </Text>
             <View style={styles.splitRow}>
               <Text
-                variant="caption"
+                variant="meta"
                 maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: confidence.high.fg }]}
               >
                 +{score.advances}
               </Text>
-              <Text variant="caption" maxFontSizeMultiplier={1.15} colorRole="inkMuted">
+              <Text variant="meta" maxFontSizeMultiplier={1.15} colorRole="inkMuted">
                 /
               </Text>
               <Text
-                variant="caption"
+                variant="meta"
                 maxFontSizeMultiplier={1.15}
                 style={[styles.splitNum, { color: status.error.fg }]}
               >
@@ -441,14 +443,30 @@ function PresidentLedgerRow({
   );
 }
 
-export function PresidentsScreen() {
+export type PresidentsScreenProps = {
+  readonly initialView?: PresidentsViewMode;
+};
+
+export function PresidentsScreen({ initialView }: PresidentsScreenProps = {}) {
   const insets = useScreenScrollInsets();
   const safeInsets = useSafeAreaInsets();
+  const layout = useLayoutSize();
+  const isTabletWidth = layout.width >= layoutWidthBreakpoints.medium;
   const theme = useThemeColors();
   const confidence = useConfidenceColors();
   const status = useStatusColors();
   const { state, retry } = useStoryList();
 
+  const [activeView, setActiveView] = useState<PresidentsViewMode>(initialView ?? 'index');
+  const [prevInitialView, setPrevInitialView] = useState<PresidentsViewMode | undefined>(
+    initialView,
+  );
+  if (initialView !== prevInitialView) {
+    setPrevInitialView(initialView);
+    if (initialView) {
+      setActiveView(initialView);
+    }
+  }
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortMode>('newest');
   const [lens, setLens] = useState<ScoringLens>('structural');
@@ -460,9 +478,17 @@ export function PresidentsScreen() {
 
   useBackDismiss(activePicker !== null, () => setActivePicker(null));
 
-  const enrichedPresidents = useMemo<readonly EnrichedPresident[]>(() => {
+  const liveMembers = useMemo<readonly StoryListItemV1[]>(() => {
     if (state.kind !== 'ready') return [];
-    const members = collectionMembers(state.result.value.stories, 'presidents');
+    return collectionMembers(state.result.value.stories, 'presidents');
+  }, [state]);
+
+  const isListAvailable = state.kind !== 'loading';
+  const isBundledFallback = isListAvailable && liveMembers.length === 0;
+
+  const enrichedPresidents = useMemo<readonly EnrichedPresident[]>(() => {
+    if (!isListAvailable) return [];
+    const members = isBundledFallback ? BUNDLED_PRESIDENT_STORIES : liveMembers;
     return members.map((president) => {
       const position = president.collection?.position ?? 0;
       return {
@@ -472,7 +498,7 @@ export function PresidentsScreen() {
         position,
       };
     });
-  }, [state]);
+  }, [isListAvailable, isBundledFallback, liveMembers]);
 
   const stats = useMemo(() => {
     let enslavedTotal = 0;
@@ -592,14 +618,32 @@ export function PresidentsScreen() {
     setSort('newest');
   }, []);
 
-  const openRecord = useCallback((president: StoryListItemV1) => {
-    router.push(storyHref(president) as never);
-  }, []);
-
   const openInspector = useCallback((slug: string, vector: ImpactVectorKey | null = null) => {
     setInspectedSlug(slug);
     setFocusVector(vector);
   }, []);
+
+  const openRecord = useCallback(
+    (president: StoryListItemV1) => {
+      if (isBundledFallback) {
+        openInspector(president.slug, null);
+        return;
+      }
+      router.push(storyHref(president) as never);
+    },
+    [isBundledFallback, openInspector],
+  );
+
+  const openPresidentBySlug = useCallback(
+    (slug: string) => {
+      if (isBundledFallback) {
+        openInspector(slug, null);
+        return;
+      }
+      router.push(`/presidents/${slug}` as never);
+    },
+    [isBundledFallback, openInspector],
+  );
 
   const closeInspector = useCallback(() => {
     setInspectedSlug(null);
@@ -640,7 +684,7 @@ export function PresidentsScreen() {
             Presidents
           </Text>
           <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
-            {state.kind === 'ready'
+            {isListAvailable
               ? `${enrichedPresidents.length} presidents · 12 impact areas · ${lens === 'structural' ? 'Structural' : 'Equal weight'}`
               : '12 documented impact areas'}
           </Text>
@@ -674,6 +718,28 @@ export function PresidentsScreen() {
         </Pressable>
       </View>
 
+      {/* Mandatory P-02 Rubric Framing */}
+      <Text variant="caption" colorRole="inkMuted" testID="presidents-rubric-note">
+        <Text variant="caption" colorRole="ink" style={styles.boldText}>
+          Documented-action rubric (not measured causal effect).
+        </Text>{' '}
+        Weighs documented official acts by legal durability across era-applicable areas.
+      </Text>
+
+      {/* Index | Funding Switch */}
+      <View style={styles.viewSwitchRow}>
+        <Segmented<PresidentsViewMode>
+          options={[
+            { id: 'index', label: 'Index' },
+            { id: 'funding', label: 'Funding' },
+          ]}
+          value={activeView}
+          onChange={setActiveView}
+          accessibilityLabel="Presidents view"
+          testID="presidents-view-toggle"
+        />
+      </View>
+
       {/* Collapsible Method Disclosure (closed by default) */}
       {explainerOpen ? (
         <View
@@ -683,7 +749,7 @@ export function PresidentsScreen() {
           ]}
           testID="presidents-explainer-body"
         >
-          {state.kind === 'ready' ? (
+          {isListAvailable ? (
             <Text variant="caption" colorRole="ink" style={styles.tabular}>
               {enrichedPresidents.length} presidents · {IMPACT_VECTORS.length} areas ·{' '}
               {stats.totalAssessments} sourced assessments · {stats.enslavedTotal} enslaved people
@@ -773,8 +839,32 @@ export function PresidentsScreen() {
         <Notice tone="info" title="Showing the list saved on this phone" compact />
       ) : null}
 
+      {isBundledFallback ? (
+        <View style={styles.bundledNoticeWrap} testID="presidents-bundled-notice">
+          <Notice
+            tone="info"
+            title={
+              state.kind === 'offline-no-cache'
+                ? 'Offline mode: showing bundled 45-president ledger'
+                : 'Showing bundled 45-president ledger'
+            }
+            description="All 45 scorecards and T1 fiscal records are bundled on this device. Full narrative biographies load when connected."
+            compact
+          />
+          <View style={styles.bundledRetryRow}>
+            <Button
+              label="Check for live biographies"
+              variant="ghost"
+              density="compact"
+              onPress={() => void retry()}
+              testID="presidents-bundled-retry"
+            />
+          </View>
+        </View>
+      ) : null}
+
       {/* Compact Search + Single-Row Filter Bar */}
-      {state.kind === 'ready' ? (
+      {activeView === 'index' && isListAvailable ? (
         <View style={styles.controlsBlock}>
           <SearchField
             value={query}
@@ -899,27 +989,11 @@ export function PresidentsScreen() {
         </View>
       ) : null}
 
-      {state.kind === 'loading' ? (
+      {activeView === 'index' && state.kind === 'loading' ? (
         <EditorialSkeleton
           variant="list"
           label="Loading the presidents"
           testID="presidents-loading-skeleton"
-        />
-      ) : null}
-      {state.kind === 'offline-no-cache' ? (
-        <ErrorState
-          compact
-          title="You’re offline"
-          description="The list loads from the archive. Connect and try again."
-          retry={{ label: 'Try again', onPress: () => void retry() }}
-        />
-      ) : null}
-      {state.kind === 'error' || state.kind === 'not-found' ? (
-        <ErrorState
-          compact
-          title="The list didn’t load"
-          description={state.kind === 'error' ? state.message : undefined}
-          retry={{ label: 'Try again', onPress: () => void retry() }}
         />
       ) : null}
     </View>
@@ -928,12 +1002,12 @@ export function PresidentsScreen() {
   return (
     <ScreenCanvas edges={['left', 'right']}>
       <FlatList
-        data={state.kind === 'ready' ? visiblePresidents : []}
+        data={activeView === 'index' && isListAvailable ? visiblePresidents : []}
         keyExtractor={(item) => item.president.slug}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={
-          state.kind === 'ready' ? (
+          activeView === 'index' && isListAvailable ? (
             <EmptyState
               compact
               title="No presidents match"
@@ -944,12 +1018,23 @@ export function PresidentsScreen() {
             />
           ) : null
         }
+        ListFooterComponent={
+          activeView === 'funding' ? (
+            <PresidentsFundingView
+              onOpenPresident={openPresidentBySlug}
+              isOfflineFallback={isBundledFallback}
+            />
+          ) : null
+        }
         ItemSeparatorComponent={Divider}
-        contentContainerStyle={{
-          paddingHorizontal: insets.paddingHorizontal,
-          paddingTop: space['3'],
-          paddingBottom: insets.paddingBottom,
-        }}
+        contentContainerStyle={[
+          {
+            paddingHorizontal: insets.paddingHorizontal,
+            paddingTop: space['3'],
+            paddingBottom: insets.paddingBottom,
+          },
+          isTabletWidth ? styles.tabletCentered : undefined,
+        ]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         initialNumToRender={12}
@@ -1174,7 +1259,7 @@ export function PresidentsScreen() {
         onClose={closeInspector}
         onOpenFullRecord={(president) => {
           closeInspector();
-          openRecord(president);
+          router.push(storyHref(president) as never);
         }}
         hasPrev={inspectedIndex > 0}
         hasNext={inspectedIndex >= 0 && inspectedIndex < visiblePresidents.length - 1}
@@ -1209,14 +1294,29 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  viewSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  bundledNoticeWrap: {
+    gap: space['1'],
+  },
+  bundledRetryRow: {
+    alignItems: 'flex-start',
+  },
+  tabletCentered: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   methodChip: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
     marginTop: 2,
   },
   explainerPanel: {
@@ -1233,9 +1333,9 @@ const styles = StyleSheet.create({
   legendPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
   },
@@ -1243,8 +1343,6 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   subHeading: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
@@ -1265,7 +1363,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 4,
+    gap: space['1'],
   },
   compactTriggerText: {
     flexShrink: 1,
@@ -1316,16 +1414,10 @@ const styles = StyleSheet.create({
   },
   rowIdentity: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
   },
   rowMeta: {
-    fontSize: 11,
-    lineHeight: 14,
     fontVariant: ['tabular-nums'],
-  },
-  rowName: {
-    fontSize: 16,
-    lineHeight: 20,
   },
   microRow: {
     flexDirection: 'row',
@@ -1343,19 +1435,15 @@ const styles = StyleSheet.create({
     height: 4,
   },
   rowCountText: {
-    fontSize: 11,
-    lineHeight: 14,
     fontVariant: ['tabular-nums'],
   },
   enslavementInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     marginTop: 1,
   },
   enslavementInlineText: {
-    fontSize: 11,
-    lineHeight: 14,
     fontWeight: '600',
   },
   matchLine: {
@@ -1379,8 +1467,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   splitNum: {
-    fontSize: 10,
-    lineHeight: 13,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },

@@ -1,7 +1,7 @@
 /* Admin review follows the shared brand tokens and disclosure patterns. */
 .work-inbox {
   max-width: 52rem;
-  padding-block: 1.5rem;
+  padding-block: var(--ds-space-6);
 }
 .work-inbox a {
   color: var(--ds-accent);
@@ -16,25 +16,25 @@
 .work-inbox header,
 .work-inbox article,
 .work-inbox form {
-  margin-block: 1.5rem;
+  margin-block: var(--ds-space-6);
 }
 .work-inbox textarea,
 .work-inbox select {
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin-block: 0.5rem 1rem;
-  padding: 0.75rem;
+  margin-block: var(--ds-space-2) var(--ds-space-4);
+  padding: var(--ds-space-3);
   color: var(--ds-ink);
   background: var(--ds-surface);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-sm);
   font: inherit;
-  min-height: 44px;
+  min-height: 2.75rem;
 }
 .work-inbox button {
-  min-height: 44px;
-  padding: 0.65rem 1rem;
+  min-height: 2.75rem;
+  padding: var(--ds-space-3) var(--ds-space-4);
   font: inherit;
   cursor: pointer;
   color: var(--ds-ink);
@@ -52,14 +52,14 @@
 }
 .work-inbox__change {
   border-block-start: 1px solid var(--ds-border);
-  padding-block: 1.5rem;
+  padding-block: var(--ds-space-6);
   overflow-wrap: anywhere;
 }
 .work-inbox__change label {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
+  gap: var(--ds-space-2);
+  min-height: 2.75rem;
 }
 .work-inbox__change input {
   width: 1.25rem;
@@ -67,23 +67,23 @@
   accent-color: var(--ds-accent);
 }
 .work-inbox__preview {
-  font-size: 1.125rem;
+  font-size: var(--ds-text-editorial);
   line-height: 1.7;
 }
 .work-inbox summary {
-  min-height: 44px;
+  min-height: 2.75rem;
   align-content: center;
   cursor: pointer;
 }
 .work-inbox blockquote {
   margin-inline: 0;
   border-inline-start: 2px solid var(--ds-border);
-  padding-inline: 1rem;
+  padding-inline: var(--ds-space-4);
 }
 .work-inbox__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--ds-space-3);
 }
 .work-inbox pre {
   white-space: pre-wrap;
@@ -116,7 +116,7 @@
 .work-inbox__row-state {
   padding: 2px var(--ds-space-2);
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border-radius: var(--ds-radius-full);
   font-size: var(--ds-text-caption);
   color: var(--ds-ink-muted);
   white-space: nowrap;

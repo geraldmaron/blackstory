@@ -8,7 +8,7 @@
 import { isNarrativeSection, isSupportingSection, sectionBackFallback } from './sections';
 
 describe('sectionBackFallback', () => {
-  it('sends every supporting page back to More', () => {
+  it('sends every supporting page back to Explore (/)', () => {
     for (const routeId of [
       'about',
       'faq',
@@ -19,7 +19,7 @@ describe('sectionBackFallback', () => {
       'support',
     ]) {
       expect(isSupportingSection(routeId)).toBe(true);
-      expect(sectionBackFallback(routeId)).toBe('/more');
+      expect(sectionBackFallback(routeId)).toBe('/');
     }
   });
 

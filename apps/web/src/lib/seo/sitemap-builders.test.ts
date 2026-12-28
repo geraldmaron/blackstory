@@ -217,6 +217,8 @@ test('sitemap route is a CDN-cached handler over the thin search index', () => {
   assert.match(route, /SITEMAP_CACHE_CONTROL/);
   assert.match(route, /getPublicSearchIndex/);
   assert.doesNotMatch(route, /getSharedPublicEntities|listPublicEntityViews/);
+  assert.doesNotMatch(route, /\/topics\//);
+  assert.doesNotMatch(route, /\/lives\/explorer|\/lives\/\[region\]/);
   assert.match(SITEMAP_CACHE_CONTROL, /\bpublic\b/);
   assert.match(SITEMAP_CACHE_CONTROL, /s-maxage=\d+/);
   assert.doesNotMatch(SITEMAP_CACHE_CONTROL, /no-store|private/);
@@ -279,10 +281,22 @@ test('figure pages are listed at their own address', () => {
 test('extraPaths includes canonical book and law pages without duplicating static routes', () => {
   const urls = buildPublicSitemapEntries({
     siteUrl: 'https://blackbook.example',
-    extraPaths: ['/books/stamped', '/law/civil-rights-act-1875', '/books/stamped', '/books', ' '],
+    extraPaths: [
+      '/books/stamped',
+      '/law/civil-rights-act-1875',
+      '/books/stamped',
+      '/books',
+      '/topics/civil-rights',
+      '/lives/explorer',
+      '/lives/deep-south',
+      ' ',
+    ],
   }).map((entry) => entry.url);
   assert.ok(new Set(urls).has('https://blackbook.example/books/stamped'));
   assert.ok(new Set(urls).has('https://blackbook.example/law/civil-rights-act-1875'));
   assert.equal(urls.filter((url) => url === 'https://blackbook.example/books/stamped').length, 1);
   assert.equal(urls.filter((url) => url === 'https://blackbook.example/books').length, 1);
+  assert.ok(!urls.some((url) => url.includes('/topics/')));
+  assert.ok(!urls.some((url) => url.includes('/lives/explorer')));
+  assert.ok(!urls.some((url) => url.includes('/lives/deep-south')));
 });

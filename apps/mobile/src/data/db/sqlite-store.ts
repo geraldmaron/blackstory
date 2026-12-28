@@ -15,9 +15,11 @@ import {
   CREATE_ENTRIES_TABLE,
   CREATE_INDEXES,
   CREATE_META_TABLE,
+  CREATE_USER_STATE_TABLE,
   DROP_TABLES,
   ENTRIES_TABLE,
   META_TABLE,
+  USER_STATE_TABLE,
 } from './schema';
 import {
   RELEASE_COUPLED_NAMESPACES,
@@ -65,6 +67,24 @@ export function createSqliteStore(db: SqliteDatabase): CacheStore {
          ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
         [key, value],
       );
+    },
+
+    async getUserState(key) {
+      const row = await db.getFirstAsync<{ value: string }>(
+        `SELECT value FROM ${USER_STATE_TABLE} WHERE key = ?`,
+        [key],
+      );
+      return row?.value ?? undefined;
+    },
+    async setUserState(key, value) {
+      await db.runAsync(
+        `INSERT INTO ${USER_STATE_TABLE} (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        [key, value],
+      );
+    },
+    async deleteUserState(key) {
+      await db.runAsync(`DELETE FROM ${USER_STATE_TABLE} WHERE key = ?`, [key]);
     },
 
     async put(entry) {
@@ -142,6 +162,7 @@ export function createSqliteStore(db: SqliteDatabase): CacheStore {
     async ensureSchema() {
       await db.execAsync(CREATE_META_TABLE);
       await db.execAsync(CREATE_ENTRIES_TABLE);
+      await db.execAsync(CREATE_USER_STATE_TABLE);
       await db.execAsync(CREATE_INDEXES);
     },
     async isHealthy() {

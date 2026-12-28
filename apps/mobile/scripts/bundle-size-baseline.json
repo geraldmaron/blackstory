@@ -1,18 +1,18 @@
 {
   "ios": {
     "platform": "ios",
-    "measuredAt": "2026-07-19T10:48:58.960Z",
-    "expoSdk": "56.0.16",
-    "jsBundleBytes": 3413393,
-    "totalExportBytes": 17019894,
-    "assetCount": 86
+    "measuredAt": "2026-12-27T19:50:54.440Z",
+    "expoSdk": "~57.0.34",
+    "jsBundleBytes": 6374268,
+    "totalExportBytes": 14162505,
+    "assetCount": 63
   },
   "android": {
     "platform": "android",
-    "measuredAt": "2026-09-14T15:32:02.706Z",
-    "expoSdk": "~57.0.22",
-    "jsBundleBytes": 6213893,
-    "totalExportBytes": 18386869,
-    "assetCount": 115
+    "measuredAt": "2026-12-27T19:50:59.879Z",
+    "expoSdk": "~57.0.34",
+    "jsBundleBytes": 6574357,
+    "totalExportBytes": 15329012,
+    "assetCount": 67
   }
 }

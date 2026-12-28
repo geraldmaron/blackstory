@@ -46,7 +46,7 @@
 .ds-saved__title {
   margin: 0;
   font-family: var(--ds-font-display);
-  font-size: 1.125rem;
+  font-size: var(--ds-text-subtitle);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ds-ink);
@@ -55,7 +55,7 @@
 .ds-saved__meta {
   margin-left: auto;
   font-family: var(--ds-font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-micro);
   font-variant-numeric: tabular-nums;
   color: var(--ds-ink-muted);
 }
@@ -85,7 +85,7 @@
 .ds-saved__empty {
   margin: 0;
   padding: var(--ds-space-5);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   line-height: 1.55;
   color: var(--ds-ink-muted);
 }
@@ -125,7 +125,7 @@
   background: transparent;
   color: var(--ds-ink);
   font-family: inherit;
-  font-size: 0.84375rem;
+  font-size: var(--ds-text-body-sm);
   font-weight: 550;
   text-align: left;
   cursor: pointer;
@@ -180,7 +180,7 @@
   background: var(--ds-surface);
   color: var(--ds-ink);
   font-family: inherit;
-  font-size: 0.78125rem;
+  font-size: var(--ds-text-caption);
   cursor: pointer;
 }
 
@@ -202,4 +202,22 @@
   font-size: var(--ds-text-micro);
   line-height: 1.5;
   color: var(--ds-ink-muted);
+}
+
+@media (max-width: 47.9375rem), (pointer: coarse) {
+  .ds-saved__close,
+  .ds-saved__remove {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .ds-saved__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .ds-saved__action {
+    min-height: 2.75rem;
+  }
 }

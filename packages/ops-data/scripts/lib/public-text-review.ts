@@ -85,6 +85,26 @@ export function assessPublicTextReview(
       };
 }
 
+/**
+ * Records whose exact text already has a verdict on file. A second draw on unchanged text is a
+ * second opinion: an approval gains nothing, and a rejection binds the text for good.
+ */
+export function textReviewsOnFile(
+  packets: readonly { readonly entityId: string; readonly textHash: string }[],
+  reviews: readonly PublicTextReview[],
+): { approved: string[]; rejected: string[] } {
+  const onFile = { approved: [] as string[], rejected: [] as string[] };
+  for (const packet of packets) {
+    const matching = reviews.filter(
+      (r) => r.entityId === packet.entityId && r.textHash === packet.textHash,
+    );
+    if (matching.length === 0) continue;
+    const approved = matching.every((r) => r.decision === 'approve');
+    (approved ? onFile.approved : onFile.rejected).push(packet.entityId);
+  }
+  return onFile;
+}
+
 export const PUBLIC_TEXT_REVIEWS_SQL = `
 SELECT a.extensions->>'entityId' AS "entityId", a.content_hash AS "textHash", r.decision,
        r.reviewer_model_family AS "reviewerModelFamily",
@@ -206,6 +226,8 @@ export function buildPublicTextPrompt(packet: PublicTextPacket): string {
     '- Check the claims against the SOURCES yourself. A claim being listed does not make it right.',
     '- identityConfirmed: true only if the sources are about this subject and not a namesake.',
     '- rejectedFactsPresent: the index of every REJECTED FACT the text still asserts, in any wording.',
+    '  A fact is listed there because the source once cited for it did not support it. Leave out',
+    '  one that a CLAIM above now carries and its SOURCE plainly supports as the text words it now.',
     '- Use approve only if every clause is supported or reasonable_interpretation, no rejected',
     '  fact is present and identity is confirmed. Otherwise request_changes, and say in findings',
     '  exactly what must change.',

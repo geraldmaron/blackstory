@@ -76,7 +76,7 @@ body {
 
 [data-theme='dark'] {
   --ds-first-paint-ground: var(--ds-map-water);
-  --ds-first-paint-ground-ink: #9a8a6d;
+  --ds-first-paint-ground-ink: var(--ds-map-line-2);
 }
 
 /* Nor under the fixed bar at the top: Firefox and Safari scroll a focused link to the nearest
@@ -407,7 +407,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   margin: var(--ds-space-6) 0 0;
   font-family: var(--ds-font-display);
   font-weight: 500;
-  font-size: clamp(1.75rem, 1.5rem + 1.4vw, 2.5rem);
+  font-size: var(--ds-text-display-2);
   letter-spacing: -0.015em;
   line-height: 1.12;
 }
@@ -426,7 +426,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   max-width: 42rem;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-editorial);
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  font-size: var(--ds-text-editorial);
   line-height: 1.65;
 }
 
@@ -434,7 +434,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   margin: 0;
   font-family: var(--ds-font-display);
   font-weight: 500;
-  font-size: clamp(1.25rem, 1.15rem + 0.6vw, 1.625rem);
+  font-size: var(--ds-text-title);
   letter-spacing: -0.012em;
   line-height: 1.2;
 }
@@ -509,7 +509,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   margin: 0 0 var(--ds-space-3) 0;
   color: var(--ds-ink-muted);
   font-family: var(--ds-font-sans);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   line-height: 1.5;
 }
 
@@ -539,10 +539,10 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
 .ds-index .ds-result-list__link::before {
   content: counter(ds-index, decimal-leading-zero);
   grid-row: 1 / span 3;
-  padding-top: 0.25rem;
+  padding-top: var(--ds-space-1);
   color: var(--ds-ink-subtle);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   font-weight: 400;
   transition: color var(--ds-duration-fast) var(--ds-ease-entrance);
 }
@@ -570,7 +570,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
 .ds-index .ds-result-list__summary {
   max-width: 40rem;
   font-family: var(--ds-font-editorial);
-  font-size: 0.875rem;
+  font-size: var(--ds-text-body-sm);
   line-height: 1.45;
 }
 
@@ -715,7 +715,7 @@ html:has(.ds-map-stage[data-plate-posture='live']):not(:has(.ds-country)) {
   padding: var(--ds-space-3) var(--ds-space-4);
   border-top: var(--ds-border-width) solid var(--ds-rule);
   color: var(--ds-ink-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-text-caption);
   letter-spacing: 0.04em;
 }
 
@@ -993,7 +993,7 @@ html:not([data-world-on])
 }
 
 :is(.ds-map-stage, .ds-record-map) .maplibregl-ctrl-attrib.maplibregl-compact-show {
-  padding-right: 44px;
+  padding-right: calc(var(--ds-space-10) + var(--ds-space-1));
 }
 
 /* A left-anchored control keeps its button on the left (MapLibre's own rule), so the room goes
@@ -1193,7 +1193,7 @@ html:not([data-world-on])
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
   select,
   textarea {
-    font-size: max(16px, 1rem) !important;
+    font-size: max(16px, var(--ds-text-body)) !important;
   }
 }
 

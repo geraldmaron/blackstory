@@ -65,6 +65,25 @@ test('title/punctuation case differences do not count as a mismatch', async () =
   assert.equal(result.outcome, 'match');
 });
 
+test('Crossref inline JATS/HTML footnote tags (e.g. <sup>*</sup>) do not cause title mismatch', async () => {
+  const client = async () =>
+    jsonResponse({
+      message: {
+        title: [
+          'Was Postwar Suburbanization “White Flight”? Evidence from the Black Migration\n                    <sup>*</sup>',
+        ],
+        author: [{ family: 'Boustan' }],
+        'container-title': ['Quarterly Journal of Economics'],
+      },
+    });
+  const result = await checkDoiCitation(client, '10.1162/qjec.2010.125.1.417', {
+    title: 'Was Postwar Suburbanization "White Flight"? Evidence from the Black Migration',
+    firstAuthorSurname: 'Boustan',
+    venue: 'Quarterly Journal of Economics',
+  });
+  assert.equal(result.outcome, 'match');
+});
+
 test('a genuinely different title is flagged as a mismatch', async () => {
   const client = async () =>
     jsonResponse({

@@ -7,7 +7,7 @@
  * without the 3-bar meter. A grade is an assessment; the banned per-record COUNT
  * stays off the search contract entirely (`packages/public-contracts/src/v1/search.ts`).
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { type ConfidenceTier } from '@repo/public-contracts/evidence';
 import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
@@ -26,7 +26,14 @@ import { recordEraLabel, recordKindLabel, recordStatusLabel } from '../record-fa
 import type { SearchResultV1 } from './search-contracts';
 
 const KIND_TILE_SIZE = 36;
-const MAP_PILL_HIT_SLOP = { top: 9, bottom: 9, left: 6, right: 6 } as const;
+const MAP_PILL_VISUAL_HEIGHT = 26;
+const MAP_PILL_HIT_SLOP_Y = Math.ceil((MIN_TOUCH_TARGET - MAP_PILL_VISUAL_HEIGHT) / 2);
+const MAP_PILL_HIT_SLOP = {
+  top: MAP_PILL_HIT_SLOP_Y,
+  bottom: MAP_PILL_HIT_SLOP_Y,
+  left: space['2'],
+  right: space['2'],
+} as const;
 
 export interface SearchResultCardProps {
   readonly id: string;
@@ -180,7 +187,7 @@ export function SearchResultCard({
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               >
-                <Text variant="meta" colorRole="accent" style={styles.distanceText}>
+                <Text variant="caption" colorRole="accent" style={styles.distanceText}>
                   {distanceLabel}
                 </Text>
               </View>
@@ -198,7 +205,6 @@ export function SearchResultCard({
           variant="bodySmall"
           colorRole="inkMuted"
           numberOfLines={linesForFontScale(2, fontScale, 4)}
-          style={styles.summary}
         >
           {body}
         </Text>
@@ -281,10 +287,10 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: space['3'],
-    paddingVertical: 12,
+    paddingVertical: space['3'],
   },
   cardPressableWithFooter: {
-    paddingBottom: 6,
+    paddingBottom: space['2'],
   },
   row: {
     flexDirection: 'row',
@@ -303,7 +309,7 @@ const styles = StyleSheet.create({
   },
   textColumn: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
     minWidth: 0,
   },
   kickerRow: {
@@ -313,35 +319,25 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   kicker: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     flexShrink: 1,
   },
   title: {
-    fontSize: 15,
-    lineHeight: 20,
     fontWeight: '700',
   },
-  summary: {
-    fontSize: 13,
-    lineHeight: 18,
-  },
   chevron: {
-    marginTop: 4,
+    marginTop: space['1'],
     flexShrink: 0,
   },
   evidenceLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     marginTop: 2,
     flexShrink: 1,
   },
   evidenceText: {
-    fontSize: 11.5,
-    lineHeight: 15,
     flexShrink: 1,
   },
   distanceBadge: {
@@ -354,8 +350,6 @@ const styles = StyleSheet.create({
   distanceText: {
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
-    fontSize: 12,
-    lineHeight: 16,
   },
   footerRow: {
     flexDirection: 'row',
@@ -364,23 +358,21 @@ const styles = StyleSheet.create({
     gap: space['2'],
     paddingLeft: space['3'] + KIND_TILE_SIZE + space['2'],
     paddingRight: space['3'],
-    paddingBottom: 12,
+    paddingBottom: space['3'],
   },
   mapPill: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    minHeight: 26,
-    paddingHorizontal: 10,
+    gap: space['1'],
+    minHeight: MAP_PILL_VISUAL_HEIGHT,
+    paddingHorizontal: space['2'],
     paddingVertical: 2,
     borderRadius: radius.full,
     borderWidth: 1,
     flexShrink: 0,
   },
   mapPillLabel: {
-    fontSize: 11.5,
-    lineHeight: 15,
     fontWeight: '600',
   },
 });

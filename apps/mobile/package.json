@@ -117,14 +117,22 @@
     "format:check": "prettier --config ../../.prettierrc.json --ignore-path .prettierignore --check .",
     "seeds:generate": "node --conditions=development --import tsx scripts/generate-seeds.mjs",
     "seeds:check": "node --conditions=development --import tsx scripts/generate-seeds.mjs --check",
+    "law:generate": "node --conditions=development --import tsx scripts/export-law-seed.mjs",
+    "law:check": "node --conditions=development --import tsx scripts/export-law-seed.mjs --check",
+    "memorial:generate": "node --conditions=development --import tsx scripts/export-memorial-seed.mjs",
+    "memorial:check": "node --conditions=development --import tsx scripts/export-memorial-seed.mjs --check",
+    "errata:generate": "node --conditions=development --import tsx scripts/export-errata-seed.mjs",
+    "errata:check": "node --conditions=development --import tsx scripts/export-errata-seed.mjs --check",
     "tokens:generate": "node --import tsx scripts/generate-brand-tokens.ts",
     "tokens:check": "node --import tsx scripts/generate-brand-tokens.ts --check",
+    "data:generate": "node --conditions=development --import tsx scripts/generate-data-snapshot.mjs",
+    "data:check": "node --conditions=development --import tsx scripts/generate-data-snapshot.mjs --check",
     "build": "expo export",
     "prebuild": "expo prebuild",
     "bundle-size": "node --import tsx scripts/report-bundle-size.ts",
     "eas-build:development": "npx eas-cli build --profile development",
     "eas-build:preview": "npx eas-cli build --profile preview",
     "eas-build:production": "npx eas-cli build --profile production",
-    "eas-build-post-install": "npm install --prefix ../../packages/public-contracts --omit=dev --no-package-lock --ignore-scripts && npx tsc -p ../../packages/public-contracts/tsconfig.json && npm install --prefix ../../packages/domain --omit=dev --no-package-lock --ignore-scripts && npx tsc -p ../../packages/domain/tsconfig.json"
+    "eas-build-post-install": "run_pnpm() { case \"$(pnpm --version 2>/dev/null || true)\" in 9.*) pnpm \"$@\" ;; *) npx --yes pnpm@9.12.3 \"$@\" ;; esac; }; run_pnpm --dir ../.. install --frozen-lockfile --ignore-scripts --filter-prod @repo/domain... --filter-prod @repo/domain-core... --filter-prod @repo/public-contracts... --filter @repo/typescript-config && run_pnpm --dir ../.. --filter-prod @repo/domain... --filter-prod @repo/domain-core... --filter-prod @repo/public-contracts... run --if-present build"
   }
 }

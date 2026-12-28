@@ -15,20 +15,32 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faChartColumn, faCompass, faList } from '@fortawesome/free-solid-svg-icons';
+import {
+  faArrowRight,
+  faChartColumn,
+  faCompass,
+  faList,
+  faScaleBalanced,
+} from '@fortawesome/free-solid-svg-icons';
 import type { DataExplorerModel } from '../../app/data/explorer-types';
+import type { RelationalEvidenceExhibitsBundle } from '../../lib/public-data/release-evidence-exhibits';
+import { CocaineJurisdictionAndThresholdExhibit } from './CocaineJurisdictionAndThresholdExhibit';
 import { DataEditorialStory } from './DataEditorialStory';
 import { DataConditionsExplorer } from './DataConditionsExplorer';
+import { GreatMigrationEvidenceExhibit } from './GreatMigrationEvidenceExhibit';
 import './data-page-shell.css';
 
 void React;
 
-export type DataViewMode = 'essay' | 'studio' | 'figures';
+export type DataViewMode = 'essay' | 'studio' | 'exhibits' | 'figures';
 
 function modeForHash(rawHash: string): DataViewMode | null {
   const id = rawHash.replace(/^#/, '').trim();
   if (!id) return null;
   if (id === 'explorer') return 'studio';
+  if (id === 'exhibits' || id === 'great-migration' || id === 'cocaine-sentencing') {
+    return 'exhibits';
+  }
   if (
     id === 'counted' ||
     id === 'lives' ||
@@ -54,15 +66,17 @@ export function DataPageShell({
   figureCount,
   initialHasFigureView,
   figuresSlot,
+  relationalExhibits,
 }: {
   readonly explorerModel: DataExplorerModel;
   readonly figureCount: number;
   readonly initialHasFigureView: boolean;
   readonly figuresSlot: ReactNode;
+  readonly relationalExhibits: RelationalEvidenceExhibitsBundle;
 }) {
   const [mode, setMode] = useState<DataViewMode>(initialHasFigureView ? 'figures' : 'essay');
 
-  // Auto-route hash deep links (#explorer, #D-14, #counted, #gaps, legacy anchors)
+  // Auto-route hash deep links (#explorer, #exhibits, #great-migration, #cocaine-sentencing, #D-14, #counted)
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash;
@@ -71,7 +85,7 @@ export function DataPageShell({
       setMode(targetMode);
 
       const id = hash.replace(/^#/, '').trim();
-      if (targetMode === 'figures' && id) {
+      if ((targetMode === 'figures' || targetMode === 'exhibits') && id) {
         window.requestAnimationFrame(() => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -91,8 +105,14 @@ export function DataPageShell({
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
-  const switchMode = (next: DataViewMode) => {
+  const switchMode = (next: DataViewMode, anchorId?: string) => {
     setMode(next);
+    if (anchorId && typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(anchorId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
   };
 
   return (
@@ -132,6 +152,22 @@ export function DataPageShell({
           <button
             type="button"
             role="tab"
+            aria-selected={mode === 'exhibits'}
+            className={`bs-data-shell__tab ${mode === 'exhibits' ? 'is-active' : ''}`}
+            onClick={() => switchMode('exhibits')}
+          >
+            <FontAwesomeIcon
+              icon={faScaleBalanced}
+              className="bs-data-shell__tab-ico"
+              aria-hidden="true"
+            />
+            <span>Evidence Exhibits</span>
+            <span className="bs-data-shell__tab-count">2</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
             aria-selected={mode === 'figures'}
             className={`bs-data-shell__tab ${mode === 'figures' ? 'is-active' : ''}`}
             onClick={() => switchMode('figures')}
@@ -160,6 +196,18 @@ export function DataPageShell({
 
       <div className="bs-data-shell__panel" role="tabpanel" hidden={mode !== 'studio'}>
         <DataConditionsExplorer model={explorerModel} figureCount={figureCount} />
+      </div>
+
+      <div
+        id="exhibits"
+        className="bs-data-shell__panel"
+        role="tabpanel"
+        hidden={mode !== 'exhibits'}
+      >
+        <div className="bs-rel-stack">
+          <GreatMigrationEvidenceExhibit exhibit={relationalExhibits.greatMigration} />
+          <CocaineJurisdictionAndThresholdExhibit exhibit={relationalExhibits.cocaineSentencing} />
+        </div>
       </div>
 
       <div className="bs-data-shell__panel" role="tabpanel" hidden={mode !== 'figures'}>

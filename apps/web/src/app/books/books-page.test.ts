@@ -106,3 +106,13 @@ test('the When cell is never sharper than the challenge reports', async () => {
   });
   assert.deepEqual(challengeWhen([]), { label: 'When', value: 'Not dated yet' });
 });
+
+test('book challenge table carries data-label attributes for stacked mobile cards', () => {
+  for (const label of ['State', 'District', 'School year', 'Status', 'Source']) {
+    assert.match(
+      detailViewSource,
+      new RegExp(`data-label="${label}"`),
+      `missing data-label="${label}" on BookRecordView challenge table`,
+    );
+  }
+});

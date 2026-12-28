@@ -5,7 +5,7 @@
  * legal durability tier, domain weight, evidence note, and tappable primary source link.
  */
 import { useEffect, useRef } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView } from 'expo-symbols';
 import {
   Modal,
@@ -43,6 +43,7 @@ import {
 } from '@/ui';
 import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { plainRangeText } from '../record-facts/record-facts';
+import { PresidentFiscalLedgerSection } from './PresidentFiscalLedgerSection';
 import {
   PRESIDENTIAL_CHROME_ICONS,
   PRESIDENTIAL_VECTOR_ICONS,
@@ -364,6 +365,13 @@ export function PresidentScorecardSheet({
               accessibilityLabel="Scoring weight lens"
               testID="scorecard-sheet-lens"
             />
+
+            <Text variant="caption" colorRole="inkMuted" testID="scorecard-sheet-rubric-note">
+              <Text variant="caption" colorRole="ink" style={styles.actBold}>
+                Documented-action rubric (not measured causal effect).
+              </Text>{' '}
+              Scores weigh documented official acts by legal durability across era-applicable areas.
+            </Text>
           </View>
 
           {/* Non-cancellable enslavement standing note (P-04) */}
@@ -510,6 +518,13 @@ export function PresidentScorecardSheet({
               </Text>
             </View>
           ) : null}
+
+          <PresidentFiscalLedgerSection
+            slug={president.slug}
+            title={president.title}
+            compact
+            testIDPrefix="sheet-fiscal"
+          />
         </ScrollView>
 
         <Divider />
@@ -555,8 +570,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   kicker: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     fontVariant: ['tabular-nums'],
@@ -598,11 +611,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.none,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   plateEyebrow: {
-    fontSize: 11,
-    lineHeight: 15,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -621,7 +632,7 @@ const styles = StyleSheet.create({
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
   },
   tabular: {
     fontVariant: ['tabular-nums'],
@@ -674,7 +685,7 @@ const styles = StyleSheet.create({
   },
   scoreBadge: {
     paddingHorizontal: space['2'],
-    paddingVertical: 3,
+    paddingVertical: space['1'],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
   },

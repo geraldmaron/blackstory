@@ -99,9 +99,26 @@ updates:
     # helps; they are held until an SDK upgrade moves the pins, not because the versions are bad.
     ignore:
       # Needs react-native-worklets 0.12.x; SDK 57 pins 0.10.1. SDK 57 also pins reanimated to
-      # exactly 4.5.1, and Expo Doctor rejects even the 4.5.5 patch, so every newer version waits.
+      # exactly 4.5.1, and Expo Doctor rejects even the 4.5.5 patch, so both wait together until
+      # the next SDK upgrade.
       - dependency-name: 'react-native-reanimated'
         versions: ['>4.5.1']
+      - dependency-name: 'react-native-worklets'
+        versions: ['>0.10.1']
+      # Expo SDK 57 pins react-native-web ~0.21.0, react-native-gesture-handler ~2.32.0, and
+      # eslint-config-expo ~57.0.0; bumping across minors/majors fails npm ci or Expo Doctor.
+      - dependency-name: 'react-native-web'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-native-gesture-handler'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint-config-expo'
+        update-types: ['version-update:semver-major']
+      # Same major holds as root workspace: zod 4 breaks shared contracts and @types/node tracks
+      # the pinned Node 22 runtime (.nvmrc).
+      - dependency-name: 'zod'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
       # react-test-renderer pins an exact-ish peer on react, and SDK 57 pins react 19.2.3, so
       # every version above that fails install. 19.2.8 and 19.2.7 were both tried and both
       # resolved to a react this project does not have.

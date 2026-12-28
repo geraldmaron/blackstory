@@ -238,6 +238,29 @@ test('component fixtures and studio workbench require staff authentication and n
   }
 });
 
+test('retired Archive and lens addresses redirect permanently (308) in one hop', async () => {
+  const cases: readonly (readonly [string, string])[] = [
+    ['/records', 'https://blackstory.app/archive'],
+    ['/records?kind=people&state=ga', 'https://blackstory.app/archive?kind=people&state=GA'],
+    ['/explore', 'https://blackstory.app/archive#map'],
+    ['/explore?state=GA', 'https://blackstory.app/archive?state=GA#map'],
+    ['/search?q=tulsa', 'https://blackstory.app/archive?q=tulsa'],
+    ['/history?decade=1930', 'https://blackstory.app/archive?era=1930s'],
+    ['/collections', 'https://blackstory.app/archive'],
+    ['/locate', 'https://blackstory.app/archive#map-find'],
+    ['/story', 'https://blackstory.app/'],
+    ['/archive?view=map', 'https://blackstory.app/archive#map'],
+    ['/archive?lens=law&q=vote', 'https://blackstory.app/law?q=vote'],
+    ['/archive?lens=inventions', 'https://blackstory.app/archive?kind=inventions'],
+  ];
+
+  for (const [path, expected] of cases) {
+    const response = await proxy(requestFor(path));
+    assert.equal(response.status, 308, `${path} must redirect permanently (308)`);
+    assert.equal(response.headers.get('location'), expected, path);
+  }
+});
+
 test('named collection documents never create shared negative cache entries', async () => {
   for (const path of ['/records?collection=story%3Athe-count', '/explore?collection=missing']) {
     const request = requestFor(path);

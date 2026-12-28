@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { radius } from '..';
+import { radius, typeScale } from '..';
 
 const SRC = join(__dirname, '..', '..', '..');
 
@@ -37,6 +37,15 @@ describe('component tokens', () => {
     expect(radius).toEqual({ none: 0, sm: 8, md: 14, full: 999 });
   });
 
+  it('the type scale enforces an 11pt floor and compact-phone display/numeral calibration', () => {
+    for (const role of Object.values(typeScale)) {
+      expect(role.size).toBeGreaterThanOrEqual(11);
+      expect(role.lineHeight).toBeGreaterThanOrEqual(role.size);
+    }
+    expect(typeScale.display).toMatchObject({ size: 28, lineHeight: 33 });
+    expect(typeScale.numeral).toMatchObject({ size: 32, lineHeight: 36 });
+  });
+
   it('no component hard-codes a corner radius', () => {
     const offenders = FILES.filter(({ name }) => !DRAWN_MARKS.includes(name))
       .filter(({ source }) => /border\w*Radius:\s*[\d(]/.test(source))
@@ -62,5 +71,12 @@ describe('component tokens', () => {
       /expo-blur|expo-linear-gradient|BlurView/.test(source),
     ).map(({ name }) => name);
     expect(bannedOffenders).toEqual([]);
+  });
+
+  it('no component hard-codes a numeric fontSize literal', () => {
+    const offenders = FILES.filter(({ source }) => /fontSize:\s*\d/.test(source)).map(
+      ({ name }) => name,
+    );
+    expect(offenders).toEqual([]);
   });
 });

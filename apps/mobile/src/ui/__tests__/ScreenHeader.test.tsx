@@ -1,10 +1,12 @@
 /**
  * ScreenHeader — edition masthead with copper kicker tick.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
 import { Text } from '../Text';
 import { ScreenHeader } from '../ScreenHeader';
+import { typeScale } from '../tokens';
 
 jest.mock('../tokens', () => {
   const actual = jest.requireActual('../tokens');
@@ -30,7 +32,7 @@ describe('ScreenHeader', () => {
     expect(getByRole('header')).toBeTruthy();
   });
 
-  it('renders dense titles at Ledger masthead scale with trailing actions', async () => {
+  it('renders dense titles at headline scale with trailing actions', async () => {
     const { getByText, getByLabelText } = await render(
       <ScreenHeader
         kicker="The archive"
@@ -39,15 +41,19 @@ describe('ScreenHeader', () => {
       />,
     );
 
-    expect(getByText('Records')).toBeTruthy();
+    const titleNode = getByText('Records');
+    expect(titleNode).toBeTruthy();
+    expect(StyleSheet.flatten(titleNode.props.style).fontSize).toBe(typeScale.headline.size);
     expect(getByLabelText('Developer menu')).toBeTruthy();
   });
 
-  it('allows sparse hero titles when dense is disabled', async () => {
+  it('allows sparse hero titles at display scale when dense and compact are disabled', async () => {
     const { getByText } = await render(
       <ScreenHeader title="Archive edition" dense={false} compact={false} />,
     );
-    expect(getByText('Archive edition')).toBeTruthy();
+    const titleNode = getByText('Archive edition');
+    expect(titleNode).toBeTruthy();
+    expect(StyleSheet.flatten(titleNode.props.style).fontSize).toBe(typeScale.display.size);
   });
 
   it('renders a leading back control when onBack is provided', async () => {

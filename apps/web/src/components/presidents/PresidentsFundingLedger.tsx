@@ -19,7 +19,8 @@ import {
   FISCAL_REGIMES,
   formatUsdCompact,
   listModernComparableAdministrations,
-} from '../../lib/presidents/presidential-funding';
+} from '@repo/domain/presidents';
+import './presidents-story-stage.css';
 
 void React;
 
@@ -46,7 +47,7 @@ export function PresidentsFundingLedger() {
         </p>
       </header>
 
-      <div className="bs-pres-matrix-table-wrap">
+      <div className="bs-pres-matrix-table-wrap bs-pres-funding__table-wrap">
         <table
           className="bs-pres-matrix-table bs-pres-funding__table"
           aria-label="Modern audited federal HBCU funding comparison by administration"
@@ -141,6 +142,110 @@ export function PresidentsFundingLedger() {
           </tbody>
         </table>
       </div>
+
+      {/* Stacked mobile cards (< 48rem) so attribution prose and dollar figures never crush into a sticky column */}
+      <ul
+        className="bs-pres-funding__cards"
+        aria-label="Modern audited federal HBCU funding comparison by administration"
+      >
+        {comparable.map((row) => {
+          const barPct = Math.max(4, Math.round((row.annualizedNcsesRealUsd / maxNcses) * 100));
+          return (
+            <li key={row.slug} className="bs-pres-funding__card">
+              <div className="bs-pres-funding__card-head">
+                <Link
+                  href={`/presidents/${row.slug}#fiscal-ledger`}
+                  prefetch={false}
+                  className="bs-pres-funding__card-link"
+                >
+                  {row.label}
+                </Link>
+                <span className="bs-pres-funding__card-span">{row.span}</span>
+              </div>
+
+              <div className="bs-pres-funding__card-primary">
+                <span className="bs-pres-funding__card-kicker">
+                  Multi-Agency S&amp;E (Real FY24 $/yr)
+                </span>
+                <div className="bs-pres-funding__val">
+                  {formatUsdCompact(row.annualizedNcsesRealUsd)}/yr
+                </div>
+                <div className="bs-pres-funding__bar" aria-hidden="true">
+                  <span style={{ width: `${barPct}%` }} />
+                </div>
+                <div className="bs-pres-funding__sub">
+                  NSF/NCSES · {row.ncsesFyCount} audited FY{row.ncsesFyCount === 1 ? '' : 's'}
+                </div>
+              </div>
+
+              <dl className="bs-pres-funding__card-grid">
+                <div className="bs-pres-funding__card-metric">
+                  <dt>ED Title III Baseline</dt>
+                  <dd>
+                    {row.annualizedEdBaselineRealUsd !== undefined ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.annualizedEdBaselineRealUsd)}/yr
+                        </div>
+                        <div className="bs-pres-funding__sub">
+                          Part B + Part F · {row.edBaselineFyCount} FY
+                          {row.edBaselineFyCount === 1 ? '' : 's'}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">Phase 2 backfill</span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="bs-pres-funding__card-metric">
+                  <dt>% Non-Defense Discr.</dt>
+                  <dd>
+                    <div className="bs-pres-funding__val">
+                      {row.avgNcsesShareNddPct.toFixed(3)}%
+                    </div>
+                    <div className="bs-pres-funding__sub">OMB Table 8.1</div>
+                  </dd>
+                </div>
+
+                <div className="bs-pres-funding__card-metric">
+                  <dt>Isolated Emergency Relief</dt>
+                  <dd>
+                    {row.isolatedEmergencyRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.isolatedEmergencyRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">HEERF 84.425J (one-time)</div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">None</span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="bs-pres-funding__card-metric">
+                  <dt>Isolated Debt Discharge</dt>
+                  <dd>
+                    {row.isolatedDebtDischargeRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.isolatedDebtDischargeRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">Enacted Dec. 2020; executed 2021</div>
+                      </>
+                    ) : (
+                      <span className="bs-pres-funding__sub">None</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="bs-pres-funding__card-note">{row.attributionNote}</p>
+            </li>
+          );
+        })}
+      </ul>
 
       <div className="bs-pres-funding__regimes">
         <h3 className="bs-pres-funding__subhead">

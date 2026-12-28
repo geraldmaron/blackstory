@@ -96,6 +96,7 @@ export type ExplorerPresident = {
 
 export type ExplorerLawEvent = {
   readonly slug: string;
+  readonly href?: string;
   readonly title: string;
   readonly kind: string;
   readonly effectiveYear: number;

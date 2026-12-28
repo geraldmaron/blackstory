@@ -1,22 +1,20 @@
 /**
  * Single entrypoint for the mobile offline catalog seeds.
  *
- * The four `src/features/<x>/catalog-seed.json` files are generated build
- * artifacts, not hand-edited source. They stay committed on purpose: apps/mobile
- * is outside the pnpm workspace and its CI lane (`npm ci`, see
- * .github/workflows/ci.yml) has no workspace install, no built @repo/domain and
- * no DATABASE_URL, so typecheck and Jest need the JSON present on a clean
- * checkout. This script is what keeps "committed" from meaning "stale":
+ * The generated seed artifacts stay committed on purpose: apps/mobile is outside the pnpm
+ * workspace and its CI lane (`npm ci`, see .github/workflows/ci.yml) has no workspace install,
+ * no built @repo/domain and no DATABASE_URL, so typecheck and Jest need the seeds present on a
+ * clean checkout. This script is what keeps "committed" from meaning "stale":
  *
  *   pnpm mobile:seeds          regenerate every seed in place
  *   pnpm mobile:seeds:check    fail if any committed seed differs from a fresh export
  *
- * Run from the repo root with DB env sourced (memorial reads Supabase):
- *   set -a && source apps/web/.env.local && set +a
- *   export DATABASE_SSL=1
+ * Offline seeds (`law`, `memorial`, `errata`) export deterministically from web seed sources
+ * without DATABASE_URL. Database-backed seeds (`books`) read Supabase and are skipped cleanly
+ * when DATABASE_URL is absent; source `apps/web/.env.local` and export `DATABASE_SSL=1` to
+ * include them.
  *
- * `generatedAt` is ignored when comparing — it changes on every run and says
- * nothing about whether the content drifted.
+ * `generatedAt` is ignored when comparing JSON seeds: it says nothing about content drift.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -32,25 +30,29 @@ const SEEDS = [
     name: 'books',
     script: 'export-banned-books-seed.mjs',
     out: 'src/features/books/catalog-seed.json',
-    needsDatabase: false,
+    needsDatabase: true,
+    supportsCheck: false,
   },
   {
     name: 'law',
     script: 'export-law-seed.mjs',
     out: 'src/features/law/catalog-seed.json',
     needsDatabase: false,
-  },
-  {
-    name: 'themes',
-    script: 'export-themes-seed.mjs',
-    out: 'src/features/themes/catalog-seed.json',
-    needsDatabase: false,
+    supportsCheck: true,
   },
   {
     name: 'memorial',
     script: 'export-memorial-seed.mjs',
     out: 'src/features/memorial/catalog-seed.json',
-    needsDatabase: true,
+    needsDatabase: false,
+    supportsCheck: true,
+  },
+  {
+    name: 'errata',
+    script: 'export-errata-seed.mjs',
+    out: 'src/features/content/errata-seed.generated.ts',
+    needsDatabase: false,
+    supportsCheck: true,
   },
 ];
 
@@ -104,6 +106,19 @@ for (const seed of selected) {
     console.log(
       `- ${seed.name}: skipped (needs DATABASE_URL; source apps/web/.env.local to include it)`,
     );
+    continue;
+  }
+
+  // Exporters with native --check verify directly without mutating the working tree.
+  if (check && seed.supportsCheck) {
+    const result = spawnSync(
+      process.execPath,
+      ['--conditions=development', '--import', 'tsx', resolve(here, seed.script), '--check'],
+      { cwd: repoRoot, stdio: 'inherit', env: process.env },
+    );
+    if (result.status !== 0) {
+      drifted.push(rel);
+    }
     continue;
   }
 

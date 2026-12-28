@@ -28,6 +28,7 @@ import {
   Receipt,
   Text,
   space,
+  typeScale,
   useThemeColors,
 } from '@/ui';
 import { sanitizeExternalHref } from '@/features/content/link-safety';
@@ -62,7 +63,7 @@ export function Runs({ runs }: { readonly runs: readonly StoryRunV1[] }) {
             <NativeText
               key={index}
               accessibilityLabel={`source ${run.n}`}
-              style={{ color: theme.accent, fontSize: 12, fontWeight: '600' }}
+              style={{ color: theme.accent, fontSize: typeScale.caption.size, fontWeight: '600' }}
             >
               {previousIsCite ? `,${run.n}` : ` ${run.n}`}
             </NativeText>

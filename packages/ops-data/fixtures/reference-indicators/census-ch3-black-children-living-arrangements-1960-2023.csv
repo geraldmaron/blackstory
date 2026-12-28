@@ -1,0 +1,18 @@
+# Source: U.S. Census Bureau, Historical Living Arrangements of Children, Table CH-3:
+# "Living Arrangements of Black Children Under 18 Years Old: 1960 to 2023" (Internet release Nov. 2024).
+# URL: https://www2.census.gov/programs-surveys/demo/tables/families/time-series/children/ch3.xls
+# Fetched 2026-12-26; SHA-256 59fef246d40a86dde1944956d35795b15c164deed7bdd509bfc5f806b5d5d1c3
+# Counts are in thousands (children under 18).
+# Methodology seams: 1960 is Nonwhite from Decennial Census PC(2)-4B; 1970-2002 is CPS Black;
+# 2003+ "Black alone" (footnote a) vs "Black alone or in combination" (footnote b); 2007+ two-parent pointers
+# capture unmarried cohabiting two-parent households (PELNMOM/PELNDAD; 2019+ PEPAR1/PEPAR2).
+year,race_basis,total_k,two_parents_k,one_parent_total_k,mother_only_k,father_only_k,other_relatives_k,nonrelatives_k
+1960,nonwhite_census,8650,5795,1897,1723,173,826,132
+1970,black_cps_revised,9422,5508,2995,2783,213,822,97
+1980,black_cps_revised,9375,3956,4297,4117,180,999,123
+1990,black_cps,10018,3781,5484,5132,353,655,98
+2000,black_cps,11412,4286,6080,5596,484,879,167
+2010,black_alone,11272,4424,6006,5601,405,740,103
+2020,black_alone,10913,4497,5548,5055,493,720,148
+2023,black_alone,11227,5005,5585,4962,623,525,112
+2023,black_alone_or_combo,13618,6281,6554,5796,758,642,140

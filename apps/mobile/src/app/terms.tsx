@@ -10,8 +10,8 @@ import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 
 export default function TermsPageScreen() {
   useEditionStackBack({
-    fallbackHref: '/more',
-    accessibilityHint: 'Returns to More when there is no previous screen',
+    fallbackHref: '/',
+    accessibilityHint: 'Returns to Explore when there is no previous screen',
   });
 
   return <ContentPageScreen section="terms" slug="terms" fallbackTitle="Terms" />;

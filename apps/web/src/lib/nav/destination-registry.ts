@@ -1,30 +1,15 @@
 /**
  * The web destination registry: the web app's presentation of the semantic destination catalog.
  *
- * Design law: docs/ui/design-direction-v10-product-axes.md.
- *
- * TWO LAYERS, ONE TABLE. The product semantics — stable id, canonical label, canonical path,
- * parent, family, icon, public, browsable — live once in `@repo/public-contracts/destinations`,
+ * TWO LAYERS, ONE TABLE. The product semantics (stable id, canonical label, canonical path,
+ * parent, family, icon, public, browsable) live once in `@repo/public-contracts/destinations`,
  * where native and admin read them too. This file adds only what the web surface itself decides:
- * card copy, crawl facts, and noindex. A field
- * that only the web app can act on belongs here; a field about what a destination IS belongs in
- * the catalog.
+ * card copy, crawl facts, noindex, web-only Explore sub-views (`/archive#map` and `/near`), and
+ * the unified four-pillar navigation and footer hierarchy.
  *
- * WHY THE SPLIT EXISTS. Before it, the same routes were written out five times — this registry,
- * the shell config's `PRIMARY_NAV`/`OVERFLOW_NAV`/`FOOTER_NAV_COLUMNS`, the sitemap's static
- * list, the mobile shell's tab table, and whatever each room hand-linked. Five lists is five
- * chances to disagree, and they did: the shell config went on emitting `/chapters` and `/library`
- * for months after both became permanent redirects, so the top nav on every page pointed into a
- * 308, and the mobile tab bar carried a `History` tab that was a renamed search screen.
- *
- * ONE TABLE, FIVE READERS: the breadcrumb chain, the /collections hub, the site footer, the
- * command palette's Go section, and the sitemap. `destination-registry.test.ts` fails when a
- * route classified in `surface-classes.ts` has no entry here, which is what makes "a new public
- * route cannot be missing from the footer" a test rather than a habit.
- *
- * WHAT IS NOT HERE. Endpoints — redirects, JSON, feeds, crawler files. They render no chrome and
- * are no reader's destination; `ENDPOINT_ROUTES` in `surface-classes.ts` is their list. A route
- * that appears in neither is an omission and fails the coverage test.
+ * ONE TABLE, FIVE READERS: the breadcrumb chain, the header and phone menu, the site footer,
+ * the command palette's Go section, and the sitemap. `destination-registry.test.ts` fails when a
+ * route classified in `surface-classes.ts` has no entry here.
  */
 
 import {
@@ -39,34 +24,53 @@ import {
 import { CLASSIFIED_PATHS } from './surface-classes';
 
 /**
- * The footer's groups, in order, plus `find`.
+ * Rendered destination groups, mapped 1:1 from semantic families.
  *
- * `find` is the four product axes and the door. `read` is the collections the /collections hub
- * lists; `check` and `take-part` are the trust pages and forms that About lists. Listing an axis
- * as an ordinary row is how Records once read as a supporting page rather than as one of the
- * ways into the product, so `find` is never a row in either list.
+ * - `find`: the four product pillars (`Explore`, `Law`, `Data`, `Read`).
+ * - `reference`: companion reference catalogs (`Banned books`).
+ * - `data`: companion data and biographical series (`Presidents`, `Lives`).
+ * - `memorial`: quiet standalone memorial wall (P-01).
+ * - `check`: trust and methodology pages (`About`, `Questions`, `Methodology`, `Source library`, `Errata`).
+ * - `take-part`: reader participation forms (`Submit`, `Corrections`, `Support`).
  */
-export const DESTINATION_GROUPS = ['find', 'read', 'check', 'take-part'] as const;
+export const DESTINATION_GROUPS = [
+  'find',
+  'reference',
+  'data',
+  'memorial',
+  'check',
+  'take-part',
+] as const;
 export type DestinationGroup = (typeof DESTINATION_GROUPS)[number];
 
 /** The semantic family each rendered group draws from. One family, one group, no overlap. */
 const GROUP_FAMILY: Readonly<Record<DestinationGroup, DestinationFamily>> = Object.freeze({
   find: 'axis',
-  read: 'read',
+  reference: 'reference',
+  data: 'data',
+  memorial: 'memorial',
   check: 'trust',
   'take-part': 'participate',
 });
 
-/** The heading each group renders under in the footer. `find` has none. */
+/** The heading each group renders under. `find` has none. */
 export const GROUP_HEADINGS: Readonly<Record<DestinationGroup, string | null>> = Object.freeze({
   find: null,
-  read: 'Collections',
-  check: 'How it decides',
-  'take-part': 'Add to it',
+  reference: 'Reference',
+  data: 'Data',
+  memorial: 'Memorial',
+  check: 'About',
+  'take-part': 'Take part',
 });
 
-/** The browsable groups, in render order. The axes are not among them. */
-export const BROWSE_GROUPS: readonly DestinationGroup[] = ['read', 'check', 'take-part'];
+/** The non-axis browsable groups, in render order. */
+export const BROWSE_GROUPS: readonly DestinationGroup[] = [
+  'reference',
+  'data',
+  'memorial',
+  'check',
+  'take-part',
+];
 
 /**
  * What the web surface adds to a semantic destination. Keyed by the catalog's stable id, so a
@@ -79,15 +83,14 @@ type WebPresentation = {
    */
   readonly cardTitle?: string;
   /**
-   * What sort of thing this destination is, for the About page's cards.
+   * What sort of thing this destination is, for cards and summaries.
    */
   readonly kind?: string;
   /**
    * Crawl facts, present exactly when this route belongs in the sitemap.
    *
-   * Absent means "do not advertise": either the route is not built yet, or it is deliberately
-   * kept out of the index. Both cases are commented at the entry, because an unexplained missing
-   * `crawl` is indistinguishable from an oversight.
+   * Absent means "do not advertise": either the route is an in-page hash view, or it is
+   * deliberately kept out of the index. Both cases are commented at the entry.
    */
   readonly crawl?: {
     readonly changeFrequency: 'daily' | 'weekly' | 'monthly';
@@ -103,20 +106,14 @@ type WebPresentation = {
 
 const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freeze({
   home: { kind: 'PLACE', crawl: { changeFrequency: 'daily', priority: 1 } },
-  // Not crawled: `/archive?view=map` is an alias that redirects to `/archive#map`, the same
-  // document as `/archive`, so the sitemap would teach a URL that disowns itself.
-  'archive-map': { kind: 'MAP' },
-  stories: {
-    kind: 'LONG FORM',
-    crawl: { changeFrequency: 'weekly', priority: 0.8 },
-  },
   archive: {
     kind: 'INDEX',
     crawl: { changeFrequency: 'daily', priority: 0.9 },
   },
-
-  presidents: {
-    kind: 'SERIES',
+  // Not crawled: `/archive#map` is an in-page hash view of `/archive`, not a standalone URL.
+  'archive-map': { kind: 'MAP' },
+  near: {
+    kind: 'NEARBY',
     crawl: { changeFrequency: 'weekly', priority: 0.7 },
   },
   law: {
@@ -127,13 +124,22 @@ const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freez
     kind: 'INDICATORS',
     crawl: { changeFrequency: 'weekly', priority: 0.6 },
   },
-  lives: {
-    kind: 'TIMELINE',
-    crawl: { changeFrequency: 'monthly', priority: 0.6 },
+  stories: {
+    kind: 'LONG FORM',
+    crawl: { changeFrequency: 'weekly', priority: 0.8 },
   },
+
   books: {
     kind: 'CATALOG',
     crawl: { changeFrequency: 'weekly', priority: 0.6 },
+  },
+  presidents: {
+    kind: 'SERIES',
+    crawl: { changeFrequency: 'weekly', priority: 0.7 },
+  },
+  lives: {
+    kind: 'TIMELINE',
+    crawl: { changeFrequency: 'monthly', priority: 0.6 },
   },
   memorial: {
     kind: 'NAMES',
@@ -176,27 +182,44 @@ const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freez
     crawl: { changeFrequency: 'monthly', priority: 0.4 },
   },
 
-  // Product policy. Reachable from the footer's policy row and from More on native; not a
-  // browsable row, because a privacy notice is not a page a reader browses into.
+  // Product policy. Reachable from the footer's policy row and phone menu; not a browsable card.
   privacy: { crawl: { changeFrequency: 'monthly', priority: 0.3 } },
-  // `terms` carried no `crawl` while `/terms` existed only as a bundled native screen: giving it
-  // one would have advertised a web route that 404s. The web page is built, so it is sitemapped
-  // on the same footing as the privacy notice.
   terms: { crawl: { changeFrequency: 'monthly', priority: 0.3 } },
 
-  // `locate` is deliberately ABSENT, not merely uncrawled. SP-14 folded it into the Lens Where
-  // group and /locate now 308s to /?find=place, so there is no page for the registry to describe
-  // — the same exit /story took when its route was deprecated. A `crawl`-less entry would have
-  // left it in `allDestinations()` and read as an unexplained sitemap omission. `/locate/api` is
-  // unaffected: it is the geocode endpoint the PlaceFinder calls, and it lives in
-  // surface-classes.ts's API list, not here.
   'mosaic-credits': { crawl: { changeFrequency: 'monthly', priority: 0.2 } },
-  // No `crawl`: a fixture gallery is not a page a reader should arrive at from a search result,
-  // and its content is component names rather than archive material. `noIndex` says so in the
-  // page's own head, where a crawler will actually read it. See the `noIndex` doc above for why
-  // this is NOT paired with a robots.txt Disallow.
+  // No `crawl`: a fixture gallery is not a page a reader should arrive at from a search result.
+  // `noIndex` says so in the page's own head, where a crawler will actually read it.
   'design-system': { noIndex: true },
 });
+
+/**
+ * Web-only Explore sub-views anchored to `/archive`. All canonical product destinations live in
+ * `@repo/public-contracts/destinations` with zero path overrides here.
+ */
+const WEB_EXPLORE_VIEWS: readonly SemanticDestination[] = [
+  {
+    id: 'archive-map',
+    label: 'Atlas map',
+    path: '/archive#map',
+    parent: '/archive',
+    family: 'utility',
+    icon: 'explore',
+    isPublic: true,
+    browsable: false,
+    description: 'The map.',
+  },
+  {
+    id: 'near',
+    label: 'Near me',
+    path: '/near',
+    parent: '/archive',
+    family: 'utility',
+    icon: 'precision',
+    isPublic: true,
+    browsable: false,
+    description: 'Find sourced records nearest to you or any U.S. town.',
+  },
+];
 
 export type Destination = SemanticDestination &
   WebPresentation & { readonly group?: DestinationGroup };
@@ -206,55 +229,13 @@ const FAMILY_GROUP = new Map<DestinationFamily, DestinationGroup>(
 );
 
 /**
- * Every rendered public route, in the catalog's product order.
- *
- * A destination's `group` is derived from its family, so a route joins Collections or About, the
- * footer and the palette by being classified once rather than by being remembered in four places.
- * A family with no rendered group (`policy`, `record`, `utility`) yields no group, which is what
- * keeps a privacy notice and a fixture gallery off every list.
+ * Every rendered public route, directly from the shared semantic catalog plus web's Explore
+ * sub-views (`/archive#map`, `/near`).
  */
-/**
- * Where the web's routes differ from the shared catalog (docs/ui/DESIGN.md section 8, phase 4b).
- *
- * The catalog in `@repo/public-contracts` is also the app's, and the app keeps its Map, Records
- * and collections screens until its own phase, so the catalog is not edited here. On the web the
- * list and the map are two views of one Archive, the collections hub is the Archive's lens
- * chips, and the old addresses redirect (`lib/redirects/archive-routing.ts`).
- */
-const WEB_ROUTES: Readonly<Record<string, Partial<SemanticDestination> | null>> = Object.freeze({
-  records: {
-    id: 'archive',
-    label: 'Archive',
-    path: '/archive',
-    description: 'Every record: on the map, in a list or along time.',
-  },
-  explore: { id: 'archive-map', label: 'Atlas', path: '/archive#map', parent: '/archive' },
-  stories: { label: 'Reading' },
-  collections: null,
-  presidents: { parent: '/archive' },
-  law: { parent: '/archive' },
-  books: { parent: '/archive' },
-  data: { parent: '/' },
-  lives: { parent: '/data' },
-  memorial: { parent: '/' },
-});
-
-const onWeb = (semantic: SemanticDestination): readonly SemanticDestination[] => {
-  const route = WEB_ROUTES[semantic.id];
-  if (route === null) return [];
-  return [route === undefined ? semantic : { ...semantic, ...route }];
-};
-
-/** In catalog order, except that the Archive leads its own map view. */
-const WEB_SEMANTIC: readonly SemanticDestination[] = allSemanticDestinations().flatMap(
-  (semantic, _index, all) => {
-    if (semantic.id === 'records') return [];
-    if (semantic.id !== 'explore') return onWeb(semantic);
-    return [...all.filter((other) => other.id === 'records').flatMap(onWeb), ...onWeb(semantic)];
-  },
-);
-
-const DESTINATIONS: readonly Destination[] = WEB_SEMANTIC.map((semantic) => {
+const DESTINATIONS: readonly Destination[] = [
+  ...allSemanticDestinations(),
+  ...WEB_EXPLORE_VIEWS,
+].map((semantic) => {
   const presentation = WEB_PRESENTATION[semantic.id] ?? {};
   const group = semantic.browsable ? FAMILY_GROUP.get(semantic.family) : undefined;
   return group === undefined
@@ -272,18 +253,12 @@ const DESTINATION_BY_ID: ReadonlyMap<string, Destination> = new Map(
 
 /**
  * Parents for dynamic segments, longest prefix first. A record's parent is its catalog, which
- * is what makes "every record links back to the room that lists it" hold without any record page
- * knowing where it sits.
+ * makes every record link back to the room that lists it without any record page hardcoding it.
  */
 export const DYNAMIC_PARENTS: readonly (readonly [string, string])[] = [
   ['/corrections/status/', '/corrections'],
   ['/stories/', '/stories'],
   ['/presidents/', '/presidents'],
-  // A record's catalog is Records, on both the entity and the place address. It used to be the
-  // door, on the theory that a reader most likely arrived from the map — but a breadcrumb states
-  // where a page SITS, not how the reader got there, and the way back to a map selection is
-  // return state, not hierarchy. With Records a top-level axis, the catalog that lists a record
-  // is the honest parent.
   ['/place/', '/archive'],
   ['/invention/', '/archive'],
   ['/entity/', '/archive'],
@@ -296,20 +271,18 @@ export const DYNAMIC_PARENTS: readonly (readonly [string, string])[] = [
 /**
  * Trailing slashes and query strings never change a route's identity.
  *
- * Re-exported from the semantic catalog rather than reimplemented: web and native have to agree
- * on what counts as the same destination, or a deep link normalizes one way on the phone and
- * another on the site.
+ * Re-exported from the semantic catalog rather than reimplemented so web and native always agree.
  */
 export { normalizeDestinationPath };
 
 export function destinationFor(pathname: string): Destination | undefined {
-  // The Archive's map view is the one destination whose address carries a query.
+  // `/archive#map` carries a fragment, so check exact path before stripping query/hash.
   return (
     DESTINATION_BY_PATH.get(pathname) ?? DESTINATION_BY_PATH.get(normalizeDestinationPath(pathname))
   );
 }
 
-/** Lookup by catalog id. Paths can 308; the id is what a TOC or deep-link section keys on. */
+/** Lookup by catalog id. Paths can redirect; the id is what deep-link specs key on. */
 export function destinationById(id: string): Destination | undefined {
   return DESTINATION_BY_ID.get(id);
 }
@@ -325,11 +298,10 @@ export function destinationsInGroup(group: DestinationGroup): readonly Destinati
 }
 
 /**
- * Every browsable page off the axes: the same three groups as the editorial footer columns.
- * The axes themselves stay off this list; Find chrome lists them separately.
+ * Every browsable destination in the catalog (pillars, companions, Memorial, trust, take part).
  */
 export function browsableDestinations(): readonly Destination[] {
-  return BROWSE_GROUPS.flatMap((group) => destinationsInGroup(group));
+  return DESTINATIONS.filter((destination) => destination.browsable);
 }
 
 /** The card title: the verb form when there is one, the crumb label otherwise. */
@@ -347,17 +319,21 @@ export function parentPathFor(pathname: string): string | null {
     if (path.startsWith(prefix)) return parent;
   }
 
-  // An unrecognized path is still somewhere: it hangs off Explore rather than off nothing.
   return path === '/' ? null : '/';
 }
 
 /**
- * The main menu and the footer columns, derived from one spec.
+ * The main menu, phone menu, and footer columns, derived from one four-pillar spec.
  *
- * Each section is a top-level menu item that links to its own main page; `items` is its panel
- * (empty means a plain link). `own` adds route prefixes that belong to the section without being
- * a panel link: a record's own page is the Archive's, and the old addresses redirect into it.
- * navSectionFor resolves the current section for nested pages.
+ * Top-level desktop header holds ONLY the four product pillars plus quiet standalone Memorial:
+ * 1. Explore (`/archive`)
+ * 2. Reference (`/law`)
+ * 3. Data (`/data`)
+ * 4. Read (`/stories`)
+ * 5. Memorial (`/memorial`, quiet P-01)
+ *
+ * About/Trust, Take part, and Policy live in the Footer and Phone Menu Sheet rather than
+ * competing with the archive pillars in the desktop header.
  */
 export type NavLink = {
   readonly href: string;
@@ -375,35 +351,50 @@ export type NavSection = {
   readonly owns: readonly string[];
 };
 
-/** [destination id, label override]. */
-type NavSpec = readonly [string, string?];
+/** [destination id, optional label override, optional icon override]. */
+type NavSpec = readonly [string, string?, DestinationIconId?];
 
 const NAV_SECTION_SPEC: readonly {
   readonly id: string;
+  readonly destinationId: string;
+  readonly label?: string;
   readonly items: readonly NavSpec[];
   readonly own?: readonly string[];
 }[] = [
   {
-    id: 'archive',
-    items: [['archive', 'All records'], ['law'], ['books'], ['data'], ['lives']],
-    own: ['/near', '/explore', '/records', '/entity', '/place', '/invention'],
+    id: 'explore',
+    destinationId: 'archive',
+    items: [
+      ['archive', 'All records', 'records'],
+      ['archive-map', 'Atlas map'],
+      ['near', 'Near me'],
+    ],
+    own: ['/archive', '/near', '/explore', '/records', '/entity', '/place', '/invention'],
+  },
+  {
+    id: 'reference',
+    destinationId: 'law',
+    label: 'Reference',
+    items: [['law'], ['books']],
+    own: ['/law', '/books'],
+  },
+  {
+    id: 'data',
+    destinationId: 'data',
+    items: [['data', 'Data & indicators'], ['presidents'], ['lives']],
+    own: ['/data', '/presidents', '/lives'],
   },
   {
     id: 'stories',
-    items: [['stories', 'Essays & chapters'], ['presidents']],
+    destinationId: 'stories',
+    items: [],
+    own: ['/stories', '/authors'],
   },
-  { id: 'memorial', items: [] },
   {
-    id: 'about',
-    items: [
-      ['about', 'About BlackStory'],
-      ['methodology'],
-      ['faq'],
-      ['sources'],
-      ['errata'],
-      ['support', 'Contact'],
-    ],
-    own: ['/submit', '/corrections'],
+    id: 'memorial',
+    destinationId: 'memorial',
+    items: [],
+    own: ['/memorial'],
   },
 ];
 
@@ -413,22 +404,24 @@ const requireDestination = (id: string): Destination => {
   return found;
 };
 
-const navLink = ([id, label]: NavSpec): NavLink => {
+const navLink = ([id, label, icon]: NavSpec): NavLink => {
   const destination = requireDestination(id);
-  return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
+  return {
+    href: destination.path,
+    label: label ?? destination.label,
+    icon: icon ?? destination.icon,
+  };
 };
 
 const pathOnly = (path: string) => path.split(/[?#]/, 1)[0] ?? path;
 
 export const NAV_SECTIONS: readonly NavSection[] = NAV_SECTION_SPEC.map((spec) => {
-  const main = requireDestination(spec.id);
+  const main = requireDestination(spec.destinationId);
   const items = spec.items.map(navLink);
-  // `/archive#map` shares the `/archive` pathname, so Atlas only claims its explicit `own` routes
-  // (`/near`), while Archive owns `/archive` and its record/lens routes.
   const mainOwns = main.path.includes('#') ? [] : [main.path];
   return {
     id: spec.id,
-    label: main.label,
+    label: spec.label ?? main.label,
     href: main.path,
     items,
     icon: main.icon,
@@ -461,37 +454,73 @@ export type FooterColumn = {
   readonly items: readonly FooterNavItem[];
 };
 
-function footerItem([id, label]: NavSpec): FooterNavItem {
+function footerItem([id, label, icon]: NavSpec): FooterNavItem {
   const destination = requireDestination(id);
-  return { href: destination.path, label: label ?? destination.label, icon: destination.icon };
+  return {
+    href: destination.path,
+    label: label ?? destination.label,
+    icon: icon ?? destination.icon,
+  };
 }
 
-/** Four headed groups. A route joins the footer by being in a spec, so a redirect cannot linger. */
+const SUPPORTING_FOOTER_SPECS: readonly {
+  readonly title: string;
+  readonly specs: readonly NavSpec[];
+}[] = [
+  {
+    title: 'About',
+    specs: [['about'], ['faq'], ['methodology'], ['sources'], ['errata']],
+  },
+  {
+    title: 'Take part',
+    specs: [['submit', 'Submit a lead'], ['corrections', 'Report an error'], ['support']],
+  },
+];
+
+/**
+ * Four headed groups aligned with the four-pillar header and quiet standalone Memorial:
+ * 1. Explore & Reference
+ * 2. Data & Read (with Memorial held quietly at the end per P-01)
+ * 3. About (Trust)
+ * 4. Take part (Participate)
+ */
 export function footerColumns(): readonly FooterColumn[] {
   const column = (title: string, specs: readonly NavSpec[]): FooterColumn => ({
     title,
     items: specs.map(footerItem),
   });
   return [
-    column('Archive', [['archive', 'All records'], ['law'], ['books'], ['presidents']]),
-    column('Reading and Data', [['stories'], ['data'], ['lives'], ['memorial']]),
-    column('About', [['about'], ['faq'], ['methodology'], ['sources'], ['errata']]),
-    column('Take part', [
-      ['submit', 'Submit a lead'],
-      ['corrections', 'Report an error'],
-      ['support'],
+    column('Explore & Reference', [
+      ['archive', 'All records', 'records'],
+      ['archive-map', 'Atlas map'],
+      ['near', 'Near me'],
+      ['law'],
+      ['books'],
     ]),
+    column('Data & Read', [
+      ['data', 'Data & indicators'],
+      ['presidents'],
+      ['lives'],
+      ['stories'],
+      ['memorial'],
+    ]),
+    ...SUPPORTING_FOOTER_SPECS.map((group) => column(group.title, group.specs)),
   ];
 }
 
 /**
- * Privacy and Terms, for the footer's fine-print row.
- *
- * They are deliberately not a fifth footer column. A policy page is not a place a reader browses
- * to, which is why both carry `browsable: false` and sit in the `policy` family rather than in a
- * navigable group -- putting them beside Law and Data would advertise them as reading. But they
- * were reachable from no chrome at all: `/privacy` was linked only from prose on `/support`, and
- * `/terms` from nothing, which is how a policy page ends up written and then never read.
+ * Supporting sections shown below the four pillars and Memorial in `PhoneMenuSheet`:
+ * the exact same About (Trust) and Take part groups rendered by `SiteFooter`.
+ */
+export function phoneSupportingColumns(): readonly FooterColumn[] {
+  return SUPPORTING_FOOTER_SPECS.map((group) => ({
+    title: group.title,
+    items: group.specs.map(footerItem),
+  }));
+}
+
+/**
+ * Privacy and Terms, for the footer's fine-print row and phone menu utility footer.
  *
  * Read from the catalog rather than hardcoded, so a policy destination cannot exist without
  * appearing here and cannot be renamed in one place only.
@@ -504,11 +533,7 @@ export function policyLinks(): readonly { readonly href: string; readonly label:
 }
 
 /**
- * The destinations the sitemap advertises, in registry order (SP-19).
- *
- * A route joins the sitemap by gaining `crawl` and leaves by losing it, so the sitemap cannot
- * drift from the site the way the old hand-kept list did — it listed `/history` twice, which put
- * a duplicate `<url>` in the XML, and went on listing it after `/history` became a redirect.
+ * The destinations the sitemap advertises, in registry order.
  */
 export function crawlableDestinations(): readonly Destination[] {
   return DESTINATIONS.filter((destination) => destination.crawl !== undefined);

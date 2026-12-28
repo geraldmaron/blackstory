@@ -1,0 +1,43 @@
+/*
+ * Small-device Archive layout refinements: mobile MAP FAB clearance over the record list and
+ * full 44px touch targets across filter, radius, and active-chip controls.
+ */
+
+@media (max-width: 63.9375rem) {
+  /* Reserve generous bottom clearance so the last rows and pager scroll completely above the
+     floating MAP toggle without obscuring card titles or decades. */
+  main.ds-records .ds-records__pane {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-24));
+  }
+
+  main.ds-records .ds-night-doc__sheet {
+    padding-bottom: var(--ds-space-18);
+  }
+
+  main.ds-records .ds-records-paper {
+    padding-bottom: var(--ds-space-10);
+  }
+
+  main.ds-records .ds-records-pager {
+    padding-bottom: var(--ds-space-12);
+  }
+
+  /* Keep the floating MAP toggle tucked cleanly at bottom-right above safe area. */
+  main.ds-records .bs-drawer-mobile-fab {
+    right: var(--ds-space-3);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-3));
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  /* Ensure every Archive filter and spatial radius button meets 44px height. */
+  main.ds-records .ds-place__radius .ds-segmented__option {
+    min-height: 2.75rem;
+  }
+
+  main.ds-records .ds-records-toolbar__sheet-button,
+  main.ds-records .ds-records-toolbar__sort {
+    min-height: 2.75rem;
+  }
+}

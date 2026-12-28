@@ -56,7 +56,7 @@ describe('ExhibitFrame', () => {
 });
 
 describe('Receipt', () => {
-  it('links a source and says the grade in words, never a letter', async () => {
+  it('links a source and states the canonical grade beside the meter', async () => {
     const { getByRole, getByLabelText, queryByText } = await render(
       <Receipt
         source="National Register of Historic Places"
@@ -68,7 +68,7 @@ describe('Receipt', () => {
     expect(getByRole('link').props.accessibilityLabel).toBe(
       'Source: National Register of Historic Places',
     );
-    expect(getByLabelText('Evidence: Well evidenced')).toBeTruthy();
+    expect(getByLabelText('Evidence: Grade A')).toBeTruthy();
     expect(queryByText(/^[ABC]$/)).toBeNull();
   });
 

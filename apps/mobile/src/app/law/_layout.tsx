@@ -19,7 +19,7 @@ export default function LawStackLayout() {
         name="index"
         options={{
           title: 'Law',
-          headerBackTitle: 'More',
+          headerBackTitle: 'Back',
         }}
       />
       <Stack.Screen

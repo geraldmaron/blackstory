@@ -5,6 +5,7 @@ import {
   completionPrompt,
   providerOf,
   publicTextHash,
+  textReviewsOnFile,
   validatePublicTextVerdict,
   type PublicTextEntry,
   type PublicTextPacket,
@@ -182,4 +183,24 @@ test('an unfinished approval is sent back with its errors and may still be withd
   const prompt = completionPrompt(packet, verdict, checked.ok ? [] : checked.errors);
   assert.match(prompt, /clause has no valid claim ref: He founded it in 1901/u);
   assert.match(prompt, /do not invent a ref/u);
+});
+
+test('a verdict on file for the exact text is not asked for again', () => {
+  const review = (entityId: string, textHash: string, decision: string) => ({
+    entityId,
+    textHash,
+    decision,
+    reviewerModelFamily: 'openai',
+    producerModelFamily: 'anthropic',
+  });
+  const packets = ['a', 'b', 'c', 'd'].map((entityId) => ({ entityId, textHash: `h-${entityId}` }));
+  assert.deepEqual(
+    textReviewsOnFile(packets, [
+      review('a', 'h-a', 'approve'),
+      review('b', 'h-b', 'approve'),
+      review('b', 'h-b', 'reject'),
+      review('c', 'older-text', 'approve'),
+    ]),
+    { approved: ['a'], rejected: ['b'] },
+  );
 });

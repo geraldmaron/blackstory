@@ -129,6 +129,10 @@ test('createDataPageIndicatorLoader ignores stale v1 snapshots and preserves cur
     fetchSnapshot: async () => ({
       ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
       servedFrom: 'postgres',
+      federalDrugSentences: {
+        ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.federalDrugSentences,
+        caption: 'Stale pre-bake snapshot caption without ounce-vs-half-kilogram framing.',
+      },
       blackFarmOperators: {
         ...DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.blackFarmOperators!,
         points: [{ period: '2022', values: { black: 32700 } }],
@@ -140,4 +144,8 @@ test('createDataPageIndicatorLoader ignores stale v1 snapshots and preserves cur
   });
   const v2Res = await v2Loader.load();
   assert.equal(v2Res.bundle.blackFarmOperators?.points.at(-1)?.values.black, 41807);
+  assert.equal(
+    v2Res.bundle.federalDrugSentences.caption,
+    DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.federalDrugSentences.caption,
+  );
 });

@@ -32,17 +32,22 @@ const LENSES: readonly {
   readonly href: string;
   readonly icon: IconDefinition;
 }[] = [
-  { id: 'law', label: destinationById('law')?.label ?? 'Law', href: '/law', icon: faScroll },
+  {
+    id: 'law',
+    label: destinationById('law')?.label ?? 'Law',
+    href: destinationById('law')?.path ?? '/law',
+    icon: faScroll,
+  },
   {
     id: 'books',
     label: destinationById('books')?.label ?? 'Banned books',
-    href: '/books',
+    href: destinationById('books')?.path ?? '/books',
     icon: faBook,
   },
   {
     id: 'presidents',
     label: destinationById('presidents')?.label ?? 'Presidents',
-    href: '/presidents',
+    href: destinationById('presidents')?.path ?? '/presidents',
     icon: faLandmark,
   },
   {
@@ -105,7 +110,7 @@ export function ArchiveHead({
           />
         </div>
       )}
-      <nav className="ds-archive-head__lenses" aria-label="Collections in the archive">
+      <nav className="ds-archive-head__lenses" aria-label="Archive lenses">
         <Chip href={WHOLE_ARCHIVE.list} selected={lens === null}>
           <FontAwesomeIcon icon={faLayerGroup} className="ds-night-ico" aria-hidden="true" /> All
           records

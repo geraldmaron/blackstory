@@ -4,8 +4,9 @@
  * apps/mobile is intentionally excluded from the root pnpm workspace
  * (`!apps/mobile` in pnpm-workspace.yaml) and uses its own npm lockfile.
  * Shared client-safe contracts live in `packages/public-contracts` (@repo scope).
- * Era/decade helpers for record labels come from `packages/domain/src/era.ts`
- * (`@repo/domain/era`) — a leaf module with no domain-package imports.
+ * Era/decade helpers come from `packages/domain/src/era.ts` (`@repo/domain/era`), which
+ * re-exports `packages/domain-core/src/era.ts` (`@repo/domain-core/era`), and presidential
+ * rubrics come from `packages/domain/src/presidents/index.ts` (`@repo/domain/presidents`).
  * This config watches those packages and resolves their subpath exports so Metro
  * and the native bundle stay aligned without pulling the mobile app into the
  * pnpm workspace graph.
@@ -22,12 +23,18 @@ const { getDefaultConfig } = require('expo/metro-config');
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
 const publicContractsRoot = path.resolve(workspaceRoot, 'packages/public-contracts');
+const domainCoreRoot = path.resolve(workspaceRoot, 'packages/domain-core');
 const domainRoot = path.resolve(workspaceRoot, 'packages/domain');
 
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(projectRoot);
 
-config.watchFolders = [...(config.watchFolders ?? []), publicContractsRoot, domainRoot];
+config.watchFolders = [
+  ...(config.watchFolders ?? []),
+  publicContractsRoot,
+  domainCoreRoot,
+  domainRoot,
+];
 
 const preferSource = process.env.NODE_ENV !== 'production' && process.env.EAS_BUILD !== 'true';
 
@@ -40,6 +47,7 @@ config.resolver = {
   extraNodeModules: {
     ...(config.resolver?.extraNodeModules ?? {}),
     '@repo/public-contracts': publicContractsRoot,
+    '@repo/domain-core': domainCoreRoot,
     '@repo/domain': domainRoot,
   },
   unstable_enablePackageExports: true,
@@ -58,6 +66,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   const originInLinkedPackageSrc =
     typeof context.originModulePath === 'string' &&
     (context.originModulePath.startsWith(publicContractsRoot + path.sep) ||
+      context.originModulePath.startsWith(domainCoreRoot + path.sep) ||
       context.originModulePath.startsWith(domainRoot + path.sep)) &&
     context.originModulePath.includes(`${path.sep}src${path.sep}`);
   if (moduleName.endsWith('.js') && originInLinkedPackageSrc) {

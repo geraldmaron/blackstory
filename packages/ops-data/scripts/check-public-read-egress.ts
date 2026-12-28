@@ -150,6 +150,17 @@ const WATCHED_READS: readonly WatchedRead[] = [
     bytesPerRow: 4_638,
     budgetBytesPerDay: 512 * 1024 * 1024,
   },
+  {
+    label: 'release_evidence_exhibit_point_read',
+    description:
+      'Content-addressed relational evidence exhibit point-read by release_id and slug (<= 256 KB uncompressed max)',
+    fingerprint:
+      'SELECT ptr.exhibit_id, ptr.slug, ptr.theme_id, ptr.content_hash, blob.payload, blob.uncompressed_bytes%FROM published.release_evidence_exhibits ptr%JOIN published.evidence_artifact_blobs blob%',
+    // Measured 2026-12-26: ~19.3 KB/row across Great Migration (18,642 B) and Cocaine Sentencing (20,020 B).
+    bytesPerRow: 20_020,
+    // Healthy is one point-read per slug per Fluid instance per 30m release-scoped cache window.
+    budgetBytesPerDay: 512 * 1024 * 1024,
+  },
 ];
 
 type StatementRow = {

@@ -11,12 +11,14 @@ These constraints are non-negotiable for BlackStory v10 and later. Implementatio
 ## P-01 Memorial wall (immutable experience)
 
 **Route:** `/memorial`  
-**Primary implementation:**
+**Primary implementation (amended 2026-12-23 below):**
 
 - `apps/web/src/app/memorial/page.tsx`
-- `apps/web/src/components/patterns/memorial-wall/MemorialWallAtmosphere.tsx`
 - `apps/web/src/app/memorial/MemorialSections.tsx`
-- `apps/web/src/components/patterns/memorial-wall/memorial-wall-field.ts`
+- `apps/web/src/components/patterns/memorial-wall/memorial-names.ts`
+- `apps/web/src/components/patterns/memorial-wall/memorial-entity-links.ts`
+- `apps/mobile/src/features/memorial/MemorialScreen.tsx`
+- Retired on 2026-12-23: `MemorialWallAtmosphere.tsx`, `memorial-wall-field.ts`, and the `/memorial` `"Hold still"` toggle in `WorldControls.tsx`
 
 **Immutable visible experience:**
 
@@ -119,6 +121,20 @@ The owner amended P-06 to align `apps/web` and `apps/mobile` onto the two-regist
 
 - **Spatial surfaces** (the live 3D map, `/`, `/near`, mobile `Nearby` tab, and map-linked story ribbons) may use **Night Glass** (translucent dark obsidian glass backed by an >= 80% ink scrim with solid matte fallback under OS Reduce Transparency), **3D building extrusions** at street zoom, and **luminous copper/sand precision pins** (with quiet paper-white non-pulsing pins for harm-adjacent records per P-04).
 - **Reading surfaces** (Record monographs, Stories body, Data, Method, Archive lists) remain strictly **flat matte** Archive Paper / Obsidian Ink. Official brand lockup artwork rules, WCAG 2.2 AA contrast, and P-01 through P-05 remain unchanged.
+
+## Amendment, 2026-12-23 (owner decision: still flat-matte handwritten remembrance ledger, commit `e06b195a7`)
+
+The owner amended P-01 to ratify rendering `/memorial` across Web (`apps/web/src/app/memorial/page.tsx`, `MemorialSections.tsx`) and Mobile (`apps/mobile/src/features/memorial/MemorialScreen.tsx`) as a **still, zero-gimmick, flat-matte handwritten remembrance ledger** on Deep Obsidian (`#0A0908`) using three synchronized calm handwriting faces (`Caveat`, `Patrick Hand`, `Shadows Into Light`).
+
+- **Retired motion layer and toggle:** `MemorialWallAtmosphere.tsx` (along with its canvas field, reveal, packing, and stylesheet helpers) and the shell's `"Hold still"` / `"Resume"` motion toggle over `/memorial` (`SiteShellProviders.tsx`, `WorldControls.tsx`) are retired. Because the ledger is still by design, no pause control or canvas animation is mounted on `/memorial`.
+- **Preserved P-01 dignity laws (binding):**
+  - Handwritten names stand on equal footing with documented year and place, keyed by composite person identity (`name + year + place`) so same-name victims across decades and single-token historical victims are never silently collapsed.
+  - Where the archive holds a documented record for a person, their name links to it; where it does not, the name is written plainly, held on the same footing.
+  - No gamification: no scores, streaks, unlocks, spotlights, or simulated rituals (such as "Hold a light" or pulsing embers).
+  - No score-like counters or statistics as spectacle.
+  - No harm imagery or depictions of violence.
+  - Names are never rendered as map pins.
+  - Standalone public route, readable without an account.
 
 ## Change control
 

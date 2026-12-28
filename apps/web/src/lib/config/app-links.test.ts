@@ -20,7 +20,7 @@ test('appleAppId pairs the real team id with the production bundle', () => {
   assert.equal(appleAppId(), '4Q2XU7D33G.app.blackstory.mobile');
 });
 
-test('the association keeps web API routes out of the app', () => {
+test('the association keeps web API routes and retired or web-only paths out of the app', () => {
   const aasa = buildAppleAppSiteAssociation() as {
     applinks: { details: Array<{ appID: string; paths: string[] }> };
   };
@@ -45,12 +45,14 @@ test('the association keeps web API routes out of the app', () => {
     'NOT /history/api/* must precede /history/* in AASA order',
   );
   assert.ok(
-    paths.indexOf('NOT /corrections/api/*') < paths.indexOf('/corrections/*'),
-    'NOT /corrections/api/* must precede /corrections/* in AASA order',
+    paths.indexOf('NOT /corrections/api/*') < paths.indexOf('/corrections/submit'),
+    'NOT /corrections/api/* must precede /corrections/submit in AASA order',
   );
   for (const expected of [
     '/archive',
     '/records',
+    '/handbook',
+    '/exhibits',
     '/data',
     '/law',
     '/law/*',
@@ -67,9 +69,28 @@ test('the association keeps web API routes out of the app', () => {
     '/support',
     '/submit',
     '/corrections',
-    '/corrections/*',
+    '/corrections/submit',
   ]) {
     assert.ok(paths.includes(expected), `${expected} must be included in universal links`);
+  }
+  // Pruned dead/retired paths, broad `/corrections/*` (which hijacked `/corrections/status/*`),
+  // and `/exhibits/*` (which serves static web media) must stay absent from AASA.
+  for (const forbidden of [
+    '/myths',
+    '/myths/*',
+    '/facts',
+    '/facts/*',
+    '/more',
+    '/learn',
+    '/corrections/*',
+    '/corrections/status/*',
+    '/exhibits/*',
+  ]) {
+    assert.equal(
+      paths.includes(forbidden),
+      false,
+      `${forbidden} must not be included in universal links`,
+    );
   }
 });
 

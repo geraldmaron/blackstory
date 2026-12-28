@@ -25,11 +25,16 @@ describe('BooksDetailScreen', () => {
     mockReplace.mockClear();
   });
 
-  it('renders context and challenges for a known slug', async () => {
+  it('renders context, challenges, and FTC affiliate disclosure for a known slug', async () => {
     const { getByText } = await render(<BooksDetailScreen slug="the-bluest-eye" />);
     expect(getByText(/The Bluest Eye/i)).toBeTruthy();
     expect(getByText('About this title')).toBeTruthy();
     expect(getByText('States on challenge lists')).toBeTruthy();
+    expect(
+      getByText(
+        'Affiliate link. BlackStory earns a commission, which never decides which titles appear.',
+      ),
+    ).toBeTruthy();
   });
 
   it('shows missing state for unknown slug', async () => {

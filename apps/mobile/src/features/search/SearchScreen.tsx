@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 
 import { ApiStatusBanner } from '@/ui/ApiStatusBanner';
@@ -93,9 +93,27 @@ import type { SearchRuntime } from './search-runtime';
 const ACTION_PILL_HEIGHT = 34;
 const KIND_PILL_HEIGHT = 32;
 const HEADER_MAP_PILL_HEIGHT = 30;
-const ACTION_PILL_HIT_SLOP = { top: 5, bottom: 5, left: 2, right: 2 } as const;
-const KIND_PILL_HIT_SLOP = { top: 6, bottom: 6, left: 2, right: 2 } as const;
-const HEADER_MAP_PILL_HIT_SLOP = { top: 7, bottom: 7, left: 4, right: 4 } as const;
+const ACTION_PILL_HIT_SLOP_Y = Math.ceil((MIN_TOUCH_TARGET - ACTION_PILL_HEIGHT) / 2);
+const KIND_PILL_HIT_SLOP_Y = Math.ceil((MIN_TOUCH_TARGET - KIND_PILL_HEIGHT) / 2);
+const HEADER_MAP_PILL_HIT_SLOP_Y = Math.ceil((MIN_TOUCH_TARGET - HEADER_MAP_PILL_HEIGHT) / 2);
+const ACTION_PILL_HIT_SLOP = {
+  top: ACTION_PILL_HIT_SLOP_Y,
+  bottom: ACTION_PILL_HIT_SLOP_Y,
+  left: 2,
+  right: 2,
+} as const;
+const KIND_PILL_HIT_SLOP = {
+  top: KIND_PILL_HIT_SLOP_Y,
+  bottom: KIND_PILL_HIT_SLOP_Y,
+  left: 2,
+  right: 2,
+} as const;
+const HEADER_MAP_PILL_HIT_SLOP = {
+  top: HEADER_MAP_PILL_HIT_SLOP_Y,
+  bottom: HEADER_MAP_PILL_HIT_SLOP_Y,
+  left: space['1'],
+  right: space['1'],
+} as const;
 
 /** Curated decade buckets for quick era filtering in List view (mirrors Explore quick decades). */
 const ERA_QUICK_OPTIONS = [
@@ -2179,13 +2197,13 @@ const styles = StyleSheet.create({
   actionStripRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
     paddingVertical: 2,
   },
   sortGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
   },
   actionPill: {
     minHeight: ACTION_PILL_HEIGHT,
@@ -2193,20 +2211,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    gap: space['1'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['1'],
     borderRadius: radius.full,
     borderWidth: 1,
   },
   actionPillLabel: {
-    fontSize: 12.5,
-    lineHeight: 16,
     fontWeight: '500',
   },
   actionPillActiveLabel: {
-    fontSize: 12.5,
-    lineHeight: 16,
     fontWeight: '600',
   },
   filterCountBadge: {
@@ -2215,11 +2229,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: space['1'],
   },
   filterCountBadgeText: {
-    fontSize: 11,
-    lineHeight: 13,
     fontWeight: '700',
   },
   toolbarDivider: {
@@ -2229,7 +2241,7 @@ const styles = StyleSheet.create({
   kindStripRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space['2'],
     paddingVertical: 2,
   },
   kindPill: {
@@ -2238,9 +2250,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 3,
+    gap: space['1'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['1'],
     borderRadius: radius.full,
     borderWidth: 1,
   },
@@ -2259,20 +2271,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'baseline',
-    columnGap: 6,
+    columnGap: space['2'],
     rowGap: 2,
     minWidth: 0,
   },
   resultsHeaderTitle: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
     flexShrink: 1,
   },
   resultsHeaderMeta: {
-    fontSize: 11,
-    lineHeight: 15,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     flexShrink: 1,
@@ -2282,16 +2290,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    gap: space['1'],
+    paddingHorizontal: space['2'],
+    paddingVertical: space['1'],
     borderRadius: radius.full,
     borderWidth: 1,
     flexShrink: 0,
   },
   headerMapPillLabel: {
-    fontSize: 12,
-    lineHeight: 15,
     fontWeight: '600',
   },
   filterPanel: {
@@ -2339,7 +2345,7 @@ const styles = StyleSheet.create({
     paddingVertical: space['1'],
   },
   chip: {
-    gap: 6,
+    gap: space['2'],
     paddingHorizontal: space['2'],
   },
   quickChip: {
@@ -2348,7 +2354,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: space['2'],
     paddingHorizontal: space['3'],
     paddingVertical: space['1'],
     borderRadius: radius.sm,

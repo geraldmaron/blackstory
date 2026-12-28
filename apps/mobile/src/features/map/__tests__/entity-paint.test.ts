@@ -13,8 +13,13 @@ import {
   ENTITY_SELECTED_PULSE_SCALE_TO,
   ENTITY_SELECTED_PULSE_STATIC_OPACITY,
   ENTITY_SELECTED_PULSE_STATIC_SCALE,
+  QUIET_MAP_TONES,
+  QUIET_PIN_PAPER,
+  QUIET_PIN_RING_DARK,
   entitySelectedPulseLayerStyle,
   entitySelectedPulseStaticLayerStyle,
+  isQuietFeature,
+  isQuietMapFeature,
   placeTokenHitLayerStyle,
   placeTokenLabelLayerStyle,
   precisionPinLayerStyle,
@@ -73,6 +78,33 @@ describe('entity paint hierarchy', () => {
   });
   it('uses a dignified muted charcoal ink for massacre/atrocity rather than an alarm red hue (P-04)', () => {
     expect(DIGNITY_PALETTE.kindMassacre).toBe('#5A5550');
+  });
+
+  it('classifies all P-04 harm-adjacent map tones and violence sensitivityClass as quiet', () => {
+    for (const tone of QUIET_MAP_TONES) {
+      expect(isQuietMapFeature({ mapTone: tone })).toBe(true);
+    }
+    expect(isQuietMapFeature({ sensitivityClass: 'violence' })).toBe(true);
+    expect(isQuietMapFeature({ mapTone: 'epicenter' })).toBe(false);
+    expect(isQuietMapFeature({ mapTone: undefined, sensitivityClass: 'none' })).toBe(false);
+    expect(isQuietMapFeature(undefined)).toBe(false);
+  });
+
+  it('keeps selected harm-adjacent/quiet pins quiet paper-white (non-copper) on both plates (P-04)', () => {
+    const quietExpr = isQuietFeature();
+    for (const scheme of ['light', 'dark'] as const) {
+      const plate = plateForScheme(scheme);
+      const selected = precisionSelectedLayerStyle(plate);
+      const colorJson = JSON.stringify(selected.circleColor);
+      const strokeJson = JSON.stringify(selected.circleStrokeColor);
+      expect(colorJson).toContain(JSON.stringify(quietExpr));
+      expect(colorJson).toContain(QUIET_PIN_PAPER);
+      expect(strokeJson).toContain(JSON.stringify(quietExpr));
+      expect(strokeJson).toContain(QUIET_PIN_PAPER);
+      if (scheme === 'dark') {
+        expect(strokeJson).toContain(QUIET_PIN_RING_DARK);
+      }
+    }
   });
 });
 

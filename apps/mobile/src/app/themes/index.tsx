@@ -1,13 +1,9 @@
 /**
- * Stack route for `/themes` — policy-impact themes catalog (web `/themes` parity).
+ * Retired `/themes` route: redirects to `/stories`, matching web's permanent 308 redirect.
  */
-import { ThemesBrowseScreen } from '@/features/themes';
-import { useEditionStackBack } from '@/shell/use-edition-stack-back';
+import { Redirect } from 'expo-router';
+import { RETIRED_THEMES_FALLBACK_HREF } from '@/features/themes';
 
-export default function ThemesBrowseRoute() {
-  useEditionStackBack({
-    fallbackHref: '/more',
-    accessibilityHint: 'Returns to More when there is no previous screen',
-  });
-  return <ThemesBrowseScreen />;
+export default function ThemesBrowseRedirectRoute() {
+  return <Redirect href={RETIRED_THEMES_FALLBACK_HREF} />;
 }

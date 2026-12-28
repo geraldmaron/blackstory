@@ -11,3 +11,13 @@ regexes = [
   '''NHGIS_API_KEY''',
   '''signedurl\?key=''',
 ]
+
+[[allowlists]]
+description = "Chart pin identifier in policy-incarceration preview prototype, not an API key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/ui/prototypes/policy-incarceration/build_preview\.py$''']
+regexTarget = "line"
+regexes = [
+  '''"key":\s*"bjs_black_2013"''',
+]

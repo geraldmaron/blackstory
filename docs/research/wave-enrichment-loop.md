@@ -35,7 +35,7 @@ in `lib/reviewer-exec.ts`, `claim-review-ledger.ts`, and `session-public-text-re
 | Drafting & corrections (fresh subagents, never resumed) | **Sonnet** (`anthropic`) | **Sonnet** (`anthropic`) or **Gemini Neon** (`google`) | <= 6 parallel subagents (8–10 rows each) |
 | Claim & public-text review (`research-batch.ts`) | `codex` (`gpt-6.1-sol`, `openai`) | `agy` (`gemini-4-neon-medium`, `google`) for Claude drafts; `claude` (`claude-sonnet-5-5`, `anthropic`) for Gemini drafts | **1** `research-batch.ts` process at a time (4 internal parallel calls) |
 | Open-web fact check (`research-batch.ts`) | `codex` (`web_search=live`) | `claude` (`WebSearch`+`WebFetch`) for Gemini drafts; OR runner-fetched outside pages + `agy` (`--web-check-pages=...`) for Claude drafts | Inside `research-batch.ts` |
-| Secondary review & high-risk blind audit | Fresh **Sonnet** corrector + **Opus** / **Neon** blind audit | Fresh **Sonnet** corrector + cross-vendor **Neon** / **Opus** audit | <= 4 correctors + <= 2 auditors (**peak <= 10 subagents total**) |
+| Secondary review & blind audit before publish | Fresh **Sonnet** corrector + **Opus** / **Neon** blind audit | Fresh **Sonnet** corrector + cross-vendor **Neon** / **Opus** audit | <= 4 correctors + <= 2 auditors (**peak <= 10 subagents total**) |
 
 ## Raised Quality Floor (`floor:v4`)
 
@@ -61,11 +61,42 @@ the closed list below. Fewer holds come from finishing the work, never from a we
 | Primary | fresh drafter; another vendor reviews | claim review, text review, web check |
 | Secondary | fresh corrector, at most 2 cycles | fixes each finding; the same gates run again |
 | Tertiary | fresh Opus resolver, 1 cycle | for each blocked statement: correct it, state the disagreement with both sources, or cut it; the same gates run again |
+| Audit | fresh auditor that saw no earlier pass | compares each gate-passing draft with the live text: publish, fix first, or keep live |
 
 - **No model can vote a finding away.** Only changed text or new evidence clears one. Each web check
   receives every earlier contradiction for that record and must answer it, so rewording a wrong
-  statement does not get it a fresh draw.
-- **Unconfirmed statements are cut, not excused.** Attribution does not clear one.
+  statement does not get it a fresh draw. One answer is `settled`: the text states the value a
+  higher-standing source gives, and the checker quotes that source from a page it opened. A bare
+  `settled` voids the review.
+- **A text verdict stands until the text changes.** `research_stage_batch` does not ask for a second
+  text review of text that already has one on file. A second draw on unchanged text once rejected
+  a record its first review had approved, and a rejection binds the exact text for good.
+- **Unconfirmed statements are confirmed or cut, not excused.** Attribution does not clear one. The
+  corrector first looks for a page the record does not cite that states the fact, and hands it to
+  the next web check (`research_fetch_pages`, then `webCheckPagesPath`). It cuts the statement
+  only when no such page exists. In the eval every wrong reviewer finding was an "unconfirmed"
+  hold on a true statement, so cutting first loses true facts. The text does not have to change
+  for that second check: a hold made only of unconfirmed statements is a gap in the pages, and a
+  later pass that was given pages stands over it. A hold with a finding still binds the text.
+- **Passing the gates is not improvement.** The gates stop false statements. They do not notice a
+  true one that went missing. In the 2026-12-26 eval, 15 gate-passing drafts held no false
+  statement and only 3 were better than the live text. So nothing publishes on gate results alone:
+  the auditor checks the riskiest facts on pages it opens, lists every true and material live fact
+  the draft drops, and returns `publish`, `fix_first` (exact old and new words) or `keep_live`. A
+  `fix_first` goes to a corrector and back through the gates. A `keep_live` is stamped `kept_live:`.
+- **Sources are weighted.** `lib/contested-fact-rule.ts` ranks them: the record of the fact and
+  research on the subject, then news and reference works, then pages for children, tourism or
+  commemoration. Only sources of equal standing make a fact contested. A lower-standing outlier
+  is left out, not reported, and it is no reason to cut a specific. A count the authorities made at
+  the time does not outrank later research that disputes it.
+- **A slight gap between top sources is not contested** (owner decision 2026-12-26). A year or two
+  apart, or a few in a count of dozens: the record states the one value its best cited source
+  gives, with no range and no "about". The web check notes the other value and does not hold. A
+  wider gap, or a disagreement about a name, a place, a cause or a "first", is still contested.
+- **A later web check holds a passed sentence only when it is false.** Each check files the
+  sentences it passed. When an edited record is checked again, a new "contested" or "unconfirmed"
+  reading of one of those sentences is a note, and a high finding still holds. A prior finding
+  called still present must name the sentence of the current text that makes the claim.
 - **A contradiction with live text is corrected in the session,** because a hold leaves the wrong
   text live. Replace the live value only when its own source does not say it or an official record
   of the subject settles it. Otherwise state both values. An auditor that did not draft it must
@@ -88,18 +119,42 @@ any other hold reason. Report when more than 10% of a wave is `human:unresolved-
 more than 20% is kept live: that is a fault in the rules or the evidence, and it never forces a
 publish.
 
-When the web checker cannot open pages (`agy`), give it pages with `research_fetch_pages`. Pages from
+The web check runs for every record that clears claim review, including one held at text review, so
+a corrector gets both sets of findings in one pass.
+
+When the web checker cannot open pages (`agy`), give it pages with `research_fetch_pages`. A checker
+that can search (`codex`, `claude`) reads supplied pages and keeps searching. Pages from
 a site the record already cites, and Wikipedia, are dropped. A record with no page left is not checked.
 When that checker finds nothing wrong but cannot confirm a statement, the pages fell short, not the
 text: look for pages on those exact statements, add them with `basePath`, and check again. Pages are
 only ever added. Cut a statement after two such rounds.
 
-## Draft Short
+## Draft From The Live Text
 
-The first wave under tertiary review passed 0 of 34 first drafts, because long drafts carried details
-only one source states. Draft from facts that two independent publishers share, or that an official
-record states. Give drafters the live text and its citations so a sourced fact is not dropped by
-accident. Stop near 400 characters when the shared facts run out; the floor is 300.
+The live text is the base. A draft keeps every live statement unless a source contradicts it or its
+own source does not say it, then adds what the evidence supports. Give drafters the live text and
+its citations as a checklist: each live fact is kept with a quote, corrected with a quote, or
+named as dropped with the reason. A draft written from scratch loses true facts no gate notices.
+
+- State what makes the record matter: who was harmed or who acted, what happened, and what came of
+  it. A draft on a racist attack says who the victims were.
+- A specific from the record of the fact, or from research on the subject, stands on that one
+  source. Other specifics need two independent publishers.
+- State facts directly. Attribute in the sentence only for a contested fact. A range that covers the
+  values the best sources give is better than a list of who said which number. Use a range only
+  for a wide gap: when top sources are a year or two apart, or a few apart in a count of dozens,
+  state the value your best captured source gives and cite it.
+- Stop when the sourced facts run out. The floor is 300 characters.
+- A range or looser wording for a contested fact cites a captured passage for each end. Text
+  review sees only the record's own sources: with one source cited, it asks for that source's
+  exact value and the web check then asks for the range again.
+- A citation quote names its subject. A quote that opens with "It" or "He" has been rejected as
+  being about something else, even when it is verbatim.
+- Cite only pages the review can keep a copy of. `research_enrich_prepare` shows every captured
+  page, but claim review reads only hosts with a capture decision (tier 1, the reputable secondary
+  list, the source register). A run prints `No capture decision for:` and blocks those claims as
+  `no_retained_capture_text`. Cite another page for the fact, or assess the host
+  ([source-assessment.md](source-assessment.md)) before drafting on it.
 
 ## New People
 
@@ -144,8 +199,10 @@ Each question has one field that answers it. Do not infer one from another.
    - **Draft in parallel (<=6 fresh Sonnet subagents, 8–10 rows each):** self-check with `session-enrich-apply.ts --check-only`, then `research_enrich_apply({ inputPath, apply: true })`.
    - **Stage with non-regression guard:** `research_apply_landscape({ entityIds: readyIds, apply: true })` (automatically seeds curated live entities and blocks regressions against live prose).
    - **Review & auto-promote clean passes:**
-     `research_stage_batch({ entityIds: readyIds, workDir, drafterActor, drafterFamily, reviewerBackend: "auto", apply: true, correct: true, allowPublish: true, deferCatalogRepublish: true })`
-     - Clean, low-risk, multi-source passes publish directly to `published.release_entities` and stamp `research.entity_verification_state` as `supported / adequate / eligible` (730d historical, 180d living/active).
+     `research_stage_batch({ entityIds: readyIds, workDir, drafterActor, drafterFamily, reviewerBackend: "auto", apply: true, correct: true })`
+     - Run it through a runner subagent that writes the findings to a file; the raw output is about 20k tokens.
+     - **Audit, then publish:** `research_export_live` for the gate-passing ids, one fresh auditor per 5 to 10 records, then the same call with `allowPublish: true, deferCatalogRepublish: true` for the ids the auditor returned as `publish`. These publish to `published.release_entities` and stamp `research.entity_verification_state` as `supported / adequate / eligible` (730d historical, 180d living/active).
+     - A correction retires live claims that have no independent review on file (they predate the review ledger). The publisher lists them in the audit event.
    - **Secondary review loop on held rows (max 2 cycles, fresh subagents):**
      - Hand each held record's exact findings + evidence to a fresh correcting subagent (never the orchestrator, never resumed).
      - Re-run `research_enrich_apply` -> `research_apply_landscape` -> `research_stage_batch` reusing the same `workDir` (`verdict-cache.jsonl` skips unchanged claims).

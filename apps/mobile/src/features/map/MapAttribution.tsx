@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { duration, MIN_TOUCH_TARGET, radius, space, Text } from '@/ui';
 import { useMapPlateChrome } from './map-plate-ink';
@@ -124,10 +124,8 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontSize: 11,
   },
   labelCompact: {
-    fontSize: 11,
     letterSpacing: 0.2,
   },
   toggle: {

@@ -10,7 +10,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { MIN_TOUCH_TARGET, radius, space, typeScale, useThemeColors } from './tokens';
 

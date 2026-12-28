@@ -13,13 +13,16 @@ import {
   DESTINATION_FAMILIES,
   DESTINATION_ICON_IDS,
   LEGACY_ALIASES,
+  PRODUCT_AXES,
   allSemanticDestinations,
   canonicalPathForLegacy,
   isLegacyPath,
   normalizeDestinationPath,
   primaryAxes,
+  semanticDestinationById,
   semanticDestinationByPath,
   semanticDestinationsInFamily,
+  storyPath,
 } from './destinations.js';
 
 const destinations = allSemanticDestinations();
@@ -60,30 +63,46 @@ test('the parent chain terminates at the door with no cycles', () => {
   }
 });
 
-test('primary navigation is the four product axes, in order', () => {
+test('primary navigation is the four product pillars, in order, with shipped canonical paths', () => {
+  assert.deepEqual(PRODUCT_AXES, ['door', 'explore', 'reference', 'data', 'stories']);
+  assert.deepEqual(
+    primaryAxes().map((destination) => destination.id),
+    ['archive', 'law', 'data', 'stories'],
+  );
   assert.deepEqual(
     primaryAxes().map((destination) => destination.label),
-    ['Map', 'Stories', 'Records', 'Collections'],
+    ['Explore', 'Law', 'Data', 'Read'],
   );
   assert.deepEqual(
     primaryAxes().map((destination) => destination.path),
-    ['/explore', '/stories', '/records', '/collections'],
+    ['/archive', '/law', '/data', '/stories'],
   );
 });
 
-test('the door is not a primary nav item — it is reached through the brand lockup', () => {
+test('the door is not a primary nav item: it is reached through the brand lockup', () => {
   assert.ok(!primaryAxes().some((destination) => destination.path === '/'));
 });
 
-test('Stories and Records are top-level axes, not children of Collections', () => {
-  // Modeling them under the hub was the old Library hierarchy surviving a rename: it told a
-  // reader the archive index was a supporting page rather than a way into the product.
-  for (const path of ['/stories', '/records']) {
+test('all four pillars and Memorial parent to the door; no dead /reference route exists', () => {
+  for (const path of ['/archive', '/law', '/books', '/data', '/stories', '/memorial']) {
     const destination = semanticDestinationByPath(path);
     assert.ok(destination, `${path} is missing from the catalog`);
     assert.equal(destination.parent, '/', `${path} must parent to the door`);
-    assert.equal(destination.family, 'axis');
   }
+  assert.equal(semanticDestinationByPath('/reference'), undefined);
+});
+
+test('Memorial stands alone in its own P-01 family, never merged into an axis or collections grid', () => {
+  const memorial = semanticDestinationById('memorial');
+  assert.ok(memorial);
+  assert.equal(memorial.path, '/memorial');
+  assert.equal(memorial.parent, '/');
+  assert.equal(memorial.family, 'memorial');
+  assert.equal(memorial.axis, undefined);
+  assert.deepEqual(
+    semanticDestinationsInFamily('memorial').map((destination) => destination.id),
+    ['memorial'],
+  );
 });
 
 test('no canonical path is also a legacy alias', () => {
@@ -111,18 +130,61 @@ test('every legacy alias resolves to a canonical destination in one hop', () => 
   }
 });
 
-test('subtree aliases cover their children', () => {
-  assert.equal(canonicalPathForLegacy('/chapters/tulsa-1921'), '/stories');
-  assert.equal(canonicalPathForLegacy('/themes/redlining'), '/stories');
-  assert.equal(canonicalPathForLegacy('/library'), '/collections');
-  assert.equal(canonicalPathForLegacy('/rooms'), '/collections');
-  // `/library` is not a subtree alias, so a child of it is not silently swallowed.
-  assert.equal(canonicalPathForLegacy('/library/anything'), null);
+test('legacy Archive, Door, Data, Story, and Law aliases resolve in one hop', () => {
+  for (const path of [
+    '/explore',
+    '/records',
+    '/search',
+    '/history',
+    '/facts',
+    '/facts/sample',
+    '/inventions',
+    '/collections',
+    '/library',
+    '/rooms',
+    '/locate',
+  ]) {
+    assert.equal(canonicalPathForLegacy(path), '/archive', `${path} should resolve to /archive`);
+  }
+  assert.equal(canonicalPathForLegacy('/map'), '/');
+  assert.equal(canonicalPathForLegacy('/story'), '/');
+  assert.equal(canonicalPathForLegacy('/exhibits'), '/data');
+  // Static media under `/exhibits/*` and API routes under `/explore/api`, `/search/api`,
+  // `/history/api`, `/locate/api` are not swallowed as subtree aliases.
+  for (const preserved of [
+    '/exhibits/atlas/frame.webp',
+    '/explore/api',
+    '/search/api',
+    '/history/api',
+    '/locate/api',
+    '/library/anything',
+  ]) {
+    assert.equal(canonicalPathForLegacy(preserved), null, `${preserved} must not be aliased`);
+  }
+  for (const path of [
+    '/topics',
+    '/topics/civil-rights',
+    '/themes',
+    '/themes/redlining',
+    '/chapters',
+    '/chapters/tulsa-1921',
+    '/articles',
+    '/articles/buying-a-home',
+    '/myths',
+    '/myths/40-acres',
+  ]) {
+    assert.equal(canonicalPathForLegacy(path), '/stories', `${path} should resolve to /stories`);
+  }
+  assert.equal(canonicalPathForLegacy('/legal'), '/law');
+  assert.equal(canonicalPathForLegacy('/legal/plessy'), '/law');
 });
 
-test('collections parent to the hub; trust pages and forms parent to About', () => {
-  for (const destination of semanticDestinationsInFamily('read')) {
-    assert.equal(destination.parent, '/collections', destination.id);
+test('companion destinations and trust/participate pages carry honest parents', () => {
+  for (const destination of semanticDestinationsInFamily('reference')) {
+    assert.equal(destination.parent, '/', destination.id);
+  }
+  for (const destination of semanticDestinationsInFamily('data')) {
+    assert.equal(destination.parent, '/data', destination.id);
   }
   for (const family of ['trust', 'participate'] as const) {
     for (const destination of semanticDestinationsInFamily(family)) {
@@ -132,8 +194,6 @@ test('collections parent to the hub; trust pages and forms parent to About', () 
 });
 
 test('myth corrections resolve to Stories, never to Methodology', () => {
-  // Methodology answers "how does BlackStory know?". A myth correction answers "is this
-  // historical claim actually true?" — a different reader intent and a narrative format.
   assert.equal(canonicalPathForLegacy('/myths'), '/stories');
   assert.equal(canonicalPathForLegacy('/myths/40-acres'), '/stories');
 });
@@ -147,10 +207,9 @@ test('product policy is never routed into historical Law', () => {
   assert.equal(terms.family, 'policy');
   const law = semanticDestinationByPath('/law');
   assert.ok(law);
-  assert.equal(law.family, 'read');
+  assert.equal(law.family, 'axis');
+  assert.equal(law.axis, 'reference');
   assert.equal(law.browsable, true);
-  // `/legal` meant historical legal reference. If a policy address were ever added to the alias
-  // table pointing at Law, this fails.
   for (const alias of LEGACY_ALIASES) {
     if (alias.to !== '/law') continue;
     assert.ok(
@@ -160,15 +219,20 @@ test('product policy is never routed into historical Law', () => {
   }
 });
 
-test('History and Search are aliases of Records, not destinations of their own', () => {
-  assert.equal(canonicalPathForLegacy('/history'), '/records');
-  assert.equal(canonicalPathForLegacy('/search'), '/records');
-  assert.equal(semanticDestinationByPath('/history'), undefined);
-  assert.equal(semanticDestinationByPath('/search'), undefined);
-});
-
-test('Topics, Themes, Chapters and Facts are not standalone destinations', () => {
-  for (const path of ['/topics', '/themes', '/chapters', '/facts', '/articles', '/myths']) {
+test('retired archive and narrative routes are aliases, not standalone destinations', () => {
+  for (const path of [
+    '/explore',
+    '/records',
+    '/collections',
+    '/history',
+    '/search',
+    '/topics',
+    '/themes',
+    '/chapters',
+    '/facts',
+    '/articles',
+    '/myths',
+  ]) {
     assert.equal(semanticDestinationByPath(path), undefined, `${path} must not be a destination`);
     assert.ok(isLegacyPath(path), `${path} must resolve as a legacy alias`);
   }
@@ -185,6 +249,7 @@ test('every family and icon id used is in the declared vocabulary', () => {
       `${destination.id} has icon ${destination.icon}`,
     );
   }
+  assert.ok((DESTINATION_ICON_IDS as readonly string[]).includes('handbook'));
 });
 
 test('an axis destination carries an axis, and a non-axis destination does not', () => {
@@ -199,8 +264,16 @@ test('an axis destination carries an axis, and a non-axis destination does not',
 
 test('each family holds the destinations its group lists', () => {
   assert.deepEqual(
-    semanticDestinationsInFamily('read').map((destination) => destination.label),
-    ['Presidents', 'Law', 'Data', 'Lives', 'Banned books', 'Memorial'],
+    semanticDestinationsInFamily('reference').map((destination) => destination.label),
+    ['Banned books'],
+  );
+  assert.deepEqual(
+    semanticDestinationsInFamily('data').map((destination) => destination.label),
+    ['Presidents', 'Lives'],
+  );
+  assert.deepEqual(
+    semanticDestinationsInFamily('memorial').map((destination) => destination.label),
+    ['Memorial'],
   );
   assert.deepEqual(
     semanticDestinationsInFamily('trust').map((destination) => destination.label),
@@ -234,13 +307,13 @@ test('Terms sits beside Privacy in the policy family, addressed at its own route
   assert.equal(terms.icon, 'terms');
 });
 
-test('no family lists a primary axis as an ordinary page', () => {
-  const roomFamilies = ['read', 'trust', 'participate'] as const;
-  const roomPaths = roomFamilies.flatMap((family) =>
+test('no non-axis family lists a primary axis as an ordinary page', () => {
+  const nonAxisFamilies = ['reference', 'data', 'memorial', 'trust', 'participate'] as const;
+  const nonAxisPaths = nonAxisFamilies.flatMap((family) =>
     semanticDestinationsInFamily(family).map((destination) => destination.path),
   );
   for (const axis of primaryAxes()) {
-    assert.ok(!roomPaths.includes(axis.path), `${axis.path} is an axis, not a room card`);
+    assert.ok(!nonAxisPaths.includes(axis.path), `${axis.path} is an axis, not a companion row`);
   }
 });
 
@@ -267,5 +340,20 @@ test('path normalization ignores trailing slashes, queries and fragments', () =>
   assert.equal(normalizeDestinationPath('/stories#top'), '/stories');
   assert.equal(normalizeDestinationPath('/'), '/');
   assert.equal(normalizeDestinationPath(''), '/');
-  assert.equal(semanticDestinationByPath('/records/')?.id, 'records');
+  assert.equal(semanticDestinationByPath('/archive/')?.id, 'archive');
+  assert.equal(storyPath('abraham-lincoln', 'presidents'), '/presidents/abraham-lincoln');
+  assert.equal(storyPath('redlining'), '/stories/redlining');
+});
+
+test('user-facing labels and descriptions contain no em dashes', () => {
+  for (const destination of destinations) {
+    assert.doesNotMatch(destination.label, /—/, `${destination.id} label contains em dash`);
+    if (destination.description) {
+      assert.doesNotMatch(
+        destination.description,
+        /—/,
+        `${destination.id} description contains em dash`,
+      );
+    }
+  }
 });

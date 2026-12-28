@@ -405,7 +405,7 @@
 }
 
 .ds-adm-table__empty {
-  padding: var(--ds-space-7) var(--ds-space-4);
+  padding: var(--ds-space-6) var(--ds-space-4);
   text-align: center;
   color: var(--ds-ink-subtle);
 }
@@ -414,7 +414,7 @@
 .ds-adm-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--ds-z-modal, 1400);
+  z-index: var(--ds-z-modal-sheet);
   background: var(--ds-overlay);
 }
 
@@ -423,7 +423,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: calc(var(--ds-z-modal, 1400) + 1);
+  z-index: calc(var(--ds-z-modal-sheet) + 1);
   display: flex;
   flex-direction: column;
   max-height: min(86vh, 840px);
@@ -650,7 +650,7 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  z-index: var(--ds-z-popover, 1100);
+  z-index: var(--ds-z-command-overlay);
   max-height: 240px;
   overflow: auto;
   border: 1px solid var(--ds-border);

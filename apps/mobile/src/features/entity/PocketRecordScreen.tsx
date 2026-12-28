@@ -12,7 +12,7 @@
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
 import { schematicExhibitForEntity } from '@repo/public-contracts/schematic-exhibits';
@@ -227,7 +227,7 @@ export function PocketRecordScreen({
             </View>
           </View>
 
-          <Text variant="display" isHeading style={styles.heroTitle}>
+          <Text variant="display" isHeading>
             {entity.displayName}
           </Text>
 
@@ -439,6 +439,7 @@ export function PocketRecordScreen({
                   {claimCitation ? (
                     <Pressable
                       accessibilityRole="link"
+                      hitSlop={8}
                       onPress={() => {
                         if (claimCitation.href) {
                           triggerSelectionHaptic();
@@ -589,7 +590,7 @@ const styles = StyleSheet.create({
     gap: space['4'],
   },
   heroCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -623,10 +624,6 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 0.9,
   },
-  heroTitle: {
-    fontSize: 26,
-    lineHeight: 31,
-  },
   summary: {
     lineHeight: 23,
   },
@@ -654,7 +651,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
   },
   secondaryAction: {
@@ -665,7 +662,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
   },
   actionLabel: {
@@ -673,7 +670,7 @@ const styles = StyleSheet.create({
   },
   citeCard: {
     padding: space['3'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: 1,
     gap: space['2'],
   },
@@ -682,7 +679,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space['1'],
-    minHeight: 38,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: radius.sm,
   },
   section: {
@@ -694,7 +691,7 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   claimCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -724,7 +721,7 @@ const styles = StyleSheet.create({
   confidencePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     paddingHorizontal: space['2'],
     paddingVertical: 2,
     borderRadius: radius.full,
@@ -733,7 +730,7 @@ const styles = StyleSheet.create({
   sourceChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space['1'],
     flexShrink: 1,
   },
   sourceChipText: {
@@ -745,7 +742,7 @@ const styles = StyleSheet.create({
   },
   relatedCard: {
     width: 190,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -758,7 +755,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: space['3'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     gap: space['2'],
   },
@@ -771,7 +768,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['2'],
     padding: space['3'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     minHeight: MIN_TOUCH_TARGET,
   },

@@ -29,6 +29,11 @@ export const ANDROID_PACKAGE_NAME: string =
 /**
  * Web route shapes the mobile app mirrors. The `NOT` entries keep the web app's own API routes
  * out of the app: a link to an API path is a fetch, never a screen.
+ *
+ * Corrections uses exact `/corrections` and `/corrections/submit` rather than `/corrections/*` so
+ * receipt status lookups (`/corrections/status/*`) open on the web instead of hijacking into the
+ * mobile app, which has no receipt-status screen. `/exhibits` is exact only so static web media
+ * under `/exhibits/*` stays on the web.
  */
 export const UNIVERSAL_LINK_PATHS: readonly string[] = [
   'NOT /submit/api/*',
@@ -38,18 +43,16 @@ export const UNIVERSAL_LINK_PATHS: readonly string[] = [
   'NOT /locate/api/*',
   '/explore',
   '/search',
-  '/learn',
-  '/more',
   '/archive',
   '/records',
+  '/handbook',
+  '/exhibits',
   '/data',
   '/entity/*',
   '/history',
   '/history/*',
   '/stories',
   '/stories/*',
-  '/myths',
-  '/myths/*',
   '/law',
   '/law/*',
   '/books',
@@ -62,15 +65,13 @@ export const UNIVERSAL_LINK_PATHS: readonly string[] = [
   '/methodology',
   '/about',
   '/errata',
-  '/facts',
-  '/facts/*',
   '/faq',
   '/privacy',
   '/terms',
   '/support',
   '/submit',
   '/corrections',
-  '/corrections/*',
+  '/corrections/submit',
 ];
 
 /** A SHA-256 certificate fingerprint as Android expects it: 32 uppercase hex bytes, colon-separated. */

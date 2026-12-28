@@ -212,13 +212,13 @@ async function resolveProxyResponse(request: NextRequest): Promise<NextResponse>
     return adminAuthGate(request);
   }
 
-  // Phase 4b: an old Archive address, or a lens spelled on `/archive`, answers one TEMPORARY
-  // redirect to its canonical address (archive-url-contract.md, 10.4). Never cached: a stored 307
-  // would outlive the one-line rollback in `lib/redirects/archive-redirects.mjs`.
+  // Retired Archive addresses and lens aliases answer one permanent (308) redirect to their
+  // canonical address (archive-url-contract.md, 10.4). Kept `no-store` so query-bearing redirects
+  // (such as named collections) never create shared negative CDN cache entries.
   const requested = new URL(request.nextUrl.href);
   const moved = legacyArchiveRedirect(requested) ?? archiveLensRedirect(requested);
   if (moved !== null) {
-    const response = NextResponse.redirect(new URL(moved, requested), 307);
+    const response = NextResponse.redirect(new URL(moved, requested), 308);
     response.headers.set('Cache-Control', 'no-store');
     return response;
   }
@@ -274,7 +274,6 @@ const SECURITY_NORMALIZED_EXACT = new Set([
   '/data',
   '/books',
   '/lives',
-  '/lives/explorer',
   '/presidents',
   '/sources',
   '/law',

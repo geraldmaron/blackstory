@@ -435,7 +435,7 @@ export function LivesMilestoneExperience({
       )}
 
       <p className="lives-milestone__footer">
-        <Link href="/lives/explorer">Every decade and region, with the cited tables</Link>
+        <a href="#appendix">Every decade and region, with the cited tables</a>
       </p>
     </div>
   );

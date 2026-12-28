@@ -19,7 +19,7 @@ export default function BooksStackLayout() {
         name="index"
         options={{
           title: 'Banned books',
-          headerBackTitle: 'More',
+          headerBackTitle: 'Back',
         }}
       />
       <Stack.Screen

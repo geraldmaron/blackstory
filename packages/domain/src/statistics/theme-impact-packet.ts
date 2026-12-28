@@ -5,6 +5,7 @@
  * gated causal language requires claim ids. Does not ingest or publish data.
  */
 import type { ThemeImpactThemeId } from './theme-impact-questions.js';
+import { assertNoSecondarySourceObservationLaundering } from './coverage-manifest.js';
 import type { StatisticalGeographyType } from './types.js';
 
 export const THEME_IMPACT_PACKET_KIND = 'theme.impact.packet.v1' as const;
@@ -463,6 +464,7 @@ export function assertThemeImpactPacketPublishable(packet: ThemeImpactPacket): v
     );
   }
 
+  assertNoSecondarySourceObservationLaundering(packet.observations);
   packet.observations.forEach((row, index) => {
     provenanceComplete(row.provenance, `observations[${index}].provenance`);
   });

@@ -3,7 +3,7 @@
  * slots. Flat matte press feedback; 44dp target via hitSlop when the visual box
  * is compact (edition stack chrome).
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET, space, useThemeColors, useThemeName } from './tokens';

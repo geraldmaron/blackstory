@@ -32,11 +32,13 @@ export interface MemoryCacheStore extends CacheStore {
   /** Test introspection. */
   readonly _rows: Map<string, StoredEntry>;
   readonly _meta: Map<string, string>;
+  readonly _userState: Map<string, string>;
 }
 
 export function createMemoryStore(options: MemoryStoreOptions = {}): MemoryCacheStore {
   const rows = new Map<string, StoredEntry>();
   const meta = new Map<string, string>();
+  const userState = new Map<string, string>();
   let pendingFault = options.failOnce;
   let corrupt = options.corrupt ?? false;
 
@@ -50,6 +52,7 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): MemoryCache
   return {
     _rows: rows,
     _meta: meta,
+    _userState: userState,
 
     async getMeta(key) {
       return meta.get(key);
@@ -57,6 +60,16 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): MemoryCache
     async setMeta(key, value) {
       maybeFault('setMeta');
       meta.set(key, value);
+    },
+
+    async getUserState(key) {
+      return userState.get(key);
+    },
+    async setUserState(key, value) {
+      userState.set(key, value);
+    },
+    async deleteUserState(key) {
+      userState.delete(key);
     },
 
     async put(entry) {
@@ -101,6 +114,7 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): MemoryCache
       maybeFault('dropAll');
       rows.clear();
       meta.clear();
+      // `userState` is intentionally preserved across cache rebuilds and clears.
       // A full drop-and-rebuild is the ONLY thing that clears corruption —
       // mirrors the real store, where CREATE TABLE IF NOT EXISTS (ensureSchema)
       // cannot repair a corrupt file but a drop-and-recreate can.

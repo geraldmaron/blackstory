@@ -112,25 +112,53 @@ describe('CONTENT_CATALOG', () => {
     expect(listCatalogEntries('support').length).toBe(1);
   });
 
-  it('uses canonical @blackstory.app contacts and never leaks personal email addresses', () => {
+  it('uses canonical gerald@blackstory.app contact across Terms, Privacy, and Support and never leaks personal email addresses', () => {
     const serialized = JSON.stringify(CONTENT_CATALOG);
     expect(serialized).not.toMatch(/me@geralddagher\.com/);
 
     const terms = findCatalogEntry('terms', 'terms');
     const termsText = (terms?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
-    expect(termsText).toContain('corrections@blackstory.app');
+    expect(termsText).toContain('gerald@blackstory.app');
+    expect(termsText).not.toContain('corrections@blackstory.app');
+
+    const privacy = findCatalogEntry('privacy', 'privacy');
+    const privacyText = (privacy?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
+    expect(privacyText).toContain('Gerald Dagher');
+    expect(privacyText).toContain('gerald@blackstory.app');
 
     const support = findCatalogEntry('support', 'support');
     const supportText = (support?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
     expect(supportText).toContain('gerald@blackstory.app');
   });
 
-  it('states honestly that recent searches, saved bookmarks, and optional When In Use location stay on device', () => {
+  it('discloses December 2026 mobile privacy posture honestly, including OS geocoders and third-party hosts', () => {
     const privacy = findCatalogEntry('privacy', 'privacy');
+    expect(privacy?.page.publishedAt).toBe('2026-12-27');
     const privacyText = (privacy?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
-    expect(privacyText).toMatch(/recent searches/i);
-    expect(privacyText).toMatch(/saved bookmarks/i);
-    expect(privacyText).toMatch(/stay on your device/i);
+    expect(privacyText).toMatch(/SecureStore/);
+    expect(privacyText).toMatch(/SQLite/);
     expect(privacyText).toMatch(/When In Use/);
+    expect(privacyText).toMatch(/CLGeocoder/);
+    expect(privacyText).toMatch(/Google Geocoder/);
+    const privacyHosts = privacyText.split(/[\s,;:()]+/).map((token) => token.replace(/\.$/, ''));
+    expect(privacyHosts).toContain('tiles.openfreemap.org');
+    expect(privacyHosts).toContain('u.expo.dev');
+    expect(privacyHosts).toContain('api.blackstory.app');
+    expect(privacyText).toMatch(/expo-image/);
+    expect(privacyText).toMatch(/automated screen/i);
+  });
+
+  it('teaches canonical Grade A/B/C/Not graded scale, abuse screening, chapter verification, and 1-appeal rule in FAQ', () => {
+    const faq = findCatalogEntry('faq', 'faq');
+    const faqText = (faq?.page.body.flatMap((s) => s.paragraphs ?? []) ?? []).join(' ');
+    expect(faqText).toContain('Grade A');
+    expect(faqText).toContain('Grade B');
+    expect(faqText).toContain('Grade C');
+    expect(faqText).toContain('Not graded');
+    expect(faqText).not.toMatch(/Established:/);
+    expect(faqText).not.toMatch(/Corroborated:/);
+    expect(faqText).toMatch(/automated screen/i);
+    expect(faqText).toMatch(/two editorial reviews/i);
+    expect(faqText).toMatch(/one appeal/i);
   });
 });

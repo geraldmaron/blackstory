@@ -36,9 +36,11 @@ import {
   PUBLIC_TEXT_REVIEW_ARTIFACT,
   buildPublicTextPrompt,
   completionPrompt,
+  loadPublicTextReviews,
   providerOf,
   publicTextHash,
   standingRejectedFacts,
+  textReviewsOnFile,
   validatePublicTextVerdict,
   type PublicTextPacket,
   type PublicTextVerdict,
@@ -48,8 +50,11 @@ import {
   WEB_CHECK_MODEL,
   loadWebCheckReviews,
   webCheckKey,
+  clearedSentences,
   needsMorePages,
+  recordText,
   webCheckOutcome,
+  WEB_CHECK_POLICY,
 } from './lib/web-fact-check.ts';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
@@ -67,6 +72,7 @@ if (workDir === REPO_ROOT || workDir.startsWith(`${REPO_ROOT}/`)) {
 }
 const packetsPath = join(workDir, 'text-packets.jsonl');
 const verdictsPath = join(workDir, 'text-verdicts.jsonl');
+const onFilePath = join(workDir, 'text-on-file.json');
 
 const readJsonl = <T>(path: string): T[] =>
   readFileSync(path, 'utf8')
@@ -162,8 +168,14 @@ async function prepare(): Promise<void> {
   const rejectedPath = flag('rejected-file', '');
   const rejected = rejectedPath ? JSON.parse(readFileSync(rejectedPath, 'utf8')) : {};
   mkdirSync(workDir, { recursive: true });
-  const { packets, blocked } = await withDb((client) => buildPackets(client, ids, rejected));
+  const { packets, blocked, reviews } = await withDb(async (client) => ({
+    ...(await buildPackets(client, ids, rejected)),
+    reviews: await loadPublicTextReviews(client, ids),
+  }));
   writeFileSync(packetsPath, `${packets.map((p) => JSON.stringify(p)).join('\n')}\n`);
+  const onFile = textReviewsOnFile(packets, reviews);
+  writeFileSync(onFilePath, JSON.stringify(onFile));
+  console.log(`Already reviewed as they stand, not asked again: ${JSON.stringify(onFile)}`);
   console.log(`Packets: ${packets.length} of ${ids.length}; blocked claims: ${blocked.length}`);
   if (blocked.length > 0) console.log(JSON.stringify(blocked, null, 1));
 }
@@ -177,7 +189,13 @@ async function review(): Promise<void> {
   const model = flag('model', DEFAULT_BACKEND_MODELS[backend]);
   const reviewerActorId = flag('reviewer-actor', reviewerActorIdFor(backend, model));
   const concurrency = Number(flag('concurrency', '4'));
-  const packets = readJsonl<PublicTextPacket>(packetsPath);
+  const onFile = existsSync(onFilePath)
+    ? (JSON.parse(readFileSync(onFilePath, 'utf8')) as { approved: string[]; rejected: string[] })
+    : { approved: [], rejected: [] };
+  const decided = new Set([...onFile.approved, ...onFile.rejected]);
+  const packets = readJsonl<PublicTextPacket>(packetsPath).filter(
+    (packet) => !decided.has(packet.entityId),
+  );
   const schemaPath = join(workDir, 'text-schema.json');
   writeFileSync(schemaPath, JSON.stringify(PUBLIC_TEXT_OUTPUT_SCHEMA));
   // Records are reviewed `concurrency` at a time; lines keep packet order.
@@ -247,6 +265,10 @@ async function apply(): Promise<void> {
   }
   const lines = readJsonl<VerdictLine>(verdictsPath);
   const ids = lines.map((line) => line.entityId);
+  if (lines.length === 0) {
+    console.log(JSON.stringify({ approved: [], changesRequested: [], refused: [] }));
+    return;
+  }
   await withDb(async (client) => {
     await client.query(write ? 'BEGIN' : 'BEGIN READ ONLY');
     try {
@@ -343,6 +365,8 @@ async function webApply(): Promise<void> {
       id: string;
       checkKey: string;
       priorFindings?: readonly string[];
+      text?: string;
+      cleared?: readonly string[];
       suppliedUrls?: readonly string[];
       verdict: unknown;
       reviewerActorId?: string;
@@ -353,12 +377,14 @@ async function webApply(): Promise<void> {
     id: string;
     checkKey: string;
     priorFindings?: readonly string[];
+    text?: string;
+    cleared?: readonly string[];
     suppliedUrls?: readonly string[];
     verdict: unknown;
     reviewerActorId?: string;
     reviewerFamily?: string;
   }>(join(workDir, 'web-check.jsonl'))) {
-    if (webCheckOutcome(line.verdict, line.priorFindings).usable) latest.set(line.id, line);
+    if (webCheckOutcome(line.verdict, line.priorFindings, line).usable) latest.set(line.id, line);
   }
   const ids = [...latest.keys()];
   await withDb(async (client) => {
@@ -370,9 +396,11 @@ async function webApply(): Promise<void> {
       ).rows;
       if (profiles.length !== 1)
         throw new Error(`Expected one active research profile, found ${profiles.length}`);
-      const onFile = new Set(
-        (await loadWebCheckReviews(client, ids)).map((r) => `${r.entityId} ${r.checkKey}`),
-      );
+      const reviewsOnFile = await loadWebCheckReviews(client, ids);
+      const keyed = (r: { entityId: string; checkKey: string }) => `${r.entityId} ${r.checkKey}`;
+      // A hold for unconfirmed statements alone can be answered once, by a check given pages.
+      const onFile = new Set(reviewsOnFile.filter((r) => r.pageGapOnly !== true).map(keyed));
+      const pageGap = new Set(reviewsOnFile.filter((r) => r.pageGapOnly === true).map(keyed));
       const report = {
         passed: [] as string[],
         held: [] as string[],
@@ -390,11 +418,15 @@ async function webApply(): Promise<void> {
           continue;
         }
         const suppliedPages = (line.suppliedUrls?.length ?? 0) > 0;
-        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages)) {
+        if (pageGap.has(`${line.id} ${line.checkKey}`) && !suppliedPages) {
+          report.skipped.push(line.id);
+          continue;
+        }
+        if (needsMorePages(line.verdict, line.priorFindings ?? [], suppliedPages, line)) {
           report.needsMorePages.push(line.id);
           continue;
         }
-        const outcome = webCheckOutcome(line.verdict, line.priorFindings);
+        const outcome = webCheckOutcome(line.verdict, line.priorFindings, line);
         const passed = outcome.holds.length === 0;
         (passed ? report.passed : report.held).push(line.id);
         if (!write) continue;
@@ -426,7 +458,12 @@ async function webApply(): Promise<void> {
             type: WEB_CHECK_ARTIFACT,
             schemaId: 'WebFactCheck',
             contentHash: line.checkKey,
-            extensions: { entityId: line.id, textHash: current.textHash },
+            extensions: {
+              entityId: line.id,
+              textHash: current.textHash,
+              policy: WEB_CHECK_POLICY,
+              cleared: clearedSentences(recordText(current.text), line.verdict),
+            },
             independenceBasis:
               `${lineActor} (${lineFamily}) checked the exact name and public text drafted by ` +
               `${drafter.actorId} (${drafter.modelFamily}) against pages on the open web outside ` +

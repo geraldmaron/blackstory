@@ -46,8 +46,16 @@ export const STATISTICAL_GEOGRAPHY_TYPES = [
   'blockgroup',
   'address',
   'city',
+  'township',
+  'municipality',
   'school',
   'facility',
+  'federal_district',
+  'commuting_zone',
+  'cbsa',
+  'holc_zone',
+  'project_footprint',
+  'corridor',
   'state',
   'nation',
   /** A modeled multi-county region whose extent is defined per decade (Lives Across the Decades). */
@@ -128,6 +136,73 @@ export type StatisticalSeries = {
  * values match; combining across boundary versions requires an explicit crosswalk step this
  * module does not perform.
  */
+export const RACE_UNIVERSE_LABELS = [
+  'all',
+  'negro',
+  'nonwhite',
+  'black',
+  'black_alone',
+  'black_nh',
+  'white',
+  'white_nh',
+  'hispanic',
+  'asian',
+  'indigenous',
+  'multiracial',
+] as const;
+
+export type RaceUniverseLabel = (typeof RACE_UNIVERSE_LABELS)[number];
+
+export const PRICE_BASIS_VALUES = [
+  'not_monetary',
+  'nominal_usd',
+  'real_2019_usd',
+  'real_2024_usd',
+  'real_2025_usd',
+] as const;
+
+export type PriceBasis = (typeof PRICE_BASIS_VALUES)[number];
+
+export const STATISTICAL_SYSTEM_SCOPES = [
+  'not_applicable',
+  'federal_only',
+  'state_only',
+  'combined_federal_state',
+  'local_jail',
+] as const;
+
+export type StatisticalSystemScope = (typeof STATISTICAL_SYSTEM_SCOPES)[number];
+
+export const REPORTING_CAVEATS = [
+  'hispanic_folded_into_race',
+  'nonwhite_proxy_for_black',
+  'nonblack_proxy_for_white',
+  'partial_period_coverage',
+  'partial_geographic_coverage',
+  'preliminary',
+] as const;
+
+export type ReportingCaveat = (typeof REPORTING_CAVEATS)[number];
+
+export const BULK_REDISTRIBUTION_STATUSES = [
+  'public_domain_direct',
+  'cc_by_open_replication',
+  'written_permission_granted',
+  'internal_research_only_blocked_public',
+] as const;
+
+export type BulkRedistributionStatus = (typeof BULK_REDISTRIBUTION_STATUSES)[number];
+
+export type MeasurementRegime = {
+  readonly metricId: MetricId;
+  readonly regimeId: string;
+  readonly raceUniverseLabel: RaceUniverseLabel;
+  readonly validFromYear: number;
+  readonly validToYear?: number | null;
+  readonly definitionSummary: string;
+  readonly seamWarning: string;
+};
+
 export type StatisticalObservation = {
   readonly seriesId: MetricId;
   readonly jurisdictionId: string;
@@ -142,11 +217,77 @@ export type StatisticalObservation = {
   readonly standardError?: number;
   readonly numerator?: number;
   readonly denominator?: number;
+  /** Optional comparability regime key within `seriesId`. */
+  readonly regimeId?: string;
+  /** Optional administrative reporting caveat (e.g. Hispanic origin folded into race). */
+  readonly reportingCaveat?: ReportingCaveat;
   /** Provenance link back to the source item this reading was transcribed from. */
   readonly sourceItemId: string;
   /** ISO 8601 timestamp of when this reading was captured. */
   readonly retrievedAt: string;
-  readonly status: 'observed' | 'tabulated';
+  readonly status: 'observed' | 'tabulated' | 'reconstructed_scholarly';
+};
+
+export const STRATUM_SUPPRESSION_STATUSES = [
+  'published',
+  'suppressed_small_cell',
+  'withheld_by_custodian',
+] as const;
+
+export type StratumSuppressionStatus = (typeof STRATUM_SUPPRESSION_STATUSES)[number];
+
+export type StratifiedObservation = {
+  readonly id: string;
+  readonly metricId: MetricId;
+  readonly regimeId: string;
+  readonly jurisdictionId?: string | null;
+  readonly subjectEntityId?: string | null;
+  readonly boundaryVersion: string;
+  readonly referencePeriod: string;
+  readonly datasetVintage: string;
+  readonly raceEthnicitySlice?: string | null;
+  readonly stratumKey: string;
+  readonly strata: Readonly<Record<string, string | number | boolean>>;
+  readonly estimate: number | null;
+  readonly marginOfError?: number;
+  readonly cellCount?: number | null;
+  readonly suppressionStatus: StratumSuppressionStatus;
+  readonly status: 'observed' | 'tabulated' | 'reconstructed_scholarly';
+  readonly reportingCaveat?: ReportingCaveat;
+  readonly source: string;
+  readonly sourceUrl: string;
+  readonly retrievedAt: string;
+  readonly contentHash: string;
+};
+
+export const FLOW_KINDS = [
+  'birth_residence_stock',
+  'intercensal_net_survival',
+  'intercensal_gross_flow',
+  'project_displacement_flow',
+  'forced_arrival_flow',
+] as const;
+
+export type FlowKind = (typeof FLOW_KINDS)[number];
+
+export type StatisticalFlow = {
+  readonly id: string;
+  readonly metricId: MetricId;
+  readonly regimeId: string;
+  readonly originJurisdictionId: string;
+  readonly destinationJurisdictionId: string;
+  readonly observationDateOrSpan: string;
+  readonly yearStart: number;
+  readonly yearEnd: number;
+  readonly raceUniverseLabel: RaceUniverseLabel;
+  readonly flowKind: FlowKind;
+  readonly estimate: number;
+  readonly marginOfError?: number;
+  readonly status: 'observed' | 'tabulated' | 'reconstructed_scholarly' | 'modeled';
+  readonly source: string;
+  readonly sourceUrl: string;
+  readonly retrievedAt: string;
+  readonly contentHash: string;
 };
 
 /**

@@ -1,8 +1,8 @@
 /**
  * Compact tab-screen masthead (Ledger Line): copper-tick mono kicker,
- * 16 Inter Medium title, optional muted dek. Hierarchy from type, not cards.
- * Optional leading back control for stack-pushed surfaces that share this
- * masthead (tab roots must omit `onBack`).
+ * 22pt Outfit Bold (`headline`) dense title or 28pt `display` hero title, optional muted dek.
+ * Hierarchy from type, not cards. Optional leading back control for stack-pushed surfaces that
+ * share this masthead (tab roots must omit `onBack`).
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -18,7 +18,7 @@ export type ScreenHeaderProps = {
   readonly dek?: string;
   /** Tighter vertical rhythm for map-led screens that share chrome with a toolbar. */
   readonly compact?: boolean;
-  /** Ledger Line browse density — 16 Inter Medium masthead (default). */
+  /** Ledger Line browse density — 22pt `headline` masthead (default). */
   readonly dense?: boolean;
   /** Trailing control (dev menu, map link) aligned to the title row. */
   readonly trailing?: ReactNode;
@@ -32,8 +32,7 @@ export type ScreenHeaderProps = {
 };
 
 function resolveTitleVariant(compact: boolean, dense: boolean): TextRole {
-  if (dense) return 'title';
-  if (compact) return 'headline';
+  if (dense || compact) return 'headline';
   return 'display';
 }
 

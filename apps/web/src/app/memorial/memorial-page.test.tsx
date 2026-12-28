@@ -12,10 +12,13 @@ import {
   memorialEntriesByInitial,
   memorialNameInitial,
 } from '../../components/patterns/memorial-wall/memorial-names';
+import { MEMORIAL_ENTITY_LINKS } from '../../components/patterns/memorial-wall/memorial-entity-links';
 
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MEMORIAL_LIST_NOTE } from './memorial-copy';
 import { MemorialSections } from './MemorialSections';
+import MemorialPage from './page';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -64,14 +67,22 @@ test('memorial name initial ignores leading punctuation and diacritics', () => {
   assert.equal(memorialNameInitial('Élan Doe'), 'E');
 });
 
-test('memorial sections render full list anchor and no em dashes in copy', () => {
+test('memorial sections render full list anchor, unified support contact, and no em dashes in copy', () => {
   const sections = readFileSync(join(here, 'MemorialSections.tsx'), 'utf8');
   const copy = readFileSync(join(here, 'memorial-copy.ts'), 'utf8');
+  const mobileCopy = readFileSync(
+    join(here, '../../../../mobile/src/features/memorial/memorial-copy.ts'),
+    'utf8',
+  );
   assert.match(sections, /id="memorial-names"/);
   assert.match(sections, /memorialEntriesByInitial/);
   assert.doesNotMatch(copy, /\u2014/);
   assert.doesNotMatch(sections, /\u2014/);
-  assert.doesNotMatch(copy, /me@geralddagher\.com/);
+  assert.doesNotMatch(mobileCopy, /\u2014/);
+  assert.doesNotMatch(copy, /me@geralddagher\.com|CORRECTIONS_CONTACT/);
+  assert.match(copy, /SUPPORT_CONTACT/);
+  assert.match(MEMORIAL_LIST_NOTE, /gerald@blackstory\.app/);
+  assert.match(mobileCopy, /gerald@blackstory\.app/);
 });
 
 test('a name with a record is a link, a name without one is not, and the difference is stated', () => {
@@ -89,6 +100,20 @@ test('a name with a record is a link, a name without one is not, and the differe
   const withoutLinks = renderToStaticMarkup(<MemorialSections />);
   assert.doesNotMatch(withoutLinks, /href="\/entity\//);
   assert.doesNotMatch(withoutLinks, /their name is a link to it/);
+});
+
+test('MemorialPage wires all 62 verified entity links identically to mobile', () => {
+  const html = renderToStaticMarkup(<MemorialPage />);
+  assert.equal(
+    (html.match(/href="\/entity\//g) ?? []).length,
+    Object.keys(MEMORIAL_ENTITY_LINKS).length,
+  );
+  assert.equal(Object.keys(MEMORIAL_ENTITY_LINKS).length, 62);
+  assert.match(html, /their name is a link to it/);
+  assert.match(html, /href="\/entity\/ent_trayvon_martin_001"/);
+  assert.match(html, /href="\/entity\/ent_charles_brown_1957_001"/);
+  assert.match(html, /href="\/entity\/ent_robert_johnson_1934_001"/);
+  assert.match(html, /href="\/entity\/gap_addie_mae_collins"/);
 });
 
 test('every documented person is server-rendered under their letter with a find field and empty state', () => {

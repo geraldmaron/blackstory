@@ -95,6 +95,12 @@
   color: var(--ds-ink-subtle);
 }
 
+@media (max-width: 48rem) {
+  .story-review-desk__stat-btn {
+    min-height: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .story-review-desk__stat-btn,
   .story-review-desk__table tbody tr {

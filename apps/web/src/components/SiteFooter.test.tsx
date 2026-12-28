@@ -1,5 +1,5 @@
 /**
- * Site footer markup contracts: two rows, lockup artwork, sentence-case link columns.
+ * Site footer markup contracts: two rows, lockup artwork, four-pillar aligned columns.
  */
 
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { SiteFooter } from './SiteFooter';
 void React;
 
 describe('SiteFooter', () => {
-  it('renders two rows: lockup, one sentence and link columns; then the fine print', () => {
+  it('renders two rows: lockup, one sentence and aligned four-pillar link columns; then fine print', () => {
     const html = renderToStaticMarkup(<SiteFooter />);
     assert.match(html, /class="ds-shell-footer"/);
     // The lockup artwork, not the name typed as display text.
@@ -27,15 +27,17 @@ describe('SiteFooter', () => {
     const titles = [...html.matchAll(/class="ds-shell-footer__column-title"[^>]*>([^<]*)</g)].map(
       (match) => match[1],
     );
-    assert.deepEqual(titles, ['Archive', 'Reading and Data', 'About', 'Take part']);
+    assert.deepEqual(titles, ['Explore &amp; Reference', 'Data &amp; Read', 'About', 'Take part']);
     for (const href of [
       '/archive',
+      '/archive#map',
+      '/near',
       '/law',
       '/books',
-      '/presidents',
-      '/stories',
       '/data',
+      '/presidents',
       '/lives',
+      '/stories',
       '/memorial',
       '/about',
       '/faq',
@@ -49,6 +51,10 @@ describe('SiteFooter', () => {
       assert.ok(html.includes(`href="${href}"`), `${href} missing`);
     }
     assert.match(html, />All records</);
+    assert.match(html, />Atlas map</);
+    assert.match(html, />Near me</);
+    assert.match(html, />Data &amp; indicators</);
+    assert.match(html, />Read</);
     assert.match(html, />Submit a lead</);
     assert.match(html, />Report an error</);
     assert.doesNotMatch(html, /href="\/(?:explore|records|collections)"/);
@@ -74,11 +80,10 @@ describe('SiteFooter', () => {
     assert.doesNotMatch(html.slice(html.indexOf('aria-label="Policies"')), /<svg/);
     assert.doesNotMatch(html, /People\. Places\. Evidence\. Context\./);
     assert.doesNotMatch(html, /ds-mono/);
+    assert.doesNotMatch(html, /—/);
   });
 
   it('offers a staff sign-in handoff to the in-app admin console', () => {
-    // /admin is a route inside this same app now, so the link is always present — no sibling
-    // origin to configure, and nothing to advertise or withhold based on deployment.
     const html = renderToStaticMarkup(<SiteFooter />);
     assert.match(html, /href="\/admin\/login"/);
     assert.match(html, />Staff sign-in</);

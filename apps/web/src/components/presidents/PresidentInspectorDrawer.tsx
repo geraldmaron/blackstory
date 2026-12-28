@@ -26,6 +26,7 @@ import {
   type VectorScoreState,
 } from '../../lib/presidents/presidential-scoring';
 import { IMPACT_VECTOR_ICONS } from './vector-icons';
+import './presidents-story-stage.css';
 
 void React;
 
@@ -181,6 +182,9 @@ export function PresidentInspectorDrawer({
               <p className="bs-pres-inspector__meta">
                 {scorecard.documentedCount} of {scorecard.eraApplicableCount} era areas documented
                 {scorecard.mixedCount > 0 ? ` · ${scorecard.mixedCount} mixed` : ''}
+              </p>
+              <p className="bs-pres-inspector__meta">
+                Documented-action rubric (not measured causal effect).
               </p>
             </div>
           </div>

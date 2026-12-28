@@ -78,9 +78,8 @@ body:has(.studio-root) {
   align-items: center;
   gap: var(--ds-space-5);
   padding: 0 var(--ds-space-6);
-  background: rgba(12, 12, 12, 0.94);
+  background: var(--ds-reg-ink);
   border-bottom: 1px solid var(--st-rule-dark);
-  backdrop-filter: blur(10px);
 }
 
 .st-topbar__brand {
@@ -836,7 +835,7 @@ body:has(.studio-root) {
 .st-split__title {
   margin: 0;
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(2.25rem, 3.3vw, 3.4rem);
+  font-size: var(--ds-text-headline);
   font-weight: 700;
   line-height: 1.03;
   letter-spacing: -0.03em;
@@ -1212,7 +1211,7 @@ body:has(.studio-root) {
 .st-mono__title {
   margin: 0;
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(2.6rem, 5.2vw, 4.75rem);
+  font-size: var(--ds-text-display);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.035em;
@@ -1295,7 +1294,7 @@ body:has(.studio-root) {
 .st-mono__lede {
   margin: 0;
   font-family: var(--ds-font-editorial), Georgia, serif;
-  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-size: var(--ds-text-editorial-lede);
   line-height: 1.54;
   color: var(--st-ink);
 }
@@ -1355,7 +1354,7 @@ body:has(.studio-root) {
 
 .st-span-plate__num {
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(2.4rem, 3.6vw, 3.3rem);
+  font-size: var(--ds-text-headline);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -1628,7 +1627,7 @@ body:has(.studio-root) {
 .st-bento__title {
   margin: 0;
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(1.9rem, 2.5vw, 2.55rem);
+  font-size: var(--ds-text-display-2);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -1660,7 +1659,7 @@ body:has(.studio-root) {
   border: 0;
   border-bottom: 2px solid transparent;
   font-family: var(--ds-font-display), sans-serif;
-  font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+  font-size: var(--ds-text-headline);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;

@@ -5,12 +5,14 @@
  * ribbon, nearby sheet header, floating glass tab bar). Never use on flat-matte reading surfaces
  * (Records, Stories body, Data, Method, Archive list).
  *
- * On iOS 26+ with Liquid Glass available and Reduce Transparency off, renders native `GlassView`
+ * On iOS 26+ with Liquid Glass available and OS Reduce Transparency off, renders native `GlassView`
  * over an >= 84% obsidian backing (`nightStage.glassFill`) so text contrast stays above WCAG AA/AAA.
- * Falls back cleanly to solid matte `nightStage.glassDeep` on older iOS, Android, and tests.
+ * Automatically falls back to solid matte `nightStage.glassDeep` whenever OS Reduce Transparency
+ * is enabled (or `solid` is passed), and falls back cleanly on older iOS, Android, and tests.
  */
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   StyleSheet,
   View,
@@ -43,6 +45,35 @@ function canUseNativeGlass(): boolean {
   }
 }
 
+function useReduceTransparency(): boolean {
+  const [reduceTransparency, setReduceTransparency] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceTransparencyEnabled?.()
+      .then((enabled) => {
+        if (mounted) setReduceTransparency(Boolean(enabled));
+      })
+      .catch(() => {
+        /* default: transparency allowed */
+      });
+
+    const subscription = AccessibilityInfo.addEventListener?.(
+      'reduceTransparencyChanged',
+      (enabled) => {
+        setReduceTransparency(Boolean(enabled));
+      },
+    );
+
+    return () => {
+      mounted = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
+  return reduceTransparency;
+}
+
 export function NightGlassSurface({
   children,
   radiusKey = 'md',
@@ -53,6 +84,8 @@ export function NightGlassSurface({
   accessibilityLabel,
   testID,
 }: NightGlassSurfaceProps) {
+  const reduceTransparency = useReduceTransparency();
+  const useSolidMatte = solid || reduceTransparency;
   const cornerRadius = radius[radiusKey];
   const frameStyle: ViewStyle = {
     borderRadius: cornerRadius,
@@ -66,7 +99,7 @@ export function NightGlassSurface({
     ...(accessibilityLabel !== undefined ? { accessibilityLabel } : {}),
   };
 
-  if (!solid && canUseNativeGlass()) {
+  if (!useSolidMatte && canUseNativeGlass()) {
     return (
       <GlassView
         glassEffectStyle="regular"
@@ -84,7 +117,7 @@ export function NightGlassSurface({
     <View
       style={[
         frameStyle,
-        { backgroundColor: solid ? nightStage.glassDeep : nightStage.glassFill },
+        { backgroundColor: useSolidMatte ? nightStage.glassDeep : nightStage.glassFill },
         style,
       ]}
       testID={testID}

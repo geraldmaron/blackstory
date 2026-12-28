@@ -151,7 +151,7 @@ function DarkPrecisionPlateCard({
         )}
       </View>
       <View style={styles.darkPrecisionCopy}>
-        <Text variant="caption" colorRole="inkMuted" style={styles.darkPrecisionText}>
+        <Text variant="caption" colorRole="inkMuted">
           {honestyLine}
         </Text>
       </View>
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
     paddingHorizontal: space['2'],
-    paddingVertical: 6,
+    paddingVertical: space['2'],
     gap: space['2'],
   },
   darkPrecisionPlate: {
@@ -348,9 +348,5 @@ const styles = StyleSheet.create({
   darkPrecisionCopy: {
     flex: 1,
     minWidth: 0,
-  },
-  darkPrecisionText: {
-    fontSize: 11.5,
-    lineHeight: 15.5,
   },
 });

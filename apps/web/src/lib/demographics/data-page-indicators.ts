@@ -5,6 +5,7 @@
 import {
   DATA_PAGE_INDICATOR_FIXTURE_BUNDLE,
   DATA_PAGE_METRIC_IDS,
+  applyCanonicalDataPageCaptions,
   isDataPageIndicatorBundle,
   mergeDataPageIndicatorBundle,
   type DataPageIndicatorBundle,
@@ -58,7 +59,7 @@ export function createDataPageIndicatorLoader(deps: DataPageIndicatorDeps = {}) 
   const useSharedCache = deps.now === undefined || deps.nextCache !== undefined;
   const sharedReleaseCache = useSharedCache
     ? createReleaseScopedCache<DataPageIndicatorBuild>({
-        kind: 'data-page-indicator-build-v2',
+        kind: 'data-page-indicator-build-v3',
         revalidateSeconds: DATA_PAGE_INDICATORS_REVALIDATE_SECONDS,
         ...(deps.nextCache
           ? { deps: { nextCache: deps.nextCache, memory: indicatorBuildCache } }
@@ -171,7 +172,7 @@ async function loadDataPageIndicatorBuildFromPostgres(
         blackMembersOfCongress,
       } = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
       return {
-        bundle: {
+        bundle: applyCanonicalDataPageCaptions({
           ...snapshot,
           // Fixture-only series (D-27..D-31) are not queried from Postgres, so always overlay
           // the code-reviewed fixture definitions AFTER snapshot spread to avoid stale masking.
@@ -180,7 +181,7 @@ async function loadDataPageIndicatorBuildFromPostgres(
           ...(highSchoolCompletion ? { highSchoolCompletion } : {}),
           ...(bachelorsAttainment ? { bachelorsAttainment } : {}),
           ...(blackMembersOfCongress ? { blackMembersOfCongress } : {}),
-        },
+        }),
         builtAt: snapshot.generatedAt,
       };
     }

@@ -87,8 +87,8 @@ test('no page puts the catalog back in the initial prop', async () => {
   assert.match(pageImports, /components\/night\/NearLink/);
   assert.match(pageSource, /loadDoorPinPlate/);
   assert.doesNotMatch(pageSource, /AtlasHome/);
-  // The old map address opens the list: the map is the stage behind it.
-  assert.match(explorePage, /redirect\(recordsHref\(/);
+  // The retired map address permanently redirects into the Archive's map view.
+  assert.match(explorePage, /permanentRedirect\(['"]\/archive#map['"]\)/);
   assert.doesNotMatch(explorePage, /AtlasHome|DoorHome|MapView/);
 });
 

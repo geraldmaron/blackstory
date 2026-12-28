@@ -71,6 +71,8 @@ paths:
                   $ref: '#/components/examples/CompatibilitySupported'
         '426':
           $ref: '#/components/responses/ClientVersionUnsupported'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /v1/bootstrap:
     get:
       operationId: getBootstrap
@@ -98,6 +100,8 @@ paths:
           description: Not modified — client cache is current
         '426':
           $ref: '#/components/responses/ClientVersionUnsupported'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/UpstreamUnavailable'
   /v1/entity/{id}:
@@ -298,6 +302,91 @@ paths:
           $ref: '#/components/responses/ClientVersionUnsupported'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /v1/search/nearest:
+    get:
+      operationId: searchNearest
+      tags: [corpus]
+      summary: Bounded semantic nearest-neighbor search
+      description: |
+        Natural-language embedding search over published entities (`find_nearest`). Similarity is a
+        retrieval signal, never an evidenced historical relationship (P-02). Expensive read
+        (`search` quota): anonymous callers without `X-BlackStory-Client` receive `429`. Returns
+        `404` when vector search is not configured in the environment (no embedding API key) and
+        `403` when the `search` kill switch (or `public-static-mode`) is engaged.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Natural-language query text (2 to 120 normalized characters)
+          schema: { type: string, minLength: 2, maxLength: 120 }
+        - name: kind
+          in: query
+          required: false
+          description: Optional entity kind filter
+          schema: { type: string, maxLength: 64 }
+        - name: state
+          in: query
+          required: false
+          description: Optional US state filter
+          schema: { type: string, maxLength: 64 }
+        - name: eraBucket
+          in: query
+          required: false
+          description: Optional era bucket filter (for example, `1960s`)
+          schema: { type: string, maxLength: 16 }
+        - name: k
+          in: query
+          required: false
+          description: Maximum nearest neighbors to return (bounded by shared pageSize cap)
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: distanceThreshold
+          in: query
+          required: false
+          description: Minimum unit-vector DOT_PRODUCT similarity threshold within [-1, 1]
+          schema: { type: number, minimum: -1, maximum: 1, default: 0.5 }
+        - $ref: '#/components/parameters/XBlackStoryClient'
+      responses:
+        '200':
+          description: Bounded semantic nearest-neighbor matches
+          headers:
+            Cache-Control:
+              schema: { type: string, example: 'public, max-age=60, stale-while-revalidate=300' }
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VectorSearchResponseV1'
+              examples:
+                nearest:
+                  $ref: '#/components/examples/VectorSearchNearest'
+        '400':
+          description: Request failed vector-search query guardrails
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VectorSearchInvalidQueryError'
+        '403':
+          description: Semantic search disabled by the search kill switch or public-static-mode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VectorSearchDisabledError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '414':
+          description: Query string too long
+        '426':
+          $ref: '#/components/responses/ClientVersionUnsupported'
+        '429':
+          description: Rate limit or attestation-required quota exceeded
+          headers:
+            Retry-After:
+              schema: { type: string, example: '30' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VectorSearchRateLimitError'
 components:
   parameters:
     XBlackStoryClient:
@@ -439,6 +528,50 @@ components:
         totalMatched: { type: integer, minimum: 0 }
         hasMore: { type: boolean }
         nextCursor: { type: string }
+    VectorSearchResponseV1:
+      type: object
+      required: [matches, k, distanceThreshold]
+      properties:
+        matches:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [entityId, kind, distance]
+            properties:
+              entityId: { type: string }
+              kind: { type: string }
+              distance:
+                type: number
+                minimum: -1
+                maximum: 1
+                description: Unit-vector DOT_PRODUCT similarity score (retrieval signal only, never an evidenced relationship).
+        k: { type: integer, minimum: 1, maximum: 50 }
+        distanceThreshold: { type: number, minimum: -1, maximum: 1 }
+    VectorSearchInvalidQueryError:
+      type: object
+      required: [error, reason, message, requestId]
+      properties:
+        error: { type: string, enum: [invalid_vector_search_query] }
+        reason: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+    VectorSearchDisabledError:
+      type: object
+      required: [error, switchId, reason, requestId]
+      properties:
+        error: { type: string, enum: [capability_disabled] }
+        switchId: { type: string, example: search }
+        reason: { type: string }
+        requestId: { type: string }
+    VectorSearchRateLimitError:
+      type: object
+      required: [error, message, retryAfterSec, requestId]
+      properties:
+        error: { type: string, enum: [rate_limit_exceeded] }
+        message: { type: string }
+        retryAfterSec: { type: integer, minimum: 5 }
+        requestId: { type: string }
     MapSourceV1:
       type: object
       required: [releaseId, features]
@@ -495,6 +628,14 @@ components:
                   confidenceTier:
                     type: string
                     enum: [high, medium, low, unrated]
+                  mapTone:
+                    type: string
+                    enum: [massacre, plantation, epicenter, sensitive]
+                    description: Authoritative P-04 semantic/dignity tone for map rendering and client gates
+                  sensitivityClass:
+                    type: string
+                    maxLength: 100
+                    description: Conduct-based sensitivity classification when present on the record
                   shade: { type: string }
                   glyph: { type: string }
     PublicApiErrorEnvelope:
@@ -563,6 +704,14 @@ components:
       externalValue: ../fixtures/redacted-response-examples/story-200.json
     SearchDunbar:
       externalValue: ../fixtures/redacted-response-examples/search-200.json
+    VectorSearchNearest:
+      value:
+        matches:
+          - entityId: ent_dunbar_school_001
+            kind: school
+            distance: 0.84
+        k: 20
+        distanceThreshold: 0.5
     ErrorNotFound:
       value:
         error:

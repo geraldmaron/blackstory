@@ -1,5 +1,5 @@
 /**
- * Unit tests for Memorial catalog helpers.
+ * Unit tests for Memorial catalog helpers and MEMORIAL_ENTRIES parity.
  */
 import {
   filterMemorialNames,
@@ -10,10 +10,15 @@ import {
 } from '../catalog';
 
 describe('memorial catalog', () => {
-  it('loads alphabetical names with incomplete-by-design flag', () => {
+  it('loads all 1,686 alphabetical memorial entries with unique composite ids and zero em dashes', () => {
     const snapshot = loadMemorialCatalog();
     expect(snapshot.incompleteByDesign).toBe(true);
-    expect(snapshot.names.length).toBeGreaterThanOrEqual(50);
+    expect(snapshot.names).toHaveLength(1686);
+
+    const uniqueIds = new Set(snapshot.names.map((row) => row.id));
+    expect(uniqueIds.size).toBe(1686);
+    expect(JSON.stringify(snapshot)).not.toContain('\u2014');
+
     const names = listMemorialNames().map((row) => row.name);
     expect(names).toEqual(
       [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
@@ -21,11 +26,40 @@ describe('memorial catalog', () => {
     expect(names).toContain('Trayvon Martin');
   });
 
-  it('links milestone entities where names match', () => {
+  it('preserves all 8 distinct same-name victims and archival alternate spelling notes', () => {
+    const rows = listMemorialNames();
+    const countsByName = new Map<string, number>();
+    for (const row of rows) {
+      countsByName.set(row.name, (countsByName.get(row.name) ?? 0) + 1);
+    }
+    const duplicatedNames = [...countsByName.entries()]
+      .filter(([, count]) => count > 1)
+      .map(([name]) => name)
+      .sort();
+    expect(duplicatedNames).toEqual([
+      'Andrew Williams',
+      'Calvin McDowell',
+      'Christopher Davis',
+      'Dan Davis',
+      'George Johnson',
+      'James Anderson',
+      'John Lee',
+      'Robert Jones',
+    ]);
+
+    const calvins = rows.filter((row) => row.name === 'Calvin McDowell');
+    expect(calvins).toHaveLength(2);
+    expect(calvins.map((row) => row.year).sort()).toEqual([1891, 1892]);
+
+    const withAlternate = rows.filter((row) => Boolean(row.alternateNote));
+    expect(withAlternate).toHaveLength(8);
+  });
+
+  it('links milestone entities where names match and retains verified links', () => {
     const trayvon = listMemorialNames().find((row) => row.name === 'Trayvon Martin');
     expect(trayvon?.entityId).toBe('ent_trayvon_martin_001');
     expect(typeof trayvon?.lat).toBe('number');
-    expect(memorialPulse().linkedCount).toBeGreaterThan(0);
+    expect(memorialPulse().linkedCount).toBe(62);
   });
 
   it('keeps the three repo-5jxh names in their correct state: two linked to their own records, one off the roll', () => {

@@ -38,14 +38,14 @@
   flex: 1 1 auto;
   margin: 0;
   font-family: var(--ds-font-sans);
-  font-size: 0.8125rem;
+  font-size: var(--ds-text-caption);
   line-height: 1.45;
   color: var(--ds-ink);
 }
 
 .ds-toast__action {
   flex: 0 0 auto;
-  min-height: 44px;
+  min-height: 2.75rem;
   padding: 0 var(--ds-space-3);
   background: none;
   border: var(--ds-border-width) solid var(--ds-accent-graphic);
@@ -64,11 +64,13 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
   background: none;
   border: 0;
-  font-size: 1.125rem;
+  font-size: var(--ds-text-subtitle);
   line-height: 1;
   color: var(--ds-ink-muted);
   cursor: pointer;
@@ -96,7 +98,7 @@
 }
 
 /* Narrow: the Time panel gets shorter, so the stack sits closer to the edge. */
-@media (max-width: 819px) {
+@media (max-width: 47.9375rem) {
   .ds-toast-stack {
     bottom: calc(var(--ds-space-4) + 96px);
     max-width: calc(100vw - 2 * var(--ds-space-3));

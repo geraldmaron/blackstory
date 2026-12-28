@@ -39,7 +39,9 @@ export function PageFrame({
       ? 'bs-folio__layout'
       : width === 'wide'
         ? 'bs-folio__layout bs-folio__layout--wide'
-        : 'bs-folio__layout bs-folio__layout--single';
+        : width === 'read'
+          ? 'bs-folio__layout bs-folio__layout--read'
+          : 'bs-folio__layout bs-folio__layout--single';
 
   return (
     <main className={cx('bs-surface bs-surface--obsidian', className)} id={id}>

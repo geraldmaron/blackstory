@@ -258,7 +258,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-scf-median-nation',
     title: 'Median family net worth, Black vs White',
     caption:
-      'National median family net worth from the Survey of Consumer Finances, latest survey wave, in 2025 dollars. Wealth is measured at a point in time, not income, and reflects decades of policy and market context. The medians come from the Fed’s public data file. Its printed report for the 2025 survey gives $36,800 and $332,100.',
+      'At the 2025 median, Black families held about 11 cents of net worth ($36,420) for every dollar held by White non-Hispanic families ($332,120), leaving far thinner savings and home equity to weather job loss or pass across generations. Net worth measures accumulated assets minus debt at a point in time rather than annual income, from the Federal Reserve Survey of Consumer Finances public data file in 2025 dollars (its printed 2025 report gives $36,800 and $332,100).',
     geographyLabel: 'United States',
     referencePeriod: '2025',
     primary: { label: 'Black families', value: 36_420, unit: 'usd' },
@@ -304,12 +304,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'wealth-dkks-ratio-nation',
     title: 'White-to-Black per-capita wealth ratio, 1860 to 2019',
     caption:
-      'Derenoncourt, Kim, Kuhn and Schularick estimate per-capita wealth back to the Civil War ' +
-      'from census counts, state tax records and survey waves, not the household survey behind ' +
-      'the wealth gap figures above. Points are the benchmark years the authors published, not ' +
-      'an annual series, so the space between two points is not itself measured. Pre-1950 ' +
-      'points use the authors’ own proxy of "non-Black" wealth for "White" wealth (their ' +
-      'appendix explains why).',
+      'Starting near 56 to 1 on the eve of emancipation when most Black Americans were legally enslaved rather than permitted to own property, the White-to-Black per-capita wealth gap narrowed fastest in the half-century after slavery and during World War II, then stalled near 6 to 1 from the 1980s onward. Derenoncourt, Kim, Kuhn and Schularick estimate per-capita wealth back to the Civil War from census counts, state tax records and survey waves rather than an annual series, so the space between benchmark years is not itself measured. Pre-1950 points use the authors’ proxy of "non-Black" wealth for "White" wealth.',
     geographyLabel: 'United States',
     unit: 'ratio',
     yAxisLabel: 'White-to-Black wealth ratio',
@@ -356,7 +351,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-bjs-imprisonment-nation',
     title: 'Imprisonment rate, Black vs White adults',
     caption:
-      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. People held in local jails are not counted.',
+      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. At year-end 2023, 1,218 per 100,000 meant more than 1 in every 85 Black adults nationwide was serving a sentence of more than one year (about 88% in state prisons and 12% in federal prisons), compared with 1 in 433 White adults (231 per 100,000). Black and White exclude people of Hispanic origin; people held in local jails are counted separately.',
     geographyLabel: 'United States',
     referencePeriod: '2023',
     primary: { label: 'Black adults', value: 1_218, unit: 'per_100k' },
@@ -371,7 +366,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'housing-nhgis-homeownership-cook',
     title: 'Homeownership by householder race, Cook County',
     caption:
-      'Decennial Census county tenure tables (1990-2010): owner-occupied units divided by occupied units for Black alone and White alone householders. The final bar swaps in the 2020-2024 American Community Survey 5-year estimate, a different survey design that also narrows the White figure to non-Hispanic White householders, so read it as a separate estimate, not a continuation of the decennial series.',
+      'Across the second-largest county Black population in the country, Black homeownership in Cook County trailed White homeownership by roughly 25 to 27 percentage points from 1990 through 2020-2024. Decennial Census county tenure tables (1990-2010) divide owner-occupied units by occupied units for Black alone and White alone householders; the final bar swaps in the 2020-2024 American Community Survey 5-year estimate, which uses a different survey design and narrows the White figure to non-Hispanic White householders.',
     geographyLabel: 'Cook County, Illinois',
     unit: 'percent',
     yAxisLabel: 'Homeownership rate',
@@ -393,14 +388,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'housing-national-homeownership-nation',
     title: 'Homeownership by householder race, United States, 1900 to 2025',
     caption:
-      'Decennial Census volumes and 100-percent summary files via IPUMS NHGIS (1900, 1930 to 2000; ' +
-      '1910 and 1920 are omitted where one side lacks a verified national primary table), followed ' +
-      'by the Census Bureau Current Population Survey / Housing Vacancy Survey Annual Table 22 ' +
-      '(2003 to 2025). Definitions shift across the century: through 1970, White includes Hispanic ' +
-      'householders, and the 1960 Black figure (38.4%) is the published Nonwhite rate; from 1980, ' +
-      'White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups ' +
-      'reflect single-race ("alone") reporting. The 2025 CPS/HVS average covers eleven months, ' +
-      'excluding October 2025 during the federal funding lapse.',
+      'Black homeownership more than doubled from 21.7% in 1900 to a 49.1% peak in 2004 before subprime foreclosures erased two decades of gains, leaving a 29.6-point racial gap in 2025 (44.7% vs. 74.3%) that is wider today than in 1960 before the Fair Housing Act. Decennial Census volumes and summary files via IPUMS NHGIS cover 1900 and 1930 to 2000 (1910 and 1920 are omitted where one side lacks a verified national primary table), followed by Census CPS/HVS Annual Table 22 (2003 to 2025). Through 1970, White includes Hispanic householders and 1960 Black (38.4%) is the published Nonwhite rate; from 1980, White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups reflect single-race reporting, and 2025 averages eleven months excluding October.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Homeownership rate',
@@ -450,7 +438,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'credit-hmda-denial-nation',
     title: 'Mortgage denial rate by applicant race, United States',
     caption:
-      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). In every reported year from 2018 through 2023, lenders denied Black homebuyers at more than twice the White non-Hispanic rate (17.1% vs. 6.8% in 2023), restricting entry into the main source of American family wealth. Denied applications are divided by all applications except those withdrawn or closed as incomplete; rates are not adjusted for income, credit score or loan size.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Denial rate',
@@ -474,7 +462,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'justice-ussc-crack-powder-nation',
     title: 'Federal cocaine trafficking sentences, crack vs powder',
     caption:
-      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. The Anti-Drug Abuse Act of 1986 set a 100-to-1 weight ratio between powder and crack, and the Fair Sentencing Act of 2010 cut it to 18-to-1. Overall averages are not controlled for drug weight: the statutory ratio applies per gram, while federal powder cases typically involve larger weights than crack cases. In USSC Quick Facts, Black defendants accounted for 73% of federal crack trafficking cases in FY2025 (and 77% to 83% in reported years from FY2016 to FY2024; FY2019 share not transcribed).',
+      'Average sentence in months for federal crack and powder cocaine trafficking, from U.S. Sentencing Commission Quick Facts. Crack (cocaine base) and powder (cocaine hydrochloride) are two forms of the same chemical drug, yet the Anti-Drug Abuse Act of 1986 punished crack 100 times more harshly by weight (5 grams of crack triggered the same 5-year mandatory minimum as 500 grams of powder), and the Fair Sentencing Act of 2010 narrowed that penalty to 18-to-1 (28 grams vs. 500 grams) rather than 1-to-1. Monthly averages look close in this post-2014 window only because the chart begins four years after the 2010 reform and compares ounce-level crack cases against much heavier wholesale powder cases, where an ounce of crack still draws half-kilogram powder prison exposure in a federal crack docket that was 73% Black in FY2025 (and 77% to 83% across FY2016 to FY2024; FY2019 share not transcribed).',
     geographyLabel: 'United States (federal)',
     unit: 'months',
     yAxisLabel: 'Average sentence (months)',
@@ -503,7 +491,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'housing-chas-cost-burden-cook',
     title: 'Cost-burdened households, Black vs White',
     caption:
-      'Share of occupied households paying more than 30% of income on housing (HUD CHAS Table 20, suburban Cook jurisdiction in the Consolidated Plan). Place-specific affordability context, not a national average.',
+      'Nearly half of Black non-Hispanic households in suburban Cook County (44.6%, vs. 31.3% of White non-Hispanic households) paid more than 30% of their income on housing in 2016 to 2020, squeezing what families can save toward homeownership or emergencies (HUD CHAS Table 20 in the Cook County Consolidated Plan; place-specific context rather than a national average).',
     geographyLabel: 'Suburban Cook County, Illinois',
     referencePeriod: '2016 to 2020 ACS',
     primary: { label: 'Black non-Hispanic householders', value: 44.6, unit: 'percent' },
@@ -518,7 +506,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'health-nchs-maternal-mortality-nation',
     title: 'Maternal mortality rate, 2018 to 2023',
     caption:
-      'Maternal deaths per 100,000 live births during pregnancy or within 42 days of pregnancy, single-race non-Hispanic groups, from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release). NCHS restarted the national series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised measured rates relative to earlier decades; the 2021 peak (69.9 Black, 26.6 White) reflects COVID-19 pandemic mortality.',
+      'Black non-Hispanic mothers died during pregnancy or within 42 days of pregnancy at 2.5 to 3.5 times the White non-Hispanic rate in every reported year from 2018 through 2023 (50.3 vs. 14.5 deaths per 100,000 live births in 2023, peaking at 69.9 during COVID-19 in 2021). Single-race non-Hispanic groups from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release); NCHS restarted the national series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised measured rates relative to earlier decades.',
     geographyLabel: 'United States',
     unit: 'per_100k',
     yAxisLabel: 'Deaths per 100,000 live births',
@@ -577,7 +565,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'education-nces-high-school-nation',
     title: 'High school completion (ages 25+), 1940 to 2023',
     caption:
-      'Percent of adults age 25 and over completing high school or equivalency (NCES Digest Table 104.10 from Census Decennial and CPS data). Through 2002, Black and White categories include persons of Hispanic origin; from 2003 onward, categories exclude Hispanic origin.',
+      'Shut out of funded public high schools across much of the Jim Crow South in 1940, Black adults age 25 and over climbed from 7.7% high school completion to 91.3% by 2023, shrinking an 18.4-point gap with White adults down to 4.2 points once legal exclusion fell (NCES Digest Table 104.10 from Census Decennial and CPS data). Through 2002, Black and White categories include persons of Hispanic origin; from 2003 onward, categories exclude Hispanic origin.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Percent of adults 25+',
@@ -638,7 +626,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'education-nces-bachelors-nation',
     title: "Bachelor's degree or higher (ages 25+), 1940 to 2023",
     caption:
-      "Percent of adults age 25 and over holding a bachelor's degree or higher (NCES Digest Table 104.10). Prior to 1992, Census recorded 4 or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.",
+      'Four-year college attainment among Black adults age 25 and over rose more than twentyfold from 1.3% in 1940 to 29.0% in 2023 across HBCU expansion, Title VI enforcement and federal aid, though a 13.3-point gap with White adults (42.3%) persists (NCES Digest Table 104.10). Prior to 1992, Census recorded 4 or more years of college rather than degree attainment; from 2003 onward, Black and White categories exclude Hispanic origin.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Percent of adults 25+',
@@ -699,7 +687,7 @@ export const DATA_PAGE_INDICATOR_FIXTURE_BUNDLE: DataPageIndicatorBundle = {
     id: 'vote-house-black-members-congress-nation',
     title: 'Black Members of Congress by Congress, 1869 to 2025',
     caption:
-      'Total Black Americans serving in the House and Senate during each two-year Congress (41st through 119th), plotted by Congress start year, from the U.S. House Office of the Historian. Counts include non-voting delegates and partial-term service, and show zero members across the 50th Congress (1887 to 1889) and the 57th through 70th Congresses (1901 to 1929).',
+      'Reconstruction voters sent Black lawmakers to Congress by 1870 (peaking at 8 in 1875) before Southern disfranchisement constitutions forced a 28-year zero-seat drought across the 57th through 70th Congresses (1901 to 1929), followed by recovery through Great Migration urban districts and the 1965 Voting Rights Act to 71 members in 2025. Plotted by two-year Congress start year (41st through 119th) from the U.S. House Office of the Historian; counts include non-voting delegates and partial-term service, and also show zero members in the 50th Congress (1887 to 1889).',
     geographyLabel: 'United States',
     unit: 'count',
     yAxisLabel: 'Members serving',
@@ -936,6 +924,29 @@ const USCCR_STATES: readonly (readonly [string, string])[] = [
   ['47', 'Tennessee'],
   ['51', 'Virginia'],
 ];
+
+export const WAREHOUSE_SERIES_CAPTIONS = {
+  imprisonmentRatesTrend:
+    'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Adult Black imprisonment fell by a third from 2013 to 2023 (1,818 to 1,218 per 100,000), yet stayed 5.3 times the White adult rate (231 per 100,000), leaving more than 1 in every 85 Black adults in state or federal prison at year-end 2023 (about 88% under state authorities). Black and White exclude people of Hispanic origin; Hispanic may be of any race; people held in local jails are counted separately.',
+  jailRatesTrend:
+    'Local county and city jails hold people awaiting trial as well as short-term sentences, and detained Black residents at roughly 3 to 4 times the White rate across 2015 to 2024. People held in local jails at midyear per 100,000 U.S. residents of all ages in each group, as the Bureau of Justice Statistics printed them (Black and White exclude Hispanic origin). Most years are survey estimates; jails are counted apart from prisons on an all-ages base so rates do not add to adult prison rates, and 2014 is omitted because two BJS editions print it differently.',
+  prisonAdmissionsShare:
+    'Across six decades spanning the Great Migration and post-1970 sentencing shifts, the Black share of annual admissions to state and federal prisons more than doubled from about one-fifth in 1926 to over two-fifths by 1986, roughly three to four times the Black share of the U.S. population. From Table 2 of the Bureau of Justice Statistics historical report (annual new court commitments where available, not total prison stock; 1980 to 1982 use a broader admissions count, 1970 groups Black with other races, and years without race figures stay empty).',
+  lifeExpectancy:
+    'Sanitation, antibiotics, hospital desegregation and reduced infant deaths lifted Black life expectancy by more than 40 years after 1900 and cut a 14.6-year survival gap with White newborns down to roughly 4 to 6 years, though COVID-19 sharply widened the gap again in 2020 and 2021. Years a newborn would live at the death rates of that year from the National Center for Health Statistics; before 1970 the Black line tracks all nonwhite residents, from 2018 both lines are single-race non-Hispanic, pre-1929 figures cover death-registration states only, and space between decennial points before 2015 is not measured.',
+  infantMortality:
+    'Even as infant deaths plunged more than 90% over the past century, Black babies died before their first birthday at roughly twice the White rate from the late twentieth century through 2024. Deaths before age one per 1,000 live births from the National Center for Health Statistics; before 1933 figures cover birth-registration states only, race shifts from child to mother in 1980, both groups include Hispanic origin, and from 2017 each group counts single-race mothers.',
+  unemploymentRates:
+    'Across every recession and expansion since monthly Black tracking began in 1972, Black workers faced roughly twice the unemployment rate of White workers, rising first in downturns and recovering last. Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey; both Black and White series include Hispanic origin, and the 2025 average covers eleven months because the October survey was omitted during the federal shutdown.',
+  povertyRates:
+    "More than half of Black Americans (55.1%) lived below the official poverty line in 1959 before civil-rights labor access and federal antipoverty programs helped cut the rate below 20% in the 2020s, though Black poverty remains more than double the White non-Hispanic rate. From the Census Bureau’s historical poverty tables; Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published), White non-Hispanic begins in 1973, and the Black column shifts to 'Black alone' in 2002.",
+  medianHouseholdIncome:
+    "Real Black median household income grew substantially since 1967, yet moved only from roughly 57 cents to a little over 60 cents per dollar of White non-Hispanic household income across half a century. Median household income in 2025 dollars from Census Bureau historical income table H-5; White non-Hispanic is published from 1972, and the Black column shifts from 'Black' to 'Black alone' in 2002.",
+  presidentialTurnout:
+    'Black citizen turnout closed most of the presidential voting gap after 1980 and surpassed White non-Hispanic turnout nationwide in 2012 before widening again after Shelby County v. Holder (2013). Self-reported share of voting-age citizens voting in each presidential election from Census CPS Table A-1 (and Table 4b for 2024); citizen race columns start in 1980, citizenship wording changed in 1996, and race categories changed in 2003.',
+  southernRegistration:
+    "After literacy tests, poll taxes and violent intimidation held Black voter registration in states like Mississippi near 6.7%, federal examiners and poll-tax bars under the 1965 Voting Rights Act lifted nonwhite registration across the Deep South within two years. Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which was not covered by Section 5 of the 1965 Act until 1975 and is left out here.",
+} as const;
 
 /** Overlay live warehouse observations onto the fixture bundle when present. */
 export function mergeDataPageIndicatorBundle(
@@ -1180,7 +1191,7 @@ export function mergeDataPageIndicatorBundle(
     id: 'credit-hmda-denial-nation',
     title: 'Mortgage denial rate by applicant race, United States',
     caption:
-      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). Denied applications are divided by all applications except those withdrawn or closed as incomplete. Rates are not adjusted for income, credit score or loan size.',
+      'Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). In every reported year from 2018 through 2023, lenders denied Black homebuyers at more than twice the White non-Hispanic rate (17.1% vs. 6.8% in 2023), restricting entry into the main source of American family wealth. Denied applications are divided by all applications except those withdrawn or closed as incomplete; rates are not adjusted for income, credit score or loan size.',
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Denial rate',
@@ -1271,8 +1282,7 @@ export function mergeDataPageIndicatorBundle(
   const imprisonmentRatesTrend = buildNationalSeries(bjsRows, {
     id: 'justice-bjs-imprisonment-trend-nation',
     title: 'Imprisonment rates, 2013 to 2023',
-    caption:
-      'Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Hispanic may be of any race. People held in local jails are not counted.',
+    caption: WAREHOUSE_SERIES_CAPTIONS.imprisonmentRatesTrend,
     geographyLabel: 'United States',
     unit: 'per_100k',
     yAxisLabel: 'Prisoners per 100,000 adults',
@@ -1286,8 +1296,7 @@ export function mergeDataPageIndicatorBundle(
   const jailRatesTrend = buildNationalSeries(rows, {
     id: 'justice-bjs-jail-trend-nation',
     title: 'Jail incarceration rates, 2015 to 2024',
-    caption:
-      'People held in local jails at midyear per 100,000 U.S. residents of all ages in each group, as the Bureau of Justice Statistics printed them. Black and White exclude people of Hispanic origin. Most years are survey estimates. Jails are counted apart from prisons, on a different population base, so these rates do not add to the prison rates. 2014 is left out because two editions of the table print it differently.',
+    caption: WAREHOUSE_SERIES_CAPTIONS.jailRatesTrend,
     geographyLabel: 'United States',
     unit: 'per_100k',
     yAxisLabel: 'Held in jail per 100,000 residents',
@@ -1301,8 +1310,7 @@ export function mergeDataPageIndicatorBundle(
   const prisonAdmissionsShare = buildNationalSeries(rows, {
     id: 'justice-bjs-admissions-share-nation',
     title: 'Black share of prison admissions, 1926 to 1986',
-    caption:
-      'Share of people admitted to state and federal prisons during the year who were Black, from Table 2 of the Bureau of Justice Statistics historical report. Admissions in a year, not the population held. The report counts new court commitments where it has them; 1980 to 1982 use a broader count of admissions. The 1970 figure groups Black with other races. Years with no figures by race are left empty.',
+    caption: WAREHOUSE_SERIES_CAPTIONS.prisonAdmissionsShare,
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Share of admissions',
@@ -1319,8 +1327,7 @@ export function mergeDataPageIndicatorBundle(
   const lifeExpectancy = buildNationalSeries(rows, {
     id: 'health-nchs-life-expectancy-nation',
     title: 'Life expectancy at birth, 1900 to 2024',
-    caption:
-      'Years a newborn would live at the death rates of that year, from the National Center for Health Statistics. Before 1970 it published no figure for Black people alone, so the Black line through 1960 is its figure for everyone who was not White. From 2018 both lines are for non-Hispanic people of one race. Through 1928 the figures cover only the states that registered deaths. The figure draws one year a decade to 2010 and single years from 2015. The space between two of those years is not itself drawn from data.',
+    caption: WAREHOUSE_SERIES_CAPTIONS.lifeExpectancy,
     geographyLabel: 'United States',
     unit: 'years',
     yAxisLabel: 'Years',
@@ -1332,8 +1339,7 @@ export function mergeDataPageIndicatorBundle(
   const infantMortality = buildNationalSeries(rows, {
     id: 'health-nchs-infant-mortality-nation',
     title: 'Infant mortality, 1915 to 2024',
-    caption:
-      'Deaths before age one per 1,000 live births, from the National Center for Health Statistics. Before 1933 the figures cover only the states in the birth-registration area. Before 1980 the race recorded is the child’s, and from 1980 it is the mother’s. Both groups include people of Hispanic origin. From 2017 each group counts only mothers who reported one race.',
+    caption: WAREHOUSE_SERIES_CAPTIONS.infantMortality,
     geographyLabel: 'United States',
     unit: 'per_1k',
     yAxisLabel: 'Deaths per 1,000 live births',
@@ -1348,8 +1354,7 @@ export function mergeDataPageIndicatorBundle(
     {
       id: 'work-bls-unemployment-nation',
       title: 'Unemployment rate, 1972 to 2025',
-      caption:
-        'Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey. Both Black and White series include people of Hispanic origin (unlike the non-Hispanic White series in the poverty and income figures below). The 2025 average covers eleven months, because the October survey was not taken during the federal shutdown.',
+      caption: WAREHOUSE_SERIES_CAPTIONS.unemploymentRates,
       geographyLabel: 'United States',
       unit: 'percent',
       yAxisLabel: 'Unemployment rate',
@@ -1362,8 +1367,7 @@ export function mergeDataPageIndicatorBundle(
   const povertyRates = buildNationalSeries(rows, {
     id: 'work-census-poverty-nation',
     title: 'Poverty rate, 1959 to 2025',
-    caption:
-      "Share of people below the official poverty threshold, from the Census Bureau’s historical poverty tables. Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published). White non-Hispanic is published from 1973. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    caption: WAREHOUSE_SERIES_CAPTIONS.povertyRates,
     geographyLabel: 'United States',
     unit: 'percent',
     yAxisLabel: 'Poverty rate',
@@ -1381,8 +1385,7 @@ export function mergeDataPageIndicatorBundle(
   const medianHouseholdIncome = buildNationalSeries(rows, {
     id: 'work-census-median-income-nation',
     title: 'Median household income, 1967 to 2025',
-    caption:
-      "Median household income in 2025 dollars, from Census Bureau historical income table H-5. White non-Hispanic is published from 1972. The Black column changes from 'Black' to 'Black alone' in 2002.",
+    caption: WAREHOUSE_SERIES_CAPTIONS.medianHouseholdIncome,
     geographyLabel: 'United States',
     unit: 'usd',
     yAxisLabel: 'Median household income (2025 dollars)',
@@ -1403,8 +1406,7 @@ export function mergeDataPageIndicatorBundle(
     {
       id: 'vote-cps-turnout-nation',
       title: 'Turnout in presidential elections, 1980 to 2024',
-      caption:
-        'Share of voting-age citizens who reported voting in each presidential election, from the Census Bureau’s Current Population Survey table A-1, with 2024 from the bureau’s tables for that election. Self-reported. The table has no citizen figures by race before 1980, so the figure starts there. The Census Bureau cautions that citizenship was not asked the same way before 1996, and that race categories changed in 2003.',
+      caption: WAREHOUSE_SERIES_CAPTIONS.presidentialTurnout,
       geographyLabel: 'United States',
       unit: 'percent',
       yAxisLabel: 'Reported voting',
@@ -1434,8 +1436,7 @@ export function mergeDataPageIndicatorBundle(
       : {
           id: 'vote-usccr-registration-south',
           title: 'Registration before and after the Voting Rights Act, ten Southern states',
-          caption:
-            "Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which was not covered by Section 5 of the 1965 Act until 1975 and is left out here.",
+          caption: WAREHOUSE_SERIES_CAPTIONS.southernRegistration,
           geographyLabel: 'Ten Southern states',
           unit: 'percent',
           yAxisLabel: 'Registered, percent of voting-age nonwhite population',
@@ -1542,4 +1543,174 @@ export function isDataPageIndicatorBundle(value: unknown): value is DataPageIndi
     candidate.cookHomeownership !== undefined &&
     Array.isArray(candidate.cookHomeownership.points)
   );
+}
+
+/**
+ * Overlays the current code-reviewed series captions onto a pre-materialized indicator bundle
+ * so editorial and methodological framing updates apply immediately without forcing cold
+ * observations scans or discarding the snapshot's build date and verified data points.
+ */
+export function applyCanonicalDataPageCaptions(
+  bundle: DataPageIndicatorBundle,
+): DataPageIndicatorBundle {
+  const fixture = DATA_PAGE_INDICATOR_FIXTURE_BUNDLE;
+  const withCaption = <T extends { readonly caption: string } | undefined>(
+    series: T,
+    caption: string | undefined,
+  ): T => (series && caption ? ({ ...series, caption } as T) : series);
+
+  return {
+    ...bundle,
+    wealthComparison: withCaption(bundle.wealthComparison, fixture.wealthComparison.caption),
+    ...(bundle.wealthTrend
+      ? { wealthTrend: withCaption(bundle.wealthTrend, fixture.wealthTrend?.caption) }
+      : {}),
+    ...(bundle.wealthRatioLongArc
+      ? {
+          wealthRatioLongArc: withCaption(
+            bundle.wealthRatioLongArc,
+            fixture.wealthRatioLongArc?.caption,
+          ),
+        }
+      : {}),
+    imprisonmentComparison: withCaption(
+      bundle.imprisonmentComparison,
+      fixture.imprisonmentComparison.caption,
+    ),
+    cookHomeownership: withCaption(bundle.cookHomeownership, fixture.cookHomeownership.caption),
+    ...(bundle.nationalHomeownershipLongArc
+      ? {
+          nationalHomeownershipLongArc: withCaption(
+            bundle.nationalHomeownershipLongArc,
+            fixture.nationalHomeownershipLongArc?.caption,
+          ),
+        }
+      : {}),
+    hmdaDenialRates: withCaption(bundle.hmdaDenialRates, fixture.hmdaDenialRates.caption),
+    federalDrugSentences: withCaption(
+      bundle.federalDrugSentences,
+      fixture.federalDrugSentences.caption,
+    ),
+    costBurdenComparison: withCaption(
+      bundle.costBurdenComparison,
+      fixture.costBurdenComparison.caption,
+    ),
+    ...(bundle.imprisonmentRatesTrend
+      ? {
+          imprisonmentRatesTrend: withCaption(
+            bundle.imprisonmentRatesTrend,
+            WAREHOUSE_SERIES_CAPTIONS.imprisonmentRatesTrend,
+          ),
+        }
+      : {}),
+    ...(bundle.jailRatesTrend
+      ? {
+          jailRatesTrend: withCaption(
+            bundle.jailRatesTrend,
+            WAREHOUSE_SERIES_CAPTIONS.jailRatesTrend,
+          ),
+        }
+      : {}),
+    ...(bundle.prisonAdmissionsShare
+      ? {
+          prisonAdmissionsShare: withCaption(
+            bundle.prisonAdmissionsShare,
+            WAREHOUSE_SERIES_CAPTIONS.prisonAdmissionsShare,
+          ),
+        }
+      : {}),
+    ...(bundle.lifeExpectancy
+      ? {
+          lifeExpectancy: withCaption(
+            bundle.lifeExpectancy,
+            WAREHOUSE_SERIES_CAPTIONS.lifeExpectancy,
+          ),
+        }
+      : {}),
+    ...(bundle.infantMortality
+      ? {
+          infantMortality: withCaption(
+            bundle.infantMortality,
+            WAREHOUSE_SERIES_CAPTIONS.infantMortality,
+          ),
+        }
+      : {}),
+    ...(bundle.unemploymentRates
+      ? {
+          unemploymentRates: withCaption(
+            bundle.unemploymentRates,
+            WAREHOUSE_SERIES_CAPTIONS.unemploymentRates,
+          ),
+        }
+      : {}),
+    ...(bundle.povertyRates
+      ? {
+          povertyRates: withCaption(bundle.povertyRates, WAREHOUSE_SERIES_CAPTIONS.povertyRates),
+        }
+      : {}),
+    ...(bundle.medianHouseholdIncome
+      ? {
+          medianHouseholdIncome: withCaption(
+            bundle.medianHouseholdIncome,
+            WAREHOUSE_SERIES_CAPTIONS.medianHouseholdIncome,
+          ),
+        }
+      : {}),
+    ...(bundle.presidentialTurnout
+      ? {
+          presidentialTurnout: withCaption(
+            bundle.presidentialTurnout,
+            WAREHOUSE_SERIES_CAPTIONS.presidentialTurnout,
+          ),
+        }
+      : {}),
+    ...(bundle.southernRegistration
+      ? {
+          southernRegistration: withCaption(
+            bundle.southernRegistration,
+            WAREHOUSE_SERIES_CAPTIONS.southernRegistration,
+          ),
+        }
+      : {}),
+    ...(bundle.maternalMortality
+      ? {
+          maternalMortality: withCaption(
+            bundle.maternalMortality,
+            fixture.maternalMortality?.caption,
+          ),
+        }
+      : {}),
+    ...(bundle.blackFarmOperators
+      ? {
+          blackFarmOperators: withCaption(
+            bundle.blackFarmOperators,
+            fixture.blackFarmOperators?.caption,
+          ),
+        }
+      : {}),
+    ...(bundle.highSchoolCompletion
+      ? {
+          highSchoolCompletion: withCaption(
+            bundle.highSchoolCompletion,
+            fixture.highSchoolCompletion?.caption,
+          ),
+        }
+      : {}),
+    ...(bundle.bachelorsAttainment
+      ? {
+          bachelorsAttainment: withCaption(
+            bundle.bachelorsAttainment,
+            fixture.bachelorsAttainment?.caption,
+          ),
+        }
+      : {}),
+    ...(bundle.blackMembersOfCongress
+      ? {
+          blackMembersOfCongress: withCaption(
+            bundle.blackMembersOfCongress,
+            fixture.blackMembersOfCongress?.caption,
+          ),
+        }
+      : {}),
+  };
 }

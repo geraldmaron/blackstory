@@ -111,10 +111,11 @@ jest.mock('@maplibre/maplibre-react-native', () => {
         },
         children as never,
       ),
-    Layer: ({ style }: { style?: unknown }) =>
+    Layer: ({ id, style }: { id?: string; style?: unknown }) =>
       React.createElement(View, {
         testID: 'maplibre-layer',
         accessibilityLabel: JSON.stringify(style),
+        accessibilityHint: id,
       }),
   };
 });
@@ -599,4 +600,47 @@ describe('MapScreen — selection pulse frame loop', () => {
     });
     expect(cafSpy).toHaveBeenCalledWith(scheduledFrameId);
   });
+
+  it.each([
+    { label: 'mapTone massacre', properties: { mapTone: 'massacre' } },
+    { label: 'mapTone plantation', properties: { mapTone: 'plantation' } },
+    { label: 'mapTone sensitive', properties: { mapTone: 'sensitive' } },
+    { label: 'mapTone harm', properties: { mapTone: 'harm' } },
+    { label: 'mapTone memorial', properties: { mapTone: 'memorial' } },
+    { label: 'mapTone violence', properties: { mapTone: 'violence' } },
+    { label: 'mapTone quiet', properties: { mapTone: 'quiet' } },
+    { label: 'sensitivityClass violence', properties: { sensitivityClass: 'violence' } },
+  ])(
+    'does not mount SelectedPulseRing or schedule rAF for a harm-adjacent record ($label, P-04)',
+    async ({ properties }) => {
+      const quietSource = {
+        type: 'FeatureCollection' as const,
+        features: [
+          {
+            type: 'Feature' as const,
+            id: 'ent_quiet_site',
+            geometry: { type: 'Point' as const, coordinates: [-95.98, 36.15] as const },
+            properties: {
+              entityId: 'ent_quiet_site',
+              kind: 'event',
+              displayName: 'Documented Historical Site',
+              precision: 'site',
+              ...properties,
+            },
+          },
+        ],
+      };
+
+      const { getAllByTestId } = await render(
+        <MapScreen source={quietSource} selectedEntityId="ent_quiet_site" />,
+      );
+
+      const layerIds = getAllByTestId('maplibre-layer').map(
+        (node) => node.props.accessibilityHint as string | undefined,
+      );
+      expect(layerIds).toContain('entity-selected');
+      expect(layerIds).not.toContain('entity-selected-pulse');
+      expect(rafSpy).not.toHaveBeenCalled();
+    },
+  );
 });

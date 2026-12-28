@@ -40,6 +40,13 @@ export type PublicApiServerOptions = {
   readonly limits?: Partial<PublicApiServerLimits>;
   /** Injectable for deterministic tests. */
   readonly requestIdFactory?: () => string;
+  /**
+   * Trust `cf-connecting-ip` ahead of `x-vercel-forwarded-for`.
+   * Keep `false` while `api.blackstory.app` connects directly to Vercel (DNS-only); enabling it
+   * without an origin lock lets callers spoof `cf-connecting-ip` to bypass rate limits.
+   * Defaults to `process.env.TRUST_CLOUDFLARE_IP_HEADER === '1'`.
+   */
+  readonly trustCloudflareIpHeader?: boolean;
 };
 
 /**
@@ -107,11 +114,55 @@ function lowercaseHeaders(req: IncomingMessage): Record<string, string | undefin
   return out;
 }
 
-function clientIpFrom(req: IncomingMessage): string | undefined {
-  const forwarded = req.headers['x-forwarded-for'];
-  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  const first = raw?.split(',')[0]?.trim();
-  return first || req.socket.remoteAddress || undefined;
+function readHeaderCaseInsensitive(
+  headers: IncomingMessage['headers'],
+  name: string,
+): string | string[] | undefined {
+  const direct = headers[name];
+  if (direct !== undefined) return direct;
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === name) return value;
+  }
+  return undefined;
+}
+
+function rightmostHeaderIp(value: string | string[] | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const raw = Array.isArray(value) ? value.join(',') : value;
+  const parts = raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  return parts[parts.length - 1];
+}
+
+/**
+ * Extracts the caller IP from trusted reverse-proxy headers:
+ * - Default (direct to Vercel, unproxied by Cloudflare):
+ *   `x-vercel-forwarded-for` -> rightmost `x-forwarded-for` -> socket address.
+ *   `cf-connecting-ip` is ignored by default so untrusted callers hitting `api.blackstory.app`
+ *   directly cannot forge it to bypass rate limits.
+ * - When `trustCloudflareIpHeader` is explicitly enabled (only safe behind an origin-locked
+ *   Cloudflare proxy): `cf-connecting-ip` takes precedence ahead of `x-vercel-forwarded-for`.
+ *
+ * Leftmost `x-forwarded-for` entries are never trusted: an untrusted client can prepend arbitrary
+ * addresses on every request to mint fresh rate-limit buckets, whereas the edge proxy sets
+ * `x-vercel-forwarded-for` or appends the observed peer address on the right.
+ */
+export function clientIpFrom(
+  req: IncomingMessage,
+  options: { readonly trustCloudflareIpHeader?: boolean } = {},
+): string | undefined {
+  const trustCf = options.trustCloudflareIpHeader ?? process.env.TRUST_CLOUDFLARE_IP_HEADER === '1';
+  if (trustCf) {
+    const cfIp = rightmostHeaderIp(readHeaderCaseInsensitive(req.headers, 'cf-connecting-ip'));
+    if (cfIp) return cfIp;
+  }
+  return (
+    rightmostHeaderIp(readHeaderCaseInsensitive(req.headers, 'x-vercel-forwarded-for')) ??
+    rightmostHeaderIp(readHeaderCaseInsensitive(req.headers, 'x-forwarded-for')) ??
+    (req.socket?.remoteAddress?.trim() || undefined)
+  );
 }
 
 function writeResponse(res: ServerResponse, method: string, response: ApiResponse): void {
@@ -209,7 +260,11 @@ export function createPublicApiRequestHandler(
       return;
     }
 
-    const clientIp = clientIpFrom(req);
+    const clientIp = clientIpFrom(req, {
+      ...(options.trustCloudflareIpHeader !== undefined
+        ? { trustCloudflareIpHeader: options.trustCloudflareIpHeader }
+        : {}),
+    });
     const request: ApiRequest = {
       method,
       path: parsed.pathname,

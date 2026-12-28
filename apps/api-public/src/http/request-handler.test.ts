@@ -19,7 +19,7 @@ import { createPublicRateLimitGuard } from '../rate-limits.js';
 import { createPublicSearchGuard } from '../search-guardrails.js';
 import { createInMemoryPublicDataAccess } from './data-access.js';
 import type { HandlerDeps } from './handlers.js';
-import { createPublicApiRequestHandler, createPublicApiServer } from './server.js';
+import { clientIpFrom, createPublicApiRequestHandler, createPublicApiServer } from './server.js';
 import { makeEntity, SAMPLE_POINTER } from './entity-fixture.js';
 
 function makeDeps(): HandlerDeps {
@@ -132,4 +132,68 @@ test('both hosts answer identically, so neither can drift from the other', async
     server.close();
     await once(server, 'close');
   }
+});
+
+function fakeReq(headers: IncomingMessage['headers'], remoteAddress?: string): IncomingMessage {
+  return {
+    headers,
+    socket: { remoteAddress },
+  } as unknown as IncomingMessage;
+}
+
+test('clientIpFrom ignores cf-connecting-ip by default and honors x-vercel-forwarded-for -> rightmost x-forwarded-for -> socket', () => {
+  assert.equal(
+    clientIpFrom(
+      fakeReq(
+        {
+          'cf-connecting-ip': '203.0.113.7',
+          'x-vercel-forwarded-for': '172.70.1.1',
+          'x-forwarded-for': '1.2.3.4, 172.70.1.1',
+        },
+        '127.0.0.1',
+      ),
+    ),
+    '172.70.1.1',
+  );
+
+  assert.equal(
+    clientIpFrom(
+      fakeReq(
+        {
+          'cf-connecting-ip': '203.0.113.7',
+          'x-vercel-forwarded-for': '172.70.1.1',
+          'x-forwarded-for': '1.2.3.4, 172.70.1.1',
+        },
+        '127.0.0.1',
+      ),
+      { trustCloudflareIpHeader: true },
+    ),
+    '203.0.113.7',
+  );
+
+  assert.equal(
+    clientIpFrom(
+      fakeReq(
+        {
+          'x-vercel-forwarded-for': '198.51.100.9',
+          'x-forwarded-for': '1.2.3.4, 10.0.0.1',
+        },
+        '127.0.0.1',
+      ),
+    ),
+    '198.51.100.9',
+  );
+
+  assert.equal(
+    clientIpFrom(fakeReq({ 'x-forwarded-for': '10.0.0.1, 10.0.0.2, 198.51.100.42' }, '127.0.0.1')),
+    '198.51.100.42',
+  );
+
+  assert.equal(
+    clientIpFrom(fakeReq({ 'x-forwarded-for': ['10.0.0.1', '198.51.100.43'] }, '127.0.0.1')),
+    '198.51.100.43',
+  );
+
+  assert.equal(clientIpFrom(fakeReq({}, '203.0.113.10')), '203.0.113.10');
+  assert.equal(clientIpFrom(fakeReq({}, undefined)), undefined);
 });

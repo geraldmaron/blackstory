@@ -184,8 +184,10 @@ the display face is Outfit, the wordmark's own, in place of Schibsted Grotesk. C
 - **Numeral role is for years and decades only** (rule 4). Counts are set in body or meta.
 - The alias tokens (`--ds-text-display-title`, `-display-hero`, `-display-1`,
   `-display-numeral`) are removed with their last users.
-- Compact scale: display tops out at 88px, headline at 44px. The page earns size from the
-  exhibit, which is large, and keeps type tight around it. The front page shows the official wordmark once, on
+- Compact scale: `--ds-text-display` runs 36 to 72px (2.25 to 4.5rem), `--ds-text-headline`
+  runs 28 to 44px (1.75 to 2.75rem), and `--ds-text-numeral` runs 36 to 64px (2.25 to 4rem). The
+  page earns size from the exhibit, which is large, and keeps type tight around it. The front page
+  shows the official wordmark once, on
   its first screen (owner, 2026-11-24: the mark at both ends was redundant, the first screen felt
   empty, and the first screen must carry the brand). It is the page's h1, about a third of the
   window and at most 30rem, with the brand line, one sentence on what the archive is and two
@@ -233,15 +235,16 @@ Credit · license · source page        [Cite]     receipt line, always visible
 
 ### 7.4 Shape, depth, space
 
-- **Radius:** 0 for exhibits, sheets and fields; 8px for controls; full for chips. The 14px and
-  28px steps are retired with their users.
+- **Radius:** 0 for exhibits, sheets and fields; 8px for controls; full for chips. On mobile,
+  `14dp` is reserved exclusively for floating Night Glass instruments and bottom sheets; the 14px
+  and 28px steps are retired from public web surfaces.
 - **Depth:** none on the page. A shadow exists only where something floats over the map (the
   record panel, a dialog, a phone sheet). Glass and backdrop blur are removed, with one named
   exception: the retelling's shade (9.7), which has no edge and is not a surface.
 - **Rules:** a 1px hairline separates; a 2px ink rule opens a section.
 - **Space:** the 4px rhythm stays. Section spacing drops one step everywhere (compact), and a
-  12-column grid capped at 72rem replaces per-page grids. Dense is allowed where rows are rows;
-  an exhibit always gets air.
+  12-column grid capped at 80rem (1280px, `--ds-width-wide` / `--ds-grid-max`) replaces per-page
+  grids. Dense is allowed where rows are rows; an exhibit always gets air.
 
 ### 7.5 Motion
 

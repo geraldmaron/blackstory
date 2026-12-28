@@ -5,6 +5,7 @@ import { ENTITY_ENRICHMENT_SYSTEM_PROMPT } from './entity-enrichment-llm.ts';
 import { buildPublicTextPrompt } from './public-text-review.ts';
 import {
   assessWebCheck,
+  clearedSentences,
   needsMorePages,
   pagesWereAdded,
   webCheckKey,
@@ -142,6 +143,11 @@ test('the publisher accepts only a pass on file for this exact text under the cu
   const pass = { entityId: 'r', checkKey: webCheckKey(textHash), decision: 'approve' };
   assert.deepEqual(assessWebCheck('r', textHash, [pass]), { ok: true });
   assert.equal(assessWebCheck('r', textHash, []).ok, false);
+  // A page-gap hold yields to a later pass; alone it holds, and a real hold always binds.
+  const gap = { ...pass, decision: 'reject', pageGapOnly: true };
+  assert.deepEqual(assessWebCheck('r', textHash, [gap, pass]), { ok: true });
+  assert.equal(assessWebCheck('r', textHash, [gap]).ok, false);
+  assert.equal(assessWebCheck('r', textHash, [{ ...pass, decision: 'reject' }, pass]).ok, false);
   assert.equal(assessWebCheck('other', textHash, [pass]).ok, false);
   assert.equal(assessWebCheck('r', 'd'.repeat(64), [pass]).ok, false);
   // A pass keyed on the bare text hash was made under an older rule set.
@@ -161,6 +167,22 @@ test('rewording cannot outrun an earlier finding', () => {
   assert.match(answered('still_present').holds[0]!, /^still present: high: "Founded in 1882/u);
   assert.deepEqual(answered('stated_as_disagreement').holds, []);
   assert.deepEqual(answered('cut').holds, []);
+  // Settled needs the higher-standing source quoted; a bare "settled" voids the review.
+  assert.equal(answered('settled').usable, false);
+  const settled = webCheckOutcome(
+    {
+      ...verdict,
+      priorFindings: [
+        { number: 1, status: 'settled', quote: 'founded 1882', url: 'https://b.example' },
+      ],
+    },
+    prior,
+  );
+  assert.deepEqual(settled.holds, []);
+  assert.match(
+    settled.notes[0]!,
+    /^settled by the source the text follows: high: "Founded in 1882/u,
+  );
 });
 
 test('missing pages can be added, but a finding still binds the text', () => {
@@ -177,4 +199,74 @@ test('missing pages can be added, but a finding still binds the text', () => {
   assert.equal(pagesWereAdded(['a'], ['a', 'b']), true);
   assert.equal(pagesWereAdded(['a', 'b'], ['b', 'c', 'd']), false);
   assert.equal(pagesWereAdded(['a'], ['a']), false);
+});
+
+test('supplied pages replace the open web only for a checker that cannot search', () => {
+  const record = {
+    id: 'r',
+    displayName: 'N',
+    kind: 'place',
+    textHash: 'b'.repeat(64),
+    summary: 'S.',
+    citedUrls: [],
+  };
+  const pages = [{ url: 'https://example.org/a', text: 'Page text.' }];
+  const pagesOnly = webCheckPrompt(record, pages);
+  const both = webCheckPrompt(record, pages, true);
+  assert.ok(pagesOnly.includes('Every quote must be copied verbatim from one of those pages'));
+  assert.ok(both.includes('Check it against the open web.'));
+  assert.ok(!both.includes('Every quote must be copied verbatim from one of those pages'));
+  assert.ok(both.split('\n').includes(`<<<PAGE 1 URL ${pages[0]!.url} BEGIN>>>`));
+});
+
+test('a later check holds a passed sentence only for a high finding, and a prior needs its sentence', () => {
+  const text = 'It opened in 1923. Twenty-six people were killed.';
+  const cleared = clearedSentences(text, { pagesOpened: 2, findings: [], couldNotCheck: [] });
+  assert.deepEqual(cleared, ['It opened in 1923.', 'Twenty-six people were killed.']);
+  const redraw = (severity: string, sentence = 'It opened in 1923.') =>
+    webCheckOutcome(
+      {
+        pagesOpened: 2,
+        findings: [{ ...finding, severity, sentence }],
+        couldNotCheck: ['Twenty-six people were killed.'],
+      },
+      [],
+      { text, cleared },
+    );
+  assert.deepEqual(redraw('medium').holds, []);
+  assert.equal(redraw('medium').notes.length, 2);
+  assert.equal(redraw('high').holds.length, 1);
+  // A sentence that was not passed before is held as always.
+  assert.equal(
+    webCheckOutcome(
+      { pagesOpened: 2, findings: [{ ...finding, severity: 'medium' }], couldNotCheck: [] },
+      [],
+      { text, cleared: ['Another sentence.'] },
+    ).holds.length,
+    1,
+  );
+  // A sentence a finding names in part is not cleared; one that matches no sentence clears nothing.
+  const raised = (sentence: string) => ({
+    findings: [{ ...finding, sentence }],
+    couldNotCheck: [],
+  });
+  assert.deepEqual(clearedSentences(text, raised('opened in 1923')), [
+    'Twenty-six people were killed.',
+  ]);
+  assert.deepEqual(clearedSentences(text, raised('It opened in 1922.')), []);
+  // still_present must name a sentence of the text.
+  const prior = ['high: "Opened in 1922." wrong year'];
+  const answer = (sentence: string) =>
+    webCheckOutcome(
+      {
+        pagesOpened: 2,
+        findings: [],
+        couldNotCheck: [],
+        priorFindings: [{ number: 1, status: 'still_present', sentence, quote: '', url: '' }],
+      },
+      prior,
+      { text },
+    );
+  assert.equal(answer('It opened in 1923.').holds.length, 1);
+  assert.equal(answer('Opened in 1922.').usable, false);
 });

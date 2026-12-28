@@ -17,7 +17,7 @@ import {
   View,
   type ListRenderItemInfo,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import {
   Button,
@@ -30,6 +30,7 @@ import {
   screenScrollInsets,
   space,
   themeColors,
+  typeScale,
 } from '@/ui';
 import { useDebouncedValue } from '@/features/search/debounce';
 import { triggerLightImpact } from '@/lib/haptics';
@@ -349,8 +350,6 @@ const styles = StyleSheet.create({
   },
   heldLine: {
     color: LEDGER.ink,
-    fontSize: 16,
-    lineHeight: 24,
   },
   contentNote: {
     borderLeftWidth: 2,
@@ -404,7 +403,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: MIN_TOUCH_TARGET,
     color: LEDGER.ink,
-    fontSize: 15,
+    fontSize: typeScale.body.size,
   },
   clearBtn: {
     minWidth: MIN_TOUCH_TARGET,
@@ -433,8 +432,8 @@ const styles = StyleSheet.create({
   },
   handwrittenName: {
     color: LEDGER.ink,
-    fontSize: 21,
-    lineHeight: 28,
+    fontSize: typeScale.headline.size,
+    lineHeight: typeScale.headline.lineHeight,
   },
   metaText: {
     color: LEDGER.inkMuted,

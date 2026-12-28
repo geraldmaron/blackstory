@@ -5,6 +5,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
+import { CACHE_SCHEMA_VERSION, clearCache, createMemoryStore, runMigrations } from '@/data';
 import { __resetAppRuntimeForTests, type AppRuntime } from '@/runtime/create-app-runtime';
 
 import {
@@ -38,21 +39,26 @@ function ThemeProbe() {
 
 function makeFakeRuntime(initial?: string): {
   runtime: AppRuntime;
-  getMeta: jest.Mock<Promise<string | undefined>, [string]>;
-  setMeta: jest.Mock<Promise<void>, [string, string]>;
+  getUserState: jest.Mock<Promise<string | undefined>, [string]>;
+  setUserState: jest.Mock<Promise<void>, [string, string]>;
 } {
-  const meta = new Map<string, string>();
+  const userState = new Map<string, string>();
   if (initial !== undefined) {
-    meta.set(THEME_PREFERENCE_KEY, initial);
+    userState.set(THEME_PREFERENCE_KEY, initial);
   }
-  const getMeta = jest.fn(async (key: string) => meta.get(key));
-  const setMeta = jest.fn(async (key: string, value: string) => {
-    meta.set(key, value);
+  const getUserState = jest.fn(async (key: string) => userState.get(key));
+  const setUserState = jest.fn(async (key: string, value: string) => {
+    userState.set(key, value);
   });
   const runtime = {
-    store: { getMeta, setMeta },
+    store: {
+      getUserState,
+      setUserState,
+      getMeta: jest.fn(async () => undefined),
+      setMeta: jest.fn(async () => {}),
+    },
   } as unknown as AppRuntime;
-  return { runtime, getMeta, setMeta };
+  return { runtime, getUserState, setUserState };
 }
 
 describe('parseThemePreference & resolveThemePreference', () => {
@@ -81,8 +87,8 @@ describe('ThemePreferenceProvider', () => {
     jest.restoreAllMocks();
   });
 
-  it('hydrates a persisted preference from app runtime metadata', async () => {
-    const { runtime, getMeta } = makeFakeRuntime('light');
+  it('hydrates a persisted preference from app runtime user_state', async () => {
+    const { runtime, getUserState } = makeFakeRuntime('light');
     __resetAppRuntimeForTests(Promise.resolve(runtime));
 
     const { getByTestId } = await render(
@@ -96,11 +102,11 @@ describe('ThemePreferenceProvider', () => {
       expect(getByTestId('resolved').props.children).toBe('light');
       expect(getByTestId('theme-name').props.children).toBe('light');
     });
-    expect(getMeta).toHaveBeenCalledWith(THEME_PREFERENCE_KEY);
+    expect(getUserState).toHaveBeenCalledWith(THEME_PREFERENCE_KEY);
   });
 
-  it('updates useThemeName and persists changes via store.setMeta', async () => {
-    const { runtime, setMeta } = makeFakeRuntime();
+  it('updates useThemeName and persists changes via store.setUserState', async () => {
+    const { runtime, setUserState } = makeFakeRuntime();
     __resetAppRuntimeForTests(Promise.resolve(runtime));
 
     const { getByTestId } = await render(
@@ -116,7 +122,7 @@ describe('ThemePreferenceProvider', () => {
     expect(getByTestId('resolved').props.children).toBe('light');
     expect(getByTestId('theme-name').props.children).toBe('light');
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'light');
+      expect(setUserState).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'light');
     });
 
     await fireEvent.press(getByTestId('set-dark'));
@@ -124,13 +130,44 @@ describe('ThemePreferenceProvider', () => {
     expect(getByTestId('resolved').props.children).toBe('dark');
     expect(getByTestId('theme-name').props.children).toBe('dark');
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'dark');
+      expect(setUserState).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'dark');
     });
 
     await fireEvent.press(getByTestId('set-system'));
     expect(getByTestId('preference').props.children).toBe('system');
     await waitFor(() => {
-      expect(setMeta).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'system');
+      expect(setUserState).toHaveBeenCalledWith(THEME_PREFERENCE_KEY, 'system');
+    });
+  });
+
+  it('migrates legacy cache_meta theme preference and preserves it across schema bumps and clearCache()', async () => {
+    const store = createMemoryStore();
+    await runMigrations(store, CACHE_SCHEMA_VERSION);
+    await store.setMeta(THEME_PREFERENCE_KEY, 'light');
+
+    const first = await render(
+      <ThemePreferenceProvider store={store}>
+        <ThemeProbe />
+      </ThemePreferenceProvider>,
+    );
+
+    await waitFor(() => {
+      expect(first.getByTestId('preference').props.children).toBe('light');
+    });
+    expect(await store.getUserState(THEME_PREFERENCE_KEY)).toBe('light');
+    first.unmount();
+
+    await runMigrations(store, CACHE_SCHEMA_VERSION + 1);
+    await clearCache(store);
+
+    const second = await render(
+      <ThemePreferenceProvider store={store}>
+        <ThemeProbe />
+      </ThemePreferenceProvider>,
+    );
+
+    await waitFor(() => {
+      expect(second.getByTestId('preference').props.children).toBe('light');
     });
   });
 

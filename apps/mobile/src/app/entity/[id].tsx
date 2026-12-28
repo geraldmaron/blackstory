@@ -20,7 +20,7 @@
  */
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
 
 import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
@@ -57,8 +57,8 @@ export default function EntityDetailRoute() {
   const entityId = parseEntityId(id);
 
   useEditionStackBack({
-    fallbackHref: '/archive',
-    accessibilityHint: 'Returns to the Archive when there is no previous screen',
+    fallbackHref: '/',
+    accessibilityHint: 'Returns to Explore when there is no previous screen',
   });
 
   const [deps, setDeps] = useState<EntityDataDeps | undefined>(undefined);
@@ -192,8 +192,8 @@ export default function EntityDetailRoute() {
   ]);
 
   if (!entityId) {
-    // Unknown/malformed/unsafe id — safe-default fallback, never a raw render of the input.
-    return <Redirect href="/archive" />;
+    // Unknown/malformed/unsafe id: safe-default fallback, never a raw render of the input.
+    return <Redirect href="/" />;
   }
 
   return (

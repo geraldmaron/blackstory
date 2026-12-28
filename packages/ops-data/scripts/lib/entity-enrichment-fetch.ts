@@ -132,10 +132,13 @@ export function selectEvidenceForModel(
 
 /**
  * Whole stored pages, for checking a finished draft: a verbatim quote is good wherever it sits on
- * the page, and copied wording counts even when it falls outside the drafter's window.
+ * the page, and copied wording counts even when it falls outside the drafter's window. Same hosts
+ * as the drafter is shown: claim review keeps no copy of any other, so a citation to one is
+ * refused here instead of blocking the record a step later.
  */
 export function wholeEvidence(rows: readonly EvidenceRow[]): EnrichmentSubject['evidence'] {
   return rows
+    .filter((row) => !isWikipediaHost(row.source_url) && isCitableHost(row.source_url))
     .filter((row) => row.content_text !== null && row.content_text.length > 0)
     .map((row) => ({
       id: row.id,

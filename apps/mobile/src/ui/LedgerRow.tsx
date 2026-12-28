@@ -10,7 +10,7 @@ import {
   View,
   type GestureResponderEvent,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from './Text';
 import { Divider } from './Divider';
 import { linesForFontScale } from './large-type';
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingVertical: space['2'],
   },
   pressableCompact: {
-    paddingVertical: 7,
+    paddingVertical: space['2'],
   },
   row: {
     flexDirection: 'row',

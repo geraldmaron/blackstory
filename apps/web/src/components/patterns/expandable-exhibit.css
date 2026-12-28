@@ -4,11 +4,13 @@
 .ds-expand-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--ds-space-1);
-  min-height: 32px;
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
   border: var(--ds-border-width) solid var(--ds-border-control);
-  border-radius: 4px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-surface);
   color: var(--ds-ink);
   font-family: var(--ds-font-mono), monospace;
@@ -61,9 +63,23 @@
 
 .ds-expandable__overlay-btn {
   position: absolute;
-  top: var(--ds-space-2);
-  right: var(--ds-space-2);
+  top: var(--ds-space-3);
+  right: var(--ds-space-3);
   z-index: 5; /* local: expand button above exhibit surface inside .ds-expandable */
+}
+
+/* Inset cleanly inside ExhibitFrame padding and corner crop marks so the button never straddles
+   the top-right border of framed portraits or documentary figures. */
+.ds-expandable--overlay:has(.ds-exhibit__object) > .ds-expandable__overlay-btn {
+  top: var(--ds-space-4);
+  right: var(--ds-space-4);
+}
+
+/* When ExhibitFrame prints a top kind/date label above the photo box, clear the label row, grid
+   gap, and top-right crop-mark border so the button sits cleanly inside the image frame. */
+.ds-expandable--overlay:has(.ds-exhibit__label) > .ds-expandable__overlay-btn {
+  top: calc(var(--ds-space-10) + var(--ds-space-2));
+  right: var(--ds-space-4);
 }
 
 .ds-expandable__body {
@@ -187,7 +203,8 @@ html[data-exhibit-fullscreen='true'] main {
 
 @media (max-width: 48rem) {
   .ds-expand-btn {
-    min-height: 44px;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     padding: var(--ds-space-2) var(--ds-space-3);
   }
 

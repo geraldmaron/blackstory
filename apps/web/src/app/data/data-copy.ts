@@ -11,7 +11,7 @@ export const DATA_PAGE_DESCRIPTION =
   'Census counts of the Black population by decade, how class and conditions compared across race from the 1870s, and published wealth, housing, credit, justice, health, work, education and voting indicators. Every figure names the series behind it and shows the numbers.';
 
 export const DATA_INTRO = {
-  lede: 'Census counts from 1790 to 2020, then wealth, housing, justice, health, work, education and the vote as each source published them.',
+  lede: 'Two centuries of public records track two different trajectories at once. Where federal law broke open classrooms and the ballot box, Black Americans closed steep gaps in high school completion, voter turnout, and elected office within a generation. Where land, homeownership, family wealth, childbirth survival, and prison exposure compound across generations, wide racial gaps endured long after explicit discrimination left the statute books.',
 } as const;
 
 /** The sections in order. Each id is an anchor on the page and a deep link. */
@@ -28,7 +28,7 @@ export type DataPageSectionId = (typeof DATA_PAGE_SECTIONS)[number]['id'];
 export const DATA_SECTION_COPY = {
   counted: {
     title: 'Population, 1790 to 2020',
-    lede: 'Each census count of the Black population, its share of the country, and the change from 2010 to 2020.',
+    lede: 'From 757,208 Black residents in 1790 (92% enslaved under the Three-Fifths clause) to 41.1 million Black-alone residents in 2020, across Emancipation, the Great Migration out of the Jim Crow South, and recent return migration.',
   },
   lives: {
     title: 'Lives across the decades',
@@ -36,7 +36,7 @@ export const DATA_SECTION_COPY = {
   },
   gaps: {
     title: 'Measured gaps',
-    lede: 'Wealth, housing, justice, health, work, education and the vote, as each agency or scholarly source published them. These series don’t line up with the census decades. Each one keeps its own place and period.',
+    lede: 'What closed after legal barriers fell, and what held fast across family wealth, homeownership and mortgage denials, crack and prison sentencing, maternal and infant survival, work, schools, and the ballot. These series don’t line up with the census decades; each keeps the place, period, and category definitions its source published.',
   },
   reading: {
     title: 'How to read these figures',

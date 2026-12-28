@@ -4,7 +4,7 @@
 - **External ref**: MOB-020
 - **Status**: **draft advancing** — store copy drafted; live URLs verified (200); still blocked on store accounts
 - **Blocked by**: `repo-fsxq` human gates (`docs/mobile/release/store-account-checklist.md`)
-- **Updated**: 2026-12-22 — synced bundle IDs, live `blackstory.app` URLs, contacts, and optional foreground location disclosures
+- **Updated**: 2026-12-27 — synced bundle IDs, live `blackstory.app` URLs, unified `gerald@blackstory.app` contact, web handoff intake (`Data Not Collected`), Expo Updates / third-party image host disclosures, and current brand fonts
 
 Packet for TestFlight, Google Play closed/internal testing, and eventual store review. Replace every remaining `[PLACEHOLDER]` / `[OWNER]` before submission. No placeholder content may ship in store listings or review notes.
 
@@ -20,7 +20,7 @@ Packet for TestFlight, Google Play closed/internal testing, and eventual store r
 | Full description | **Draft:** BlackStory is a place-connected research archive. Explore documented people and places on a map, open the evidence behind each record, and follow citations to primary sources. People. Places. Evidence. Context. No accounts. No ads. Optional corrections go through moderated review — nothing changes publicly until it passes independent review. United States coverage at launch. |
 | Primary category (iOS) | **Draft:** Reference (secondary: Education) |
 | Primary category (Play) | **Draft:** Education (or Books & Reference if Play taxonomy prefers) |
-| Age rating (iOS) | **17+ / Mature** (historical violence, injustice — not child-directed) |
+| Age rating (iOS) | **13+** (aligned with App Store Connect `6793730696` — historical violence and injustice discussed in educational context, not child-directed) |
 | Content rating (Play) | **Draft intent:** IARC — flag violence / historical injustice themes; not child-directed. Owner completes questionnaire in Play Console. |
 | Territories at launch | United States only (MOB-001) |
 | Preview bundle ID | `app.blackstory.mobile.preview` |
@@ -37,7 +37,7 @@ Packet for TestFlight, Google Play closed/internal testing, and eventual store r
 | Support URL | `https://blackstory.app/support` | **Live** — returns HTTP 200 on production |
 | Privacy policy URL | `https://blackstory.app/privacy` | **Live** — returns HTTP 200 on production |
 | Marketing URL (optional) | `https://blackstory.app` | **Live** — returns HTTP 200 on production |
-| Contact email (store-facing) | `gerald@blackstory.app` / `support@blackstory.app` | Active |
+| Contact email (store-facing) | `gerald@blackstory.app` | Active |
 
 **Note**: Confirm store metadata points at `https://blackstory.app/support` and `https://blackstory.app/privacy` (both live HTTP 200) with data controller **Gerald Dagher**.
 
@@ -87,10 +87,10 @@ Derived from audited inventory: `apps/mobile/PRIVACY.md` (MOB-010). MOB-020 must
 |---|---|---|---|
 | Contact info | No | — | No accounts at launch |
 | Location | No* | — | *Optional foreground `"When In Use"` location (`expo-location`) for `"Near me"`; coordinates stay strictly in memory on-device and resolve place labels via OS geocoders (`CLGeocoder` / Android `Geocoder`). Never transmitted to BlackStory or stored on disk. Always/background/motion permissions are disabled (`false`). |
-| User content | No* | — | *Corrections submitted via API; treat as server-side intake, not on-device collection for label purposes — confirm with current Apple guidance |
+| User content | No | — | Support, corrections, and research leads open `blackstory.app` in an in-app browser rather than posting from the native binary (`NSPrivacyCollectedDataTypes: []`). |
 | Identifiers | No | — | No IDFA; no ad SDK |
 | Usage data | No | — | No analytics SDK |
-| Diagnostics | **Draft: No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. On-device `SecureStore` (recent searches/salt/receipt) and `SQLite` (bookmarks/cache) never leave the device. Basemap vector tiles/fonts request `tiles.openfreemap.org`. Confirm on first preview IPA Privacy Report. |
+| Diagnostics | **No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. On-device `SecureStore` (recent searches/salt/receipt) and `SQLite` (drop-protected `user_state` bookmarks/prefs + catalog cache) never leave the device. Network requests go to `api.blackstory.app`, OpenFreeMap (`tiles.openfreemap.org`), `u.expo.dev` (OTA bundle check, no user-identifying payload), and third-party public image hosts (Wikimedia Commons, Open Library, Internet Archive). Confirm on first preview IPA Privacy Report. |
 
 ### Data used to track you
 
@@ -110,9 +110,9 @@ Complete in Play Console using the same inventory as §4.
 
 | Question area | Draft answer | Verified |
 |---|---|---|
-| Collects or shares user data? | **Draft: No** for on-device collection; corrections are optional server intake via HTTPS (disclose accurately if Play treats form POST as collection) | No |
-| Data encrypted in transit? | Yes (HTTPS to `api.blackstory.app` and `tiles.openfreemap.org`) | Yes |
-| Users can request deletion? | **Draft:** Contact `support@blackstory.app`; correction content retained under moderated review policy until disposed | No |
+| Collects or shares user data? | **No** — read-only client; optional support, corrections, and research leads hand off to `blackstory.app` in an in-app browser rather than posting from the native binary | Yes |
+| Data encrypted in transit? | Yes (HTTPS to `api.blackstory.app`, `tiles.openfreemap.org`, `u.expo.dev`, and public archive image hosts) | Yes |
+| Users can request deletion? | Contact `gerald@blackstory.app`; app stores no server-side account data (local SQLite/SecureStore data clears on uninstall) | Yes |
 | Independent security review? | No | Yes |
 | Ads | No | Yes |
 | Location | Not collected by BlackStory (optional foreground-only `"When In Use"` on-device lookup via OS `Geocoder`; coordinates never sent to BlackStory) | Yes |
@@ -136,7 +136,7 @@ From `apps/mobile/PRIVACY.md` / `app.config.ts`:
 
 Reviewer note snippet:
 
-> BlackStory is a read-only historical reference app. No login. No ads. No tracking. Optional foreground "When In Use" location is used strictly on-device for "Near me" via the OS geocoder and is never sent to BlackStory servers; background and always-on location are disabled. Optional corrections submit to `https://api.blackstory.app` and receive an opaque receipt; nothing publishes without moderated review.
+> BlackStory is a read-only historical reference app. No login. No ads. No tracking. Optional foreground "When In Use" location is used strictly on-device for "Near me" via the OS geocoder and is never sent to BlackStory servers; background and always-on location are disabled. Optional corrections, research leads, and support links open `https://blackstory.app` in an in-app browser and never post from the native binary.
 
 ---
 
@@ -144,7 +144,7 @@ Reviewer note snippet:
 
 - [ ] Map tiles / PMTiles attribution text matches in-app credits (MOB-011).
 - [ ] Media rights: only publicly licensed or project-owned assets in screenshots and app.
-- [ ] Third-party fonts: Sora, Inter, Source Serif 4, IBM Plex Mono (SIL OFL / Apache — confirm license files in `brand/` / font packages before submit).
+- [ ] Third-party fonts: Outfit, Geist, Newsreader, Geist Mono, Caveat, Patrick Hand, Shadows Into Light (SIL OFL — bundled via `@expo-google-fonts/*` exact weight subpaths).
 
 ---
 
@@ -173,7 +173,7 @@ Reviewer note snippet:
 | Deep link | Open `blackstory://` allowlisted route (if enabled) | `[ ]` |
 | Offline | Airplane mode → graceful empty/error states | `[ ]` |
 
-**Feedback channel**: `support@blackstory.app` / `gerald@blackstory.app`
+**Feedback channel**: `gerald@blackstory.app`
 
 ### Google Play closed / internal testing
 
@@ -203,14 +203,14 @@ BlackStory is a U.S.-only historical reference reader. No user accounts, no ads,
 Demo account required: No (no login).
 
 Special instructions:
-- App reads public historical records from https://api.blackstory.app and map vector tiles/fonts from https://tiles.openfreemap.org.
+- App reads public historical records from https://api.blackstory.app, map vector tiles/fonts from https://tiles.openfreemap.org, public archival images from third-party hosts (Wikimedia Commons, Open Library, Internet Archive), and OTA JS update manifests from https://u.expo.dev (no user-identifying payload).
 - Optional "When In Use" foreground location ("Near me") stays strictly on-device using Apple/Google OS geocoders; coordinates are never sent to BlackStory.
-- Recent searches (SecureStore) and saved bookmarks/cache (SQLite) stay locally on-device.
-- Optional correction submission sends user-entered text to the submissions API; no account is created; reviewers may submit a test correction and discard.
+- Recent searches (SecureStore) and saved bookmarks/preferences/cache (SQLite) stay locally on-device.
+- Support, corrections, and research lead links open https://blackstory.app in an in-app browser; no account is created and no form data is submitted by the native app.
 - Support: https://blackstory.app/support (live HTTP 200).
 - Privacy: https://blackstory.app/privacy (live HTTP 200).
 
-Contact for review questions: Gerald Dagher, gerald@blackstory.app / support@blackstory.app.
+Contact for review questions: Gerald Dagher, gerald@blackstory.app.
 ```
 
 ---

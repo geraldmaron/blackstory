@@ -467,6 +467,16 @@ export function PresidentsReliefExhibit({
         </div>
       </div>
 
+      {!compact || isFullscreen ? (
+        <p className="bs-pstory__rubric-note" role="note">
+          <strong className="bs-pstory__rubric-label">
+            Documented-action rubric (not measured causal effect).
+          </strong>{' '}
+          Scores weigh documented official acts by legal durability across 12 areas, not measured
+          population-level causal outcomes.
+        </p>
+      ) : null}
+
       {/* Panoramic Living Architectural SVG Wall (All 45 Presidencies Visible Simultaneously) */}
       <div className="bs-pstory__wall-wrap">
         <svg
@@ -529,7 +539,7 @@ export function PresidentsReliefExhibit({
                 y={PAD_T - 10}
                 textAnchor="middle"
                 fill="var(--ds-ink-muted)"
-                fontSize="10"
+                fontSize="11"
                 fontFamily="var(--ds-font-mono), monospace"
                 letterSpacing="0.06em"
               >
@@ -554,7 +564,7 @@ export function PresidentsReliefExhibit({
             y={PAD_T + 14}
             textAnchor="end"
             fill="var(--ds-confidence-high-fg)"
-            fontSize="10"
+            fontSize="11"
             fontWeight="700"
             fontFamily="var(--ds-font-mono), monospace"
           >
@@ -565,7 +575,7 @@ export function PresidentsReliefExhibit({
             y={BASELINE_Y + 4}
             textAnchor="end"
             fill="var(--ds-ink-muted)"
-            fontSize="10"
+            fontSize="11"
             fontFamily="var(--ds-font-mono), monospace"
           >
             0
@@ -575,7 +585,7 @@ export function PresidentsReliefExhibit({
             y={BASELINE_Y + MAX_BAR_DOWN - 4}
             textAnchor="end"
             fill="var(--ds-error-fg)"
-            fontSize="10"
+            fontSize="11"
             fontWeight="700"
             fontFamily="var(--ds-font-mono), monospace"
           >
@@ -751,7 +761,7 @@ export function PresidentsReliefExhibit({
                     textAnchor={i === 0 ? 'start' : i === ordered.length - 1 ? 'end' : 'middle'}
                     fill={isSelected ? 'var(--ds-ink)' : 'var(--ds-ink-muted)'}
                     fontWeight={isSelected ? '700' : '500'}
-                    fontSize="10.5"
+                    fontSize="11"
                     fontFamily="var(--ds-font-sans), system-ui, sans-serif"
                   >
                     {landmark}

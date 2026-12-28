@@ -66,16 +66,16 @@ export function TermsSections() {
 
       <PageSection id="scope" title="BlackStory, and who runs it">
         <p className="ds-trust-copy">
-          This page covers BlackStory at <span className="ds-phrase-nowrap">blackstory.app</span>{' '}
-          and the archive it publishes. It is a plain notice, not a binding agreement. You are not
-          asked to accept it.
+          This page covers BlackStory at <span className="ds-phrase-nowrap">blackstory.app</span>,
+          the BlackStory mobile app (iOS and Android), and the archive they publish. It is a plain
+          notice, not a binding agreement. You are not asked to accept it.
         </p>
         <p className="ds-trust-copy">
           BlackStory is run by <strong>Gerald Dagher</strong>, an individual. There is no company
           behind it. Write to <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a> about
           anything on this page.
         </p>
-        <p className="ds-trust-meta">Last updated: September 2026</p>
+        <p className="ds-trust-meta">Last updated: December 2026</p>
       </PageSection>
 
       <PageSection id="what-this-is" title="What this is, and what it is not">

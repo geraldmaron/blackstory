@@ -1,14 +1,17 @@
 /**
- * Handbook tab screen (v2): fluid swipeable pocket deck + dynamic archive-backed checks +
- * Apple News-style discussion briefs.
+ * Handbook tab screen (v3): fluid swipeable pocket deck + P-04-safe archive checks +
+ * four-lane "Check the record" receipts with topic filters & 1-tap Copy Receipt +
+ * structured discussion briefs.
  *
  * Strictly honors PROTECTED-EXPERIENCES.md (P-01, P-02, P-04): zero scores, streaks, or
- * gamification; zero harm-adjacent or Memorial records; every card carries a real receipt.
+ * gamification; zero harm-adjacent, Memorial, or living-person records; every card carries
+ * an explicit primary source receipt and limits note.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -20,13 +23,14 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExploreMapSource } from '@/features/explore';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
+  Chip,
   EditorialSkeleton,
   Logo,
   MIN_TOUCH_TARGET,
@@ -38,7 +42,9 @@ import {
   radius,
   space,
   useConfidenceColors,
+  useLayoutSize,
   useScreenScrollInsets,
+  useStatusColors,
   useThemeColors,
 } from '@/ui';
 
@@ -48,31 +54,40 @@ import {
   DISCUSSION_BRIEFS,
   PLACE_CHECKS,
   RECORD_CHECKS,
+  RECORD_CHECK_TOPICS,
+  VERDICT_LANE_META,
   type DiscussionBrief,
   type HandbookFact,
+  type RecordCheckItem,
+  type RecordCheckTopicFilter,
+  type VerdictLane,
 } from './handbook-data';
 
 type ExerciseMode = 'timeline' | 'place' | 'record';
 
 const EXERCISE_MODES: readonly { readonly id: ExerciseMode; readonly label: string }[] = [
-  { id: 'timeline', label: 'Which came first?' },
+  { id: 'timeline', label: 'Timeline' },
   { id: 'place', label: 'Place it' },
-  { id: 'record', label: 'Check the record' },
+  { id: 'record', label: 'Check record' },
 ];
 
 export function HandbookScreen() {
   const theme = useThemeColors();
   const confidence = useConfidenceColors();
+  const status = useStatusColors();
   const insets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
   const { width: windowWidth } = useWindowDimensions();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const mapSource = useExploreMapSource();
 
   const readySource = mapSource.loadState.kind === 'ready' ? mapSource.source : undefined;
   const facts = useMemo(() => buildArchiveFacts(readySource), [readySource]);
   const timelineChecks = useMemo(() => buildLiveTimelineChecks(readySource), [readySource]);
 
-  const cardWidth = Math.max(280, windowWidth - space['4'] * 2);
+  const effectiveWidth = isTablet ? Math.min(windowWidth, 760) : windowWidth;
+  const cardWidth = Math.max(280, effectiveWidth - space['4'] * 2);
   const snapStride = cardWidth + space['3'];
 
   const [deckIndex, setDeckIndex] = useState(0);
@@ -81,19 +96,63 @@ export function HandbookScreen() {
   const [timelinePicked, setTimelinePicked] = useState<'A' | 'B' | null>(null);
   const [placeIndex, setPlaceIndex] = useState(0);
   const [placePicked, setPlacePicked] = useState<string | null>(null);
+  const [recordTopic, setRecordTopic] = useState<RecordCheckTopicFilter>('all');
   const [recordIndex, setRecordIndex] = useState(0);
   const [recordRevealed, setRecordRevealed] = useState(false);
+  const [recordBrowseOpen, setRecordBrowseOpen] = useState(false);
+  const [briefTopic, setBriefTopic] = useState<RecordCheckTopicFilter>('all');
+  const [briefsBrowseOpen, setBriefsBrowseOpen] = useState(false);
   const [activeBrief, setActiveBrief] = useState<DiscussionBrief | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    };
+  }, []);
+
+  const filteredRecordChecks = useMemo(
+    () =>
+      recordTopic === 'all'
+        ? RECORD_CHECKS
+        : RECORD_CHECKS.filter((item) => item.topic === recordTopic),
+    [recordTopic],
+  );
+
+  const filteredBriefs = useMemo(
+    () =>
+      briefTopic === 'all'
+        ? DISCUSSION_BRIEFS
+        : DISCUSSION_BRIEFS.filter((brief) => brief.topic === briefTopic),
+    [briefTopic],
+  );
 
   const currentTimeline = timelineChecks[timelineIndex % timelineChecks.length];
   const currentPlace = PLACE_CHECKS[placeIndex % PLACE_CHECKS.length];
-  const currentRecordCheck = RECORD_CHECKS[recordIndex % RECORD_CHECKS.length];
+  const safeRecordIndex =
+    filteredRecordChecks.length > 0 ? recordIndex % filteredRecordChecks.length : 0;
+  const currentRecordCheck = filteredRecordChecks[safeRecordIndex];
+
+  function verdictPalette(lane: VerdictLane) {
+    switch (lane) {
+      case 'confirmed':
+        return confidence.high;
+      case 'nuanced':
+        return status.warning;
+      case 'contradicted':
+        return status.dispute;
+      case 'unverified_myth':
+        return confidence.low;
+    }
+  }
 
   function flashStatus(msg: string) {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     setStatusMessage(msg);
-    setTimeout(() => {
+    statusTimerRef.current = setTimeout(() => {
       setStatusMessage((prev) => (prev === msg ? null : prev));
+      statusTimerRef.current = null;
     }, 2200);
   }
 
@@ -107,12 +166,23 @@ export function HandbookScreen() {
     }
   }
 
+  async function handleCopyReceipt(check: RecordCheckItem) {
+    triggerSuccessHaptic();
+    try {
+      await Clipboard.setStringAsync(check.shareReceipt);
+      flashStatus('Receipt copied for chat');
+    } catch {
+      await Share.share({ message: check.shareReceipt });
+    }
+  }
+
   async function handleShareBrief(brief: DiscussionBrief) {
     triggerLightImpact();
     const lines = [
       brief.title,
       `Key figure: ${brief.leadStat} (${brief.leadStatLabel}). Source: ${brief.statSource}.`,
       ...brief.points.map((point) => `- ${point}`),
+      `Where people talk past each other: ${brief.wherePeopleTalkPastEachOther}`,
     ].join('\n');
     try {
       await Share.share({ message: lines });
@@ -154,10 +224,10 @@ export function HandbookScreen() {
           </View>
         </View>
 
-        <Text variant="headline" isHeading style={styles.factHeadline} numberOfLines={3}>
+        <Text variant="headline" isHeading numberOfLines={4}>
           {item.headline}
         </Text>
-        <Text variant="bodySmall" colorRole="inkMuted" style={styles.factBody} numberOfLines={4}>
+        <Text variant="bodySmall" colorRole="inkMuted" style={styles.factBody} numberOfLines={6}>
           {item.body}
         </Text>
 
@@ -169,7 +239,7 @@ export function HandbookScreen() {
           <Text
             variant="caption"
             style={[styles.receiptText, { color: confidence.high.fg }]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {item.source}
           </Text>
@@ -225,6 +295,7 @@ export function HandbookScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
+          isTablet ? styles.tabletFrame : undefined,
           {
             paddingTop: insets.top + space['2'],
             paddingBottom: scrollInsets.paddingBottom + space['5'],
@@ -240,7 +311,7 @@ export function HandbookScreen() {
               <Logo variant="lockup" size={136} />
             </View>
             <Text variant="meta" colorRole="inkMuted" style={styles.headerSub}>
-              POCKET HANDBOOK · SWIPE FOR FACTS
+              POCKET HANDBOOK · RECEIPTS & RECORD
             </Text>
           </View>
           <UtilityHeaderButton testID="handbook-utility-button" />
@@ -297,7 +368,67 @@ export function HandbookScreen() {
           )}
         </View>
 
-        {/* 2. Self-paced Archive Checks (dynamically expanded from live catalog) */}
+        {/* Quiet Reference quick-link strip bridging Handbook to Law and Banned books */}
+        <View style={[styles.hPad, styles.referenceSection]} testID="handbook-reference-strip">
+          <Text variant="meta" colorRole="inkMuted" style={styles.referenceKicker}>
+            REFERENCE
+          </Text>
+          <View style={styles.referenceRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open Law statutes and rulings"
+              testID="handbook-reference-law"
+              onPress={() => {
+                triggerSelectionHaptic();
+                router.push('/law' as never);
+              }}
+              style={({ pressed }) => [
+                styles.referenceCard,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <NavIcon name="law" size={17} color={theme.accent} />
+              <View style={styles.referenceCopy}>
+                <Text variant="bodyEmphasis">Law</Text>
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  Statutes &amp; rulings
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={15} color={theme.inkMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open Banned books catalog"
+              testID="handbook-reference-books"
+              onPress={() => {
+                triggerSelectionHaptic();
+                router.push('/books' as never);
+              }}
+              style={({ pressed }) => [
+                styles.referenceCard,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <NavIcon name="books" size={17} color={theme.accent} />
+              <View style={styles.referenceCopy}>
+                <Text variant="bodyEmphasis">Banned books</Text>
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  Book challenges
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={15} color={theme.inkMuted} />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* 2. Self-paced Archive Checks & Receipts */}
         <View style={styles.hPad}>
           <View
             style={[
@@ -316,7 +447,7 @@ export function HandbookScreen() {
                   Quick checks
                 </Text>
                 <Text variant="caption" colorRole="inkMuted">
-                  Drawn from live archive records · zero scores, real receipts
+                  Primary sources and limits · zero scores, real receipts
                 </Text>
               </View>
             </View>
@@ -329,33 +460,18 @@ export function HandbookScreen() {
               {EXERCISE_MODES.map((mode) => {
                 const active = exerciseMode === mode.id;
                 return (
-                  <Pressable
+                  <Chip
                     key={mode.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
+                    label={
+                      mode.id === 'record' ? `${mode.label} (${RECORD_CHECKS.length})` : mode.label
+                    }
+                    selected={active}
+                    testID={`handbook-mode-${mode.id}`}
                     onPress={() => {
                       triggerSelectionHaptic();
                       setExerciseMode(mode.id);
                     }}
-                    testID={`handbook-mode-${mode.id}`}
-                    style={[
-                      styles.modePill,
-                      {
-                        backgroundColor: active ? theme.inverse : theme.surfaceSunken,
-                        borderColor: active ? theme.inverse : theme.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      variant="caption"
-                      style={{
-                        color: active ? theme.inverseInk : theme.inkMuted,
-                        fontWeight: active ? '600' : '500',
-                      }}
-                    >
-                      {mode.label}
-                    </Text>
-                  </Pressable>
+                  />
                 );
               })}
             </ScrollView>
@@ -539,91 +655,318 @@ export function HandbookScreen() {
               </View>
             ) : null}
 
-            {exerciseMode === 'record' && currentRecordCheck ? (
+            {exerciseMode === 'record' ? (
               <View style={styles.exerciseBody}>
-                <View
-                  style={[
-                    styles.clueBox,
-                    { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-                  ]}
+                {/* Topic filter rail for mid-conversation lookup */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.modeRow}
+                  testID="handbook-topic-rail"
                 >
-                  <Text variant="meta" colorRole="accent" style={styles.assumptionKicker}>
-                    COMMON ASSUMPTION
+                  {RECORD_CHECK_TOPICS.map((topic) => {
+                    const count =
+                      topic.id === 'all'
+                        ? RECORD_CHECKS.length
+                        : RECORD_CHECKS.filter((c) => c.topic === topic.id).length;
+                    return (
+                      <Chip
+                        key={topic.id}
+                        label={`${topic.label} (${count})`}
+                        selected={recordTopic === topic.id}
+                        testID={`handbook-topic-${topic.id}`}
+                        onPress={() => {
+                          triggerSelectionHaptic();
+                          setRecordTopic(topic.id);
+                          setRecordIndex(0);
+                          setRecordRevealed(false);
+                        }}
+                      />
+                    );
+                  })}
+                </ScrollView>
+
+                {/* Stepper + Browse List toggle */}
+                <View style={styles.recordToolbar}>
+                  <Text variant="meta" colorRole="inkMuted">
+                    {safeRecordIndex + 1} of {filteredRecordChecks.length} claims
                   </Text>
-                  <Text variant="bodyEmphasis">{currentRecordCheck.assumption}</Text>
+                  <View style={styles.recordToolbarActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Previous claim"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordIndex(
+                          (prev) =>
+                            (prev - 1 + filteredRecordChecks.length) % filteredRecordChecks.length,
+                        );
+                        setRecordRevealed(false);
+                      }}
+                      style={[
+                        styles.toolbarIconBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Ionicons name="chevron-back" size={16} color={theme.ink} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Next claim"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordIndex((prev) => (prev + 1) % filteredRecordChecks.length);
+                        setRecordRevealed(false);
+                      }}
+                      style={[
+                        styles.toolbarIconBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Ionicons name="chevron-forward" size={16} color={theme.ink} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      testID="handbook-record-view-toggle"
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setRecordBrowseOpen((prev) => !prev);
+                      }}
+                      style={[
+                        styles.toolbarTextBtn,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
+                        {recordBrowseOpen ? 'Card view' : 'List all'}
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
 
-                {!recordRevealed ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      triggerLightImpact();
-                      setRecordRevealed(true);
-                    }}
-                    testID="handbook-record-reveal-btn"
-                    style={[styles.primaryPillBtn, { backgroundColor: theme.accentGraphic }]}
-                  >
-                    <NavIcon name="evidence" size={16} color={theme.inverseInk} />
-                    <Text variant="bodyEmphasis" style={{ color: theme.inverseInk }}>
-                      Check the archive record
-                    </Text>
-                  </Pressable>
-                ) : (
-                  <View
-                    style={[
-                      styles.clueBox,
-                      { backgroundColor: confidence.high.bg, borderColor: confidence.high.border },
-                    ]}
-                    testID="handbook-record-reveal"
-                  >
-                    <Text variant="meta" style={{ color: confidence.high.fg }}>
-                      ON THE RECORD
-                    </Text>
-                    <Text variant="bodyEmphasis">{currentRecordCheck.verdict}</Text>
-                    <Text variant="caption" colorRole="inkMuted">
-                      {currentRecordCheck.detail}
-                    </Text>
-                    <View style={styles.revealFooter}>
-                      {currentRecordCheck.routeTarget ? (
+                {recordBrowseOpen ? (
+                  <View style={styles.browseList} testID="handbook-record-browse-list">
+                    {filteredRecordChecks.map((item, idx) => {
+                      const laneMeta = VERDICT_LANE_META[item.verdictLane];
+                      const palette = verdictPalette(item.verdictLane);
+                      return (
                         <Pressable
+                          key={item.id}
                           accessibilityRole="button"
+                          testID={`handbook-browse-item-${item.id}`}
                           onPress={() => {
                             triggerSelectionHaptic();
-                            router.push(currentRecordCheck.routeTarget as never);
+                            setRecordIndex(idx);
+                            setRecordRevealed(true);
+                            setRecordBrowseOpen(false);
                           }}
+                          style={[
+                            styles.browseRow,
+                            {
+                              backgroundColor: theme.surfaceRaised,
+                              borderColor: idx === safeRecordIndex ? theme.accent : theme.border,
+                            },
+                          ]}
                         >
-                          <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
-                            {currentRecordCheck.routeLabel ?? 'Inspect source'}
+                          <View
+                            style={[
+                              styles.lanePillInline,
+                              { backgroundColor: palette.bg, borderColor: palette.border },
+                            ]}
+                          >
+                            <Text variant="meta" style={{ color: palette.fg }}>
+                              {laneMeta.shortLabel.toUpperCase()}
+                            </Text>
+                          </View>
+                          <Text variant="bodySmall" numberOfLines={2}>
+                            {item.assumption}
                           </Text>
                         </Pressable>
-                      ) : (
-                        <Text variant="meta" colorRole="inkMuted" style={styles.revealSource}>
-                          {currentRecordCheck.source}
-                        </Text>
-                      )}
+                      );
+                    })}
+                  </View>
+                ) : currentRecordCheck ? (
+                  <View style={styles.exerciseBody}>
+                    <View
+                      style={[
+                        styles.clueBox,
+                        { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                      ]}
+                    >
+                      <Text variant="meta" colorRole="accent" style={styles.assumptionKicker}>
+                        COMMON ARGUMENT
+                      </Text>
+                      <Text variant="bodyEmphasis">{currentRecordCheck.assumption}</Text>
+                    </View>
+
+                    {!recordRevealed ? (
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => {
-                          triggerSelectionHaptic();
-                          setRecordIndex((prev) => (prev + 1) % RECORD_CHECKS.length);
-                          setRecordRevealed(false);
+                          triggerLightImpact();
+                          setRecordRevealed(true);
                         }}
-                        style={styles.nextLink}
+                        testID="handbook-record-reveal-btn"
+                        style={[styles.primaryPillBtn, { backgroundColor: theme.accentGraphic }]}
                       >
-                        <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
-                          Next check
+                        <NavIcon name="evidence" size={16} color={theme.inverseInk} />
+                        <Text variant="bodyEmphasis" style={{ color: theme.inverseInk }}>
+                          Check the archive record
                         </Text>
-                        <Ionicons name="arrow-forward" size={14} color={theme.accent} />
                       </Pressable>
-                    </View>
+                    ) : (
+                      (() => {
+                        const laneMeta = VERDICT_LANE_META[currentRecordCheck.verdictLane];
+                        const palette = verdictPalette(currentRecordCheck.verdictLane);
+                        return (
+                          <View
+                            style={[
+                              styles.clueBox,
+                              { backgroundColor: theme.surfaceRaised, borderColor: palette.border },
+                            ]}
+                            testID="handbook-record-reveal"
+                          >
+                            <View
+                              style={[
+                                styles.verdictBadge,
+                                { backgroundColor: palette.bg, borderColor: palette.border },
+                              ]}
+                              testID="handbook-record-verdict-lane"
+                            >
+                              <NavIcon name={laneMeta.icon} size={14} color={palette.fg} />
+                              <Text variant="meta" style={{ color: palette.fg }}>
+                                {laneMeta.label}
+                              </Text>
+                            </View>
+
+                            <Text variant="bodyEmphasis">{currentRecordCheck.verdict}</Text>
+                            <Text variant="bodySmall" colorRole="inkMuted">
+                              {currentRecordCheck.detail}
+                            </Text>
+
+                            <View
+                              style={[
+                                styles.limitsBox,
+                                {
+                                  backgroundColor: theme.surfaceSunken,
+                                  borderLeftColor: status.warning.border,
+                                },
+                              ]}
+                              testID="handbook-record-limits"
+                            >
+                              <Text variant="meta" style={{ color: status.warning.fg }}>
+                                WHAT THIS DOES NOT PROVE
+                              </Text>
+                              <Text variant="caption" colorRole="inkMuted">
+                                {currentRecordCheck.whatItDoesNotProve}
+                              </Text>
+                            </View>
+
+                            <View style={[styles.receiptRow, { borderTopColor: theme.border }]}>
+                              <Ionicons
+                                name="shield-checkmark"
+                                size={14}
+                                color={confidence.high.fg}
+                              />
+                              <Text
+                                variant="caption"
+                                style={[styles.receiptText, { color: confidence.high.fg }]}
+                              >
+                                {currentRecordCheck.source}
+                              </Text>
+                            </View>
+
+                            <View style={styles.factActions}>
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Copy sourced receipt for chat"
+                                testID="handbook-record-copy-btn"
+                                onPress={() => {
+                                  void handleCopyReceipt(currentRecordCheck);
+                                }}
+                                style={[
+                                  styles.actionButton,
+                                  {
+                                    backgroundColor: theme.surfaceSunken,
+                                    borderColor: theme.accent,
+                                  },
+                                ]}
+                              >
+                                <NavIcon name="share" size={15} color={theme.accent} />
+                                <Text
+                                  variant="caption"
+                                  colorRole="accent"
+                                  style={styles.actionLabel}
+                                >
+                                  Copy receipt
+                                </Text>
+                              </Pressable>
+
+                              {currentRecordCheck.routeTarget ? (
+                                <Pressable
+                                  accessibilityRole="button"
+                                  testID="handbook-record-deeplink-btn"
+                                  onPress={() => {
+                                    triggerSelectionHaptic();
+                                    router.push(currentRecordCheck.routeTarget as never);
+                                  }}
+                                  style={[
+                                    styles.actionButton,
+                                    {
+                                      backgroundColor: theme.surface,
+                                      borderColor: theme.borderControl,
+                                    },
+                                  ]}
+                                >
+                                  <NavIcon name="explore" size={15} color={theme.ink} />
+                                  <Text
+                                    variant="caption"
+                                    numberOfLines={1}
+                                    style={styles.actionLabel}
+                                  >
+                                    {currentRecordCheck.routeLabel ?? 'Inspect source'}
+                                  </Text>
+                                </Pressable>
+                              ) : null}
+                            </View>
+
+                            <View style={styles.revealFooter}>
+                              <Text variant="meta" colorRole="inkMuted" style={styles.revealSource}>
+                                Primary agency and statutory records
+                              </Text>
+                              <Pressable
+                                accessibilityRole="button"
+                                onPress={() => {
+                                  triggerSelectionHaptic();
+                                  setRecordIndex(
+                                    (prev) => (prev + 1) % filteredRecordChecks.length,
+                                  );
+                                  setRecordRevealed(false);
+                                }}
+                                style={styles.nextLink}
+                              >
+                                <Text
+                                  variant="caption"
+                                  colorRole="accent"
+                                  style={styles.actionLabel}
+                                >
+                                  Next check
+                                </Text>
+                                <Ionicons name="arrow-forward" size={14} color={theme.accent} />
+                              </Pressable>
+                            </View>
+                          </View>
+                        );
+                      })()
+                    )}
                   </View>
-                )}
+                ) : null}
               </View>
             ) : null}
           </View>
         </View>
 
-        {/* 3. Horizontal Apple News-style Pocket Discussion Briefs */}
+        {/* 3. Filterable Pocket Discussion Briefs (Cards or Vertical Topic Ledger) */}
         <View style={styles.briefsSection} testID="handbook-briefs-section">
           <View style={[styles.briefsHeader, styles.hPad]}>
             <View style={styles.briefsHeaderLeft}>
@@ -632,67 +975,148 @@ export function HandbookScreen() {
                 Discussion briefs
               </Text>
             </View>
-            <Text variant="meta" colorRole="inkMuted">
-              FOR THE TABLE
-            </Text>
+            <View style={styles.briefsHeaderRight}>
+              <Text variant="meta" colorRole="inkMuted">
+                {filteredBriefs.length} {filteredBriefs.length === 1 ? 'TOPIC' : 'TOPICS'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                testID="handbook-briefs-view-toggle"
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setBriefsBrowseOpen((prev) => !prev);
+                }}
+                style={[
+                  styles.toolbarTextBtn,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+              >
+                <Text variant="caption" colorRole="accent" style={styles.actionLabel}>
+                  {briefsBrowseOpen ? 'Cards' : 'List all'}
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.briefsRail}
+            contentContainerStyle={[styles.modeRow, styles.hPad]}
+            testID="handbook-briefs-topic-rail"
           >
-            {DISCUSSION_BRIEFS.map((brief) => (
-              <Pressable
-                key={brief.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Open discussion brief: ${brief.title}`}
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  setActiveBrief(brief);
-                }}
-                testID={`handbook-brief-${brief.id}`}
-                style={({ pressed }) => [
-                  styles.briefCard,
-                  {
-                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                    borderColor: theme.border,
-                  },
-                ]}
-              >
-                <NightClothStrip kind="law" height={3} />
-                <View style={styles.briefCardBody}>
-                  <View style={styles.cardTopRow}>
+            {RECORD_CHECK_TOPICS.map((topic) => {
+              const count =
+                topic.id === 'all'
+                  ? DISCUSSION_BRIEFS.length
+                  : DISCUSSION_BRIEFS.filter((b) => b.topic === topic.id).length;
+              return (
+                <Chip
+                  key={topic.id}
+                  label={`${topic.label} (${count})`}
+                  selected={briefTopic === topic.id}
+                  testID={`handbook-brief-topic-${topic.id}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setBriefTopic(topic.id);
+                  }}
+                />
+              );
+            })}
+          </ScrollView>
+
+          {briefsBrowseOpen ? (
+            <View style={[styles.browseList, styles.hPad]} testID="handbook-briefs-browse-list">
+              {filteredBriefs.map((brief) => (
+                <Pressable
+                  key={brief.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open discussion brief: ${brief.title}`}
+                  testID={`handbook-brief-list-${brief.id}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setActiveBrief(brief);
+                  }}
+                  style={({ pressed }) => [
+                    styles.briefListRow,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.briefListCopy}>
                     <View style={styles.kickerBadge}>
-                      <NavIcon name={brief.icon} size={15} color={theme.accent} />
-                      <Text variant="meta" colorRole="accent">
-                        {brief.tag}
+                      <NavIcon name={brief.icon} size={14} color={theme.accent} />
+                      <Text variant="meta" colorRole="accent" numberOfLines={1}>
+                        {brief.tag} · {brief.leadStat}
                       </Text>
                     </View>
-                    <Text variant="meta" colorRole="inkMuted">
-                      {brief.readTime}
+                    <Text variant="bodyEmphasis" numberOfLines={2}>
+                      {brief.title}
                     </Text>
                   </View>
-                  <Text variant="title" numberOfLines={2} style={styles.briefTitle}>
-                    {brief.title}
-                  </Text>
-                  <View style={[styles.briefStatRow, { backgroundColor: theme.surfaceSunken }]}>
-                    <Text variant="headline" colorRole="accent" style={styles.briefStatNum}>
-                      {brief.leadStat}
+                  <Ionicons name="chevron-forward" size={16} color={theme.inkMuted} />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.briefsRail}
+            >
+              {filteredBriefs.map((brief) => (
+                <Pressable
+                  key={brief.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open discussion brief: ${brief.title}`}
+                  onPress={() => {
+                    triggerSelectionHaptic();
+                    setActiveBrief(brief);
+                  }}
+                  testID={`handbook-brief-${brief.id}`}
+                  style={({ pressed }) => [
+                    styles.briefCard,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                >
+                  <NightClothStrip kind="law" height={3} />
+                  <View style={styles.briefCardBody}>
+                    <View style={styles.cardTopRow}>
+                      <View style={styles.kickerBadge}>
+                        <NavIcon name={brief.icon} size={15} color={theme.accent} />
+                        <Text variant="meta" colorRole="accent" numberOfLines={1}>
+                          {brief.tag}
+                        </Text>
+                      </View>
+                      <Text variant="meta" colorRole="inkMuted">
+                        {brief.readTime}
+                      </Text>
+                    </View>
+                    <Text variant="title" numberOfLines={2}>
+                      {brief.title}
                     </Text>
-                    <Text
-                      variant="caption"
-                      colorRole="inkMuted"
-                      numberOfLines={2}
-                      style={styles.briefStatLabel}
-                    >
-                      {brief.leadStatLabel}
-                    </Text>
+                    <View style={[styles.briefStatRow, { backgroundColor: theme.surfaceSunken }]}>
+                      <Text variant="headline" colorRole="accent">
+                        {brief.leadStat}
+                      </Text>
+                      <Text
+                        variant="caption"
+                        colorRole="inkMuted"
+                        numberOfLines={2}
+                        style={styles.briefStatLabel}
+                      >
+                        {brief.leadStatLabel}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
         </View>
       </ScrollView>
 
@@ -700,7 +1124,7 @@ export function HandbookScreen() {
       <Modal
         visible={activeBrief !== null}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
         onRequestClose={() => setActiveBrief(null)}
       >
         {activeBrief ? (
@@ -724,8 +1148,13 @@ export function HandbookScreen() {
                 <Ionicons name="close" size={18} color={theme.ink} />
               </Pressable>
             </View>
-            <ScrollView contentContainerStyle={styles.modalScroll}>
-              <Text variant="display" isHeading style={styles.modalTitle}>
+            <ScrollView
+              contentContainerStyle={[
+                styles.modalScroll,
+                isTablet ? styles.tabletFrame : undefined,
+              ]}
+            >
+              <Text variant="headline" isHeading>
                 {activeBrief.title}
               </Text>
               <View
@@ -760,6 +1189,24 @@ export function HandbookScreen() {
                 ))}
               </View>
 
+              <View
+                style={[
+                  styles.limitsBox,
+                  {
+                    backgroundColor: theme.surfaceSunken,
+                    borderLeftColor: status.warning.border,
+                  },
+                ]}
+                testID="handbook-brief-seams"
+              >
+                <Text variant="meta" style={{ color: status.warning.fg }}>
+                  WHERE PEOPLE TALK PAST EACH OTHER
+                </Text>
+                <Text variant="bodySmall" colorRole="inkMuted">
+                  {activeBrief.wherePeopleTalkPastEachOther}
+                </Text>
+              </View>
+
               <View style={styles.modalSection}>
                 <Text variant="meta" colorRole="accent">
                   QUESTIONS FOR DISCUSSION
@@ -790,11 +1237,11 @@ export function HandbookScreen() {
                     Share brief with sources
                   </Text>
                 </Pressable>
-                {activeBrief.relatedDataRoute ? (
+                {activeBrief.relatedRoute || activeBrief.relatedDataRoute ? (
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
-                      const target = activeBrief.relatedDataRoute!;
+                      const target = (activeBrief.relatedRoute ?? activeBrief.relatedDataRoute)!;
                       setActiveBrief(null);
                       router.push(target as never);
                     }}
@@ -804,7 +1251,9 @@ export function HandbookScreen() {
                     ]}
                   >
                     <NavIcon name="data" size={16} color={theme.ink} />
-                    <Text variant="bodySmall">Open full Data series</Text>
+                    <Text variant="bodySmall">
+                      {activeBrief.relatedRouteLabel ?? 'Open full Data series'}
+                    </Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -820,8 +1269,38 @@ const styles = StyleSheet.create({
   scroll: {
     gap: space['5'],
   },
+  tabletFrame: {
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   hPad: {
     paddingHorizontal: space['4'],
+  },
+  referenceSection: {
+    gap: space['2'],
+  },
+  referenceKicker: {
+    letterSpacing: 1.1,
+  },
+  referenceRow: {
+    flexDirection: 'row',
+    gap: space['2'],
+  },
+  referenceCard: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET + space['2'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  referenceCopy: {
+    flex: 1,
+    gap: 1,
   },
   header: {
     flexDirection: 'row',
@@ -862,12 +1341,12 @@ const styles = StyleSheet.create({
     gap: space['3'],
   },
   deckCard: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
   card: {
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -890,10 +1369,6 @@ const styles = StyleSheet.create({
   kickerText: {
     flexShrink: 1,
     letterSpacing: 0.7,
-  },
-  factHeadline: {
-    fontSize: 19,
-    lineHeight: 25,
   },
   factBody: {
     lineHeight: 20,
@@ -947,16 +1422,68 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space['2'],
   },
-  modePill: {
-    minHeight: 36,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.full,
+  exerciseBody: {
+    gap: space['2'],
+  },
+  recordToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  recordToolbarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  toolbarIconBtn: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  exerciseBody: {
+  toolbarTextBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  browseList: {
     gap: space['2'],
+  },
+  browseRow: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  lanePillInline: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: space['2'],
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  verdictBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+    paddingHorizontal: space['2'],
+    paddingVertical: space['1'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  limitsBox: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderLeftWidth: 3,
+    gap: space['1'],
   },
   choiceCard: {
     flexDirection: 'row',
@@ -1019,8 +1546,8 @@ const styles = StyleSheet.create({
   nextLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    minHeight: 32,
+    gap: space['1'],
+    minHeight: MIN_TOUCH_TARGET,
   },
   primaryPillBtn: {
     minHeight: MIN_TOUCH_TARGET,
@@ -1038,10 +1565,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space['2'],
   },
   briefsHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space['1'],
+  },
+  briefsHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
+  briefListRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    padding: space['3'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  briefListCopy: {
+    flex: 1,
     gap: space['1'],
   },
   briefsRail: {
@@ -1050,7 +1596,7 @@ const styles = StyleSheet.create({
   },
   briefCard: {
     width: 288,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
@@ -1058,18 +1604,10 @@ const styles = StyleSheet.create({
     padding: space['4'],
     gap: space['3'],
   },
-  briefTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-  },
   briefStatRow: {
     borderRadius: radius.sm,
     padding: space['3'],
     gap: space['1'],
-  },
-  briefStatNum: {
-    fontSize: 22,
-    lineHeight: 26,
   },
   briefStatLabel: {
     lineHeight: 17,
@@ -1098,13 +1636,9 @@ const styles = StyleSheet.create({
     gap: space['4'],
     paddingBottom: space['10'],
   },
-  modalTitle: {
-    fontSize: 24,
-    lineHeight: 30,
-  },
   modalStatCard: {
     padding: space['4'],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     gap: space['2'],
   },

@@ -12,18 +12,16 @@
           "NOT /locate/api/*",
           "/explore",
           "/search",
-          "/learn",
-          "/more",
           "/archive",
           "/records",
+          "/handbook",
+          "/exhibits",
           "/data",
           "/entity/*",
           "/history",
           "/history/*",
           "/stories",
           "/stories/*",
-          "/myths",
-          "/myths/*",
           "/law",
           "/law/*",
           "/books",
@@ -36,15 +34,13 @@
           "/methodology",
           "/about",
           "/errata",
-          "/facts",
-          "/facts/*",
           "/faq",
           "/privacy",
           "/terms",
           "/support",
           "/submit",
           "/corrections",
-          "/corrections/*"
+          "/corrections/submit"
         ]
       }
     ]

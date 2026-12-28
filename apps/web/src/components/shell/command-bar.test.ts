@@ -9,18 +9,23 @@ import { NAV_SECTIONS, navSectionFor } from '../../lib/nav/destination-registry'
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), 'utf8');
 
-test('the shared menu sections are Archive, Reading, Memorial and About, in that order, from the registry', () => {
+test('the shared menu sections are the four pillars plus quiet standalone Memorial, in order, with no About in header', () => {
   assert.deepEqual(
     NAV_SECTIONS.map((tab) => tab.label),
-    ['Archive', 'Reading', 'Memorial', 'About'],
+    ['Explore', 'Reference', 'Data', 'Read', 'Memorial'],
   );
   assert.deepEqual(
     NAV_SECTIONS.map((tab) => tab.href),
-    ['/archive', '/stories', '/memorial', '/about'],
+    ['/archive', '/law', '/data', '/stories', '/memorial'],
+  );
+  assert.equal(
+    NAV_SECTIONS.some((tab) => tab.href === '/about'),
+    false,
+    'About belongs in Footer and PhoneMenuSheet, not top desktop header',
   );
 });
 
-test('a record, near, law, books, and data belong to Archive; presidents to Reading; trust and contact to About', () => {
+test('routes resolve to Explore, Reference, Data, Read, or Memorial; trust and policy leave top pillars unhighlighted', () => {
   const currentTabFor = (path: string) => navSectionFor(path)?.href ?? null;
   assert.equal(currentTabFor('/'), null);
   assert.equal(currentTabFor('/near'), '/archive');
@@ -28,32 +33,42 @@ test('a record, near, law, books, and data belong to Archive; presidents to Read
   assert.equal(currentTabFor('/entity/abc'), '/archive');
   assert.equal(currentTabFor('/place/abc'), '/archive');
   assert.equal(currentTabFor('/invention/abc'), '/archive');
-  assert.equal(currentTabFor('/law'), '/archive');
-  assert.equal(currentTabFor('/law/fair-housing-act-1968'), '/archive');
-  assert.equal(currentTabFor('/books/beloved'), '/archive');
-  assert.equal(currentTabFor('/lives'), '/archive');
-  assert.equal(currentTabFor('/data/D-09'), '/archive');
-  assert.equal(currentTabFor('/lives/explorer'), '/archive');
+  assert.equal(currentTabFor('/law'), '/law');
+  assert.equal(currentTabFor('/law/fair-housing-act-1968'), '/law');
+  assert.equal(currentTabFor('/books'), '/law');
+  assert.equal(currentTabFor('/books/beloved'), '/law');
+  assert.equal(currentTabFor('/data'), '/data');
+  assert.equal(currentTabFor('/data/D-09'), '/data');
+  assert.equal(currentTabFor('/presidents'), '/data');
+  assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/data');
+  assert.equal(currentTabFor('/lives'), '/data');
+  assert.equal(currentTabFor('/lives/explorer'), '/data');
+  assert.equal(currentTabFor('/stories'), '/stories');
   assert.equal(currentTabFor('/stories/the-count'), '/stories');
-  assert.equal(currentTabFor('/presidents'), '/stories');
-  assert.equal(currentTabFor('/presidents/abraham-lincoln'), '/stories');
-  assert.equal(currentTabFor('/stories/x'), '/stories');
-  assert.equal(currentTabFor('/about'), '/about');
-  assert.equal(currentTabFor('/faq'), '/about');
-  assert.equal(currentTabFor('/methodology'), '/about');
-  assert.equal(currentTabFor('/support'), '/about');
+  assert.equal(currentTabFor('/authors/neo'), '/stories');
   assert.equal(currentTabFor('/memorial'), '/memorial');
+  assert.equal(currentTabFor('/about'), null);
+  assert.equal(currentTabFor('/faq'), null);
+  assert.equal(currentTabFor('/methodology'), null);
+  assert.equal(currentTabFor('/support'), null);
   assert.equal(currentTabFor('/privacy'), null);
 });
 
-test('the menu and the sheet read the registry, not literal hrefs', () => {
+test('the menu and the sheet read the registry, not literal hrefs, and CommandBar omits duplicate Contact', () => {
   assert.match(read('PrimaryMenu.tsx'), /NAV_SECTIONS/);
   assert.match(read('PhoneMenuSheet.tsx'), /NAV_SECTIONS/);
+  assert.match(read('PhoneMenuSheet.tsx'), /phoneSupportingColumns/);
+  assert.match(read('PhoneMenuSheet.tsx'), /policyLinks/);
+  assert.doesNotMatch(
+    read('CommandBar.tsx'),
+    /ds-bar__contact|href="\/support"/,
+    'Support/Contact lives in Footer and PhoneMenuSheet, not duplicated in CommandBar tools',
+  );
   for (const file of ['CommandBar.tsx', 'PrimaryMenu.tsx', 'PhoneMenuSheet.tsx']) {
-    // A literal axis href is a second registry waiting to drift from the first.
+    // A literal destination href is a second registry waiting to drift from the first.
     assert.doesNotMatch(
       read(file),
-      /href="\/(?:archive|explore|records|stories|data|memorial|about)"/,
+      /href="\/(?:archive|explore|records|stories|data|law|books|presidents|lives|memorial|about|support|corrections|submit|privacy|terms)"/,
     );
   }
 });

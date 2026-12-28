@@ -10,7 +10,7 @@
  * primary-sourced rows without bulky 12-tile grids.
  */
 import React, { useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -33,6 +33,7 @@ import {
   useThemeColors,
 } from '@/ui';
 import { triggerSelectionHaptic } from '@/lib/haptics';
+import { PresidentFiscalLedgerSection } from './PresidentFiscalLedgerSection';
 import {
   PRESIDENTIAL_CHROME_ICONS,
   PRESIDENTIAL_VECTOR_ICONS,
@@ -196,6 +197,14 @@ export function PresidentDetailScorecard({
           </View>
         </View>
       </View>
+
+      <Text variant="caption" colorRole="inkMuted" testID="detail-scorecard-rubric-note">
+        <Text variant="caption" colorRole="ink" style={styles.boldText}>
+          Documented-action rubric (not measured causal effect).
+        </Text>{' '}
+        Scores weigh documented official acts by legal durability across era-applicable areas, not
+        measured population-level causal outcomes.
+      </Text>
 
       <Segmented<ScoringLens>
         options={[
@@ -403,6 +412,8 @@ export function PresidentDetailScorecard({
           ) : null}
         </View>
       ) : null}
+
+      <PresidentFiscalLedgerSection slug={slug} title={title} testIDPrefix="detail-fiscal" />
     </View>
   );
 }
@@ -422,7 +433,7 @@ const styles = StyleSheet.create({
   },
   headerCol: {
     flex: 1,
-    gap: 3,
+    gap: space['1'],
   },
   kicker: {
     letterSpacing: 0.7,
@@ -431,7 +442,7 @@ const styles = StyleSheet.create({
   scoreReadout: {
     minWidth: 82,
     alignItems: 'flex-end',
-    gap: 3,
+    gap: space['1'],
   },
   scoreNum: {
     fontVariant: ['tabular-nums'],
@@ -448,7 +459,7 @@ const styles = StyleSheet.create({
   splitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: space['1'],
   },
   tabular: {
     fontVariant: ['tabular-nums'],
@@ -485,7 +496,7 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   filterPill: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,

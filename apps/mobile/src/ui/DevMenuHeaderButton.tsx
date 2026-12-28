@@ -2,7 +2,7 @@
  * Dev-only header affordance for the Expo developer menu. Sits in the masthead
  * trailing slot so the native floating dev FAB does not overlap browse content.
  */
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { radius, useThemeColors } from './tokens';

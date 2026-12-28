@@ -11,8 +11,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { parseRecordsQuery, recordsHref } from '../../lib/records/build-records-index';
-import { DISCOVERY_SEEDS, legacyRecordsHref } from '../../lib/records/records-query';
-import { ARCHIVE_REDIRECTS_ENABLED } from '../../lib/redirects/archive-redirects.mjs';
+import { DISCOVERY_SEEDS } from '../../lib/records/records-query';
 import { RecordsIndexPage } from '../records/RecordsIndex';
 import { SeedInAddress } from '../records/SeedInAddress';
 import { loadRecordsIndex, recordsQueryCacheKey } from '../records/load-records-index';
@@ -49,17 +48,12 @@ function seededParams(params: ArchiveParams): ArchiveParams {
 /**
  * The canonical is self-referential and carries the narrowing, because a filtered page is a
  * distinct, useful set. `prev`/`next` are emitted as real link relations alongside the anchors
- * in the body. With the 4b redirects switched off, the canonical is the same set at its 4a
- * address (`/records`), so the old family is the one search engines are told to keep.
+ * in the body.
  */
 export async function listMetadata(params: ArchiveParams): Promise<Metadata> {
-  const { model, query } = await loadRecordsIndex(recordsQueryCacheKey(seededParams(params)));
+  const { model } = await loadRecordsIndex(recordsQueryCacheKey(seededParams(params)));
   const absolute = (path: string): string => new URL(path, SITE_URL).toString();
-  const canonical = absolute(
-    ARCHIVE_REDIRECTS_ENABLED
-      ? model.canonicalPath
-      : legacyRecordsHref({ ...query, page: model.page, seed: '', selected: '', place: '' }),
-  );
+  const canonical = absolute(model.canonicalPath);
   // An unresolved collection or unreadable range is an explicit error state, never indexable.
   if (model.notice !== undefined) {
     return {

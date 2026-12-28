@@ -181,7 +181,7 @@ input[type='search']::-webkit-search-cancel-button {
  * important: it is an accessibility floor, not a style preference, and nothing should win
  * against it.
  */
-@media (max-width: 559px) {
+@media (max-width: 40rem) {
   input[type='text'],
   input[type='search'],
   input[type='email'],
@@ -192,6 +192,6 @@ input[type='search']::-webkit-search-cancel-button {
   input:not([type]),
   select,
   textarea {
-    font-size: 16px !important;
+    font-size: max(16px, var(--ds-text-body)) !important;
   }
 }

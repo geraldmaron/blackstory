@@ -139,9 +139,11 @@ function main() {
     try {
       const exploreSource = readFileSync(explorePages[0], 'utf8');
       assertDynamicAfterImports(exploreSource, relativeAppPath(explorePages[0]));
-      // The map is the night stage behind the Archive; the old map address opens the list.
-      if (!/redirect\(recordsHref\(/.test(exploreSource)) {
-        errors.push(`${relativeAppPath(explorePages[0])}: must open the archive's list`);
+      // The map is the night stage behind the Archive; the retired map address 308s to it.
+      if (!/permanentRedirect\(['"]\/archive#map['"]\)/.test(exploreSource)) {
+        errors.push(
+          `${relativeAppPath(explorePages[0])}: must permanently redirect to /archive#map`,
+        );
       }
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));

@@ -12,14 +12,13 @@ export type PrecisionMark = 'dot' | 'ring' | 'none';
 
 export const PRECISION_PLATE_ASPECT_RATIO = 640 / 352;
 
-const DOT_PRECISIONS = new Set(['exact', 'site', 'address', 'building', 'institution', 'campus']);
+const DOT_PRECISIONS = new Set(['exact', 'site', 'address', 'building', 'institution']);
 
 const RING_PRECISIONS = new Set([
+  'campus',
   'neighborhood',
   'city',
   'locality',
-  'county',
-  'region',
   'corridor',
   'district',
 ]);
@@ -99,7 +98,7 @@ export function PrecisionPlate({
               {label}
             </Text>
           ) : null}
-          <Text variant="caption" colorRole="inkMuted" style={styles.compactCaption}>
+          <Text variant="caption" colorRole="inkMuted">
             {honestyLine}
           </Text>
         </View>
@@ -145,7 +144,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
     paddingHorizontal: space['2'],
-    paddingVertical: 6,
+    paddingVertical: space['2'],
     gap: space['2'],
   },
   compactPlate: {
@@ -162,9 +161,5 @@ const styles = StyleSheet.create({
   compactLabel: {
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-  },
-  compactCaption: {
-    fontSize: 11.5,
-    lineHeight: 15.5,
   },
 });

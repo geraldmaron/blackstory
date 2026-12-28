@@ -45,7 +45,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -92,7 +93,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -169,6 +171,24 @@
   font-size: var(--ds-text-micro);
   color: var(--ds-ink-muted);
   white-space: nowrap;
+}
+
+.bs-pstory__rubric-note {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-border);
+  border-left: 2px solid var(--ds-accent);
+  border-radius: 0;
+  background: var(--ds-surface-sunken);
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-sans), system-ui, sans-serif;
+  font-size: var(--ds-text-caption);
+  line-height: 1.5;
+}
+
+.bs-pstory__rubric-label {
+  color: var(--ds-ink);
+  font-weight: 600;
 }
 
 /* Panoramic Living SVG Exhibition Wall */
@@ -332,7 +352,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -548,8 +569,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--ds-space-1);
-  min-height: 32px;
-  padding: var(--ds-space-1) var(--ds-space-2);
+  min-height: 2.75rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
   border: 1px solid var(--ds-border-control);
   border-radius: var(--ds-radius-sm);
   background: var(--ds-surface);
@@ -768,12 +789,243 @@
   color: var(--ds-accent);
 }
 
+.bs-pstory__chapter-btn:focus-visible,
+.bs-pstory__glide-btn:focus-visible,
+.bs-pstory__domain-chip:focus-visible,
+.bs-pstory__step-btn:focus-visible,
+.bs-pstory__nav-btn:focus-visible,
+.bs-pstory__act-card:focus-visible,
+.bs-pres-funding__card-link:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+  outline-offset: var(--ds-focus-offset);
+}
+
+/* President Inspector Drawer act-to-prose separation */
+.bs-pres-inspector .bs-pres-drawer__act,
+.bs-pres-drawer__item .bs-pres-drawer__act {
+  margin-bottom: var(--ds-space-3);
+}
+
+/* Advances vs. Harms Scatter Plot responsive SVG & collision-avoidance helpers */
+.bs-pres-plot .bs-pres-plot__svg--scatter {
+  min-width: 0;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.bs-pres-plot__leader {
+  stroke: var(--bs-folio-rule-strong);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.bs-pres-plot__label-bg {
+  fill: var(--bs-folio-surface);
+  stroke: var(--bs-folio-rule-strong);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* Funding Ledger stacked mobile cards (hidden >= 48rem; replaces sticky table < 48rem) */
+.bs-pres-funding__cards {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .bs-pstory__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bs-pstory__chapters,
+  .bs-pstory__domain-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: var(--ds-space-2);
+    width: 100%;
+    min-width: 0;
+    padding-right: var(--ds-space-6);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      black 0%,
+      black calc(100% - 2rem),
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, black 0%, black calc(100% - 2rem), transparent 100%);
+  }
+
+  .bs-pstory__chapters::-webkit-scrollbar,
+  .bs-pstory__domain-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bs-pstory__chapter-btn,
+  .bs-pstory__domain-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+  }
+
+  .bs-pstory__step-btn {
+    min-height: 2.75rem;
+    padding: var(--ds-space-1) var(--ds-space-3);
+  }
+
+  .bs-pres-inspector .bs-pres-inspector__icon-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .bs-pres-inspector .bs-pres-inspector__lens-toggle {
+    min-height: 2.75rem;
+  }
+
+  .bs-pres-plot .bs-pres-plot__svg--scatter .bs-pres-plot__axis-text,
+  .bs-pres-plot .bs-pres-plot__svg--scatter .bs-pres-plot__axis-title,
+  .bs-pres-plot .bs-pres-plot__svg--scatter .bs-pres-plot__era-label,
+  .bs-pres-plot .bs-pres-plot__svg--scatter .bs-pres-plot__point-label {
+    font-size: var(--ds-text-caption);
+  }
+
+  .bs-pres-funding .bs-pres-funding__table-wrap {
+    display: none;
+  }
+
+  .bs-pres-funding__cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  .bs-pres-funding__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--ds-border-control);
+    background: var(--ds-surface-raised);
+    color: var(--ds-ink);
+  }
+
+  .bs-pres-funding__card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+    padding-bottom: var(--ds-space-2);
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  .bs-pres-funding__card-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--ds-font-display), system-ui, sans-serif;
+    font-size: var(--ds-text-subtitle);
+    font-weight: 700;
+    color: var(--ds-ink);
+    text-decoration: none;
+  }
+
+  .bs-pres-funding__card-link:hover {
+    color: var(--ds-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .bs-pres-funding__card-span {
+    font-family: var(--ds-font-mono), monospace;
+    font-size: var(--ds-text-micro);
+    color: var(--ds-ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .bs-pres-funding__card-primary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface-sunken);
+  }
+
+  .bs-pres-funding__card-kicker {
+    font-family: var(--ds-font-mono), monospace;
+    font-size: var(--ds-text-micro);
+    font-weight: 600;
+    color: var(--ds-ink-muted);
+  }
+
+  .bs-pres-funding__card-primary .bs-pres-funding__bar {
+    max-width: 100%;
+  }
+
+  .bs-pres-funding__card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-2);
+    margin: 0;
+  }
+
+  .bs-pres-funding__card-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface);
+  }
+
+  .bs-pres-funding__card-metric dt {
+    font-family: var(--ds-font-mono), monospace;
+    font-size: var(--ds-text-micro);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ds-ink-muted);
+  }
+
+  .bs-pres-funding__card-metric dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .bs-pres-funding__card-note {
+    margin: 0;
+    padding-top: var(--ds-space-2);
+    border-top: 1px solid var(--ds-border);
+    font-family: var(--ds-font-sans), system-ui, sans-serif;
+    font-size: var(--ds-text-caption);
+    line-height: 1.5;
+    color: var(--ds-ink-muted);
+    overflow-wrap: break-word;
+  }
+}
+
 @media (max-width: 640px) {
   .bs-pstory {
     padding: var(--ds-space-3);
   }
 
   .bs-pstory__acts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-pres-funding .bs-pres-funding__head {
+    padding: var(--ds-space-4);
+  }
+
+  .bs-pres-funding .bs-pres-funding__regimes .bs-pres-eras-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

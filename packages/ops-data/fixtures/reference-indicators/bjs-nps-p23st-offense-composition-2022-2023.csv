@@ -1,0 +1,19 @@
+# Source: Bureau of Justice Statistics (BJS), Prisoners in 2023 - Statistical Tables (NCJ 310197),
+# Table 17 (p23stt17.csv, state sentenced prisoners by most serious offense, Dec. 31, 2022) and
+# Table 20 (p23stt20.csv, federal sentenced prisoners by most serious offense, Sept. 30, 2023).
+# Archive URL: https://bjs.ojp.gov/document/p23st.zip
+# Fetched 2026-12-26; SHA-256 8c34e9d02069d6824544963ad31ce28b5404d3c58816e7f1fded240ccfc5ceac
+# White and Black exclude persons of Hispanic origin. Published percentages only; nothing computed.
+jurisdiction,reference_date,offense_category,all_pct,white_nh_pct,black_nh_pct,hispanic_pct
+state,2022-12-31,Violent,62.3,54.0,67.7,70.9
+state,2022-12-31,Property,12.6,17.1,9.9,8.5
+state,2022-12-31,Drug,12.6,16.0,10.1,9.9
+state,2022-12-31,Drug - Possession,3.6,5.5,2.4,2.9
+state,2022-12-31,Drug - Other,9.0,10.5,7.7,7.0
+state,2022-12-31,Public order,11.8,12.0,11.9,10.3
+federal,2023-09-30,Violent,7.6,6.3,8.8,3.3
+federal,2023-09-30,Property,3.5,4.6,3.7,1.7
+federal,2023-09-30,Drug,45.2,40.6,39.7,59.1
+federal,2023-09-30,Public order,43.5,48.2,47.5,35.6
+federal,2023-09-30,Public order - Weapons,21.2,14.5,35.6,11.0
+federal,2023-09-30,Public order - Immigration,4.5,0.6,0.4,14.4

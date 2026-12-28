@@ -6,6 +6,7 @@
  * missing (map-libre-lifecycle.ts).
  */
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -24,16 +25,14 @@ void React;
  * page uses it, because a fixed chip sat over each photograph's credit as its stacked scenes
  * scrolled by; a page that carries it does not draw the fixed one (world-controls.css).
  */
-export function WorldControls({
-  inline = false,
-  memorial = false,
-}: { readonly inline?: boolean; readonly memorial?: boolean } = {}) {
+export function WorldControls({ inline = false }: { readonly inline?: boolean } = {}) {
+  const pathname = usePathname();
   const [still, setStill] = useState(false);
   const [documents, setDocuments] = useState(false);
   useEffect(() => {
     // The fixed switch survives navigation. The inline switch may have changed the preference.
     setStill(holdStill());
-  }, [memorial]);
+  }, [pathname]);
   useEffect(() => {
     setDocuments(readAsDocuments());
     // The "Read as documents" switch is gone. Clear a choice saved before it was removed, so the
@@ -41,13 +40,11 @@ export function WorldControls({
     setWorldPref(READ_AS_DOCUMENTS_KEY, false);
   }, []);
 
-  const subject = memorial ? 'wall' : 'map';
-  const action = still ? 'Resume ' + subject + ' motion' : 'Hold ' + subject + ' still';
+  const action = still ? 'Resume map motion' : 'Hold map still';
   return (
     <section
       className={inline ? 'ds-world-controls ds-world-controls--inline' : 'ds-world-controls'}
-      aria-label={memorial ? 'Memorial motion' : 'Map display'}
-      data-memorial={memorial ? '' : undefined}
+      aria-label="Map display"
       data-documents={documents ? '' : undefined}
     >
       {documents ? null : (
@@ -67,9 +64,7 @@ export function WorldControls({
             className="ds-world-controls__ico"
             aria-hidden="true"
           />
-          <span className="ds-world-controls__label">
-            {memorial && still ? 'Resume' : 'Hold still'}
-          </span>
+          <span className="ds-world-controls__label">Hold still</span>
         </button>
       )}
     </section>

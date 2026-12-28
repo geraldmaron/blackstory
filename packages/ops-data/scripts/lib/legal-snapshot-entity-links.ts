@@ -18,6 +18,8 @@ export const CANONICAL_ENTITY_BY_SLUG: Record<string, string | null> = {
   'thirteenth-amendment': 'ent_law_13th_amendment_1865',
   'fourteenth-amendment': 'ent_law_14th_amendment_1868',
   'fifteenth-amendment': 'ent_law_15th_amendment_1870',
+  'anti-drug-abuse-act-1986': 'ent_law_anti_drug_abuse_act_1986',
+  'fair-sentencing-act-2010': 'ent_law_fair_sentencing_act_2010',
 
   /*
    * Section 1983 codifies section 1 of the Ku Klux Klan Act of 1871. The Act has its own legal
@@ -38,6 +40,12 @@ export const CANONICAL_ENTITY_BY_SLUG: Record<string, string | null> = {
    * law's harmful effect does not exclude it from the enacted-law criterion.
    */
   'georgia-sb202-2021': null,
+
+  /*
+   * First Step Act of 2018 (Pub. L. 115-391) requires its own evidence-backed canonical entity
+   * before this mapping can point to one; do not map it onto the 2010 Fair Sentencing Act entity.
+   */
+  'first-step-act-2018': null,
 };
 
 /**

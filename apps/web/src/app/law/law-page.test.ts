@@ -96,3 +96,10 @@ test('law detail page carries prev/next through the view model into the pager', 
   assert.match(detailViewSource, /previous/);
   assert.match(detailViewSource, /\bnext\b/);
 });
+
+test('law index uses semantic tap-target classes for filter, chronology, and era links', () => {
+  assert.match(indexPageSource, /className="bs-law-filters"/);
+  assert.match(indexPageSource, /className="bs-chronology__title-link"/);
+  assert.match(indexPageSource, /className="bs-chronology__cta"/);
+  assert.match(indexPageSource, /className="bs-law-era-link"/);
+});
