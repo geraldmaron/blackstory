@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { LayoutAnimation, Platform, Pressable, StyleSheet, UIManager, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { getPlainMeaning, type PlainMeaningKey } from '@repo/public-contracts/plain-meaning';
 
