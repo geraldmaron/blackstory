@@ -140,9 +140,7 @@ describe('CONTENT_CATALOG', () => {
     expect(privacyText).toMatch(/When In Use/);
     expect(privacyText).toMatch(/CLGeocoder/);
     expect(privacyText).toMatch(/Google Geocoder/);
-    const privacyHosts = privacyText
-      .split(/[\s,;:()]+/)
-      .map((token) => token.replace(/\.$/, ''));
+    const privacyHosts = privacyText.split(/[\s,;:()]+/).map((token) => token.replace(/\.$/, ''));
     expect(privacyHosts).toContain('tiles.openfreemap.org');
     expect(privacyHosts).toContain('u.expo.dev');
     expect(privacyHosts).toContain('api.blackstory.app');
