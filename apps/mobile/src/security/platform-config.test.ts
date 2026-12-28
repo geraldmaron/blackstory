@@ -12,6 +12,10 @@ type PlatformAppConfig = {
   ios?: {
     supportsTablet?: boolean;
     bundleIdentifier?: string;
+    infoPlist?: {
+      NSLocationWhenInUseUsageDescription?: string;
+      NSMotionUsageDescription?: string;
+    };
   };
   android?: {
     package?: string;
@@ -77,6 +81,8 @@ describe('platform configuration (app.config.ts)', () => {
       expect(config.plugins).toContain('./plugins/with-android-gradle-memory');
       expect(config.ios?.supportsTablet).toBe(true);
       expect(config.ios?.bundleIdentifier).toBe(expectedId);
+      expect(config.ios?.infoPlist?.NSLocationWhenInUseUsageDescription?.trim()).toBeTruthy();
+      expect(config.ios?.infoPlist?.NSMotionUsageDescription?.trim()).toBeTruthy();
     },
   );
 });

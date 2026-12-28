@@ -131,7 +131,7 @@ Complete in Play Console using the same inventory as §4.
 From `apps/mobile/PRIVACY.md` / `app.config.ts`:
 
 - Optional foreground `"When In Use"` location (`expo-location` / `NSLocationWhenInUseUsageDescription`) for `"Near me"`. Coordinates stay strictly on-device in memory and resolve place labels via platform OS geocoders (`CLGeocoder` / Android `Geocoder`); never sent to BlackStory.
-- Always-location, background location, and motion activity permissions are explicitly disabled (`locationAlwaysAndWhenInUsePermission: false`, `locationAlwaysPermission: false`, `motionUsagePermission: false`, `isIosBackgroundLocationEnabled: false`, `isAndroidBackgroundLocationEnabled: false`).
+- Always-location and background location permissions are explicitly disabled (`locationAlwaysAndWhenInUsePermission: false`, `locationAlwaysPermission: false`, `isIosBackgroundLocationEnabled: false`, `isAndroidBackgroundLocationEnabled: false`). `NSMotionUsageDescription` is declared in iOS `Info.plist` solely to satisfy Apple ITMS-90683 because `expo-location` statically references `CoreMotion` (`CMMotionActivity`); BlackStory never requests motion permission at runtime, and Android `ACTIVITY_RECOGNITION` remains omitted.
 - No camera, microphone, contacts, calendar, photo library, or notification permissions.
 - Internet access for public records (`api.blackstory.app`) and OpenFreeMap basemap tiles/fonts (`tiles.openfreemap.org`).
 - No ATT prompt (no tracking).

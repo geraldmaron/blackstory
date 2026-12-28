@@ -81,13 +81,17 @@ and `expo-location`'s `locationWhenInUsePermission`), and explicitly sets:
 
 - `locationAlwaysAndWhenInUsePermission: false`
 - `locationAlwaysPermission: false`
-- `motionUsagePermission: false`
 - `isIosBackgroundLocationEnabled: false`
 - `isAndroidBackgroundLocationEnabled: false`
 
 so `expo prebuild` does **not** inject `NSLocationAlwaysAndWhenInUseUsageDescription`,
-`NSLocationAlwaysUsageDescription`, `NSMotionUsageDescription`, background
-location modes, or Android background location/activity permissions.
+`NSLocationAlwaysUsageDescription`, background location modes, or Android
+background location / `ACTIVITY_RECOGNITION` permissions.
+
+`NSMotionUsageDescription` is declared in iOS `Info.plist` (`motionUsagePermission`)
+solely to satisfy Apple ITMS-90683 because `expo-location` statically links
+`CoreMotion` (`CMMotionActivity`) in its prebuilt iOS framework; BlackStory
+never requests motion permission or reads motion data at runtime.
 
 No dependency requests camera, microphone, contacts, calendar, photo library,
 Bluetooth, or notification permissions. Any future permission addition is a
