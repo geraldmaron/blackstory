@@ -50,6 +50,15 @@ function withArchiveImageHeaders(
   return source;
 }
 
+function resolveSourceKey(source: ImageProps['source']): string {
+  if (source === null || source === undefined) return '';
+  if (typeof source === 'string' || typeof source === 'number') return String(source);
+  if (typeof source === 'object' && 'uri' in source && typeof source.uri === 'string') {
+    return source.uri;
+  }
+  return '';
+}
+
 export function Image({
   source,
   alt,
@@ -58,8 +67,14 @@ export function Image({
   fallback,
 }: ImageProps) {
   const theme = useThemeColors();
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const sourceKey = resolveSourceKey(source);
+  const [status, setStatus] = useState<{
+    readonly key: string;
+    readonly failed: boolean;
+    readonly loaded: boolean;
+  }>({ key: sourceKey, failed: false, loaded: false });
+  const failed = status.key === sourceKey ? status.failed : false;
+  const loaded = status.key === sourceKey ? status.loaded : false;
   const hasSource = source !== null && source !== undefined && source !== '';
   const resolvedSource = withArchiveImageHeaders(source);
 
@@ -99,14 +114,15 @@ export function Image({
       ) : null}
       <ExpoImage
         source={resolvedSource}
+        recyclingKey={sourceKey || undefined}
         alt={alt}
         accessible
         accessibilityLabel={alt}
         contentFit={contentFit}
         transition={150}
         style={StyleSheet.absoluteFill}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
+        onLoad={() => setStatus({ key: sourceKey, failed: false, loaded: true })}
+        onError={() => setStatus({ key: sourceKey, failed: true, loaded: false })}
       />
     </View>
   );

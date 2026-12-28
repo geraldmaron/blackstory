@@ -13,7 +13,7 @@
  *   Chart <-> Numbers full table toggle, collapsible "How to read these figures" disclosure with
  *   snapshot publication date, and clean handoffs to `/presidents?view=funding` and `/exhibits`.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -32,7 +32,8 @@ import {
   formatUsdCompact,
 } from '@repo/domain/presidents';
 
-import { triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
+import { formatShortReceipt } from '@/features/cite/receipt';
+import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   Chip,
@@ -96,7 +97,7 @@ const DATA_STARTER_QUESTIONS: readonly {
   readonly topic: Exclude<DataTopic, 'All'>;
 }[] = [
   { id: 'q-wealth', prompt: 'What is the household wealth gap?', topic: 'Wealth' },
-  { id: 'q-housing', prompt: 'Why is homeownership lower than in 1960?', topic: 'Housing' },
+  { id: 'q-housing', prompt: 'Why is the homeownership gap wider than in 1960?', topic: 'Housing' },
   { id: 'q-voting', prompt: 'What changed after the 1965 Voting Rights Act?', topic: 'Voting' },
   { id: 'q-justice', prompt: 'How did federal cocaine sentencing differ?', topic: 'Justice' },
 ];
@@ -457,7 +458,7 @@ function buildPocketCards(): {
       badge: '10 states',
       caption: indicators.southernRegistration.caption,
       sources: indicators.southernRegistration.sources,
-      citeCopy: `Following the 1965 Voting Rights Act, registered nonwhite voting-age share rose from 6.7% to 59.8% in Mississippi and 19.3% to 51.6% in Alabama across all ten Southern states. Source: U.S. Commission on Civil Rights (1968), via BlackStory.`,
+      citeCopy: `Following the 1965 Voting Rights Act, registered nonwhite voting-age share rose from 6.7% to 59.8% in Mississippi and 19.3% to 51.6% in Alabama (gains across all ten Southern states). Source: U.S. Commission on Civil Rights (1968), via BlackStory.`,
       kind: 'beforeAfter',
       grouped: indicators.southernRegistration,
     },
@@ -1795,6 +1796,8 @@ export function PocketDataScreen() {
   const [viewModeById, setViewModeById] = useState<Record<string, 'chart' | 'table'>>({});
   const [notesOpenById, setNotesOpenById] = useState<Record<string, boolean>>({});
   const [copiedBanner, setCopiedBanner] = useState<string | null>(null);
+  const [copiedCardId, setCopiedCardId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const visibleCards = useMemo(
     () =>
@@ -1804,12 +1807,34 @@ export function PocketDataScreen() {
 
   async function handleCopyCite(card: PocketCardItem) {
     triggerSuccessHaptic();
+    const formatted = formatShortReceipt(
+      card.citeCopy,
+      `/data?topic=${encodeURIComponent(card.topic)}`,
+    );
     try {
-      await Clipboard.setStringAsync(card.citeCopy);
-      setCopiedBanner(`${card.topic} citation copied`);
-      setTimeout(() => setCopiedBanner(null), 2200);
+      await Clipboard.setStringAsync(formatted);
+      setCopiedBanner(`${card.topic} citation copied with link`);
+      setCopiedCardId(card.id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedBanner(null);
+        setCopiedCardId(null);
+        copyTimerRef.current = null;
+      }, 2200);
     } catch {
-      await Share.share({ message: card.citeCopy });
+      await Share.share({ message: formatted });
+    }
+  }
+
+  async function handleShareCite(card: PocketCardItem) {
+    triggerLightImpact();
+    const route = `/data?topic=${encodeURIComponent(card.topic)}`;
+    const formatted = formatShortReceipt(card.citeCopy, route);
+    try {
+      await Share.share({ message: formatted, url: `https://blackstory.app${route}` });
+    } catch {
+      await Clipboard.setStringAsync(formatted);
+      setCopiedBanner(`${card.topic} citation copied with link`);
     }
   }
 
@@ -2145,21 +2170,48 @@ export function PocketDataScreen() {
                       </Text>
                     </Pressable>
                   </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Copy citation for ${card.title}`}
-                    hitSlop={6}
-                    onPress={() => {
-                      void handleCopyCite(card);
-                    }}
-                    style={styles.copyBtn}
-                  >
-                    <NavIcon name="cite" size={14} color={theme.accent} />
-                    <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
-                      Copy cite
-                    </Text>
-                  </Pressable>
+                  <View style={styles.footerLeft}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Copy citation for ${card.title}`}
+                      hitSlop={6}
+                      onPress={() => {
+                        void handleCopyCite(card);
+                      }}
+                      style={styles.copyBtn}
+                    >
+                      <NavIcon name="cite" size={14} color={theme.accent} />
+                      <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
+                        {copiedCardId === card.id ? 'Copied' : 'Copy cite'}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Share citation for ${card.title}`}
+                      hitSlop={6}
+                      onPress={() => {
+                        void handleShareCite(card);
+                      }}
+                      style={styles.copyBtn}
+                    >
+                      <Ionicons name="share-outline" size={14} color={theme.accent} />
+                      <Text variant="caption" colorRole="accent" style={styles.footerChipText}>
+                        Share
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
+
+                {card.sources[0] ? (
+                  <Text
+                    variant="meta"
+                    colorRole="inkMuted"
+                    numberOfLines={1}
+                    style={{ marginTop: space['1'] }}
+                  >
+                    Source: {card.sources[0].label} · blackstory.app/data
+                  </Text>
+                ) : null}
 
                 {notesOpen ? (
                   <View

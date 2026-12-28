@@ -28,7 +28,8 @@ export type BannedBookPurchaseLink = {
   readonly validationStatus?: 'valid' | 'invalid' | 'unchecked';
 };
 
-export type BannedBookChallengeStatus = 'reported' | 'rescinded' | 'unknown';
+export type BannedBookChallengeStatus =
+  'reported' | 'banned' | 'restricted' | 'rescinded' | 'unknown';
 
 export type BannedBookChallenge = {
   readonly state: string;

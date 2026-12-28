@@ -28,9 +28,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openExternalMaps } from '@/features/entity/maps-handoff';
 import {
+  MapAttribution,
   MapScreen,
-  PRESET_ZOOM,
   US_BOUNDS,
+  zoomForLocationPrecision,
   type Bbox,
   type CameraTarget,
   type MapCameraCommand,
@@ -53,6 +54,7 @@ import {
 import {
   CHROME_MAX_FONT_SCALE,
   MIN_TOUCH_TARGET,
+  WhatThisMeans,
   NavIcon,
   NightClothStrip,
   NightGlassSurface,
@@ -103,16 +105,29 @@ const CATEGORY_LENSES: readonly CategoryLens[] = [
 
 const SNAP_POINTS = ['16%', '46%', '88%'];
 
-const SITED_PRECISIONS = new Set([
-  'exact',
-  'street',
-  'address',
-  'site',
-  'institution',
-  'campus',
-  'block',
-  'neighborhood',
-]);
+const EXPLORE_QUERY_ALIASES: readonly (readonly [RegExp, string])[] = [
+  [/\bg\.?i\.?\s+bill\b/g, 'servicemen readjustment gi bill'],
+  [/\bvra\b/g, 'voting rights act'],
+  [/\bfha\b/g, 'fair housing act'],
+  [/\b13th\b/g, 'thirteenth'],
+  [/\b14th\b/g, 'fourteenth'],
+  [/\b15th\b/g, 'fifteenth'],
+];
+
+function tokenizeExploreQuery(raw: string): readonly string[] {
+  let normalized = raw
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .trim();
+  for (const [pattern, replacement] of EXPLORE_QUERY_ALIASES) {
+    normalized = normalized.replace(pattern, replacement);
+  }
+  return normalized.split(/\s+/).filter(Boolean);
+}
+
+const SITED_PRECISIONS = new Set(['exact', 'street', 'address', 'site', 'institution', 'building']);
 
 function isSitedPrecision(precision: string | undefined): boolean {
   return Boolean(precision && SITED_PRECISIONS.has(precision.toLowerCase()));
@@ -404,18 +419,24 @@ export function PocketExploreScreen({
     const kindFiltered = selectedKind
       ? applyFilters(allFeatures, { kind: selectedKind })
       : allFeatures;
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return kindFiltered;
+    const tokens = tokenizeExploreQuery(query);
+    if (tokens.length === 0) return kindFiltered;
     return kindFiltered.filter((feature) => {
       const p = feature.properties;
-      return (
-        feature.label.toLowerCase().includes(trimmed) ||
-        (p.oneLineStory?.toLowerCase().includes(trimmed) ?? false) ||
-        (p.stateName?.toLowerCase().includes(trimmed) ?? false) ||
-        (p.statePostalCode?.toLowerCase().includes(trimmed) ?? false) ||
-        feature.kind.toLowerCase().includes(trimmed) ||
-        (p.eraBuckets?.some((e) => e.toLowerCase().includes(trimmed)) ?? false)
-      );
+      const haystack = [
+        feature.label,
+        p.oneLineStory,
+        p.stateName,
+        p.statePostalCode,
+        feature.kind,
+        ...(p.eraBuckets ?? []),
+        ...(p.topicIds ?? []),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .normalize('NFKC')
+        .toLowerCase();
+      return tokens.every((tok) => haystack.includes(tok));
     });
   }, [allFeatures, query, selectedKind]);
 
@@ -527,7 +548,7 @@ export function PocketExploreScreen({
         moveCamera({
           kind: 'center',
           center: found.coordinates,
-          zoom: Math.max(PRESET_ZOOM.locality, 11),
+          zoom: zoomForLocationPrecision(found.properties.precision),
         });
       }
       sheetRef.current?.snapToIndex(1);
@@ -541,7 +562,7 @@ export function PocketExploreScreen({
       moveCamera({
         kind: 'center',
         center: feature.coordinates,
-        zoom: Math.max(PRESET_ZOOM.locality, 10),
+        zoom: zoomForLocationPrecision(feature.properties.precision),
       });
       sheetRef.current?.snapToIndex(0);
     },
@@ -776,22 +797,29 @@ export function PocketExploreScreen({
         </View>
       </View>
 
-      {/* Subtle Floating Reset-to-US Map Button when sheet is lowered */}
+      {/* Subtle Floating Reset-to-US Map Button & OSM ODbL Attribution when sheet is lowered */}
       {sheetIndex < 2 ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Reset map to United States"
-          onPress={() => {
-            triggerLightImpact();
-            setSelectedId(undefined);
-            moveCamera({ kind: 'bounds', bounds: US_BOUNDS });
-          }}
-          style={[styles.resetFab, { top: insets.top + 114 }]}
-        >
-          <NightGlassSurface radiusKey="full" style={[styles.resetFabInner, floatShadow]}>
-            <Ionicons name="globe-outline" size={18} color={nightStage.paper} />
-          </NightGlassSurface>
-        </Pressable>
+        <>
+          <MapAttribution
+            compact
+            colorScheme="dark"
+            style={[styles.mapAttributionBadge, { top: insets.top + 114 }]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Reset map to United States"
+            onPress={() => {
+              triggerLightImpact();
+              setSelectedId(undefined);
+              moveCamera({ kind: 'bounds', bounds: US_BOUNDS });
+            }}
+            style={[styles.resetFab, { top: insets.top + 114 }]}
+          >
+            <NightGlassSurface radiusKey="full" style={[styles.resetFabInner, floatShadow]}>
+              <Ionicons name="globe-outline" size={18} color={nightStage.paper} />
+            </NightGlassSurface>
+          </Pressable>
+        </>
       ) : null}
 
       {/* Real Google Maps / Yelp Bottom Sheet showing cards immediately */}
@@ -848,6 +876,9 @@ export function PocketExploreScreen({
               </Text>
             </Pressable>
           </View>
+          <View style={[styles.sheetMeaningWrap, isTablet ? styles.tabletFrame : undefined]}>
+            <WhatThisMeans meaningKey="locationPrecision" />
+          </View>
         </View>
 
         <BottomSheetFlatList
@@ -860,7 +891,18 @@ export function PocketExploreScreen({
           ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           testID="pocket-explore-sheet-list"
+          ListFooterComponent={
+            listFeatures.length > 120 ? (
+              <View style={{ paddingVertical: space['3'], alignItems: 'center' }}>
+                <Text variant="meta" colorRole="inkMuted">
+                  Showing first 120 of {listFeatures.length.toLocaleString('en-US')} records. Search
+                  or zoom in to narrow.
+                </Text>
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <NavIcon name="compass" size={28} color={theme.accent} />
@@ -881,7 +923,7 @@ export function PocketExploreScreen({
                     setQuery('');
                     setSelectedKind(undefined);
                   }}
-                  style={[styles.resetBtn, { backgroundColor: theme.accentGraphic }]}
+                  style={[styles.resetBtn, { backgroundColor: theme.accent }]}
                 >
                   <Text variant="caption" style={{ color: theme.inverseInk, fontWeight: '600' }}>
                     Reset filters
@@ -961,10 +1003,21 @@ const styles = StyleSheet.create({
   pillText: {
     fontWeight: '600',
   },
+  mapAttributionBadge: {
+    position: 'absolute',
+    left: space['3'],
+    bottom: 'auto',
+    right: 'auto',
+    zIndex: Z_LAYER.mapChrome,
+  },
   resetFab: {
     position: 'absolute',
     right: space['3'],
     zIndex: Z_LAYER.mapChrome,
+  },
+  sheetMeaningWrap: {
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
   },
   resetFabInner: {
     width: MIN_TOUCH_TARGET,

@@ -15,6 +15,9 @@
         "../../packages/public-contracts/src/destinations.ts"
       ],
       "@repo/public-contracts/evidence": ["../../packages/public-contracts/src/evidence.ts"],
+      "@repo/public-contracts/plain-meaning": [
+        "../../packages/public-contracts/src/plain-meaning.ts"
+      ],
       "@repo/public-contracts/narrative-text": [
         "../../packages/public-contracts/src/narrative-text.ts"
       ],

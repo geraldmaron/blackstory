@@ -534,7 +534,7 @@ describe('PresidentDetailScorecard', () => {
 
     expect(getByTestId('detail-fiscal-ledger')).toBeTruthy();
     expect(getByTestId('detail-fiscal-stats')).toBeTruthy();
-    expect(getByText(/RECURRING MULTI-AGENCY S&E/)).toBeTruthy();
+    expect(getByText(/FEDERAL SCIENCE & RESEARCH FUNDING TO HBCUS/)).toBeTruthy();
     expect(getByText(/RECURRING ED TITLE III BASELINE/)).toBeTruthy();
     expect(getByText(/ISOLATED ONE-TIME EMERGENCY RELIEF/)).toBeTruthy();
     expect(getByText(/ISOLATED CAPITAL FINANCING DEBT DISCHARGE/)).toBeTruthy();

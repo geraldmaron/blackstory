@@ -17,6 +17,8 @@ export interface TransportRetryPolicy {
   readonly maxDelayMs: number;
   /** Absolute cap on any single `Retry-After` we will honor (anti-DoS). */
   readonly maxRetryAfterMs: number;
+  /** Per-attempt timeout in milliseconds so hung cellular connections fail cleanly. */
+  readonly attemptTimeoutMs: number;
 }
 
 export const DEFAULT_RETRY_POLICY: TransportRetryPolicy = {
@@ -24,6 +26,7 @@ export const DEFAULT_RETRY_POLICY: TransportRetryPolicy = {
   baseDelayMs: 300,
   maxDelayMs: 5000,
   maxRetryAfterMs: 30_000,
+  attemptTimeoutMs: 15_000,
 };
 
 export interface TransportDeps {
@@ -40,6 +43,8 @@ export interface ReadOptions {
   readonly signal?: AbortSignal;
   /** Known ETag → sent as `If-None-Match` for conditional revalidation. */
   readonly etag?: string;
+  /** Override per-attempt timeout in milliseconds (0 disables timeout). */
+  readonly timeoutMs?: number;
 }
 
 export type ReadResult<T> =
@@ -137,22 +142,56 @@ export function createTransport(deps: TransportDeps): Transport {
         });
       }
       let response: Response;
+      const timeoutMs = options.timeoutMs ?? policy.attemptTimeoutMs;
+      let timedOut = false;
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+      let attemptController: AbortController | undefined;
+      let onCallerAbort: (() => void) | undefined;
+
+      if (timeoutMs > 0 && typeof AbortController !== 'undefined') {
+        attemptController = new AbortController();
+        if (options.signal) {
+          if (options.signal.aborted) {
+            attemptController.abort();
+          } else {
+            onCallerAbort = () => attemptController?.abort();
+            options.signal.addEventListener('abort', onCallerAbort, { once: true });
+          }
+        }
+        timeoutHandle = setTimeout(() => {
+          timedOut = true;
+          attemptController?.abort();
+        }, timeoutMs);
+      }
+
       try {
         response = await deps.apiClient.request(path, {
           method: 'GET',
           headers,
-          signal: options.signal,
+          signal: attemptController?.signal ?? options.signal,
         });
       } catch (err) {
-        if (isAbortError(err)) {
+        if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+        if (onCallerAbort && options.signal) {
+          options.signal.removeEventListener('abort', onCallerAbort);
+        }
+        if (isAbortError(err) && !timedOut) {
           throw new TransportError('request aborted', { kind: 'aborted', attempts: attempt });
         }
-        // Network-level failure: retryable.
+        // Network-level failure or per-attempt timeout: retryable.
         if (attempt < policy.maxAttempts) {
           await sleep(backoffMs(attempt, undefined));
           continue;
         }
-        throw new TransportError('network request failed', { kind: 'network', attempts: attempt });
+        throw new TransportError(timedOut ? 'request timed out' : 'network request failed', {
+          kind: 'network',
+          attempts: attempt,
+        });
+      } finally {
+        if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+        if (onCallerAbort && options.signal) {
+          options.signal.removeEventListener('abort', onCallerAbort);
+        }
       }
 
       if (response.status === 304) {

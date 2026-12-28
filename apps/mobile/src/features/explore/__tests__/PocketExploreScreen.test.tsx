@@ -61,6 +61,8 @@ jest.mock('@/features/map', () => {
   return {
     PRESET_ZOOM: { locality: 11 },
     US_BOUNDS: { north: 49, south: 24, east: -66, west: -125 },
+    zoomForLocationPrecision: () => 9,
+    MapAttribution: () => ReactMod.createElement(RNPressable, { testID: 'mock-map-attribution' }),
     MapScreen: ({ onFeaturePress }: { onFeaturePress?: (id: string) => void }) =>
       ReactMod.createElement(RNPressable, {
         testID: 'mock-map-select-e1',

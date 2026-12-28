@@ -82,3 +82,4 @@ export { ThemeToggle, type ThemeToggleProps } from './ThemeToggle.js';
 export { Toolbar, ToolbarField, type ToolbarProps, type ToolbarFieldProps } from './Toolbar.js';
 export { ShellWordmark, type ShellBrandAssets, type ShellWordmarkProps } from './ShellWordmark.js';
 export { Timeline, type TimelineItem, type TimelineProps } from './Timeline.js';
+export { WhatThisMeans, type WhatThisMeansProps } from './WhatThisMeans.js';

@@ -128,7 +128,11 @@ export function isQuietFeature(): readonly unknown[] {
   return [
     'any',
     ['match', ['coalesce', ['get', 'mapTone'], ''], [...QUIET_MAP_TONES], true, false],
-    ['==', ['coalesce', ['get', 'sensitivityClass'], ''], 'violence'],
+    [
+      'all',
+      ['!=', ['coalesce', ['get', 'sensitivityClass'], ''], ''],
+      ['!=', ['coalesce', ['get', 'sensitivityClass'], ''], 'none'],
+    ],
   ] as const;
 }
 
@@ -146,7 +150,7 @@ export function isQuietMapFeature(
     typeof properties.sensitivityClass === 'string'
       ? properties.sensitivityClass.trim().toLowerCase()
       : '';
-  return sensitivity === 'violence';
+  return sensitivity.length > 0 && sensitivity !== 'none';
 }
 
 /**

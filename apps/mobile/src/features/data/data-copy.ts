@@ -9,22 +9,22 @@ export const DATA_INTRO = {
 } as const;
 
 export const DATA_METHOD_DISCLOSURE = {
-  title: 'How to read these figures',
-  juxtapositionHeading: 'Juxtaposition is not causation',
+  title: 'What this means',
+  juxtapositionHeading: 'Side by side does not mean cause',
   juxtapositionBody:
-    'Context indicators are published measurements from named federal and scholarly custodians. Placing two series side by side, or alongside a statute or presidency, does not establish that one caused the other. Causal claims require separately evidenced peer-reviewed identification.',
-  denominatorsHeading: 'Period-honest denominators & seams',
+    'Each chart uses published figures from named federal and archival sources. Placing two series side by side, or next to a law or presidency, shows a pattern, not proof that one caused the other.',
+  denominatorsHeading: 'How the numbers are adjusted',
   denominatorsBody:
-    'Historical classifications and price bases shift across eras (such as the 1870 Southern undercount, the 2000 Black-alone Census definition change, Constant 2025 dollars for SCF wealth, and Constant FY 2024 USD for OMB-deflated HBCU appropriations). Unmeasured periods remain blank rather than zero.',
-  federalFundingHeading: 'Appropriations vs. execution',
+    'Dollar figures are adjusted for inflation (2025 dollars for household wealth, 2024 dollars for federal HBCU funding). Notes mark Census category shifts, such as the 2000 race-reporting change. Unmeasured years stay blank rather than zero.',
+  federalFundingHeading: 'Congress sets the budget; agencies spend it',
   federalFundingBody:
-    'Congress appropriates federal funding while presidents sign statutes and agencies execute obligations. Observed federal HBCU agency totals sit strictly outside presidential rubric scores.',
+    'Congress writes federal funding laws while presidents sign budgets and agencies spend funds. Observed federal HBCU funding sits outside presidential scorecard points.',
 } as const;
 
 export const DATA_ORIENTATION_BEATS = [
   {
     kicker: 'National first',
-    body: 'Census counts and federal agency series sit beside two v5 relational evidence exhibits on the Great Migration and federal/state sentencing.',
+    body: 'Census counts and federal agency series sit beside evidence exhibits on the Great Migration and federal/state sentencing.',
   },
   {
     kicker: 'Sources and seams visible',
@@ -41,7 +41,7 @@ export const DATA_SECTION_COPY = {
     index: '01',
     kicker: 'Orientation',
     title: 'How to read these numbers',
-    lede: 'Census counts give the long arc. Published agency series and v5 relational exhibits keep each source’s place, period and definition intact.',
+    lede: 'Census counts give the long arc. Published agency series and evidence exhibits keep each source’s place, period and definition intact.',
   },
   population: {
     link: 'Population',

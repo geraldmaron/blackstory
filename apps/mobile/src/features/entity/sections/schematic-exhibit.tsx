@@ -30,6 +30,10 @@ import {
   useReduceMotion,
   useThemeColors,
 } from '@/ui';
+import {
+  remoteExhibitStillUri,
+  remoteExhibitVideoUri,
+} from '@/features/exhibits/remote-exhibit-media';
 import { CitationLink } from '../CitationLink';
 import { EntityEditionPanel } from '../EntityEditionPanel';
 
@@ -61,7 +65,7 @@ export type SchematicStepSlide = {
   readonly id: string;
   readonly title: string;
   readonly caption: string;
-  readonly source: number;
+  readonly source: number | { readonly uri: string };
 };
 
 /**
@@ -349,7 +353,7 @@ function SchematicFilm({
   accessibilityLabel,
   onFailure,
 }: {
-  readonly source: number;
+  readonly source: number | string;
   readonly accessibilityLabel: string;
   readonly onFailure: () => void;
 }) {
@@ -405,21 +409,33 @@ export function SchematicExhibit({
   readonly exhibit: SchematicExhibitSpec;
   readonly isOnline: boolean;
 }) {
-  const assets = EXHIBIT_ASSETS[exhibit.id];
+  const bundled = EXHIBIT_ASSETS[exhibit.id];
+  const remoteVideo = bundled ? undefined : remoteExhibitVideoUri(exhibit.id);
+  const videoSource: number | string | undefined =
+    bundled?.video ?? (isOnline ? remoteVideo : undefined);
   const reduced = useReduceMotion();
   const [failed, setFailed] = useState(false);
-  const hasVideo = Boolean(assets?.video);
+  const hasVideo = Boolean(videoSource);
   const [mode, setMode] = useState<'animation' | 'steps'>(hasVideo ? 'animation' : 'steps');
   const showStepsOnly = !hasVideo || reduced || failed;
 
-  if (!assets) return null;
+  const slides: SchematicStepSlide[] = exhibit.steps.reduce<SchematicStepSlide[]>(
+    (acc, { id, title, caption }) => {
+      const bundledStill = bundled?.stills[id];
+      if (bundledStill !== undefined) {
+        acc.push({ id, title, caption, source: bundledStill });
+        return acc;
+      }
+      const remoteUri = remoteExhibitStillUri(exhibit.id, id);
+      if (remoteUri) {
+        acc.push({ id, title, caption, source: { uri: remoteUri } });
+      }
+      return acc;
+    },
+    [],
+  );
 
-  const slides: SchematicStepSlide[] = exhibit.steps.map(({ id, title, caption }) => ({
-    id,
-    title,
-    caption,
-    source: assets.stills[id]!,
-  }));
+  if (slides.length === 0) return null;
 
   return (
     <EntityEditionPanel
@@ -456,7 +472,7 @@ export function SchematicExhibit({
           <SchematicStepDeck exhibitTitle={exhibit.title} steps={slides} reducedMotion={reduced} />
         ) : (
           <SchematicFilm
-            source={assets.video!}
+            source={videoSource!}
             accessibilityLabel={exhibit.videoAriaLabel ?? exhibit.title}
             onFailure={() => setFailed(true)}
           />
@@ -490,10 +506,13 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   expandHint: {
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 4,
-    paddingVertical: 4,
+    paddingHorizontal: space['1'],
   },
   stepCounter: { letterSpacing: 1, textTransform: 'uppercase' },
   progressTrack: {

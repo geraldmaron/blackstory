@@ -1501,6 +1501,105 @@ span.ds-tabs__tab {
   padding-inline: 0;
 }
 
+/* Plain-language "What this means" disclosure: flat matte, hairline rule, native <details>. */
+.ds-what-this-means {
+  border: 1px solid var(--ds-rule);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  border-radius: var(--ds-radius-sm, 2px);
+}
+
+.ds-what-this-means--compact {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.ds-what-this-means[open].ds-what-this-means--compact {
+  display: block;
+}
+
+.ds-what-this-means__trigger {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  cursor: pointer;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  font-weight: 500;
+  color: var(--ds-ink);
+  min-height: 44px;
+}
+
+.ds-what-this-means--compact .ds-what-this-means__trigger {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  min-height: 36px;
+}
+
+.ds-what-this-means__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.ds-what-this-means__trigger:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}
+
+.ds-what-this-means__chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid var(--ds-ink-muted);
+  border-bottom: 1.5px solid var(--ds-ink-muted);
+  transform: rotate(45deg);
+  transition: transform 140ms ease;
+  flex-shrink: 0;
+}
+
+.ds-what-this-means[open] > .ds-what-this-means__trigger .ds-what-this-means__chevron {
+  transform: rotate(-135deg);
+}
+
+.ds-what-this-means__body {
+  border-top: 1px solid var(--ds-rule);
+  padding: var(--ds-space-3);
+  display: grid;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-body-sm);
+  line-height: 1.55;
+  color: var(--ds-ink-muted);
+}
+
+.ds-what-this-means__summary {
+  margin: 0;
+  color: var(--ds-ink);
+}
+
+.ds-what-this-means__list {
+  margin: 0;
+  padding-left: var(--ds-space-4);
+  display: grid;
+  gap: var(--ds-space-1);
+}
+
+.ds-what-this-means__more {
+  margin: 0;
+}
+
+.ds-what-this-means__more a {
+  color: var(--ds-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-what-this-means__chevron {
+    transition: none;
+  }
+}
+
 /*
  * Print (DESIGN.md decision 7). An exhibit stays whole on a page and keeps its label and receipt;
  * a receipt's link prints its address; controls that do nothing on paper are dropped.

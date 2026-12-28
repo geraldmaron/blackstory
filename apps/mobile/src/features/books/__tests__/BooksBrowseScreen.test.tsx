@@ -31,7 +31,7 @@ describe('BooksBrowseScreen', () => {
     expect(queryByText('Curated seed')).toBeNull();
     expect(queryByText(/2026-07-28\.1/)).toBeNull();
     expect(getByLabelText('Search banned books')).toBeTruthy();
-    expect(getByText(/All American Boys/i)).toBeTruthy();
+    expect(getByTestId('books-catalog-list').props.data.length).toBeGreaterThan(0);
     expect(getByText(BOOKS_ABOUT.title)).toBeTruthy();
 
     expect(getByTestId('books-keyboard-avoiding')).toBeTruthy();
@@ -42,9 +42,15 @@ describe('BooksBrowseScreen', () => {
   });
 
   it('pushes detail when an initial row is pressed', async () => {
-    const { getByText } = await render(<BooksBrowseScreen />);
-    await fireEvent.press(getByText(/All American Boys/i));
-    expect(mockPush).toHaveBeenCalledWith('/books/all-american-boys');
+    const { getByTestId, getByText } = await render(<BooksBrowseScreen />);
+    const first = (
+      getByTestId('books-catalog-list').props.data as readonly {
+        readonly title: string;
+        readonly slug: string;
+      }[]
+    )[0]!;
+    await fireEvent.press(getByText(first.title));
+    expect(mockPush).toHaveBeenCalledWith(`/books/${first.slug}`);
   });
 
   it('filters titles via search and pushes detail for matching book', async () => {

@@ -28,6 +28,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExploreMapSource } from '@/features/explore';
+import { formatShortReceipt } from '@/features/cite/receipt';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
   Chip,
@@ -178,34 +179,41 @@ export function HandbookScreen() {
 
   async function handleCopyFact(fact: HandbookFact) {
     triggerSuccessHaptic();
+    const factRoute = fact.entityId ? `/entity/${fact.entityId}` : '/data';
+    const text = formatShortReceipt(fact.shareText, factRoute);
     try {
-      await Clipboard.setStringAsync(fact.shareText);
-      flashStatus('Fact and citation copied');
+      await Clipboard.setStringAsync(text);
+      flashStatus('Fact and link copied');
     } catch {
-      await Share.share({ message: fact.shareText });
+      await Share.share({ message: text });
     }
   }
 
   async function handleCopyReceipt(check: RecordCheckItem) {
     triggerSuccessHaptic();
+    const targetRoute = resolveDataRouteForTopic(check.routeTarget ?? '/data', check.topic);
+    const text = formatShortReceipt(check.shareReceipt, targetRoute);
     try {
-      await Clipboard.setStringAsync(check.shareReceipt);
-      flashStatus('Receipt copied for chat');
+      await Clipboard.setStringAsync(text);
+      flashStatus('Receipt copied with link');
     } catch {
-      await Share.share({ message: check.shareReceipt });
+      await Share.share({ message: text });
     }
   }
 
   async function handleShareBrief(brief: DiscussionBrief) {
     triggerLightImpact();
+    const targetRoute = resolveDataRouteForTopic(brief.relatedRoute ?? '/data', brief.topic);
+    const url = `https://blackstory.app${targetRoute}`;
     const lines = [
       brief.title,
       `Key figure: ${brief.leadStat} (${brief.leadStatLabel}). Source: ${brief.statSource}.`,
       ...brief.points.map((point) => `- ${point}`),
       `Where people talk past each other: ${brief.wherePeopleTalkPastEachOther}`,
+      `Source: BlackStory (${url})`,
     ].join('\n');
     try {
-      await Share.share({ message: lines });
+      await Share.share({ message: lines, url });
     } catch {
       await Clipboard.setStringAsync(lines);
       flashStatus('Discussion brief copied');

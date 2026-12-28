@@ -23,6 +23,8 @@ import {
 } from '../../lib/presidents/presidential-scoring';
 import { getPresidentialScoreBreakdown } from '../../lib/presidents/presidential-scorecards';
 import { formatUsdCompact, getPresidentialFiscalLedger } from '@repo/domain/presidents';
+import { getPlainMeaning } from '@repo/public-contracts/plain-meaning';
+import { WhatThisMeans } from '@repo/ui';
 import { IMPACT_VECTOR_ICONS } from './vector-icons';
 import './presidents-profile.css';
 
@@ -107,9 +109,10 @@ export function PresidentialProfileVectors({
             Impact scorecard
           </h2>
           <p className="bs-detail-scorecard__math">
-            +{activeScore.advances} advance points minus {activeScore.harms} harm points
+            +{activeScore.advances} points for advances minus {activeScore.harms} for harms
             {scorecard.mixedCount > 0 ? `, ${scorecard.mixedCount} mixed` : ''} across{' '}
-            {scorecard.eraApplicableCount} era areas (baseline {activeScore.maxPoints}).
+            {scorecard.eraApplicableCount} era areas (out of {activeScore.maxPoints} possible in
+            this era).
           </p>
         </div>
 
@@ -140,11 +143,13 @@ export function PresidentialProfileVectors({
 
       <p className="bs-detail-scorecard__rubric" role="note">
         <strong className="bs-detail-scorecard__rubric-label">
-          Documented-action rubric (not measured causal effect).
+          Documented official actions (not measured economic outcomes).
         </strong>{' '}
-        Scores weigh documented official acts by legal durability across era-applicable areas, not
-        measured population-level causal outcomes.
+        Scores measure official actions taken in office, weighted by how lasting the law or order
+        was, across areas that existed during this presidency.
       </p>
+
+      <WhatThisMeans {...getPlainMeaning('presidentScorecard')} compact />
 
       {isInOfficeEnslaver || isPriorEnslaver ? (
         <div

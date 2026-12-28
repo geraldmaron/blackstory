@@ -15,6 +15,12 @@ import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import {
+  formatEvidenceSummary,
+  formatLocationPrecision,
+  formatLocationPrecisionNote,
+  formatRelationLabel,
+} from '@repo/public-contracts/plain-meaning';
 import { schematicExhibitForEntity } from '@repo/public-contracts/schematic-exhibits';
 
 import { entityLibraryRoute, useReaderLibrary } from '@/features/saved';
@@ -27,16 +33,21 @@ import {
   MIN_TOUCH_TARGET,
   NavIcon,
   NightClothStrip,
+  Notice,
   Text,
+  WhatThisMeans,
   navIconForEntityKind,
   radius,
   space,
   useConfidenceColors,
+  useLayoutSize,
   useThemeColors,
 } from '@/ui';
 
 import { GENERIC_ERROR_COPY, OFFLINE_NO_CACHE_COPY } from './copy';
 import { isQuietRecord } from './entity-view-model';
+import { humanizeToken } from './format';
+import { openExternalLink } from './linking';
 import { openExternalMaps } from './maps-handoff';
 import { RecordPlacePreview } from './record-place-preview';
 import { CabinetBedExhibit } from './sections/cabinet-bed-exhibit';
@@ -57,16 +68,20 @@ export type PocketRecordScreenProps = {
   readonly onReportCorrection?: (entityId: string) => void;
 };
 
-const SITED_PRECISIONS = new Set([
-  'exact',
-  'street',
-  'address',
-  'site',
-  'institution',
-  'campus',
-  'block',
-  'neighborhood',
-]);
+const SITED_PRECISIONS = new Set(['exact', 'street', 'address', 'site', 'institution', 'building']);
+
+function confidenceGlyph(level?: string): string {
+  switch (level) {
+    case 'high':
+      return '●●●';
+    case 'medium':
+      return '●●○';
+    case 'low':
+      return '●○○';
+    default:
+      return '○○○';
+  }
+}
 
 export function PocketRecordScreen({
   state,
@@ -79,9 +94,12 @@ export function PocketRecordScreen({
 }: PocketRecordScreenProps) {
   const theme = useThemeColors();
   const confidence = useConfidenceColors();
+  const { widthClass } = useLayoutSize();
+  const isTablet = widthClass !== 'compact';
   const { isSaved, toggleSaved } = useReaderLibrary();
   const [citeOpen, setCiteOpen] = useState(false);
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
+  const [linkNotice, setLinkNotice] = useState<string | null>(null);
 
   if (state.kind === 'loading') {
     return (
@@ -167,7 +185,10 @@ export function PocketRecordScreen({
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: theme.canvas }]}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={[
+        styles.scroll,
+        isTablet ? { maxWidth: 760, width: '100%', alignSelf: 'center' } : undefined,
+      ]}
       showsVerticalScrollIndicator={false}
       refreshControl={
         onRetry ? (
@@ -182,7 +203,17 @@ export function PocketRecordScreen({
       testID="pocket-record-screen"
     >
       {freshness.degraded ? <OfflineBanner fetchedAt={freshness.fetchedAt} /> : null}
-      {entity.sensitivity ? <SensitivityBanner sensitivity={entity.sensitivity} /> : null}
+      {entity.sensitivity ? (
+        <SensitivityBanner sensitivity={entity.sensitivity} />
+      ) : entity.sensitivityClass ? (
+        <SensitivityBanner
+          sensitivity={{
+            class: entity.sensitivityClass,
+            note: 'This record involves sensitive historical material and is presented with quiet framing.',
+            basisClaimIds: [],
+          }}
+        />
+      ) : null}
 
       {/* Hero Visual Card (Photo when present, crisp kind-encoded NightCloth header otherwise) */}
       <View
@@ -223,7 +254,7 @@ export function PocketRecordScreen({
               </Text>
               <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
                 {placeLabel}
-                {precision ? ` · ${canNavigate ? 'Exact site' : `${precision} precision`}` : ''}
+                {precision ? ` · ${formatLocationPrecision(precision)}` : ''}
               </Text>
             </View>
           </View>
@@ -265,7 +296,7 @@ export function PocketRecordScreen({
         />
       ) : null}
 
-      {/* Precision Honesty Note when record is city/county/state level (P-03) */}
+      {/* Precision Honesty Note when record is city/county/state/area level (P-03) */}
       {precision && !canNavigate ? (
         <View
           style={[
@@ -279,11 +310,11 @@ export function PocketRecordScreen({
         >
           <NavIcon name="place" size={16} color={theme.accent} />
           <Text variant="caption" colorRole="inkMuted" style={styles.precisionText}>
-            Documented at {precision} scale. The archive does not claim an exact street pin or
-            walking directions.
+            {formatLocationPrecisionNote(precision)}
           </Text>
         </View>
       ) : null}
+      {publicCoords || precision ? <WhatThisMeans meaningKey="locationPrecision" /> : null}
 
       {/* Clean Action Bar */}
       <View style={styles.actionRow}>
@@ -424,6 +455,10 @@ export function PocketRecordScreen({
             </Text>
           </View>
 
+          <WhatThisMeans meaningKey="evidenceGrades" />
+
+          {linkNotice ? <Notice tone="warning" title={linkNotice} /> : null}
+
           {entity.claims.map((claim, index) => {
             const cColors =
               claim.confidenceLevel === 'high'
@@ -432,6 +467,9 @@ export function PocketRecordScreen({
                   ? confidence.medium
                   : confidence.low;
             const claimCitation = claim.citation;
+            const hasBothPredicateAndObject = Boolean(
+              claim.predicate && claim.object && claim.predicate !== claim.object,
+            );
             return (
               <View
                 key={claim.id}
@@ -444,10 +482,52 @@ export function PocketRecordScreen({
                   <Text variant="meta" colorRole="accent" style={styles.claimNum}>
                     {String(index + 1).padStart(2, '0')}
                   </Text>
-                  <Text variant="bodySmall" style={styles.claimText}>
-                    {claim.object || claim.predicate}
-                  </Text>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    {hasBothPredicateAndObject ? (
+                      <Text variant="meta" colorRole="inkMuted">
+                        {humanizeToken(claim.predicate)}
+                      </Text>
+                    ) : null}
+                    <Text variant="bodySmall" style={styles.claimText}>
+                      {claim.object || humanizeToken(claim.predicate)}
+                    </Text>
+                  </View>
                 </View>
+
+                {claim.retraction ? (
+                  <Notice
+                    tone="error"
+                    title="Retracted claim"
+                    description={
+                      claim.retraction.reason ||
+                      'This claim was retracted after source review and is kept here for transparency.'
+                    }
+                  />
+                ) : null}
+
+                {claim.dispute?.hasDispute ? (
+                  <Notice
+                    tone="dispute"
+                    title="Sources disagree on this detail"
+                    description={[
+                      claim.dispute.note,
+                      claim.dispute.alternates && claim.dispute.alternates.length > 0
+                        ? `Other documented values: ${claim.dispute.alternates
+                            .map((alt) => alt.value)
+                            .filter(Boolean)
+                            .join('; ')}`
+                        : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  />
+                ) : null}
+
+                {claimCitation?.withheldReason ? (
+                  <Text variant="caption" colorRole="inkMuted">
+                    Source note: {claimCitation.withheldReason}
+                  </Text>
+                ) : null}
 
                 <View style={[styles.claimFooter, { borderTopColor: theme.border }]}>
                   <View
@@ -456,21 +536,38 @@ export function PocketRecordScreen({
                       { backgroundColor: cColors.bg, borderColor: cColors.border },
                     ]}
                   >
-                    <Ionicons name="shield-checkmark" size={12} color={cColors.fg} />
+                    <Text variant="meta" style={{ color: cColors.fg }} accessibilityElementsHidden>
+                      {confidenceGlyph(claim.confidenceLevel)}
+                    </Text>
                     <Text variant="meta" style={{ color: cColors.fg }}>
-                      {cColors.cue}
+                      {formatEvidenceSummary(claim.confidenceLevel)}
                     </Text>
                   </View>
 
-                  {claimCitation ? (
+                  {claimCitation && claimCitation.href ? (
                     <Pressable
                       accessibilityRole="link"
+                      accessibilityLabel={`${claimCitation.label || claimCitation.source || 'Primary source'}. Opens source link.`}
                       hitSlop={8}
                       onPress={() => {
-                        if (claimCitation.href) {
-                          triggerSelectionHaptic();
-                          void openInAppWeb(claimCitation.href);
-                        }
+                        triggerSelectionHaptic();
+                        setLinkNotice(null);
+                        const href = claimCitation.href;
+                        if (!href) return;
+                        void (async () => {
+                          if (!isOnline) {
+                            setLinkNotice(
+                              'Offline right now. Connect to open this external source.',
+                            );
+                            return;
+                          }
+                          const status = await openInAppWeb(href);
+                          if (status === 'opened') return;
+                          const fallback = await openExternalLink(href, { isOnline });
+                          if (fallback !== 'opened') {
+                            setLinkNotice('Could not open this source link on this device.');
+                          }
+                        })();
                       }}
                       style={styles.sourceChip}
                     >
@@ -482,10 +579,12 @@ export function PocketRecordScreen({
                       >
                         {claimCitation.label || claimCitation.source || 'Primary source'}
                       </Text>
-                      {claimCitation.href ? (
-                        <Ionicons name="open-outline" size={13} color={theme.accent} />
-                      ) : null}
+                      <Ionicons name="open-outline" size={13} color={theme.accent} />
                     </Pressable>
+                  ) : claimCitation ? (
+                    <Text variant="meta" colorRole="inkMuted" numberOfLines={1}>
+                      {claimCitation.label || claimCitation.source || 'Source on file'}
+                    </Text>
                   ) : null}
                 </View>
               </View>
@@ -508,9 +607,9 @@ export function PocketRecordScreen({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.relatedRail}
           >
-            {entity.relatedNeighbors.map((neighbor) => (
+            {entity.relatedNeighbors.map((neighbor, idx) => (
               <Pressable
-                key={neighbor.id}
+                key={`${neighbor.id}-${neighbor.relationType}-${idx}`}
                 accessibilityRole="button"
                 onPress={() => {
                   triggerSelectionHaptic();
@@ -524,7 +623,7 @@ export function PocketRecordScreen({
                 <NightClothStrip kind={neighbor.kind} height={3} />
                 <View style={styles.relatedBody}>
                   <Text variant="meta" colorRole="accent" numberOfLines={1}>
-                    {neighbor.relationType.replace(/_/g, ' ').toUpperCase()}
+                    {formatRelationLabel(neighbor.relationType, neighbor.direction)}
                   </Text>
                   <Text variant="bodyEmphasis" numberOfLines={2}>
                     {neighbor.displayName}
@@ -563,7 +662,7 @@ export function PocketRecordScreen({
             >
               <View style={styles.storyLinkCopy}>
                 <Text variant="meta" colorRole="accent">
-                  {story.relation.toUpperCase()}
+                  {formatRelationLabel(story.relation)}
                 </Text>
                 <Text variant="bodyEmphasis">{story.title}</Text>
               </View>

@@ -138,8 +138,8 @@ describe('PocketDataScreen', () => {
 
     await fireEvent.press(getByTestId('pocket-data-method-toggle'));
     expect(getByTestId('pocket-data-method-body')).toBeTruthy();
-    expect(getByText(/JUXTAPOSITION IS NOT CAUSATION/)).toBeTruthy();
-    expect(getByText(/PERIOD-HONEST DENOMINATORS & SEAMS/)).toBeTruthy();
+    expect(getByText(/SIDE BY SIDE DOES NOT MEAN CAUSE/)).toBeTruthy();
+    expect(getByText(/HOW THE NUMBERS ARE ADJUSTED/)).toBeTruthy();
   });
 
   it('expands v5 CoverageManifest notes and deep-links to synced 21 U.S.C. 841 statutes', async () => {

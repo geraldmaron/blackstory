@@ -19,6 +19,8 @@ import {
   faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import type { DataPageValueUnit } from '@repo/domain';
+import { getPlainMeaning } from '@repo/public-contracts/plain-meaning';
+import { WhatThisMeans } from '@repo/ui';
 import {
   EXPLORER_DOMAIN_LABELS,
   type DataExplorerModel,
@@ -324,7 +326,7 @@ function formatTrackReadout(
         ? '0 gap'
         : signedGap > 0
           ? effectiveMode === 'gap'
-            ? `+${magStr} adverse gap`
+            ? `${magStr} wider gap`
             : `${magStr} gap`
           : `${endTag(primary.label)} ahead by ${magStr}`;
     return `${yrPrefix}: ${endTag(primary.label)} ${formatAxisBound(pVal, track.unit, 'absolute')} vs ${endTag(comparison.label)} ${formatAxisBound(cVal, track.unit, 'absolute')} (${dirStr})`;
@@ -670,9 +672,9 @@ export function DataConditionsExplorer({
                 >
                   {(
                     [
-                      { id: 'absolute', label: 'Absolute' },
-                      { id: 'gap', label: 'Disparity gap' },
-                      { id: 'indexed', label: 'Indexed = 100' },
+                      { id: 'absolute', label: 'Actual numbers' },
+                      { id: 'gap', label: 'Gap between groups' },
+                      { id: 'indexed', label: 'Change since start (100)' },
                     ] as const
                   ).map((m) => (
                     <button
@@ -705,6 +707,8 @@ export function DataConditionsExplorer({
                     Aligned years
                   </button>
                 </div>
+
+                <WhatThisMeans {...getPlainMeaning('dataReading')} compact />
 
                 <div className="bs-dx-time__eras" role="group" aria-label="Era zoom">
                   {ERA_WINDOWS.map((win) => {

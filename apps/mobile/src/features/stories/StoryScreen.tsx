@@ -148,7 +148,7 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
         ) : null}
 
         {story && !misplaced ? (
-          <View style={{ gap: space['4'], maxWidth: 672 }}>
+          <View style={{ gap: space['4'], maxWidth: 672, width: '100%', alignSelf: 'center' }}>
             {state.kind === 'ready' && state.result.freshness.degraded ? (
               <Notice tone="info" title="Showing the copy saved on this phone" compact />
             ) : null}

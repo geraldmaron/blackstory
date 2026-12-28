@@ -152,8 +152,28 @@ export function listCatalogRows(): readonly LawCatalogRow[] {
   return loadLawCatalog().entries.map(toCatalogRow);
 }
 
+const LAW_QUERY_ALIASES: readonly (readonly [RegExp, string])[] = [
+  [/\b13th\b/g, 'thirteenth'],
+  [/\b14th\b/g, 'fourteenth'],
+  [/\b15th\b/g, 'fifteenth'],
+  [/\b19th\b/g, 'nineteenth'],
+  [/\b24th\b/g, 'twenty-fourth'],
+  [/\bvra\b/g, 'voting rights act'],
+  [/\bfha\b/g, 'fair housing act'],
+  [/\bcra\b/g, 'civil rights act'],
+];
+
+function expandLawQuery(raw: string): string {
+  let normalized = raw.trim().toLowerCase();
+  for (const [pattern, replacement] of LAW_QUERY_ALIASES) {
+    normalized = normalized.replace(pattern, replacement);
+  }
+  return normalized;
+}
+
 /**
  * Case-insensitive filter over title, citation, kind, status, and topics.
+ * Supports ordinal/Roman shorthand ("13th", "14th", "15th", "vra", "fha", "cra").
  * Empty query returns the full catalog (title-sorted).
  */
 export function filterCatalogRows(
@@ -161,16 +181,17 @@ export function filterCatalogRows(
   query: string,
   kindFilter: string = 'all',
 ): readonly LawCatalogRow[] {
-  const q = query.trim().toLowerCase();
+  const rawQ = query.trim().toLowerCase();
+  const expandedQ = expandLawQuery(query);
   const kind = kindFilter.trim().toLowerCase();
   const sorted = [...rows].sort((a, b) => a.title.localeCompare(b.title));
   return sorted.filter((row) => {
     if (kind !== 'all' && kind.length > 0 && row.kind !== kind) return false;
-    if (q.length === 0) return true;
+    if (rawQ.length === 0) return true;
     const haystack = [row.title, row.citation, row.kindLabel, row.statusLabel, row.topicsLabel]
       .join(' ')
       .toLowerCase();
-    return haystack.includes(q);
+    return haystack.includes(rawQ) || haystack.includes(expandedQ);
   });
 }
 

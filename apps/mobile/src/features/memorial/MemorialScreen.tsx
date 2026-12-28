@@ -20,8 +20,6 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import {
-  Button,
-  EmptyState,
   MIN_TOUCH_TARGET,
   Text,
   memorialHandFont,
@@ -31,6 +29,7 @@ import {
   space,
   themeColors,
   typeScale,
+  useTextScaleValue,
 } from '@/ui';
 import { useDebouncedValue } from '@/features/search/debounce';
 import { triggerLightImpact } from '@/lib/haptics';
@@ -78,6 +77,7 @@ type MemorialNameRowProps = {
 };
 
 const MemorialNameRow = memo(function MemorialNameRow({ row, onOpenEntity }: MemorialNameRowProps) {
+  const textScale = useTextScaleValue();
   const entityId = row.entityId;
   const hasEntity = Boolean(entityId);
   const meta = [
@@ -94,18 +94,24 @@ const MemorialNameRow = memo(function MemorialNameRow({ row, onOpenEntity }: Mem
       <View style={styles.nameCopy}>
         <Text
           variant="editorial"
-          style={[styles.handwrittenName, { fontFamily: handFamily }]}
-          numberOfLines={2}
+          style={[
+            styles.handwrittenName,
+            {
+              fontFamily: handFamily,
+              fontSize: Math.round(typeScale.headline.size * textScale),
+              lineHeight: Math.round(typeScale.headline.lineHeight * textScale),
+            },
+          ]}
         >
           {row.name}
         </Text>
         {meta ? (
-          <Text variant="caption" style={styles.metaText} numberOfLines={2}>
+          <Text variant="caption" style={styles.metaText}>
             {meta}
           </Text>
         ) : null}
         {row.alternateNote ? (
-          <Text variant="caption" style={styles.altText} numberOfLines={2}>
+          <Text variant="caption" style={styles.altText}>
             {row.alternateNote}
           </Text>
         ) : null}
@@ -239,12 +245,13 @@ export function MemorialScreen() {
 
   const listEmpty = useMemo(
     () => (
-      <View style={styles.emptyWrap}>
-        <EmptyState
-          compact
-          title={MEMORIAL_LIST.emptyTitle}
-          description={MEMORIAL_LIST.emptyBody}
-        />
+      <View style={styles.emptyWrap} accessibilityRole="text">
+        <Text variant="title" style={styles.emptyTitle}>
+          {MEMORIAL_LIST.emptyTitle}
+        </Text>
+        <Text variant="bodySmall" style={styles.emptyBody}>
+          {MEMORIAL_LIST.emptyBody}
+        </Text>
       </View>
     ),
     [],
@@ -265,25 +272,40 @@ export function MemorialScreen() {
             {MEMORIAL_PROVENANCE}
           </Text>
           <View style={styles.actions}>
-            <Button
-              label={MEMORIAL_ACTIONS.submit}
-              variant="secondary"
-              density="compact"
-              onPress={() => router.push('/submit' as never)}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={MEMORIAL_ACTIONS.submit}
               accessibilityHint={MEMORIAL_ACTIONS.submitHint}
-            />
-            <Button
-              label="Contact Gerald"
-              variant="ghost"
-              density="compact"
+              onPress={() => router.push('/submit' as never)}
+              style={({ pressed }) => [
+                styles.ledgerPrimaryAction,
+                pressed && styles.nameRowPressed,
+              ]}
+            >
+              <Text variant="caption" style={styles.ledgerPrimaryActionText}>
+                {MEMORIAL_ACTIONS.submit}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Contact Gerald"
               onPress={() => router.push('/support' as never)}
-            />
-            <Button
-              label={MEMORIAL_ACTIONS.methodology}
-              variant="ghost"
-              density="compact"
+              style={({ pressed }) => [styles.ledgerGhostAction, pressed && styles.nameRowPressed]}
+            >
+              <Text variant="caption" style={styles.ledgerGhostActionText}>
+                Contact Gerald
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={MEMORIAL_ACTIONS.methodology}
               onPress={() => router.push('/methodology')}
-            />
+              style={({ pressed }) => [styles.ledgerGhostAction, pressed && styles.nameRowPressed]}
+            >
+              <Text variant="caption" style={styles.ledgerGhostActionText}>
+                {MEMORIAL_ACTIONS.methodology}
+              </Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -450,6 +472,13 @@ const styles = StyleSheet.create({
   },
   emptyWrap: {
     paddingVertical: space['6'],
+    gap: space['2'],
+  },
+  emptyTitle: {
+    color: LEDGER.ink,
+  },
+  emptyBody: {
+    color: LEDGER.inkMuted,
   },
   footer: {
     gap: space['4'],
@@ -468,5 +497,26 @@ const styles = StyleSheet.create({
     gap: space['2'],
     alignItems: 'center',
     paddingTop: space['1'],
+  },
+  ledgerPrimaryAction: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: LEDGER.ruleStrong,
+    backgroundColor: LEDGER.inputBg,
+  },
+  ledgerPrimaryActionText: {
+    color: LEDGER.ink,
+    fontWeight: '600',
+  },
+  ledgerGhostAction: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['2'],
+    justifyContent: 'center',
+  },
+  ledgerGhostActionText: {
+    color: LEDGER.sand,
+    fontWeight: '600',
   },
 });

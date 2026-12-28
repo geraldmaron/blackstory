@@ -21,9 +21,11 @@ import {
 } from '@/ui';
 import { openExternalLink } from '@/features/entity/linking';
 import { BOOKS_DETAIL, bookIdentifierSystemLabel } from './books-copy';
+import { formatBookChallengeStatus } from '@repo/public-contracts/plain-meaning';
 import {
   authorNames,
   getBookBySlug,
+  isActiveChallengeStatus,
   plainDashCopy,
   relatedCatalogRows,
   reportedStateCodes,
@@ -59,9 +61,7 @@ export function BooksDetailScreen({ slug }: BooksDetailScreenProps) {
 
   const row = toCatalogRow(book);
   const states = reportedStateCodes(book);
-  const activeChallenges = book.challenges.filter(
-    (c) => c.status === 'reported' || c.status === 'unknown',
-  );
+  const activeChallenges = book.challenges.filter((c) => isActiveChallengeStatus(c.status));
 
   async function openHref(href: string, label: string) {
     setLinkNotice(undefined);
@@ -124,10 +124,14 @@ export function BooksDetailScreen({ slug }: BooksDetailScreenProps) {
               <LedgerRow
                 key={`${challenge.state}-${challenge.challengeYear ?? index}-${index}`}
                 title={challenge.state}
-                slug={[challenge.jurisdictionLabel, challenge.schoolYear, challenge.status]
+                slug={[
+                  challenge.jurisdictionLabel,
+                  challenge.schoolYear,
+                  formatBookChallengeStatus(challenge.status),
+                ]
                   .filter(Boolean)
                   .join(' · ')}
-                summary={challenge.citation.label}
+                summary={plainDashCopy(challenge.citation.label)}
                 leading={<NavIcon name="law" size={20} />}
                 showDivider={index < activeChallenges.length - 1}
                 onPress={() => void openHref(challenge.citation.href, challenge.citation.label)}

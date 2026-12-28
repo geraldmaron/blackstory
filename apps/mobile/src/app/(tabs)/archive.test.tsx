@@ -8,6 +8,7 @@ const mockRedirect = jest.fn((_props: unknown) => null);
 
 jest.mock('expo-router', () => ({
   Redirect: (props: unknown) => mockRedirect(props),
+  useLocalSearchParams: () => ({}),
 }));
 
 // eslint-disable-next-line import/first

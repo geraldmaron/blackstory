@@ -461,7 +461,7 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     source: 'U.S. Census Bureau Historical Housing Tables & CPS/HVS Annual Table 22 (2025)',
     shareReceipt:
       'Claim: Black homeownership rose steadily since 1970.\nRecord: Contradicted. Black homeownership peaked at 49.1% in 2004, fell to 41.6% in 2016, and stood at 44.7% in 2025 vs. 74.3% White non-Hispanic (a wider gap than 1960).\nSource: U.S. Census Bureau CPS/HVS Table 22 (2025) / BlackStory.',
-    routeTarget: '/data',
+    routeTarget: '/data?topic=Housing',
     routeLabel: 'Open Housing figures',
   },
   {
@@ -478,8 +478,8 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     source: 'USDA Census of Agriculture (1900 to 2022) & NASS Highlights ACH22-10 (June 2024)',
     shareReceipt:
       'Claim: Black farmers owned nearly 1M farms in 1920.\nRecord: Nuanced. Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), about 75% tenants/sharecroppers (~218,612 owners). Black share still collapsed to 1.0% in 1997 (41,807 Black-alone producers on 32,653 farms in 2022).\nSource: USDA Census of Agriculture / ACH22-10 / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Open Population & Land data',
+    routeTarget: '/data?topic=Wealth',
+    routeLabel: 'Open Farm & Wealth data',
   },
 
   // --- EDUCATION & HBCUs ---
@@ -986,8 +986,8 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'How do heirs’ property rules and federal farm-credit access shape Black land retention today?',
     ],
     relatedDataRoute: '/data',
-    relatedRoute: '/data',
-    relatedRouteLabel: 'Open Population & Land data',
+    relatedRoute: '/data?topic=Wealth',
+    relatedRouteLabel: 'Open Wealth & Land data',
   },
   {
     id: 'brief-great-migration',
@@ -1012,7 +1012,7 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'How did agricultural displacement in the South connect to northern housing segregation documented in the archive?',
     ],
     relatedDataRoute: '/data',
-    relatedRoute: '/data',
+    relatedRoute: '/data?topic=Population',
     relatedRouteLabel: 'Open Great Migration exhibit',
   },
 

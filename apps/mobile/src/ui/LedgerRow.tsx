@@ -14,7 +14,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from './Text';
 import { Divider } from './Divider';
 import { linesForFontScale } from './large-type';
-import { MIN_TOUCH_TARGET, space, useThemeColors } from './tokens';
+import { MIN_TOUCH_TARGET, space, useTextScaleValue, useThemeColors } from './tokens';
 
 const MIN_ROW_HEIGHT = MIN_TOUCH_TARGET;
 
@@ -57,8 +57,10 @@ export function LedgerRow({
 }: LedgerRowProps) {
   const theme = useThemeColors();
   const compact = density === 'compact';
-  // Clamps grow with the OS text size; see `large-type.ts`.
+  // Clamps grow with both OS Dynamic Type and in-app TextScaleProvider; see `large-type.ts`.
   const { fontScale } = useWindowDimensions();
+  const textScale = useTextScaleValue();
+  const effectiveScale = fontScale * textScale;
   const label =
     accessibilityLabel ??
     [title, slug, summary].filter((part) => typeof part === 'string' && part.length > 0).join('. ');
@@ -86,14 +88,18 @@ export function LedgerRow({
       ) : null}
       <View style={[styles.textColumn, compact ? styles.textColumnCompact : null]}>
         {slug ? (
-          <Text variant="meta" colorRole="inkMuted" numberOfLines={linesForFontScale(1, fontScale)}>
+          <Text
+            variant="meta"
+            colorRole="inkMuted"
+            numberOfLines={linesForFontScale(1, effectiveScale)}
+          >
             {slug}
           </Text>
         ) : null}
         <Text
           variant={compact ? 'bodySmall' : 'bodyEmphasis'}
           style={compact ? styles.compactTitle : undefined}
-          numberOfLines={linesForFontScale(2, fontScale, 4)}
+          numberOfLines={linesForFontScale(2, effectiveScale, 4)}
         >
           {title}
         </Text>
@@ -106,7 +112,7 @@ export function LedgerRow({
           <Text
             variant="caption"
             colorRole="inkMuted"
-            numberOfLines={linesForFontScale(compact ? 1 : 2, fontScale, 4)}
+            numberOfLines={linesForFontScale(compact ? 1 : 2, effectiveScale, 4)}
           >
             {summary}
           </Text>

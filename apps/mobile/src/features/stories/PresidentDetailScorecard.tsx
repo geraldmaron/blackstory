@@ -26,6 +26,7 @@ import {
   MIN_TOUCH_TARGET,
   Segmented,
   Text,
+  WhatThisMeans,
   radius,
   space,
   useConfidenceColors,
@@ -137,6 +138,8 @@ export function PresidentDetailScorecard({
       testID={`president-detail-scorecard-${slug}`}
     >
       {/* Clean Typographic Header + Right-Aligned Readout */}
+      <WhatThisMeans meaningKey="presidentScorecard" />
+
       <View style={styles.topRow}>
         <View style={styles.headerCol}>
           <Text variant="meta" colorRole="accent" style={styles.kicker}>
@@ -146,8 +149,8 @@ export function PresidentDetailScorecard({
             Impact scorecard
           </Text>
           <Text variant="caption" colorRole="inkMuted">
-            +{activeScore.advances} advances, -{activeScore.harms} harms (baseline{' '}
-            {activeScore.maxPoints})
+            +{activeScore.advances} points for advances, -{activeScore.harms} for harms (out of{' '}
+            {activeScore.maxPoints} possible in this era)
           </Text>
         </View>
 
