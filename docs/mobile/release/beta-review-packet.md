@@ -2,9 +2,9 @@
 
 - **Bead**: `black-book-mobile-020` (MOB-020)
 - **External ref**: MOB-020
-- **Status**: **draft advancing** — store copy drafted; live URLs verified (200); still blocked on store accounts
-- **Blocked by**: `repo-fsxq` human gates (`docs/mobile/release/store-account-checklist.md`)
-- **Updated**: 2026-12-27 — synced bundle IDs, live `blackstory.app` URLs, unified `gerald@blackstory.app` contact, web handoff intake (`Data Not Collected`), Expo Updates / third-party image host disclosures, and current brand fonts
+- **Status**: **iOS listing ready for build + screenshots; Android Play enrollment open** — App Store Connect `6793730696` metadata, US-only pricing, privacy, and App Review contact saved; live URLs verified (200); still blocked on preview builds, screenshots, Google Play enrollment, and human attestations
+- **Blocked by**: remaining `repo-fsxq` human gates (`docs/mobile/release/store-account-checklist.md`) and `release-attestations.json` sign-offs
+- **Updated**: 2026-12-27 — locked US App Store display name (`BlackStory: US History`), iOS-first / Play-parallel launch sequencing, saved ASC `6793730696` state, bundle IDs, live `blackstory.app` URLs, unified `gerald@blackstory.app` contact, web handoff intake (`Data Not Collected`), Expo Updates / third-party image host disclosures, and current brand fonts
 
 Packet for TestFlight, Google Play closed/internal testing, and eventual store review. Replace every remaining `[PLACEHOLDER]` / `[OWNER]` before submission. No placeholder content may ship in store listings or review notes.
 
@@ -14,15 +14,17 @@ Packet for TestFlight, Google Play closed/internal testing, and eventual store r
 
 | Field | Value |
 |---|---|
-| Product name | BlackStory |
-| Subtitle (App Store) | **Draft:** History, pinned to place. |
+| Product name (home screen / `CFBundleDisplayName`) | BlackStory |
+| App Store display name (English U.S.) | **Saved in ASC (`6793730696`):** BlackStory: US History |
+| Subtitle (App Store) | **Saved in ASC (`6793730696`):** History, pinned to place. |
 | Short description (Play) | **Draft (78 chars):** American history on a map — people, places, evidence, and context you can check. |
 | Full description | **Draft:** BlackStory is a place-connected research archive. Explore documented people and places on a map, open the evidence behind each record, and follow citations to primary sources. People. Places. Evidence. Context. No accounts. No ads. Optional corrections go through moderated review — nothing changes publicly until it passes independent review. United States coverage at launch. |
-| Primary category (iOS) | **Draft:** Reference (secondary: Education) |
+| Primary category (iOS) | **Saved in ASC (`6793730696`):** Reference (secondary: Education) |
 | Primary category (Play) | **Draft:** Education (or Books & Reference if Play taxonomy prefers) |
-| Age rating (iOS) | **13+** (aligned with App Store Connect `6793730696` — historical violence and injustice discussed in educational context, not child-directed) |
+| Age rating (iOS) | **Saved in ASC (`6793730696`):** 13+ (historical violence and injustice discussed in educational context, not child-directed) |
 | Content rating (Play) | **Draft intent:** IARC — flag violence / historical injustice themes; not child-directed. Owner completes questionnaire in Play Console. |
-| Territories at launch | United States only (MOB-001) |
+| Territories at launch | **Saved in ASC (`6793730696`):** United States only (`1 Available` / `174 Not Available`, Free `$0.00`) |
+| Launch sequencing (locked 2026-12-27) | Ship iOS App Store as soon as TestFlight + release attestations clear; run Android 14-day / 12-tester Google Play closed test track in parallel |
 | Preview bundle ID | `app.blackstory.mobile.preview` |
 | Production bundle ID | `app.blackstory.mobile` |
 | Preview build channel (EAS) | `preview` (`apps/mobile/eas.json`) |
@@ -226,15 +228,17 @@ Contact for review questions: Gerald Dagher, gerald@blackstory.app.
 
 ## 11. Blockers and dependencies
 
-| Blocker | Owner | Bead |
+| Blocker | Status / Owner | Bead |
 |---|---|---|
-| Apple / Google / EAS accounts not provisioned | Owner | `repo-fsxq` |
-| Bundle IDs not verified available | Owner | `repo-fsxq` |
-| Trademark search not done | Owner | `repo-fsxq` |
-| `/support` and `/privacy` routes live on production | Verified HTTP 200 on `blackstory.app` (`repo-tbpa` closed) | — |
-| Spend ceiling not set | Owner | `repo-fsxq` |
-| ASC API / Play service account / EAS token in 1Password | Owner (when EAS Submit automation needed) | `repo-fsxq` |
-| Physical device + VoiceOver/TalkBack evidence | Owner + engineering | `repo-f7we`, `repo-1z1a` |
+| Apple Developer + ASC `6793730696` + EAS `@gerald-maron/blackstory` | **Provisioned & verified** (2026-12-27); MFA custody notes still open | `repo-fsxq` |
+| Google Play Console enrollment + 12-tester / 14-day closed track | **Open** — Owner (runs in parallel with iOS launch) | `repo-fsxq` |
+| Bundle IDs (`app.blackstory.mobile`) | **Apple registered (`4Q2XU7D33G`)**; Google Play claim open — Owner | `repo-fsxq` |
+| Store name & trademark collision | **Resolved** (`BlackStory: US History` in English U.S. ASC; `BlackStory` on home screen; USPTO checked 2026-12-22) | `repo-fsxq` |
+| `/support` and `/privacy` routes live on production | **Verified HTTP 200** on `blackstory.app` (`9d90a6de3`, 2026-12-27) | — |
+| Spend ceilings (EAS + Vercel) | **Set & verified** (Expo Free `$10/mo` ceiling; Vercel `$100/mo` Spend Management cap + pause at 100%) | `repo-fsxq` |
+| Preview/release EAS builds + store screenshots | **Open** — Owner + engineering (`eas build --profile preview`, iOS/Android screenshots, `ANDROID_APP_LINKS_SHA256_FINGERPRINTS`) | `repo-fsxq` |
+| ASC API / Play service account / EAS token in 1Password | **Open** — Owner (when EAS Submit automation needed; manual upload acceptable for first beta) | `repo-fsxq` |
+| Human release attestations + physical device / VoiceOver / TalkBack evidence | **Open** — Owner + engineering (`docs/mobile/release/release-attestations.json`) | `repo-f7we`, `repo-1z1a` |
 
 ---
 
