@@ -96,10 +96,13 @@ export function parseLivesAppendixHash(hash: string): LivesAppendixHashState {
   }
   if (trimmed.startsWith(`${LIVES_APPENDIX_HASH}?`)) {
     const params = new URLSearchParams(trimmed.slice(LIVES_APPENDIX_HASH.length + 1));
-    const bag: Record<string, string> = {};
-    for (const [key, value] of params.entries()) {
-      if (!(key in bag)) bag[key] = value;
-    }
+    const bag: { area?: string; race?: string; decade?: string } = {};
+    const area = params.get('area');
+    const race = params.get('race');
+    const decade = params.get('decade');
+    if (area !== null) bag.area = area;
+    if (race !== null) bag.race = race;
+    if (decade !== null) bag.decade = decade;
     return {
       open: true,
       areaSlug: parseLivesAreaSlug(bag),

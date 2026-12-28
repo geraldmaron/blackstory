@@ -216,7 +216,7 @@ test('supplied pages replace the open web only for a checker that cannot search'
   assert.ok(pagesOnly.includes('Every quote must be copied verbatim from one of those pages'));
   assert.ok(both.includes('Check it against the open web.'));
   assert.ok(!both.includes('Every quote must be copied verbatim from one of those pages'));
-  assert.ok(both.includes('https://example.org/a'));
+  assert.ok(both.split('\n').includes(`<<<PAGE 1 URL ${pages[0]!.url} BEGIN>>>`));
 });
 
 test('a later check holds a passed sentence only for a high finding, and a prior needs its sentence', () => {
