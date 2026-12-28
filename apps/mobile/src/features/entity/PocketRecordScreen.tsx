@@ -17,7 +17,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
 import { schematicExhibitForEntity } from '@repo/public-contracts/schematic-exhibits';
 
-import { useReaderLibrary } from '@/features/saved';
+import { entityLibraryRoute, useReaderLibrary } from '@/features/saved';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
@@ -310,8 +310,8 @@ export function PocketRecordScreen({
               id: entity.id,
               kind: 'entity',
               title: entity.displayName,
-              subtitle: placeLabel,
-              route: `/entity/${encodeURIComponent(entity.id)}`,
+              subtitle: entity.locationLabel || entity.jurisdictionLabel || placeLabel || undefined,
+              route: entityLibraryRoute(entity.id),
             });
           }}
           style={[

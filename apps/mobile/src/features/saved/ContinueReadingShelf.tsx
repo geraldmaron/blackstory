@@ -20,6 +20,7 @@ import {
 
 import {
   libraryItemKey,
+  sanitizeLibraryRoute,
   useReaderLibrary,
   type LibraryItemKind,
   type RecentItem,
@@ -49,11 +50,13 @@ export function ContinueReadingShelf({ onOpenRoute, onOpenSaved }: ContinueReadi
   if (items.length === 0) return null;
 
   const handleOpenRoute = (route: string) => {
+    const safe = sanitizeLibraryRoute(route);
+    if (!safe) return;
     if (onOpenRoute) {
-      onOpenRoute(route);
+      onOpenRoute(safe);
       return;
     }
-    router.push(route as never);
+    router.push(safe as never);
   };
 
   const handleOpenSaved = () => {

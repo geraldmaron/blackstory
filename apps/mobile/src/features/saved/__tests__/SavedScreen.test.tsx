@@ -143,6 +143,43 @@ describe('SavedScreen', () => {
     expect(getByTestId('recent-empty-icon', { includeHiddenElements: true })).toBeTruthy();
     expect(getByText('Nothing recent yet')).toBeTruthy();
   });
+
+  it('shows and dismisses the storage/cap notice banner on write failure', async () => {
+    const failingStore: ReaderLibraryStore = {
+      getUserState: jest.fn(async () =>
+        JSON.stringify([
+          {
+            id: 'e1',
+            kind: 'entity',
+            title: 'Bethel AME Church',
+            route: '/entity/e1',
+            savedAt: 200,
+          },
+        ]),
+      ),
+      setUserState: jest.fn(async () => {
+        throw new Error('SQLITE_FULL');
+      }),
+    };
+
+    const { getByTestId, queryByTestId } = await render(
+      <ReaderLibraryProvider store={failingStore}>
+        <SavedScreen />
+      </ReaderLibraryProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('remove-saved-entity:e1')).toBeTruthy();
+    });
+
+    await fireEvent.press(getByTestId('remove-saved-entity:e1'));
+    await waitFor(() => {
+      expect(getByTestId('saved-notice-banner')).toBeTruthy();
+    });
+
+    await fireEvent.press(getByTestId('saved-notice-dismiss'));
+    expect(queryByTestId('saved-notice-banner')).toBeNull();
+  });
 });
 
 describe('ContinueReadingShelf', () => {

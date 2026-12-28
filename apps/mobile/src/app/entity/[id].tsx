@@ -32,7 +32,7 @@ import {
   type EntityDataDeps,
 } from '@/features/entity';
 import { PocketRecordScreen } from '@/features/entity/PocketRecordScreen';
-import { useReaderLibrary } from '@/features/saved';
+import { entityLibraryRoute, useReaderLibrary } from '@/features/saved';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 import {
   CHROME_MAX_FONT_SCALE,
@@ -101,7 +101,7 @@ export default function EntityDetailRoute() {
       kind: 'entity',
       title: readyEntityName,
       subtitle: readyEntitySubtitle,
-      route: `/entity/${readyEntityId}`,
+      route: entityLibraryRoute(readyEntityId),
     });
   }, [readyEntityId, readyEntityName, readyEntitySubtitle, recordRecent]);
 
@@ -125,7 +125,7 @@ export default function EntityDetailRoute() {
                   kind: 'entity',
                   title: readyEntity.displayName,
                   subtitle: readyEntity.locationLabel || readyEntity.jurisdictionLabel || undefined,
-                  route: `/entity/${readyEntity.id}`,
+                  route: entityLibraryRoute(readyEntity.id),
                 });
               }}
               style={({ pressed }) => [

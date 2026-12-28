@@ -37,7 +37,7 @@ import {
   type MapFeatureCollection,
   type MapLoadState,
 } from '@/features/map';
-import { useReaderLibrary } from '@/features/saved';
+import { entityLibraryRoute, useReaderLibrary } from '@/features/saved';
 import { evidenceLabel } from '@/lib/evidence-words';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import type { KindFilterValue } from '@/lib/route-params';
@@ -303,7 +303,7 @@ const PlaceCard = memo(function PlaceCard({
                 kind: 'entity',
                 title: feature.label,
                 subtitle: story.caption || undefined,
-                route: `/entity/${encodeURIComponent(feature.entityId)}`,
+                route: entityLibraryRoute(feature.entityId),
               });
             }}
             style={styles.cardActionBtn}
