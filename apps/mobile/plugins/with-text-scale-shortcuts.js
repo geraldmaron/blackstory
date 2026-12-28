@@ -86,11 +86,23 @@ const SHORTCUTS_BLOCK = `
   }
 
   private func emitTextScaleCommand(_ action: String) {
-    reactNativeFactory?.rootViewFactory.reactHost?.callFunction(
-      onJSModule: "RCTDeviceEventEmitter",
-      method: "emit",
-      args: ["blackstory:textScaleCommand", ["action": action]]
-    )
+    guard let factory = reactNativeFactory?.rootViewFactory else { return }
+    let eventArgs: [Any] = ["blackstory:textScaleCommand", ["action": action]]
+    if let bridge = factory.bridge {
+      bridge.enqueueJSCall("RCTDeviceEventEmitter", method: "emit", args: eventArgs, completion: nil)
+      return
+    }
+    // In New Architecture / Bridgeless mode, RCTHost is behind #if defined(__cplusplus) in RN headers.
+    // Dispatch -[RCTHost callFunctionOnJSModule:method:args:] safely via Objective-C runtime.
+    if let reactHost = factory.value(forKey: "reactHost") as? NSObject {
+      let selector = NSSelectorFromString("callFunctionOnJSModule:method:args:")
+      if reactHost.responds(to: selector) {
+        typealias CallFn = @convention(c) (AnyObject, Selector, NSString, NSString, NSArray) -> Void
+        let imp = reactHost.method(for: selector)
+        let fn = unsafeBitCast(imp, to: CallFn.self)
+        fn(reactHost, selector, "RCTDeviceEventEmitter" as NSString, "emit" as NSString, eventArgs as NSArray)
+      }
+    }
   }
 `;
 
