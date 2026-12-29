@@ -22,8 +22,6 @@ import {
   Link,
   MIN_TOUCH_TARGET,
   NavIcon,
-  Notice,
-  RecordFactStrip,
   ScreenCanvas,
   Text,
   radius,
@@ -162,14 +160,28 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
       ? 'Chapter'
       : 'Story';
 
+  const metaSummary = useMemo(() => {
+    if (!story) return '';
+    const parts: string[] = [];
+    const range = plainRangeText(story.eraLabel);
+    if (range) parts.push(story.format === 'entry' ? `Term ${range}` : range);
+    if (story.references.length > 0) {
+      parts.push(
+        `${story.references.length} ${story.references.length === 1 ? 'source' : 'sources'}`,
+      );
+    }
+    return parts.join('  ·  ');
+  }, [story]);
+
   return (
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
       <ScrollView
         onScroll={handleScroll}
         scrollEventThrottle={32}
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           paddingHorizontal: insets.paddingHorizontal,
-          paddingTop: space['4'],
+          paddingTop: space['3'],
           paddingBottom: insets.paddingBottom,
         }}
         testID="story-scroll"
@@ -203,151 +215,148 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
         ) : null}
 
         {story && !misplaced ? (
-          <View style={{ gap: space['4'], maxWidth: 672, width: '100%', alignSelf: 'center' }}>
-            {state.kind === 'ready' && state.result.freshness.degraded ? (
-              <Notice tone="info" title="Showing the copy saved on this phone" compact />
-            ) : null}
-            <View style={styles.kickerRow} testID="story-kicker">
-              <View style={styles.iconSlot}>
-                <NavIcon name={kickerIcon} size={15} color={theme.accent} />
+          <View style={styles.column}>
+            <View style={styles.masthead}>
+              <View style={styles.kickerRow} testID="story-kicker">
+                <View style={styles.iconSlot}>
+                  <NavIcon name={kickerIcon} size={14} color={theme.accent} />
+                </View>
+                <Text variant="meta" colorRole="accent" style={styles.kickerText}>
+                  {kickerText}
+                </Text>
+                {state.kind === 'ready' && state.result.freshness.degraded ? (
+                  <View
+                    style={styles.offlineTag}
+                    accessibilityLabel="Showing the copy saved on this phone"
+                  >
+                    <Ionicons
+                      name="cloud-offline-outline"
+                      size={12}
+                      color={theme.inkMuted}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no"
+                    />
+                    <Text variant="meta" colorRole="inkMuted">
+                      Saved copy
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-              <Text variant="meta" colorRole="inkMuted" style={styles.kickerText}>
-                {kickerText}
+              <Text variant="display" isHeading style={styles.headline}>
+                {story.title}
+              </Text>
+              <Text variant="editorial" colorRole="inkMuted" style={styles.deck}>
+                {story.summary}
               </Text>
             </View>
-            <Text variant="display" isHeading>
-              {story.title}
-            </Text>
-            <Text variant="editorial" colorRole="inkMuted">
-              {story.summary}
-            </Text>
-            <RecordFactStrip
-              facts={[
-                {
-                  key: 'years',
-                  label: story.format === 'entry' ? 'Term' : 'Years',
-                  value: plainRangeText(story.eraLabel),
-                  leading: (
-                    <View style={styles.factIconSlot}>
-                      <NavIcon name="time" size={13} color={theme.inkMuted} />
-                    </View>
-                  ),
-                },
-                ...(story.format === 'entry'
-                  ? []
-                  : [
-                      {
-                        key: 'place',
-                        label: 'Place',
-                        value: story.placeLabel,
-                        leading: (
-                          <View style={styles.factIconSlot}>
-                            <NavIcon name="place" size={13} color={theme.inkMuted} />
-                          </View>
-                        ),
-                      },
-                    ]),
-                ...(story.references.length > 0
-                  ? [
-                      {
-                        key: 'sources',
-                        label: 'Sources',
-                        value: String(story.references.length),
-                        leading: (
-                          <View style={styles.factIconSlot}>
-                            <NavIcon name="source" size={13} color={theme.inkMuted} />
-                          </View>
-                        ),
-                      },
-                    ]
-                  : []),
+
+            <View
+              style={[
+                styles.datelineBand,
+                { borderTopColor: theme.border, borderBottomColor: theme.border },
               ]}
-            />
-            {/* The page's date is its last revision; the subject's years never enter a citation. */}
-            <View style={styles.actionRow}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  saved ? `Remove ${story.title} from saved` : `Save ${story.title}`
-                }
-                accessibilityState={{ selected: saved }}
-                hitSlop={8}
-                android_ripple={{ color: saved ? theme.inkMuted : theme.border }}
-                onPress={() => {
-                  if (saved) {
-                    triggerLightImpact();
-                  } else {
-                    triggerSuccessHaptic();
+            >
+              <View style={styles.datelineText}>
+                {metaSummary ? (
+                  <Text variant="meta" colorRole="inkMuted" style={styles.metaSummary}>
+                    {metaSummary}
+                  </Text>
+                ) : null}
+                {story.format !== 'entry' && story.placeLabel ? (
+                  <Text variant="bodySmall" colorRole="inkMuted">
+                    {story.placeLabel}
+                  </Text>
+                ) : null}
+              </View>
+
+              {/* The page's date is its last revision; the subject's years never enter a citation. */}
+              <View style={styles.actionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    saved ? `Remove ${story.title} from saved` : `Save ${story.title}`
                   }
-                  toggleSaved({
-                    id: story.slug,
-                    kind: 'story',
+                  accessibilityState={{ selected: saved }}
+                  hitSlop={8}
+                  android_ripple={{ color: saved ? theme.inkMuted : theme.border }}
+                  onPress={() => {
+                    if (saved) {
+                      triggerLightImpact();
+                    } else {
+                      triggerSuccessHaptic();
+                    }
+                    toggleSaved({
+                      id: story.slug,
+                      kind: 'story',
+                      title: story.title,
+                      subtitle: story.eraLabel || undefined,
+                      route: story.webPath,
+                    });
+                  }}
+                  style={({ pressed }) => [
+                    styles.actionButton,
+                    {
+                      backgroundColor: saved
+                        ? pressed
+                          ? theme.inkMuted
+                          : theme.ink
+                        : pressed
+                          ? theme.surfacePressed
+                          : 'transparent',
+                      borderColor: saved ? theme.accentGraphic : theme.border,
+                    },
+                  ]}
+                  testID="story-save-button"
+                >
+                  <Ionicons
+                    name={saved ? 'bookmark' : 'bookmark-outline'}
+                    size={15}
+                    color={saved ? theme.inverseInk : theme.accent}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                  />
+                  <Text
+                    variant="bodySmall"
+                    style={[styles.actionLabel, { color: saved ? theme.inverseInk : theme.ink }]}
+                  >
+                    {saved ? 'Saved' : 'Save'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Share ${story.title}`}
+                  accessibilityHint="Opens the share sheet with a link to this story"
+                  hitSlop={8}
+                  android_ripple={{ color: theme.border }}
+                  onPress={handleShare}
+                  style={({ pressed }) => [
+                    styles.actionButton,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                      borderColor: theme.border,
+                    },
+                  ]}
+                  testID="story-share-button"
+                >
+                  <Ionicons
+                    name="share-outline"
+                    size={15}
+                    color={theme.ink}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                  />
+                  <Text variant="bodySmall" style={[styles.actionLabel, { color: theme.ink }]}>
+                    Share
+                  </Text>
+                </Pressable>
+                <CiteButton
+                  source={{
                     title: story.title,
-                    subtitle: story.eraLabel || undefined,
-                    route: story.webPath,
-                  });
-                }}
-                style={({ pressed }) => [
-                  styles.actionButton,
-                  saved ? styles.actionButtonAccent : null,
-                  {
-                    backgroundColor: saved
-                      ? pressed
-                        ? theme.inkMuted
-                        : theme.ink
-                      : pressed
-                        ? theme.border
-                        : theme.surface,
-                    borderColor: saved ? theme.accentGraphic : theme.borderControl,
-                  },
-                ]}
-                testID="story-save-button"
-              >
-                <Ionicons
-                  name={saved ? 'bookmark' : 'bookmark-outline'}
-                  size={15}
-                  color={saved ? theme.inverseInk : theme.accent}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
+                    url: storyWebUrl(story.webPath),
+                    published: story.updatedAt ?? story.publishedAt,
+                  }}
                 />
-                <Text variant="bodySmall" style={{ color: saved ? theme.inverseInk : theme.ink }}>
-                  {saved ? 'Saved' : 'Save story'}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Share ${story.title}`}
-                accessibilityHint="Opens the share sheet with a link to this story"
-                hitSlop={8}
-                android_ripple={{ color: theme.border }}
-                onPress={handleShare}
-                style={({ pressed }) => [
-                  styles.actionButton,
-                  {
-                    backgroundColor: pressed ? theme.border : theme.surface,
-                    borderColor: theme.borderControl,
-                  },
-                ]}
-                testID="story-share-button"
-              >
-                <Ionicons
-                  name="share-outline"
-                  size={15}
-                  color={theme.ink}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                />
-                <Text variant="bodySmall" style={{ color: theme.ink }}>
-                  Share
-                </Text>
-              </Pressable>
-              <CiteButton
-                source={{
-                  title: story.title,
-                  url: storyWebUrl(story.webPath),
-                  published: story.updatedAt ?? story.publishedAt,
-                }}
-              />
+              </View>
             </View>
             {story.heroImage ? (
               <StoryImageExhibit
@@ -416,26 +425,56 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
 }
 
 const styles = StyleSheet.create({
+  column: {
+    gap: space['5'],
+    maxWidth: 672,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  masthead: {
+    gap: space['3'],
+  },
   kickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
+    flexWrap: 'wrap',
+    gap: space['2'],
   },
   kickerText: {
-    letterSpacing: 1,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
+    fontWeight: '600',
+  },
+  offlineTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: 'auto',
+  },
+  headline: {
+    letterSpacing: -0.4,
+  },
+  deck: {
+    opacity: 0.92,
   },
   iconSlot: {
-    width: 18,
-    height: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  factIconSlot: {
     width: 16,
     height: 16,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  datelineBand: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: space['3'],
+    gap: space['3'],
+  },
+  datelineText: {
+    gap: space['1'],
+  },
+  metaSummary: {
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   actionRow: {
     flexDirection: 'row',
@@ -448,13 +487,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space['2'],
+    gap: 6,
     paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  actionButtonAccent: {
-    borderWidth: 1,
+  actionLabel: {
+    fontWeight: '500',
   },
 });

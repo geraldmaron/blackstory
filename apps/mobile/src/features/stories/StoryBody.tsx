@@ -360,12 +360,33 @@ function Block({ block, blockIndex, webUrl, bleed, onChapterLayout, onInspectIma
           {block.text}
         </Text>
       );
-    case 'paragraph':
+    case 'paragraph': {
+      const isOpeningByline =
+        blockIndex === 0 &&
+        block.runs.length > 0 &&
+        block.runs.every((run) => run.t === 'text' && run.em === true) &&
+        /^written by /i.test(block.runs[0]?.t === 'text' ? block.runs[0].text : '');
+      if (isOpeningByline) {
+        return (
+          <View
+            style={{
+              paddingBottom: space['3'],
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: theme.border,
+            }}
+          >
+            <Text variant="bodySmall" colorRole="inkMuted">
+              <Runs runs={block.runs} />
+            </Text>
+          </View>
+        );
+      }
       return (
         <Text variant="editorial">
           <Runs runs={block.runs} />
         </Text>
       );
+    }
     case 'list':
       return (
         <View style={{ gap: space['3'] }}>
