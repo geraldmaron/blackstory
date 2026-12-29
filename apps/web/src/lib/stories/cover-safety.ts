@@ -18,6 +18,7 @@ import type { PublicStoryListItemDoc } from '@repo/schemas';
 const FRONT_SAFE_SLUGS: ReadonlySet<string> = new Set([
   'the-count', // The first page of the Constitution.
   'buying-a-home', // A 1937 Home Owners' Loan Corporation map.
+  'black-in-politics', // BlackStory architectural schematic of Black Americans in Congress (1870-2027).
   'nolan-wells-and-the-weight-of-no-foul-play', // 1892 Horn Island Light Station archival photo.
 ]);
 
@@ -34,6 +35,12 @@ type StoryCover = NonNullable<Covered['heroImage']>;
  * `heroImage`.
  */
 const CURATED_FALLBACK_COVERS: Readonly<Record<string, StoryCover>> = {
+  'black-in-politics': {
+    url: 'https://twykhihqkcldpreuovay.supabase.co/storage/v1/object/public/public-media/public/stories/black-in-politics/black-in-politics-congress-arc.png',
+    alt: 'Archival architectural schematic showing Black Americans in Congress across 80 Congresses from 1870 to 2027, including the carved 28-year void from 1901 to 1929, beside a 100-tile Senate tray and a 50-tile Governors tray.',
+    credit: 'BlackStory',
+    rightsStatus: 'licensed',
+  },
   'nolan-wells-and-the-weight-of-no-foul-play': {
     url: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Mississippi_-_Horn_Island_-_DPLA_-_4469e64504bb2b910480a2babeb5a353.jpg',
     alt: 'Historic 1892 photograph of Horn Island Light Station along the Mississippi Gulf Coast.',
@@ -43,11 +50,21 @@ const CURATED_FALLBACK_COVERS: Readonly<Record<string, StoryCover>> = {
   },
 };
 
+/**
+ * Resolves the story's header/hero image inside a story page, falling back to a curated
+ * archival visual when the release record omits `heroImage`.
+ */
+export function resolveStoryHeroImage(
+  item: Pick<Covered, 'slug' | 'heroImage'>,
+): Covered['heroImage'] {
+  return item.heroImage ?? CURATED_FALLBACK_COVERS[item.slug];
+}
+
 /** The item's cover when it may be shown on a front page, otherwise undefined. */
 export function frontSafeCover(item: Covered): Covered['heroImage'] {
   const safe =
     FRONT_SAFE_SLUGS.has(item.slug) ||
     (item.collection !== undefined && FRONT_SAFE_COLLECTIONS.has(item.collection.id));
   if (!safe) return undefined;
-  return item.heroImage ?? CURATED_FALLBACK_COVERS[item.slug];
+  return resolveStoryHeroImage(item);
 }

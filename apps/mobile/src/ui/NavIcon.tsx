@@ -62,6 +62,7 @@ export type NavIconName =
   | 'discussion'
   | 'filter'
   | 'utility'
+  | 'settings'
   | 'wealth'
   | 'housing'
   | 'voting'
@@ -121,6 +122,7 @@ const SF_OUTLINE: Record<NavIconName, SFSymbol> = {
   discussion: 'bubble.left.and.bubble.right',
   filter: 'line.3.horizontal.decrease.circle',
   utility: 'line.3.horizontal',
+  settings: 'gearshape',
   wealth: 'banknote',
   housing: 'house.and.flag',
   voting: 'checkmark.seal',
@@ -169,6 +171,7 @@ const SF_FILLED: Partial<Record<NavIconName, SFSymbol>> = {
   directions: 'arrow.triangle.turn.up.right.diamond.fill',
   discussion: 'bubble.left.and.bubble.right.fill',
   filter: 'line.3.horizontal.decrease.circle.fill',
+  settings: 'gearshape.fill',
   wealth: 'banknote.fill',
   housing: 'house.and.flag.fill',
   voting: 'checkmark.seal.fill',
@@ -226,6 +229,7 @@ const OUTLINE: Record<NavIconName, IonName> = {
   discussion: 'chatbubbles-outline',
   filter: 'options-outline',
   utility: 'menu-outline',
+  settings: 'settings-outline',
   wealth: 'cash-outline',
   housing: 'home-outline',
   voting: 'checkbox-outline',
@@ -247,6 +251,7 @@ const FILLED: Partial<Record<NavIconName, IonName>> = {
   discussion: 'chatbubbles',
   more: 'ellipsis-horizontal',
   search: 'search',
+  settings: 'settings',
 };
 
 export type NavIconProps = {

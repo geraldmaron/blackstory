@@ -10,9 +10,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { type ConfidenceTier } from '@repo/public-contracts/evidence';
-import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
+import { evidenceMeterLabel } from '@/lib/evidence-words';
 import {
   Divider,
+  EvidenceBadge,
   linesForFontScale,
   MIN_TOUCH_TARGET,
   NavIcon,
@@ -132,20 +133,10 @@ export function SearchResultCard({
     confidenceTier !== undefined ? (
       <View
         style={styles.evidenceLine}
-        testID="search-result-evidence-meter"
         accessibilityElementsHidden={hasFooterRow}
         importantForAccessibility={hasFooterRow ? 'no-hide-descendants' : 'auto'}
       >
-        <Ionicons
-          name="document-text-outline"
-          size={12}
-          color={theme.inkMuted}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        />
-        <Text variant="caption" colorRole="inkMuted" style={styles.evidenceText}>
-          {evidenceLabel(confidenceTier)}
-        </Text>
+        <EvidenceBadge tier={confidenceTier} decorative testID="search-result-evidence-meter" />
       </View>
     ) : null;
 
@@ -333,11 +324,7 @@ const styles = StyleSheet.create({
   evidenceLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
     marginTop: 2,
-    flexShrink: 1,
-  },
-  evidenceText: {
     flexShrink: 1,
   },
   distanceBadge: {

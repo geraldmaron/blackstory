@@ -114,11 +114,12 @@ describe('PocketRecordScreen', () => {
     const feature = mapScreen.props.source.features[0];
     expect(feature.properties.mapTone).toBe('quiet');
 
-    // Claims honesty: disputes, retractions, withheld reasons, and plain evidence grades
+    // Claims honesty: disputes, retractions, withheld reasons, and canonical EvidenceBadge
     expect(getByText(/Sources disagree on this detail/i)).toBeTruthy();
     expect(getByText(/Retracted claim/i)).toBeTruthy();
     expect(getByText(/Scan under review/i)).toBeTruthy();
-    expect(getByText(/Thinly evidenced \(Grade C\)/i)).toBeTruthy();
+    expect(getByTestId('record-evidence-badge')).toBeTruthy();
+    expect(getByText(/Grade C · 1 source/i)).toBeTruthy();
     expect(getByTestId('what-this-means-evidenceGrades')).toBeTruthy();
     expect(getByTestId('what-this-means-locationPrecision')).toBeTruthy();
   });

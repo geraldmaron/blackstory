@@ -261,7 +261,12 @@ export function nativeRouteForWebPath(path: string): string {
 }
 
 /** Native destinations preserved directly even when the web catalog aliases them elsewhere. */
-const NATIVE_DIRECT_DEEP_LINKS = new Set<string>(['/exhibits', '/handbook', '/utility']);
+const NATIVE_DIRECT_DEEP_LINKS = new Set<string>([
+  '/exhibits',
+  '/handbook',
+  '/utility',
+  '/settings',
+]);
 
 /**
  * Resolves any web or legacy deep-link path to its active native Expo Router path.

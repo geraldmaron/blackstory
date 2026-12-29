@@ -40,7 +40,6 @@ import {
   type MapLoadState,
 } from '@/features/map';
 import { entityLibraryRoute, useReaderLibrary } from '@/features/saved';
-import { evidenceLabel } from '@/lib/evidence-words';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import type { KindFilterValue } from '@/lib/route-params';
 import {
@@ -50,12 +49,12 @@ import {
   locateNearMe,
   partitionFeaturesByAnchor,
   placeHeadingName,
-  setAutoLocateEnabled,
   useSpatialState,
   zoomForSpatialRadius,
 } from '@/lib/spatial';
 import {
   CHROME_MAX_FONT_SCALE,
+  EvidenceBadge,
   MIN_TOUCH_TARGET,
   WhatThisMeans,
   NavIcon,
@@ -69,7 +68,6 @@ import {
   radius,
   space,
   typeScale,
-  useConfidenceColors,
   useFloatShadowStyle,
   useLayoutSize,
   useReduceMotion,
@@ -161,7 +159,7 @@ const CATEGORY_LENSES: readonly CategoryLens[] = [
   { id: 'law', label: 'Laws', icon: 'law' },
 ];
 
-const SNAP_POINTS = ['16%', '46%', '88%'];
+const SNAP_POINTS = ['16%', '46%', '100%'];
 
 /**
  * Synonym phrase groups matched with OR inside each group and AND across separate query terms,
@@ -219,19 +217,11 @@ const PlaceCard = memo(function PlaceCard({
   readonly onSelectOnMap: (feature: ExploreFeature) => void;
 }) {
   const theme = useThemeColors();
-  const confidence = useConfidenceColors();
   const { isSaved, toggleSaved } = useReaderLibrary();
   const saved = isSaved('entity', feature.entityId);
   const story = exploreStoryMeta(feature);
   const snippet = feature.properties.oneLineStory?.trim();
   const canNavigate = isSitedPrecision(feature.properties.precision);
-
-  const badgeColors =
-    story.confidenceTier === 'high'
-      ? confidence.high
-      : story.confidenceTier === 'medium'
-        ? confidence.medium
-        : confidence.low;
 
   return (
     <View style={styles.cardOuter}>
@@ -314,17 +304,7 @@ const PlaceCard = memo(function PlaceCard({
           ) : null}
 
           <View style={styles.cardReceiptRow}>
-            <View
-              style={[
-                styles.confidencePill,
-                { backgroundColor: badgeColors.bg, borderColor: badgeColors.border },
-              ]}
-            >
-              <Ionicons name="shield-checkmark" size={12} color={badgeColors.fg} />
-              <Text variant="meta" style={{ color: badgeColors.fg }}>
-                {evidenceLabel(story.confidenceTier, story.sourceCount)}
-              </Text>
-            </View>
+            <EvidenceBadge tier={story.confidenceTier} sourceCount={story.sourceCount} decorative />
             <Text variant="meta" colorRole="inkMuted">
               {canNavigate ? 'Exact site' : 'Area record'}
             </Text>
@@ -487,6 +467,7 @@ export function PocketExploreScreen({
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [viewportBbox, setViewportBbox] = useState<Bbox | null>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
+  const [chromeHeight, setChromeHeight] = useState(() => insets.top + 114);
   const [cameraCommand, setCameraCommand] = useState<MapCameraCommand | null>(null);
   const isFocused = useIsFocused();
 
@@ -755,11 +736,17 @@ export function PocketExploreScreen({
         accessibilityLabel="Interactive map of documented Black history records"
       />
 
-      {/* Google Maps / Yelp 2-row Floating Chrome: (1) Search bar + Utility, (2) Icon Pills */}
+      {/* Google Maps / Yelp 2-row Floating Chrome: (1) Search bar + Menu, (2) Icon Pills */}
       <View
         style={[styles.topChrome, { paddingTop: insets.top + space['2'] }]}
         pointerEvents="box-none"
         testID="pocket-explore-chrome"
+        onLayout={(event) => {
+          const next = Math.ceil(event.nativeEvent.layout.height);
+          if (next > 0 && Math.abs(next - chromeHeight) >= 2) {
+            setChromeHeight(next);
+          }
+        }}
       >
         <View
           style={[styles.topChromeInner, isTablet ? styles.tabletFrame : undefined]}
@@ -922,7 +909,7 @@ export function PocketExploreScreen({
           <MapAttribution
             compact
             colorScheme="dark"
-            style={[styles.mapAttributionBadge, { top: insets.top + 114 }]}
+            style={[styles.mapAttributionBadge, { top: chromeHeight + space['2'] }]}
           />
           <Pressable
             accessibilityRole="button"
@@ -932,7 +919,7 @@ export function PocketExploreScreen({
               setSelectedId(undefined);
               moveCamera({ kind: 'bounds', bounds: US_BOUNDS });
             }}
-            style={[styles.resetFab, { top: insets.top + 114 }]}
+            style={[styles.resetFab, { top: chromeHeight + space['2'] }]}
           >
             <NightGlassSurface radiusKey="full" style={[styles.resetFabInner, floatShadow]}>
               <Ionicons name="globe-outline" size={18} color={nightStage.paper} />
@@ -941,11 +928,12 @@ export function PocketExploreScreen({
         </>
       ) : null}
 
-      {/* Real Google Maps / Yelp Bottom Sheet showing cards immediately */}
+      {/* Real Google Maps / Yelp Bottom Sheet constrained cleanly below the floating top chrome */}
       <BottomSheet
         ref={sheetRef}
         index={1}
         snapPoints={SNAP_POINTS}
+        topInset={chromeHeight + space['2']}
         onChange={setSheetIndex}
         enablePanDownToClose={false}
         backgroundStyle={[
@@ -1041,33 +1029,6 @@ export function PocketExploreScreen({
               </ScrollView>
             ) : null}
             <WhatThisMeans meaningKey="locationPrecision" />
-            {spatial.anchor ? (
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: spatial.autoLocateEnabled }}
-                accessibilityLabel="Use my location automatically when opening Explore"
-                testID="pocket-explore-auto-locate-toggle"
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  void setAutoLocateEnabled(!spatial.autoLocateEnabled);
-                }}
-                style={styles.autoLocateRow}
-              >
-                <Ionicons
-                  name={spatial.autoLocateEnabled ? 'checkbox' : 'square-outline'}
-                  size={18}
-                  color={spatial.autoLocateEnabled ? theme.accent : theme.inkMuted}
-                />
-                <View style={styles.autoLocateCopy}>
-                  <Text variant="caption" colorRole="ink">
-                    Use my location automatically when opening Explore
-                  </Text>
-                  <Text variant="meta" colorRole="inkMuted">
-                    Coordinates stay on this device; place names use your phone’s geocoder.
-                  </Text>
-                </View>
-              </Pressable>
-            ) : null}
           </View>
         </View>
 
@@ -1243,16 +1204,6 @@ const styles = StyleSheet.create({
     paddingBottom: space['3'],
     gap: space['2'],
   },
-  autoLocateRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space['2'],
-    paddingTop: space['1'],
-  },
-  autoLocateCopy: {
-    flex: 1,
-    gap: 2,
-  },
   resetFabInner: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
@@ -1367,15 +1318,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space['2'],
     marginTop: 2,
-  },
-  confidencePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
-    paddingHorizontal: space['2'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   cardActions: {
     flexDirection: 'row',

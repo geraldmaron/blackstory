@@ -32,6 +32,7 @@ import type { DocumentLink } from '../../lib/stories/document-links';
 import type { HydratedStory } from '../../lib/stories/hydrate';
 import { extractChapterHeadings } from '../../lib/stories/heading-anchors';
 import { estimateStoryReadingTime } from '../../lib/stories/reading-time';
+import { resolveStoryHeroImage } from '../../lib/stories/cover-safety';
 import { COLLECTION_ROUTES } from '../../lib/stories/story-routes';
 import { splitLede } from './story-text';
 import { StoryBody, type StoryFigureRenderer, type StoryMapInsetRenderer } from './StoryBody';
@@ -141,7 +142,7 @@ export function StoryReaderArticle({
   const readingStats = estimateStoryReadingTime(story.blocks, doc.summary);
   const showReadingTime = resolveReadingTimeVisible(layout, layoutConfig);
   const lede = splitLede(doc.summary);
-  const hero = heroStyle === 'none' ? undefined : doc.heroImage;
+  const hero = heroStyle === 'none' ? undefined : resolveStoryHeroImage(doc);
   const collection = doc.collection;
 
   const backHref = collection

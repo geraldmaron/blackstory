@@ -7,7 +7,7 @@
  * the browser and says so. A block only the site can draw names itself and offers the web page,
  * so nothing in the story disappears without a trace.
  */
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { Image as ExpoImage } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
@@ -61,22 +61,48 @@ function openExternal(href: string) {
   if (safe) void Linking.openURL(safe);
 }
 
+const StoryCitationContext = createContext<((refNumber: number) => void) | undefined>(undefined);
+
 /** Prose runs as nested spans inside one text node. */
-export function Runs({ runs }: { readonly runs: readonly StoryRunV1[] }) {
+export function Runs({
+  runs,
+  onCitePress,
+}: {
+  readonly runs: readonly StoryRunV1[];
+  readonly onCitePress?: ((refNumber: number) => void) | undefined;
+}) {
   const theme = useThemeColors();
+  const contextCitePress = useContext(StoryCitationContext);
+  const handleCitePress = onCitePress ?? contextCitePress;
   return (
     <>
       {runs.map((run, index) => {
         if (run.t === 'break') return <NativeText key={index}>{'\n'}</NativeText>;
         if (run.t === 'cite') {
           const previousIsCite = runs[index - 1]?.t === 'cite';
+          const refNumber = run.n;
           return (
             <NativeText
               key={index}
-              accessibilityLabel={`source ${run.n}`}
-              style={{ color: theme.accent, fontSize: typeScale.caption.size, fontWeight: '600' }}
+              accessibilityRole={handleCitePress ? 'button' : undefined}
+              accessibilityLabel={`Source ${refNumber}`}
+              accessibilityHint={handleCitePress ? 'Shows the cited reference' : undefined}
+              onPress={
+                handleCitePress
+                  ? () => {
+                      triggerLightImpact();
+                      handleCitePress(refNumber);
+                    }
+                  : undefined
+              }
+              style={{
+                color: theme.accent,
+                fontSize: typeScale.caption.size,
+                fontWeight: '700',
+                textDecorationLine: handleCitePress ? 'underline' : 'none',
+              }}
             >
-              {previousIsCite ? `,${run.n}` : ` ${run.n}`}
+              {previousIsCite ? `,${refNumber}` : ` ${refNumber}`}
             </NativeText>
           );
         }
@@ -501,27 +527,31 @@ export function StoryBlocks({
   bleed = 0,
   onChapterLayout,
   onInspectImage,
+  onCitePress,
 }: {
   readonly blocks: readonly StoryBlockV1[];
   readonly webUrl: string;
   readonly bleed?: number;
   readonly onChapterLayout?: BlockProps['onChapterLayout'];
   readonly onInspectImage?: BlockProps['onInspectImage'];
+  readonly onCitePress?: ((refNumber: number) => void) | undefined;
 }) {
   return (
-    <View style={{ gap: space['4'] }}>
-      {blocks.map((block, index) => (
-        <Block
-          key={index}
-          block={block}
-          blockIndex={index}
-          webUrl={webUrl}
-          bleed={bleed}
-          onChapterLayout={onChapterLayout}
-          onInspectImage={onInspectImage}
-        />
-      ))}
-    </View>
+    <StoryCitationContext.Provider value={onCitePress}>
+      <View style={{ gap: space['4'] }}>
+        {blocks.map((block, index) => (
+          <Block
+            key={index}
+            block={block}
+            blockIndex={index}
+            webUrl={webUrl}
+            bleed={bleed}
+            onChapterLayout={onChapterLayout}
+            onInspectImage={onInspectImage}
+          />
+        ))}
+      </View>
+    </StoryCitationContext.Provider>
   );
 }
 

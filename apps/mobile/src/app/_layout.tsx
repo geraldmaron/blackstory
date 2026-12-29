@@ -49,8 +49,16 @@ function EditionStack() {
             sheetAllowedDetents: [0.78, 0.94],
             sheetGrabberVisible: true,
             sheetCornerRadius: 20,
-            title: 'Library & Settings',
+            title: 'Menu',
             headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+            headerBackTitle: 'Back',
+            headerShown: true,
           }}
         />
         <Stack.Screen

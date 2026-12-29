@@ -12,12 +12,14 @@ import {
 } from '@/ui/layout/testing';
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 const mockDismiss = jest.fn();
 const mockOpenInAppWeb = jest.fn((_url: string) => Promise.resolve());
 
 jest.mock('expo-router', () => ({
   router: {
     push: (...args: unknown[]) => mockPush(...args),
+    replace: (...args: unknown[]) => mockReplace(...args),
     dismiss: () => mockDismiss(),
   },
 }));
@@ -47,6 +49,7 @@ describe('UtilitySheetScreen', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     mockPush.mockClear();
+    mockReplace.mockClear();
     mockDismiss.mockClear();
     mockOpenInAppWeb.mockClear();
   });
@@ -113,6 +116,21 @@ describe('UtilitySheetScreen', () => {
 
     await fireEvent.press(getByTestId('utility-row-web-sources'));
     expect(mockOpenInAppWeb).toHaveBeenCalledWith('https://blackstory.app/sources');
+  });
+
+  it('separates Settings into its own route and provides a quick return to Home', async () => {
+    const { getByTestId, queryByTestId } = await render(<UtilitySheetScreen />, { wrapper });
+
+    expect(queryByTestId('utility-appearance-segmented')).toBeNull();
+    expect(queryByTestId('utility-location-segmented')).toBeNull();
+
+    await fireEvent.press(getByTestId('utility-settings-button'));
+    jest.advanceTimersByTime(50);
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+
+    await fireEvent.press(getByTestId('utility-row-home'));
+    jest.advanceTimersByTime(50);
+    expect(mockReplace).toHaveBeenCalledWith('/');
   });
 
   it('centers sheet content at maxWidth 760 on tablet viewports', async () => {
