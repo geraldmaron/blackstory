@@ -40,10 +40,7 @@ export function UtilityHeaderButton({
     router.push('/utility' as never);
   };
 
-  const label =
-    savedCount > 0
-      ? `Library, Memorial, and settings. ${savedCount} saved.`
-      : 'Library, Memorial, and settings';
+  const label = savedCount > 0 ? `Menu. ${savedCount} saved.` : 'Menu';
 
   const icon = <NavIcon name="utility" size={19} color={overMap ? nightStage.paper : theme.ink} />;
 
@@ -100,7 +97,7 @@ export function UtilityHeaderButton({
     >
       {icon}
       <Text variant="caption" style={styles.pillLabel} maxFontSizeMultiplier={1.4}>
-        Library
+        Menu
       </Text>
       {savedCount > 0 ? (
         <View

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPen } from '@fortawesome/free-solid-svg-icons';
+import { brandOpenGraph, PRODUCT_NAME } from '@repo/config';
 import { assertNeverClaimReview } from '@repo/domain';
 import { Notice } from '@repo/ui';
 import { FigureEmbed } from '../data/figures/FigureEmbed';
@@ -35,6 +36,7 @@ import { listPublicEntityViewsByIds } from '../../lib/public-data/source';
 import { IMPLICIT_AUTHOR_NAME } from '../../lib/stories/byline';
 import { listPublicContributors, listPublicTags } from '../../lib/editorial/public-taxonomy';
 import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
+import { frontSafeCover, resolveStoryHeroImage } from '../../lib/stories/cover-safety';
 import { storyBasePath, storyHref } from '../../lib/stories/story-routes';
 
 export type StoryRouteBase = string;
@@ -43,10 +45,28 @@ export async function storyMetadata(slug: string) {
   const result = await resolveStory(slug);
   if (!result.story) return { title: 'Story not found' };
   const { doc } = result.story;
+  const canonical = storyHref(doc);
+  const cover = frontSafeCover(doc);
+  const ogImage = cover?.url ?? brandOpenGraph('dark');
+  const ogAlt = cover?.alt ?? `${doc.title} · ${PRODUCT_NAME}`;
   return {
     title: doc.title,
     description: doc.summary,
-    alternates: { canonical: storyHref(doc) },
+    alternates: { canonical },
+    openGraph: {
+      type: 'article' as const,
+      siteName: PRODUCT_NAME,
+      title: doc.title,
+      description: doc.summary,
+      url: absolutePublicUrl(canonical),
+      images: [{ url: ogImage, alt: ogAlt }],
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: doc.title,
+      description: doc.summary,
+      images: [ogImage],
+    },
   };
 }
 
@@ -85,7 +105,7 @@ function buildStoryJsonLd(story: HydratedStory) {
             url: absolutePublicUrl('/authors/neo'),
           },
         ],
-    ...(doc.heroImage ? { image: doc.heroImage.url } : {}),
+    ...(resolveStoryHeroImage(doc) ? { image: resolveStoryHeroImage(doc)!.url } : {}),
   };
   assertNeverClaimReview(jsonLd);
   return jsonLd;

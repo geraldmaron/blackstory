@@ -1,11 +1,17 @@
 /**
- * Header Utility Sheet (`/utility`): compact native modal sheet replacing the retired `More` tab.
+ * Navigation Menu Sheet (`/utility`): coherent, catalog-aligned navigation drawer for mobile.
  *
- * Keeps the four primary tabs focused on Explore, Handbook, Data, and Read while exposing native
- * Collections (Presidents, Law, Banned books, 3D Exhibits), the quiet National Memorial (P-01),
- * Saved bookmarks, Appearance toggle, Trust & participation, and Policy one tap away.
+ * Follows the exact canonical family order of `@repo/public-contracts/destinations` and web:
+ * 1. Quick return & device library (Home / Explore, Saved & recent)
+ * 2. Reference & Collections (Law, Banned books, Presidents, Lives, Patent Exhibits)
+ * 3. Remembrance (quiet standalone P-01 National Memorial threshold, held with dignity after collections)
+ * 4. About & Trust (About, Questions, Methodology, Source library, Errata, The opening)
+ * 5. Take part (Submit a lead, Report an error, Support)
+ * 6. App & Policy (Settings, Privacy, Terms of service)
+ *
+ * Device preferences (Appearance, Text size, Location) live in the dedicated `/settings` screen,
+ * never mixed inline into navigation.
  */
-import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
@@ -15,37 +21,20 @@ import { useReaderLibrary } from '@/features/saved';
 import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
 import {
-  clearSavedLocationData,
-  hydrateAutoLocatePreference,
-  setAutoLocateEnabled,
-  useSpatialState,
-} from '@/lib/spatial';
-import {
   EXTERNAL_LINK_HINT,
   MIN_TOUCH_TARGET,
   NavIcon,
-  Segmented,
   Text,
   nightStage,
   radius,
   resolveFontFamily,
   space,
   useLayoutSize,
-  useTextScale,
   useThemeColors,
-  useThemePreference,
   type NavIconName,
-  type SegmentedOption,
-  type ThemePreference,
 } from '@/ui';
 
-const APPEARANCE_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
-  { id: 'dark', label: 'Dark' },
-  { id: 'light', label: 'Light' },
-  { id: 'system', label: 'System' },
-];
-
-type UtilityActionRow = {
+type MenuActionRow = {
   readonly id: string;
   readonly title: string;
   readonly subtitle: string;
@@ -62,37 +51,45 @@ function navigateFromSheet(route: `/${string}`) {
   }, 40);
 }
 
+function navigateHomeFromSheet() {
+  triggerSelectionHaptic();
+  router.dismiss();
+  setTimeout(() => {
+    router.replace('/' as never);
+  }, 40);
+}
+
 export default function UtilitySheetScreen() {
   const theme = useThemeColors();
   const insets = useSafeAreaInsets();
   const { widthClass } = useLayoutSize();
   const isTablet = widthClass !== 'compact';
   const { saved, recent } = useReaderLibrary();
-  const { preference, setPreference } = useThemePreference();
-  const spatial = useSpatialState();
-  const [locationCleared, setLocationCleared] = useState(false);
 
-  useEffect(() => {
-    void hydrateAutoLocatePreference();
-  }, []);
-  const {
-    scale: textScale,
-    percentLabel,
-    canDecrease,
-    canIncrease,
-    stepDown,
-    stepUp,
-    reset,
-  } = useTextScale();
+  const savedSubtitle =
+    saved.length > 0
+      ? `${saved.length} saved · ${recent.length} recent on this device`
+      : 'Bookmark records and stories for quick recall';
 
-  const collectionRows: readonly UtilityActionRow[] = [
+  const quickRows: readonly MenuActionRow[] = [
     {
-      id: 'presidents',
-      title: 'Presidents',
-      subtitle: 'Every U.S. president, newest to oldest, with primary sources',
-      icon: 'institution',
-      onPress: () => navigateFromSheet('/presidents'),
+      id: 'home',
+      title: 'Home (Explore map)',
+      subtitle: 'Return to the live archive map and place search',
+      icon: 'home',
+      onPress: navigateHomeFromSheet,
     },
+    {
+      id: 'saved',
+      title: 'Saved & recent',
+      subtitle: savedSubtitle,
+      icon: 'bookmark',
+      onPress: () => navigateFromSheet('/saved'),
+    },
+  ];
+
+  // Canonical order matching @repo/public-contracts/destinations and web Reference + Data groups
+  const collectionRows: readonly MenuActionRow[] = [
     {
       id: 'law',
       title: 'Law',
@@ -108,35 +105,40 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/books'),
     },
     {
+      id: 'presidents',
+      title: 'Presidents',
+      subtitle: 'Every U.S. president, in order, with primary sources',
+      icon: 'institution',
+      onPress: () => navigateFromSheet('/presidents'),
+    },
+    {
+      id: 'web-lives',
+      title: 'Lives Across the Decades',
+      subtitle: 'Decade-by-decade census & agency portrait on blackstory.app',
+      icon: 'data',
+      external: true,
+      onPress: () => {
+        triggerSelectionHaptic();
+        void openInAppWeb('https://blackstory.app/lives');
+      },
+    },
+    {
       id: 'exhibits',
       title: 'Patent Exhibits',
-      subtitle: 'Animated patent reconstructions and step plates',
+      subtitle: 'Interactive patent reconstructions and step plates',
       icon: 'artifact',
       onPress: () => navigateFromSheet('/exhibits'),
     },
   ];
 
-  const trustRows: readonly UtilityActionRow[] = [
-    {
-      id: 'opening',
-      title: 'Watch the opening',
-      subtitle: 'Six words, from History to BlackStory',
-      icon: 'sparkle',
-      onPress: () => navigateFromSheet('/opening'),
-    },
+  // Canonical Trust order matching @repo/public-contracts/destinations and web About group
+  const trustRows: readonly MenuActionRow[] = [
     {
       id: 'about',
       title: 'About',
       subtitle: 'What this archive is for, and what it will not do',
       icon: 'about',
       onPress: () => navigateFromSheet('/about'),
-    },
-    {
-      id: 'methodology',
-      title: 'Methodology',
-      subtitle: 'How records enter the archive and what grades mean',
-      icon: 'methodology',
-      onPress: () => navigateFromSheet('/methodology'),
     },
     {
       id: 'faq',
@@ -146,6 +148,24 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/faq'),
     },
     {
+      id: 'methodology',
+      title: 'Methodology',
+      subtitle: 'How records enter the archive and what grades mean',
+      icon: 'methodology',
+      onPress: () => navigateFromSheet('/methodology'),
+    },
+    {
+      id: 'web-sources',
+      title: 'Source library',
+      subtitle: 'Browse cited archives and reference works on blackstory.app',
+      icon: 'source',
+      external: true,
+      onPress: () => {
+        triggerSelectionHaptic();
+        void openInAppWeb('https://blackstory.app/sources');
+      },
+    },
+    {
       id: 'errata',
       title: 'Errata',
       subtitle: 'Mistakes the archive found and published',
@@ -153,12 +173,16 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/errata'),
     },
     {
-      id: 'support',
-      title: 'Support',
-      subtitle: 'Email Gerald or get help',
-      icon: 'support',
-      onPress: () => navigateFromSheet('/support'),
+      id: 'opening',
+      title: 'Watch the opening',
+      subtitle: 'Six words, from History to BlackStory',
+      icon: 'sparkle',
+      onPress: () => navigateFromSheet('/opening'),
     },
+  ];
+
+  // Canonical Participate order matching @repo/public-contracts/destinations and web Take part group
+  const participateRows: readonly MenuActionRow[] = [
     {
       id: 'submit',
       title: 'Submit a lead',
@@ -174,30 +198,22 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/corrections/submit'),
     },
     {
-      id: 'web-lives',
-      title: 'Lives Across the Decades',
-      subtitle: 'Decade-by-decade census & agency portrait on blackstory.app',
-      icon: 'data',
-      external: true,
-      onPress: () => {
-        triggerSelectionHaptic();
-        void openInAppWeb('https://blackstory.app/lives');
-      },
-    },
-    {
-      id: 'web-sources',
-      title: 'Source library',
-      subtitle: 'Browse cited archives and reference works on blackstory.app',
-      icon: 'source',
-      external: true,
-      onPress: () => {
-        triggerSelectionHaptic();
-        void openInAppWeb('https://blackstory.app/sources');
-      },
+      id: 'support',
+      title: 'Support',
+      subtitle: 'Email Gerald or get help',
+      icon: 'support',
+      onPress: () => navigateFromSheet('/support'),
     },
   ];
 
-  const policyRows: readonly UtilityActionRow[] = [
+  const appAndPolicyRows: readonly MenuActionRow[] = [
+    {
+      id: 'settings',
+      title: 'Settings',
+      subtitle: 'Appearance, text size, and location preferences',
+      icon: 'settings',
+      onPress: () => navigateFromSheet('/settings'),
+    },
     {
       id: 'privacy',
       title: 'Privacy',
@@ -214,20 +230,9 @@ export default function UtilitySheetScreen() {
     },
   ];
 
-  const savedSubtitle =
-    saved.length > 0
-      ? `${saved.length} saved · ${recent.length} recent on this device`
-      : 'Bookmark records and stories for quick recall';
-
-  function renderActionCard(rows: readonly UtilityActionRow[]) {
+  function renderActionCard(rows: readonly MenuActionRow[]) {
     return (
-      <View
-        style={[
-          styles.card,
-          styles.listCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
+      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {rows.map((row, index) => (
           <Pressable
             key={row.id}
@@ -282,27 +287,44 @@ export default function UtilitySheetScreen() {
               <NavIcon name="utility" size={18} color={theme.accent} />
             </View>
             <Text variant="title" isHeading>
-              Library &amp; Settings
+              Menu
             </Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close Library and Settings"
-            onPress={() => {
-              triggerLightImpact();
-              router.dismiss();
-            }}
-            testID="utility-close-button"
-            style={({ pressed }) => [
-              styles.closeButton,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
-          >
-            <Ionicons name="close" size={18} color={theme.ink} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open Settings"
+              onPress={() => navigateFromSheet('/settings')}
+              testID="utility-settings-button"
+              style={({ pressed }) => [
+                styles.headerIconButton,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <NavIcon name="settings" size={18} color={theme.ink} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close Menu"
+              onPress={() => {
+                triggerLightImpact();
+                router.dismiss();
+              }}
+              testID="utility-close-button"
+              style={({ pressed }) => [
+                styles.headerIconButton,
+                {
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Ionicons name="close" size={18} color={theme.ink} />
+            </Pressable>
+          </View>
         </View>
       </View>
 
@@ -315,256 +337,82 @@ export default function UtilitySheetScreen() {
         showsVerticalScrollIndicator={false}
         testID="utility-scroll"
       >
-        {/* Quiet National Memorial threshold (P-01 protected, never gamified or mapped) */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="National Memorial. Names, held quietly."
-          onPress={() => {
-            triggerLightImpact();
-            navigateFromSheet('/memorial');
-          }}
-          testID="utility-memorial-card"
-          style={({ pressed }) => [
-            styles.memorialCard,
-            {
-              backgroundColor: pressed ? nightStage.glass : nightStage.ink,
-              borderColor: nightStage.glassRim,
-            },
-          ]}
-        >
-          <View style={styles.memorialLeft}>
-            <View style={[styles.memorialIconBox, { borderColor: nightStage.glassRim }]}>
-              <NavIcon name="memorial" size={18} color={nightStage.sand} />
-            </View>
-            <View style={styles.memorialCopy}>
-              <Text variant="meta" style={[styles.memorialKicker, { color: nightStage.sand }]}>
-                REMEMBRANCE
-              </Text>
-              <Text variant="title" style={[styles.memorialTitle, { color: nightStage.paper }]}>
-                National Memorial
-              </Text>
-              <Text variant="caption" style={{ color: nightStage.paperMuted }}>
-                Names, held quietly
-              </Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={nightStage.sand} />
-        </Pressable>
-
-        {/* Saved on device */}
-        <View style={styles.section}>
+        {/* Quick return to Home & local library */}
+        <View style={styles.section} testID="utility-library-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            ON THIS DEVICE · NO ACCOUNT REQUIRED
+            NAVIGATE &amp; SAVED
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Saved and recent. ${savedSubtitle}`}
-            onPress={() => navigateFromSheet('/saved')}
-            testID="utility-saved-row"
-            style={({ pressed }) => [
-              styles.card,
-              styles.rowButton,
-              {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
-          >
-            <View style={[styles.iconBadge, { backgroundColor: theme.surfaceSunken }]}>
-              <NavIcon name="bookmark" size={18} color={theme.accent} selected={saved.length > 0} />
-            </View>
-            <View style={styles.rowCopy}>
-              <Text variant="bodyEmphasis">Saved &amp; recent</Text>
-              <Text variant="caption" colorRole="inkMuted">
-                {savedSubtitle}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={17} color={theme.inkMuted} />
-          </Pressable>
+          {renderActionCard(quickRows)}
         </View>
 
-        {/* Native Collections */}
+        {/* Reference & Collections */}
         <View style={styles.section} testID="utility-collections-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            COLLECTIONS
+            REFERENCE &amp; COLLECTIONS
           </Text>
           {renderActionCard(collectionRows)}
         </View>
 
-        {/* Appearance */}
-        <View style={styles.section}>
+        {/* Quiet National Memorial threshold (P-01 protected: standalone, dignified placement after collections) */}
+        <View style={styles.section} testID="utility-remembrance-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            APPEARANCE
+            REMEMBRANCE
           </Text>
-          <View
-            style={[
-              styles.card,
-              styles.appearanceCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="National Memorial. Names, held quietly."
+            onPress={() => {
+              triggerLightImpact();
+              navigateFromSheet('/memorial');
+            }}
+            testID="utility-memorial-card"
+            style={({ pressed }) => [
+              styles.memorialCard,
+              {
+                backgroundColor: pressed ? nightStage.glass : nightStage.ink,
+                borderColor: nightStage.glassRim,
+              },
             ]}
           >
-            <Segmented
-              options={APPEARANCE_OPTIONS}
-              value={preference}
-              onChange={(next) => {
-                triggerSelectionHaptic();
-                setPreference(next);
-              }}
-              accessibilityLabel="Appearance"
-              testID="utility-appearance-segmented"
-            />
-            <Text variant="caption" colorRole="inkMuted">
-              Dark Night Stage is the house default; Light uses clean paper
-            </Text>
-
-            <View style={[styles.textScaleDivider, { borderTopColor: theme.border }]}>
-              <View style={styles.textScaleHeader}>
-                <Text variant="bodyEmphasis">Text size</Text>
-                <Text variant="meta" colorRole="accent">
-                  {percentLabel}
+            <View style={styles.memorialLeft}>
+              <View style={[styles.memorialIconBox, { borderColor: nightStage.glassRim }]}>
+                <NavIcon name="memorial" size={18} color={nightStage.sand} />
+              </View>
+              <View style={styles.memorialCopy}>
+                <Text variant="title" style={[styles.memorialTitle, { color: nightStage.paper }]}>
+                  National Memorial
+                </Text>
+                <Text variant="caption" style={{ color: nightStage.paperMuted }}>
+                  Names, held quietly
                 </Text>
               </View>
-              <View style={styles.textScaleRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Smaller text"
-                  disabled={!canDecrease}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    stepDown();
-                  }}
-                  testID="utility-text-scale-decrease"
-                  style={({ pressed }) => [
-                    styles.textScaleBtn,
-                    {
-                      backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
-                      borderColor: theme.borderControl,
-                      opacity: canDecrease ? 1 : 0.45,
-                    },
-                  ]}
-                >
-                  <Text variant="bodyEmphasis">A−</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Reset text size to 100 percent"
-                  disabled={textScale === 1}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    reset();
-                  }}
-                  testID="utility-text-scale-reset"
-                  style={({ pressed }) => [
-                    styles.textScaleResetBtn,
-                    {
-                      backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                      borderColor: theme.border,
-                      opacity: textScale === 1 ? 0.55 : 1,
-                    },
-                  ]}
-                >
-                  <Text variant="caption" colorRole="inkMuted">
-                    Reset ({percentLabel})
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Bigger text"
-                  disabled={!canIncrease}
-                  onPress={() => {
-                    triggerSelectionHaptic();
-                    stepUp();
-                  }}
-                  testID="utility-text-scale-increase"
-                  style={({ pressed }) => [
-                    styles.textScaleBtn,
-                    {
-                      backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
-                      borderColor: theme.borderControl,
-                      opacity: canIncrease ? 1 : 0.45,
-                    },
-                  ]}
-                >
-                  <Text variant="title">A+</Text>
-                </Pressable>
-              </View>
-              <Text variant="caption" colorRole="inkMuted">
-                Also works with ⌘+, ⌘−, and ⌘0 on hardware keyboards
-              </Text>
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={nightStage.sand} />
+          </Pressable>
         </View>
 
-        {/* Location preference & one-tap clear */}
-        <View style={styles.section} testID="utility-location-section">
-          <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            LOCATION · OPT-IN ONLY
-          </Text>
-          <View
-            style={[
-              styles.card,
-              styles.appearanceCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <Segmented
-              options={[
-                { id: 'ask', label: 'Ask every time' },
-                { id: 'auto', label: 'Remember on launch' },
-              ]}
-              value={spatial.autoLocateEnabled ? 'auto' : 'ask'}
-              onChange={(next) => {
-                triggerSelectionHaptic();
-                setLocationCleared(false);
-                void setAutoLocateEnabled(next === 'auto');
-              }}
-              accessibilityLabel="Location lookup on launch"
-              testID="utility-location-segmented"
-            />
-            <Text variant="caption" colorRole="inkMuted">
-              Default is Ask every time. Coordinates stay on this device; place names use your
-              phone’s geocoder.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear location and recent searches"
-              testID="utility-clear-location-button"
-              onPress={() => {
-                triggerLightImpact();
-                void clearSavedLocationData().then(() => setLocationCleared(true));
-              }}
-              style={({ pressed }) => [
-                styles.textScaleResetBtn,
-                {
-                  minHeight: MIN_TOUCH_TARGET,
-                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
-                  borderColor: theme.borderControl,
-                },
-              ]}
-            >
-              <Text variant="caption" colorRole="accent">
-                {locationCleared
-                  ? 'Location preference and recent searches cleared'
-                  : 'Clear location & recent searches'}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Trust, Participation & Web Handoff */}
+        {/* About & Trust */}
         <View style={styles.section} testID="utility-trust-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            ARCHIVE &amp; TRUST
+            ABOUT &amp; TRUST
           </Text>
           {renderActionCard(trustRows)}
         </View>
 
-        {/* Product Policy */}
+        {/* Take part */}
+        <View style={styles.section} testID="utility-participate-section">
+          <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
+            TAKE PART
+          </Text>
+          {renderActionCard(participateRows)}
+        </View>
+
+        {/* App Settings & Policy */}
         <View style={styles.section} testID="utility-policy-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
-            POLICY
+            SETTINGS &amp; POLICY
           </Text>
-          {renderActionCard(policyRows)}
+          {renderActionCard(appAndPolicyRows)}
         </View>
       </ScrollView>
     </View>
@@ -595,6 +443,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['2'],
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
   headerIconBadge: {
     width: 32,
     height: 32,
@@ -603,7 +456,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closeButton: {
+  headerIconButton: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     borderRadius: radius.full,
@@ -617,7 +470,7 @@ const styles = StyleSheet.create({
     gap: space['5'],
   },
   memorialCard: {
-    minHeight: MIN_TOUCH_TARGET + space['6'],
+    minHeight: MIN_TOUCH_TARGET + space['4'],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.sm,
     paddingHorizontal: space['4'],
@@ -645,9 +498,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  memorialKicker: {
-    letterSpacing: 1.2,
-  },
   memorialTitle: {
     fontFamily: resolveFontFamily('editorial', '500'),
     fontWeight: '500',
@@ -663,45 +513,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-  },
-  listCard: {},
-  appearanceCard: {
-    padding: space['3'],
-    gap: space['2'],
-  },
-  textScaleDivider: {
-    marginTop: space['2'],
-    paddingTop: space['3'],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: space['2'],
-  },
-  textScaleHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  textScaleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['2'],
-  },
-  textScaleBtn: {
-    minWidth: 56,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textScaleResetBtn: {
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['2'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowButton: {
     minHeight: MIN_TOUCH_TARGET + space['3'],

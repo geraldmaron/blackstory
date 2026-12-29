@@ -23,6 +23,7 @@ export { BrandLaunchScreen, type BrandLaunchScreenProps } from './BrandLaunchScr
 export { UtilityHeaderButton, type UtilityHeaderButtonProps } from './UtilityHeaderButton';
 export { Notice, type NoticeProps, type NoticeTone } from './Notice';
 export { Badge, type BadgeProps } from './Badge';
+export { EvidenceBadge, type EvidenceBadgeProps } from './EvidenceBadge';
 export { Divider, type DividerProps } from './Divider';
 export {
   EditorialSkeleton,

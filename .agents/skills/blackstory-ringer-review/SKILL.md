@@ -8,8 +8,11 @@ description: Challenge BlackStory entity copy, stories and standalone factual ar
 The aim is to find what would make the work wrong or misleading. A critic's politics,
 sympathy or credentials neither validate nor invalidate their evidence. Read the exact
 draft and its evidence, not only the writer's explanation of it. For contested longform,
-the [attack taxonomy](../../../docs/research/ringer-attack-taxonomy.md) provides
-historical examples, not a requirement to optimize history for hostile media.
+the [attack taxonomy](../../../docs/research/ringer-attack-taxonomy.md) (`A1–A13`) provides
+hostile-media and specialist attack vectors, and the
+[adversarial reader profiles](../../../docs/research/adversarial-reader-profiles.md) (`R1–R12`)
+pressure-test logic, mechanism, internal accountability, and word budget through multi-level
+community reader lenses (Black Twitter, Black TikTok, Reddit, and structural balance).
 
 ## Challenge all six questions
 
@@ -26,8 +29,12 @@ review lenses, not six required agents or paid model runs.
    was left out? Does selection of an uplifting ending hide an unresolved outcome?
 4. **Inference:** where did association become cause, testimony become settled fact,
    archival silence become absence, or a place anchor become a precise historical site?
-5. **Reader and represented people:** who bears the cost of a mistake? Check living
-   people, privacy, dignity, attribution, community evidence and condescension.
+5. **Reader and represented people (multi-level stress test):** who bears the cost of a
+   mistake? Check living people, privacy, dignity, attribution, community evidence and
+   condescension. On longform chapters, run the three-level reader profiles in
+   [`adversarial-reader-profiles.md`](../../../docs/research/adversarial-reader-profiles.md)
+   (Black Twitter receipts/accountability, Black TikTok mechanism/"so what?", Reddit
+   scope/confounders, and word-budget balance) and tag structural defects with `R1–R12`.
 6. **Standalone meaning:** read the title, card, summary, caption, chart and mobile
    excerpt without the story. Do they still carry the qualifiers needed to be true?
 

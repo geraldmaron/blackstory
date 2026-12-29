@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
+  Modal,
   Pressable,
   ScrollView,
   Share,
@@ -24,6 +25,7 @@ import {
   NavIcon,
   ScreenCanvas,
   Text,
+  nightStage,
   radius,
   space,
   useScreenScrollInsets,
@@ -31,9 +33,12 @@ import {
   type ExhibitLightboxItem,
 } from '@/ui';
 import { CiteButton } from '@/features/cite/CiteButton';
+import { sanitizeExternalHref } from '@/features/content/link-safety';
 import { useReaderLibrary } from '@/features/saved';
 import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
+import { openInAppWeb } from '@/lib/in-app-browser';
 import { plainRangeText } from '../record-facts/record-facts';
+import { resolveStoryHeroImage } from './cover-safety';
 import { PresidentDetailScorecard } from './PresidentDetailScorecard';
 import { StoryBlocks, StoryImageExhibit, StoryReferences, storyWebUrl } from './StoryBody';
 import { isQuietImage, storyImageKind } from './story-exhibit';
@@ -71,6 +76,16 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
   const saved = activeSlug ? isSaved('story', activeSlug) : false;
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [activeCiteNumber, setActiveCiteNumber] = useState<number | null>(null);
+
+  const resolvedHeroImage = activeStory ? resolveStoryHeroImage(activeStory) : undefined;
+  const activeCitedReference =
+    activeStory && activeCiteNumber !== null && activeCiteNumber >= 1
+      ? activeStory.references[activeCiteNumber - 1]
+      : undefined;
+  const activeCitedHref = activeCitedReference
+    ? sanitizeExternalHref(activeCitedReference.url)
+    : null;
 
   // Collect every non-quiet visual in the story (hero + inline image blocks) at full resolution so
   // readers can zoom/pan any Blender rendering or plate and swipe across all visuals in the piece.
@@ -85,9 +100,9 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
         blockGalleryIndex: blockToGallery,
       };
     }
-    if (activeStory.heroImage && !isQuietImage(activeStory.heroImage)) {
+    if (resolvedHeroImage && !isQuietImage(resolvedHeroImage)) {
       heroIdx = items.length;
-      const img = activeStory.heroImage;
+      const img = resolvedHeroImage;
       const kind = storyImageKind(img);
       items.push({
         id: `hero:${img.url}`,
@@ -120,7 +135,7 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
       heroGalleryIndex: heroIdx,
       blockGalleryIndex: blockToGallery,
     };
-  }, [activeStory]);
+  }, [activeStory, resolvedHeroImage]);
 
   useEffect(() => {
     if (story && misplaced) router.replace(story.webPath as never);
@@ -338,13 +353,7 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
                   ]}
                   testID="story-share-button"
                 >
-                  <Ionicons
-                    name="share-outline"
-                    size={15}
-                    color={theme.ink}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no"
-                  />
+                  <NavIcon name="share" size={15} color={theme.ink} />
                   <Text variant="bodySmall" style={[styles.actionLabel, { color: theme.ink }]}>
                     Share
                   </Text>
@@ -358,9 +367,9 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
                 />
               </View>
             </View>
-            {story.heroImage ? (
+            {resolvedHeroImage ? (
               <StoryImageExhibit
-                image={story.heroImage}
+                image={resolvedHeroImage}
                 bleed={insets.paddingHorizontal}
                 defaultAspectRatio={story.format === 'entry' ? 4 / 5 : 4 / 3}
                 portrait={story.format === 'entry'}
@@ -390,6 +399,7 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
                   const idx = blockGalleryIndex.get(blockIdx);
                   if (idx !== undefined) setLightboxIndex(idx);
                 }}
+                onCitePress={(refNumber) => setActiveCiteNumber(refNumber)}
               />
             </View>
             <StoryReferences references={story.references} />
@@ -419,6 +429,91 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
           onClose={() => setLightboxIndex(null)}
           testID="story-exhibit-lightbox"
         />
+      ) : null}
+      {activeCiteNumber !== null ? (
+        <Modal
+          visible
+          transparent
+          animationType="fade"
+          onRequestClose={() => setActiveCiteNumber(null)}
+        >
+          <View style={styles.citeBackdrop} testID="story-citation-popover">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close citation details"
+              style={StyleSheet.absoluteFill}
+              onPress={() => setActiveCiteNumber(null)}
+            />
+            <View
+              style={[
+                styles.citeSheet,
+                { backgroundColor: theme.surface, borderColor: theme.borderControl },
+              ]}
+            >
+              <View style={styles.citeSheetHeader}>
+                <Text variant="meta" colorRole="accent" style={styles.citeKicker}>
+                  SOURCE {activeCiteNumber}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close citation"
+                  onPress={() => setActiveCiteNumber(null)}
+                  testID="story-citation-close"
+                  style={({ pressed }) => [
+                    styles.citeCloseBtn,
+                    {
+                      backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                >
+                  <Ionicons name="close" size={18} color={theme.ink} />
+                </Pressable>
+              </View>
+              {activeCitedReference ? (
+                <View style={styles.citeSheetBody}>
+                  <Text variant="bodyEmphasis">{activeCitedReference.label}</Text>
+                  {activeCitedReference.locator ? (
+                    <Text variant="caption" colorRole="inkMuted">
+                      {activeCitedReference.locator}
+                    </Text>
+                  ) : null}
+                  {activeCitedHref ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={`Open source ${activeCiteNumber}: ${activeCitedReference.label}`}
+                      onPress={() => {
+                        triggerLightImpact();
+                        setActiveCiteNumber(null);
+                        void openInAppWeb(activeCitedHref);
+                      }}
+                      testID="story-citation-open-source"
+                      style={({ pressed }) => [
+                        styles.citeOpenBtn,
+                        {
+                          backgroundColor: pressed ? theme.surfacePressed : theme.accentGraphic,
+                        },
+                      ]}
+                    >
+                      <Text
+                        variant="caption"
+                        style={[styles.citeOpenLabel, { color: theme.inverseInk }]}
+                      >
+                        Open source
+                      </Text>
+                      <Ionicons name="open-outline" size={15} color={theme.inverseInk} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : (
+                <Text variant="bodySmall" colorRole="inkMuted">
+                  Source {activeCiteNumber} is listed in the references section at the end of this
+                  story.
+                </Text>
+              )}
+            </View>
+          </View>
+        </Modal>
       ) : null}
     </ScreenCanvas>
   );
@@ -494,5 +589,54 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontWeight: '500',
+  },
+  citeBackdrop: {
+    flex: 1,
+    backgroundColor: nightStage.glassFill,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: space['4'],
+  },
+  citeSheet: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    padding: space['4'],
+    gap: space['3'],
+  },
+  citeSheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space['2'],
+  },
+  citeKicker: {
+    letterSpacing: 1.1,
+    fontWeight: '700',
+  },
+  citeCloseBtn: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  citeSheetBody: {
+    gap: space['2'],
+  },
+  citeOpenBtn: {
+    marginTop: space['2'],
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['1'],
+    paddingHorizontal: space['4'],
+  },
+  citeOpenLabel: {
+    fontWeight: '700',
   },
 });

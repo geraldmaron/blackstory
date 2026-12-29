@@ -31,6 +31,7 @@ import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   EditorialSkeleton,
   ErrorState,
+  EvidenceBadge,
   ExhibitLightbox,
   Image,
   MIN_TOUCH_TARGET,
@@ -399,6 +400,14 @@ export function PocketRecordScreen({
             {entity.displayName}
           </Text>
 
+          <View style={styles.heroBadgeRow}>
+            <EvidenceBadge
+              tier={recordTier}
+              sourceCount={recordSourceCount > 0 ? recordSourceCount : undefined}
+              testID="record-evidence-badge"
+            />
+          </View>
+
           {entity.summary ? (
             <Text variant="body" style={styles.summary}>
               {reflowNarrativeText(entity.summary)}
@@ -477,24 +486,6 @@ export function PocketRecordScreen({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cite this record"
-          onPress={() => {
-            triggerSelectionHaptic();
-            setCiteOpen((open) => !open);
-          }}
-          style={[
-            styles.secondaryAction,
-            { backgroundColor: theme.surface, borderColor: citeOpen ? theme.accent : theme.border },
-          ]}
-        >
-          <NavIcon name="cite" size={16} color={theme.accent} />
-          <Text variant="caption" style={styles.actionLabel}>
-            Cite
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
           accessibilityLabel={saved ? 'Remove from Saved' : 'Save record'}
           onPress={() => {
             if (saved) triggerLightImpact();
@@ -525,11 +516,31 @@ export function PocketRecordScreen({
 
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Cite this record"
+          onPress={() => {
+            triggerSelectionHaptic();
+            setCiteOpen((open) => !open);
+          }}
+          style={[
+            styles.secondaryAction,
+            { backgroundColor: theme.surface, borderColor: citeOpen ? theme.accent : theme.border },
+          ]}
+        >
+          <NavIcon name="cite" size={16} color={theme.accent} />
+          <Text variant="caption" style={styles.actionLabel}>
+            Cite
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={`Share ${entity.displayName}`}
           onPress={() => {
             triggerLightImpact();
             void Share.share({
+              title: entity.displayName,
               message: `${entity.displayName}: ${entity.summary?.trim() ?? placeLabel} (${canonicalUrl})`,
+              url: canonicalUrl,
             }).catch(() => {});
           }}
           style={[
@@ -587,7 +598,7 @@ export function PocketRecordScreen({
               Documented claims
             </Text>
             <Text variant="meta" colorRole="inkMuted">
-              {recordGradeLabel} · {entity.claims.length}
+              {entity.claims.length} {entity.claims.length === 1 ? 'claim' : 'claims'}
             </Text>
           </View>
 
@@ -899,6 +910,12 @@ const styles = StyleSheet.create({
   },
   kicker: {
     letterSpacing: 0.9,
+  },
+  heroBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space['2'],
   },
   summary: {
     lineHeight: 23,
