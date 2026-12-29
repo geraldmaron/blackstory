@@ -26,11 +26,11 @@ MOB-020 confirms the final exported Xcode Privacy Report before store submission
 | `expo` / `expo-modules-core` | Expo runtime | None user-identifying | No |
 | `expo-constants` | Read build/config values | None | No |
 | `expo-device` | Read device model/OS for compatibility/UX | Coarse device model + OS version (on-device; does not request any runtime permission) | No |
-| `expo-location` | Optional foreground `"When In Use"` location for `"Near me"` and place-label resolution | Coordinates stay strictly in memory on-device and are **never** sent to BlackStory servers or persisted to disk/logs. Resolving place labels or searching by place name uses platform OS geocoders (Apple `CLGeocoder` on iOS / Google `Geocoder` on Android), which may transmit coordinates or query text to Apple or Google under OS privacy terms. Always-location, background location, and motion permissions are explicitly disabled (`false` in `app.config.ts`). | No |
+| `expo-location` | Optional foreground `"When In Use"` location for `"Near me"` and place-label resolution | Default is **Ask every time** (automatic lookup on returning launches is **off by default** and opt-in only via `spatial.auto_locate_v1` in local `user_state`, resettable in one tap alongside recent searches). Coordinates stay strictly in memory on-device and are **never** sent to BlackStory servers or persisted to disk/logs. Resolving place labels or searching by place name uses platform OS geocoders (Apple `CLGeocoder` on iOS / Google `Geocoder` on Android), which may transmit coordinates or query text to Apple or Google under OS privacy terms. Always-location, background location, and motion permissions are explicitly disabled (`false` in `app.config.ts`). | No |
 | `expo-secure-store` | On-device Keychain / Keystore storage for small local values | Stores per-install search-key salt (`bs.search_salt`), opaque correction receipt token (`bs.correction_receipt`), and normalized recent-search terms (`features/search/recent-searches.ts`) strictly on-device (cleared on fresh install); never transmitted to BlackStory or third parties | No |
 | `expo-sqlite` | On-device SQLite cache and reader library | Stores cached public release records, bookmarked items (`reader.saved_v1`), and recently viewed items (`reader.recent_v1`) locally on-device (cleared on uninstall). Schema excludes query text, correction content, and precise location. | No |
 | `@maplibre/maplibre-react-native` | Native Explore vector map renderer | Requests public vector tiles and font glyphs directly from OpenFreeMap (`tiles.openfreemap.org`, or an explicitly configured self-hosted `MAP_PMTILES_URL` / `MAP_VECTOR_TILE_URL`; zero tile requests when `MAP_BASEMAP_ENABLED=false`) | No |
-| `expo-video` | Exhibit and opening video playback | Plays bundled/public exhibit video assets (`OpeningFilmPlayer`, schematic/cabinet-bed exhibits); no telemetry transmitted | No |
+| `expo-video` | Exhibit and opening video playback | Plays bundled and public exhibit video assets streamed from `https://media.blackstory.app` (`OpeningFilmPlayer`, schematic/cabinet-bed exhibits); no telemetry transmitted | No |
 | `expo-image` | Image rendering + cache | Fetches already-public record photographs and book covers directly from third-party public image hosts (such as Wikimedia Commons, Open Library, and the Internet Archive) over HTTPS; on-device cache only | No |
 | `expo-haptics` | Local tactile feedback | None | No |
 | `expo-clipboard` | Copy-to-clipboard on explicit user tap | Writes user-selected citation/receipt/link to local clipboard; does not read clipboard in the background | No |
@@ -120,7 +120,9 @@ an automated hate/abuse screen before review, and are never used to train models
    `"Near me"` or searches by place name, under iOS / Android OS privacy terms.
 4. **Expo Updates (`u.expo.dev`):** Standard HTTPS over-the-air bundle checks in
    preview/production builds with no user-identifying payload.
-5. **Third-party public image hosts (`expo-image`):** Direct HTTPS image fetches
+5. **BlackStory exhibit media origin (`https://media.blackstory.app`):** Public
+   HTTPS streaming of pre-rendered patent reconstruction videos and exhibit plates.
+6. **Third-party public image hosts (`expo-image`):** Direct HTTPS image fetches
    for already-public media (Wikimedia Commons, Open Library, Internet Archive).
 
 ## Privacy contact

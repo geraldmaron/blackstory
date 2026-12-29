@@ -187,3 +187,56 @@ test('original payload and nested values are runtime immutable and auditable', (
   }, TypeError);
   assert.equal(verifyOriginalIntegrity(result.record), true);
 });
+
+test('accepts URL-less contact messages and oral-history contribution leads with spam and duplicate checks intact', () => {
+  const detector = createSubmissionCampaignDetector({ windowMs: 60_000 });
+  const contact = createQuarantinedSubmission(
+    {
+      kind: 'contact',
+      title: '[Contact: General question]',
+      statement:
+        'Reply to: reader@example.org\nTopic: General question\n\nThank you for the archive.',
+      sourceUrls: [],
+      submitterContact: 'reader@example.org',
+    },
+    { privacyPepper: 'test-only-pepper', receivedAtMs: 1_700_000_000_000 },
+    detector,
+  );
+  assert.equal(contact.accepted, true);
+
+  const duplicateContact = createQuarantinedSubmission(
+    {
+      kind: 'contact',
+      title: '[Contact: General question]',
+      statement:
+        'Reply to: reader@example.org\nTopic: General question\n\nThank you for the archive.',
+      sourceUrls: [],
+      submitterContact: 'reader@example.org',
+    },
+    { privacyPepper: 'test-only-pepper', receivedAtMs: 1_700_000_001_000 },
+    detector,
+  );
+  assert.equal(duplicateContact.accepted, true);
+  if (duplicateContact.accepted) {
+    assert.equal(duplicateContact.record.moderationState, 'duplicate');
+  }
+
+  const oralHistory = createQuarantinedSubmission(
+    {
+      kind: 'contribution',
+      title: 'Grandmother church oral history',
+      statement:
+        'Why it matters: Documents a Black Baptist congregation founded in 1924 with family papers.',
+      sourceUrls: [],
+    },
+    { privacyPepper: 'test-only-pepper', receivedAtMs: 1_700_000_002_000 },
+    detector,
+  );
+  assert.equal(oralHistory.accepted, true);
+
+  const urlLessCorrection = validateAndNormalizeSubmission({
+    ...VALID_SUBMISSION,
+    sourceUrls: [],
+  });
+  assert.equal(urlLessCorrection.valid, false);
+});

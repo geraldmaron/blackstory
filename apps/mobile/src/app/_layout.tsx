@@ -97,7 +97,7 @@ function EditionStack() {
         <Stack.Screen
           name="exhibits"
           options={{
-            title: 'Inventions & Models',
+            title: 'Patent Exhibits',
             headerBackTitle: 'Back',
             headerShown: true,
           }}

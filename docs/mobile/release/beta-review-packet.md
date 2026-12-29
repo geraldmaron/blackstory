@@ -88,11 +88,11 @@ Derived from audited inventory: `apps/mobile/PRIVACY.md` (MOB-010). MOB-020 must
 | Data type | Collected? | Purpose | Notes |
 |---|---|---|---|
 | Contact info | No | — | No accounts at launch |
-| Location | No* | — | *Optional foreground `"When In Use"` location (`expo-location`) for `"Near me"`; coordinates stay strictly in memory on-device and resolve place labels via OS geocoders (`CLGeocoder` / Android `Geocoder`). Never transmitted to BlackStory or stored on disk. Always/background/motion permissions are disabled (`false`). |
+| Location | No* | — | *Optional foreground `"When In Use"` location (`expo-location`) for `"Near me"`. Default is **Ask every time**; returning-launch auto-locate is **opt-in only** (default off) with a 1-tap clear in Library & Settings. Coordinates stay strictly in memory on-device and resolve place labels via OS geocoders (`CLGeocoder` / Android `Geocoder`). Never transmitted to BlackStory or stored on disk. Always/background/motion permissions are disabled (`false`). |
 | User content | No | — | Support, corrections, and research leads open `blackstory.app` in an in-app browser rather than posting from the native binary (`NSPrivacyCollectedDataTypes: []`). |
 | Identifiers | No | — | No IDFA; no ad SDK |
 | Usage data | No | — | No analytics SDK |
-| Diagnostics | **No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. On-device `SecureStore` (recent searches/salt/receipt) and `SQLite` (drop-protected `user_state` bookmarks/prefs + catalog cache) never leave the device. Network requests go to `api.blackstory.app`, OpenFreeMap (`tiles.openfreemap.org`), `u.expo.dev` (OTA bundle check, no user-identifying payload), and third-party public image hosts (Wikimedia Commons, Open Library, Internet Archive). Confirm on first preview IPA Privacy Report. |
+| Diagnostics | **No** (production) | — | Production builds emit nothing from the crash/perf layer (`apps/mobile/README.md` / MOB-018). `__DEV__` console only. On-device `SecureStore` (recent searches/salt/receipt) and `SQLite` (drop-protected `user_state` bookmarks/prefs + catalog cache) never leave the device. Network requests go to `api.blackstory.app`, `media.blackstory.app` (exhibit videos), OpenFreeMap (`tiles.openfreemap.org`), `u.expo.dev` (OTA bundle check, no user-identifying payload), and third-party public image hosts (Wikimedia Commons, Open Library, Internet Archive). Confirm on first preview IPA Privacy Report. |
 
 ### Data used to track you
 
@@ -205,8 +205,8 @@ BlackStory is a U.S.-only historical reference reader. No user accounts, no ads,
 Demo account required: No (no login).
 
 Special instructions:
-- App reads public historical records from https://api.blackstory.app, map vector tiles/fonts from https://tiles.openfreemap.org, public archival images from third-party hosts (Wikimedia Commons, Open Library, Internet Archive), and OTA JS update manifests from https://u.expo.dev (no user-identifying payload).
-- Optional "When In Use" foreground location ("Near me") stays strictly on-device using Apple/Google OS geocoders; coordinates are never sent to BlackStory.
+- App reads public historical records from https://api.blackstory.app, pre-rendered patent exhibit videos from https://media.blackstory.app, map vector tiles/fonts from https://tiles.openfreemap.org, public archival images from third-party hosts (Wikimedia Commons, Open Library, Internet Archive), and OTA JS update manifests from https://u.expo.dev (no user-identifying payload).
+- Optional "When In Use" foreground location ("Near me") is Ask-every-time by default (auto-locate on launch is opt-in and off by default), stays strictly on-device using Apple/Google OS geocoders, and coordinates are never sent to BlackStory.
 - Recent searches (SecureStore) and saved bookmarks/preferences/cache (SQLite) stay locally on-device.
 - Support, corrections, and research lead links open https://blackstory.app in an in-app browser; no account is created and no form data is submitted by the native app.
 - Support: https://blackstory.app/support (live HTTP 200).

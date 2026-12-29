@@ -39,8 +39,8 @@ export function ExhibitsGalleryScreen({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: 'Inventions & Models',
-      headerTitle: 'Inventions & Models',
+      title: 'Patent Exhibits',
+      headerTitle: 'Patent Exhibits',
       headerBackTitle: 'Back',
       headerLargeTitle: false,
       headerBackButtonDisplayMode: 'minimal',
@@ -59,9 +59,9 @@ export function ExhibitsGalleryScreen({
     <ScreenCanvas edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} testID="exhibits-gallery-screen">
         <ScreenHeader
-          kicker="Patent & spatial models"
-          title="Inventions & Models"
-          dek="Interactive 3D patent models and spatial plates rendered from primary filings and historical records."
+          kicker="Patent & spatial plates"
+          title="Patent Exhibits"
+          dek="Animated patent reconstructions and step plates rendered from primary filings and historical records."
           dense={false}
         />
 
@@ -107,9 +107,9 @@ export function ExhibitsGalleryScreen({
         <View style={styles.exhibitBlock}>
           <LedgerSectionLabel
             ruleAbove
-            meta={`${Object.keys(REMOTE_INVENTION_MEDIA).length} models`}
+            meta={`${Object.keys(REMOTE_INVENTION_MEDIA).length} plates`}
           >
-            More 3D patent models
+            More patent reconstructions
           </LedgerSectionLabel>
           {SCHEMATIC_EXHIBITS.filter(
             (spec) => spec.id in REMOTE_INVENTION_MEDIA && spec.entityIds.length > 0,
@@ -123,7 +123,7 @@ export function ExhibitsGalleryScreen({
               showChevron
               showDivider={index < list.length - 1}
               onPress={() => handleOpenEntity(spec.entityIds[0]!)}
-              accessibilityLabel={`${spec.title}. Opens 3D patent model and sourced record.`}
+              accessibilityLabel={`${spec.title}. Opens animated patent reconstruction and sourced record.`}
             />
           ))}
         </View>

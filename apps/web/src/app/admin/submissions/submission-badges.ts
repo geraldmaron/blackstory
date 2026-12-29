@@ -32,6 +32,7 @@ export function submissionKindTone(kind: string | null | undefined): AdminBadgeT
     case 'abuse_report':
       return 'danger';
     case 'lead':
+    case 'contact':
     case 'research_proposal':
     case 'story_packet':
       return 'default';

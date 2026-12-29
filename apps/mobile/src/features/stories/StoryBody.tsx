@@ -9,7 +9,15 @@
  */
 import { useState } from 'react';
 import { Image as ExpoImage } from 'expo-image';
-import { Linking, StyleSheet, Text as NativeText, View, type TextStyle } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text as NativeText,
+  View,
+  type TextStyle,
+} from 'react-native';
 import { router } from 'expo-router';
 import type {
   StoryBlockV1,
@@ -22,8 +30,10 @@ import {
   EXTERNAL_LINK_HINT,
   EntityMark,
   ExhibitFrame,
+  ExhibitLightbox,
   LedgerRow,
   Link,
+  MIN_TOUCH_TARGET,
   Notice,
   Receipt,
   Text,
@@ -31,6 +41,7 @@ import {
   typeScale,
   useThemeColors,
 } from '@/ui';
+import { triggerLightImpact } from '@/lib/haptics';
 import { sanitizeExternalHref } from '@/features/content/link-safety';
 import { storyDisplayImageUrl } from '@/lib/story-image';
 import { isQuietImage, storyImageBasis, storyImageKind } from './story-exhibit';
@@ -128,6 +139,7 @@ export function StoryImageExhibit({
   bleed = 0,
   defaultAspectRatio = 4 / 3,
   portrait = false,
+  onInspect,
 }: {
   readonly image: StoryImageV1;
   readonly caption?: string | undefined;
@@ -137,6 +149,8 @@ export function StoryImageExhibit({
   readonly defaultAspectRatio?: number;
   /** Hints that the image is a portrait so it frames cleanly from the top without sidebars. */
   readonly portrait?: boolean;
+  /** Optional story-wide gallery opener; falls back to an inline single-image lightbox when omitted. */
+  readonly onInspect?: (() => void) | undefined;
 }) {
   const theme = useThemeColors();
   const kind = storyImageKind(image);
@@ -156,10 +170,22 @@ export function StoryImageExhibit({
     mode: 'primary',
     loaded: false,
   });
+  const [localLightboxOpen, setLocalLightboxOpen] = useState(false);
 
   const activeMode = stage.key === primaryUrl ? stage.mode : 'primary';
   const isLoaded = stage.key === primaryUrl ? stage.loaded : false;
   const activeUrl = activeMode === 'primary' ? primaryUrl : image.url;
+  const canInspect = !quiet && activeMode !== 'failed';
+
+  const handleOpenInspect = () => {
+    if (!canInspect) return;
+    triggerLightImpact();
+    if (onInspect) {
+      onInspect();
+    } else {
+      setLocalLightboxOpen(true);
+    }
+  };
 
   const frameStyle = [
     exhibitImageStyles.container,
@@ -176,32 +202,83 @@ export function StoryImageExhibit({
         <EntityMark entityName={image.alt} reason="load-failed" fill />
       </View>
     ) : (
-      <View style={frameStyle} testID="story-image-frame">
-        {!isLoaded ? (
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[StyleSheet.absoluteFill, { backgroundColor: theme.surfaceRaised }]}
+      <View style={exhibitImageStyles.interactiveWrap}>
+        <Pressable
+          disabled={!canInspect}
+          accessibilityRole={canInspect ? 'button' : undefined}
+          accessibilityLabel={canInspect ? `Inspect ${image.alt} in full screen` : image.alt}
+          accessibilityHint={canInspect ? 'Opens full-screen zoomable view' : undefined}
+          onPress={canInspect ? handleOpenInspect : undefined}
+          testID="story-image-pressable"
+        >
+          <View style={frameStyle} testID="story-image-frame">
+            {!isLoaded ? (
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={[StyleSheet.absoluteFill, { backgroundColor: theme.surfaceRaised }]}
+              />
+            ) : null}
+            <ExpoImage
+              source={activeUrl}
+              alt={image.alt}
+              accessible={!canInspect}
+              accessibilityLabel={image.alt}
+              contentFit={contentFit}
+              contentPosition={contentPosition}
+              transition={150}
+              style={StyleSheet.absoluteFill}
+              onLoad={() => setStage({ key: primaryUrl, mode: activeMode, loaded: true })}
+              onError={() => {
+                if (activeMode === 'primary' && primaryUrl !== image.url) {
+                  setStage({ key: primaryUrl, mode: 'fallback', loaded: false });
+                } else {
+                  setStage({ key: primaryUrl, mode: 'failed', loaded: false });
+                }
+              }}
+            />
+          </View>
+        </Pressable>
+        {canInspect ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${image.alt} in full screen`}
+            onPress={handleOpenInspect}
+            testID="story-image-fullscreen-btn"
+            style={({ pressed }) => [
+              exhibitImageStyles.inspectBar,
+              {
+                backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
+                borderColor: theme.border,
+              },
+            ]}
+          >
+            <Ionicons name="expand-outline" size={14} color={theme.accent} />
+            <Text variant="meta" colorRole="accent" style={exhibitImageStyles.inspectLabel}>
+              Tap to zoom · Full screen
+            </Text>
+          </Pressable>
+        ) : null}
+        {!onInspect && localLightboxOpen ? (
+          <ExhibitLightbox
+            visible={localLightboxOpen}
+            index={0}
+            items={[
+              {
+                id: image.url,
+                source: image.url,
+                alt: image.alt,
+                title: caption || image.alt,
+                kicker: kind ? kind.toUpperCase() : 'EXHIBIT',
+                caption,
+                credit: image.credit,
+                aspectRatio:
+                  image.width && image.height ? image.width / image.height : defaultAspectRatio,
+              },
+            ]}
+            onClose={() => setLocalLightboxOpen(false)}
           />
         ) : null}
-        <ExpoImage
-          source={activeUrl}
-          alt={image.alt}
-          accessible
-          accessibilityLabel={image.alt}
-          contentFit={contentFit}
-          contentPosition={contentPosition}
-          transition={150}
-          style={StyleSheet.absoluteFill}
-          onLoad={() => setStage({ key: primaryUrl, mode: activeMode, loaded: true })}
-          onError={() => {
-            if (activeMode === 'primary' && primaryUrl !== image.url) {
-              setStage({ key: primaryUrl, mode: 'fallback', loaded: false });
-            } else {
-              setStage({ key: primaryUrl, mode: 'failed', loaded: false });
-            }
-          }}
-        />
       </View>
     );
 
@@ -231,6 +308,9 @@ export function StoryImageExhibit({
 }
 
 const exhibitImageStyles = StyleSheet.create({
+  interactiveWrap: {
+    width: '100%',
+  },
   container: {
     width: '100%',
     borderWidth: StyleSheet.hairlineWidth,
@@ -238,17 +318,33 @@ const exhibitImageStyles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  inspectBar: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['1'],
+  },
+  inspectLabel: {
+    fontWeight: '600',
+  },
 });
 
 type BlockProps = {
   readonly block: StoryBlockV1;
+  readonly blockIndex: number;
   readonly webUrl: string;
   readonly bleed: number;
   /** Reports a chapter heading's offset inside the blocks, for the progress line. */
   readonly onChapterLayout?: ((text: string, y: number) => void) | undefined;
+  /** Opens a story-wide navigable full-screen lightbox for an inline image block. */
+  readonly onInspectImage?: ((blockIndex: number) => void) | undefined;
 };
 
-function Block({ block, webUrl, bleed, onChapterLayout }: BlockProps) {
+function Block({ block, blockIndex, webUrl, bleed, onChapterLayout, onInspectImage }: BlockProps) {
   const theme = useThemeColors();
   switch (block.type) {
     case 'heading':
@@ -320,7 +416,14 @@ function Block({ block, webUrl, bleed, onChapterLayout }: BlockProps) {
         </View>
       );
     case 'image':
-      return <StoryImageExhibit image={block.image} caption={block.caption} bleed={bleed} />;
+      return (
+        <StoryImageExhibit
+          image={block.image}
+          caption={block.caption}
+          bleed={bleed}
+          onInspect={onInspectImage ? () => onInspectImage(blockIndex) : undefined}
+        />
+      );
     case 'table':
       return (
         <View style={{ gap: space['2'] }}>
@@ -376,11 +479,13 @@ export function StoryBlocks({
   webUrl,
   bleed = 0,
   onChapterLayout,
+  onInspectImage,
 }: {
   readonly blocks: readonly StoryBlockV1[];
   readonly webUrl: string;
   readonly bleed?: number;
   readonly onChapterLayout?: BlockProps['onChapterLayout'];
+  readonly onInspectImage?: BlockProps['onInspectImage'];
 }) {
   return (
     <View style={{ gap: space['4'] }}>
@@ -388,9 +493,11 @@ export function StoryBlocks({
         <Block
           key={index}
           block={block}
+          blockIndex={index}
           webUrl={webUrl}
           bleed={bleed}
           onChapterLayout={onChapterLayout}
+          onInspectImage={onInspectImage}
         />
       ))}
     </View>

@@ -213,7 +213,10 @@ export default async function StoriesIndexPage({ searchParams }: StoriesPageProp
     .filter(([, value]) => value.length > 0)
     .map(([key, , label]) => ({ key, label, href: storiesHref({ ...query, [key]: '', page: 1 }) }));
 
-  const sort = STORY_SORT_KEYS.map((key) => ({
+  const visibleSortKeys = STORY_SORT_KEYS.filter(
+    (key) => key !== 'collection' || query.collection.length > 0 || query.sort === 'collection',
+  );
+  const sort = visibleSortKeys.map((key) => ({
     key,
     label: STORY_SORT_LABELS[key],
     href: storiesHref({ ...query, sort: key, page: 1 }),

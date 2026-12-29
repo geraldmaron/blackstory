@@ -13,6 +13,7 @@ import React from 'react';
 import { SUPPORT_CONTACT } from '../../lib/config/contact';
 import Link from 'next/link';
 import { ContentsList, PageSection } from '../../components/page';
+import { ClearWebPreferencesButton } from './ClearWebPreferencesButton';
 
 void React;
 
@@ -74,7 +75,7 @@ const MOBILE_INVENTORY = [
     id: 'mobile-location',
     term: 'Optional "Near me" location',
     definition:
-      'Asking for "Near me" requests optional "When In Use" location permission on your device. Coordinates stay strictly in memory on the phone and are never sent to BlackStory. Place labels resolve locally through Apple or Google operating-system geocoders. Background location, always-on location, and motion tracking are turned off.',
+      'Asking for "Near me" requests optional "When In Use" location permission on your device. Returning launches never look up location automatically unless you explicitly turn on "Remember on launch" (off by default) in Explore or Library & Settings, and you can clear that setting and recent searches in one tap. Coordinates stay strictly in memory on the phone and are never sent to BlackStory. Place labels resolve locally through Apple (CLGeocoder) or Google (Geocoder) operating-system geocoders. Background location, always-on location, and motion tracking are turned off.',
   },
   {
     id: 'mobile-recent-searches',
@@ -102,9 +103,9 @@ const MOBILE_INVENTORY = [
   },
   {
     id: 'mobile-media-hosts',
-    term: 'Record photographs and covers',
+    term: 'Record photographs, covers, and exhibit videos',
     definition:
-      'When a record displays a photograph, document scan, or book cover, the mobile app loads that public image directly from its third-party host (such as Wikimedia Commons, Open Library, or the Internet Archive) and caches it on the device. Those hosts receive a standard image request with the device IP address.',
+      'When a record displays a photograph, document scan, or book cover, the mobile app loads that public image directly from its third-party host (such as Wikimedia Commons, Open Library, or the Internet Archive) and caches it on the device. Patent exhibit animations stream from BlackStory’s public media origin (media.blackstory.app). Those hosts receive a standard HTTPS request with the device IP address.',
   },
 ] as const;
 
@@ -190,13 +191,17 @@ export function PrivacySections() {
 
       <PageSection id="location" title="Location is never required">
         <p className="ds-trust-copy">
-          Location lookup starts only after you press a labeled control; neither the website nor the
-          mobile app requests device location automatically. On the website, lookup goes to the U.S.
-          Census Bureau public geocoder; in the mobile app, &ldquo;When In Use&rdquo; coordinates
-          stay on the phone and place labels resolve through Apple or Google operating-system
-          geocoders, never sent to BlackStory. You can always browse by state or search by place
-          name instead.
+          Location lookup starts only after you press a labeled control. Returning mobile launches
+          keep automatic lookup turned off by default; it runs only if you explicitly enable
+          &ldquo;Remember on launch&rdquo; in Explore or Library &amp; Settings, and you can reset
+          it and clear local recent searches in one tap. On the website, coordinates stay in memory
+          only (no persistent location cookie or localStorage entry), and optional lookup goes to
+          the U.S. Census Bureau public geocoder. In the mobile app, &ldquo;When In Use&rdquo;
+          coordinates stay on the phone and place labels resolve through Apple (CLGeocoder) or
+          Google (Geocoder) operating-system geocoders, never sent to BlackStory. Browser location
+          permission can be revoked at any time in your browser settings.
         </p>
+        <ClearWebPreferencesButton />
       </PageSection>
 
       <PageSection id="integrity" title="What the abuse checks look at">

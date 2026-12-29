@@ -6,7 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 
 export const SUBMISSION_QUARANTINE_POLICY_VERSION = '1.0.0' as const;
 
-export type SubmissionKind = 'correction' | 'contribution' | 'abuse_report';
+export type SubmissionKind = 'correction' | 'contribution' | 'abuse_report' | 'contact';
 export type SubmissionInboxState = 'accepted' | 'rejected';
 export type SubmissionModerationState =
   'pending_review' | 'flagged' | 'duplicate' | 'coordinated_campaign' | 'blocked' | 'resolved';
@@ -185,7 +185,12 @@ const ALLOWED_KEYS = new Set([
   'targetRecordId',
   'submitterContact',
 ]);
-const SUBMISSION_KINDS = new Set<SubmissionKind>(['correction', 'contribution', 'abuse_report']);
+const SUBMISSION_KINDS = new Set<SubmissionKind>([
+  'correction',
+  'contribution',
+  'abuse_report',
+  'contact',
+]);
 const BIDI_CONTROL_CHARACTERS = /[\u202A-\u202E\u2066-\u2069]/u;
 const INLINE_URL_PATTERN = /\bhttps?:\/\/[^\s<>"']+/giu;
 
@@ -360,7 +365,12 @@ export function validateAndNormalizeSubmission(
   }
 
   const normalizedSourceUrls: string[] = [];
-  if (input.kind !== 'abuse_report' && input.sourceUrls.length === 0) {
+  // Abuse reports, direct contact messages, and description-only oral-history/family-paper leads
+  // may enter quarantine without an HTTPS URL. Source URLs remain required for corrections and
+  // for promoting any claim publicly.
+  const urlOptional =
+    input.kind === 'abuse_report' || input.kind === 'contact' || input.kind === 'contribution';
+  if (!urlOptional && input.sourceUrls.length === 0) {
     issues.push(
       issue('source_url_invalid', 'sourceUrls', 'At least one HTTPS source URL is required.'),
     );

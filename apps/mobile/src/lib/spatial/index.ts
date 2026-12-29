@@ -24,13 +24,16 @@ export {
   type LocateDeviceOutcome,
 } from './location-service';
 export {
+  clearSavedLocationData,
   clearSpatialAnchor,
   clearSpatialError,
   getSpatialState,
+  hydrateAutoLocatePreference,
   hydrateSpatialIfGranted,
   locateNearMe,
   resetSpatialState,
   searchPlaceAnchor,
+  setAutoLocateEnabled,
   setSpatialAnchor,
   setSpatialRadius,
   useSpatialState,

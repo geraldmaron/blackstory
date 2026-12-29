@@ -12,11 +12,21 @@ import { parseEntityId, parseReturnTo } from '@/lib/route-params';
 import { Button, Text, UtilityScreenShell, WhatThisMeans, space } from '@/ui';
 import { useEditionStackBack } from '@/shell/use-edition-stack-back';
 
-function correctionsWebUrl(entityId: string | null): string {
+const VALID_TARGET_TYPES = new Set(['entity', 'claim', 'source', 'location']);
+
+function parseTargetType(raw: string | string[] | undefined): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const trimmed = value?.trim().toLowerCase();
+  return trimmed && VALID_TARGET_TYPES.has(trimmed) ? trimmed : undefined;
+}
+
+function correctionsWebUrl(entityId: string | null, targetType: string | undefined): string {
   const url = new URL('/corrections', CANONICAL_WEB_ORIGIN);
   if (entityId) {
     url.searchParams.set('target', entityId);
-    url.searchParams.set('targetType', 'entity');
+    url.searchParams.set('targetType', targetType ?? 'entity');
+  } else if (targetType) {
+    url.searchParams.set('targetType', targetType);
   }
   return url.toString();
 }
@@ -24,9 +34,11 @@ function correctionsWebUrl(entityId: string | null): string {
 export default function CorrectionsSubmitSheet() {
   const params = useLocalSearchParams<{
     entityId?: string | string[];
+    targetType?: string | string[];
     returnTo?: string | string[];
   }>();
   const entityId = parseEntityId(params.entityId);
+  const targetType = parseTargetType(params.targetType);
 
   useEditionStackBack({
     fallbackHref: parseReturnTo(params.returnTo) ?? '/',
@@ -52,7 +64,7 @@ export default function CorrectionsSubmitSheet() {
             variant="primary"
             density="compact"
             onPress={() => {
-              void openInAppWeb(correctionsWebUrl(entityId));
+              void openInAppWeb(correctionsWebUrl(entityId, targetType));
             }}
             accessibilityHint="Opens the BlackStory corrections form in an in-app browser"
           />

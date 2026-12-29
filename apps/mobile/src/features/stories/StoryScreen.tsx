@@ -3,7 +3,7 @@
  * (`/presidents/{slug}`). A story requested under the wrong base is sent to its own address, the
  * same rule the site follows, so a shared link opens the same piece on both.
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   Pressable,
@@ -18,6 +18,7 @@ import { router } from 'expo-router';
 import {
   EditorialSkeleton,
   ErrorState,
+  ExhibitLightbox,
   Link,
   MIN_TOUCH_TARGET,
   NavIcon,
@@ -29,6 +30,7 @@ import {
   space,
   useScreenScrollInsets,
   useThemeColors,
+  type ExhibitLightboxItem,
 } from '@/ui';
 import { CiteButton } from '@/features/cite/CiteButton';
 import { useReaderLibrary } from '@/features/saved';
@@ -36,6 +38,7 @@ import { triggerLightImpact, triggerSuccessHaptic } from '@/lib/haptics';
 import { plainRangeText } from '../record-facts/record-facts';
 import { PresidentDetailScorecard } from './PresidentDetailScorecard';
 import { StoryBlocks, StoryImageExhibit, StoryReferences, storyWebUrl } from './StoryBody';
+import { isQuietImage, storyImageKind } from './story-exhibit';
 import { StoryProgress, type StoryProgressHandle } from './StoryProgress';
 import { storyPosition, type ChapterMark } from './story-progress';
 import { useStory } from './use-stories';
@@ -68,6 +71,58 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
   const activeEraLabel = activeStory?.eraLabel || undefined;
   const activeWebPath = activeStory?.webPath;
   const saved = activeSlug ? isSaved('story', activeSlug) : false;
+
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // Collect every non-quiet visual in the story (hero + inline image blocks) at full resolution so
+  // readers can zoom/pan any Blender rendering or plate and swipe across all visuals in the piece.
+  const { galleryItems, heroGalleryIndex, blockGalleryIndex } = useMemo(() => {
+    const items: ExhibitLightboxItem[] = [];
+    const blockToGallery = new Map<number, number>();
+    let heroIdx: number | undefined;
+    if (!activeStory) {
+      return {
+        galleryItems: items,
+        heroGalleryIndex: heroIdx,
+        blockGalleryIndex: blockToGallery,
+      };
+    }
+    if (activeStory.heroImage && !isQuietImage(activeStory.heroImage)) {
+      heroIdx = items.length;
+      const img = activeStory.heroImage;
+      const kind = storyImageKind(img);
+      items.push({
+        id: `hero:${img.url}`,
+        source: img.url,
+        alt: img.alt,
+        title: activeStory.title,
+        kicker: kind ? kind.toUpperCase() : 'STORY EXHIBIT',
+        credit: img.credit,
+        aspectRatio: img.width && img.height ? img.width / img.height : undefined,
+      });
+    }
+    activeStory.body.forEach((block, blockIdx) => {
+      if (block.type !== 'image' || isQuietImage(block.image)) return;
+      blockToGallery.set(blockIdx, items.length);
+      const img = block.image;
+      const kind = storyImageKind(img);
+      items.push({
+        id: `block-${blockIdx}:${img.url}`,
+        source: img.url,
+        alt: img.alt,
+        title: block.caption || img.alt,
+        kicker: kind ? kind.toUpperCase() : 'EXHIBIT',
+        caption: block.caption,
+        credit: img.credit,
+        aspectRatio: img.width && img.height ? img.width / img.height : undefined,
+      });
+    });
+    return {
+      galleryItems: items,
+      heroGalleryIndex: heroIdx,
+      blockGalleryIndex: blockToGallery,
+    };
+  }, [activeStory]);
 
   useEffect(() => {
     if (story && misplaced) router.replace(story.webPath as never);
@@ -300,6 +355,11 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
                 bleed={insets.paddingHorizontal}
                 defaultAspectRatio={story.format === 'entry' ? 4 / 5 : 4 / 3}
                 portrait={story.format === 'entry'}
+                onInspect={
+                  heroGalleryIndex !== undefined
+                    ? () => setLightboxIndex(heroGalleryIndex)
+                    : undefined
+                }
               />
             ) : null}
 
@@ -317,6 +377,10 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
                 webUrl={storyWebUrl(story.webPath)}
                 bleed={insets.paddingHorizontal}
                 onChapterLayout={(text, y) => chapters.current.set(text, y)}
+                onInspectImage={(blockIdx) => {
+                  const idx = blockGalleryIndex.get(blockIdx);
+                  if (idx !== undefined) setLightboxIndex(idx);
+                }}
               />
             </View>
             <StoryReferences references={story.references} />
@@ -337,6 +401,16 @@ export function StoryScreen({ slug, base }: { readonly slug: string; readonly ba
         ) : null}
       </ScrollView>
       {story && !misplaced ? <StoryProgress ref={progress} title={story.title} /> : null}
+      {lightboxIndex !== null && galleryItems.length > 0 ? (
+        <ExhibitLightbox
+          visible
+          items={galleryItems}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          testID="story-exhibit-lightbox"
+        />
+      ) : null}
     </ScreenCanvas>
   );
 }

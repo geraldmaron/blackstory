@@ -2,12 +2,11 @@
  * Pure offline spatial calculations for on-device "Near me" discovery.
  *
  * Precision honesty (docs/ui/PROTECTED-EXPERIENCES.md P-03):
- *  - Only records anchored to `address`, `site`, `institution`, `campus`, or
- *    `neighborhood` precision receive a numeric mileage calculation and appear
- *    in `nearbySited`.
- *  - Records anchored to `city` or `county` precision never receive fabricated
- *    mileage. Matching area records are partitioned into `alsoInPlace` and
- *    rendered under "Also on the record in [Place]".
+ *  - Only records anchored to `exact`, `address`, `street`, `building`, `site`, or
+ *    `institution` precision receive a numeric mileage calculation and appear in `nearbySited`.
+ *  - Area records (`campus`, `neighborhood`, `block`, `broad_site`, `city`, `county`) never
+ *    receive fabricated mileage. Matching records are partitioned into `alsoInCity` (same city
+ *    match) and `nearbyArea` (broader vicinity/state), combined in `alsoInPlace`.
  *  - State/country records never receive mileage.
  *
  * Privacy: all calculations run strictly in memory against already-loaded
@@ -53,17 +52,25 @@ export type SpatialAnchor = {
   readonly stateName?: string;
 };
 
-/** Precisions that are geographically localized enough for honest mileage. */
-const SITED_PRECISIONS: ReadonlySet<string> = new Set([
+/** Single unified set of precisions localized enough for honest numeric mileage. */
+export const SITED_PRECISIONS: ReadonlySet<string> = new Set([
+  'exact',
   'address',
+  'street',
+  'building',
   'site',
   'institution',
-  'campus',
-  'neighborhood',
 ]);
 
-/** Area-level precisions grouped under "Also on the record in [Place]" with no mileage. */
-const PLACE_LEVEL_PRECISIONS: ReadonlySet<string> = new Set(['city', 'county']);
+/** Area-level precisions grouped without numeric mileage so centroids never imply exact distance. */
+const PLACE_LEVEL_PRECISIONS: ReadonlySet<string> = new Set([
+  'campus',
+  'neighborhood',
+  'block',
+  'broad_site',
+  'city',
+  'county',
+]);
 
 /** True when a record's stored precision supports an honest numeric distance. */
 export function isSitedPrecision(precision: string | undefined): boolean {
@@ -158,8 +165,12 @@ export type SitedSpatialMatch<T extends ExploreFeature = ExploreFeature> = {
 export type SpatialPartition<T extends ExploreFeature = ExploreFeature> = {
   /** Sited records sorted ascending by distance within the selected radius. */
   readonly nearbySited: readonly SitedSpatialMatch<T>[];
+  /** Area records matching the anchor's city jurisdiction (no numeric mileage). */
+  readonly alsoInCity: readonly T[];
+  /** Area records near the anchor or in the same state under broad scope (no numeric mileage). */
+  readonly nearbyArea: readonly T[];
   /**
-   * City/county records in the same place or vicinity. Carries NO mileage so
+   * All matched area records (`alsoInCity` followed by `nearbyArea`). Carries NO mileage so
    * coarse records never display a fabricated distance.
    */
   readonly alsoInPlace: readonly T[];
@@ -228,7 +239,8 @@ export function partitionFeaturesByAnchor<T extends ExploreFeature>(
     maxMiles === null ? PLACE_VICINITY_ALL_MILES : Math.max(maxMiles, PLACE_VICINITY_MIN_MILES);
 
   const nearbySited: SitedSpatialMatch<T>[] = [];
-  const alsoInPlace: T[] = [];
+  const alsoInCity: T[] = [];
+  const nearbyArea: T[] = [];
 
   for (const feature of features) {
     const [lng, lat] = feature.coordinates;
@@ -252,8 +264,10 @@ export function partitionFeaturesByAnchor<T extends ExploreFeature>(
       const cityNamedInSameState = sameState && matchesAnchorCityName(feature, anchor);
       const inBroadStateScope = maxMiles === null && sameState;
 
-      if (withinVicinity || cityNamedInSameState || inBroadStateScope) {
-        alsoInPlace.push(feature);
+      if (cityNamedInSameState) {
+        alsoInCity.push(feature);
+      } else if (withinVicinity || inBroadStateScope) {
+        nearbyArea.push(feature);
       }
     }
   }
@@ -265,9 +279,11 @@ export function partitionFeaturesByAnchor<T extends ExploreFeature>(
       a.feature.entityId.localeCompare(b.feature.entityId),
   );
 
-  alsoInPlace.sort(
-    (a, b) => a.label.localeCompare(b.label) || a.entityId.localeCompare(b.entityId),
-  );
+  const sortByLabel = (a: T, b: T) =>
+    a.label.localeCompare(b.label) || a.entityId.localeCompare(b.entityId);
+  alsoInCity.sort(sortByLabel);
+  nearbyArea.sort(sortByLabel);
+  const alsoInPlace = [...alsoInCity, ...nearbyArea];
 
-  return { nearbySited, alsoInPlace };
+  return { nearbySited, alsoInCity, nearbyArea, alsoInPlace };
 }

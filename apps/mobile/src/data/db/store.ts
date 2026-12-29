@@ -105,6 +105,7 @@ export const USER_STATE_KEYS = {
   themePreference: 'ui.theme_preference_v1',
   openingSeen: 'opening.seen_v1',
   welcomeDismissed: 'welcome.dismissed_v1',
+  locationAutoLocate: 'spatial.auto_locate_v1',
 } as const;
 
 export const LEGACY_META_USER_STATE_KEYS: readonly string[] = Object.values(USER_STATE_KEYS);

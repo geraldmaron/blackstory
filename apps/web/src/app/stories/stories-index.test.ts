@@ -73,7 +73,7 @@ describe('/stories · query parsing', () => {
   it('collapses unrecognized values to all Stories rather than throwing, since bookmarks reach here', () => {
     const query = parseStoriesQuery({ format: 'nonsense', sort: 'sideways', page: 'abc' });
     assert.equal(query.format, '');
-    assert.equal(query.sort, 'collection');
+    assert.equal(query.sort, 'newest');
     assert.equal(query.page, 1);
   });
 
@@ -105,7 +105,11 @@ describe('/stories · query parsing', () => {
 describe('/stories · href building', () => {
   it('omits page=1 and the default sort, matching the records convention', () => {
     assert.equal(storiesHref({}), '/stories');
-    assert.equal(storiesHref({ page: 1, sort: 'collection' }), '/stories');
+    assert.equal(storiesHref({ page: 1, sort: 'newest' }), '/stories');
+    assert.equal(
+      storiesHref({ collection: 'presidents', sort: 'collection' }),
+      '/stories?collection=presidents',
+    );
   });
 
   it('carries real narrowing into the query string', () => {
@@ -325,7 +329,7 @@ describe('/stories · the editorial front', () => {
   it('the front shows only on bare /stories; any toolbar choice turns it into the flat list', () => {
     assert.equal(showsFront(EMPTY), true);
     assert.equal(showsFront({ ...EMPTY, q: 'lincoln' }), false);
-    assert.equal(showsFront({ ...EMPTY, sort: 'newest' }), false);
+    assert.equal(showsFront({ ...EMPTY, sort: 'oldest' }), false);
     assert.equal(showsFront({ ...EMPTY, format: 'entry' }), false);
     assert.equal(showsFront({ ...EMPTY, collection: 'presidents' }), false);
   });

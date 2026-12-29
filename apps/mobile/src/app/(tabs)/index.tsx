@@ -6,18 +6,38 @@
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Redirect, router, useIsFocused } from 'expo-router';
+import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { useExploreMapSource } from '@/features/explore';
 import { PocketExploreScreen } from '@/features/explore/PocketExploreScreen';
 import { hasSeenOpening } from '@/features/opening';
+import type { KindFilterValue } from '@/lib/route-params';
 import { BrandLaunchScreen, nightStage } from '@/ui';
+
+const VALID_KINDS = new Set<KindFilterValue>([
+  'place',
+  'person',
+  'school',
+  'organization',
+  'invention',
+  'law',
+]);
+
+function firstParam(raw: string | string[] | undefined): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : undefined;
+}
 
 export default function ExploreTabRoute() {
   const [seen, setSeen] = useState<boolean | undefined>(undefined);
   const mapSource = useExploreMapSource();
   const focused = useIsFocused();
+  const params = useLocalSearchParams<{ q?: string | string[]; kind?: string | string[] }>();
+  const initialQuery = firstParam(params.q);
+  const rawKind = firstParam(params.kind)?.toLowerCase() as KindFilterValue | undefined;
+  const initialKind = rawKind && VALID_KINDS.has(rawKind) ? rawKind : undefined;
 
   useEffect(() => {
     let live = true;
@@ -51,6 +71,8 @@ export default function ExploreTabRoute() {
         source={mapSource.source}
         loadState={mapSource.loadState}
         onRetryMap={mapSource.retry}
+        initialQuery={initialQuery}
+        initialKind={initialKind}
         onOpenEntity={(id) => router.push({ pathname: '/entity/[id]', params: { id } })}
         onOpenUtility={() => router.push('/utility' as never)}
       />

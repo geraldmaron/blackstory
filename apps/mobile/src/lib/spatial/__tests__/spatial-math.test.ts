@@ -65,12 +65,12 @@ describe('spatial-math — Haversine & formatting', () => {
 });
 
 describe('spatial-math — precision-honest partitioning (P-03)', () => {
-  it('classifies sited precisions vs city/county vs state', () => {
-    for (const precision of ['address', 'site', 'institution', 'campus', 'neighborhood']) {
+  it('classifies sited precisions vs area precisions vs state', () => {
+    for (const precision of ['exact', 'address', 'street', 'building', 'site', 'institution']) {
       expect(isSitedPrecision(precision)).toBe(true);
       expect(isPlaceLevelPrecision(precision)).toBe(false);
     }
-    for (const precision of ['city', 'county']) {
+    for (const precision of ['campus', 'neighborhood', 'block', 'broad_site', 'city', 'county']) {
       expect(isSitedPrecision(precision)).toBe(false);
       expect(isPlaceLevelPrecision(precision)).toBe(true);
     }
@@ -137,29 +137,23 @@ describe('spatial-math — precision-honest partitioning (P-03)', () => {
     ];
 
     const within5 = partitionFeaturesByAnchor(features, DURHAM_ANCHOR, '5');
-    expect(within5.nearbySited.map((m) => m.feature.entityId)).toEqual([
+    // Campus and neighborhood centroids never receive numeric mileage.
+    expect(within5.nearbySited).toHaveLength(0);
+    expect(within5.alsoInCity.map((f) => f.entityId)).toEqual(['durham_city', 'durham_county']);
+    expect(within5.nearbyArea.map((f) => f.entityId)).toEqual(['close_campus', 'mid_neighborhood']);
+    expect(within5.alsoInPlace.map((f) => f.entityId)).toEqual([
+      'durham_city',
+      'durham_county',
       'close_campus',
       'mid_neighborhood',
     ]);
-    expect(within5.nearbySited[0]!.distanceMiles).toBeLessThan(
-      within5.nearbySited[1]!.distanceMiles,
-    );
-    expect(within5.nearbySited[0]!.distanceLabel).toMatch(/mi$/);
-
-    // City and county records appear in alsoInPlace with NO distance field.
-    expect(within5.alsoInPlace.map((f) => f.entityId)).toEqual(['durham_city', 'durham_county']);
-    expect(within5.nearbySited.some((m) => m.feature.entityId === 'durham_city')).toBe(false);
-    expect(within5.nearbySited.some((m) => m.feature.entityId === 'nc_state')).toBe(false);
     expect(within5.alsoInPlace.some((f) => f.entityId === 'nc_state')).toBe(false);
     expect(within5.alsoInPlace.some((f) => f.entityId === 'distant_tx')).toBe(false);
 
-    // Expanding radius to 25 mi brings in Raleigh (~21 mi).
+    // Expanding radius to 25 mi brings in Raleigh (~21 mi) as the only sited dot.
     const within25 = partitionFeaturesByAnchor(features, DURHAM_ANCHOR, '25');
-    expect(within25.nearbySited.map((m) => m.feature.entityId)).toEqual([
-      'close_campus',
-      'mid_neighborhood',
-      'far_site',
-    ]);
+    expect(within25.nearbySited.map((m) => m.feature.entityId)).toEqual(['far_site']);
+    expect(within25.nearbySited[0]!.distanceLabel).toMatch(/mi$/);
   });
 
   it('derives honest place headings for "Also on the record in [Place]"', () => {

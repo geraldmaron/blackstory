@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openExternalMaps } from '@/features/entity/maps-handoff';
 import {
+  MAP_FAILURE_COPY,
   MapAttribution,
   MapScreen,
   US_BOUNDS,
@@ -45,9 +46,11 @@ import type { KindFilterValue } from '@/lib/route-params';
 import {
   clearSpatialAnchor,
   hydrateSpatialIfGranted,
+  isSitedPrecision,
   locateNearMe,
   partitionFeaturesByAnchor,
   placeHeadingName,
+  setAutoLocateEnabled,
   useSpatialState,
   zoomForSpatialRadius,
 } from '@/lib/spatial';
@@ -83,9 +86,64 @@ export type PocketExploreScreenProps = {
   readonly source: MapFeatureCollection;
   readonly loadState: MapLoadState;
   readonly onRetryMap?: () => void;
+  readonly initialQuery?: string;
+  readonly initialKind?: KindFilterValue;
   readonly onOpenEntity: (entityId: string) => void;
   readonly onOpenUtility: () => void;
 };
+
+type ExploreSortMode = 'evidence' | 'earliest' | 'title';
+
+const EXPLORE_SORT_OPTIONS: readonly { readonly id: ExploreSortMode; readonly label: string }[] = [
+  { id: 'evidence', label: 'Strongest evidence' },
+  { id: 'earliest', label: 'Earliest' },
+  { id: 'title', label: 'A to Z' },
+];
+
+function earliestYearForFeature(feature: ExploreFeature): number {
+  let earliest = Number.POSITIVE_INFINITY;
+  for (const bucket of feature.properties.eraBuckets ?? []) {
+    const match = /(\d{4})/.exec(bucket);
+    if (match) {
+      const yr = Number(match[1]);
+      if (yr < earliest) earliest = yr;
+    }
+  }
+  return earliest;
+}
+
+function confidenceRank(tier: string | undefined): number {
+  if (tier === 'high') return 3;
+  if (tier === 'medium') return 2;
+  if (tier === 'low') return 1;
+  return 0;
+}
+
+function sortExploreFeatures(
+  features: readonly ExploreFeature[],
+  sortMode: ExploreSortMode,
+): readonly ExploreFeature[] {
+  const copy = [...features];
+  switch (sortMode) {
+    case 'earliest':
+      return copy.sort((a, b) => {
+        const diff = earliestYearForFeature(a) - earliestYearForFeature(b);
+        return diff !== 0 ? diff : a.label.localeCompare(b.label);
+      });
+    case 'title':
+      return copy.sort((a, b) => a.label.localeCompare(b.label));
+    case 'evidence':
+    default:
+      return copy.sort((a, b) => {
+        const tierDiff =
+          confidenceRank(b.properties.confidenceTier) - confidenceRank(a.properties.confidenceTier);
+        if (tierDiff !== 0) return tierDiff;
+        const countDiff = (b.properties.evidenceCount ?? 0) - (a.properties.evidenceCount ?? 0);
+        if (countDiff !== 0) return countDiff;
+        return a.label.localeCompare(b.label);
+      });
+  }
+}
 
 type CategoryLens = {
   readonly id: KindFilterValue | undefined;
@@ -105,32 +163,41 @@ const CATEGORY_LENSES: readonly CategoryLens[] = [
 
 const SNAP_POINTS = ['16%', '46%', '88%'];
 
-const EXPLORE_QUERY_ALIASES: readonly (readonly [RegExp, string])[] = [
-  [/\bg\.?i\.?\s+bill\b/g, 'servicemen readjustment gi bill'],
-  [/\bvra\b/g, 'voting rights act'],
-  [/\bfha\b/g, 'fair housing act'],
-  [/\b13th\b/g, 'thirteenth'],
-  [/\b14th\b/g, 'fourteenth'],
-  [/\b15th\b/g, 'fifteenth'],
+/**
+ * Synonym phrase groups matched with OR inside each group and AND across separate query terms,
+ * so searching "GI Bill" matches records that say "GI Bill" OR "Servicemen's Readjustment".
+ */
+const EXPLORE_SYNONYM_GROUPS: readonly (readonly [RegExp, readonly string[]])[] = [
+  [/\bg\.?i\.?\s+bill\b/g, ['gi bill', 'servicemen readjustment', 'servicemens readjustment']],
+  [/\bvra\b/g, ['vra', 'voting rights act']],
+  [/\bfha\b/g, ['fha', 'fair housing act']],
+  [/\b13th\b/g, ['13th', 'thirteenth']],
+  [/\b14th\b/g, ['14th', 'fourteenth']],
+  [/\b15th\b/g, ['15th', 'fifteenth']],
 ];
 
-function tokenizeExploreQuery(raw: string): readonly string[] {
+function buildQueryTermGroups(raw: string): readonly (readonly string[])[] {
   let normalized = raw
     .normalize('NFKC')
     .toLowerCase()
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
-  for (const [pattern, replacement] of EXPLORE_QUERY_ALIASES) {
-    normalized = normalized.replace(pattern, replacement);
+  if (!normalized) return [];
+
+  const groups: (readonly string[])[] = [];
+  for (const [pattern, alternatives] of EXPLORE_SYNONYM_GROUPS) {
+    if (pattern.test(normalized)) {
+      groups.push(alternatives);
+      normalized = normalized.replace(pattern, ' ').replace(/\s+/g, ' ').trim();
+    }
+    pattern.lastIndex = 0;
   }
-  return normalized.split(/\s+/).filter(Boolean);
-}
-
-const SITED_PRECISIONS = new Set(['exact', 'street', 'address', 'site', 'institution', 'building']);
-
-function isSitedPrecision(precision: string | undefined): boolean {
-  return Boolean(precision && SITED_PRECISIONS.has(precision.toLowerCase()));
+  for (const token of normalized.split(/\s+/).filter(Boolean)) {
+    groups.push([token]);
+  }
+  return groups;
 }
 
 function insideBbox(feature: ExploreFeature, bbox: Bbox): boolean {
@@ -364,6 +431,8 @@ export function PocketExploreScreen({
   source,
   loadState,
   onRetryMap,
+  initialQuery,
+  initialKind,
   onOpenEntity,
   onOpenUtility,
 }: PocketExploreScreenProps) {
@@ -376,8 +445,45 @@ export function PocketExploreScreen({
   const sheetRef = useRef<BottomSheet>(null);
   const cameraTokenRef = useRef(0);
 
-  const [query, setQuery] = useState('');
-  const [selectedKind, setSelectedKind] = useState<KindFilterValue | undefined>(undefined);
+  const paramKey = `${initialQuery ?? ''}|${initialKind ?? ''}`;
+  const [filterDraft, setFilterDraft] = useState<{
+    readonly paramKey: string;
+    readonly query: string;
+    readonly kind: KindFilterValue | undefined;
+  }>(() => ({
+    paramKey,
+    query: initialQuery ?? '',
+    kind: initialKind,
+  }));
+  const query = filterDraft.paramKey === paramKey ? filterDraft.query : (initialQuery ?? '');
+  const selectedKind = filterDraft.paramKey === paramKey ? filterDraft.kind : initialKind;
+  const setQuery = useCallback(
+    (next: string) => {
+      setFilterDraft((prev) => ({
+        paramKey,
+        query: next,
+        kind: prev.paramKey === paramKey ? prev.kind : initialKind,
+      }));
+    },
+    [initialKind, paramKey],
+  );
+  const setSelectedKind = useCallback(
+    (
+      updater:
+        | KindFilterValue
+        | undefined
+        | ((prev: KindFilterValue | undefined) => KindFilterValue | undefined),
+    ) => {
+      setFilterDraft((prev) => {
+        const currentKind = prev.paramKey === paramKey ? prev.kind : initialKind;
+        const currentQuery = prev.paramKey === paramKey ? prev.query : (initialQuery ?? '');
+        const nextKind = typeof updater === 'function' ? updater(currentKind) : updater;
+        return { paramKey, query: currentQuery, kind: nextKind };
+      });
+    },
+    [initialKind, initialQuery, paramKey],
+  );
+  const [sortMode, setSortMode] = useState<ExploreSortMode>('evidence');
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [viewportBbox, setViewportBbox] = useState<Bbox | null>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
@@ -404,11 +510,11 @@ export function PocketExploreScreen({
     if (selectedId !== undefined) {
       setSelectedId(undefined);
     }
-  }, [hasSearchQuery, selectedId, sheetIndex]);
+  }, [hasSearchQuery, selectedId, setQuery, sheetIndex]);
 
   useBackDismiss(hasBackDismissState, handleBackDismiss);
 
-  // Hydrate previously granted location silently once on mount
+  // Only auto-hydrate location on launch when the user explicitly opted in (default OFF).
   useEffect(() => {
     void hydrateSpatialIfGranted();
   }, []);
@@ -419,8 +525,8 @@ export function PocketExploreScreen({
     const kindFiltered = selectedKind
       ? applyFilters(allFeatures, { kind: selectedKind })
       : allFeatures;
-    const tokens = tokenizeExploreQuery(query);
-    if (tokens.length === 0) return kindFiltered;
+    const termGroups = buildQueryTermGroups(query);
+    if (termGroups.length === 0) return kindFiltered;
     return kindFiltered.filter((feature) => {
       const p = feature.properties;
       const haystack = [
@@ -435,14 +541,17 @@ export function PocketExploreScreen({
         .filter(Boolean)
         .join(' ')
         .normalize('NFKC')
-        .toLowerCase();
-      return tokens.every((tok) => haystack.includes(tok));
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .replace(/\s+/g, ' ');
+      return termGroups.every((alternatives) => alternatives.some((alt) => haystack.includes(alt)));
     });
   }, [allFeatures, query, selectedKind]);
 
   const mapSource = useMemo(() => toMapFeatureCollection(filteredFeatures), [filteredFeatures]);
 
-  const { listFeatures, distanceByEntityId, alsoInPlaceStartIndex, alsoInPlaceHeading } =
+  const { listFeatures, distanceByEntityId, sectionHeadersByIndex, isEmptyViewport } =
     useMemo(() => {
       if (spatial.anchor) {
         const partitioned = partitionFeaturesByAnchor(
@@ -454,49 +563,63 @@ export function PocketExploreScreen({
         for (const row of partitioned.nearbySited) {
           distanceMap.set(row.feature.entityId, row.distanceLabel);
         }
+        const headers = new Map<number, string>();
+        let cursor = partitioned.nearbySited.length;
+        if (partitioned.alsoInCity.length > 0) {
+          headers.set(
+            cursor,
+            `Also documented in ${placeHeadingName(spatial.anchor)} · City-level`,
+          );
+          cursor += partitioned.alsoInCity.length;
+        }
+        if (partitioned.nearbyArea.length > 0) {
+          headers.set(cursor, 'Nearby area records · No exact mileage');
+        }
         const combined = [
           ...partitioned.nearbySited.map((r) => r.feature),
-          ...partitioned.alsoInPlace,
+          ...partitioned.alsoInCity,
+          ...partitioned.nearbyArea,
         ];
         return {
           listFeatures: combined,
           distanceByEntityId: distanceMap,
-          alsoInPlaceStartIndex:
-            partitioned.alsoInPlace.length > 0 ? partitioned.nearbySited.length : undefined,
-          alsoInPlaceHeading: `Also documented in ${placeHeadingName(spatial.anchor)} · City-level`,
+          sectionHeadersByIndex: headers,
+          isEmptyViewport: false,
         };
       }
 
       const trimmed = query.trim();
       const nonSpatialKind = selectedKind === 'invention' || selectedKind === 'law';
-      const scoped =
-        !trimmed && !nonSpatialKind && viewportBbox
-          ? filteredFeatures.filter((f) => insideBbox(f, viewportBbox))
-          : filteredFeatures;
+      const isViewportScoped = Boolean(!trimmed && !nonSpatialKind && viewportBbox);
+      const scoped = isViewportScoped
+        ? filteredFeatures.filter((f) => insideBbox(f, viewportBbox!))
+        : filteredFeatures;
+      const sorted = sortExploreFeatures(scoped, sortMode);
+      const emptyViewport = isViewportScoped && scoped.length === 0 && filteredFeatures.length > 0;
 
-      const list = scoped.length > 0 ? scoped : filteredFeatures;
       if (selectedId) {
-        const picked = list.find((f) => f.entityId === selectedId);
+        const picked = sorted.find((f) => f.entityId === selectedId);
         if (picked) {
           return {
-            listFeatures: [picked, ...list.filter((f) => f.entityId !== selectedId)],
+            listFeatures: [picked, ...sorted.filter((f) => f.entityId !== selectedId)],
             distanceByEntityId: undefined,
-            alsoInPlaceStartIndex: undefined,
-            alsoInPlaceHeading: undefined,
+            sectionHeadersByIndex: undefined,
+            isEmptyViewport: false,
           };
         }
       }
       return {
-        listFeatures: list,
+        listFeatures: sorted,
         distanceByEntityId: undefined,
-        alsoInPlaceStartIndex: undefined,
-        alsoInPlaceHeading: undefined,
+        sectionHeadersByIndex: undefined,
+        isEmptyViewport: emptyViewport,
       };
     }, [
       filteredFeatures,
       query,
       selectedId,
       selectedKind,
+      sortMode,
       spatial.anchor,
       spatial.radiusId,
       viewportBbox,
@@ -536,7 +659,7 @@ export function PocketExploreScreen({
         sheetRef.current?.snapToIndex(1);
       }
     },
-    [sheetIndex],
+    [setSelectedKind, sheetIndex],
   );
 
   const handleFeaturePress = useCallback(
@@ -581,18 +704,15 @@ export function PocketExploreScreen({
 
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<ExploreFeature>) => {
-      const showAlsoHeader =
-        alsoInPlaceStartIndex !== undefined &&
-        index === alsoInPlaceStartIndex &&
-        Boolean(alsoInPlaceHeading);
+      const sectionHeader = sectionHeadersByIndex?.get(index);
 
       return (
         <View>
-          {showAlsoHeader ? (
+          {sectionHeader ? (
             <View style={styles.alsoHeader}>
               <NavIcon name="place" size={14} color={theme.accent} />
               <Text variant="meta" colorRole="accent" style={styles.alsoHeaderText}>
-                {alsoInPlaceHeading}
+                {sectionHeader}
               </Text>
             </View>
           ) : null}
@@ -607,11 +727,10 @@ export function PocketExploreScreen({
       );
     },
     [
-      alsoInPlaceHeading,
-      alsoInPlaceStartIndex,
       distanceByEntityId,
       handlePinOnMap,
       onOpenEntity,
+      sectionHeadersByIndex,
       selectedId,
       theme.accent,
     ],
@@ -847,9 +966,11 @@ export function PocketExploreScreen({
               <Text variant="meta" colorRole="inkMuted">
                 {loadState.kind === 'loading'
                   ? 'Loading archive...'
-                  : `${listFeatures.length.toLocaleString('en-US')} ${
-                      listFeatures.length === 1 ? 'record' : 'records'
-                    }`}
+                  : loadState.kind === 'error'
+                    ? MAP_FAILURE_COPY[loadState.mode].title
+                    : `${listFeatures.length.toLocaleString('en-US')} ${
+                        listFeatures.length === 1 ? 'record' : 'records'
+                      }`}
               </Text>
             </View>
             <Pressable
@@ -877,7 +998,76 @@ export function PocketExploreScreen({
             </Pressable>
           </View>
           <View style={[styles.sheetMeaningWrap, isTablet ? styles.tabletFrame : undefined]}>
+            {!spatial.anchor ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.sortRow}
+                testID="pocket-explore-sort-row"
+              >
+                {EXPLORE_SORT_OPTIONS.map((option) => {
+                  const active = sortMode === option.id;
+                  return (
+                    <Pressable
+                      key={option.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={`Sort records by ${option.label}`}
+                      testID={`pocket-explore-sort-${option.id}`}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSortMode(option.id);
+                      }}
+                      style={[
+                        styles.sortPill,
+                        {
+                          backgroundColor: active ? theme.accent : theme.surface,
+                          borderColor: active ? theme.accent : theme.border,
+                        },
+                      ]}
+                    >
+                      <Text
+                        variant="meta"
+                        style={{
+                          color: active ? nightStage.ink : theme.inkMuted,
+                          fontWeight: active ? '700' : '500',
+                        }}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
             <WhatThisMeans meaningKey="locationPrecision" />
+            {spatial.anchor ? (
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: spatial.autoLocateEnabled }}
+                accessibilityLabel="Use my location automatically when opening Explore"
+                testID="pocket-explore-auto-locate-toggle"
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  void setAutoLocateEnabled(!spatial.autoLocateEnabled);
+                }}
+                style={styles.autoLocateRow}
+              >
+                <Ionicons
+                  name={spatial.autoLocateEnabled ? 'checkbox' : 'square-outline'}
+                  size={18}
+                  color={spatial.autoLocateEnabled ? theme.accent : theme.inkMuted}
+                />
+                <View style={styles.autoLocateCopy}>
+                  <Text variant="caption" colorRole="ink">
+                    Use my location automatically when opening Explore
+                  </Text>
+                  <Text variant="meta" colorRole="inkMuted">
+                    Coordinates stay on this device; place names use your phone’s geocoder.
+                  </Text>
+                </View>
+              </Pressable>
+            ) : null}
           </View>
         </View>
 
@@ -909,14 +1099,47 @@ export function PocketExploreScreen({
               <Text variant="bodyEmphasis">
                 {loadState.kind === 'loading'
                   ? 'Loading documented records...'
-                  : 'No matching records here'}
+                  : loadState.kind === 'error'
+                    ? MAP_FAILURE_COPY[loadState.mode].title
+                    : isEmptyViewport
+                      ? 'No documented records in this map view'
+                      : 'No matching records here'}
               </Text>
               <Text variant="caption" colorRole="inkMuted" style={styles.emptyText}>
-                {query.trim()
-                  ? 'Try a broader place name, person, or decade.'
-                  : 'Pan the map or reset filters to browse the national archive.'}
+                {loadState.kind === 'error'
+                  ? MAP_FAILURE_COPY[loadState.mode].description
+                  : isEmptyViewport
+                    ? 'Coverage may be missing in this area. Zoom out or browse all U.S. records.'
+                    : query.trim()
+                      ? 'Try a broader place name, person, or decade.'
+                      : 'Pan the map or reset filters to browse the national archive.'}
               </Text>
-              {query.trim() || selectedKind ? (
+              {loadState.kind === 'error' && onRetryMap ? (
+                <Pressable
+                  accessibilityRole="button"
+                  testID="pocket-explore-retry-map"
+                  onPress={onRetryMap}
+                  style={[styles.resetBtn, { backgroundColor: theme.accent }]}
+                >
+                  <Text variant="caption" style={{ color: theme.inverseInk, fontWeight: '600' }}>
+                    Retry
+                  </Text>
+                </Pressable>
+              ) : isEmptyViewport ? (
+                <Pressable
+                  accessibilityRole="button"
+                  testID="pocket-explore-show-all-us"
+                  onPress={() => {
+                    setViewportBbox(null);
+                    moveCamera({ kind: 'bounds', bounds: US_BOUNDS });
+                  }}
+                  style={[styles.resetBtn, { backgroundColor: theme.accent }]}
+                >
+                  <Text variant="caption" style={{ color: theme.inverseInk, fontWeight: '600' }}>
+                    Show all U.S. records
+                  </Text>
+                </Pressable>
+              ) : query.trim() || selectedKind ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {
@@ -1018,6 +1241,17 @@ const styles = StyleSheet.create({
   sheetMeaningWrap: {
     paddingHorizontal: space['4'],
     paddingBottom: space['3'],
+    gap: space['2'],
+  },
+  autoLocateRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space['2'],
+    paddingTop: space['1'],
+  },
+  autoLocateCopy: {
+    flex: 1,
+    gap: 2,
   },
   resetFabInner: {
     width: MIN_TOUCH_TARGET,
@@ -1179,5 +1413,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['4'],
     paddingVertical: space['2'],
     borderRadius: radius.full,
+  },
+  sortRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingBottom: space['2'],
+  },
+  sortPill: {
+    minHeight: 32,
+    paddingHorizontal: space['3'],
+    paddingVertical: space['1'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'center',
   },
 });

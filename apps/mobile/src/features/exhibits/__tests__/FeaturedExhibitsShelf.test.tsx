@@ -46,7 +46,7 @@ describe('FeaturedExhibitsShelf', () => {
   it('renders all three bundled Blender exhibits on ink vitrine plates with crop marks', async () => {
     const screen = await render(<FeaturedExhibitsShelf />);
 
-    expect(screen.getByText('Inventions & Models')).toBeTruthy();
+    expect(screen.getByText('Patent Exhibits')).toBeTruthy();
     expect(screen.getByText('See all')).toBeTruthy();
     expect(screen.queryByText('3D Exhibits')).toBeNull();
 
@@ -113,12 +113,12 @@ describe('ExhibitsGalleryScreen', () => {
 
     expect(mockSetOptions).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Inventions & Models',
-        headerTitle: 'Inventions & Models',
+        title: 'Patent Exhibits',
+        headerTitle: 'Patent Exhibits',
       }),
     );
-    expect(screen.getByText('Patent & spatial models')).toBeTruthy();
-    expect(screen.getByText('Inventions & Models')).toBeTruthy();
+    expect(screen.getByText('Patent & spatial plates')).toBeTruthy();
+    expect(screen.getByText('Patent Exhibits')).toBeTruthy();
     expect(screen.queryByText('3D Exhibits')).toBeNull();
     expect(screen.queryByText('Blender Exhibits')).toBeNull();
     expect(screen.getByTestId('cabinet-bed-exhibit')).toBeTruthy();

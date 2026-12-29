@@ -40,8 +40,8 @@ describe('the shell renders on the server', () => {
     assert.ok(stageOpen >= 0 && shellDiv > stageOpen && shellDiv < stageClose);
   });
 
-  it('omits WorldControls on /memorial and carries no retired memorial motion toggle', () => {
-    assert.match(code, /pathname === '\/memorial' \? null : <WorldControls \/>/);
+  it('gates WorldControls to live globe routes and carries no retired memorial motion toggle', () => {
+    assert.match(code, /globeRoute \? <WorldControls \/> : null/);
     assert.doesNotMatch(code, /<WorldControls[^>]*memorial/);
     const worldControlsSource = readFileSync(path.join(here, 'shell', 'WorldControls.tsx'), 'utf8');
     const worldControlsCss = readFileSync(path.join(here, 'shell', 'world-controls.css'), 'utf8');

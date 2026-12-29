@@ -74,7 +74,10 @@ export async function generateMetadata({ params }: EntityPageProps) {
     summary: resolved.data.summary,
     kind: resolved.data.kind,
     ...(resolved.data.primaryImage !== undefined
-      ? { imageUrl: resolved.data.primaryImage.url }
+      ? {
+          imageUrl: resolved.data.primaryImage.url,
+          imageRightsStatus: resolved.data.primaryImage.rightsStatus,
+        }
       : {}),
   });
 }

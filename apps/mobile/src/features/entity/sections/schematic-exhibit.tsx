@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -13,22 +12,21 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { SchematicExhibitSpec } from '@repo/public-contracts/schematic-exhibits';
 import {
   Button,
   Chip,
   ExhibitFrame,
+  ExhibitLightbox,
   Image,
   MIN_TOUCH_TARGET,
   Receipt,
   Segmented,
   Text,
-  nightStage,
-  radius,
   space,
   useReduceMotion,
   useThemeColors,
+  type ExhibitLightboxItem,
 } from '@/ui';
 import {
   remoteExhibitStillUri,
@@ -89,8 +87,20 @@ export function SchematicStepDeck({
   // Fractional image heights can leave iOS a fraction of a point short of the last caption line.
   const [deckWidth, setDeckWidth] = useState(0);
   const clampedIndex = Math.min(activeIndex, Math.max(steps.length - 1, 0));
-  const activeStep = steps[clampedIndex];
   const stillRatio = deckWidth ? deckWidth / Math.round((deckWidth * 9) / 16) : 16 / 9;
+  const lightboxItems = useMemo<readonly ExhibitLightboxItem[]>(
+    () =>
+      steps.map((step) => ({
+        id: step.id,
+        source: step.source,
+        alt: step.title,
+        title: step.title,
+        kicker: exhibitTitle,
+        caption: step.caption,
+        aspectRatio: 16 / 9,
+      })),
+    [exhibitTitle, steps],
+  );
 
   function handleLayout(event: LayoutChangeEvent) {
     const nextWidth = Math.floor(event.nativeEvent.layout.width);
@@ -244,105 +254,15 @@ export function SchematicStepDeck({
         />
       </View>
 
-      {activeStep ? (
-        <Modal
+      {fullscreenOpen && lightboxItems.length > 0 ? (
+        <ExhibitLightbox
           visible={fullscreenOpen}
-          animationType={reducedMotion ? 'none' : 'fade'}
-          presentationStyle="fullScreen"
-          supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']}
-          onRequestClose={() => setFullscreenOpen(false)}
+          items={lightboxItems}
+          index={clampedIndex}
+          onIndexChange={selectStep}
+          onClose={() => setFullscreenOpen(false)}
           testID="exhibit-fullscreen-modal"
-        >
-          <SafeAreaView
-            style={[
-              styles.fullscreenRoot,
-              {
-                backgroundColor: nightStage.ink,
-                paddingTop: space['3'],
-                paddingBottom: space['3'],
-              },
-            ]}
-          >
-            <View style={[styles.fullscreenHeader, { borderBottomColor: nightStage.glassRim }]}>
-              <View style={styles.fullscreenTitleWrap}>
-                <Text variant="meta" style={{ color: nightStage.sand }}>
-                  {`${exhibitTitle.toUpperCase()} · PLATE ${clampedIndex + 1} OF ${steps.length}`}
-                </Text>
-                <Text variant="title" style={{ color: nightStage.paper }} numberOfLines={1}>
-                  {activeStep.title}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close full screen view"
-                testID="exhibit-fullscreen-close"
-                onPress={() => setFullscreenOpen(false)}
-                style={[styles.fullscreenCloseBtn, { borderColor: nightStage.glassRim }]}
-              >
-                <Ionicons name="close" size={20} color={nightStage.paper} />
-              </Pressable>
-            </View>
-
-            <View style={styles.fullscreenStage}>
-              <Image
-                source={activeStep.source}
-                alt={activeStep.title}
-                aspectRatio={16 / 9}
-                contentFit="contain"
-                fallback={{ shape: 'book', kindLabel: 'Diagram' }}
-              />
-            </View>
-
-            <View style={[styles.fullscreenFooter, { borderTopColor: nightStage.glassRim }]}>
-              <Text variant="bodySmall" style={{ color: nightStage.paperMuted }}>
-                {activeStep.caption}
-              </Text>
-              {steps.length > 1 ? (
-                <View style={styles.fullscreenNavRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Previous plate"
-                    disabled={clampedIndex === 0}
-                    onPress={() => selectStep(clampedIndex - 1)}
-                    style={[
-                      styles.fullscreenNavBtn,
-                      {
-                        borderColor: nightStage.glassRim,
-                        opacity: clampedIndex === 0 ? 0.4 : 1,
-                      },
-                    ]}
-                  >
-                    <Ionicons name="chevron-back" size={16} color={nightStage.paper} />
-                    <Text variant="caption" style={{ color: nightStage.paper }}>
-                      Previous
-                    </Text>
-                  </Pressable>
-                  <Text variant="meta" style={{ color: nightStage.sand }}>
-                    {`${clampedIndex + 1} / ${steps.length}`}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Next plate"
-                    disabled={clampedIndex >= steps.length - 1}
-                    onPress={() => selectStep(clampedIndex + 1)}
-                    style={[
-                      styles.fullscreenNavBtn,
-                      {
-                        borderColor: nightStage.glassRim,
-                        opacity: clampedIndex >= steps.length - 1 ? 0.4 : 1,
-                      },
-                    ]}
-                  >
-                    <Text variant="caption" style={{ color: nightStage.paper }}>
-                      Next
-                    </Text>
-                    <Ionicons name="chevron-forward" size={16} color={nightStage.paper} />
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
-          </SafeAreaView>
-        </Modal>
+        />
       ) : null}
     </View>
   );
@@ -532,55 +452,5 @@ const styles = StyleSheet.create({
   },
   stepPagerMeta: {
     letterSpacing: 1,
-  },
-  fullscreenRoot: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  fullscreenHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space['3'],
-    paddingHorizontal: space['4'],
-    paddingBottom: space['3'],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  fullscreenTitleWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  fullscreenCloseBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fullscreenStage: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: space['2'],
-  },
-  fullscreenFooter: {
-    paddingHorizontal: space['4'],
-    paddingTop: space['3'],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: space['3'],
-  },
-  fullscreenNavRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  fullscreenNavBtn: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
   },
 });

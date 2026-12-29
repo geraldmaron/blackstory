@@ -211,3 +211,33 @@ test('a room description survives the protected-pattern filter', () => {
   });
   assert.equal(metadata.description, description);
 });
+
+test('buildEntityPageMetadata and buildStaticPageMetadata fall back to brand OG art and emit twitter cards', () => {
+  const staticMeta = buildStaticPageMetadata({
+    path: '/presidents',
+    title: 'Presidents',
+    description: 'Presidential actions.',
+  });
+  assert.ok(
+    Array.isArray(staticMeta.openGraph?.images) && staticMeta.openGraph.images.length === 1,
+  );
+  assert.equal((staticMeta.twitter as { card?: string } | undefined)?.card, 'summary_large_image');
+
+  const fairUseMeta = buildEntityPageMetadata({
+    id: 'ent_fair_use',
+    displayName: 'Fair Use Photo Record',
+    imageUrl: 'https://example.org/protected.jpg',
+    imageRightsStatus: 'fair_use',
+  });
+  const fairUseImg = (fairUseMeta.openGraph?.images as { url: string }[])[0]?.url;
+  assert.ok(fairUseImg?.includes('/brand/'));
+
+  const pdMeta = buildEntityPageMetadata({
+    id: 'ent_pd',
+    displayName: 'Public Domain Photo Record',
+    imageUrl: 'https://upload.wikimedia.org/pd.jpg',
+    imageRightsStatus: 'public_domain',
+  });
+  const pdImg = (pdMeta.openGraph?.images as { url: string }[])[0]?.url;
+  assert.equal(pdImg, 'https://upload.wikimedia.org/pd.jpg');
+});
