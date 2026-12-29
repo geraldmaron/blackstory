@@ -71,5 +71,7 @@ rewrite to the writer. The word-level part of the never-list is also enforced in
 
 Verdict: **pass / revise / blocked on evidence**. Name the draft revision reviewed,
 coverage, uninspected surfaces and open findings. Then use
-[ringer review](../blackstory-ringer-review/SKILL.md) for publication readiness. This is an
+[ringer review](../blackstory-ringer-review/SKILL.md) (including the multi-level
+[adversarial reader profiles](../../../docs/research/adversarial-reader-profiles.md) `R1–R12`
+for longform chapters) for publication readiness. This is an
 editorial check, not an AI-authorship detector; no phrase blacklist proves quality.
