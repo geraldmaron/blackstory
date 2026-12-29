@@ -37,3 +37,13 @@ Language models already answer Black history questions from training data withou
 ## When unlocked
 
 File a new implementation bead that depends on this criteria doc and the published-read surface decision (`../decisions-carryover.md`, "Small recovered decisions", ADR-026 entry). Prefer a thin MCP wrapping the published PostgREST/API surface — not a second data path.
+
+---
+
+## Implementation status (2026-12-28)
+
+Implemented as a standalone, read-only Cloudflare Worker package in [`apps/mcp-public`](../../apps/mcp-public) (`@repo/mcp-public`), served at `https://mcp.blackstory.app/mcp` and advertised at `https://blackstory.app/.well-known/mcp.json` and `/ai.txt`:
+
+- **Single canonical data path (no duplicate backend):** wraps `https://api.blackstory.app/v1/*` and `@repo/public-contracts` (`allSemanticDestinations()`, `evidence.ts`, `v1/*` contracts) with Cloudflare Cache API (`caches.default`) edge caching.
+- **Strict isolation from `@repo/operator-mcp` (Gate #6):** enforced by `apps/mcp-public/scripts/check-boundary.mjs`, which forbids `@repo/operator-mcp`, `@repo/ops-data`, `@repo/data-access`, `@repo/domain`, `@repo/security`, `pg`, `@supabase/*`, and `node:*` imports. Zero secrets or database credentials exist in the Worker.
+- **Protected experience & license enforcement (Gates #4–#5):** every tool response carries the mandatory CC BY 4.0 vs. excluded third-party media/submissions license block (`aiTrainingGranted: false`), P-02 non-causation notice, P-03 precision caveats, and P-04 dignity notice; excludes `/v1/search/nearest` (Gemini cost amplification) and `/memorial` pin queries (P-01); protected by a 32 KiB streaming body cap and Cloudflare's edge rate limit (`20 req/10s` per IP).

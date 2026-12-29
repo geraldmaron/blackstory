@@ -142,6 +142,25 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  apps/mcp-public:
+    dependencies:
+      '@repo/public-contracts':
+        specifier: workspace:*
+        version: link:../../packages/public-contracts
+    devDependencies:
+      '@repo/typescript-config':
+        specifier: workspace:^
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+
   apps/web:
     dependencies:
       '@base-ui/react':
