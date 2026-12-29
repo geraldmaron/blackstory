@@ -48,8 +48,13 @@ test('ai.txt blocks AI training crawls and routes archival inquiries to info@bla
 
 test('ai.txt points interactive assistants to the read-only public MCP endpoint without granting training rights', async () => {
   const text = await bodyText();
-  assert.ok(text.includes('https://mcp.blackstory.app/mcp'));
-  assert.ok(text.includes('https://blackstory.app/.well-known/mcp.json'));
+  const lines = text.split('\n');
+  assert.ok(
+    lines.includes(
+      '#   Endpoint: https://mcp.blackstory.app/mcp (Streamable HTTP, read-only, no auth)',
+    ),
+  );
+  assert.ok(lines.includes('#   Manifest: https://blackstory.app/.well-known/mcp.json'));
   assert.match(text, /grant no AI model training rights/i);
 });
 
