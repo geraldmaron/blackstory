@@ -264,7 +264,7 @@ const config: ExpoConfig = {
       // ExpoLocation.xcframework that unconditionally references CoreMotion
       // (CMMotionActivity), even though BlackStory never requests motion access at runtime.
       NSMotionUsageDescription:
-        'BlackStory uses motion activity only on-device alongside location services to support showing nearby historical records. Motion data is never sent to BlackStory.',
+        'BlackStory does not request or read motion activity. This key is declared only because the location library links Apple CoreMotion.',
       NSAppTransportSecurity:
         APP_VARIANT === 'production'
           ? { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false }
@@ -371,7 +371,7 @@ const config: ExpoConfig = {
         locationAlwaysAndWhenInUsePermission: false,
         locationAlwaysPermission: false,
         motionUsagePermission:
-          'BlackStory uses motion activity only on-device alongside location services to support showing nearby historical records. Motion data is never sent to BlackStory.',
+          'BlackStory does not request or read motion activity. This key is declared only because the location library links Apple CoreMotion.',
         isIosBackgroundLocationEnabled: false,
         isAndroidBackgroundLocationEnabled: false,
       },

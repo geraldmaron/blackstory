@@ -41,7 +41,17 @@ export type EvidenceInputClaim = {
   readonly citation?: { readonly source?: string | undefined } | undefined;
   /** Whether this claim is the record's own index row or evidence about its subject. */
   readonly claimRole?: string | undefined;
+  /** Retraction record when a claim was withdrawn after review (excluded from grading inputs). */
+  readonly retraction?: unknown;
+  /** Optional explicit boolean flag marking a withdrawn claim. */
+  readonly isRetracted?: boolean | undefined;
 };
+
+function isRetractedClaim(claim: EvidenceInputClaim): boolean {
+  return (
+    claim.isRetracted === true || (claim.retraction !== undefined && claim.retraction !== null)
+  );
+}
 
 /** The Wikipedia family collapses to one key; syndicated copies count once. */
 export const WIKIPEDIA_LINEAGE_KEY = 'wikipedia';
@@ -74,23 +84,24 @@ function isRecordIndexClaim(claim: EvidenceInputClaim): boolean {
   return (claim.claimRole ?? '').trim().toLowerCase() === CLAIM_ROLE_RECORD_INDEX;
 }
 
-/** Reduces a record's claims to the facts grading needs. Projection only — no grading rule. */
+/** Reduces a record's active (non-retracted) claims to the facts grading needs. Projection only. */
 export function recordEvidenceInputs(claims: readonly EvidenceInputClaim[]): RecordEvidenceInputs {
+  const activeClaims = claims.filter((claim) => !isRetractedClaim(claim));
   const cited = new Set<string>();
   const evidence = new Set<string>();
-  for (const claim of claims) {
+  for (const claim of activeClaims) {
     const key = claimLineageKey(claim);
     if (key === null) continue;
     cited.add(key);
     if (!isRecordIndexClaim(claim)) evidence.add(key);
   }
-  const strongestClaimLevel: EvidenceClaimLevel = claims.some(
+  const strongestClaimLevel: EvidenceClaimLevel = activeClaims.some(
     (claim) => claim.confidenceLevel === 'high',
   )
     ? 'high'
-    : claims.some((claim) => claim.confidenceLevel === 'medium')
+    : activeClaims.some((claim) => claim.confidenceLevel === 'medium')
       ? 'medium'
-      : claims.some((claim) => claim.confidenceLevel === 'low')
+      : activeClaims.some((claim) => claim.confidenceLevel === 'low')
         ? 'low'
         : 'unrated';
   return {

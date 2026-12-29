@@ -1,0 +1,23 @@
+{
+  "name": "@repo/mcp-public",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public read-only BlackStory MCP server (Cloudflare Worker) wrapping api.blackstory.app/v1 over edge cache with mandatory provenance, precision, dignity, and license envelopes.",
+  "scripts": {
+    "build": "node scripts/check-boundary.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "npx wrangler dev",
+    "test": "node scripts/check-boundary.mjs && node --conditions development --import tsx --test 'src/**/*.test.ts'",
+    "lint": "echo 'lint: use root pnpm lint'"
+  },
+  "dependencies": {
+    "@repo/public-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:^",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3"
+  }
+}

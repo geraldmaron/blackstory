@@ -1,7 +1,7 @@
 /**
- * /ai.txt must read as a courtesy crawl signal plus an accurate license pointer, not a rights
- * claim the site's CC BY 4.0 license does not back. Guards against regressing to language that
- * implies AI training is disallowed, which contradicts a license that explicitly permits it.
+ * /ai.txt must read as an honest courtesy signal aligned with Cloudflare `ai_training: block`
+ * and /robots.txt, scoping CC BY 4.0 strictly to BlackStory's own written prose while excluding
+ * third-party media and private community submissions.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -15,20 +15,20 @@ async function bodyText(): Promise<string> {
 test('ai.txt names CC BY 4.0 and links the deed', async () => {
   const text = await bodyText();
   assert.match(text, /CC BY 4\.0/);
-  // A substring check, not a regex: the deed URL sits inside prose, so it cannot be anchored, and
-  // an unanchored URL regex reads to code scanning as a host-matching bug.
   assert.ok(text.includes('https://creativecommons.org/licenses/by/4.0/'));
 });
 
-test("ai.txt scopes the license to BlackStory's own writing, not third-party media", async () => {
+test("ai.txt scopes CC BY 4.0 to BlackStory's own writing and excludes third-party media and submissions", async () => {
   const text = await bodyText();
-  assert.match(text, /BlackStory's own (written content|writing)/);
-  assert.match(text, /does not cover the/i);
+  assert.match(text, /BlackStory's own written prose/);
+  assert.match(text, /Excluded from that license/i);
   assert.match(text, /Wikimedia Commons/);
   assert.match(text, /Open Library/);
   assert.match(text, /Internet Archive/);
   assert.match(text, /USGS/);
   assert.match(text, /OpenStreetMap/);
+  assert.match(text, /excludeFromTraining/);
+  assert.match(text, /no reuse or/i);
 });
 
 test('ai.txt states the attribution CC BY requires', async () => {
@@ -36,29 +36,26 @@ test('ai.txt states the attribution CC BY requires', async () => {
   assert.match(text, /Attribution required/i);
 });
 
-test('ai.txt keeps the bulk-access ask phrased as a request, and keeps the contact pointer', async () => {
+test('ai.txt blocks AI training crawls and routes archival inquiries to info@blackstory.app without security.txt misuse', async () => {
   const text = await bodyText();
-  // Asserted as intent rather than as one phrase: the ask must read as a request a crawler may
-  // decline, not as a prohibition, because the license above already permits the use.
-  assert.match(text, /ask for bulk access/i);
-  assert.match(text, /\/\.well-known\/security\.txt/);
+  assert.match(text, /Disallow: \//);
+  assert.match(text, /blocked at the edge/i);
+  assert.match(text, /info@blackstory\.app/);
+  assert.match(text, /no standing grant for/i);
+  assert.doesNotMatch(text, /expected to be yes/i);
+  assert.doesNotMatch(text, /\/\.well-known\/security\.txt/);
 });
 
-test('ai.txt explains that the Disallow lines are about fetching, not about permission', async () => {
+test('ai.txt points interactive assistants to the read-only public MCP endpoint without granting training rights', async () => {
   const text = await bodyText();
-  // The file both grants CC BY (which permits training) and asks named training crawlers not to
-  // crawl. That reads as a contradiction unless the file says which one it is: the objection is
-  // the bandwidth cost of the crawl, never the training. If this assertion is ever deleted, the
-  // file goes back to looking like a rights claim it does not make.
-  assert.match(text, /not whether you may use it/i);
-  assert.match(text, /is the objection, not the training/i);
-});
-
-test('ai.txt contains no claim that AI training is disallowed', async () => {
-  const text = await bodyText();
-  assert.doesNotMatch(text, /not a corpus offered/i);
-  assert.doesNotMatch(text, /unrestricted AI-training ingestion/i);
-  assert.doesNotMatch(text, /AI training is (not )?(disallowed|prohibited|forbidden)/i);
+  const lines = text.split('\n');
+  assert.ok(
+    lines.includes(
+      '#   Endpoint: https://mcp.blackstory.app/mcp (Streamable HTTP, read-only, no auth)',
+    ),
+  );
+  assert.ok(lines.includes('#   Manifest: https://blackstory.app/.well-known/mcp.json'));
+  assert.match(text, /grant no AI model training rights/i);
 });
 
 test('ai.txt is served as plain text', async () => {

@@ -19,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StoryListItemV1 } from '@repo/public-contracts/v1/story';
 import {
+  assessmentSources,
   SCORE_LABELS,
   formatSignedScore,
   selectScoreView,
@@ -490,14 +491,21 @@ export function PresidentScorecardSheet({
                       {assessment.note}
                     </Text>
 
-                    <Link
-                      href={assessment.sourceUrl}
-                      textRole="caption"
-                      accessibilityLabel={`Open source: ${assessment.sourceLabel}`}
-                      testID={`scorecard-sheet-source-${cell.vector}`}
-                    >
-                      {`Source: ${assessment.sourceLabel}`}
-                    </Link>
+                    {assessmentSources(assessment).map((src, srcIdx) => (
+                      <Link
+                        key={src.url}
+                        href={src.url}
+                        textRole="caption"
+                        accessibilityLabel={`Open source: ${src.label}`}
+                        testID={
+                          srcIdx === 0
+                            ? `scorecard-sheet-source-${cell.vector}`
+                            : `scorecard-sheet-source-${cell.vector}-${srcIdx}`
+                        }
+                      >
+                        {`Source: ${src.label}`}
+                      </Link>
+                    ))}
                   </View>
                 </View>
               );

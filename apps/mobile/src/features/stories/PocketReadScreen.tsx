@@ -31,7 +31,6 @@ import {
   ScreenCanvas,
   Text,
   UtilityHeaderButton,
-  brandCore,
   nightStage,
   radius,
   space,
@@ -39,8 +38,6 @@ import {
   useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
-  useThemeName,
-  type NavIconName,
 } from '@/ui';
 
 import { frontSafeCover } from './cover-safety';
@@ -55,25 +52,12 @@ const FILTERS: readonly { readonly id: FilterMode; readonly label: string }[] = 
   { id: 'entry', label: 'Shorter pieces' },
 ];
 
-const READ_COLLECTIONS: readonly {
-  readonly id: string;
-  readonly label: string;
-  readonly route: `/${string}`;
-  readonly icon: NavIconName;
-}[] = [
-  { id: 'presidents', label: 'Presidents', route: '/presidents', icon: 'institution' },
-  { id: 'law', label: 'Law', route: '/law', icon: 'law' },
-  { id: 'books', label: 'Banned books', route: '/books', icon: 'books' },
-  { id: 'exhibits', label: 'Exhibits', route: '/exhibits', icon: 'artifact' },
-];
-
 function formatKindLabel(story: StoryListItemV1): string {
   return story.format === 'chapter' ? 'Chapter' : 'Article';
 }
 
 export function PocketReadScreen() {
   const theme = useThemeColors();
-  const themeName = useThemeName();
   const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
@@ -158,52 +142,6 @@ export function PocketReadScreen() {
             );
           })}
         </ScrollView>
-
-        {/* Native Reference Collections Band (archival ground separation) */}
-        <View
-          style={[
-            styles.collectionsSection,
-            {
-              backgroundColor: themeName === 'light' ? brandCore.archivePaper : theme.surfaceSunken,
-              borderTopColor: theme.borderStrong,
-              borderBottomColor: theme.border,
-            },
-          ]}
-          testID="pocket-read-collections"
-        >
-          <LedgerSectionLabel>Reference collections</LedgerSectionLabel>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.collectionsRow}
-          >
-            {READ_COLLECTIONS.map((item) => (
-              <Pressable
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${item.label}`}
-                testID={`pocket-read-collection-${item.id}`}
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  router.push(item.route as never);
-                }}
-                style={({ pressed }) => [
-                  styles.collectionPill,
-                  {
-                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                    borderColor: theme.borderControl,
-                  },
-                ]}
-              >
-                <NavIcon name={item.icon} size={15} color={theme.accent} />
-                <Text variant="caption" style={styles.collectionLabel}>
-                  {item.label}
-                </Text>
-                <Ionicons name="chevron-forward" size={13} color={theme.inkMuted} />
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
 
         <LedgerSectionLabel ruleAbove>Reading shelf</LedgerSectionLabel>
 

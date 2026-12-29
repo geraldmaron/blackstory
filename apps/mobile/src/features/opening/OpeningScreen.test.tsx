@@ -273,7 +273,7 @@ describe('OpeningScreen', () => {
     expect(onOpenRoute).not.toHaveBeenCalled();
   });
 
-  it('includes the Explore and Inventions & Models destination rows on Scene 6', async () => {
+  it('includes the Explore and Patent Exhibits destination rows on Scene 6', async () => {
     const onOpenRoute = jest.fn();
     const { getByTestId, getByText } = await render(
       <OpeningScreen
@@ -295,7 +295,7 @@ describe('OpeningScreen', () => {
     expect(
       getByText('Interactive patent models and spatial plates built from primary filings.'),
     ).toBeTruthy();
-    await fireEvent.press(getByText('Inventions & Models'));
+    await fireEvent.press(getByText('Patent Exhibits'));
     expect(onOpenRoute).toHaveBeenCalledWith('/exhibits');
   });
 

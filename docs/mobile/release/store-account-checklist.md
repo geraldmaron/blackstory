@@ -7,6 +7,8 @@
 
 Owner-ordered checklist. Complete in sequence where noted; do not mark items done until evidence is recorded (account IDs, screenshots of console settings, or 1Password item links — never paste secrets into git).
 
+> **Pre-submission human-only security gate (confirmed 2026-12-28):** Enable **phishing-resistant MFA** (hardware security key or passkey) on **Apple Developer**, **Expo/EAS**, and **Google Play Console** before publishing or pushing production OTA updates. This is strictly a manual owner action; automated agents must never attempt to log into these accounts.
+
 ---
 
 ## Before you start

@@ -19,6 +19,10 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  BLOCKED_MEMORIAL_ENTITY_IDS,
+  MEMORIAL_ENTITY_LINKS,
+} from '../../web/src/components/patterns/memorial-wall/memorial-entity-links.ts';
+import {
   MEMORIAL_ENTRIES,
   memorialEntriesAlphabetical,
 } from '../../web/src/components/patterns/memorial-wall/memorial-names.ts';
@@ -55,20 +59,23 @@ function normalizeName(value) {
  */
 const VERIFIED_ENTITY_ALIASES = new Map([
   // Emanuel AME Church, Charleston, June 17 2015.
-  ['clementa pinckney', 'ent_clementa_c_pinckney_001'],
-  ['cynthia hurd', 'ent_cynthia_graham_hurd_001'],
-  ['daniel simmons', 'ent_daniel_l_simmons_sr_001'],
-  ['depayne middleton doctor', 'ent_depayne_middleton_doctor_001'],
-  ['ethel lance', 'ent_ethel_lee_lance_001'],
-  ['sharonda coleman singleton', 'ent_sharonda_coleman_singleton_001'],
+  ['clementa c. pinckney|2015|charleston, south carolina', 'ent_clementa_c_pinckney_001'],
+  ['cynthia graham hurd|2015|charleston, south carolina', 'ent_cynthia_graham_hurd_001'],
+  ['daniel l. simmons sr.|2015|charleston, south carolina', 'ent_daniel_l_simmons_sr_001'],
+  ['depayne middleton-doctor|2015|charleston, south carolina', 'ent_depayne_middleton_doctor_001'],
+  ['ethel lee lance|2015|charleston, south carolina', 'ent_ethel_lee_lance_001'],
+  [
+    'sharonda coleman-singleton|2015|charleston, south carolina',
+    'ent_sharonda_coleman_singleton_001',
+  ],
   // Orangeburg Massacre, February 8 1968.
-  ['delano herman middleton', 'gap_delano_middleton'],
+  ['delano herman middleton|1968|orangeburg, south carolina', 'gap_delano_middleton'],
   // NAACP chapter president, killed by Klan arson in Hattiesburg, January 1966.
-  ['vernon ferdinand dahmer', 'ent_vernon_dahmer_001'],
+  ['vernon ferdinand dahmer|1966|hattiesburg, mississippi', 'ent_vernon_dahmer_001'],
   // Explicit identifiers distinguish these memorial victims from unrelated namesakes, including
   // Charles I. Brown and Robert L. Johnson.
-  ['charles brown', 'ent_charles_brown_1957_001'],
-  ['robert johnson', 'ent_robert_johnson_1934_001'],
+  ['charles brown|1957|benton, mississippi', 'ent_charles_brown_1957_001'],
+  ['robert johnson|1934|tampa, florida', 'ent_robert_johnson_1934_001'],
 ]);
 
 function extractLinkFields(row) {
@@ -178,6 +185,7 @@ export async function buildMemorialCatalogSnapshot({ fromDb = false } = {}) {
 
   const unusedAliases = new Set(VERIFIED_ENTITY_ALIASES.keys());
   const seenIds = new Set();
+  const seenLinkedEntityIds = new Set();
 
   const entries = alphabetical.map((item) => {
     if (seenIds.has(item.id)) {
@@ -186,10 +194,19 @@ export async function buildMemorialCatalogSnapshot({ fromDb = false } = {}) {
     seenIds.add(item.id);
 
     const normalized = normalizeName(item.name);
-    const aliasId = VERIFIED_ENTITY_ALIASES.get(normalized);
-    if (aliasId) unusedAliases.delete(normalized);
+    const aliasId = VERIFIED_ENTITY_ALIASES.get(item.id);
+    if (aliasId) unusedAliases.delete(item.id);
 
-    let link = existingLinksById.get(item.id) ?? null;
+    const approvedEntityId = MEMORIAL_ENTITY_LINKS[item.id];
+    const committedLink = existingLinksById.get(item.id) ?? null;
+    let link =
+      approvedEntityId &&
+      committedLink?.entityId === approvedEntityId &&
+      !BLOCKED_MEMORIAL_ENTITY_IDS.has(approvedEntityId)
+        ? committedLink
+        : approvedEntityId && !BLOCKED_MEMORIAL_ENTITY_IDS.has(approvedEntityId)
+          ? { entityId: approvedEntityId }
+          : null;
     let fallbackPlaceLabel;
 
     if (fromDb && dbCandidates && dbByEntityId) {
@@ -198,20 +215,26 @@ export async function buildMemorialCatalogSnapshot({ fromDb = false } = {}) {
         hit = dbByEntityId.get(aliasId) ?? null;
       } else if (link?.entityId && dbByEntityId.has(link.entityId)) {
         hit = dbByEntityId.get(link.entityId) ?? null;
-      } else if (nameCounts.get(normalized) === 1) {
-        // Only exact-name auto-link when the normalized name is unique on the memorial wall,
-        // so two distinct victims sharing a name are never collapsed onto one entity.
-        hit =
-          dbCandidates.find(
-            (row) =>
-              typeof row.display_name === 'string' &&
-              normalizeName(row.display_name) === normalized,
-          ) ?? null;
+      } else if (nameCounts.get(normalized) === 1 && approvedEntityId) {
+        hit = dbByEntityId.get(approvedEntityId) ?? null;
+      }
+      if (hit && BLOCKED_MEMORIAL_ENTITY_IDS.has(hit.entity_id)) {
+        throw new Error(`Refusing to link blocked homonym entityId: ${hit.entity_id}`);
       }
       link = hit ? linkFromDbRow(hit) : null;
       if (hit && typeof hit.jurisdiction_label === 'string' && hit.jurisdiction_label.trim()) {
         fallbackPlaceLabel = plainEmDash(hit.jurisdiction_label);
       }
+    }
+
+    if (link?.entityId) {
+      if (BLOCKED_MEMORIAL_ENTITY_IDS.has(link.entityId)) {
+        throw new Error(`Refusing to emit blocked homonym entityId: ${link.entityId}`);
+      }
+      if (seenLinkedEntityIds.has(link.entityId)) {
+        throw new Error(`Duplicate entityId linked to multiple memorial rows: ${link.entityId}`);
+      }
+      seenLinkedEntityIds.add(link.entityId);
     }
 
     const placeLabel = item.place ? plainEmDash(item.place) : fallbackPlaceLabel;

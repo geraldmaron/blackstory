@@ -221,4 +221,70 @@ describe('StoryScreen', () => {
     await render(<StoryScreen slug="the-count" base="/stories" />);
     expect(mockScorecard).not.toHaveBeenCalled();
   });
+
+  it('opens a navigable full-screen lightbox across story Blender renderings and keeps quiet images non-expandable', async () => {
+    mockCurrentStory = {
+      ...CHAPTER_STORY,
+      slug: 'blacks-and-politics',
+      title: 'Blacks and Politics',
+      webPath: '/stories/blacks-and-politics',
+      body: [
+        {
+          type: 'image',
+          image: {
+            url: 'https://media.blackstory.app/exhibits/politics-plate-1.webp',
+            alt: 'Diagram of Black representation in Congress from 1870 to 2025',
+            credit: 'BlackStory Studio',
+            width: 1600,
+            height: 900,
+          },
+          caption: 'Representation across eras.',
+        },
+        {
+          type: 'image',
+          image: {
+            url: 'https://media.blackstory.app/exhibits/politics-plate-2.webp',
+            alt: 'Chart of post-1965 Southern voter registration gains',
+            credit: 'U.S. Commission on Civil Rights',
+            width: 1600,
+            height: 900,
+          },
+          caption: 'Post-1965 registration surge.',
+        },
+        {
+          type: 'image',
+          image: {
+            url: 'https://media.blackstory.app/exhibits/quiet-memorial.webp',
+            alt: 'Massacre site marker',
+            credit: 'Historical Archive',
+            width: 1200,
+            height: 800,
+          },
+          caption: 'Quiet memorial marker.',
+        },
+      ],
+    };
+
+    const { getAllByTestId, getByTestId, getByText, queryByTestId } = await render(
+      <StoryScreen slug="blacks-and-politics" base="/stories" />,
+    );
+
+    // Only the 2 non-quiet plates expose the Full screen button (P-04 keeps harm-adjacent quiet).
+    const expandButtons = getAllByTestId('story-image-fullscreen-btn');
+    expect(expandButtons).toHaveLength(2);
+
+    // Open plate 1 full-screen and step to plate 2.
+    await fireEvent.press(expandButtons[0]!);
+    expect(getByTestId('story-exhibit-lightbox')).toBeTruthy();
+    expect(getByText('EXHIBIT · 1 OF 2')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('exhibit-lightbox-next'));
+    expect(getByText('EXHIBIT · 2 OF 2')).toBeTruthy();
+
+    // Zoom in and close cleanly.
+    await fireEvent.press(getByTestId('exhibit-lightbox-zoom-in'));
+    expect(getByText('175% · Reset')).toBeTruthy();
+    await fireEvent.press(getByTestId('exhibit-fullscreen-close'));
+    expect(queryByTestId('story-exhibit-lightbox')).toBeNull();
+  });
 });

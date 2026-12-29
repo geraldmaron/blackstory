@@ -5,12 +5,9 @@
  * trivially testable in isolation. See `api/route.ts` for where this plugs into the real
  * quarantine intake.
  *
- * Known constraint (not something this file can fix): own validator requires at
- * least one HTTPS source URL for `kind: 'contribution'` submissions. A description-only lead
- * with no URL at all (e.g. a purely oral-history account) will pass this file's validation but
- * still be rejected by `createQuarantinedSubmission` downstream with a `source_url_invalid`
- * issue the same behavior `packages/operator-cli`'s lead intake has today. This file does not
- * duplicate or relax that rule; it surfaces the real rejection to the submitter instead.
+ * Description-only leads (for example oral histories or family papers with no public URL) are
+ * accepted into quarantine with `sourceUrls: []`; URLs remain required before a claim can be
+ * published publicly.
  */
 import type { SubmissionInput } from '@repo/security';
 

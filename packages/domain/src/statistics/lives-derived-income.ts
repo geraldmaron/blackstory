@@ -34,8 +34,12 @@ export function deriveLivesRealIncome(input: {
 }): LivesDerivedIncome | null {
   const comparisonYear = input.comparisonYear ?? LIVES_CPI_COMPARISON_YEAR;
   if (input.year < LIVES_CPI_FIRST_YEAR) return null;
-  if (!(input.amount > 0)) return null;
+  if (!(Number.isFinite(input.amount) && input.amount > 0)) return null;
   if (!INDEX[input.year] || !INDEX[comparisonYear]) return null;
+  const usesPre1978Chain = input.year < 1978 || comparisonYear < 1978;
+  const indexLabel = usesPre1978Chain
+    ? 'chained CPI-U (1913–1977) and R-CPI-U-RS / C-CPI-U (1978+)'
+    : 'Census P60-289 R-CPI-U-RS / C-CPI-U';
   try {
     const comparisonAmount = toYearDollars(input.amount, input.year, comparisonYear, INDEX);
     return {
@@ -46,12 +50,13 @@ export function deriveLivesRealIncome(input: {
       originalYear: input.year,
       comparisonYear,
       comparisonAmount,
-      formula: 'amount * CPI(comparisonYear) / CPI(originalYear) on chained CPI-U-RS',
+      formula:
+        'amount * CPI(comparisonYear) / CPI(originalYear) on chained CPI-U / R-CPI-U-RS / C-CPI-U',
       assumptions: [
-        'All-items CPI-U-RS (national), not a regional CPI or rent index.',
+        `All-items national ${indexLabel}, not a regional CPI or rent index.`,
         'Restates a published income; does not invent a historical price for a modern good.',
       ],
-      caption: `${input.sourceLabel}: $${Math.round(input.amount).toLocaleString('en-US')} in ${input.year} dollars is about $${Math.round(comparisonAmount).toLocaleString('en-US')} in ${comparisonYear} dollars (CPI-U-RS).`,
+      caption: `${input.sourceLabel}: $${Math.round(input.amount).toLocaleString('en-US')} in ${input.year} dollars is about $${Math.round(comparisonAmount).toLocaleString('en-US')} in ${comparisonYear} dollars (${indexLabel}).`,
     };
   } catch {
     return null;

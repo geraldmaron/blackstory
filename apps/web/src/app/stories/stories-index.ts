@@ -61,7 +61,7 @@ const EMPTY_STORIES_QUERY: StoriesQuery = {
   tag: '',
   era: '',
   place: '',
-  sort: 'collection',
+  sort: 'newest',
   page: 1,
 };
 
@@ -85,24 +85,28 @@ export function parseStoriesQuery(
   const rawPage = Number.parseInt(one('page'), 10);
   const rawSort = one('sort');
   const rawFormat = one('format');
+  const collection = one('collection');
+  const defaultSort: StorySortKey = collection.length > 0 ? 'collection' : 'newest';
   // Absent, empty, `all`, or anything unrecognized all resolve to the full Story universe.
   // `format=all` stays accepted because it is a published URL, but it is no longer generated.
   const format = (STORY_FORMATS as readonly string[]).includes(rawFormat) ? rawFormat : '';
   return {
     q: one('q').slice(0, 120),
     format,
-    collection: one('collection'),
+    collection,
     tag: one('tag'),
     era: one('era'),
     place: one('place'),
-    sort: isSortKey(rawSort) ? rawSort : 'collection',
+    sort: isSortKey(rawSort) ? rawSort : defaultSort,
     page: Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1,
   };
 }
 
 /** Builds a `/stories` href. `page=1` and default sort are never emitted. */
 export function storiesHref(query: Partial<StoriesQuery>): string {
-  const merged = { ...EMPTY_STORIES_QUERY, ...query };
+  const collection = query.collection ?? EMPTY_STORIES_QUERY.collection;
+  const defaultSort: StorySortKey = collection.length > 0 ? 'collection' : 'newest';
+  const merged = { ...EMPTY_STORIES_QUERY, sort: defaultSort, ...query };
   const params = new URLSearchParams();
   if (merged.q.length > 0) params.set('q', merged.q);
   // '' is the default — all Stories — and stays out of the URL like every other default below.
@@ -112,7 +116,7 @@ export function storiesHref(query: Partial<StoriesQuery>): string {
   if (merged.tag.length > 0) params.set('tag', merged.tag);
   if (merged.era.length > 0) params.set('era', merged.era);
   if (merged.place.length > 0) params.set('place', merged.place);
-  if (merged.sort !== 'collection') params.set('sort', merged.sort);
+  if (merged.sort !== defaultSort) params.set('sort', merged.sort);
   if (merged.page > 1) params.set('page', String(merged.page));
   const search = params.toString();
   return search.length > 0 ? `/stories?${search}` : '/stories';
@@ -320,7 +324,7 @@ export const STORY_SORT_LABELS: Record<StorySortKey, string> = {
   collection: 'Series order',
   newest: 'Newest first',
   oldest: 'Oldest first',
-  title: 'Title A–Z',
+  title: 'Title, A to Z',
 };
 
 /** A search or a collection, tag, era or place narrowing: anything beyond format and sort. */
@@ -340,7 +344,7 @@ function hasFieldNarrowing(query: StoriesQuery): boolean {
  * turns the page into the flat list of what matches, so the covers never hide a match.
  */
 export function showsFront(query: StoriesQuery): boolean {
-  return query.format === '' && query.sort === 'collection' && !hasFieldNarrowing(query);
+  return query.format === '' && query.sort === 'newest' && !hasFieldNarrowing(query);
 }
 
 /** True when any narrowing control is engaged: drives the "Clear all" affordance. */

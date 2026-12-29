@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "blackstory-mcp-public",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-03-01",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "routes": [
+    {
+      "pattern": "mcp.blackstory.app",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    "PUBLIC_API_BASE_URL": "https://api.blackstory.app",
+    "PUBLIC_SITE_URL": "https://blackstory.app",
+    "EDGE_CACHE_TTL_SECONDS": "1800",
+  },
+}

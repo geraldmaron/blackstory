@@ -15,6 +15,7 @@ import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import { recordConfidenceTier, recordEvidenceInputs } from '@repo/public-contracts/evidence';
 import {
   formatEvidenceSummary,
   formatLocationPrecision,
@@ -29,6 +30,7 @@ import { openInAppWeb } from '@/lib/in-app-browser';
 import {
   EditorialSkeleton,
   ErrorState,
+  ExhibitLightbox,
   Image,
   MIN_TOUCH_TARGET,
   NavIcon,
@@ -83,6 +85,33 @@ function confidenceGlyph(level?: string): string {
   }
 }
 
+function claimConfidenceLabel(level?: string, retracted?: boolean): string {
+  if (retracted) return 'Retracted';
+  switch (level) {
+    case 'high':
+      return 'High confidence claim';
+    case 'medium':
+      return 'Medium confidence claim';
+    case 'low':
+      return 'Low confidence claim';
+    default:
+      return 'Unrated claim';
+  }
+}
+
+function mediaRightsLabel(status?: string): string {
+  switch (status) {
+    case 'public_domain':
+      return 'Public domain';
+    case 'licensed':
+      return 'Licensed';
+    case 'fair_use':
+      return 'Fair use';
+    default:
+      return '';
+  }
+}
+
 export function PocketRecordScreen({
   state,
   isOnline = true,
@@ -100,6 +129,7 @@ export function PocketRecordScreen({
   const [citeOpen, setCiteOpen] = useState(false);
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
   const [linkNotice, setLinkNotice] = useState<string | null>(null);
+  const [heroLightboxOpen, setHeroLightboxOpen] = useState(false);
 
   if (state.kind === 'loading') {
     return (
@@ -161,8 +191,19 @@ export function PocketRecordScreen({
   );
 
   const eraLabel = entity.eraBuckets?.[0] ?? entity.eventWindow?.startAt;
-  const placeLabel = entity.locationLabel || entity.jurisdictionLabel || 'United States';
-  const citationString = `BlackStory Archive. "${entity.displayName}." ${placeLabel}. Accessed via ${canonicalUrl}.`;
+  const placeLabel = entity.locationLabel || entity.jurisdictionLabel || '';
+  const recordTier = recordConfidenceTier(entity.claims ?? []);
+  const recordSourceCount = recordEvidenceInputs(entity.claims ?? []).citedLineageKeys.length;
+  const recordGradeLabel = formatEvidenceSummary(recordTier);
+  const accessDate = new Date().toISOString().slice(0, 10);
+  const citationParts = [
+    `BlackStory Archive. "${entity.displayName}."`,
+    placeLabel ? `${placeLabel}.` : undefined,
+    eraLabel ? `Era: ${eraLabel}.` : undefined,
+    `${recordGradeLabel}${recordSourceCount > 0 ? `, ${recordSourceCount} ${recordSourceCount === 1 ? 'source' : 'sources'}` : ''}.`,
+    `Accessed ${accessDate} via ${canonicalUrl}.`,
+  ].filter(Boolean);
+  const citationString = citationParts.join(' ');
 
   async function handleCopyCite() {
     triggerSuccessHaptic();
@@ -222,22 +263,109 @@ export function PocketRecordScreen({
         <NightClothStrip kind={entity.kind} quiet={quiet} height={5} />
         {entity.primaryImage ? (
           <View style={styles.photoWrap}>
-            <Image
-              source={{ uri: entity.primaryImage.url }}
-              alt={entity.primaryImage.alt || entity.displayName}
-              aspectRatio={16 / 10}
-              contentFit="cover"
-              fallback={{
-                kindLabel: entity.kind,
-                entityName: entity.displayName,
-              }}
-            />
-            {entity.primaryImage.credit ? (
+            <Pressable
+              disabled={quiet}
+              accessibilityRole={quiet ? undefined : 'button'}
+              accessibilityLabel={
+                quiet
+                  ? entity.primaryImage.alt || entity.displayName
+                  : `Inspect photograph of ${entity.displayName} in full screen`
+              }
+              accessibilityHint={quiet ? undefined : 'Opens full-screen zoomable view'}
+              onPress={
+                quiet
+                  ? undefined
+                  : () => {
+                      triggerLightImpact();
+                      setHeroLightboxOpen(true);
+                    }
+              }
+              testID="record-hero-image-pressable"
+            >
+              <Image
+                source={{ uri: entity.primaryImage.url }}
+                alt={entity.primaryImage.alt || entity.displayName}
+                aspectRatio={16 / 10}
+                contentFit="cover"
+                fallback={{
+                  kindLabel: entity.kind,
+                  entityName: entity.displayName,
+                }}
+              />
+            </Pressable>
+            {entity.primaryImage.credit || entity.primaryImage.rightsStatus || !quiet ? (
               <View style={[styles.creditBar, { backgroundColor: theme.surfaceSunken }]}>
-                <Text variant="meta" colorRole="inkMuted" numberOfLines={2}>
-                  {entity.primaryImage.credit}
-                </Text>
+                {entity.primaryImage.credit || entity.primaryImage.rightsStatus ? (
+                  <Text variant="meta" colorRole="inkMuted">
+                    {[
+                      entity.primaryImage.credit,
+                      mediaRightsLabel(entity.primaryImage.rightsStatus),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                ) : null}
+                <View style={styles.creditActionsRow}>
+                  {!quiet ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open photograph of ${entity.displayName} in full screen`}
+                      hitSlop={6}
+                      onPress={() => {
+                        triggerLightImpact();
+                        setHeroLightboxOpen(true);
+                      }}
+                      testID="record-hero-fullscreen-btn"
+                      style={styles.creditLinkBtn}
+                    >
+                      <Ionicons name="expand-outline" size={12} color={theme.accent} />
+                      <Text variant="meta" colorRole="accent">
+                        Full screen
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  {entity.primaryImage.url ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={`Open source image for ${entity.displayName}`}
+                      hitSlop={6}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        void openInAppWeb(entity.primaryImage!.url);
+                      }}
+                      style={styles.creditLinkBtn}
+                    >
+                      <Text variant="meta" colorRole="accent">
+                        View image source
+                      </Text>
+                      <Ionicons name="open-outline" size={12} color={theme.accent} />
+                    </Pressable>
+                  ) : null}
+                </View>
               </View>
+            ) : null}
+            {!quiet && heroLightboxOpen ? (
+              <ExhibitLightbox
+                visible
+                index={0}
+                items={[
+                  {
+                    id: `entity-hero:${entity.id}`,
+                    source: { uri: entity.primaryImage.url },
+                    alt: entity.primaryImage.alt || entity.displayName,
+                    title: entity.displayName,
+                    kicker: entity.kind.toUpperCase(),
+                    credit: [
+                      entity.primaryImage.credit,
+                      mediaRightsLabel(entity.primaryImage.rightsStatus),
+                    ]
+                      .filter(Boolean)
+                      .join(' · '),
+                  },
+                ]}
+                onClose={() => setHeroLightboxOpen(false)}
+                testID="record-hero-lightbox"
+              />
             ) : null}
           </View>
         ) : null}
@@ -252,10 +380,16 @@ export function PocketRecordScreen({
                 {entity.kind.toUpperCase()}
                 {eraLabel ? ` · ${eraLabel}` : ''}
               </Text>
-              <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
-                {placeLabel}
-                {precision ? ` · ${formatLocationPrecision(precision)}` : ''}
-              </Text>
+              {placeLabel ? (
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  {placeLabel}
+                  {precision ? ` · ${formatLocationPrecision(precision)}` : ''}
+                </Text>
+              ) : precision ? (
+                <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                  {formatLocationPrecision(precision)}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -451,7 +585,7 @@ export function PocketRecordScreen({
               Documented claims
             </Text>
             <Text variant="meta" colorRole="inkMuted">
-              {entity.claims.length}
+              {recordGradeLabel} · {entity.claims.length}
             </Text>
           </View>
 
@@ -537,10 +671,10 @@ export function PocketRecordScreen({
                     ]}
                   >
                     <Text variant="meta" style={{ color: cColors.fg }} accessibilityElementsHidden>
-                      {confidenceGlyph(claim.confidenceLevel)}
+                      {confidenceGlyph(claim.retraction ? undefined : claim.confidenceLevel)}
                     </Text>
                     <Text variant="meta" style={{ color: cColors.fg }}>
-                      {formatEvidenceSummary(claim.confidenceLevel)}
+                      {claimConfidenceLabel(claim.confidenceLevel, Boolean(claim.retraction))}
                     </Text>
                   </View>
 
@@ -725,6 +859,20 @@ const styles = StyleSheet.create({
   creditBar: {
     paddingHorizontal: space['3'],
     paddingVertical: space['2'],
+    gap: 4,
+  },
+  creditActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space['4'],
+  },
+  creditLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    paddingVertical: 2,
   },
   heroBody: {
     padding: space['4'],

@@ -42,9 +42,11 @@ export function PresidentsFundingLedger() {
         </h2>
         <p className="bs-pres-funding__lead">
           Congress sets the budget; presidents propose funding, sign or veto bills, and agencies
-          spend it. Dollar comparisons below cover 1965 to the present, adjusted to 2024 dollars and
-          shown as a share of the federal non-defense budget. One-time pandemic relief and debt
-          forgiveness are counted separately from yearly base funding.
+          spend it. Dollar comparisons below cover audited NSF/NCSES science funding (FY 2008 to FY
+          2024) and Dept. of Education Title III HBCU funding (FY 2016 to FY 2024), adjusted to 2024
+          dollars and shown as a share of the federal non-defense budget. Observed fiscal-year
+          counts (n) appear beside every average; one-time pandemic relief and debt forgiveness are
+          counted separately.
         </p>
         <WhatThisMeans {...getPlainMeaning('hbcuFunding')} compact />
       </header>
@@ -57,11 +59,11 @@ export function PresidentsFundingLedger() {
           <thead>
             <tr>
               <th scope="col" className="bs-pres-matrix-table__sticky">
-                Administration (1965 to present)
+                Administration (audited FY 2008 to FY 2024)
               </th>
-              <th scope="col">Federal science &amp; research (2024 $/yr)</th>
+              <th scope="col">Federal science &amp; research (FY 2008 to 2024, 2024 $/yr)</th>
               <th scope="col">% of non-defense budget</th>
-              <th scope="col">Dept. of Education annual HBCU funding (2024 $/yr)</th>
+              <th scope="col">Dept. of Education HBCU funding (FY 2016 to 2024, 2024 $/yr)</th>
               <th scope="col">One-time pandemic relief (2024 $)</th>
               <th scope="col">One-time debt discharge (2024 $)</th>
             </tr>
@@ -90,7 +92,10 @@ export function PresidentsFundingLedger() {
                       <span style={{ width: `${barPct}%` }} />
                     </div>
                     <div className="bs-pres-funding__sub">
-                      NSF/NCSES · {row.ncsesFyCount} audited FY{row.ncsesFyCount === 1 ? '' : 's'}
+                      NSF/NCSES · n = {row.ncsesFyCount} FY{row.ncsesFyCount === 1 ? '' : 's'}
+                      {row.annualizedNcsesExStimulusRealUsd !== undefined
+                        ? ` · ${formatUsdCompact(row.annualizedNcsesExStimulusRealUsd)}/yr ex-ARRA (n = ${row.ncsesExStimulusFyCount})`
+                        : ''}
                     </div>
                   </td>
                   <td>
@@ -106,7 +111,7 @@ export function PresidentsFundingLedger() {
                           {formatUsdCompact(row.annualizedEdBaselineRealUsd)}/yr
                         </div>
                         <div className="bs-pres-funding__sub">
-                          Part B + Part F · {row.edBaselineFyCount} FY
+                          Part B + Part F · n = {row.edBaselineFyCount} FY
                           {row.edBaselineFyCount === 1 ? '' : 's'}
                         </div>
                       </>
@@ -120,7 +125,19 @@ export function PresidentsFundingLedger() {
                         <div className="bs-pres-funding__val">
                           {formatUsdCompact(row.isolatedEmergencyRealUsd)}
                         </div>
-                        <div className="bs-pres-funding__sub">HEERF 84.425J (one-time)</div>
+                        <div className="bs-pres-funding__sub">
+                          HEERF executed (one-time)
+                          {row.enactedSplitEmergencyRealUsd > 0
+                            ? ` · +${formatUsdCompact(row.enactedSplitEmergencyRealUsd)} enacted Dec. 2020 (exec. FY21)`
+                            : ''}
+                        </div>
+                      </>
+                    ) : row.enactedSplitEmergencyRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.enactedSplitEmergencyRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">Enacted Dec. 2020; executed FY21</div>
                       </>
                     ) : (
                       <span className="bs-pres-funding__sub">None</span>
@@ -133,6 +150,15 @@ export function PresidentsFundingLedger() {
                           {formatUsdCompact(row.isolatedDebtDischargeRealUsd)}
                         </div>
                         <div className="bs-pres-funding__sub">Enacted Dec. 2020; executed 2021</div>
+                      </>
+                    ) : row.enactedSplitDebtDischargeRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.enactedSplitDebtDischargeRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">
+                          Enacted Dec. 2020 (P.L. 116-260); executed FY21
+                        </div>
                       </>
                     ) : (
                       <span className="bs-pres-funding__sub">None</span>
@@ -177,6 +203,9 @@ export function PresidentsFundingLedger() {
                 </div>
                 <div className="bs-pres-funding__sub">
                   NSF/NCSES · {row.ncsesFyCount} audited FY{row.ncsesFyCount === 1 ? '' : 's'}
+                  {row.annualizedNcsesExStimulusRealUsd !== undefined
+                    ? ` · ${formatUsdCompact(row.annualizedNcsesExStimulusRealUsd)}/yr ex-ARRA`
+                    : ''}
                 </div>
               </div>
 
@@ -190,7 +219,7 @@ export function PresidentsFundingLedger() {
                           {formatUsdCompact(row.annualizedEdBaselineRealUsd)}/yr
                         </div>
                         <div className="bs-pres-funding__sub">
-                          Part B + Part F · {row.edBaselineFyCount} FY
+                          Part B + Part F · n = {row.edBaselineFyCount} FY
                           {row.edBaselineFyCount === 1 ? '' : 's'}
                         </div>
                       </>
@@ -218,7 +247,12 @@ export function PresidentsFundingLedger() {
                         <div className="bs-pres-funding__val">
                           {formatUsdCompact(row.isolatedEmergencyRealUsd)}
                         </div>
-                        <div className="bs-pres-funding__sub">HEERF 84.425J (one-time)</div>
+                        <div className="bs-pres-funding__sub">
+                          HEERF executed (one-time)
+                          {row.enactedSplitEmergencyRealUsd > 0
+                            ? ` · +${formatUsdCompact(row.enactedSplitEmergencyRealUsd)} enacted Dec. 2020`
+                            : ''}
+                        </div>
                       </>
                     ) : (
                       <span className="bs-pres-funding__sub">None</span>
@@ -235,6 +269,15 @@ export function PresidentsFundingLedger() {
                           {formatUsdCompact(row.isolatedDebtDischargeRealUsd)}
                         </div>
                         <div className="bs-pres-funding__sub">Enacted Dec. 2020; executed 2021</div>
+                      </>
+                    ) : row.enactedSplitDebtDischargeRealUsd > 0 ? (
+                      <>
+                        <div className="bs-pres-funding__val">
+                          {formatUsdCompact(row.enactedSplitDebtDischargeRealUsd)}
+                        </div>
+                        <div className="bs-pres-funding__sub">
+                          Enacted Dec. 2020 (P.L. 116-260); executed FY21
+                        </div>
                       </>
                     ) : (
                       <span className="bs-pres-funding__sub">None</span>

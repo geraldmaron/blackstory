@@ -458,7 +458,7 @@ const CONTENTS: readonly {
     };
   }),
   {
-    title: 'Inventions & Models',
+    title: 'Patent Exhibits',
     route: '/exhibits',
     icon: 'invention',
     line: 'Interactive patent models and spatial plates built from primary filings.',

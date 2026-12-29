@@ -64,7 +64,7 @@ describe('UtilitySheetScreen', () => {
     expect(queryByRole('image', { name: 'BlackStory' })).toBeNull();
   });
 
-  it('exposes native Collections rows for Presidents, Law, Banned books, and 3D Exhibits', async () => {
+  it('exposes native Collections rows for Presidents, Law, Banned books, and Patent Exhibits', async () => {
     const { getByTestId, getByText } = await render(<UtilitySheetScreen />, { wrapper });
 
     expect(getByTestId('utility-collections-section')).toBeTruthy();
@@ -72,7 +72,7 @@ describe('UtilitySheetScreen', () => {
       ['presidents', 'Presidents', '/presidents'],
       ['law', 'Law', '/law'],
       ['books', 'Banned books', '/books'],
-      ['exhibits', '3D Exhibits', '/exhibits'],
+      ['exhibits', 'Patent Exhibits', '/exhibits'],
     ] as const) {
       expect(getByText(label)).toBeTruthy();
       await fireEvent.press(getByTestId(`utility-row-${id}`));
@@ -103,13 +103,16 @@ describe('UtilitySheetScreen', () => {
     expect(mockDismiss).toHaveBeenCalled();
   });
 
-  it('describes Full web archive honestly without claiming native screens are web-only', async () => {
+  it('routes web-only companion pages directly to Lives and Source library without claiming native screens are web-only', async () => {
     const { getByTestId, queryByText } = await render(<UtilitySheetScreen />, { wrapper });
 
     expect(queryByText(/Banned books, Presidents, Errata/)).toBeNull();
 
-    await fireEvent.press(getByTestId('utility-row-web-archive'));
-    expect(mockOpenInAppWeb).toHaveBeenCalledWith('https://blackstory.app/archive');
+    await fireEvent.press(getByTestId('utility-row-web-lives'));
+    expect(mockOpenInAppWeb).toHaveBeenCalledWith('https://blackstory.app/lives');
+
+    await fireEvent.press(getByTestId('utility-row-web-sources'));
+    expect(mockOpenInAppWeb).toHaveBeenCalledWith('https://blackstory.app/sources');
   });
 
   it('centers sheet content at maxWidth 760 on tablet viewports', async () => {

@@ -103,14 +103,14 @@ test('confidenceTierFromEvidenceInputs applies the rule to inputs that arrived f
     }),
     'medium',
   );
-  // Cited but not evidence — every lineage on the record is its own index row.
+  // Cited only to its own index row (zero corroborating non-Wikipedia evidence lineages): capped low.
   assert.equal(
     confidenceTierFromEvidenceInputs({
       strongestClaimLevel: 'high',
       citedLineageKeys: ['catalog.archives.gov'],
       evidenceLineageKeys: [],
     }),
-    'medium',
+    'low',
   );
   // Assessed by nobody is `unrated`; assessed and thinly sourced is a grade. A cached row must
   // keep those apart, which is why `citedLineageKeys` is stored alongside the evidence subset.
@@ -153,13 +153,18 @@ test('recordEvidenceInputs records what is cited and what may be read as evidenc
   );
 });
 
-test('recordConfidenceTier caps an uncorroborated record one grade below its strongest claim', () => {
-  // The archive's real failure: one authoritative-looking source, graded A on its own say-so.
+test('recordConfidenceTier caps Wikipedia-only and single-source records below Grade A and B respectively', () => {
+  // Wikipedia alone never earns Grade A or Grade B.
   assert.equal(
     recordConfidenceTier([
       { confidenceLevel: 'high', citationSource: 'wikipedia_api' },
       { confidenceLevel: 'high', citationSource: 'wikipedia_api' },
     ]),
+    'low',
+  );
+  // A single independent non-Wikipedia source steps down from A to B.
+  assert.equal(
+    recordConfidenceTier([{ confidenceLevel: 'high', citationSource: 'npgallery.nps.gov' }]),
     'medium',
   );
 });
@@ -258,7 +263,7 @@ test('recordConfidenceTier does not let a record corroborate itself with its own
     ]),
     'high',
   );
-  // A record carrying nothing but its index row is graded, not reported unassessed.
+  // A record carrying nothing but its index row is graded low, not reported unassessed or B.
   assert.equal(
     recordConfidenceTier([
       {
@@ -268,7 +273,7 @@ test('recordConfidenceTier does not let a record corroborate itself with its own
         citationSource: 'catalog.archives.gov',
       },
     ]),
-    'medium',
+    'low',
   );
 });
 
@@ -315,7 +320,7 @@ test('recordConfidenceTier treats a claim missing claimRole as evidence, never i
 });
 
 test('recordConfidenceTier does not let one publisher corroborate itself', () => {
-  // Four spellings of Wikipedia are one lineage, not four sources.
+  // Four spellings of Wikipedia are one excluded lineage, so they stay capped at low.
   assert.equal(
     recordConfidenceTier([
       { confidenceLevel: 'high', citationSource: 'wikipedia_api' },
@@ -323,7 +328,7 @@ test('recordConfidenceTier does not let one publisher corroborate itself', () =>
       { confidenceLevel: 'high', citationSource: 'en.wikipedia.org' },
       { confidenceLevel: 'high', citationSource: 'en.m.wikipedia.org' },
     ]),
-    'medium',
+    'low',
   );
   // Same for a bare subdomain prefix on any other host.
   assert.equal(
@@ -332,6 +337,26 @@ test('recordConfidenceTier does not let one publisher corroborate itself', () =>
       { confidenceLevel: 'high', citationSource: 'nps.gov' },
     ]),
     'medium',
+  );
+});
+
+test('recordConfidenceTier excludes retracted claims from strongest tier and corroboration', () => {
+  assert.equal(
+    recordConfidenceTier([
+      { confidenceLevel: 'low', citationSource: 'loc.gov' },
+      {
+        confidenceLevel: 'high',
+        citationSource: 'nara.gov',
+        retraction: { reason: 'Wrong date', retractedAt: '2026-01-01' },
+      },
+    ]),
+    'low',
+  );
+  assert.equal(
+    recordConfidenceTier([
+      { confidenceLevel: 'high', citationSource: 'loc.gov', isRetracted: true },
+    ]),
+    'unrated',
   );
 });
 

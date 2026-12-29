@@ -99,9 +99,18 @@ describe('presidential-scoring & 12-vector scorecards', () => {
 
     const biden = getPresidentialScoreBreakdown('joe-biden');
     assert.ok(biden);
-    assert.equal(biden.advances, 17);
+    assert.equal(biden.advances, 15);
     assert.equal(biden.harms, 0);
-    assert.equal(biden.netIndex, 71);
+    assert.equal(biden.netIndex, 63);
+
+    const obama = getPresidentialScoreBreakdown('barack-obama');
+    assert.ok(obama);
+    assert.equal(obama.advances, 13);
+    assert.equal(obama.harms, 0);
+    assert.equal(obama.cellsByKey.education.instrument?.tier, 'statutory_judicial');
+    assert.equal(obama.cellsByKey.housing.instrument?.tier, 'statutory_judicial');
+    assert.equal(trump.cellsByKey.education.instrument?.tier, 'statutory_judicial');
+    assert.equal(trump.cellsByKey.education.weightedPoints, 1.4);
 
     const fdr = getPresidentialScoreBreakdown('franklin-d-roosevelt');
     assert.ok(fdr);

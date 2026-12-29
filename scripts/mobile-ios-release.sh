@@ -83,7 +83,7 @@ prebuilt_bundle_id() {
   local pbxproj
   pbxproj="$(find "$MOBILE_DIR/ios" -maxdepth 2 -name project.pbxproj 2>/dev/null | head -1)"
   [[ -n "$pbxproj" ]] || return 1
-  grep -m1 'PRODUCT_BUNDLE_IDENTIFIER' "$pbxproj" | sed -E 's/.*= *([^;]+);.*/\1/'
+  grep -m1 'PRODUCT_BUNDLE_IDENTIFIER' "$pbxproj" | sed -E 's/.*= *"?([^";]+)"?;.*/\1/'
 }
 
 booted_simulator_udid() {

@@ -155,10 +155,12 @@ export function CommandBar({
               </div>
 
               <div className="ds-bar__tools">
-                <NearLink className="ds-night-btn ds-bar__near" current={pathname === '/near'}>
-                  <LocateGlyph />
-                  <span>Near me</span>
-                </NearLink>
+                {pathname === '/' ? null : (
+                  <NearLink className="ds-night-btn ds-bar__near" current={pathname === '/near'}>
+                    <LocateGlyph />
+                    <span>Near me</span>
+                  </NearLink>
+                )}
                 {onOpenSaved ? (
                   <button
                     type="button"

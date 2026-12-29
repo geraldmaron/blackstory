@@ -139,10 +139,9 @@ test('public documents get the Vercel CDN cache header', async () => {
   }
 });
 
-test('endpoints, admin and receipts never get the CDN cache header', async () => {
+test('endpoints and admin never get the CDN cache header', async () => {
   for (const pathname of [
     '/admin/login',
-    '/corrections/status/abc123',
     '/atlas/catalog',
     '/search/api',
     '/sitemap.xml',
@@ -157,8 +156,12 @@ test('endpoints, admin and receipts never get the CDN cache header', async () =>
   assert.equal(isPublicDocumentCacheable(post), false, 'POST');
 });
 
-test('private story preview tokens never get public CDN caching and emit no-store across document, RSC, redirect, and error responses', async () => {
-  for (const pathname of ['/stories/preview', '/stories/preview/fake-token-123']) {
+test('private story preview tokens and correction receipts never get public CDN caching and emit no-store across document, RSC, redirect, and error responses', async () => {
+  for (const pathname of [
+    '/stories/preview',
+    '/stories/preview/fake-token-123',
+    '/corrections/status/abc123',
+  ]) {
     const request = requestFor(pathname);
     assert.equal(isPublicDocumentCacheable(request), false, pathname);
     const response = await proxy(request);

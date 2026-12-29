@@ -33,13 +33,19 @@ test('recordConfidenceTier prefers the strongest claim tier once corroborated', 
   );
 });
 
-test('recordConfidenceTier caps a single-source record below grade A on the wire', () => {
-  // The wire must grade a record exactly as the site and the phone do; a local maximum here is
-  // what let 4,152 of 4,161 map features ship as grade A.
+test('recordConfidenceTier caps Wikipedia-only and single-source records on the wire', () => {
+  // The wire must grade a record exactly as the site and the phone do; Wikipedia alone never
+  // reaches grade A or grade B, and a single independent non-Wikipedia source caps at grade B.
   assert.equal(
     recordConfidenceTier([
       { confidenceLevel: 'high', citation: { source: 'wikipedia_api' } },
       { confidenceLevel: 'high', citation: { source: 'en.wikipedia.org' } },
+    ] as EntityV1['claims']),
+    'low',
+  );
+  assert.equal(
+    recordConfidenceTier([
+      { confidenceLevel: 'high', citation: { source: 'npgallery.nps.gov' } },
     ] as EntityV1['claims']),
     'medium',
   );

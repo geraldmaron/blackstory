@@ -10,13 +10,13 @@ import {
 } from '../catalog';
 
 describe('memorial catalog', () => {
-  it('loads all 1,686 alphabetical memorial entries with unique composite ids and zero em dashes', () => {
+  it('loads all 1,681 alphabetical memorial entries with unique composite ids and zero em dashes', () => {
     const snapshot = loadMemorialCatalog();
     expect(snapshot.incompleteByDesign).toBe(true);
-    expect(snapshot.names).toHaveLength(1686);
+    expect(snapshot.names).toHaveLength(1681);
 
     const uniqueIds = new Set(snapshot.names.map((row) => row.id));
-    expect(uniqueIds.size).toBe(1686);
+    expect(uniqueIds.size).toBe(1681);
     expect(JSON.stringify(snapshot)).not.toContain('\u2014');
 
     const names = listMemorialNames().map((row) => row.name);
@@ -52,14 +52,33 @@ describe('memorial catalog', () => {
     expect(calvins.map((row) => row.year).sort()).toEqual([1891, 1892]);
 
     const withAlternate = rows.filter((row) => Boolean(row.alternateNote));
-    expect(withAlternate).toHaveLength(8);
+    expect(withAlternate).toHaveLength(9);
+    const delano = rows.filter((row) => /delano.*middleton/i.test(row.name));
+    expect(delano).toHaveLength(1);
+    expect(delano[0]?.name).toBe('Delano Herman Middleton');
+    expect(delano[0]?.alternateNote).toContain('Delano Middleton');
   });
 
-  it('links milestone entities where names match and retains verified links', () => {
-    const trayvon = listMemorialNames().find((row) => row.name === 'Trayvon Martin');
+  it('links milestone entities with unique entityIds and zero known collisions', () => {
+    const rows = listMemorialNames();
+    const linked = rows.filter((row) => Boolean(row.entityId));
+    expect(linked).toHaveLength(54);
+    expect(new Set(linked.map((row) => row.entityId)).size).toBe(54);
+
+    const trayvon = rows.find((row) => row.name === 'Trayvon Martin');
     expect(trayvon?.entityId).toBe('ent_trayvon_martin_001');
     expect(typeof trayvon?.lat).toBe('number');
-    expect(memorialPulse().linkedCount).toBe(62);
+    expect(memorialPulse().linkedCount).toBe(54);
+
+    expect(rows.find((row) => row.entityId === 'ent_james_west_001')).toBeUndefined();
+    expect(
+      rows.find(
+        (row) => row.entityId === 'ent_research_case_20260902_george-carter-usct-mount-vernon',
+      ),
+    ).toBeUndefined();
+    expect(
+      rows.find((row) => row.entityId === 'lynching_gus_roberson_clarkesville_georgia'),
+    ).toBeUndefined();
   });
 
   it('keeps the three repo-5jxh names in their correct state: two linked to their own records, one off the roll', () => {
@@ -86,9 +105,22 @@ describe('memorial catalog', () => {
     }
   });
 
-  it('filters by query and strips em dashes', () => {
+  it('filters by query without matching conflicting entity locationLabel and strips em dashes', () => {
     const hits = filterMemorialNames(listMemorialNames(), 'emmett');
     expect(hits.map((row) => row.name)).toEqual(['Emmett Till']);
+    const fakeHit = filterMemorialNames(
+      [
+        {
+          id: 'example|1911|shelbyville, kentucky',
+          name: 'Example Person',
+          year: 1911,
+          placeLabel: 'Shelbyville, Kentucky',
+          locationLabel: 'Baltimore, Maryland',
+        },
+      ],
+      'baltimore',
+    );
+    expect(fakeHit).toHaveLength(0);
     expect(plainDashCopy('A — B')).toBe('A - B');
   });
 });

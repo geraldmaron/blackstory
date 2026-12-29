@@ -27,12 +27,14 @@ export function aggregateRate(
   expectedJurisdictionIds: readonly string[],
 ): AggregatedRate | null {
   const expected = new Set(expectedJurisdictionIds);
+  const seen = new Set<string>();
   let numerator = 0;
   let denominator = 0;
   const covered: string[] = [];
   for (const row of rows) {
-    if (!expected.has(row.jurisdictionId)) continue;
+    if (!expected.has(row.jurisdictionId) || seen.has(row.jurisdictionId)) continue;
     if (!(row.denominator > 0) || !(row.numerator >= 0)) continue;
+    seen.add(row.jurisdictionId);
     numerator += row.numerator;
     denominator += row.denominator;
     covered.push(row.jurisdictionId);
@@ -77,8 +79,12 @@ export function aggregateDistribution<Bucket extends string>(
   let total = 0;
   for (const bucket of Object.keys(countsByBucket) as Bucket[]) {
     let sum = 0;
+    const seen = new Set<string>();
     for (const row of countsByBucket[bucket]) {
-      if (expected.has(row.jurisdictionId) && row.numerator >= 0) sum += row.numerator;
+      if (expected.has(row.jurisdictionId) && !seen.has(row.jurisdictionId) && row.numerator >= 0) {
+        seen.add(row.jurisdictionId);
+        sum += row.numerator;
+      }
     }
     sums[bucket] = sum;
     total += sum;

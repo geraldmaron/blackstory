@@ -37,6 +37,7 @@ jest.mock('./use-stories', () => ({
           stories: [
             {
               slug: 'the-count',
+              webPath: '/stories/the-count',
               title: 'The Count',
               format: 'chapter',
               eraLabel: '1860-1870',
@@ -64,21 +65,16 @@ describe('PocketReadScreen', () => {
     resetTestWindowSize();
   });
 
-  it('exposes the flat-matte Collections rail routing to Presidents, Law, Banned books, and Exhibits', async () => {
-    const { getByTestId, getByText } = await render(<PocketReadScreen />, { wrapper });
+  it('keeps the reading shelf focused on stories without duplicating the utility collections strip', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(<PocketReadScreen />, {
+      wrapper,
+    });
 
-    expect(getByTestId('pocket-read-collections')).toBeTruthy();
+    expect(queryByTestId('pocket-read-collections')).toBeNull();
+    expect(getByText('The Count')).toBeTruthy();
 
-    for (const [id, label, route] of [
-      ['presidents', 'Presidents', '/presidents'],
-      ['law', 'Law', '/law'],
-      ['books', 'Banned books', '/books'],
-      ['exhibits', 'Exhibits', '/exhibits'],
-    ] as const) {
-      expect(getByText(label)).toBeTruthy();
-      await fireEvent.press(getByTestId(`pocket-read-collection-${id}`));
-      expect(mockPush).toHaveBeenCalledWith(route);
-    }
+    await fireEvent.press(getByTestId('pocket-read-featured'));
+    expect(mockPush).toHaveBeenCalledWith('/stories/the-count');
   });
 
   it('centers reading shelf content at maxWidth 760 on tablet viewports', async () => {

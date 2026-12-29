@@ -333,7 +333,9 @@ export type BuildLivesAreaBundleInput = {
 export const LIVES_MIN_BASE = 500;
 /** A region figure covering less than this share of the area's group population is withheld. */
 export const LIVES_MIN_COVERAGE = 0.8;
-const Z_90 = 1.645;
+/** ACS 90% MOE thresholds (in percentage points) for proportion/share cells. */
+const LIVES_SHARE_MOE_WIDE_PP = 10;
+const LIVES_SHARE_MOE_SUPPRESS_PP = 20;
 const NATION_ID = 'nation:US';
 const OWN_SCOPE_DEFINITIONS: readonly CanonicalRaceEthnicitySlice[] = [
   'spanish_surname',
@@ -454,16 +456,17 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
       expected: readonly string[],
     ): LivesCell | { readonly coveragePct?: number; readonly countedIn?: readonly string[] } => {
       if (OWN_SCOPE_DEFINITIONS.includes(definition)) {
-        return { countedIn: covered.map((id) => names.get(id) ?? id) };
+        return { countedIn: [...new Set(covered)].map((id) => names.get(id) ?? id) };
       }
-      if (covered.length >= expected.length) return {};
+      const uniqueCovered = [...new Set(covered)];
+      if (uniqueCovered.length >= expected.length) return {};
       const population = new Map<string, number>();
       for (const row of rowsFor(LIVES_SERIES.population, decade)) {
         if (row.definition === definition && typeof row.numerator === 'number') {
           population.set(row.jurisdictionId, row.numerator);
         }
       }
-      const share = coverageShare(covered, population, expected);
+      const share = coverageShare(uniqueCovered, population, expected);
       if (share === null) {
         return {
           state: 'suppressed',
@@ -487,14 +490,22 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
     };
 
     const pickDefinition = (rows: readonly IndexedRow[], lens: LivesLens) => {
+      // Scope to this area BEFORE selecting the preferred race/ethnicity definition so an
+      // out-of-region state with a higher-priority slice can never hijack a region's cell.
       const lensRows = rows.filter((row) => row.lens === lens);
+      const scoped = scope(lensRows);
       const definition = preferredDefinition(
         lens,
-        lensRows.map((row) => row.definition),
+        scoped.rows.map((row) => row.definition),
       );
       return definition === null
         ? null
-        : { definition, rows: lensRows.filter((row) => row.definition === definition) };
+        : {
+            definition,
+            rows: scoped.rows.filter((row) => row.definition === definition),
+            expected: scoped.expected,
+            derived: scoped.derived,
+          };
     };
 
     const rateCell = (seriesId: string, key: LivesConditionKey, lens: LivesLens): LivesCell => {
@@ -504,7 +515,7 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
       if (override) return withNote({ state: override.state, reason: override.reason }, lens);
       const picked = pickDefinition(rowsFor(seriesId, decade), lens);
       if (!picked) return { state: 'pending', reason: 'Not yet loaded for this area and decade.' };
-      const { rows, expected, derived } = scope(picked.rows);
+      const { rows, expected, derived } = picked;
       const counts: StateCount[] = rows
         .filter((row) => typeof row.numerator === 'number' && typeof row.denominator === 'number')
         .map((row) => ({
@@ -522,9 +533,7 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
         return { state: 'suppressed', reason: 'Too few counted to say.', definitionLabel };
       }
       const margin = proportionMargin(rows, aggregate.numerator, aggregate.denominator);
-      const p = aggregate.ratePct / 100;
-      const cv = margin !== null && p > 0 ? margin / 100 / Z_90 / p : null;
-      if (cv !== null && cv > 0.3) {
+      if (margin !== null && margin > LIVES_SHARE_MOE_SUPPRESS_PP) {
         return {
           state: 'suppressed',
           reason: 'The survey margin is too wide to say.',
@@ -532,7 +541,7 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
         };
       }
       return {
-        state: cv !== null && cv > 0.15 ? 'wide_margin' : 'published',
+        state: margin !== null && margin > LIVES_SHARE_MOE_WIDE_PP ? 'wide_margin' : 'published',
         estimate: aggregate.ratePct,
         ...(margin !== null ? { marginOfError: margin } : {}),
         definitionLabel,
@@ -603,7 +612,7 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
       }
       const picked = pickDefinition(bracketRows, lens);
       if (!picked) return null;
-      const { rows, expected, derived } = scope(picked.rows);
+      const { rows, expected, derived } = picked;
       const byJurisdiction = new Map<string, IncomeBracket[]>();
       for (const row of rows) {
         const edges = parseIncomeBracketSeriesId(row.metricId);
@@ -655,13 +664,16 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
         );
         const picked = pickDefinition(allRows, lens);
         if (!picked) return fill(pending);
-        const { rows, expected } = scope(picked.rows);
+        const { rows, expected } = picked;
         const countsByBucket = mapBuckets((bucket) =>
           rows
-            .filter((row) => row.metricId === workClassSeriesId(bucket))
+            .filter(
+              (row) =>
+                row.metricId === workClassSeriesId(bucket) && typeof row.numerator === 'number',
+            )
             .map((row) => ({
               jurisdictionId: row.jurisdictionId,
-              numerator: row.numerator ?? 0,
+              numerator: row.numerator as number,
               denominator: 0,
             })),
         );
@@ -761,18 +773,30 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
         }
         const uncounted = hispanicUncounted(lens);
         if (uncounted) return withNote(uncounted, lens);
+        const override = overrideFor(condition.key, lens);
+        if (override) return withNote({ state: override.state, reason: override.reason }, lens);
         const brackets = incomeBrackets(lens);
-        if (!brackets || !nationalMedian) {
+        if (!brackets || !nationalMedian || !(nationalMedian.estimate > 0)) {
           return { state: 'pending', reason: 'Not yet loaded for this area and decade.' };
         }
+        const definitionLabel = RACE_ETHNICITY_DEFINITION_LABELS[brackets.definition];
+        const coverage = coverageCheck(brackets.definition, brackets.covered, brackets.expected);
+        if ('state' in coverage) return { ...coverage, definitionLabel };
         let summed: IncomeBracket[];
         try {
           summed = sumBrackets(brackets.sets);
         } catch {
-          return { state: 'suppressed', reason: 'States published different bracket layouts.' };
+          return {
+            state: 'suppressed',
+            reason: 'States published different bracket layouts.',
+            definitionLabel,
+          };
+        }
+        const total = summed.reduce((sum, bracket) => sum + bracket.count, 0);
+        if (total < LIVES_MIN_BASE) {
+          return { state: 'suppressed', reason: 'Too few counted to say.', definitionLabel };
         }
         const median = estimateMedian(summed);
-        const definitionLabel = RACE_ETHNICITY_DEFINITION_LABELS[brackets.definition];
         if (median === null) {
           return {
             state: 'suppressed',
@@ -780,12 +804,17 @@ export function buildLivesAreaBundle(input: BuildLivesAreaBundleInput): LivesAre
             definitionLabel,
           };
         }
+        const usedRows = [...brackets.rows, nationalMedian];
         return {
           state: 'published',
           estimate: (100 * median) / nationalMedian.estimate,
           definitionLabel,
+          ...coverage,
           derived: true,
-          sources: sourcesOf([...brackets.rows, nationalMedian]),
+          sources: sourcesOf(usedRows),
+          ...(usedRows.some((row) => row.id)
+            ? { observationIds: usedRows.flatMap((row) => (row.id ? [row.id] : [])) }
+            : {}),
         };
       }),
     }));
@@ -885,6 +914,13 @@ export function livesComparableChange(
   later: { readonly decade: LivesDecade; readonly cell: LivesCell },
 ): number | null {
   if (crossesLivesRegimeBoundary(earlier.decade, later.decade)) return null;
+  if (
+    earlier.cell.definitionLabel &&
+    later.cell.definitionLabel &&
+    earlier.cell.definitionLabel !== later.cell.definitionLabel
+  ) {
+    return null;
+  }
   const usable = (cell: LivesCell) =>
     (cell.state === 'published' || cell.state === 'wide_margin') && cell.estimate !== undefined;
   if (!usable(earlier.cell) || !usable(later.cell)) return null;

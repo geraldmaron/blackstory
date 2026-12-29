@@ -58,7 +58,7 @@ export function FeaturedExhibitsShelf({
     <View style={styles.section} testID="featured-exhibits-shelf">
       <View style={styles.headerRow}>
         <View style={styles.headerLabel}>
-          <LedgerSectionLabel>Inventions & Models</LedgerSectionLabel>
+          <LedgerSectionLabel>Patent Exhibits</LedgerSectionLabel>
         </View>
         <SectionActionPill
           icon="artifact"

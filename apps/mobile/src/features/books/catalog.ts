@@ -87,9 +87,11 @@ function isSnapshot(value: unknown): value is BannedBooksListingSnapshot {
   return typeof snap.version === 'string' && Array.isArray(snap.books);
 }
 
-/** True for active challenge rows (excludes rescinded challenges only). */
+const ACTIVE_CHALLENGE_STATUSES = new Set(['reported', 'unknown', 'banned', 'restricted']);
+
+/** True for active challenge rows (matches web/domain: excludes rescinded and retained). */
 export function isActiveChallengeStatus(status: string): boolean {
-  return status !== 'rescinded';
+  return ACTIVE_CHALLENGE_STATUSES.has(status);
 }
 
 /** Sorted unique USPS codes from active challenges (reported, banned, restricted, unknown). */

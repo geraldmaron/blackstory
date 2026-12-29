@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server';
 import { clientIpFrom } from '@/lib/web-security/client-ip';
 import { integritySatisfiesRateLimitGate } from '@/lib/request-integrity/server';
 import { createHash } from 'node:crypto';
-import { createQuarantinedSubmission } from '@repo/security';
+import { createQuarantinedSubmission, createSubmissionCampaignDetector } from '@repo/security';
 import { saveQuarantinedRecord } from '@/lib/public-data/corrections-store';
 import { requirePrivacyPepper } from '@/lib/web-security';
 import { REQUEST_SIZE_LIMITS } from '@/lib/web-security/constants';
@@ -23,6 +23,7 @@ export const runtime = 'nodejs';
 
 const requestIntegrityGuard = createSubmitLeadRequestIntegrityGuard();
 const rateLimitGuard = createSubmitLeadRateLimitGuard();
+const campaignDetector = createSubmissionCampaignDetector();
 
 function jsonError(status: number, error: string, extra?: Record<string, unknown>): Response {
   return NextResponse.json({ error, ...extra }, { status });
@@ -79,11 +80,16 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const pepper = requirePrivacyPepper();
-    const result = createQuarantinedSubmission(validation.payload, {
-      receivedAtMs: Date.now(),
-      privacyPepper: pepper,
-      ...(clientIp ? { networkToken: networkTokenFor(clientIp, pepper) } : {}),
-    });
+    const result = createQuarantinedSubmission(
+      validation.payload,
+      {
+        receivedAtMs: Date.now(),
+        privacyPepper: pepper,
+        allowMissingSourceUrls: true,
+        ...(clientIp ? { networkToken: networkTokenFor(clientIp, pepper) } : {}),
+      },
+      campaignDetector,
+    );
 
     if (!result.accepted) {
       return jsonError(400, 'validation_failed', { issues: result.rejection.issues });

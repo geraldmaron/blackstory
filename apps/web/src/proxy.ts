@@ -97,9 +97,12 @@ function isUncacheableDiscoveryDocument(request: NextRequest): boolean {
 }
 
 function applyPublicDocumentCdnCache(request: NextRequest, response: NextResponse): NextResponse {
-  // Private token-gated story previews must never enter any shared or browser cache across any
-  // status class (200 document/RSC, 3xx redirect, or 4xx/5xx error).
-  if (isPrivateStoryPreviewPath(request.nextUrl.pathname)) {
+  // Private token-gated story previews and correction receipts must never enter any shared or
+  // browser cache across any status class (200 document/RSC, 3xx redirect, or 4xx/5xx error).
+  if (
+    isPrivateStoryPreviewPath(request.nextUrl.pathname) ||
+    request.nextUrl.pathname.startsWith('/corrections/status')
+  ) {
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('Vercel-CDN-Cache-Control', 'no-store');
     return response;
@@ -270,10 +273,18 @@ const SECURITY_NORMALIZED_EXACT = new Set([
   '/records',
   '/atlas/catalog',
   '/atlas/lights',
+  '/atlas/photos',
+  '/door/photos',
   '/sitemap.xml',
+  '/robots.txt',
+  '/ai.txt',
+  '/.well-known/mcp.json',
+  '/errata/feed.json',
+  '/errata/feed.xml',
   '/data',
   '/books',
   '/lives',
+  '/lives/explorer',
   '/presidents',
   '/sources',
   '/law',

@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCopy, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { postJsonWithRequestIntegrity } from '../../lib/request-integrity/client';
 
 void React;
 
@@ -56,22 +57,18 @@ export function ContactMessageForm() {
     const trimmed = message.trim();
     if (trimmed.length < 10) {
       setStatus('error');
-      setErrorText('Please write at least 10 characters so we know how to help.');
+      setErrorText('Please write at least 10 characters so the message has enough detail.');
       return;
     }
 
     setStatus('submitting');
     setErrorText('');
     try {
-      const res = await fetch('/support/api', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic,
-          name: name.trim() || undefined,
-          replyEmail: replyEmail.trim() || undefined,
-          message: trimmed,
-        }),
+      const res = await postJsonWithRequestIntegrity('/support/api', {
+        topic,
+        name: name.trim() || undefined,
+        replyEmail: replyEmail.trim() || undefined,
+        message: trimmed,
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { detail?: string; error?: string };

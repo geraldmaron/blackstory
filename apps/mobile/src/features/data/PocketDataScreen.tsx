@@ -223,14 +223,16 @@ function buildObservedHbcuPayload(): HbcuObservedLedgerPayload {
     (row) =>
       row.streamClass === 'emergency_onetime' || row.streamClass === 'debt_discharge_or_capital',
   ).map((row) => ({
-    id: `${row.fiscalYear}-${row.programCode}`,
+    id: `${row.fiscalYear}-${row.programCode}-${row.enactedBySlug}`,
     fiscalYear: row.fiscalYear,
     label:
       row.programCode === 'ed_hbcu_capital_financing_discharge'
         ? 'FY 2021 HBCU Capital Financing debt discharge'
         : row.fiscalYear === 2020
           ? 'FY 2020 CARES Act HEERF I (84.425J)'
-          : 'FY 2021 American Rescue Plan HEERF III (84.425J)',
+          : row.enactedBySlug === 'donald-trump'
+            ? 'FY 2021 CRRSAA HEERF II (84.425J)'
+            : 'FY 2021 American Rescue Plan HEERF III (84.425J)',
     constantFy2024Usd: row.constantFy2024Usd,
     shareNddPct: row.shareNonDefenseDiscretionaryPct,
     note: row.note,
@@ -350,10 +352,10 @@ function buildPocketCards(): {
       title: indicators.blackFarmOperators.title,
       heroValue: formatCount(latestFarms?.values.black ?? 41_807),
       heroCompare: 'Black-alone producers in 2022 (peaked at 925,708 operators in 1920)',
-      badge: '14.4% to 1.2%',
+      badge: '14.4% to 1.0% (1997)',
       caption: indicators.blackFarmOperators.caption,
       sources: indicators.blackFarmOperators.sources,
-      citeCopy: `Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), fell to 18,451 in 1997 (1.0%), and stood at 41,807 Black-alone producers (1.2%) in 2022. Source: USDA Census of Agriculture, via BlackStory.`,
+      citeCopy: `Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), fell to 18,451 in 1997 (1.0%), and under expanded multi-producer counting stood at 41,807 Black-alone producers (46,738 alone or in combination, operating 32,653 farms or 1.7%) in 2022. Source: USDA Census of Agriculture, via BlackStory.`,
       kind: 'single',
       grouped: indicators.blackFarmOperators,
     },
@@ -366,7 +368,7 @@ function buildPocketCards(): {
       period: '1900 to 2025',
       title: indicators.nationalHomeownership.title,
       heroValue: `${latestHome?.values.black ?? 44.7}%`,
-      heroCompare: `vs. ${latestHome?.values.white_nh ?? 74.3}% White non-Hispanic (wider gap than 1960)`,
+      heroCompare: `vs. ${latestHome?.values.white_nh ?? 74.3}% White non-Hispanic (2025 CPS/HVS)`,
       badge: '29.6 pt gap',
       caption: indicators.nationalHomeownership.caption,
       sources: indicators.nationalHomeownership.sources,
@@ -473,7 +475,7 @@ function buildPocketCards(): {
       badge: '2012: 66.2%',
       caption: indicators.presidentialTurnout.caption,
       sources: indicators.presidentialTurnout.sources,
-      citeCopy: `Black presidential election turnout reached 66.2% in 2012 (exceeding White non-Hispanic 64.1%) and stood at 59.6% in 2024. Source: U.S. Census Bureau CPS Table A-1, via BlackStory.`,
+      citeCopy: `Black presidential election turnout reached 66.2% in 2012 (exceeding White non-Hispanic 64.1%) and stood at 59.6% in 2024. Source: U.S. Census Bureau CPS Table A-1 (1980 to 2020) & Nov. 2024 Table 4b, via BlackStory.`,
       kind: 'grouped',
       grouped: indicators.presidentialTurnout,
     },
@@ -533,7 +535,7 @@ function buildPocketCards(): {
       period: '21 U.S.C. 841 · v5 EXHIBIT',
       title: cs.title,
       heroValue: `${cs2023?.stateShareOfBlackPrisonersPct.toFixed(1) ?? '88.1'}% state`,
-      heroCompare: `${formatCount(cs2023?.stateBlack ?? 426_601)} Black prisoners in state custody vs. ${formatCount(cs2023?.federalBlack ?? 57_542)} federal (2023)`,
+      heroCompare: `${formatCount(cs2023?.stateBlack ?? 426_601)} Black prisoners under state prison jurisdiction vs. ${formatCount(cs2023?.federalBlack ?? 57_542)} federal (2023)`,
       badge: '100:1 to 18:1',
       caption: cs.framingNote,
       sources: cs.citations,
@@ -553,7 +555,7 @@ function buildPocketCards(): {
       period: `${indicators.imprisonmentComparison.referencePeriod} BJS`,
       title: indicators.imprisonmentComparison.title,
       heroValue: '1,218',
-      heroCompare: 'per 100k Black adults (>1 in 85) vs. 231 White adults (1 in 433)',
+      heroCompare: 'per 100k Black adults (about 1 in 82) vs. 231 White adults (1 in 433)',
       badge: `${indicators.imprisonmentComparison.ratioValue}x ratio`,
       caption: indicators.imprisonmentComparison.caption,
       sources: indicators.imprisonmentComparison.sources,
@@ -582,14 +584,14 @@ function buildPocketCards(): {
       id: indicators.maternalMortality.id,
       topic: 'Health',
       icon: 'health',
-      period: '2018 to 2023',
+      period: '2018 to 2024',
       title: indicators.maternalMortality.title,
-      heroValue: `${latestMaternal?.values.black ?? 50.3}`,
-      heroCompare: `deaths per 100k live births in 2023 vs. ${latestMaternal?.values.white_nh ?? 14.5} White non-Hispanic (peaked at 69.9 in 2021)`,
-      badge: '3.5x rate',
+      heroValue: `${latestMaternal?.values.black ?? 44.8}`,
+      heroCompare: `deaths per 100k live births in 2024 vs. ${latestMaternal?.values.white_nh ?? 14.2} White non-Hispanic (peaked at 69.9 in 2021)`,
+      badge: '3.2x rate',
       caption: indicators.maternalMortality.caption,
       sources: indicators.maternalMortality.sources,
-      citeCopy: `U.S. maternal mortality (2023 CDC/NCHS): 50.3 deaths per 100,000 live births for Black non-Hispanic mothers vs. 14.5 for White non-Hispanic mothers (3.5x rate). Source: CDC NCHS Health E-Stats, via BlackStory.`,
+      citeCopy: `U.S. maternal mortality (2024 CDC/NCHS): 44.8 deaths per 100,000 live births for Black non-Hispanic mothers vs. 14.2 for White non-Hispanic mothers (3.2x rate). Source: CDC NCHS Health E-Stats, via BlackStory.`,
       kind: 'grouped',
       grouped: indicators.maternalMortality,
     },
@@ -662,11 +664,11 @@ function buildPocketCards(): {
       period: '1972 to 2025',
       title: indicators.unemploymentRates.title,
       heroValue: `${latestUnemp?.values.black ?? 6.9}%`,
-      heroCompare: `vs. ${latestUnemp?.values.white ?? 3.73}% White (2025 avg; ~2x across cycles)`,
+      heroCompare: `vs. ${latestUnemp?.values.white ?? 3.8}% White (2025 BLS annual avg; ~2x across cycles)`,
       badge: 'BLS CPS',
       caption: indicators.unemploymentRates.caption,
       sources: indicators.unemploymentRates.sources,
-      citeCopy: `Black annual unemployment averaged 6.9% in 2025 (down from 15.1% in 1985), vs. 3.73% White. Source: Bureau of Labor Statistics CPS, via BlackStory.`,
+      citeCopy: `Black annual unemployment averaged 6.9% in 2025 (down from 15.1% in 1985), vs. 3.8% White. Source: Bureau of Labor Statistics CPS (LNU04000006 / LNU04000003 M13), via BlackStory.`,
       kind: 'grouped',
       grouped: indicators.unemploymentRates,
     },
@@ -1013,7 +1015,7 @@ function HbcuObservedLedgerVisual({
               >
                 {row.edBaselineRealUsd !== undefined
                   ? formatUsdCompact(row.edBaselineRealUsd)
-                  : 'Phase 2'}
+                  : 'Not compiled'}
               </Text>
             </View>
           ))}
@@ -1362,7 +1364,7 @@ function CardVisual({
             <View style={styles.barGroup}>
               <View style={styles.barLabelRow}>
                 <Text variant="caption" style={styles.labelShrink}>
-                  State prisons (Black custody, {latestCustody.year})
+                  State prisons (under state prison jurisdiction, {latestCustody.year})
                 </Text>
                 <Text variant="meta" colorRole="accent" style={styles.tabular}>
                   {formatCount(latestCustody.stateBlack)} (

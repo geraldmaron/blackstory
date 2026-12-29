@@ -3,6 +3,7 @@
  * fields stripped before anything is emitted to HTML head tags or link unfurlers.
  */
 import type { Metadata } from 'next';
+import { brandOpenGraph, PRODUCT_NAME } from '@repo/config';
 import { sanitizePublicProseText } from '@repo/domain/editorial';
 import { isNoIndexPath } from '../nav/destination-registry';
 import {
@@ -18,6 +19,7 @@ export type EntityMetadataSource = {
   readonly summary?: string;
   readonly kind?: string;
   readonly imageUrl?: string;
+  readonly imageRightsStatus?: 'public_domain' | 'licensed' | 'fair_use' | string;
   readonly confidenceScore?: number;
   readonly mapPin?: { readonly x: number; readonly y: number };
   readonly sensitivity?: {
@@ -82,13 +84,17 @@ export function buildEntityPageMetadata(source: EntityMetadataSource): Metadata 
     safe.summary !== undefined ? sanitizePublicProseText(safe.summary) : undefined,
     `Published ${safe.kind ?? 'record'} in the BlackStory public catalog.`,
   );
+  // Only forward an entity photo to social link previews when rights are cleared as public domain;
+  // licensed or fair-use archival media fall back to the default BlackStory brand OG card.
+  const canForwardEntityImage =
+    typeof safe.imageUrl === 'string' &&
+    safe.imageUrl.length > 0 &&
+    safe.imageRightsStatus === 'public_domain';
   const preview = buildPublicMetadataPreview({
     title,
     description,
     canonicalPath: `/entity/${source.id}`,
-    ...(typeof safe.imageUrl === 'string' && safe.imageUrl.length > 0
-      ? { imageUrl: safe.imageUrl }
-      : {}),
+    ...(canForwardEntityImage ? { imageUrl: safe.imageUrl! } : {}),
   });
   return toNextMetadata(preview);
 }
@@ -103,13 +109,12 @@ export function buildPublicMetadataPreview(input: MetadataPreviewInput): PublicM
     'Place-connected Black history research with published claims, provenance, and confidence.',
   );
   const canonicalPath = input.canonicalPath;
+  const resolvedImageUrl = input.imageUrl ?? brandOpenGraph('dark');
   const openGraph: PublicMetadataPreview['openGraph'] = {
     title,
     description,
     ...(canonicalPath !== undefined ? { url: absoluteUrl(canonicalPath) } : {}),
-    ...(input.imageUrl !== undefined
-      ? { images: Object.freeze([{ url: absoluteUrl(input.imageUrl) }]) }
-      : {}),
+    images: Object.freeze([{ url: absoluteUrl(resolvedImageUrl) }]),
   };
   // `follow` stays true even when noindexed (SP-19). A noindexed page is still part of the link
   // graph — /design-system links the room kit, and telling a crawler to drop those links as well
@@ -130,14 +135,22 @@ export function buildPublicMetadataPreview(input: MetadataPreviewInput): PublicM
 }
 
 function toNextMetadata(preview: PublicMetadataPreview): Metadata {
+  const images = preview.openGraph?.images ? [...preview.openGraph.images] : undefined;
   const metadata: Metadata = {
     title: preview.title,
     description: preview.description,
     openGraph: {
+      siteName: PRODUCT_NAME,
       title: preview.openGraph?.title,
       description: preview.openGraph?.description,
       ...(preview.openGraph?.url !== undefined ? { url: preview.openGraph.url } : {}),
-      ...(preview.openGraph?.images !== undefined ? { images: [...preview.openGraph.images] } : {}),
+      ...(images !== undefined ? { images } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: preview.openGraph?.title ?? preview.title,
+      description: preview.openGraph?.description ?? preview.description,
+      ...(images !== undefined ? { images: images.map((img) => img.url) } : {}),
     },
     robots: preview.robots,
   };

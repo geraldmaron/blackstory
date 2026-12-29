@@ -15,6 +15,8 @@ export function clientIpFrom(request: Request): string | undefined {
     const viaCloudflare = request.headers.get('cf-connecting-ip')?.trim();
     if (viaCloudflare) return viaCloudflare;
   }
+  const viaVercel = request.headers.get('x-vercel-forwarded-for')?.split(',').at(-1)?.trim();
+  if (viaVercel) return viaVercel;
   const first = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return first || undefined;
 }

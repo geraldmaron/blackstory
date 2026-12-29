@@ -17,6 +17,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import type { PresidentialContextEntry } from '../../lib/presidents/presidential-context';
 import {
+  assessmentSources,
   SCORE_LABELS,
   formatSignedScore,
   selectScoreView,
@@ -255,19 +256,22 @@ export function PresidentInspectorDrawer({
                     <strong>{a.act}</strong> · {a.year} · {a.role}
                   </p>
                   <p className="bs-pres-drawer__note">{a.note}</p>
-                  <a
-                    href={a.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bs-pres-drawer__src"
-                  >
-                    <span>{a.sourceLabel}</span>
-                    <FontAwesomeIcon
-                      icon={faArrowUpRightFromSquare}
-                      className="bs-ico"
-                      aria-hidden="true"
-                    />
-                  </a>
+                  {assessmentSources(a).map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bs-pres-drawer__src"
+                    >
+                      <span>{src.label}</span>
+                      <FontAwesomeIcon
+                        icon={faArrowUpRightFromSquare}
+                        className="bs-ico"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ))}
                 </li>
               );
             })}

@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const body = buildErrataJsonFeed(entries, feedUrl);
   return Response.json(body, {
     headers: {
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600',
       'Content-Type': 'application/feed+json; charset=utf-8',
     },
   });

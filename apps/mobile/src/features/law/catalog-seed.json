@@ -400,11 +400,11 @@
       "kind": "federal-statute",
       "lawStatus": "amended",
       "jurisdictionId": "us",
-      "topics": ["employment", "education", "housing"],
+      "topics": ["employment", "education"],
       "citation": "Pub. L. 88-352, 78 Stat. 241 (July 2, 1964)",
-      "sourceUrl": "https://api.congress.gov/v3/law/88/pub/352",
-      "officialUrl": "https://api.congress.gov/v3/law/88/pub/352",
-      "archivedCaptureUrl": "https://web.archive.org/web/20260803000000/https://api.congress.gov/v3/law/88/pub/352",
+      "sourceUrl": "https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf",
+      "officialUrl": "https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf",
+      "archivedCaptureUrl": "https://web.archive.org/web/20260803000000/https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf",
       "retrievedAt": "2026-08-03T00:00:00.000Z",
       "licenseTag": "public-domain",
       "factId": "BB-F-000010",
@@ -434,19 +434,19 @@
             "agencyUrl": "https://www.eeoc.gov/filing-charge-discrimination"
           },
           {
-            "label": "Report housing discrimination to HUD (Fair Housing Act)",
-            "agencyUrl": "https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint"
+            "label": "Report a civil rights violation (DOJ Civil Rights Division)",
+            "agencyUrl": "https://civilrights.justice.gov/"
           }
         ],
         "primarySources": [
           {
-            "label": "Congress.gov - Pub. L. 88-352",
-            "url": "https://api.congress.gov/v3/law/88/pub/352",
+            "label": "Statutes at Large - 78 Stat. 241 (GovInfo)",
+            "url": "https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf",
             "licenseTag": "public-domain"
           },
           {
-            "label": "Statutes at Large - 78 Stat. 241 (GovInfo)",
-            "url": "https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf",
+            "label": "National Archives - Civil Rights Act (1964)",
+            "url": "https://www.archives.gov/milestone-documents/civil-rights-act",
             "licenseTag": "public-domain"
           }
         ],
@@ -924,9 +924,9 @@
       "jurisdictionId": "us",
       "topics": ["voting", "constitutional"],
       "citation": "Pub. L. 89-110, 79 Stat. 437 (Aug. 6, 1965)",
-      "sourceUrl": "https://api.congress.gov/v3/law/89/pub/110",
-      "officialUrl": "https://api.congress.gov/v3/law/89/pub/110",
-      "archivedCaptureUrl": "https://web.archive.org/web/20260803000000/https://api.congress.gov/v3/law/89/pub/110",
+      "sourceUrl": "https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf",
+      "officialUrl": "https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf",
+      "archivedCaptureUrl": "https://web.archive.org/web/20260803000000/https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf",
       "retrievedAt": "2026-08-03T00:00:00.000Z",
       "licenseTag": "public-domain",
       "factId": "BB-F-000011",
@@ -961,13 +961,13 @@
         ],
         "primarySources": [
           {
-            "label": "Congress.gov - Pub. L. 89-110",
-            "url": "https://api.congress.gov/v3/law/89/pub/110",
+            "label": "Statutes at Large - 79 Stat. 437 (GovInfo)",
+            "url": "https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf",
             "licenseTag": "public-domain"
           },
           {
-            "label": "Statutes at Large - 79 Stat. 437 (GovInfo)",
-            "url": "https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf",
+            "label": "National Archives - Voting Rights Act (1965)",
+            "url": "https://www.archives.gov/milestone-documents/voting-rights-act",
             "licenseTag": "public-domain"
           }
         ],

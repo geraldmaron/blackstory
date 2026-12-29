@@ -23,6 +23,11 @@ const globalSecurityHeaders = securityHeadersForNextConfig();
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Public images use <img> directly; disabling Next Image Optimization eliminates /_next/image
+  // transformation compute and spend-cap abuse across all assets.
+  images: {
+    unoptimized: true,
+  },
   // Isolate validation builds from the running local editor and its recovery state.
   distDir: process.env.APP_NEXT_DIST_DIR ?? '.next',
   // Allow local verification via 127.0.0.1 as well as localhost.

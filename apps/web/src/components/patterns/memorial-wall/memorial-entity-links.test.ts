@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MEMORIAL_ENTITY_LINKS, matchMemorialNamesToEntities } from './memorial-entity-links';
+import {
+  BLOCKED_MEMORIAL_ENTITY_IDS,
+  MEMORIAL_ENTITY_LINKS,
+  matchMemorialNamesToEntities,
+} from './memorial-entity-links';
 import { MEMORIAL_ENTRIES } from './memorial-names';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -54,31 +58,54 @@ test('blank display names are never matchable', () => {
   assert.equal(matches.size, 0);
 });
 
-test('MEMORIAL_ENTITY_LINKS matches all 62 linked names in the mobile seed and valid memorial entries', () => {
+test('MEMORIAL_ENTITY_LINKS matches all 54 unique linked composite IDs in the mobile seed', () => {
   const seedPath = resolve(here, '../../../../../mobile/src/features/memorial/catalog-seed.json');
   const seed = JSON.parse(readFileSync(seedPath, 'utf8')) as {
-    readonly names: readonly { readonly name: string; readonly entityId?: string }[];
+    readonly names: readonly { readonly id: string; readonly entityId?: string }[];
   };
   const seedLinks: Record<string, string> = {};
   for (const row of seed.names) {
     if (row.entityId) {
-      seedLinks[row.name] = row.entityId;
+      seedLinks[row.id] = row.entityId;
     }
   }
 
-  assert.equal(Object.keys(MEMORIAL_ENTITY_LINKS).length, 62);
+  const entityIds = Object.values(MEMORIAL_ENTITY_LINKS);
+  assert.equal(Object.keys(MEMORIAL_ENTITY_LINKS).length, 54);
+  assert.equal(
+    new Set(entityIds).size,
+    54,
+    'every linked memorial row must have a unique entityId',
+  );
   assert.deepEqual(MEMORIAL_ENTITY_LINKS, seedLinks);
 
-  const entryCounts = new Map<string, number>();
-  for (const entry of MEMORIAL_ENTRIES) {
-    entryCounts.set(entry.name, (entryCounts.get(entry.name) ?? 0) + 1);
-  }
-  for (const name of Object.keys(MEMORIAL_ENTITY_LINKS)) {
-    assert.equal(entryCounts.get(name), 1, `linked name must match exactly one entry: ${name}`);
+  const entryIds = new Set(MEMORIAL_ENTRIES.map((entry) => entry.id));
+  for (const [id, entityId] of Object.entries(MEMORIAL_ENTITY_LINKS)) {
+    assert.ok(entryIds.has(id), `linked composite id must exist in MEMORIAL_ENTRIES: ${id}`);
+    assert.equal(
+      BLOCKED_MEMORIAL_ENTITY_IDS.has(entityId),
+      false,
+      `blocked homonym entityId must never be linked: ${entityId}`,
+    );
   }
 
   // Namesake protections stay pinned to the documented victims.
-  assert.equal(MEMORIAL_ENTITY_LINKS['Charles Brown'], 'ent_charles_brown_1957_001');
-  assert.equal(MEMORIAL_ENTITY_LINKS['Robert Johnson'], 'ent_robert_johnson_1934_001');
-  assert.equal(MEMORIAL_ENTITY_LINKS['Trayvon Martin'], 'ent_trayvon_martin_001');
+  assert.equal(
+    MEMORIAL_ENTITY_LINKS['charles brown|1957|benton, mississippi'],
+    'ent_charles_brown_1957_001',
+  );
+  assert.equal(
+    MEMORIAL_ENTITY_LINKS['robert johnson|1934|tampa, florida'],
+    'ent_robert_johnson_1934_001',
+  );
+  assert.equal(
+    MEMORIAL_ENTITY_LINKS['trayvon martin|2012|sanford, florida'],
+    'ent_trayvon_martin_001',
+  );
+  // Confirm blocked homonyms cannot match even on exact displayName.
+  const blocked = matchMemorialNamesToEntities(
+    ['James West'],
+    [{ id: 'ent_james_west_001', displayName: 'James West' }],
+  );
+  assert.equal(blocked.size, 0);
 });

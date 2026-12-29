@@ -5,6 +5,7 @@
  * Collections (Presidents, Law, Banned books, 3D Exhibits), the quiet National Memorial (P-01),
  * Saved bookmarks, Appearance toggle, Trust & participation, and Policy one tap away.
  */
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
@@ -13,6 +14,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReaderLibrary } from '@/features/saved';
 import { triggerLightImpact, triggerSelectionHaptic } from '@/lib/haptics';
 import { openInAppWeb } from '@/lib/in-app-browser';
+import {
+  clearSavedLocationData,
+  hydrateAutoLocatePreference,
+  setAutoLocateEnabled,
+  useSpatialState,
+} from '@/lib/spatial';
 import {
   EXTERNAL_LINK_HINT,
   MIN_TOUCH_TARGET,
@@ -62,6 +69,12 @@ export default function UtilitySheetScreen() {
   const isTablet = widthClass !== 'compact';
   const { saved, recent } = useReaderLibrary();
   const { preference, setPreference } = useThemePreference();
+  const spatial = useSpatialState();
+  const [locationCleared, setLocationCleared] = useState(false);
+
+  useEffect(() => {
+    void hydrateAutoLocatePreference();
+  }, []);
   const {
     scale: textScale,
     percentLabel,
@@ -76,7 +89,7 @@ export default function UtilitySheetScreen() {
     {
       id: 'presidents',
       title: 'Presidents',
-      subtitle: 'Every president, in order, with primary sources',
+      subtitle: 'Every U.S. president, newest to oldest, with primary sources',
       icon: 'institution',
       onPress: () => navigateFromSheet('/presidents'),
     },
@@ -96,8 +109,8 @@ export default function UtilitySheetScreen() {
     },
     {
       id: 'exhibits',
-      title: '3D Exhibits',
-      subtitle: 'Interactive patent models and spatial plates',
+      title: 'Patent Exhibits',
+      subtitle: 'Animated patent reconstructions and step plates',
       icon: 'artifact',
       onPress: () => navigateFromSheet('/exhibits'),
     },
@@ -161,14 +174,25 @@ export default function UtilitySheetScreen() {
       onPress: () => navigateFromSheet('/corrections/submit'),
     },
     {
-      id: 'web-archive',
-      title: 'Full web archive',
-      subtitle: 'Open blackstory.app for Source library and web tools',
+      id: 'web-lives',
+      title: 'Lives Across the Decades',
+      subtitle: 'Decade-by-decade census & agency portrait on blackstory.app',
+      icon: 'data',
+      external: true,
+      onPress: () => {
+        triggerSelectionHaptic();
+        void openInAppWeb('https://blackstory.app/lives');
+      },
+    },
+    {
+      id: 'web-sources',
+      title: 'Source library',
+      subtitle: 'Browse cited archives and reference works on blackstory.app',
       icon: 'source',
       external: true,
       onPress: () => {
         triggerSelectionHaptic();
-        void openInAppWeb('https://blackstory.app/archive');
+        void openInAppWeb('https://blackstory.app/sources');
       },
     },
   ];
@@ -468,6 +492,62 @@ export default function UtilitySheetScreen() {
                 Also works with ⌘+, ⌘−, and ⌘0 on hardware keyboards
               </Text>
             </View>
+          </View>
+        </View>
+
+        {/* Location preference & one-tap clear */}
+        <View style={styles.section} testID="utility-location-section">
+          <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
+            LOCATION · OPT-IN ONLY
+          </Text>
+          <View
+            style={[
+              styles.card,
+              styles.appearanceCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Segmented
+              options={[
+                { id: 'ask', label: 'Ask every time' },
+                { id: 'auto', label: 'Remember on launch' },
+              ]}
+              value={spatial.autoLocateEnabled ? 'auto' : 'ask'}
+              onChange={(next) => {
+                triggerSelectionHaptic();
+                setLocationCleared(false);
+                void setAutoLocateEnabled(next === 'auto');
+              }}
+              accessibilityLabel="Location lookup on launch"
+              testID="utility-location-segmented"
+            />
+            <Text variant="caption" colorRole="inkMuted">
+              Default is Ask every time. Coordinates stay on this device; place names use your
+              phone’s geocoder.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear location and recent searches"
+              testID="utility-clear-location-button"
+              onPress={() => {
+                triggerLightImpact();
+                void clearSavedLocationData().then(() => setLocationCleared(true));
+              }}
+              style={({ pressed }) => [
+                styles.textScaleResetBtn,
+                {
+                  minHeight: MIN_TOUCH_TARGET,
+                  backgroundColor: pressed ? theme.surfacePressed : theme.surfaceSunken,
+                  borderColor: theme.borderControl,
+                },
+              ]}
+            >
+              <Text variant="caption" colorRole="accent">
+                {locationCleared
+                  ? 'Location preference and recent searches cleared'
+                  : 'Clear location & recent searches'}
+              </Text>
+            </Pressable>
           </View>
         </View>
 

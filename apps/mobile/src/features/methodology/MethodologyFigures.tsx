@@ -5,17 +5,23 @@
  * `ExhibitFrame` (`kind="figure"`) so both sighted readers and screen-reader users get the full
  * rule without relying on embedded diagram text alone.
  */
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ExhibitFrame,
+  ExhibitLightbox,
   Image,
   LedgerSectionLabel,
+  MIN_TOUCH_TARGET,
   Text,
   layoutWidthBreakpoints,
   radius,
   space,
   useThemeColors,
+  type ExhibitLightboxItem,
 } from '@/ui';
+import { triggerLightImpact } from '@/lib/haptics';
 import { PrecisionPlate, type PrecisionMark } from '@/features/map/PrecisionPlate';
 
 const HERO_PLATE_ASPECT_RATIO = 960 / 420;
@@ -27,6 +33,115 @@ const METHODOLOGY_PLATES = {
   corrobEcho: require('../../../assets/exhibits/methodology/corrob-echo.webp'),
   catalogSurfaces: require('../../../assets/exhibits/methodology/catalog-surfaces.webp'),
 } as const;
+
+const METHODOLOGY_LIGHTBOX_ITEMS: readonly ExhibitLightboxItem[] = [
+  {
+    id: 'verification-gates',
+    source: METHODOLOGY_PLATES.verificationGates,
+    alt: 'Diagram showing five sequential verification gates from source check through dignity check before publication.',
+    title: 'Five verification gates',
+    kicker: 'METHODOLOGY DIAGRAM',
+    caption:
+      'Every candidate record passes five checks in order before release: Source, Identity, Precision, Corroboration, and Dignity.',
+    aspectRatio: HERO_PLATE_ASPECT_RATIO,
+  },
+  {
+    id: 'corrob-independent',
+    source: METHODOLOGY_PLATES.corrobIndependent,
+    alt: 'Diagram showing two independent archives converging to corroborate one record.',
+    title: 'Two independent archives count',
+    kicker: 'METHODOLOGY DIAGRAM',
+    caption:
+      'Separate archives, public agencies, courts, or historical societies that could have disagreed count as two independent sources.',
+    aspectRatio: CORROB_PLATE_ASPECT_RATIO,
+  },
+  {
+    id: 'corrob-echo',
+    source: METHODOLOGY_PLATES.corrobEcho,
+    alt: 'Diagram showing two pages copying the same Wikipedia entry collapsing into one source lineage.',
+    title: 'Copies of one source count as one',
+    kicker: 'METHODOLOGY DIAGRAM',
+    caption:
+      'Two pages copying the same Wikipedia entry, mirror directory, or syndicated reprint share one lineage and count as a single lead.',
+    aspectRatio: CORROB_PLATE_ASPECT_RATIO,
+  },
+  {
+    id: 'catalog-surfaces',
+    source: METHODOLOGY_PLATES.catalogSurfaces,
+    alt: 'Diagram showing one immutable released catalog feeding the Map, List, and Record pages.',
+    title: 'One released catalog, three ways in',
+    kicker: 'METHODOLOGY DIAGRAM',
+    caption:
+      'Map, List, and Record pages read one immutable snapshot, so counts, labels, and citations agree everywhere in the app.',
+    aspectRatio: HERO_PLATE_ASPECT_RATIO,
+  },
+];
+
+function InspectablePlate({
+  plateIndex,
+  onInspect,
+  source,
+  alt,
+  aspectRatio,
+  fallbackShape = 'book',
+  testID,
+}: {
+  readonly plateIndex: number;
+  readonly onInspect?: ((index: number) => void) | undefined;
+  readonly source: number;
+  readonly alt: string;
+  readonly aspectRatio: number;
+  readonly fallbackShape?: 'book' | 'arch';
+  readonly testID?: string;
+}) {
+  const theme = useThemeColors();
+  const [localOpen, setLocalOpen] = useState(false);
+
+  const open = () => {
+    triggerLightImpact();
+    if (onInspect) onInspect(plateIndex);
+    else setLocalOpen(true);
+  };
+
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Inspect ${METHODOLOGY_LIGHTBOX_ITEMS[plateIndex]?.title ?? 'diagram'} in full screen`}
+        accessibilityHint="Opens full-screen zoomable view"
+        onPress={open}
+        testID={testID}
+      >
+        <Image
+          source={source}
+          alt={alt}
+          aspectRatio={aspectRatio}
+          contentFit="contain"
+          fallback={{ shape: fallbackShape, kindLabel: 'Diagram' }}
+        />
+        <View
+          style={[
+            styles.inspectHintBar,
+            { backgroundColor: theme.surfaceSunken, borderTopColor: theme.border },
+          ]}
+        >
+          <Ionicons name="expand-outline" size={14} color={theme.accent} />
+          <Text variant="meta" colorRole="accent" style={styles.inspectHintLabel}>
+            Tap to zoom · Full screen
+          </Text>
+        </View>
+      </Pressable>
+      {!onInspect && localOpen ? (
+        <ExhibitLightbox
+          visible
+          items={METHODOLOGY_LIGHTBOX_ITEMS}
+          index={plateIndex}
+          onClose={() => setLocalOpen(false)}
+        />
+      ) : null}
+    </View>
+  );
+}
 
 const VERIFICATION_GATES = [
   {
@@ -84,7 +199,11 @@ export const MAP_PRECISION_PRIVACY_NOTE =
   "These streets are fictional. The archive never maps a living person's private residence.";
 
 /** Figure 1: Five sequential verification gates every candidate must clear before publication. */
-export function VerificationGatesFigure() {
+export function VerificationGatesFigure({
+  onInspect,
+}: {
+  readonly onInspect?: ((index: number) => void) | undefined;
+} = {}) {
   const theme = useThemeColors();
 
   return (
@@ -96,12 +215,13 @@ export function VerificationGatesFigure() {
       </Text>
       <ExhibitFrame kind="figure" basis="Five verification gates" testID="methodology-figure-gates">
         <View style={styles.diagramBody}>
-          <Image
+          <InspectablePlate
+            plateIndex={0}
+            onInspect={onInspect}
             source={METHODOLOGY_PLATES.verificationGates}
             alt="Diagram showing five sequential verification gates from source check through dignity check before publication."
             aspectRatio={HERO_PLATE_ASPECT_RATIO}
-            contentFit="contain"
-            fallback={{ shape: 'book', kindLabel: 'Diagram' }}
+            testID="methodology-plate-gates-pressable"
           />
           <View style={styles.list}>
             {VERIFICATION_GATES.map((gate, index) => (
@@ -136,7 +256,11 @@ export function VerificationGatesFigure() {
 }
 
 /** Figure 2: Side-by-side (wide) or stacked (phone) comparison of independent archives vs echo. */
-export function CorroborationFigure() {
+export function CorroborationFigure({
+  onInspect,
+}: {
+  readonly onInspect?: ((index: number) => void) | undefined;
+} = {}) {
   const theme = useThemeColors();
   const { width } = useWindowDimensions();
   const sideBySide = width >= layoutWidthBreakpoints.medium;
@@ -162,12 +286,13 @@ export function CorroborationFigure() {
             ]}
             testID="methodology-corrob-independent"
           >
-            <Image
+            <InspectablePlate
+              plateIndex={1}
+              onInspect={onInspect}
               source={METHODOLOGY_PLATES.corrobIndependent}
               alt="Diagram showing two independent archives converging to corroborate one record."
               aspectRatio={CORROB_PLATE_ASPECT_RATIO}
-              contentFit="contain"
-              fallback={{ shape: 'book', kindLabel: 'Diagram' }}
+              testID="methodology-plate-independent-pressable"
             />
             <Text variant="bodyEmphasis">Two independent archives count</Text>
             <Text variant="bodySmall" colorRole="inkMuted">
@@ -184,12 +309,13 @@ export function CorroborationFigure() {
             ]}
             testID="methodology-corrob-echo"
           >
-            <Image
+            <InspectablePlate
+              plateIndex={2}
+              onInspect={onInspect}
               source={METHODOLOGY_PLATES.corrobEcho}
               alt="Diagram showing two pages copying the same Wikipedia entry collapsing into one source lineage."
               aspectRatio={CORROB_PLATE_ASPECT_RATIO}
-              contentFit="contain"
-              fallback={{ shape: 'book', kindLabel: 'Diagram' }}
+              testID="methodology-plate-echo-pressable"
             />
             <Text variant="bodyEmphasis">Copies of one source count as one</Text>
             <Text variant="bodySmall" colorRole="inkMuted">
@@ -204,7 +330,11 @@ export function CorroborationFigure() {
 }
 
 /** Figure 3: One released catalog snapshot serving Map, List, and Record pages together. */
-export function CatalogSurfacesFigure() {
+export function CatalogSurfacesFigure({
+  onInspect,
+}: {
+  readonly onInspect?: ((index: number) => void) | undefined;
+} = {}) {
   const theme = useThemeColors();
 
   return (
@@ -220,12 +350,14 @@ export function CatalogSurfacesFigure() {
         testID="methodology-figure-catalog"
       >
         <View style={styles.diagramBody}>
-          <Image
+          <InspectablePlate
+            plateIndex={3}
+            onInspect={onInspect}
             source={METHODOLOGY_PLATES.catalogSurfaces}
             alt="Diagram showing one immutable released catalog feeding the Map, List, and Record pages."
             aspectRatio={HERO_PLATE_ASPECT_RATIO}
-            contentFit="contain"
-            fallback={{ shape: 'arch', kindLabel: 'Diagram' }}
+            fallbackShape="arch"
+            testID="methodology-plate-catalog-pressable"
           />
           <View style={styles.list}>
             {CATALOG_SURFACES.map((surface, index) => (
@@ -288,12 +420,24 @@ export function MapPrecisionFigure() {
 
 /** All four visual Methodology figures rendered in reading order. */
 export function MethodologyFigures() {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   return (
     <View style={styles.stack} testID="methodology-figures">
-      <VerificationGatesFigure />
-      <CorroborationFigure />
-      <CatalogSurfacesFigure />
+      <VerificationGatesFigure onInspect={setLightboxIndex} />
+      <CorroborationFigure onInspect={setLightboxIndex} />
+      <CatalogSurfacesFigure onInspect={setLightboxIndex} />
       <MapPrecisionFigure />
+      {lightboxIndex !== null ? (
+        <ExhibitLightbox
+          visible
+          items={METHODOLOGY_LIGHTBOX_ITEMS}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          testID="methodology-exhibit-lightbox"
+        />
+      ) : null}
     </View>
   );
 }
@@ -345,5 +489,17 @@ const styles = StyleSheet.create({
   surfaceRow: {
     paddingVertical: space['2'],
     gap: space['1'],
+  },
+  inspectHintBar: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space['1'],
+  },
+  inspectHintLabel: {
+    fontWeight: '600',
   },
 });

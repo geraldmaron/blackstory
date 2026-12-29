@@ -1732,17 +1732,6 @@
       "locationPrecision": "institution"
     },
     {
-      "id": "clementa pinckney|2015|charleston, south carolina",
-      "name": "Clementa Pinckney",
-      "year": 2015,
-      "placeLabel": "Charleston, South Carolina",
-      "entityId": "ent_clementa_c_pinckney_001",
-      "locationLabel": "Emanuel AME Church (Mother Emanuel), 110 Calhoun Street, Charleston",
-      "lat": 32.7875,
-      "lng": -79.93305556,
-      "locationPrecision": "institution"
-    },
-    {
       "id": "cleo wright|1942|sikeston, missouri",
       "name": "Cleo Wright",
       "year": 1942,
@@ -1965,17 +1954,6 @@
       "locationPrecision": "institution"
     },
     {
-      "id": "cynthia hurd|2015|charleston, south carolina",
-      "name": "Cynthia Hurd",
-      "year": 2015,
-      "placeLabel": "Charleston, South Carolina",
-      "entityId": "ent_cynthia_graham_hurd_001",
-      "locationLabel": "Emanuel AME Church (Mother Emanuel), 110 Calhoun Street, Charleston",
-      "lat": 32.7875,
-      "lng": -79.93305556,
-      "locationPrecision": "institution"
-    },
-    {
       "id": "cynthia wesley|1963|birmingham, alabama",
       "name": "Cynthia Wesley",
       "year": 1963,
@@ -2152,17 +2130,6 @@
       "name": "Daniel Prude",
       "year": 2020,
       "placeLabel": "Rochester, New York"
-    },
-    {
-      "id": "daniel simmons|2015|charleston, south carolina",
-      "name": "Daniel Simmons",
-      "year": 2015,
-      "placeLabel": "Charleston, South Carolina",
-      "entityId": "ent_daniel_l_simmons_sr_001",
-      "locationLabel": "Emanuel AME Church (Mother Emanuel), 110 Calhoun Street, Charleston",
-      "lat": 32.7875,
-      "lng": -79.93305556,
-      "locationPrecision": "institution"
     },
     {
       "id": "daniel wolfe|2015|union, new jersey",
@@ -2457,17 +2424,7 @@
       "name": "Delano Herman Middleton",
       "year": 1968,
       "placeLabel": "Orangeburg, South Carolina",
-      "entityId": "gap_delano_middleton",
-      "locationLabel": "South Carolina State College campus",
-      "lat": 33.4952,
-      "lng": -80.8547,
-      "locationPrecision": "campus"
-    },
-    {
-      "id": "delano middleton|1968|orangeburg, south carolina",
-      "name": "Delano Middleton",
-      "year": 1968,
-      "placeLabel": "Orangeburg, South Carolina",
+      "alternateNote": "also recorded as Delano Middleton",
       "entityId": "gap_delano_middleton",
       "locationLabel": "South Carolina State College campus",
       "lat": 33.4952,
@@ -3451,17 +3408,6 @@
       "placeLabel": "Bakersfield, California"
     },
     {
-      "id": "ethel lance|2015|charleston, south carolina",
-      "name": "Ethel Lance",
-      "year": 2015,
-      "placeLabel": "Charleston, South Carolina",
-      "entityId": "ent_ethel_lee_lance_001",
-      "locationLabel": "Emanuel AME Church (Mother Emanuel), 110 Calhoun Street, Charleston",
-      "lat": 32.7875,
-      "lng": -79.93305556,
-      "locationPrecision": "institution"
-    },
-    {
       "id": "ethel lee lance|2015|charleston, south carolina",
       "name": "Ethel Lee Lance",
       "year": 2015,
@@ -3852,12 +3798,7 @@
       "id": "george carter|1901|paris, kentucky",
       "name": "George Carter",
       "year": 1901,
-      "placeLabel": "Paris, Kentucky",
-      "entityId": "ent_research_case_20260902_george-carter-usct-mount-vernon",
-      "locationLabel": "Mount Vernon, NY",
-      "lat": 40.89278,
-      "lng": -73.82583,
-      "locationPrecision": "site"
+      "placeLabel": "Paris, Kentucky"
     },
     {
       "id": "george floyd|2020|minneapolis, minnesota",
@@ -4116,12 +4057,7 @@
       "id": "gus roberson|1892|nashville, tennessee",
       "name": "Gus Roberson",
       "year": 1892,
-      "placeLabel": "Nashville, Tennessee",
-      "entityId": "lynching_gus_roberson_clarkesville_georgia",
-      "locationLabel": "Clarkesville, Georgia",
-      "lat": 34.61027778,
-      "lng": -83.52833333,
-      "locationPrecision": "city"
+      "placeLabel": "Nashville, Tennessee"
     },
     {
       "id": "guy jarreau jr|2010|vallejo, california",
@@ -4946,12 +4882,7 @@
       "id": "james west|1911|shelbyville, kentucky",
       "name": "James West",
       "year": 1911,
-      "placeLabel": "Shelbyville, Kentucky",
-      "entityId": "ent_james_west_001",
-      "locationLabel": "Johns Hopkins University, Baltimore, Maryland",
-      "lat": 39.33,
-      "lng": -76.62,
-      "locationPrecision": "city"
+      "placeLabel": "Shelbyville, Kentucky"
     },
     {
       "id": "james wilborn|2013|atlanta, georgia",

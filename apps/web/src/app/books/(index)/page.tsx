@@ -19,7 +19,7 @@ import {
 import { openLibraryCoverUrl } from '../books-cover';
 import { BookCoverImg } from '../BookCoverImg';
 import { isbnsKnownWithoutCovers } from '../books-cover-availability';
-import { BOOKS_PAGE_DESCRIPTION } from '../books-copy';
+import { BOOKS_COVER_CREDIT, BOOKS_INDEX_NOTE, BOOKS_PAGE_DESCRIPTION } from '../books-copy';
 
 void React;
 
@@ -79,15 +79,15 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           </p>
           <h1 className="bs-opener__title">Banned books</h1>
           <p className="bs-opener__lede">
-            Every title here is about Black life and was challenged in a school or public library in
-            a cited public report. Each book carries its district, school year, and source.
+            Every title here is about Black life and was challenged in a school or public library
+            where cited in public reports. Each book carries its district, school year, and source.
           </p>
           <div className="bs-opener__meta">
             <span>{view.totalAvailable.toLocaleString('en-US')} documented titles</span>
             <span>{view.stateCounts.length} states with cited challenges</span>
             {facts.topState ? (
               <span>
-                Most challenges: {facts.topState.name} ({facts.topState.count})
+                Most challenged titles: {facts.topState.name} ({facts.topState.count})
               </span>
             ) : null}
           </div>
@@ -111,6 +111,45 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                 </span>
               </div>
 
+              <form
+                action="/books"
+                method="get"
+                role="search"
+                aria-label="Search challenged books"
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}
+              >
+                {view.state !== 'all' ? (
+                  <input type="hidden" name="state" value={view.state} />
+                ) : null}
+                {view.sort !== 'title' ? (
+                  <input type="hidden" name="sort" value={view.sort} />
+                ) : null}
+                {view.dir !== 'asc' ? <input type="hidden" name="dir" value={view.dir} /> : null}
+                <label htmlFor="books-search-q" className="ds-visually-hidden">
+                  Search challenged books by title, author, or state
+                </label>
+                <input
+                  id="books-search-q"
+                  name="q"
+                  type="search"
+                  defaultValue={view.q}
+                  placeholder="Search title, author, or state"
+                  style={{
+                    flex: '1 1 220px',
+                    minHeight: 40,
+                    padding: '8px 12px',
+                    border: '1px solid var(--bs-folio-rule-strong)',
+                    background: 'var(--bs-folio-surface)',
+                    color: 'var(--bs-folio-text)',
+                    fontFamily: 'inherit',
+                    fontSize: 'var(--ds-text-body-sm)',
+                  }}
+                />
+                <button type="submit" className="bs-btn bs-btn--sm bs-btn--primary">
+                  Search
+                </button>
+              </form>
+
               <div className="bs-books-filter-rail">
                 <Link
                   href={buildBooksBrowseHref({ ...view, state: 'all' })}
@@ -119,7 +158,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                 >
                   All states
                 </Link>
-                {view.stateCounts.slice(0, 12).map((entry) => {
+                {view.stateCounts.map((entry) => {
                   const active = view.state === entry.code;
                   return (
                     <Link
@@ -193,6 +232,16 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
                   </Link>
                 ))}
               </div>
+              <p
+                style={{
+                  marginTop: 24,
+                  fontSize: 'var(--ds-text-caption)',
+                  color: 'var(--bs-folio-muted)',
+                  lineHeight: 1.55,
+                }}
+              >
+                {BOOKS_INDEX_NOTE} {BOOKS_COVER_CREDIT}
+              </p>
             </section>
           </div>
         </div>

@@ -140,11 +140,17 @@ export type PresidentialFiscalSummary = {
   readonly ncsesRows: readonly NcsesObligationRow[];
   readonly edRows: readonly EdTitleIiiRow[];
   readonly annualizedNcsesRealUsd?: number | undefined;
+  readonly annualizedNcsesExStimulusRealUsd?: number | undefined;
+  readonly ncsesExStimulusFyCount?: number | undefined;
   readonly avgNcsesShareNddPct?: number | undefined;
   readonly annualizedEdBaselineRealUsd?: number | undefined;
   readonly avgEdBaselineShareNddPct?: number | undefined;
   readonly isolatedEmergencyRealUsd: number;
   readonly isolatedDebtDischargeRealUsd: number;
+  /** One-time emergency relief enacted by this president but executed in the following term. */
+  readonly enactedSplitEmergencyRealUsd: number;
+  /** One-time debt discharge enacted by this president but executed in the following term. */
+  readonly enactedSplitDebtDischargeRealUsd: number;
 };
 
 export type ModernFiscalComparisonRow = {
@@ -153,11 +159,15 @@ export type ModernFiscalComparisonRow = {
   readonly span: string;
   readonly ncsesFyCount: number;
   readonly annualizedNcsesRealUsd: number;
+  readonly annualizedNcsesExStimulusRealUsd?: number | undefined;
+  readonly ncsesExStimulusFyCount?: number | undefined;
   readonly avgNcsesShareNddPct: number;
   readonly edBaselineFyCount: number;
   readonly annualizedEdBaselineRealUsd?: number | undefined;
   readonly isolatedEmergencyRealUsd: number;
   readonly isolatedDebtDischargeRealUsd: number;
+  readonly enactedSplitEmergencyRealUsd: number;
+  readonly enactedSplitDebtDischargeRealUsd: number;
   readonly attributionNote: string;
 };
 
@@ -180,7 +190,7 @@ export const NCSES_HBCU_OBLIGATIONS_2008_2024: readonly NcsesObligationRow[] = [
   },
   {
     fiscalYear: 2009,
-    enactedBySlug: 'george-w-bush',
+    enactedBySlug: 'barack-obama',
     executedBySlug: 'barack-obama',
     termIndex: 1,
     nominalUsd: 515_100_000,
@@ -276,7 +286,7 @@ export const NCSES_HBCU_OBLIGATIONS_2008_2024: readonly NcsesObligationRow[] = [
   },
   {
     fiscalYear: 2017,
-    enactedBySlug: 'barack-obama',
+    enactedBySlug: 'donald-trump',
     executedBySlug: 'donald-trump',
     termIndex: 1,
     nominalUsd: 307_892_000,
@@ -443,13 +453,13 @@ export const ED_HBCU_APPROPRIATIONS_2016_2024: readonly EdTitleIiiRow[] = [
     termIndex: 1,
     programCode: 'ed_title_iii_part_b_discretionary',
     streamClass: 'recurring_baseline',
-    nominalUsd: 244_694_000,
-    constantFy2024Usd: 296_782_564,
-    shareNonDefenseDiscretionaryPct: 0.0383,
+    nominalUsd: 279_624_000,
+    constantFy2024Usd: 339_148_187,
+    shareNonDefenseDiscretionaryPct: 0.0438,
     sourceLabel: 'U.S. Dept. of Education Budget Tables (84.031B)',
     sourceUrl:
       'https://www.ed.gov/about/ed-overview/annual-performance-reports/budget/budget-tables',
-    note: 'Enacted Title III Part B Sec. 323 discretionary appropriation.',
+    note: 'Enacted FY 2018 Consolidated Appropriations Act (P.L. 115-141) Title III Part B Sec. 323.',
   },
   {
     fiscalYear: 2018,
@@ -533,10 +543,10 @@ export const ED_HBCU_APPROPRIATIONS_2016_2024: readonly EdTitleIiiRow[] = [
     nominalUsd: 562_000_000,
     constantFy2024Usd: 660_790_313,
     shareNonDefenseDiscretionaryPct: 0.0615,
-    sourceLabel: 'CARES Act Sec. 18004(a)(2) HEERF I HBCU Allocation (84.425J)',
+    sourceLabel: 'CARES Act Sec. 18004(a)(2) HEERF I HBCU Set-Aside (84.425J)',
     sourceUrl:
       'https://www.ed.gov/grants-and-programs/grants-higher-education/higher-education-emergency-relief-fund-heerf',
-    note: 'One-time pandemic emergency relief isolated from recurring baseline.',
+    note: 'Sec. 18004(a)(2) 84.425J HBCU set-aside only (excludes general Sec. 18004(a)(1) formula grants); isolated from recurring baseline.',
   },
   {
     fiscalYear: 2021,
@@ -565,7 +575,21 @@ export const ED_HBCU_APPROPRIATIONS_2016_2024: readonly EdTitleIiiRow[] = [
     shareNonDefenseDiscretionaryPct: 0.0095,
     sourceLabel: 'FUTURE Act (P.L. 116-91) Permanent Mandatory HBCU Funding',
     sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-116publ91/html/PLAW-116publ91.htm',
-    note: 'Permanent mandatory HBCU stream.',
+    note: 'Pre-sequestration statutory permanent mandatory HBCU stream.',
+  },
+  {
+    fiscalYear: 2021,
+    enactedBySlug: 'donald-trump',
+    executedBySlug: 'joe-biden',
+    termIndex: 1,
+    programCode: 'ed_heerf_hbcu_84425j',
+    streamClass: 'emergency_onetime',
+    nominalUsd: 863_000_000,
+    constantFy2024Usd: 984_048_904,
+    shareNonDefenseDiscretionaryPct: 0.0964,
+    sourceLabel: 'CRRSAA Sec. 314(a)(2) HEERF II HBCU Set-Aside (84.425J, P.L. 116-260)',
+    sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-116publ260/html/PLAW-116publ260.htm',
+    note: 'Enacted Dec. 2020 under Trump and executed by ED in 2021 under Biden. Sec. 314(a)(2) 84.425J set-aside only (excludes $414M general Sec. 314(a)(1) formula grants); isolated from baseline.',
   },
   {
     fiscalYear: 2021,
@@ -580,7 +604,7 @@ export const ED_HBCU_APPROPRIATIONS_2016_2024: readonly EdTitleIiiRow[] = [
     sourceLabel:
       'Consolidated Appropriations Act, 2021 (P.L. 116-260) HBCU Capital Financing Debt Discharge',
     sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-116publ260/html/PLAW-116publ260.htm',
-    note: 'One-time loan discharge enacted Dec. 2020 and executed by ED in 2021; isolated from baseline.',
+    note: 'One-time loan discharge enacted Dec. 2020 under Trump and executed by ED in 2021 under Biden; isolated from baseline.',
   },
   {
     fiscalYear: 2021,
@@ -592,9 +616,10 @@ export const ED_HBCU_APPROPRIATIONS_2016_2024: readonly EdTitleIiiRow[] = [
     nominalUsd: 2_700_000_000,
     constantFy2024Usd: 3_078_716_154,
     shareNonDefenseDiscretionaryPct: 0.3017,
-    sourceLabel: 'American Rescue Plan Act (P.L. 117-2) HEERF III HBCU Allocations',
+    sourceLabel:
+      'American Rescue Plan Act (P.L. 117-2) Combined HEERF III HBCU Allocations (Sec. 2003(a)(1)+(a)(2))',
     sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm',
-    note: 'One-time ARP pandemic relief to HBCUs (Sec. 2003); isolated from recurring baseline.',
+    note: 'Combined ARP Sec. 2003(a)(1) formula + Sec. 2003(a)(2) 84.425J total to HBCUs (broader scope than (a)(2)-only CARES/CRRSAA rows); isolated from recurring baseline.',
   },
   {
     fiscalYear: 2022,
@@ -695,7 +720,7 @@ const PRE_EMANCIPATION_NOTE =
   'Pre-emancipation presidency: no federal appropriations existed for Black-serving colleges or institutions. Recorded federal spending involving Black Americans was extractive or exclusionary.';
 
 const LAND_GRANT_NOTE =
-  'Measured under the Land-Grant & Direct-Charter regime: annual Howard University federal appropriations (from 1879) and Second Morrill Act (1890) allocations. Annual line-item extraction for 1879 to 1964 is scheduled for Phase 2.';
+  'Measured under the Land-Grant & Direct-Charter regime: annual Howard University federal appropriations (from 1879) and Second Morrill Act (1890) allocations. Annual line items for 1879 to 1964 are not yet compiled.';
 
 const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'george-washington': {
@@ -991,7 +1016,7 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'lyndon-b-johnson': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Created the modern federal HBCU funding framework via Higher Education Act of 1965 Title III ("Strengthening Developing Institutions"). Audited FY 1966 to FY 2007 annual line items are scheduled for Phase 2.',
+      'Created the modern federal HBCU funding framework via Higher Education Act of 1965 Title III ("Strengthening Developing Institutions"). Audited FY 1966 to FY 2007 annual line items are not yet compiled.',
     milestones: [
       {
         year: '1965',
@@ -1008,13 +1033,13 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'richard-nixon': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Modern HEA Title III regime; annual FY 1969 to FY 1974 line-item extraction is scheduled for Phase 2.',
+      'Modern HEA Title III regime; annual FY 1969 to FY 1974 line items are not yet compiled.',
     milestones: [],
   },
   'gerald-ford': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Modern HEA Title III regime; annual FY 1975 to FY 1976 line-item extraction is scheduled for Phase 2.',
+      'Modern HEA Title III regime; annual FY 1975 to FY 1976 line items are not yet compiled.',
     milestones: [],
   },
   'jimmy-carter': {
@@ -1081,13 +1106,13 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'bill-clinton': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Modern HEA Title III regime; issued EO 12876 (1993) requiring annual agency HBCU funding plans. Annual FY 1993 to FY 2000 line-item extraction is scheduled for Phase 2.',
+      'Modern HEA Title III regime; issued EO 12876 (1993) requiring annual agency HBCU funding plans. Annual FY 1993 to FY 2000 line items are not yet compiled.',
     milestones: [],
   },
   'george-w-bush': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Phase 1 includes audited NSF/NCSES Federal S&E obligations for FY 2008 ($458.0M nominal / $638.8M constant FY2024 USD). Earlier FY 2001 to FY 2007 series are scheduled for Phase 2.',
+      'Includes audited NSF/NCSES Federal S&E obligations for FY 2008 ($458.0M nominal / $638.8M constant FY2024 USD). Earlier FY 2001 to FY 2007 figures are not yet compiled.',
     milestones: [
       {
         year: '2007',
@@ -1104,7 +1129,7 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'barack-obama': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Phase 1 includes full 8-year audited NSF/NCSES Federal S&E obligations (FY 2009 to FY 2016; FY 2009 to FY 2010 include ARRA stimulus) and FY 2016 ED Title III Part B & F baselines.',
+      'Includes full 8-year audited NSF/NCSES Federal S&E obligations (FY 2009 to FY 2016; FY 2009 to FY 2010 include ARRA stimulus) and FY 2016 ED Title III Part B & F baseline (1 FY observed).',
     milestones: [
       {
         year: '2010',
@@ -1121,7 +1146,7 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'donald-trump': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Phase 1 covers First Term (45th, FY 2017 to FY 2020) audited NSF/NCSES S&E obligations and ED Title III Part B & F baselines, with CARES Act HEERF I ($562M nominal) isolated as one-time emergency relief. FY 2021 Capital Financing debt discharge ($1.6B) was enacted Dec. 2020 under Trump and executed by ED in 2021 under Biden. Second Term (47th, FY 2025+) audited outturn tables are pending release.',
+      'Covers First Term (45th, FY 2017 to FY 2020) audited NSF/NCSES S&E obligations and ED Title III Part B & F baselines, with CARES Act HEERF I ($562M nominal) isolated as one-time emergency relief. FY 2021 Capital Financing debt discharge ($1.6B) was enacted Dec. 2020 under Trump and executed by ED in 2021 under Biden. Second Term (47th, FY 2025+) audited outturn tables are pending release.',
     milestones: [
       {
         year: '2019',
@@ -1148,7 +1173,7 @@ const PRESIDENT_FISCAL_MAP: Readonly<Record<string, RegimeAssignment>> = {
   'joe-biden': {
     regime: 'modern_hbcu_audited',
     coverageNote:
-      'Phase 1 covers full 4-year audited NSF/NCSES S&E obligations (FY 2021 to FY 2024) and ED Title III Part B & F baselines, with one-time ARP HEERF III ($2.7B nominal) and FY 2021 Capital Financing debt discharge ($1.6B nominal, enacted Dec. 2020 and executed by ED in 2021) strictly isolated from recurring baselines.',
+      'Covers full 4-year audited NSF/NCSES S&E obligations (FY 2021 to FY 2024) and ED Title III Part B & F baselines, with one-time ARP HEERF III ($2.7B nominal) and FY 2021 Capital Financing debt discharge ($1.6B nominal, enacted Dec. 2020 and executed by ED in 2021) strictly isolated from recurring baselines.',
     milestones: [
       {
         year: '2021',
@@ -1209,6 +1234,18 @@ export function getPresidentialFiscalLedger(slug: string): PresidentialFiscalSum
       ? Math.round(ncsesRows.reduce((sum, r) => sum + r.constantFy2024Usd, 0) / ncsesRows.length)
       : undefined;
 
+  const ncsesExStimulusRows = ncsesRows.filter((r) => !r.includesEmergencyStimulus);
+  const hasStimulusYears = ncsesExStimulusRows.length < ncsesRows.length;
+  const annualizedNcsesExStimulusRealUsd =
+    hasStimulusYears && ncsesExStimulusRows.length > 0
+      ? Math.round(
+          ncsesExStimulusRows.reduce((sum, r) => sum + r.constantFy2024Usd, 0) /
+            ncsesExStimulusRows.length,
+        )
+      : undefined;
+  const ncsesExStimulusFyCount =
+    hasStimulusYears && ncsesExStimulusRows.length > 0 ? ncsesExStimulusRows.length : undefined;
+
   const avgNcsesShareNddPct =
     ncsesRows.length > 0
       ? Number(
@@ -1253,6 +1290,17 @@ export function getPresidentialFiscalLedger(slug: string): PresidentialFiscalSum
     .filter((r) => r.streamClass === 'debt_discharge_or_capital')
     .reduce((sum, r) => sum + r.constantFy2024Usd, 0);
 
+  // One-time statutes enacted by this president and executed in the following administration.
+  const enactedSplitRows = ED_HBCU_APPROPRIATIONS_2016_2024.filter(
+    (r) => r.enactedBySlug === slug && r.executedBySlug !== slug,
+  );
+  const enactedSplitEmergencyRealUsd = enactedSplitRows
+    .filter((r) => r.streamClass === 'emergency_onetime')
+    .reduce((sum, r) => sum + r.constantFy2024Usd, 0);
+  const enactedSplitDebtDischargeRealUsd = enactedSplitRows
+    .filter((r) => r.streamClass === 'debt_discharge_or_capital')
+    .reduce((sum, r) => sum + r.constantFy2024Usd, 0);
+
   return {
     slug,
     regime: assignment.regime,
@@ -1262,16 +1310,20 @@ export function getPresidentialFiscalLedger(slug: string): PresidentialFiscalSum
     ncsesRows,
     edRows,
     annualizedNcsesRealUsd,
+    annualizedNcsesExStimulusRealUsd,
+    ncsesExStimulusFyCount,
     avgNcsesShareNddPct,
     annualizedEdBaselineRealUsd,
     avgEdBaselineShareNddPct,
     isolatedEmergencyRealUsd,
     isolatedDebtDischargeRealUsd,
+    enactedSplitEmergencyRealUsd,
+    enactedSplitDebtDischargeRealUsd,
   };
 }
 
 /**
- * Returns only Modern Audited HBCU administrations with verified Phase 1 fiscal-year series,
+ * Returns only Modern Audited HBCU administrations with audited fiscal-year series,
  * preventing cross-regime dollar comparisons (P-02 Evidence Honesty).
  */
 export function listModernComparableAdministrations(): readonly ModernFiscalComparisonRow[] {
@@ -1284,30 +1336,30 @@ export function listModernComparableAdministrations(): readonly ModernFiscalComp
     {
       slug: 'joe-biden',
       label: 'Joe Biden',
-      span: 'FY 2021 to FY 2024 (4 FYs)',
+      span: 'FY 2021 to FY 2024 (n = 4 FYs)',
       attributionNote:
-        'FY 2021 Title III & $1.6B Capital Financing discharge were enacted Dec. 2020 under Trump and executed by ED in 2021; ARP HEERF III ($2.7B) enacted March 2021.',
+        'Executed in FY 2021–2024: FY 2021 Title III, CRRSAA HEERF II ($863M 84.425J), and the $1.6B Capital Financing discharge were enacted Dec. 2020 under Trump (P.L. 116-260) and executed by ED in 2021; ARP HEERF III ($2.7B combined (a)(1)+(a)(2)) enacted March 2021.',
     },
     {
       slug: 'donald-trump',
-      label: 'Donald Trump (45th)',
-      span: 'FY 2017 to FY 2020 (4 FYs)',
+      label: 'Donald Trump (45th term)',
+      span: 'FY 2017 to FY 2020 (n = 4 FYs)',
       attributionNote:
-        'First term audited series. Signed FUTURE Act (Dec. 2019) making $85M/yr Part F mandatory funding permanent and CARES Act HEERF I ($562M). Second term FY 2025+ outturns pending.',
+        'First term audited series. Signed FUTURE Act (Dec. 2019) making $85M/yr Part F mandatory funding permanent (pre-sequestration statutory), CARES HEERF I ($562M 84.425J), and Dec. 2020 CRRSAA HEERF II ($863M 84.425J) + $1.6B debt discharge executed in FY 2021. Second term (47th, FY 2025+) outturns pending.',
     },
     {
       slug: 'barack-obama',
       label: 'Barack Obama',
-      span: 'FY 2009 to FY 2016 (8 FYs)',
+      span: 'FY 2009 to FY 2016 (NCSES n = 8 FYs; ED n = 1 FY)',
       attributionNote:
-        'NCSES series spans all 8 FYs (FY 2009 to FY 2010 include ARRA stimulus). ED Title III Phase 1 baseline covers FY 2016; signed SAFRA (2010) authorizing $85M/yr Part F through FY 2019.',
+        'NCSES covers all 8 FYs ($588.8M/yr incl. FY 2009–2010 ARRA stimulus; $538.3M/yr ex-ARRA across FY 2011–2016, n = 6). ED Title III covers FY 2016 only (n = 1 FY); signed SAFRA (2010) extending $85M/yr Part F through FY 2019.',
     },
     {
       slug: 'george-w-bush',
       label: 'George W. Bush',
-      span: 'FY 2008 (1 FY in Phase 1)',
+      span: 'FY 2008 only (NCSES n = 1 FY)',
       attributionNote:
-        'Phase 1 audited NCSES series starts at FY 2008; signed CCRAA (2007) creating initial $85M/yr mandatory HBCU funding. FY 2001 to FY 2007 backfill scheduled for Phase 2.',
+        'Audited NCSES series begins at FY 2008 (n = 1 FY); signed CCRAA (2007) creating initial $85M/yr mandatory HBCU funding. FY 2001 to FY 2007 figures are not yet compiled.',
     },
   ];
 
@@ -1322,11 +1374,15 @@ export function listModernComparableAdministrations(): readonly ModernFiscalComp
       span: spec.span,
       ncsesFyCount: summary.ncsesRows.length,
       annualizedNcsesRealUsd: summary.annualizedNcsesRealUsd ?? 0,
+      annualizedNcsesExStimulusRealUsd: summary.annualizedNcsesExStimulusRealUsd,
+      ncsesExStimulusFyCount: summary.ncsesExStimulusFyCount,
       avgNcsesShareNddPct: summary.avgNcsesShareNddPct ?? 0,
       edBaselineFyCount: edBaselineFys.size,
       annualizedEdBaselineRealUsd: summary.annualizedEdBaselineRealUsd,
       isolatedEmergencyRealUsd: summary.isolatedEmergencyRealUsd,
       isolatedDebtDischargeRealUsd: summary.isolatedDebtDischargeRealUsd,
+      enactedSplitEmergencyRealUsd: summary.enactedSplitEmergencyRealUsd,
+      enactedSplitDebtDischargeRealUsd: summary.enactedSplitDebtDischargeRealUsd,
       attributionNote: spec.attributionNote,
     };
   });

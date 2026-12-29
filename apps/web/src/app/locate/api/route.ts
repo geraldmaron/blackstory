@@ -5,6 +5,7 @@
  * Behind request-integrity + `geocoding` rate limits; geocodes address/ZIP or
  * reverse-geocodes coordinates via the Census adapter.
  */
+import { REQUEST_SIZE_LIMITS } from '../../../lib/web-security/request-size-limits';
 import { createLocateCache } from '../../../lib/geocode/pipeline';
 import {
   createLocateRequestIntegrityGuard,
@@ -33,7 +34,20 @@ export async function GET(request: Request): Promise<Response> {
  * a reader types never sits in a URL (DESIGN.md section 12, the privacy gate).
  */
 export async function POST(request: Request): Promise<Response> {
-  const body: unknown = await request.json().catch(() => null);
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > REQUEST_SIZE_LIMITS.jsonBody) {
+    return Response.json({ error: 'payload_too_large' }, { status: 413 });
+  }
+  const raw = await request.text().catch(() => '');
+  if (Buffer.byteLength(raw, 'utf8') > REQUEST_SIZE_LIMITS.jsonBody) {
+    return Response.json({ error: 'payload_too_large' }, { status: 413 });
+  }
+  let body: unknown = null;
+  try {
+    body = raw.length > 0 ? JSON.parse(raw) : null;
+  } catch {
+    body = null;
+  }
   const url = new URL(request.url);
   url.search = '';
   if (body && typeof body === 'object') {

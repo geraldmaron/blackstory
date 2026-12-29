@@ -39,6 +39,12 @@ export {
   type ExhibitKind,
   type ExhibitVariant,
 } from './ExhibitFrame';
+export {
+  ExhibitLightbox,
+  maxPanOffset,
+  type ExhibitLightboxItem,
+  type ExhibitLightboxProps,
+} from './ExhibitLightbox';
 export { EvidenceGrade, Receipt, type ReceiptProps } from './Receipt';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export {

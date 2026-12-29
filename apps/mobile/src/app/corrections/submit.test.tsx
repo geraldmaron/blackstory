@@ -49,4 +49,14 @@ describe('CorrectionsSubmitSheet', () => {
       presentationStyle: 'pageSheet',
     });
   });
+
+  it('preserves validated targetType when provided', async () => {
+    mockParams = { entityId: 'clm_123', targetType: 'claim' } as never;
+    const { getByText } = await render(<CorrectionsSubmitSheet />);
+    await fireEvent.press(getByText('Open corrections form'));
+    expect(mockOpenBrowserAsync).toHaveBeenLastCalledWith(
+      'https://blackstory.app/corrections?target=clm_123&targetType=claim',
+      { presentationStyle: 'pageSheet' },
+    );
+  });
 });

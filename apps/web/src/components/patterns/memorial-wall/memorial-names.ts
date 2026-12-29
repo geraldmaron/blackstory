@@ -4,7 +4,7 @@
  * Sourced from `memorial-name-archive.json` (built from
  * docs/research/police-violence-memorial-names.json and
  * docs/research/racial-terror-memorial-names.json — see
- * docs/research/memorial-names-wall.sources.json) plus the 14 verified legacy
+ * docs/research/memorial-names-wall.sources.json) plus the 10 verified legacy
  * supplemental entries not yet folded into the research JSONs.
  *
  * Every distinct person is keyed by composite identity (`name + year + place`)
@@ -115,10 +115,6 @@ const LEGACY_SUPPLEMENTAL_ENTRIES: readonly {
   { name: 'Andrew Goodman', year: 1964, place: 'Neshoba County, Mississippi' },
   { name: 'Andrew Joseph III', year: 2014, place: 'Tampa, Florida' },
   { name: 'Antwon Rose II', year: 2018, place: 'East Pittsburgh, Pennsylvania' },
-  { name: 'Clementa Pinckney', year: 2015, place: 'Charleston, South Carolina' },
-  { name: 'Cynthia Hurd', year: 2015, place: 'Charleston, South Carolina' },
-  { name: 'Daniel Simmons', year: 2015, place: 'Charleston, South Carolina' },
-  { name: 'Ethel Lance', year: 2015, place: 'Charleston, South Carolina' },
   { name: 'Jordan Davis', year: 2012, place: 'Jacksonville, Florida' },
   { name: 'Keith Scott', year: 2016, place: 'Charlotte, North Carolina' },
   { name: 'Michael Schwerner', year: 1964, place: 'Neshoba County, Mississippi' },
@@ -127,6 +123,19 @@ const LEGACY_SUPPLEMENTAL_ENTRIES: readonly {
   { name: 'Sharonda Coleman-Singleton', year: 2015, place: 'Charleston, South Carolina' },
   { name: 'Viola Liuzzo', year: 1965, place: 'Lowndes County, Alabama' },
 ]);
+
+/**
+ * Known cross-list duplicate variants in the raw research JSONs merged into one canonical
+ * person entry while keeping the shorter recorded name as an archival alternate note.
+ */
+const CANONICAL_ENTRY_MERGES: Readonly<
+  Record<string, { readonly canonicalName: string; readonly alternateNote: string }>
+> = Object.freeze({
+  'delano middleton|1968|orangeburg, south carolina': {
+    canonicalName: 'Delano Herman Middleton',
+    alternateNote: 'also recorded as Delano Middleton',
+  },
+});
 
 function normalizeKeyPart(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -138,21 +147,36 @@ function makeEntryId(name: string, year?: number, place?: string): string {
 
 function buildMemorialEntries(): readonly MemorialDisplayEntry[] {
   const seenIds = new Set<string>();
+  const indexById = new Map<string, number>();
   const out: MemorialDisplayEntry[] = [];
 
   const pushEntry = (rawName: string, year?: number, place?: string, alternateNote?: string) => {
     const cleanName = rawName.trim();
     if (!cleanName) return;
     const cleanPlace = place?.trim() || undefined;
-    const id = makeEntryId(cleanName, year, cleanPlace);
+    const rawId = makeEntryId(cleanName, year, cleanPlace);
+    const merge = CANONICAL_ENTRY_MERGES[rawId];
+    const resolvedName = merge ? merge.canonicalName : cleanName;
+    const resolvedNote = merge
+      ? [alternateNote, merge.alternateNote].filter(Boolean).join('; ')
+      : alternateNote;
+    const id = makeEntryId(resolvedName, year, cleanPlace);
+    const existingIndex = indexById.get(id);
+    if (existingIndex !== undefined) {
+      if (resolvedNote && !out[existingIndex]!.alternateNote) {
+        out[existingIndex] = { ...out[existingIndex]!, alternateNote: resolvedNote };
+      }
+      return;
+    }
     if (seenIds.has(id)) return;
     seenIds.add(id);
+    indexById.set(id, out.length);
     out.push({
       id,
-      name: cleanName,
+      name: resolvedName,
       ...(year !== undefined ? { year } : {}),
       ...(cleanPlace ? { place: cleanPlace } : {}),
-      ...(alternateNote ? { alternateNote } : {}),
+      ...(resolvedNote ? { alternateNote: resolvedNote } : {}),
     });
   };
 

@@ -171,7 +171,7 @@ export function ReceiptFollowUpForm({
     } catch {
       setState({
         status: 'failed',
-        title: 'We couldn’t confirm it was sent.',
+        title: 'Could not confirm it was sent.',
         detail: 'Nothing you typed has been lost. Check your connection and send it again.',
       });
     }

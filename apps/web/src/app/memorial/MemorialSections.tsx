@@ -23,13 +23,13 @@ import { MemorialNameFinder } from './MemorialNameFinder';
 void React;
 
 export type MemorialSectionsProps = {
-  readonly entityLinksByName?: Readonly<Record<string, string>>;
+  readonly entityLinksById?: Readonly<Record<string, string>>;
 };
 
-export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsProps = {}) {
+export function MemorialSections({ entityLinksById = {} }: MemorialSectionsProps = {}) {
   const groups = memorialEntriesByInitial();
   const anyLinked = groups.some((group) =>
-    group.entries.some((entry) => entityLinksByName[entry.name]),
+    group.entries.some((entry) => entityLinksById[entry.id]),
   );
 
   return (
@@ -79,7 +79,7 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
                 </div>
                 <ul className="bs-memorial-names">
                   {group.entries.map((entry) => {
-                    const entityId = entityLinksByName[entry.name];
+                    const entityId = entityLinksById[entry.id];
                     const handVar = memorialHandFontVar(entry.name);
                     return (
                       <li className="bs-memorial-entry ds-memorial-index__entry" key={entry.id}>
@@ -127,7 +127,7 @@ export function MemorialSections({ entityLinksByName = {} }: MemorialSectionsPro
               Submit a name
             </Link>
             <Link href="/support" prefetch={false}>
-              Contact Gerald
+              Contact the archive
             </Link>
             <Link href="/methodology" prefetch={false}>
               How names are held
