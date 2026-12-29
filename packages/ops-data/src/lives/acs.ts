@@ -310,6 +310,25 @@ export function buildAcsObservations(
       }
       case 'education': {
         const total = readMeasure(row, labelVariable(labels, 'Total', table.group));
+        // Prefer summing the 6 disjoint completed-education cells in C15002 (avoiding correlated
+        // Total - below MOE inflation); fall back to Total - below only on minimal fixtures.
+        const completed = [
+          ...variablesEnding(labels, '!!High school graduate (includes equivalency)'),
+          ...variablesEnding(labels, "!!Some college or associate's degree"),
+          ...variablesEnding(labels, "!!Bachelor's degree or higher"),
+        ];
+        if (completed.length === 6) {
+          const completedMeasures = read(row, completed);
+          if (!total || !completedMeasures) break;
+          share(
+            row,
+            LIVES_SERIES.highSchool,
+            table.slice!,
+            combineMeasures(completedMeasures),
+            total,
+          );
+          break;
+        }
         const below = variablesEnding(labels, '!!Less than high school diploma');
         if (below.length !== 2)
           throw new Error(

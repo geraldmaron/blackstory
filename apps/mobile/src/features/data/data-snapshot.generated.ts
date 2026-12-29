@@ -13,7 +13,7 @@ export const DOMAIN_DATA_INDICATORS = {
     "geographyLabel": "United States",
     "referencePeriod": "2025",
     "primary": {
-      "label": "Black families",
+      "label": "Black non-Hispanic families",
       "value": 36420,
       "unit": "usd"
     },
@@ -44,7 +44,7 @@ export const DOMAIN_DATA_INDICATORS = {
     "series": [
       {
         "id": "black",
-        "label": "Black families"
+        "label": "Black non-Hispanic families"
       },
       {
         "id": "white",
@@ -453,7 +453,7 @@ export const DOMAIN_DATA_INDICATORS = {
   "imprisonmentComparison": {
     "id": "justice-bjs-imprisonment-nation",
     "title": "Imprisonment rate, Black vs White adults",
-    "caption": "Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. At year-end 2023, 1,218 per 100,000 meant more than 1 in every 85 Black adults nationwide was serving a sentence of more than one year (about 88% in state prisons and 12% in federal prisons), compared with 1 in 433 White adults (231 per 100,000). Black and White exclude people of Hispanic origin; people held in local jails are counted separately.",
+    "caption": "Sentenced prisoners under state or federal jurisdiction per 100,000 adult U.S. residents in each group, as the Bureau of Justice Statistics printed them. At year-end 2023, 1,218 per 100,000 meant about 1 in every 82 Black adults nationwide was serving a sentence of more than one year (about 88% under state authorities and 12% under federal authorities), compared with 1 in 433 White adults (231 per 100,000). Black and White exclude people of Hispanic origin; people held in local jails are counted separately.",
     "geographyLabel": "United States",
     "referencePeriod": "2023",
     "primary": {
@@ -482,7 +482,7 @@ export const DOMAIN_DATA_INDICATORS = {
   "nationalHomeownership": {
     "id": "housing-national-homeownership-nation",
     "title": "Homeownership by householder race, United States, 1900 to 2025",
-    "caption": "Black homeownership more than doubled from 21.7% in 1900 to a 49.1% peak in 2004 before subprime foreclosures erased two decades of gains, leaving a 29.6-point racial gap in 2025 (44.7% vs. 74.3%) that is wider today than in 1960 before the Fair Housing Act. Decennial Census volumes and summary files via IPUMS NHGIS cover 1900 and 1930 to 2000 (1910 and 1920 are omitted where one side lacks a verified national primary table), followed by Census CPS/HVS Annual Table 22 (2003 to 2025). Through 1970, White includes Hispanic householders and 1960 Black (38.4%) is the published Nonwhite rate; from 1980, White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups reflect single-race reporting, and 2025 averages eleven months excluding October.",
+    "caption": "Black homeownership more than doubled from 21.7% in 1900 to a 49.1% peak in 2004 before the late-2000s foreclosure wave erased two decades of gains, leaving a 29.6-point racial gap in 2025 (44.7% vs. 74.3%), larger than the 26.0-point gap measured under 1960 Nonwhite/White definitions before the Fair Housing Act. Decennial Census volumes and summary files via IPUMS NHGIS cover 1900 and 1930 to 2000 (1910 and 1920 are omitted where one side lacks a verified national primary table), followed by Census CPS/HVS Annual Table 22 (2003 to 2025). Through 1970, White includes Hispanic householders and 1960 Black (38.4%) is the published Nonwhite rate; from 1980, White excludes Hispanic householders; from 2000 (decennial) and 2003 (CPS/HVS), both groups reflect single-race reporting, and 2025 averages eleven months excluding October.",
     "geographyLabel": "United States",
     "unit": "percent",
     "series": [
@@ -779,7 +779,7 @@ export const DOMAIN_DATA_INDICATORS = {
   "hmdaDenialRates": {
     "id": "credit-hmda-denial-nation",
     "title": "Mortgage denial rate by applicant race, United States",
-    "caption": "Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). In every reported year from 2018 through 2023, lenders denied Black homebuyers at more than twice the White non-Hispanic rate (17.1% vs. 6.8% in 2023), restricting entry into the main source of American family wealth. Denied applications are divided by all applications except those withdrawn or closed as incomplete; rates are not adjusted for income, credit score or loan size.",
+    "caption": "Share of home-purchase mortgage applications denied, as the Consumer Financial Protection Bureau printed it from Home Mortgage Disclosure Act data (Table 4A, closed-end first-lien site-built principal-residence loans). In every reported year from 2018 through 2023, lenders denied Black homebuyers at more than twice the White non-Hispanic rate (17.1% vs. 6.8% in 2023), reflecting persistent disparities in mortgage approval outcomes. Denied applications are divided by all applications except those withdrawn or closed as incomplete; rates are not adjusted for income, credit score or loan size.",
     "geographyLabel": "United States",
     "unit": "percent",
     "series": [
@@ -995,8 +995,8 @@ export const DOMAIN_DATA_INDICATORS = {
   },
   "maternalMortality": {
     "id": "health-nchs-maternal-mortality-nation",
-    "title": "Maternal mortality rate, 2018 to 2023",
-    "caption": "Black non-Hispanic mothers died during pregnancy or within 42 days of pregnancy at 2.5 to 3.5 times the White non-Hispanic rate in every reported year from 2018 through 2023 (50.3 vs. 14.5 deaths per 100,000 live births in 2023, peaking at 69.9 during COVID-19 in 2021). Single-race non-Hispanic groups from CDC/NCHS National Vital Statistics System Health E-Stats (2023 release); NCHS restarted the national series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised measured rates relative to earlier decades.",
+    "title": "Maternal mortality rate, 2018 to 2024",
+    "caption": "Black non-Hispanic mothers died during pregnancy or within 42 days of pregnancy at roughly 2.5 to 3.5 times the White non-Hispanic rate in every reported year from 2018 through 2024 (44.8 vs. 14.2 deaths per 100,000 live births in 2024, or 3.2x, down from a 2021 peak of 69.9). Single-race non-Hispanic groups from CDC/NCHS National Vital Statistics System Health E-Stats (2024 release, March 2026); NCHS restarted the national series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised measured rates relative to earlier decades.",
     "geographyLabel": "United States",
     "unit": "per_100k",
     "series": [
@@ -1051,12 +1051,19 @@ export const DOMAIN_DATA_INDICATORS = {
           "black": 50.3,
           "white_nh": 14.5
         }
+      },
+      {
+        "period": "2024",
+        "values": {
+          "black": 44.8,
+          "white_nh": 14.2
+        }
       }
     ],
     "sources": [
       {
-        "label": "CDC NCHS, Maternal Mortality Rates in the United States, 2023 (Health E-Stats)",
-        "url": "https://www.cdc.gov/nchs/data/hestat/maternal-mortality/2023/maternal-mortality-rates-2023.htm"
+        "label": "CDC NCHS, Maternal Mortality Rates in the United States, 2024 (Health E-Stats, March 2026)",
+        "url": "https://www.cdc.gov/nchs/maternal-mortality/index.htm"
       }
     ]
   },
@@ -2665,7 +2672,7 @@ export const DOMAIN_DATA_INDICATORS = {
   "povertyRates": {
     "id": "work-census-poverty-nation",
     "title": "Poverty rate, 1973 to 2025",
-    "caption": "More than half of Black Americans (55.1%) lived below the official poverty line in 1959 before civil-rights labor access and federal antipoverty programs helped cut the rate below 20% in the 2020s, though Black poverty remains more than double the White non-Hispanic rate. From the Census Bureau’s historical poverty tables; Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published), White non-Hispanic begins in 1973, and the Black column shifts to 'Black alone' in 2002.",
+    "caption": "More than half of Black Americans (55.1%) lived below the official poverty line in 1959 before falling below 20% in the 2020s alongside post-1964 labor-market openings and federal antipoverty programs, though Black poverty remains more than double the White non-Hispanic rate. From the Census Bureau’s historical poverty tables; Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published), White non-Hispanic begins in 1973, and the Black column shifts to 'Black alone' in 2002.",
     "geographyLabel": "United States",
     "unit": "percent",
     "series": [
@@ -2799,7 +2806,7 @@ export const DOMAIN_DATA_INDICATORS = {
   "presidentialTurnout": {
     "id": "vote-cps-turnout-nation",
     "title": "Turnout in presidential elections, 1980 to 2024",
-    "caption": "Black citizen turnout closed most of the presidential voting gap after 1980 and surpassed White non-Hispanic turnout nationwide in 2012 before widening again after Shelby County v. Holder (2013). Self-reported share of voting-age citizens voting in each presidential election from Census CPS Table A-1 (and Table 4b for 2024); citizen race columns start in 1980, citizenship wording changed in 1996, and race categories changed in 2003.",
+    "caption": "Black citizen turnout closed most of the presidential voting gap after 1980 and surpassed White non-Hispanic turnout nationwide in 2012 before widening again across the 2016 to 2024 cycles. Self-reported share of voting-age citizens voting in each presidential election from Census CPS Table A-1 (and Table 4b for 2024); citizen race columns start in 1980, citizenship wording changed in 1996, and race categories changed in 2003.",
     "geographyLabel": "United States",
     "unit": "percent",
     "series": [
@@ -2959,9 +2966,9 @@ export const DOMAIN_WAREHOUSE_CAPTIONS = {
   "lifeExpectancy": "Sanitation, antibiotics, hospital desegregation and reduced infant deaths lifted Black life expectancy by more than 40 years after 1900 and cut a 14.6-year survival gap with White newborns down to roughly 4 to 6 years, though COVID-19 sharply widened the gap again in 2020 and 2021. Years a newborn would live at the death rates of that year from the National Center for Health Statistics; before 1970 the Black line tracks all nonwhite residents, from 2018 both lines are single-race non-Hispanic, pre-1929 figures cover death-registration states only, and space between decennial points before 2015 is not measured.",
   "infantMortality": "Even as infant deaths plunged more than 90% over the past century, Black babies died before their first birthday at roughly twice the White rate from the late twentieth century through 2024. Deaths before age one per 1,000 live births from the National Center for Health Statistics; before 1933 figures cover birth-registration states only, race shifts from child to mother in 1980, both groups include Hispanic origin, and from 2017 each group counts single-race mothers.",
   "unemploymentRates": "Across every recession and expansion since monthly Black tracking began in 1972, Black workers faced roughly twice the unemployment rate of White workers, rising first in downturns and recovering last. Annual average unemployment rate, age 16 and over, from the Bureau of Labor Statistics Current Population Survey; both Black and White series include Hispanic origin, and the 2025 average covers eleven months because the October survey was omitted during the federal shutdown.",
-  "povertyRates": "More than half of Black Americans (55.1%) lived below the official poverty line in 1959 before civil-rights labor access and federal antipoverty programs helped cut the rate below 20% in the 2020s, though Black poverty remains more than double the White non-Hispanic rate. From the Census Bureau’s historical poverty tables; Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published), White non-Hispanic begins in 1973, and the Black column shifts to 'Black alone' in 2002.",
+  "povertyRates": "More than half of Black Americans (55.1%) lived below the official poverty line in 1959 before falling below 20% in the 2020s alongside post-1964 labor-market openings and federal antipoverty programs, though Black poverty remains more than double the White non-Hispanic rate. From the Census Bureau’s historical poverty tables; Census did not publish Black poverty rates for 1960 to 1965 (left hatched as not published), White non-Hispanic begins in 1973, and the Black column shifts to 'Black alone' in 2002.",
   "medianHouseholdIncome": "Real Black median household income grew substantially since 1967, yet moved only from roughly 57 cents to a little over 60 cents per dollar of White non-Hispanic household income across half a century. Median household income in 2025 dollars from Census Bureau historical income table H-5; White non-Hispanic is published from 1972, and the Black column shifts from 'Black' to 'Black alone' in 2002.",
-  "presidentialTurnout": "Black citizen turnout closed most of the presidential voting gap after 1980 and surpassed White non-Hispanic turnout nationwide in 2012 before widening again after Shelby County v. Holder (2013). Self-reported share of voting-age citizens voting in each presidential election from Census CPS Table A-1 (and Table 4b for 2024); citizen race columns start in 1980, citizenship wording changed in 1996, and race categories changed in 2003.",
+  "presidentialTurnout": "Black citizen turnout closed most of the presidential voting gap after 1980 and surpassed White non-Hispanic turnout nationwide in 2012 before widening again across the 2016 to 2024 cycles. Self-reported share of voting-age citizens voting in each presidential election from Census CPS Table A-1 (and Table 4b for 2024); citizen race columns start in 1980, citizenship wording changed in 1996, and race categories changed in 2003.",
   "southernRegistration": "After literacy tests, poll taxes and violent intimidation held Black voter registration in states like Mississippi near 6.7%, federal examiners and poll-tax bars under the 1965 Voting Rights Act lifted nonwhite registration across the Deep South within two years. Percent of the voting-age nonwhite population registered, as the U.S. Commission on Civil Rights reported it in 1968. The 'before' figures date from 1962 to 1964 and the 'after' figures from 1966 to 1967, depending on the state; several 'after' figures are Voter Education Project estimates, and the report calls all of them estimates of uneven accuracy. Mississippi's 'after' figure assigns registrants of unknown race by formula; unadjusted, the report gives 41.1 percent. The table also lists Texas, which was not covered by Section 5 of the 1965 Act until 1975 and is left out here."
 } as const;
 
@@ -2974,7 +2981,7 @@ export const DOMAIN_RELATIONAL_EXHIBITS: RelationalEvidenceExhibitsModel = {
     "title": "How six million Black southerners remade American cities, and what met them when they arrived",
     "subtitle": "U.S. Census state and regional enumerations (1900 to 2020), the collapse of Black Southern farming (1900 to 1997), and metropolitan IV studies of white flight and northern municipal pullback",
     "framingNote": "In 1910, forty-five years after Emancipation, nine in ten Black Americans (89.03%) still lived in the South, where three-quarters of Black farmers worked land they did not own as tenants or sharecroppers. Over the next sixty years, roughly six million Black southerners walked out of Jim Crow, cutting the South to 53.01% of Black America by 1970 while multiplying Black communities across New York, Chicago, Detroit, Philadelphia, and California. Births still outpaced departures in 7 of 11 former Confederate states between 1910 and 1960, hiding massive out-migration inside raw state headcounts, and northern metros answered Black arrival with white suburban flight and municipal disinvestment that undercut upward mobility for later generations.",
-    "contentHash": "04a6181b52b91e2e6be5e64c20e18372ddb841cbd9a01ecaffdf91c6787273e2",
+    "contentHash": "c3adbe075f0e906faeade3fb800d4ae2261f5081df28ed03435de84664b2c66b",
     "coverageCells": [
       {
         "id": "state_stock:1790_1990:twps0056",
@@ -3147,7 +3154,7 @@ export const DOMAIN_RELATIONAL_EXHIBITS: RelationalEvidenceExhibitsModel = {
           "northeastPct": 19.24,
           "midwestPct": 20.25,
           "westPct": 7.5,
-          "seamNote": "Trough of Southern national share (53.01%, down 36.02 pp from 1910)."
+          "seamNote": "End of the Great Migration decline in Southern national share (53.01%, down 36.02 pp from 1910; series trough 52.79% in 1990)."
         },
         {
           "decade": 1980,

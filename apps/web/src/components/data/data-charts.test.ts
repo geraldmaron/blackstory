@@ -307,7 +307,7 @@ test('GapMagnitudeSight aria-label orders the larger group first on both wealth 
       series: DATA_PAGE_INDICATOR_FIXTURE_BUNDLE.wealthComparison,
     }),
   );
-  assert.match(wealthHtml, /White non-Hispanic families to Black families: 9\.1 to 1/);
+  assert.match(wealthHtml, /White non-Hispanic families to Black non-Hispanic families: 9\.1 to 1/);
 
   const prisonHtml = renderToStaticMarkup(
     createElement(GapMagnitudeSight, {

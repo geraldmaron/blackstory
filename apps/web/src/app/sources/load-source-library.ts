@@ -5,6 +5,7 @@ import { getDataPageIndicatorBuild } from '../../lib/demographics/data-page-indi
 import { getNationalPopulationTimelineSnapshot } from '../../lib/demographics/public-stats-source';
 import { loadLegalCatalog } from '../../lib/legal/public-source';
 import { loadBannedBooksListing } from '../../lib/banned-books/public-source';
+import { assessmentSources } from '../../lib/presidents/presidential-scoring';
 import { PRESIDENTIAL_SCORECARDS } from '../../lib/presidents/presidential-scorecards';
 import { loadRecordsCatalog } from '../../lib/records/records-catalog';
 import {
@@ -97,11 +98,13 @@ async function collectCrossSurfaceExtras(): Promise<CrossSurfaceSourceExtras> {
   const presidents: { url: string; itemId: string }[] = [];
   for (const card of PRESIDENTIAL_SCORECARDS) {
     for (const assessment of card.assessments) {
-      if (assessment.sourceUrl) {
-        presidents.push({
-          url: assessment.sourceUrl,
-          itemId: `${card.slug}:${assessment.vector}`,
-        });
+      for (const src of assessmentSources(assessment)) {
+        if (src.url) {
+          presidents.push({
+            url: src.url,
+            itemId: `${card.slug}:${assessment.vector}`,
+          });
+        }
       }
     }
   }

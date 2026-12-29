@@ -288,12 +288,12 @@ export function MemorialScreen() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Contact Gerald"
+              accessibilityLabel="Contact the archive"
               onPress={() => router.push('/support' as never)}
               style={({ pressed }) => [styles.ledgerGhostAction, pressed && styles.nameRowPressed]}
             >
               <Text variant="caption" style={styles.ledgerGhostActionText}>
-                Contact Gerald
+                Contact the archive
               </Text>
             </Pressable>
             <Pressable

@@ -219,7 +219,7 @@ function raceLabelForDecade(decade: number): RaceUniverseLabel {
 const DECADE_SEAM_NOTES: Readonly<Record<number, string>> = {
   1950: 'State resident stock enumerates Negro separately, whereas 1950 State of Birth (P-E No. 4A) tabulates Nonwhite.',
   1960: 'Alaska and Hawaii enter state totals; 1960 State of Birth (PC(2)-2A) tabulates Nonwhite.',
-  1970: 'Trough of Southern national share (53.01%, down 36.02 pp from 1910).',
+  1970: 'End of the Great Migration decline in Southern national share (53.01%, down 36.02 pp from 1910; series trough 52.79% in 1990).',
   2000: '2000 Census introduces multiple-race reporting; series tracks Black or African American alone.',
 };
 

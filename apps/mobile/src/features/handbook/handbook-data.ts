@@ -33,12 +33,14 @@ export type TimelineCheckItem = {
     readonly title: string;
     readonly subtitle: string;
     readonly year: number;
+    readonly yearLabel?: string;
     readonly icon: NavIconName;
   };
   readonly optionB: {
     readonly title: string;
     readonly subtitle: string;
     readonly year: number;
+    readonly yearLabel?: string;
     readonly icon: NavIconName;
   };
   readonly earlierOption: 'A' | 'B';
@@ -146,12 +148,12 @@ export const BASELINE_FACTS: readonly HandbookFact[] = [
     kind: 'organization',
     icon: 'institution',
     headline:
-      'Mechanics and Farmers Bank was the first bank in North Carolina to reopen after the 1933 federal bank holiday.',
-    body: 'Chartered by seven Black businessmen in 1907, its policy of small loans to farmers, laborers, and homebuyers saved more than 500 Black-owned farms and homes in the 1920s and carried it through the Depression as one of eight surviving Black banks.',
+      'Mechanics and Farmers Bank reopened without restrictions after the 1933 federal bank holiday and became the first North Carolina institution certified for FHA lending in 1935.',
+    body: 'Chartered by nine Black incorporators in 1907, its policy of small loans to farmers, laborers, and homebuyers saved more than 500 Black-owned farms and homes in the 1920s and carried it through the Depression as one of eight surviving Black banks.',
     source: 'NC General Assembly Charter / Federal Reserve Bank of Richmond',
     entityId: 'ent_research_case_20260902_mechanics-and-farmers-bank-durham',
     shareText:
-      'Did you know: Mechanics and Farmers Bank (Durham, NC, chartered 1907) was the first bank in North Carolina to reopen after the 1933 federal bank holiday and saved over 500 Black farms and homes in the 1920s. Source: BlackStory Archive / Federal Reserve Bank of Richmond.',
+      'Did you know: Mechanics and Farmers Bank (Durham, NC, chartered by nine Black incorporators in 1907) reopened without restrictions after the 1933 bank holiday, became North Carolina’s first FHA-certified lender in 1935, and saved over 500 Black farms and homes in the 1920s. Source: BlackStory Archive / Federal Reserve Bank of Richmond.',
   },
   {
     id: 'fact-marjorie-browne',
@@ -160,11 +162,11 @@ export const BASELINE_FACTS: readonly HandbookFact[] = [
     icon: 'person',
     headline:
       'Mathematician Marjorie Lee Browne brought an early IBM electronic computer to North Carolina College in 1960.',
-    body: 'In 1949 she and Evelyn Boyd Granville became the first two Black women to earn math PhDs in the United States. Eleven years later, Browne secured an IBM grant so her students could train on computing hardware years before most campuses had it.',
+    body: 'Following Euphemia Lofton Haynes (the first Black woman to earn a U.S. math PhD, 1943), Browne (dissertation 1949; degree conferred Feb. 1950) and Evelyn Boyd Granville (1949) became the second and third. A decade later, Browne secured an IBM grant so her students could train on computing hardware years before most campuses had it.',
     source: 'University of Michigan Rackham Archives / NCCU Archives',
     entityId: 'ent_marjorie_lee_browne_001',
     shareText:
-      'Did you know: Marjorie Lee Browne, one of the first two Black women to earn a math PhD (1949), secured an IBM grant in 1960 to install an early electronic computer for her students at North Carolina College. Source: BlackStory Archive / NCCU Archives.',
+      'Did you know: Marjorie Lee Browne, among the earliest Black women to earn a U.S. math PhD (following Euphemia Lofton Haynes in 1943 and alongside Evelyn Boyd Granville in 1949-50), secured an IBM grant in 1960 to install an early electronic computer for her students at North Carolina College. Source: BlackStory Archive / NCCU Archives.',
   },
   {
     id: 'fact-pauli-murray',
@@ -185,12 +187,12 @@ export const BASELINE_FACTS: readonly HandbookFact[] = [
     kind: 'invention',
     icon: 'invention',
     headline:
-      'Mark E. Dean co-invented the shared bus controller that let personal computers run plug-in expansion cards.',
-    body: 'Patented in 1985 with Dennis L. Moeller, the architecture allowed peripheral cards to request direct control of a microcomputer’s shared wiring, becoming foundational to the IBM PC ecosystem.',
+      'Mark E. Dean co-invented the microcomputer bus-control architecture that let personal computers run plug-in expansion cards.',
+    body: 'Patented in 1985 with Dennis L. Moeller (US Patent 4,528,626), the microcomputer bus-control architecture allowed peripheral cards to request direct control of a microcomputer’s shared wiring.',
     source: 'USPTO / Google Patents US4528626A',
     entityId: 'inv_dean_isa_bus_controller',
     shareText:
-      'Did you know: Mark E. Dean and Dennis L. Moeller patented the microcomputer bus controller (US Patent 4,528,626, 1985) that allowed personal computers to accept plug-in expansion cards. Source: BlackStory Archive / USPTO.',
+      'Did you know: Mark E. Dean and Dennis L. Moeller patented the microcomputer bus-control architecture (US Patent 4,528,626, 1985) that allowed personal computers to accept plug-in expansion cards. Source: BlackStory Archive / USPTO.',
   },
   {
     id: 'fact-green-book',
@@ -198,12 +200,12 @@ export const BASELINE_FACTS: readonly HandbookFact[] = [
     kind: 'publication',
     icon: 'publication',
     headline:
-      'Postal worker Victor Hugo Green published The Negro Motorist Green Book from 1936 to 1966.',
-    body: 'Starting with listings in the New York metro area and growing nationwide, the annual travel guide directed Black motorists to hotels, restaurants, and service stations that welcomed them during Jim Crow.',
+      'Postal worker Victor Hugo Green launched The Negro Motorist Green Book in 1936; his wife Alma D. Green and successors kept it publishing through 1966-67.',
+    body: 'Starting with listings in the New York metro area and growing nationwide, the annual travel guide directed Black motorists to hotels, restaurants, and service stations that welcomed them during Jim Crow. After Victor Green died in October 1960, Alma D. Green and later publishers continued the guide through its final 1966-67 edition.',
     source: 'New York Public Library Schomburg Center Digital Collections',
     entityId: 'ent_green_book_001',
     shareText:
-      'Did you know: Harlem postal worker Victor Hugo Green published The Negro Motorist Green Book from 1936 to 1966, mapping hotels, restaurants, and service stations welcoming Black travelers nationwide. Source: BlackStory Archive / NYPL Schomburg Center.',
+      'Did you know: Harlem postal worker Victor Hugo Green launched The Negro Motorist Green Book in 1936, and after his death in 1960 his wife Alma D. Green and successors kept the guide running through 1966-67. Source: BlackStory Archive / NYPL Schomburg Center.',
   },
   {
     id: 'fact-chicago-defender',
@@ -284,7 +286,7 @@ export const TIMELINE_CHECKS: readonly TimelineCheckItem[] = [
     },
     earlierOption: 'A',
     explanation:
-      'U.S. Patent 2,303,857 for the under-truck refrigeration unit was granted in 1942, seven years before Browne completed her mathematics doctorate in 1949.',
+      'U.S. Patent 2,303,857 for the under-truck refrigeration unit was granted in 1942, seven years before Browne completed her mathematics dissertation in 1949 (degree conferred Feb. 1950).',
     source: 'USPTO US2303857A / University of Michigan Archives',
   },
   {
@@ -312,7 +314,7 @@ export const TIMELINE_CHECKS: readonly TimelineCheckItem[] = [
 export const PLACE_CHECKS: readonly PlaceCheckItem[] = [
   {
     id: 'pl-mf-bank',
-    clue: 'Chartered in 1907 after seven Black businessmen raised $10,000; in the 1920s its lending saved over 500 Black farms and homes.',
+    clue: 'Chartered in 1907 by nine Black incorporators who raised $10,000; in the 1920s its lending saved over 500 Black farms and homes.',
     choices: ['Durham, NC', 'Tulsa, OK', 'Richmond, VA'],
     answer: 'Durham, NC',
     explanation:
@@ -364,7 +366,7 @@ export const PLACE_CHECKS: readonly PlaceCheckItem[] = [
     choices: ['Harlem, NY', 'Newark, NJ', 'Cleveland, OH'],
     answer: 'Harlem, NY',
     explanation:
-      'Victor Hugo Green published the first edition of The Negro Motorist Green Book out of Harlem in 1936, expanding from metropolitan New York into a nationwide guide through 1966.',
+      'Victor Hugo Green launched The Negro Motorist Green Book out of Harlem in 1936; after his death in October 1960, his wife Alma D. Green and successors continued publishing it through 1966-67.',
     source: 'NYPL Schomburg Center for Research in Black Culture',
     entityId: 'ent_green_book_001',
   },
@@ -472,7 +474,7 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     verdict:
       'Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms) and fell to 18,451 in 1997 (1.0%), but roughly three-quarters of those 1920 operators were tenants and sharecroppers (~218,612 were owners).',
     detail:
-      'Total U.S. farms also consolidated by about 70% (6.45M in 1920 to 1.91M in 1997 and 1.90M in 2022). Even alongside broad mechanization and consolidation, Black farm share collapsed from 14.4% of U.S. farms to 1.0% in 1997 (and 32,653 farms or 1.7% with 41,807 Black-alone producers under expanded multi-producer counting in 2022).',
+      'Total U.S. farms also consolidated by about 70% (6.45M in 1920 to 1.91M in 1997 and 1.90M in 2022). Even alongside broad mechanization and consolidation, Black farm share collapsed from 14.4% of U.S. farms to 1.0% in 1997 (and under expanded multi-producer counting in 2022, 41,807 Black-alone producers, or 46,738 alone or in combination, operated 32,653 farms, 1.7%).',
     whatItDoesNotProve:
       'Operator headcounts are not deeded acreage counts. USDA changed small-farm definitions in 1974 and expanded from one principal operator per farm to up to four producers per farm starting in 2002, so 1997 and 2022 counts cannot be subtracted directly.',
     source: 'USDA Census of Agriculture (1900 to 2022) & NASS Highlights ACH22-10 (June 2024)',
@@ -490,15 +492,15 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     assumption:
       'One president "gave HBCUs permanent funding for the first time" vs. another "gave HBCUs far more than anyone before."',
     verdict:
-      'Both viral claims merge four distinct streams: Obama enacted the 10-year $85M/yr SAFRA mandatory stream (2010), Trump made that $85M/yr permanent (2019 FUTURE Act) and signed $562M CARES plus a $1.6B Dec. 2020 loan discharge, and Biden raised recurring Title III Part B to $396.0M and signed $2.7B in one-time ARP relief.',
+      'Both viral claims merge separate streams: George W. Bush created the $85M/yr mandatory stream (2007 CCRAA), Obama extended it 10 years (2010 SAFRA), Trump made it permanent (2019 FUTURE Act) and signed $562M CARES, $863M CRRSAA (a)(2), plus a $1.6B Dec. 2020 loan discharge, and Biden raised Title III Part B to $396.0M and signed $2.7B in combined ARP relief.',
     detail:
-      'Audited U.S. Dept. of Education tables (FY2016 to FY2024) separate recurring Title III Part B discretionary grants ($244.7M FY16 to FY18, $282.4M FY19, $324.8M FY20, $337.6M FY21 enacted Dec. 2020, $362.8M FY22, $396.0M FY23 to FY24) and the $85M/yr Part F mandatory stream from one-time pandemic HEERF allocations and the FY21 Capital Financing loan discharge executed under Biden.',
+      'Audited U.S. Dept. of Education tables (FY2016 to FY2024) separate recurring Title III Part B discretionary grants ($244.7M FY16 to FY17, $279.6M FY18, $282.4M FY19, $324.8M FY20, $337.6M FY21 enacted Dec. 2020, $362.8M FY22, $396.0M FY23 to FY24) and the $85M/yr Part F mandatory stream from one-time pandemic HEERF allocations (CARES $562M and CRRSAA $863M reflect Sec. (a)(2) HBCU set-asides only, whereas ARP $2.7B reflects combined (a)(1)+(a)(2)) and the FY21 Capital Financing loan discharge executed under Biden.',
     whatItDoesNotProve:
       'Congress appropriates federal funds while presidents sign bills and agencies execute them. One-time COVID relief and loan discharges must never be stacked onto annual recurring baselines as if they repeat every year.',
     source:
-      'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) · P.L. 111-152, P.L. 116-91, P.L. 116-260, P.L. 117-2',
+      'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) · P.L. 110-84, P.L. 111-152, P.L. 116-91, P.L. 116-260, P.L. 117-2',
     shareReceipt:
-      'Claim: Who actually funded HBCUs (Obama vs. Trump vs. Biden)?\nRecord: Four separate streams. Obama enacted 10-yr $85M/yr SAFRA mandatory funds (2010). Trump made $85M/yr permanent (2019 FUTURE Act), raised Title III Part B ($244.7M to $324.8M), and signed $562M CARES + Dec. 2020 $1.6B debt discharge. Biden raised Title III Part B to $396.0M, executed the $1.6B discharge, and signed $2.7B one-time ARP relief.\nSource: U.S. Dept. of Education Budget Tables / BlackStory.',
+      'Claim: Who actually funded HBCUs (Bush vs. Obama vs. Trump vs. Biden)?\nRecord: Separate streams. Bush created $85M/yr mandatory HBCU funds (2007 CCRAA); Obama extended them 10 yrs (2010 SAFRA). Trump made $85M/yr permanent (2019 FUTURE Act), raised Title III Part B ($244.7M to $324.8M), and signed $562M CARES, $863M CRRSAA (a)(2), plus Dec. 2020 $1.6B debt discharge. Biden raised Title III Part B to $396.0M, executed the $1.6B discharge, and signed $2.7B combined ARP relief.\nSource: U.S. Dept. of Education Budget Tables / BlackStory.',
     routeTarget: '/presidents',
     routeLabel: 'Open Presidential ledger',
   },
@@ -596,13 +598,13 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     topic: 'justice',
     verdictLane: 'nuanced',
     assumption:
-      'The 1994 Crime Bill and drug possession arrests alone account for most people in U.S. state prisons.',
+      'Nonviolent drug possession arrests alone account for most people in U.S. state prisons.',
     verdict:
       'Federal prisons are heavily drug-focused (45.2% drug, 7.6% violent), but state prisons hold nearly nine in ten prisoners and are majority violent offenses (62.3% violent, 12.6% drug; 67.7% violent and 10.1% drug among Black state prisoners).',
     detail:
       'BJS Prisoners in 2023 Table 17 (state prisoners, Dec. 31, 2022) records 62.3% sentenced for violent offenses and 12.6% for drug offenses (3.6% possession, 9.0% other; among Black state prisoners: 67.7% violent, 10.1% drug, 2.4% possession). In federal prisons (Table 20, Sept. 30, 2023), 45.2% were sentenced for drug offenses and 43.5% public order (35.6% weapons among Black federal prisoners).',
     whatItDoesNotProve:
-      'Offense tables count the single "most serious offense" on a stock snapshot; they do not capture shorter jail stays, prior drug convictions that triggered state habitual-offender enhancements, or the 1970s to 1990s rise in state sentence lengths.',
+      'Offense tables count the single "most serious offense" on a stock snapshot; they do not capture shorter jail stays, prior drug convictions that triggered state habitual-offender enhancements, or the 1970s to 1990s rise in state violent-offense sentence lengths (including states that adopted Truth-in-Sentencing statutes eligible for 1994 Crime Bill Title II grants).',
     source: 'BJS Prisoners in 2023 - Statistical Tables (NCJ 310197), Tables 17 & 20',
     shareReceipt:
       'Claim: Drug arrests alone explain U.S. state prison populations.\nRecord: Nuanced. Federal prisons are 45.2% drug / 7.6% violent (2023), but state prisons hold ~88% of prisoners and are 62.3% violent / 12.6% drug (67.7% violent / 10.1% drug for Black state prisoners, 2022).\nSource: BJS Prisoners in 2023 Tables 17 & 20 / BlackStory.',
@@ -617,7 +619,7 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     verdict:
       'Local county and city jails are counted separately on an all-ages base (566 Black vs. 149 White per 100k in 2024, 3.8x), while state and federal prisons track sentenced adults over 1 year (1,218 vs. 231 per 100k in 2023, 5.3x).',
     detail:
-      'Local jails hold people awaiting trial or serving short local sentences (BJS Jail Inmates 2024 Table 10: Black jail rates ran 3.2x to 3.8x White rates across 2015 to 2024). State and federal prisons hold sentenced adults (>1 year): more than 1 in 85 Black adults in 2023 (BJS Prisoners in 2023 Table 6).',
+      'Local jails hold people awaiting trial or serving short local sentences (BJS Jail Inmates 2024 Table 10: Black jail rates ran 3.2x to 3.8x White rates across 2015 to 2024). State and federal prisons hold sentenced adults (>1 year): about 1 in 82 Black adults in 2023 (BJS Prisoners in 2023 Table 6).',
     whatItDoesNotProve:
       'Because BJS jail rates divide by all U.S. residents (including children) while adult prison rates divide by residents aged 18+, the two published rates cannot be mechanically added together.',
     source: 'BJS Jail Inmates 2024 (NCJ 311504, Table 10) & Prisoners in 2023 (Table 6)',
@@ -635,7 +637,7 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     verdict:
       'The 65% Black exclusion rate is confirmed in SSA records (vs. 27% of White workers), but historians genuinely dispute intent: SSA archival records point to Treasury tax-collection objections on Title II, while contemporaries documented Southern racial pressure on Title I.',
     detail:
-      'SSA Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1 from 1930 Census) shows agricultural and domestic carve-outs excluded 65% of Black workers (3,564,044 of 5,503,535), 27% of White workers (11,460,906 of 42,584,497, who made up 74% of all excluded workers), and 66% of other races. Congress expanded coverage to farm and domestic workers in the 1950 Amendments.',
+      'SSA Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1 from 1930 Census) shows agricultural and domestic carve-outs excluded 65% of Black workers (3,564,044 of 5,503,535), 27% of White workers (11,460,906 of 42,584,497, who made up 74% of all excluded workers), and 66% of other races. Congress expanded coverage to regularly employed farm and domestic workers in the 1950 Amendments.',
     whatItDoesNotProve:
       'This is a documented scholarly conflict. Scholars such as Ira Katznelson and Robert Lieberman stress Southern Democratic leverage over New Deal labor design; SSA historian Larry DeWitt documents Treasury Secretary Henry Morgenthau Jr.’s surprise tax-administration testimony on Title II. Both the disproportionate exclusion and the intent debate belong on the record.',
     source: 'Social Security Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1, ssa.gov)',
@@ -651,16 +653,16 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     topic: 'voting',
     verdictLane: 'confirmed',
     assumption:
-      'Federal enforcement under the 1965 Voting Rights Act multiplied Black voter registration in Mississippi almost ninefold within three years.',
+      'Federal enforcement under the 1965 Voting Rights Act multiplied Black voter registration in Mississippi dramatically within three years.',
     verdict:
-      'Confirmed: nonwhite voting-age registration in Mississippi jumped from 6.7% (1962 to 1964) to 59.8% (1966 to 1967) after passage of the 1965 Act.',
+      'Confirmed: nonwhite voting-age registration in Mississippi jumped from 6.7% (1962 to 1964) to 59.8% formula-adjusted (41.1% unadjusted) in 1966 to 1967 after passage of the 1965 Act.',
     detail:
-      'The U.S. Commission on Civil Rights (Political Participation, 1968) tracked rapid gains across ten Southern states once federal examiners suspended literacy tests: Alabama rose from 19.3% to 51.6%, Georgia from 27.4% to 52.6%, and Louisiana from 31.6% to 58.9%.',
+      'The U.S. Commission on Civil Rights (Political Participation, 1968) tracked rapid gains across ten Southern states once federal examiners suspended literacy tests: Mississippi rose from 6.7% to 59.8% formula-adjusted (41.1% unadjusted), Alabama from 19.3% to 51.6%, Georgia from 27.4% to 52.6%, and Louisiana from 31.6% to 58.9%.',
     whatItDoesNotProve:
-      'Pre-1965 figures used the "nonwhite" census category and measured registration rather than ballot access or equal districting; federal preclearance stopped operating after Shelby County v. Holder in 2013.',
+      'Pre-1965 figures used the "nonwhite" census category, 1966-67 Mississippi shares differ between unadjusted county rolls (41.1%) and USCCR formula-adjusted estimates (59.8%), and registration alone does not equal fair districting; federal preclearance stopped operating after Shelby County v. Holder in 2013.',
     source: 'U.S. Commission on Civil Rights, Political Participation (1968)',
     shareReceipt:
-      'Claim: The 1965 Voting Rights Act multiplied Mississippi Black registration almost ninefold.\nRecord: Confirmed. Nonwhite voting-age registration in Mississippi jumped from 6.7% (1962-64) to 59.8% (1966-67) under federal VRA enforcement.\nSource: U.S. Commission on Civil Rights (1968) / BlackStory.',
+      'Claim: The 1965 Voting Rights Act surged Mississippi Black registration within three years.\nRecord: Confirmed. Nonwhite voting-age registration in Mississippi jumped from 6.7% (1962-64) to 59.8% formula-adjusted (41.1% unadjusted) in 1966-67 under federal VRA enforcement.\nSource: U.S. Commission on Civil Rights (1968) / BlackStory.',
     routeTarget: '/law/voting-rights-act-1965',
     routeLabel: 'Read Voting Rights Act (1965)',
   },
@@ -671,14 +673,14 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     assumption:
       'Black citizen voter turnout in U.S. presidential elections has always trailed White non-Hispanic turnout.',
     verdict:
-      'In 2012, Black citizen turnout reached 66.2%, surpassing White non-Hispanic turnout (64.1%) in Census CPS voting records.',
+      'In 2012, Black citizen turnout reached 66.2%, surpassing White non-Hispanic turnout (64.1%) in Census CPS voting records, though the gap reopened in later cycles (59.6% vs. 70.5% in 2024).',
     detail:
-      'Recorded in the U.S. Census Bureau Current Population Survey historical voting series (Table A-1, 1980 to 2024). In 2008 the two rates were nearly level at 64.7% Black vs. 66.1% White non-Hispanic.',
+      'Recorded in U.S. Census Bureau CPS Table A-1 (1980 to 2020) and Nov. 2024 Table 4b. In 2008 the two rates were nearly level at 64.7% Black vs. 66.1% White non-Hispanic before Black turnout led in 2012 and trailed again by 2024 (59.6% vs. 70.5%).',
     whatItDoesNotProve:
       'CPS voting supplements rely on self-reported survey turnout, which slightly exceeds certified ballot counts across all demographic groups, and 2012 was a historic peak rather than a permanent inversion.',
-    source: 'U.S. Census Bureau CPS Table A-1 (1980 to 2024)',
+    source: 'U.S. Census Bureau CPS Table A-1 (1980 to 2020) & Nov. 2024 Table 4b',
     shareReceipt:
-      'Claim: Black presidential voter turnout has always trailed White turnout.\nRecord: Contradicted. In 2012, Black citizen turnout reached 66.2% vs. 64.1% for White non-Hispanic citizens (nearly tied at 64.7% vs. 66.1% in 2008).\nSource: U.S. Census Bureau CPS Table A-1 / BlackStory.',
+      'Claim: Black presidential voter turnout has always trailed White turnout.\nRecord: Contradicted. In 2012, Black citizen turnout reached 66.2% vs. 64.1% for White non-Hispanic citizens (nearly tied at 64.7% vs. 66.1% in 2008), before reopening to 59.6% vs. 70.5% in 2024.\nSource: U.S. Census Bureau CPS Table A-1 & Nov. 2024 Table 4b / BlackStory.',
     routeTarget: '/data',
     routeLabel: 'Inspect Voting data',
   },
@@ -1055,7 +1057,7 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     statSource: '21 U.S.C. 841 · BJS Prisoners in 2023 (Tables 17, 20 & Appendix Table 1)',
     points: [
       'The Anti-Drug Abuse Act of 1986 attached a 5-year mandatory federal prison floor to 5 grams of crack (about two pennies in weight) versus 500 grams (half a kilogram) of powder cocaine.',
-      'Across FY2016 to FY2025, 73.0% to 82.6% of sentenced federal crack defendants were Black; the 2010 Fair Sentencing Act narrowed 100:1 to 18:1 (28g vs. 500g) and the 2018 First Step Act made relief retroactive.',
+      'Across FY2016 to FY2025 (FY2019 not transcribed), 73.0% to 82.6% of sentenced federal crack defendants were Black; the 2010 Fair Sentencing Act narrowed 100:1 to 18:1 (28g vs. 500g) and the 2018 First Step Act made relief retroactive.',
       'Federal prisons hold 11.9% of imprisoned Black Americans (and are 45.2% drug offenses overall), while state prisons hold 88.1% and are 62.3% violent offenses overall (67.7% violent, 10.1% drug among Black state prisoners).',
     ],
     wherePeopleTalkPastEachOther:
@@ -1130,16 +1132,16 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     readTime: '2 min brief',
     leadStat: '$396.0M',
     leadStatLabel:
-      'FY 2023-24 recurring Title III Part B baseline (up from $244.7M in FY 2016-18), separate from $85M/yr permanent mandatory funds and one-time COVID relief',
-    statSource: 'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) & P.L. 116-91',
+      'FY 2023-24 recurring Title III Part B baseline (up from $244.7M in FY 2016-17 and $279.6M in FY 2018), separate from $85M/yr permanent mandatory funds and one-time COVID relief',
+    statSource: 'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) & P.L. 110-84 / 116-91',
     points: [
-      'Obama enacted the 10-year $85M/yr mandatory HBCU stream in the 2010 SAFRA Act (P.L. 111-152) alongside FY16 Title III Part B funding of $244.7M.',
-      'Trump signed the 2019 FUTURE Act (P.L. 116-91) making that $85M/yr mandatory stream permanent, raised recurring Title III Part B from $244.7M to $324.8M (and $337.6M enacted Dec. 2020), and signed $562M in CARES Act HEERF I plus a $1.6B HBCU Capital Financing debt discharge.',
-      'Biden raised recurring Title III Part B further to $362.8M (FY22) and $396.0M (FY23-24), executed the $1.6B debt discharge in 2021, and signed $2.7B in one-time American Rescue Plan HEERF III relief.',
+      'George W. Bush created the original $85M/yr mandatory HBCU stream in the 2007 College Cost Reduction and Access Act (P.L. 110-84); Obama extended it 10 years in the 2010 SAFRA Act (P.L. 111-152) alongside FY16 Title III Part B funding of $244.7M.',
+      'Trump signed the 2019 FUTURE Act (P.L. 116-91) making that $85M/yr mandatory stream permanent, raised recurring Title III Part B from $244.7M to $279.6M (FY18) and $324.8M (FY20, plus $337.6M enacted Dec. 2020), and signed $562M in CARES HEERF I (a)(2), $863M in Dec. 2020 CRRSAA HEERF II (a)(2), plus a $1.6B HBCU Capital Financing debt discharge.',
+      'Biden raised recurring Title III Part B further to $362.8M (FY22) and $396.0M (FY23-24), executed the $1.6B debt discharge in 2021, and signed $2.7B in one-time combined (a)(1)+(a)(2) American Rescue Plan HEERF III relief.',
       'NCES IPEDS (2021-22) shows those 99 HBCUs enroll 9% of Black college students yet award 13% of all Black bachelor’s degrees and 10% of Black doctoral degrees.',
     ],
     wherePeopleTalkPastEachOther:
-      'Partisan talking points either credit permanent $85M/yr reauthorization as brand-new money or add one-time COVID relief ($562M CARES / $2.7B ARP) and debt cancellation onto recurring annual budgets. Congress appropriates; presidents sign and agencies execute.',
+      'Partisan talking points either credit permanent $85M/yr reauthorization as brand-new money or mix Sec. (a)(2) set-asides ($562M CARES, $863M CRRSAA), combined ARP relief ($2.7B), and loan cancellation onto recurring annual budgets. Congress appropriates; presidents sign and agencies execute.',
     questions: [
       'Why does separating recurring Title III baselines from one-time emergency grants change how every administration’s record looks?',
       'How should federal matching shortfalls at 1890 land-grant HBCUs enter the same conversation?',
@@ -1235,10 +1237,10 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     readTime: '2 min brief',
     leadStat: '6.7% to 59.8%',
     leadStatLabel:
-      'Registered nonwhite voting-age share in Mississippi before (1962 to 1964) and after (1966 to 1967) the Act',
+      'Registered nonwhite voting-age share in Mississippi before (1962 to 1964) and after (1966 to 1967, USCCR formula-adjusted; 41.1% unadjusted)',
     statSource: 'U.S. Commission on Civil Rights, Political Participation (1968)',
     points: [
-      'Across ten Southern states tracked by the USCCR, registration surged within two years of federal enforcement: Alabama jumped from 19.3% to 51.6%, Georgia from 27.4% to 52.6%.',
+      'Across ten Southern states tracked by the USCCR, registration surged within two years of federal enforcement: Mississippi jumped from 6.7% to 59.8% formula-adjusted (41.1% unadjusted), Alabama from 19.3% to 51.6%, and Georgia from 27.4% to 52.6%.',
       'Before 1965, organizers like Fannie Lou Hamer risked immediate eviction and job loss simply for attempting to register in Ruleville, Mississippi (August 1962).',
       'During Reconstruction, Mississippi had already sent the first two Black U.S. Senators: Hiram Revels (1870) and Blanche K. Bruce (1875 to 1881).',
     ],
@@ -1288,10 +1290,10 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     readTime: '2 min brief',
     leadStat: '5.2x ratio',
     leadStatLabel:
-      'College-educated Black vs. White pregnancy-related mortality (40.2 vs. 7.8 per 100k, CDC PMSS 2007-2016); overall 2023 NVSS maternal mortality stood at 50.3 vs. 14.5 (3.5x)',
-    statSource: 'CDC MMWR 68(35) Table 1 (PMSS) · CDC/NCHS Health E-Stats (2023-2024)',
+      'College-educated Black vs. White pregnancy-related mortality (40.2 vs. 7.8 per 100k, CDC PMSS 2007-2016); overall 2024 NVSS maternal mortality stood at 44.8 vs. 14.2 (3.2x)',
+    statSource: 'CDC MMWR 68(35) Table 1 (PMSS) · CDC/NCHS Health E-Stats (2018-2024, Mar. 2026)',
     points: [
-      'In CDC/NCHS Health E-Stats (NVSS), Black non-Hispanic maternal mortality ran 2.5x to 3.5x White rates every year from 2018 through 2023, reaching 50.3 vs. 14.5 deaths per 100,000 live births in 2023 (peaking at 69.9 in 2021).',
+      'In CDC/NCHS Health E-Stats (NVSS), Black non-Hispanic maternal mortality ran 2.5x to 3.5x White rates every year from 2018 through 2024, standing at 44.8 vs. 14.2 deaths per 100,000 live births in 2024 (3.2x, down from a 2021 peak of 69.9).',
       'CDC PMSS Table 1 (2007 to 2016) disproves the claim that schooling explains the gap: Black mothers with a college degree or higher died at 40.2 per 100,000 live births, 5.2x college-educated White mothers (7.8) and higher than White mothers without a high school diploma (25.0).',
       'Black infant mortality fell over 90% since 1915 (195.2 to 10.5 per 1,000 in 2024), yet Black infants still die at 2.3x the White rate (4.6).',
     ],
@@ -1325,7 +1327,7 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'Pre-1970 NCHS life tables report "nonwhite" rather than Black alone, and 2018+ switched to non-Hispanic single-race definitions. Reading the full century shows both extraordinary progress and how quickly shocks widen underlying vulnerability.',
     questions: [
       'Which public health shifts closed 11 years of the life-expectancy gap between 1900 and 2015?',
-      'Why did COVID-19 erase three times more years of life expectancy in Black communities than in White communities during 2020?',
+      'Why did COVID-19 erase more than twice as many years of life expectancy in Black communities as in White communities during 2020 (3.3 vs. 1.4 years)?',
     ],
     relatedDataRoute: '/data',
     relatedRoute: '/data',
@@ -1342,11 +1344,11 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     readTime: '2 min brief',
     leadStat: '7.7% to 91.3%',
     leadStatLabel:
-      'Black adult high school completion (1940 to 2023) vs. persistent 9.1x wealth, 29.6-pt homeownership, 3.5x maternal mortality, and 5.3x prison gaps',
-    statSource: 'NCES Table 104.10 · Fed SCF (2025) · CDC/NCHS (2023) · BJS (2023)',
+      'Black adult high school completion (1940 to 2023) vs. persistent 9.1x wealth, 29.6-pt homeownership, 3.2x maternal mortality, and 5.3x prison gaps',
+    statSource: 'NCES Table 104.10 · Fed SCF (2025) · CDC/NCHS (2024) · BJS (2023)',
     points: [
       'Where explicit legal exclusion fell, Black Americans closed huge ground fast: adult high school completion rose from 7.7% (1940) to 91.3% (2023), Black voter turnout surpassed White turnout in 2012 (66.2% vs. 64.1%), and Black representation in Congress rose from 0 to 71.',
-      'Where compounding assets, local lending, healthcare access, and state sentencing systems govern outcomes, wide gaps held fast: 2025 median wealth (9.1x), 2025 homeownership (44.7% vs. 74.3%), 2023 maternal mortality (50.3 vs. 14.5 per 100k, persisting at 5.2x among college graduates in CDC PMSS), and 2023 adult imprisonment (5.3x).',
+      'Where compounding assets, local lending, healthcare access, and state sentencing systems govern outcomes, wide gaps held fast: 2025 median wealth (9.1x), 2025 homeownership (44.7% vs. 74.3%), 2024 maternal mortality (44.8 vs. 14.2 per 100k, persisting at 5.2x among college graduates in CDC PMSS), and 2023 adult imprisonment (5.3x).',
       'Holding both halves of the primary record side by side prevents both erasure of historic progress and denial of structural gaps.',
     ],
     wherePeopleTalkPastEachOther:
@@ -1399,7 +1401,7 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     points: [
       'No 1712 manuscript of the "Willie Lynch Letter" exists in any archive. The viral text uses late-20th-century language ("self-refueling", "reverse psychology") and falsely ties the word "lynching" to 1712 decades before Revolutionary-era Charles Lynch.',
       'The real legal architecture of racial slavery sits in primary colonial statutes, led by Virginia’s October 1705 omnibus "Act concerning Servants and Slaves" (Hening’s Statutes Vol. 3, pp. 447 to 463).',
-      'Section IV of the 1705 Act explicitly decreed that non-Christian servants imported into Virginia "shall be accounted and be slaves, and such be here bought and sold notwithstanding a conversion to christianity afterward," sharpening legal privileges for white indentured servants over enslaved Africans.',
+      'Section IV of the 1705 Act explicitly decreed that non-Christian servants imported into Virginia "shall be accounted and be slaves, and as such be here bought and sold notwithstanding a conversion to christianity afterward," sharpening legal privileges for white indentured servants over enslaved Africans.',
     ],
     wherePeopleTalkPastEachOther:
       'People defend the Willie Lynch speech because the social divisions it describes feel real. Replacing a documented forgery with actual 1662 and 1705 Virginia statutes makes historical literacy far harder to dismiss.',
@@ -1424,7 +1426,7 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
     points: [
       'Viral graphics often overclaim famous Black patents ("Henry Sampson invented the cell phone," "Garrett Morgan invented the traffic light"), handing critics an easy debunk.',
       'The primary USPTO record is extraordinary on its own terms: Norbert Rillieux patented multiple-effect sugar evaporation (US 3,237, 1843); Garrett A. Morgan patented the safety breathing hood (US 1,090,936, 1914) and three-position warning traffic signal (US 1,475,024, 1923); Frederick M. Jones patented truck refrigeration (US 2,303,857, 1942).',
-      'Modern electronics patents also name real co-inventors: James E. West and Gerhard M. Sessler co-patented the foil electret microphone (US 3,118,022, 1964); Henry T. Sampson and George H. Miley co-patented the gamma-electric nuclear radiation cell (US 3,591,860, 1971); Mark E. Dean and Dennis L. Moeller co-patented the IBM PC bus controller (US 4,528,626, 1985).',
+      'Modern electronics patents also name real co-inventors: James E. West and Gerhard M. Sessler co-patented the foil electret microphone (US 3,118,022, 1964); Henry T. Sampson and George H. Miley co-patented the gamma-electric nuclear radiation cell (US 3,591,860, 1971); Mark E. Dean and Dennis L. Moeller co-patented a microcomputer bus-control architecture (US 4,528,626, 1985).',
     ],
     wherePeopleTalkPastEachOther:
       'Exaggerating a patent claim or dropping a co-inventor weakens credibility when someone checks the USPTO filing. Stating exactly what the patent claims honors the true engineering achievement.',
@@ -1447,9 +1449,9 @@ export const DISCUSSION_BRIEFS: readonly DiscussionBrief[] = [
       'Nine decades of Black-owned newspapers and travel guides documented in the archive, from the Savannah Tribune (1875) to the final Green Book (1966)',
     statSource: 'Library of Congress Chronicling America · NYPL Schomburg Center',
     points: [
-      'Independent Black newspapers built national information networks across Jim Crow: the Savannah Tribune (1875), Richmond Planet (1883), Indianapolis Recorder (1897), Chicago Defender (1905), and Jackson Advocate (1939).',
+      'Independent Black newspapers built national information networks across Jim Crow: the Savannah Tribune (1875), Richmond Planet (1882), Indianapolis Recorder (1895; weekly 1897), Chicago Defender (1905), and Jackson Advocate (1938).',
       'Robert S. Abbott’s Chicago Defender launched with 300 copies and used Pullman porters to carry papers south, publishing Northern job listings, train timetables, and editorials that helped coordinate Great Migration routes.',
-      'Beginning in Harlem in 1936, postal worker Victor Hugo Green published The Negro Motorist Green Book for thirty years (through 1966), mapping Black-friendly hotels, restaurants, barbershops, and gas stations coast to coast.',
+      'Beginning in Harlem in 1936, postal worker Victor Hugo Green launched The Negro Motorist Green Book; after his death in October 1960, his wife Alma D. Green and successors kept the guide publishing through 1966-67, mapping Black-friendly hotels, restaurants, barbershops, and gas stations coast to coast.',
     ],
     wherePeopleTalkPastEachOther:
       'Jim Crow history is often told solely through restrictions imposed from outside. Tracing the Black press, Pullman porters, banks, and Green Book businesses reveals the parallel civic and commercial infrastructure Black communities built to navigate and change the country.',
@@ -1652,7 +1654,11 @@ export function buildLiveTimelineChecks(
     const p = f.properties;
     if (!TIMELINE_SAFE_KINDS.has(p.kind)) continue;
     if (!isHandbookSafeFeature(f, { allowPerson: false })) continue;
-    const year = parseDecadeYear(p.eraBuckets?.[0]);
+    const decadeYears = (p.eraBuckets ?? [])
+      .map(parseDecadeYear)
+      .filter((y): y is number => y !== null)
+      .sort((x, y) => x - y);
+    const year = decadeYears[0] ?? null;
     const summary = p.oneLineStory?.trim();
     if (!year || !summary || summary.length < 36) continue;
     eligible.push({
@@ -1693,12 +1699,14 @@ export function buildLiveTimelineChecks(
         title: a.name,
         subtitle: a.place,
         year: a.year,
+        yearLabel: `${a.year}s`,
         icon: iconFor(a.kind),
       },
       optionB: {
         title: b.name,
         subtitle: b.place,
         year: b.year,
+        yearLabel: `${b.year}s`,
         icon: iconFor(b.kind),
       },
       earlierOption: earlier,

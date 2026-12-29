@@ -14,12 +14,12 @@ describe('WhatThisMeans', () => {
 
     const trigger = getByRole('button', { name: 'What this means' });
     expect(trigger.props.accessibilityState).toEqual({ expanded: false });
-    expect(queryAllByText(/independent primary sources/i)).toHaveLength(0);
+    expect(queryAllByText(/independent sources/i)).toHaveLength(0);
 
     await fireEvent.press(trigger);
 
     expect(trigger.props.accessibilityState).toEqual({ expanded: true });
-    expect(getAllByText(/independent primary sources/i).length).toBeGreaterThan(0);
+    expect(getAllByText(/independent sources/i).length).toBeGreaterThan(0);
     expect(getByText(/Read full methodology/i)).toBeTruthy();
   });
 });

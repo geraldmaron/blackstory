@@ -117,7 +117,10 @@ function containsInOrder(text: string, first: string, second: string): boolean {
   return firstIndex !== -1 && text.indexOf(second, firstIndex + first.length) !== -1;
 }
 
-/** Deterministic, inspectable classification of an assessment's legal instrument durability. */
+/**
+ * @deprecated Kept only for migration/tests; `computePresidentialScore` reads each assessment's
+ * explicit `instrumentTier` field instead of inferring durability from headline prose.
+ */
 export function classifyInstrumentTier(
   assessment: Pick<VectorAssessmentInput, 'act' | 'role'>,
 ): InstrumentTierMeta {
@@ -322,16 +325,32 @@ export const PRESIDENTIAL_ERAS: Readonly<Record<PresidentialEraId, EraScopeMeta>
   },
 };
 
+export type AssessmentSource = {
+  readonly label: string;
+  readonly url: string;
+};
+
 export type VectorAssessmentInput = {
   readonly vector: ImpactVectorKey;
   readonly score: NumericVectorScore;
+  readonly instrumentTier: InstrumentTier;
   readonly act: string;
   readonly year: string;
   readonly role: string;
   readonly note: string;
   readonly sourceLabel: string;
   readonly sourceUrl: string;
+  /** Complete per-action receipts when an assessment synthesizes multiple acts or opposing evidence. */
+  readonly sources?: readonly AssessmentSource[];
 };
+
+/** Returns all cited receipts for an assessment, falling back to the primary source pair. */
+export function assessmentSources(
+  assessment: Pick<VectorAssessmentInput, 'sourceLabel' | 'sourceUrl' | 'sources'>,
+): readonly AssessmentSource[] {
+  if (assessment.sources && assessment.sources.length > 0) return assessment.sources;
+  return [{ label: assessment.sourceLabel, url: assessment.sourceUrl }];
+}
 
 export type PresidentialScorecardRecord = {
   readonly slug: string;
@@ -486,7 +505,7 @@ export function computePresidentialScore(
       };
     }
 
-    const instrument = classifyInstrumentTier(assessment);
+    const instrument = INSTRUMENT_TIERS[assessment.instrumentTier];
     const weightedPoints = roundTenth(assessment.score * domainWeight * instrument.multiplier);
 
     documentedCount += 1;
@@ -534,10 +553,14 @@ export function computePresidentialScore(
   const structuralHarms = roundTenth(weightedHarmsRaw);
   const structuralNetPoints = roundTenth(weightedAdvancesRaw - weightedHarmsRaw);
   const structuralMaxPoints = roundTenth(structuralMaxRaw);
-  const structuralNetRaw =
-    structuralMaxRaw > 0 && structuralNetPoints !== 0
-      ? Math.round(((weightedAdvancesRaw - weightedHarmsRaw) / structuralMaxRaw) * 100)
+  const structuralRatioPct =
+    structuralMaxPoints > 0 && structuralNetPoints !== 0
+      ? ((structuralAdvances - structuralHarms) / structuralMaxPoints) * 100
       : 0;
+  const structuralNetRaw =
+    structuralRatioPct === 0
+      ? 0
+      : Math.sign(structuralRatioPct) * Math.round(Math.abs(structuralRatioPct));
   const structuralNetIndex = Math.max(-100, Math.min(100, structuralNetRaw));
   const structuralBand = bandForScore(documentedCount, structuralNetIndex);
   const structural: StructuralScoreView = {

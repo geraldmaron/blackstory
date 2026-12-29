@@ -20,18 +20,21 @@ export function chainCpiUrs(input: {
   const linkYear = input.linkYear ?? CPI_U_RS_LINK_YEAR;
   const uAtLink = input.cpiU[linkYear];
   const rsAtLink = input.cpiURs[linkYear];
-  if (!(uAtLink && uAtLink > 0) || !(rsAtLink && rsAtLink > 0)) {
-    throw new Error(`both indexes need a positive value at link year ${linkYear}`);
+  if (
+    !(typeof uAtLink === 'number' && Number.isFinite(uAtLink) && uAtLink > 0) ||
+    !(typeof rsAtLink === 'number' && Number.isFinite(rsAtLink) && rsAtLink > 0)
+  ) {
+    throw new Error(`both indexes need a positive finite value at link year ${linkYear}`);
   }
   const scale = rsAtLink / uAtLink;
   const chained: Record<number, number> = {};
   for (const [yearText, value] of Object.entries(input.cpiU)) {
     const year = Number(yearText);
-    if (year < linkYear) chained[year] = value * scale;
+    if (year < linkYear && Number.isFinite(value) && value > 0) chained[year] = value * scale;
   }
   for (const [yearText, value] of Object.entries(input.cpiURs)) {
     const year = Number(yearText);
-    if (year >= linkYear) chained[year] = value;
+    if (year >= linkYear && Number.isFinite(value) && value > 0) chained[year] = value;
   }
   return chained;
 }
@@ -43,9 +46,14 @@ export function toYearDollars(
   toYear: number,
   index: AnnualIndex,
 ): number {
+  if (!Number.isFinite(amount)) throw new Error('amount must be finite');
   const from = index[fromYear];
   const to = index[toYear];
-  if (!(from && from > 0)) throw new Error(`no index value for ${fromYear}`);
-  if (!(to && to > 0)) throw new Error(`no index value for ${toYear}`);
+  if (!(typeof from === 'number' && Number.isFinite(from) && from > 0)) {
+    throw new Error(`no index value for ${fromYear}`);
+  }
+  if (!(typeof to === 'number' && Number.isFinite(to) && to > 0)) {
+    throw new Error(`no index value for ${toYear}`);
+  }
   return (amount * to) / from;
 }

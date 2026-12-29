@@ -36,12 +36,12 @@ export const PLAIN_MEANING: Readonly<Record<PlainMeaningKey, PlainMeaningEntry>>
     id: 'evidenceGrades',
     triggerLabel: 'What this means',
     summary:
-      'Grades measure how many independent primary sources back a record, never a guess or percentage chance.',
+      'Grades measure how many independent sources back a record, never a guess or percentage chance. Retracted claims do not count.',
     bullets: [
-      'Well evidenced (Grade A): corroborated by two or more independent primary sources, not counting Wikipedia or a record index row.',
-      'Partly evidenced (Grade B): documented by a reliable source, or waiting on a second independent source.',
-      'Thinly evidenced (Grade C): limited or single-source documentation; read the cited source directly.',
-      'Not graded: no evidence grade has been assigned yet. When credible sources disagree, both values stay visible.',
+      'Well evidenced (Grade A): backed by two or more independent sources, not counting Wikipedia, Wikidata, or a record index row.',
+      'Partly evidenced (Grade B): documented by one independent non-Wikipedia source, waiting on a second independent source.',
+      'Thinly evidenced (Grade C): limited, low-confidence, Wikipedia-only, or index-only documentation; read the cited source directly.',
+      'Not graded: no cited evidence grade has been assigned yet. When credible sources disagree, both values stay visible.',
     ],
     learnMoreHref: '/methodology',
     learnMoreLabel: 'Read full methodology',

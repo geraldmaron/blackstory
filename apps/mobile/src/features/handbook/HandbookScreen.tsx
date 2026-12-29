@@ -569,7 +569,7 @@ export function HandbookScreen() {
                             variant="title"
                             style={{ color: isAnswer ? confidence.high.fg : theme.inkMuted }}
                           >
-                            {String(option.year)}
+                            {option.yearLabel ?? String(option.year)}
                           </Text>
                         ) : (
                           <Ionicons name="chevron-forward" size={16} color={theme.inkMuted} />

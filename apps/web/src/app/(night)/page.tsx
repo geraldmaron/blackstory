@@ -36,6 +36,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { loadDoorPinPlate } from '../../lib/map-experience/door-catalog';
 import { confidenceIconFor } from '../../lib/map-experience/confidence-icons';
+import type { ConfidenceTier } from '@repo/public-contracts/evidence';
 import { listNewestPublicAdditions } from '../../lib/public-data/source';
 import { absolutePublicUrl } from '../../lib/seo/metadata-builders';
 import {
@@ -54,7 +55,6 @@ import { ABOUT_LINE } from '../about/about-copy';
 import { HERO_HEADLINE_PHASES } from '../../lib/story/hero-headline-morph';
 import { HeadlineMorph } from './headline-morph';
 import { Journey } from './journey';
-import { HomeWelcomeGuide } from '../../components/night/HomeWelcomeGuide';
 import { LocateGlyph, NearLink } from '../../components/night/NearLink';
 
 void React;
@@ -86,6 +86,7 @@ type Shown = {
   readonly step: string;
   readonly light: Light;
   readonly summary: string;
+  readonly confidenceTier: ConfidenceTier;
 };
 
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
@@ -126,9 +127,8 @@ function Words({ text }: { readonly text: string }) {
 }
 
 function RecordScene({ shown, first }: { readonly shown: Shown; readonly first: boolean }) {
-  const { light, summary, sceneId } = shown;
+  const { light, summary, sceneId, confidenceTier } = shown;
   const marks = Math.min(light.claims, 14);
-  const confidenceTier = light.claims >= 3 ? 'high' : light.claims >= 1 ? 'medium' : 'unrated';
   return (
     <section
       className="ds-night-scene"
@@ -222,7 +222,13 @@ export default async function HomePage() {
     const feature = byId.get(pick.id);
     const light = feature ? fromLightRows([toLightRow(feature)])[0] : undefined;
     if (!feature || !light || light.rank < SITED_RANK) return null;
-    return { sceneId, step: pick.step, light, summary: feature.properties.oneLineStory };
+    return {
+      sceneId,
+      step: pick.step,
+      light,
+      summary: feature.properties.oneLineStory,
+      confidenceTier: feature.properties.confidenceTier,
+    };
   };
   const place = show(JOURNEY_PLACE, 'the-place');
   const walk = JOURNEY_WALK.flatMap((pick, i) => show(pick, `stop-${i + 1}`) ?? []);
@@ -348,7 +354,6 @@ export default async function HomePage() {
                   <FontAwesomeIcon icon={faArrowDown} className="ds-night-ico" aria-hidden="true" />
                 </a>
               </p>
-              <HomeWelcomeGuide />
               <nav className="ds-night-doors" aria-label="Direct entry">
                 <Link className="ds-night-door" href="/archive">
                   <FontAwesomeIcon

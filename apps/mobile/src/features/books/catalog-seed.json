@@ -6220,7 +6220,15 @@
       "title": "Stamped (For Kids): Racism, Antiracism, and You",
       "authors": [
         {
+          "name": "Sonja Cherry-Paul",
+          "role": "author"
+        },
+        {
           "name": "Jason Reynolds",
+          "role": "author"
+        },
+        {
+          "name": "Ibram X. Kendi",
           "role": "author"
         }
       ],
@@ -7952,7 +7960,7 @@
           "system": "isbn-13"
         }
       ],
-      "publishedDate": "2021",
+      "publishedDate": "2020",
       "purchaseLinks": [
         {
           "href": "https://bookshop.org/a/gerald69/9781529500615",
@@ -8157,7 +8165,7 @@
           "system": "isbn-13"
         }
       ],
-      "publishedDate": "1952",
+      "publishedDate": "1953",
       "purchaseLinks": [
         {
           "href": "https://bookshop.org/a/gerald69/9780140184501",

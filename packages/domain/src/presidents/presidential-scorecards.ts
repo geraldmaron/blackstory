@@ -33,6 +33,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Fugitive Slave Act of 1793 and household rotation',
         year: '1793',
         role: 'Signed statute & personally enslaved',
@@ -43,6 +44,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Naturalization Act of 1790',
         year: '1790',
         role: 'Signed statute',
@@ -53,6 +55,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Militia Act of 1792',
         year: '1792',
         role: 'Signed statute',
@@ -63,6 +66,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Enslaved labor at the President House and pursuit of Ona Judge',
         year: '1790 to 1796',
         role: 'Executive household practice',
@@ -83,6 +87,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Slave Trade Act of 1800 and Saint-Domingue policy',
         year: '1799 to 1800',
         role: 'Signed statute & foreign policy',
@@ -93,6 +98,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Paid free Black household workers alongside hired enslaved labor',
         year: '1797 to 1801',
         role: 'Executive household practice',
@@ -112,6 +118,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: 0,
+        instrumentTier: 'constitutional',
         act: 'Act Prohibiting Importation of Slaves (1807) vs. domestic expansion and enslavement',
         year: '1807',
         role: 'Signed statute & personally enslaved',
@@ -122,6 +129,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Haitian trade embargo and refusal of recognition',
         year: '1806',
         role: 'Signed statute & foreign policy',
@@ -132,6 +140,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Enslaved White House and Monticello workforce',
         year: '1801 to 1809',
         role: 'Executive household practice',
@@ -151,6 +160,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Presidential slaveholding and colonization framework',
         year: '1809 to 1817',
         role: 'Personally enslaved & policy posture',
@@ -161,6 +171,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Enslaved White House service including Paul Jennings',
         year: '1809 to 1817',
         role: 'Executive household practice',
@@ -180,6 +191,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -1,
+        instrumentTier: 'constitutional',
         act: 'Missouri Compromise (1820) and Slave Trade Act of 1819',
         year: '1819 to 1820',
         role: 'Signed statutes & personally enslaved',
@@ -190,6 +202,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -1,
+        instrumentTier: 'executive_admin',
         act: 'Federal backing for American Colonization Society',
         year: '1819 to 1822',
         role: 'Executive funding & policy',
@@ -200,6 +213,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Plantation enslavement at Highland and Oak Hill',
         year: '1817 to 1825',
         role: 'Executive household practice',
@@ -219,6 +233,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Non-slaveholding presidency alongside relative-owned enslaved household members',
         year: '1825 to 1829',
         role: 'Executive household & diplomatic posture',
@@ -229,6 +244,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Continued non-recognition of Haiti during Panama Congress debate',
         year: '1826',
         role: 'Foreign policy',
@@ -248,6 +264,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'symbolic_conduct',
         act: 'Expansion of personal enslavement and suppression of abolitionist mail',
         year: '1829 to 1837',
         role: 'Personally enslaved & legislative demand',
@@ -258,6 +275,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Postal censorship of abolitionist petitions and backing of gag-rule climate',
         year: '1835 to 1836',
         role: 'Executive directive & speech',
@@ -268,6 +286,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Nomination of Chief Justice Roger B. Taney',
         year: '1835 to 1836',
         role: 'Nominated Supreme Court Chief Justice',
@@ -278,6 +297,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Hermitage cotton plantation and White House enslaved labor',
         year: '1829 to 1837',
         role: 'Executive household practice',
@@ -297,6 +317,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Executive order to return the Amistad captives and D.C. slavery pledge',
         year: '1837 to 1840',
         role: 'Issued executive order & inaugural pledge',
@@ -308,6 +329,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Support for blocking antislavery petitions in Congress',
         year: '1837 to 1841',
         role: 'Political alignment',
@@ -327,6 +349,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: '31-day presidency with non-interference pledge (prior pro-slavery territorial record)',
         year: '1841',
         role: 'Inaugural address',
@@ -346,6 +369,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Joint Resolution Annexing Texas as a Slave State',
         year: '1845',
         role: 'Signed joint resolution',
@@ -356,6 +380,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Enslaved White House household and Virginia plantations',
         year: '1841 to 1845',
         role: 'Executive household practice',
@@ -376,6 +401,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Secret purchases of enslaved children and opposition to Wilmot Proviso',
         year: '1845 to 1849',
         role: 'Personally purchased enslaved people & veto threat',
@@ -386,6 +412,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Mississippi cotton plantation relocation and White House enslavement',
         year: '1845 to 1849',
         role: 'Executive household practice',
@@ -405,6 +432,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Free-state California admission stance alongside personal enslavement of 130+ people',
         year: '1849 to 1850',
         role: 'Annual message & personal slaveholding',
@@ -416,6 +444,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'symbolic_conduct',
         act: 'Cypress Grove plantation enslavement during presidency',
         year: '1849 to 1850',
         role: 'Plantation owner in office',
@@ -435,6 +464,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Fugitive Slave Act of 1850 (9 Stat. 462)',
         year: '1850',
         role: 'Signed statute',
@@ -445,6 +475,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Proclamation ordering federal force and prosecutions after Shadrach Minkins rescue',
         year: '1851',
         role: 'Issued proclamation & federal enforcement',
@@ -465,6 +496,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Kansas-Nebraska Act of 1854',
         year: '1854',
         role: 'Signed statute',
@@ -475,6 +507,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Federal troops and unlimited funding to render Anthony Burns back to slavery',
         year: '1854',
         role: 'Direct presidential orders',
@@ -495,6 +528,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Private lobbying of Supreme Court justices ahead of Dred Scott v. Sandford',
         year: '1857',
         role: 'Ex parte executive intervention',
@@ -505,6 +539,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Administration push for the pro-slavery Lecompton Constitution in Kansas',
         year: '1858',
         role: 'Legislative pressure & patronage',
@@ -530,6 +565,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'freedom',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Emancipation Proclamation, D.C. Emancipation Act, and 13th Amendment resolution',
         year: '1862 to 1865',
         role: 'Issued proclamation & approved resolution',
@@ -541,6 +577,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Authorization of United States Colored Troops (USCT)',
         year: '1863',
         role: 'Commander-in-Chief directive',
@@ -551,6 +588,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: 1,
+        instrumentTier: 'constitutional',
         act: "Freedmen's Bureau Act of March 3, 1865",
         year: '1865',
         role: 'Signed statute',
@@ -562,6 +600,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Qualified public endorsement of Black suffrage',
         year: '1865',
         role: 'Final public address',
@@ -572,6 +611,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Diplomatic recognition of Haiti and Liberia',
         year: '1862',
         role: 'Signed statute & diplomatic recognition',
@@ -591,6 +631,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Veto of the Civil Rights Act of 1866 and opposition to the 14th Amendment',
         year: '1866',
         role: 'Vetoed statute',
@@ -602,6 +643,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: -2,
+        instrumentTier: 'constitutional',
         act: "Freedmen's Bureau Circular No. 15 and mass Confederate pardons",
         year: '1865',
         role: 'White House directive & amnesty proclamation',
@@ -612,6 +654,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Opposition to Black suffrage and Third Annual Message',
         year: '1867',
         role: 'Annual message & Reconstruction vetoes',
@@ -622,6 +665,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: -2,
+        instrumentTier: 'constitutional',
         act: "Veto of the Freedmen's Bureau extension bill",
         year: '1866',
         role: 'Vetoed statute',
@@ -642,6 +686,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Fifteenth Amendment proclamation and Enforcement Acts of 1870 to 1871',
         year: '1870 to 1871',
         role: 'Signed statutes & enforced',
@@ -652,6 +697,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Suspension of habeas corpus and federal troop suppression of the KKK',
         year: '1871 to 1872',
         role: 'Deployed troops & DOJ prosecutions',
@@ -663,6 +709,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Civil Rights Act of 1875',
         year: '1875',
         role: 'Signed statute',
@@ -673,6 +720,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'First Black U.S. minister (Ebenezer Bassett) and federal patronage appointments',
         year: '1869',
         role: 'Appointed diplomatic & federal officials',
@@ -692,6 +740,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Withdrawal of federal troops from South Carolina and Louisiana statehouses',
         year: '1877',
         role: 'Ordered troop withdrawal',
@@ -702,6 +751,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Vetoed Democratic riders repealing federal election laws while allowing Southern Redemption',
         year: '1877 to 1879',
         role: 'Vetoed riders & relied on unenforced pledges',
@@ -712,6 +762,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Appointment of Frederick Douglass as U.S. Marshal of the District of Columbia',
         year: '1877',
         role: 'Nominated federal official',
@@ -737,6 +788,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Inaugural defense of Black suffrage as constitutional necessity',
         year: '1881',
         role: 'Inaugural address',
@@ -747,7 +799,8 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
-        act: 'Appointments of Frederick Douglass, Blanche K. Bruce, and John Mercer Langston',
+        instrumentTier: 'symbolic_conduct',
+        act: 'Appointments of Frederick Douglass and Blanche K. Bruce',
         year: '1881',
         role: 'Appointed federal officials',
         note: 'Named Frederick Douglass as Recorder of Deeds for D.C. and former Senator Blanche K. Bruce as Register of the Treasury before his July 1881 shooting.',
@@ -766,6 +819,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Call for replacement civil rights legislation after Civil Rights Cases (1883)',
         year: '1883',
         role: 'Third Annual Message',
@@ -776,6 +830,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: "Federal patronage support for Virginia's biracial Readjuster Party",
         year: '1881 to 1883',
         role: 'Executive patronage',
@@ -795,17 +850,18 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Repeal of Reconstruction Federal Elections Enforcement Statutes',
         year: '1894',
         role: 'Signed statute',
         note: 'In his second term, signed the 1894 Democratic repeal of the remaining Reconstruction-era federal election supervision statutes, clearing the legal path for statewide Jim Crow disfranchisement.',
-        sourceLabel: 'U.S. House of Representatives, Black Americans in Congress',
-        sourceUrl:
-          'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Essays/Temporary-Farewell/Anti-Lynching-Legislation/',
+        sourceLabel: 'U.S. Statutes at Large, 28 Stat. 36 (GovInfo)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-28/pdf/STATUTE-28-Pg36.pdf',
       },
       {
         vector: 'education',
         score: -1,
+        instrumentTier: 'executive_admin',
         act: 'Opposition to integrated schools and federal school-aid bills',
         year: '1885 to 1897',
         role: 'Policy posture',
@@ -816,6 +872,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Recess appointment of Charles H. J. Taylor amid Southern patronage shift',
         year: '1887',
         role: 'Recess appointment',
@@ -835,17 +892,18 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Second Morrill Act of 1890 (26 Stat. 417)',
         year: '1890',
         role: 'Signed statute',
         note: 'Signed the August 30, 1890 act withholding federal land-grant appropriations from states unless they admitted Black students or funded separate Black land-grant institutions, creating recurring federal support for 19 HBCUs.',
-        sourceLabel: 'U.S. House of Representatives, Black Americans in Congress',
-        sourceUrl:
-          'https://history.house.gov/Exhibitions-and-Publications/BAIC/Historical-Essays/Temporary-Farewell/Anti-Lynching-Legislation/',
+        sourceLabel: 'U.S. Statutes at Large, 26 Stat. 417 (GovInfo)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-26/pdf/STATUTE-26-Pg417.pdf',
       },
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Advocacy for the Lodge Federal Elections Bill',
         year: '1889 to 1890',
         role: 'Annual message & lobbying',
@@ -857,6 +915,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Presidential condemnation of lynching in Fourth Annual Message',
         year: '1892',
         role: 'Annual message',
@@ -868,6 +927,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Appointment of Frederick Douglass as Minister to Haiti and Black federal officials',
         year: '1889',
         role: 'Appointed federal officials',
@@ -887,6 +947,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'symbolic_conduct',
         act: 'Refusal to intervene in the 1898 Wilmington coup and Phoenix, S.C. violence',
         year: '1898',
         role: 'Withheld federal protection',
@@ -897,6 +958,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -1,
+        instrumentTier: 'executive_admin',
         act: 'Rhetorical condemnation without anti-lynching enforcement',
         year: '1897 to 1899',
         role: 'Inaugural rhetoric without enforcement',
@@ -907,6 +969,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Roughly 30 Black diplomatic/records appointments alongside lily-white shift',
         year: '1897 to 1901',
         role: 'Executive patronage',
@@ -926,6 +989,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Brownsville Affair mass discharge of 167 Black soldiers without honor',
         year: '1906',
         role: 'Commander-in-Chief order',
@@ -937,6 +1001,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Booker T. Washington dinner and Minnie Cox defense vs. lily-white patronage',
         year: '1901 to 1909',
         role: 'Executive patronage & hospitality',
@@ -957,6 +1022,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Southern patronage policy barring new Black postmasters',
         year: '1909 to 1913',
         role: 'Executive patronage policy',
@@ -967,6 +1033,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Non-interference pledge on Southern state voting restrictions',
         year: '1909',
         role: 'Inaugural address',
@@ -986,6 +1053,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Segregation of federal departments and 1914 Civil Service photo rule',
         year: '1913 to 1921',
         role: 'Cabinet authorization & civil service rule',
@@ -996,6 +1064,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -2,
+        instrumentTier: 'symbolic_conduct',
         act: 'Rejection of Trotter delegation and White House screening of The Birth of a Nation',
         year: '1914 to 1915',
         role: 'Presidential conduct & screening',
@@ -1007,6 +1076,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Removal and demotion of Black federal officeholders',
         year: '1913 to 1921',
         role: 'Executive personnel removals',
@@ -1026,6 +1096,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Support for the Dyer Anti-Lynching Bill and joint-session message',
         year: '1921 to 1922',
         role: 'Congressional address & bill backing',
@@ -1037,6 +1108,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 0,
+        instrumentTier: 'symbolic_conduct',
         act: 'Birmingham address endorsing voting/economic rights while opposing social equality',
         year: '1921',
         role: 'Presidential speech',
@@ -1057,6 +1129,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Howard University medical school appropriations and 1924 commencement address',
         year: '1923 to 1924',
         role: 'Budget recommendation & address',
@@ -1067,6 +1140,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: "Letter to Charles F. Gardner affirming Black citizens' right to run in primaries",
         year: '1924',
         role: 'Presidential letter',
@@ -1078,6 +1152,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 0,
+        instrumentTier: 'symbolic_conduct',
         act: 'Anti-lynching message without active legislative push on Dyer bill',
         year: '1923 to 1928',
         role: 'Annual message vs. legislative inaction',
@@ -1097,6 +1172,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Nomination of Judge John J. Parker to the U.S. Supreme Court',
         year: '1930',
         role: 'Nominated Supreme Court justice',
@@ -1108,6 +1184,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: -2,
+        instrumentTier: 'executive_admin',
         act: 'Segregated Gold Star Mothers pilgrimages to France',
         year: '1930',
         role: 'Administration program policy',
@@ -1118,6 +1195,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: -1,
+        instrumentTier: 'executive_admin',
         act: 'Southern lily-white Republican strategy',
         year: '1929 to 1933',
         role: 'Party patronage policy',
@@ -1142,6 +1220,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 8802 and Fair Employment Practice Committee (FEPC)',
         year: '1941',
         role: 'Issued executive order',
@@ -1152,6 +1231,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'National Housing Act of 1934 (P.L. 73-479) and FHA redlining manuals',
         year: '1934 to 1945',
         role: 'Signed statute & agency underwriting',
@@ -1162,6 +1242,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: -1,
+        instrumentTier: 'constitutional',
         act: 'Social Security Act of 1935 excluding agricultural and domestic workers',
         year: '1935',
         role: 'Signed statute',
@@ -1172,6 +1253,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Public silence during the Costigan-Wagner Anti-Lynching Bill filibuster',
         year: '1935',
         role: 'Withheld legislative support',
@@ -1182,6 +1264,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 0,
+        instrumentTier: 'statutory_judicial',
         act: 'Promotion of Gen. Benjamin O. Davis Sr. alongside segregated WWII armed forces',
         year: '1940 to 1945',
         role: 'Commander-in-Chief appointments & policy',
@@ -1193,6 +1276,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Federal Council on Negro Affairs ("Black Cabinet")',
         year: '1936 to 1945',
         role: 'Appointed senior federal advisers',
@@ -1212,6 +1296,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Executive Order 9981 desegregating the U.S. Armed Forces',
         year: '1948',
         role: 'Issued executive order',
@@ -1222,6 +1307,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 9980 barring racial discrimination in federal employment',
         year: '1948',
         role: 'Issued executive order',
@@ -1233,6 +1319,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 9808 ("To Secure These Rights") and 1948 Civil Rights Message',
         year: '1946 to 1948',
         role: 'Issued executive order & legislative message',
@@ -1243,6 +1330,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of Judge William H. Hastie and DOJ amicus briefs against restrictive covenants',
         year: '1948 to 1949',
         role: 'Nominated circuit judge & DOJ litigation',
@@ -1253,6 +1341,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Hill-Burton Hospital Survey and Construction Act (P.L. 79-725)',
         year: '1946',
         role: 'Signed statute',
@@ -1263,6 +1352,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Housing Act of 1949 Title I urban redevelopment',
         year: '1949',
         role: 'Signed statute',
@@ -1282,6 +1372,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Executive Order 10730 and 101st Airborne deployment to Little Rock',
         year: '1957',
         role: 'Issued executive order & deployed troops',
@@ -1293,6 +1384,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Civil Rights Acts of 1957 (P.L. 85-315) and 1960 (P.L. 86-449)',
         year: '1957 & 1960',
         role: 'Signed statutes',
@@ -1303,6 +1395,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of Chief Justice Earl Warren and Justice William Brennan',
         year: '1953 to 1956',
         role: 'Nominated Supreme Court justices',
@@ -1314,6 +1407,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 0,
+        instrumentTier: 'constitutional',
         act: 'Enforced Little Rock court order while declining to publicly endorse Brown v. Board',
         year: '1954 to 1957',
         role: 'Public posture vs. enforcement',
@@ -1324,6 +1418,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 10479 Government Contract Committee',
         year: '1953',
         role: 'Issued executive order',
@@ -1335,6 +1430,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Federal-Aid Highway Act of 1956 (P.L. 84-627)',
         year: '1956',
         role: 'Signed statute',
@@ -1355,6 +1451,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 10925 introducing "affirmative action" in federal contracting',
         year: '1961',
         role: 'Issued executive order',
@@ -1366,6 +1463,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'military',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: "Proclamation 3497 and federal forces enforcing James Meredith's Ole Miss enrollment",
         year: '1962',
         role: 'Issued proclamation & deployed marshals/troops',
@@ -1377,6 +1475,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 11063 ("Equal Opportunity in Housing")',
         year: '1962',
         role: 'Issued executive order',
@@ -1388,6 +1487,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 1,
+        instrumentTier: 'symbolic_conduct',
         act: 'June 11, 1963 Moral Issue address and introduction of Civil Rights Bill',
         year: '1963',
         role: 'Legislative proposal & address',
@@ -1399,6 +1499,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 0,
+        instrumentTier: 'constitutional',
         act: 'Appointment of Thurgood Marshall & 2 Black Article III judges vs. segregationist Southern district judges',
         year: '1961 to 1963',
         role: 'Judicial nominations',
@@ -1409,6 +1510,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Authorization of FBI wiretapping of Dr. Martin Luther King, Jr.',
         year: '1963',
         role: 'Attorney General authorization',
@@ -1429,6 +1531,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Civil Rights Act of 1964 (P.L. 88-352)',
         year: '1964',
         role: 'Signed statute & drove passage',
@@ -1439,6 +1542,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Voting Rights Act of 1965 (P.L. 89-110)',
         year: '1965',
         role: 'Signed statute & drove passage',
@@ -1449,6 +1553,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Fair Housing Act / Civil Rights Act of 1968 (P.L. 90-284)',
         year: '1968',
         role: 'Signed statute',
@@ -1459,6 +1564,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 11246 on Federal Contractor Equal Employment',
         year: '1965',
         role: 'Issued executive order',
@@ -1470,6 +1576,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Appointment of Justice Thurgood Marshall and 10 Black Article III judges',
         year: '1967',
         role: 'Nominated Supreme Court justice & judges',
@@ -1481,6 +1588,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Appointment of Robert C. Weaver as first Black Cabinet Secretary (HUD)',
         year: '1966',
         role: 'Nominated Cabinet secretary',
@@ -1491,6 +1599,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Elementary & Secondary Education Act and Higher Education Act of 1965 (Title III HBCUs)',
         year: '1965',
         role: 'Signed statutes',
@@ -1501,6 +1610,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Medicare and Medicaid Act (1965) paired with Title VI hospital desegregation',
         year: '1965 to 1966',
         role: 'Signed statute & administrative enforcement',
@@ -1511,6 +1621,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Economic Opportunity Act of 1964 (Head Start, Legal Services, Job Corps)',
         year: '1964',
         role: 'Signed statute',
@@ -1521,6 +1632,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 0,
+        instrumentTier: 'constitutional',
         act: 'Kerner Commission (EO 11365) alongside Omnibus Crime Control Act of 1968',
         year: '1967 to 1968',
         role: 'Issued EO & signed statute',
@@ -1540,6 +1652,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Revised Philadelphia Plan for minority construction hiring goals',
         year: '1969',
         role: 'Department of Labor directive',
@@ -1550,6 +1663,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Orders 11458 and 11625 creating the Office of Minority Business Enterprise',
         year: '1969 & 1971',
         role: 'Issued executive orders',
@@ -1561,6 +1675,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Voting Rights Act Amendments of 1970 (P.L. 91-285)',
         year: '1970',
         role: 'Signed statute',
@@ -1572,6 +1687,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -2,
+        instrumentTier: 'statutory_judicial',
         act: 'Controlled Substances Act (1970) and launch of the federal War on Drugs',
         year: '1970 to 1973',
         role: 'Signed statute & created DEA',
@@ -1582,6 +1698,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Southern school desegregation compliance vs. 1970 anti-busing statement',
         year: '1969 to 1970',
         role: 'Policy statement & court compliance',
@@ -1593,6 +1710,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'National Sickle Cell Anemia Control Act (P.L. 92-294)',
         year: '1972',
         role: 'Signed statute',
@@ -1603,6 +1721,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Supreme Court nominations (Haynsworth, Carswell failed; Burger, Rehnquist confirmed)',
         year: '1969 to 1971',
         role: 'Nominated Supreme Court justices',
@@ -1623,6 +1742,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Voting Rights Act Amendments of 1975 (P.L. 94-73)',
         year: '1975',
         role: 'Signed statute',
@@ -1633,27 +1753,32 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Appointment of William T. Coleman Jr. as Secretary of Transportation',
         year: '1975',
         role: 'Nominated Cabinet secretary',
         note: 'Appointed civil-rights litigator William T. Coleman Jr. (co-author of the Brown v. Board brief) as the second Black Cabinet Secretary in U.S. history.',
-        sourceLabel: 'Federal Judicial Center / U.S. DOT History',
-        sourceUrl: 'https://www.fjc.gov/history/judges/search/advanced-search',
+        sourceLabel: 'Miller Center, William T. Coleman Jr. (1975–1977)',
+        sourceUrl:
+          'https://millercenter.org/president/ford/essays/coleman-1975-secretary-of-transportation',
       },
       {
         vector: 'education',
         score: -1,
+        instrumentTier: 'symbolic_conduct',
         act: 'Opposition to court-ordered busing during Boston desegregation crisis',
         year: '1974 to 1976',
         role: 'Presidential statements & DOJ posture',
         note: "Publicly criticized Judge Garrity's Boston school desegregation busing order while insisting federal law would still be obeyed.",
-        sourceLabel: 'American Presidency Project (VRA 1975 Signing)',
+        sourceLabel:
+          'American Presidency Project (Remarks on Boston School Desegregation Violence, Oct. 12, 1974)',
         sourceUrl:
-          'https://www.presidency.ucsb.edu/documents/remarks-upon-signing-bill-extending-the-voting-rights-act-1965',
+          'https://www.presidency.ucsb.edu/documents/remarks-boston-school-desegregation-violence',
       },
       {
         vector: 'courts',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of 3 Black Article III federal judges and Justice John Paul Stevens',
         year: '1974 to 1977',
         role: 'Judicial nominations',
@@ -1673,6 +1798,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Nomination of 37 African American Article III federal judges',
         year: '1977 to 1981',
         role: 'Judicial nominations',
@@ -1683,6 +1809,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Patricia Roberts Harris (first Black woman Cabinet Secretary), Andrew Young, Wade McCree, Drew Days',
         year: '1977',
         role: 'Nominated Cabinet & DOJ leaders',
@@ -1693,6 +1820,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Community Reinvestment Act of 1977 (P.L. 95-128)',
         year: '1977',
         role: 'Signed statute',
@@ -1703,6 +1831,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 12232 establishing the first federal HBCU initiative',
         year: '1980',
         role: 'Issued executive order',
@@ -1713,12 +1842,13 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Public Works Employment Act minority-business set-aside (10%)',
         year: '1977',
         role: 'Signed statute',
         note: 'Signed federal public works legislation reserving 10 percent of federal local public works grants for minority business enterprises (upheld in Fullilove v. Klutznick, 1980).',
-        sourceLabel: 'HUD Archives, Past Secretaries',
-        sourceUrl: 'https://archives.hud.gov/pastsecretaries.cfm',
+        sourceLabel: 'GovInfo, Public Works Employment Act of 1977 (P.L. 95-28, 91 Stat. 116)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg116.pdf',
       },
     ],
   },
@@ -1732,6 +1862,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Anti-Drug Abuse Act of 1986 (P.L. 99-570) 100-to-1 crack/powder disparity',
         year: '1986',
         role: 'Signed statute',
@@ -1742,16 +1873,32 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Vetoes of Civil Rights Restoration Act (1988) & Anti-Apartheid Act (1986) vs. MLK Holiday (1983)',
         year: '1983 to 1988',
         role: 'Signed MLK Act; vetoed 2 statutes',
         note: 'Signed Public Law 98-144 creating the federal MLK Day holiday (1983), yet vetoed both the Comprehensive Anti-Apartheid Act (1986) and Civil Rights Restoration Act (1988); Congress overrode both vetoes.',
         sourceLabel: 'U.S. Statutes at Large, 102 Stat. 28 (GovInfo)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-102/pdf/STATUTE-102-Pg28.pdf',
+        sources: [
+          {
+            label: 'GovInfo, Civil Rights Restoration Act (P.L. 100-259, 102 Stat. 28)',
+            url: 'https://www.govinfo.gov/content/pkg/STATUTE-102/pdf/STATUTE-102-Pg28.pdf',
+          },
+          {
+            label: 'GovInfo, Comprehensive Anti-Apartheid Act (P.L. 99-440, 100 Stat. 1086)',
+            url: 'https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg1086.pdf',
+          },
+          {
+            label: 'GovInfo, MLK Holiday Act (P.L. 98-144, 97 Stat. 917)',
+            url: 'https://www.govinfo.gov/content/pkg/STATUTE-97/pdf/STATUTE-97-Pg917.pdf',
+          },
+        ],
       },
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Voting Rights Act Amendments of 1982 (P.L. 97-205)',
         year: '1982',
         role: 'Signed statute',
@@ -1762,6 +1909,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'housing',
         score: 0,
+        instrumentTier: 'statutory_judicial',
         act: 'Fair Housing Amendments Act of 1988 (P.L. 100-430) vs. deep HUD housing cuts',
         year: '1981 to 1988',
         role: 'Signed statute & budget reductions',
@@ -1772,6 +1920,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 0,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 12320 (HBCU Initiative) vs. Bob Jones University tax-exemption brief',
         year: '1981 to 1983',
         role: 'Issued EO & DOJ litigation posture',
@@ -1783,17 +1932,18 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: -1,
-        act: 'Omnibus Budget Reconciliation Act of 1981 safety-net cuts & delayed HIV/AIDS response',
-        year: '1981 to 1987',
-        role: 'Signed budget cuts & health policy',
-        note: 'Enacted deep cuts to AFDC, food stamps, and community health block grants while delaying federal public-health mobilization during the early HIV/AIDS crisis.',
-        sourceLabel: 'U.S. Sentencing Commission / HHS Archival Record',
-        sourceUrl:
-          'https://www.ussc.gov/sites/default/files/pdf/news/congressional-testimony-and-reports/drug-topics/200705_RtC_Cocaine_Sentencing_Policy.pdf',
+        instrumentTier: 'statutory_judicial',
+        act: 'Omnibus Budget Reconciliation Act of 1981 safety-net cuts',
+        year: '1981',
+        role: 'Signed budget reconciliation statute',
+        note: 'Enacted deep federal reductions to AFDC, food stamps, and community health block grants via the Omnibus Budget Reconciliation Act of 1981 (P.L. 97-35, 95 Stat. 357).',
+        sourceLabel: 'GovInfo, Omnibus Budget Reconciliation Act of 1981 (P.L. 97-35)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg357.pdf',
       },
       {
         vector: 'courts',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: '7 Black Article III judges (~2% of 368 appointments) and Rehnquist elevation',
         year: '1981 to 1989',
         role: 'Judicial nominations',
@@ -1813,16 +1963,32 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 0,
+        instrumentTier: 'statutory_judicial',
         act: 'Veto of Civil Rights Act of 1990 followed by signing Civil Rights Act of 1991 (P.L. 102-166)',
         year: '1990 to 1991',
         role: 'Vetoed 1990 bill; signed 1991 statute',
-        note: 'Vetoed the 1990 civil rights bill calling it a "quota bill," then signed the renegotiated Civil Rights Act of 1991 restoring disparate-impact standards and adding monetary damages for intentional workplace bias.',
+        note: 'Vetoed the 1990 civil rights bill calling it a "quota bill" (Senate override failed 66-34), then signed the renegotiated Civil Rights Act of 1991 restoring disparate-impact standards and adding monetary damages for intentional workplace bias.',
         sourceLabel: 'U.S. Statutes at Large, 105 Stat. 1071 (GovInfo)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/STATUTE-105/pdf/STATUTE-105-Pg1071.pdf',
+        sources: [
+          {
+            label: 'GovInfo, Civil Rights Act of 1991 (P.L. 102-166, 105 Stat. 1071)',
+            url: 'https://www.govinfo.gov/content/pkg/STATUTE-105/pdf/STATUTE-105-Pg1071.pdf',
+          },
+          {
+            label: 'American Presidency Project, 1990 Veto Message (S. 2104)',
+            url: 'https://www.presidency.ucsb.edu/documents/message-the-senate-returning-without-approval-the-civil-rights-act-1990',
+          },
+          {
+            label: 'U.S. Senate Roll Call Archive (101st Congress, Vote 304)',
+            url: 'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_101_2.htm',
+          },
+        ],
       },
       {
         vector: 'courts',
         score: 0,
+        instrumentTier: 'statutory_judicial',
         act: 'Nomination of Justice Clarence Thomas and 11 Black Article III judges',
         year: '1989 to 1992',
         role: 'Nominated Supreme Court justice & judges',
@@ -1834,27 +2000,31 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -1,
+        instrumentTier: 'executive_admin',
         act: 'National Drug Control Strategy expansion under ONDCP',
         year: '1989 to 1992',
         role: 'Executive enforcement strategy',
         note: 'Escalated federal War on Drugs funding, federal prison capacity, and mandatory-minimum drug prosecutions following the 1988 Act.',
-        sourceLabel: 'American Presidency Project (1990 Veto Message)',
+        sourceLabel:
+          'American Presidency Project (Address to the Nation on the National Drug Control Strategy, Sept. 5, 1989)',
         sourceUrl:
-          'https://www.presidency.ucsb.edu/documents/message-the-senate-returning-without-approval-the-civil-rights-act-1990',
+          'https://www.presidency.ucsb.edu/documents/address-the-nation-the-national-drug-control-strategy',
       },
       {
         vector: 'representation',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Appointment of Colin Powell (first Black Chairman of the Joint Chiefs) and Louis Sullivan (HHS)',
         year: '1989',
         role: 'Nominated senior defense & Cabinet officials',
         note: 'Appointed General Colin Powell as the first African American Chairman of the Joint Chiefs of Staff and Dr. Louis W. Sullivan as Secretary of Health and Human Services.',
-        sourceLabel: 'U.S. Senate Roll Call Archive (101st Congress)',
-        sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_101_2.htm',
+        sourceLabel: 'U.S. Senate Roll Call Archive (101st Congress, 1st Session, 1989)',
+        sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_101_1.htm',
       },
       {
         vector: 'education',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 12677 strengthening HBCU Board of Advisors',
         year: '1989',
         role: 'Issued executive order',
@@ -1875,6 +2045,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: -2,
+        instrumentTier: 'constitutional',
         act: 'Violent Crime Control and Law Enforcement Act of 1994 (P.L. 103-322)',
         year: '1994',
         role: 'Signed statute',
@@ -1885,6 +2056,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Personal Responsibility and Work Opportunity Reconciliation Act (1996) vs. CHIP (1997)',
         year: '1996 to 1997',
         role: 'Signed statutes',
@@ -1895,6 +2067,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of 61 African American Article III federal judges',
         year: '1993 to 2001',
         role: 'Judicial nominations',
@@ -1905,17 +2078,19 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: "Historic Black Cabinet leadership (Ron Brown, Hazel O'Leary, Mike Espy, Alexis Herman, Rodney Slater)",
         year: '1993 to 2001',
         role: 'Nominated Cabinet secretaries',
         note: 'Appointed a then-record number of Black Cabinet secretaries across Commerce, Energy, Agriculture, Labor, Transportation, and Veterans Affairs.',
-        sourceLabel: 'American Presidency Project (EO 13050)',
+        sourceLabel: 'Miller Center, Ronald H. Brown (1993–1996) & Clinton Cabinet',
         sourceUrl:
-          'https://www.presidency.ucsb.edu/documents/executive-order-13050-presidents-advisory-board-race',
+          'https://millercenter.org/president/clinton/essays/brown-1993-secretary-of-commerce',
       },
       {
         vector: 'housing',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Pigford v. Glickman USDA Black Farmers Consent Decree (1999)',
         year: '1999',
         role: 'Administration settlement',
@@ -1926,6 +2101,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'CDFI Fund (1994), Empowerment Zones, and EITC expansion',
         year: '1993 to 1994',
         role: 'Signed statutes',
@@ -1936,6 +2112,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 13050 (Initiative on Race) and "Mend it, don\'t end it" affirmative action defense',
         year: '1995 to 1997',
         role: 'Issued EO & policy defense',
@@ -1956,6 +2133,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Voting Rights Act Reauthorization and Amendments Act of 2006 (P.L. 109-246)',
         year: '2006',
         role: 'Signed statute',
@@ -1966,6 +2144,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Hurricane Katrina federal disaster failure (H. Rept. 109-377) vs. PEPFAR (P.L. 108-25)',
         year: '2003 to 2006',
         role: 'Disaster management & global health statute',
@@ -1976,6 +2155,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Second Chance Act of 2007 (P.L. 110-199)',
         year: '2008',
         role: 'Signed statute',
@@ -1986,6 +2166,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -1,
+        instrumentTier: 'statutory_judicial',
         act: 'Nomination of Chief Justice John Roberts and Justice Samuel Alito alongside 24 Black Article III judges',
         year: '2001 to 2009',
         role: 'Judicial nominations',
@@ -1997,6 +2178,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'First Black Secretaries of State (Colin Powell, Condoleezza Rice) & Education (Rod Paige)',
         year: '2001 to 2009',
         role: 'Nominated Cabinet secretaries',
@@ -2007,6 +2189,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'National Museum of African American History and Culture Act (P.L. 108-184)',
         year: '2003',
         role: 'Signed statute',
@@ -2017,6 +2200,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 0,
+        instrumentTier: 'statutory_judicial',
         act: 'No Child Left Behind Act (2002) and EO 13256 (HBCUs)',
         year: '2002',
         role: 'Signed statute & issued EO',
@@ -2036,6 +2220,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'health',
         score: 2,
+        instrumentTier: 'constitutional',
         act: 'Patient Protection and Affordable Care Act (P.L. 111-148)',
         year: '2010',
         role: 'Signed statute',
@@ -2046,6 +2231,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Fair Sentencing Act (P.L. 111-220), Ferguson DOJ report, consent decrees & 1,715 commutations',
         year: '2010 to 2017',
         role: 'Signed statute, DOJ enforcement & clemency',
@@ -2055,29 +2241,50 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       },
       {
         vector: 'housing',
-        score: 2,
+        score: 1,
+        instrumentTier: 'statutory_judicial',
         act: '2015 AFFH Final Rule (80 FR 42272) and Claims Resolution Act / Pigford II (P.L. 111-291)',
         year: '2010 & 2015',
         role: 'Signed statute & issued HUD rule',
-        note: 'Signed $1.15 billion in Pigford II funding for Black farmers who suffered USDA loan bias and issued the 2015 HUD Affirmatively Furthering Fair Housing rule requiring local segregation-reduction plans.',
-        sourceLabel: 'Federal Register, 80 FR 42272 (2015 AFFH Rule)',
-        sourceUrl:
-          'https://www.federalregister.gov/documents/2015/07/16/2015-17032/affirmatively-furthering-fair-housing',
+        note: 'Signed $1.15 billion in Pigford II funding for Black farmers facing USDA loan bias and issued the 2015 HUD Affirmatively Furthering Fair Housing rule. Counter-evidence: Great Recession foreclosure relief programs left sharp gaps in Black homeownership recovery.',
+        sourceLabel: 'GovInfo, Claims Resolution Act of 2010 (P.L. 111-291)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-111publ291/html/PLAW-111publ291.htm',
+        sources: [
+          {
+            label: 'GovInfo, Claims Resolution Act / Pigford II (P.L. 111-291)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-111publ291/html/PLAW-111publ291.htm',
+          },
+          {
+            label: 'Federal Register, 80 FR 42272 (2015 AFFH Rule)',
+            url: 'https://www.federalregister.gov/documents/2015/07/16/2015-17032/affirmatively-furthering-fair-housing',
+          },
+        ],
       },
       {
         vector: 'education',
-        score: 2,
-        act: "SAFRA mandatory $850M HBCU funding (P.L. 111-152) and My Brother's Keeper",
-        year: '2010 & 2014',
-        role: 'Signed statute & issued presidential memo',
-        note: "Enacted $850 million in ten-year mandatory HBCU funding alongside Pell Grant expansions and launched the 2014 My Brother's Keeper initiative (though Parent PLUS loan rule changes temporarily strained HBCU enrollment in 2011).",
-        sourceLabel: "Obama White House Archives (My Brother's Keeper)",
-        sourceUrl:
-          'https://obamawhitehouse.archives.gov/the-press-office/2014/02/27/presidential-memorandum-creating-and-expanding-ladders-opportunity-boys-',
+        score: 1,
+        instrumentTier: 'statutory_judicial',
+        act: "SAFRA mandatory $850M HBCU funding (P.L. 111-152) and My Brother's Keeper vs. 2011 Parent PLUS tightening",
+        year: '2010 to 2014',
+        role: 'Signed statute, issued memo & ED loan underwriting rule',
+        note: "Enacted $850 million in ten-year mandatory HBCU funding (P.L. 111-152) and launched My Brother's Keeper (2014). Counter-evidence: October 2011 Dept. of Education Parent PLUS credit-underwriting changes caused a sharp drop in HBCU Parent PLUS borrowers in 2012-2013 before 2014 rulemaking eased the standard.",
+        sourceLabel: 'GovInfo, Health Care and Education Reconciliation Act / SAFRA (P.L. 111-152)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-111publ152/html/PLAW-111publ152.htm',
+        sources: [
+          {
+            label: 'GovInfo, SAFRA HBCU Funding (P.L. 111-152)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-111publ152/html/PLAW-111publ152.htm',
+          },
+          {
+            label: "GovInfo, Presidential Memorandum on My Brother's Keeper (Feb. 27, 2014)",
+            url: 'https://www.govinfo.gov/content/pkg/DCPD-201400127/pdf/DCPD-201400127.pdf',
+          },
+        ],
       },
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of 62 African American Article III federal judges',
         year: '2009 to 2017',
         role: 'Judicial nominations',
@@ -2088,6 +2295,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'First Black President, first Black Attorneys General (Eric Holder, Loretta Lynch)',
         year: '2009 to 2017',
         role: 'Presidency & Cabinet nominations',
@@ -2098,6 +2306,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'funding',
         score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'American Recovery and Reinvestment Act (2009) & CFPB creation (2010)',
         year: '2009 to 2010',
         role: 'Signed statutes',
@@ -2108,6 +2317,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'labor',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Fair Pay and Safe Workplaces & federal contractor nondiscrimination enforcement',
         year: '2014',
         role: 'Issued executive orders',
@@ -2119,13 +2329,13 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'civil_rights',
         score: 1,
-        act: 'DOJ Civil Rights Division enforcement and Matthew Shepard / James Byrd Jr. Hate Crimes Act',
+        instrumentTier: 'statutory_judicial',
+        act: 'Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act (P.L. 111-84)',
         year: '2009',
-        role: 'Signed statute & DOJ enforcement',
-        note: 'Signed the 2009 federal hate-crimes expansion honoring James Byrd Jr. and revitalized DOJ Civil Rights Division enforcement across voting, housing, and policing.',
-        sourceLabel: 'U.S. Department of Justice, Ferguson Report (2015)',
-        sourceUrl:
-          'https://www.justice.gov/sites/default/files/opa/press-releases/attachments/2015/03/04/ferguson_police_department_report.pdf',
+        role: 'Signed statute',
+        note: 'Signed the 2009 federal hate-crimes expansion (Division E of P.L. 111-84) honoring James Byrd Jr., expanding federal jurisdiction to prosecute bias-motivated violence without requiring a separate federal-activity nexus.',
+        sourceLabel: 'GovInfo, Public Law 111-84 (Division E, Hate Crimes Prevention Act)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-111publ84/html/PLAW-111publ84.htm',
       },
     ],
   },
@@ -2139,6 +2349,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Appointment of Justice Ketanji Brown Jackson and record single-term Black Article III judges',
         year: '2021 to 2025',
         role: 'Judicial nominations',
@@ -2150,6 +2361,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'education',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'ARP HEERF III HBCU relief ($2.7B), Title III Part B increases ($362.8M to $396.0M), and EO 14041',
         year: '2021 to 2024',
         role: 'Signed ARP & annual appropriations; issued EO',
@@ -2160,27 +2372,53 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'justice',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'Emmett Till Antilynching Act (P.L. 117-107), marijuana pardons (Proc. 10467) & DOJ consent decrees',
         year: '2022 to 2024',
         role: 'Signed statute, issued pardons & DOJ rule',
-        note: 'Signed the federal anti-lynching statute (up to 30 years for hate-crime conspiracies), restored DOJ police consent-decree authority (87 FR 12402), and pardoned federal simple marijuana possession.',
+        note: 'Signed the federal anti-lynching statute (up to 30 years for hate-crime conspiracies), restored DOJ police consent-decree authority (87 FR 12402), and pardoned federal and D.C. simple marijuana possession (most convictions are state-level, so direct releases were limited).',
         sourceLabel: 'GovInfo, Emmett Till Antilynching Act (P.L. 117-107)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ107/html/PLAW-117publ107.htm',
+        sources: [
+          {
+            label: 'GovInfo, Emmett Till Antilynching Act (P.L. 117-107)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-117publ107/html/PLAW-117publ107.htm',
+          },
+          {
+            label: 'Federal Register, Proclamation 10467 (87 FR 61441)',
+            url: 'https://www.federalregister.gov/documents/2022/10/12/2022-22262/granting-pardon-for-the-offense-of-simple-possession-of-marijuana',
+          },
+          {
+            label: 'Federal Register, 87 FR 12402 (Consent Decrees Revision)',
+            url: 'https://www.federalregister.gov/documents/2022/03/04/2022-04509/revisions-to-approval-of-civil-consent-decrees-with-state-and-local-governmental-entities',
+          },
+        ],
       },
       {
         vector: 'civil_rights',
-        score: 2,
+        score: 1,
+        instrumentTier: 'statutory_judicial',
         act: 'Executive Order 13985 (Racial Equity) and Juneteenth National Independence Day Act (P.L. 117-17)',
         year: '2021',
         role: 'Issued EO & signed statute',
-        note: 'Signed EO 13985 on Day One requiring whole-of-government racial equity action plans and signed Public Law 117-17 making Juneteenth a federal holiday.',
-        sourceLabel: 'Federal Register, Executive Order 13985 (86 FR 7009)',
-        sourceUrl:
-          'https://www.federalregister.gov/documents/2021/01/25/2021-01753/advancing-racial-equity-and-support-for-underserved-communities-through-the-federal-government',
+        note: 'Signed EO 13985 on Day One requiring whole-of-government racial equity action plans and signed Public Law 117-17 making Juneteenth a federal holiday. Scored +1 rather than +2 because EO 13985 is reversible and Title 42 asylum expulsions continued at Del Rio in September 2021, displacing thousands of Haitian migrants.',
+        sourceLabel: 'GovInfo, Juneteenth National Independence Day Act (P.L. 117-17)',
+        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ17/html/PLAW-117publ17.htm',
+        sources: [
+          {
+            label: 'GovInfo, Juneteenth National Independence Day Act (P.L. 117-17)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-117publ17/html/PLAW-117publ17.htm',
+          },
+          {
+            label: 'Federal Register, Executive Order 13985 (86 FR 7009)',
+            url: 'https://www.federalregister.gov/documents/2021/01/25/2021-01753/advancing-racial-equity-and-support-for-underserved-communities-through-the-federal-government',
+          },
+        ],
       },
       {
         vector: 'housing',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: 'IRA Section 22007 ($2.2B Black farmer discrimination relief) and PAVE Appraisal Bias Task Force',
         year: '2021 to 2024',
         role: 'Signed statute & interagency initiative',
@@ -2191,27 +2429,50 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       },
       {
         vector: 'funding',
-        score: 2,
-        act: 'American Rescue Plan Child Tax Credit, Reconnecting Communities & permanent MBDA authorization',
+        score: 1,
+        instrumentTier: 'statutory_judicial',
+        act: 'American Rescue Plan temporary Child Tax Credit, Reconnecting Communities & permanent MBDA authorization',
         year: '2021 to 2022',
         role: 'Signed statutes',
-        note: 'Temporarily halved Black child poverty via the 2021 Child Tax Credit expansion, codified MBDA permanently in the Bipartisan Infrastructure Law, and funded grants to repair highway-divided neighborhoods.',
+        note: 'Codified MBDA permanently in the Bipartisan Infrastructure Law and funded grants to repair highway-divided neighborhoods. Counter-evidence: the expanded 2021 Child Tax Credit expired after one year without congressional extension, reversing much of the 2021 child-poverty drop.',
         sourceLabel: 'GovInfo, Public Law 117-58 (Bipartisan Infrastructure Law)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ58/html/PLAW-117publ58.htm',
+        sources: [
+          {
+            label: 'GovInfo, Public Law 117-58 (Bipartisan Infrastructure Law)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-117publ58/html/PLAW-117publ58.htm',
+          },
+          {
+            label: 'GovInfo, American Rescue Plan Act (P.L. 117-2)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm',
+          },
+        ],
       },
       {
         vector: 'representation',
         score: 2,
+        instrumentTier: 'executive_admin',
         act: 'First Black Vice President (Kamala Harris), first Black Defense Secretary (Lloyd Austin) & Black Cabinet leaders',
         year: '2021 to 2025',
         role: 'Ticket & Cabinet nominations',
-        note: 'Served alongside Vice President Kamala Harris and appointed Lloyd Austin (first Black Defense Secretary), Marcia Fudge (HUD), Michael Regan (EPA), and Linda Thomas-Greenfield (UN).',
-        sourceLabel: 'GovInfo, Public Law 117-17 (Juneteenth Act)',
-        sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-117publ17/html/PLAW-117publ17.htm',
+        note: 'Served alongside Vice President Kamala Harris (certified 2020 Electoral College winner) and nominated Lloyd Austin (first Black Defense Secretary, confirmed 93-2 on Jan. 22, 2021), Marcia Fudge (HUD), Michael Regan (EPA), and Linda Thomas-Greenfield (UN).',
+        sourceLabel: 'U.S. National Archives, 2020 Electoral College Results',
+        sourceUrl: 'https://www.archives.gov/electoral-college/2020',
+        sources: [
+          {
+            label: 'U.S. National Archives, 2020 Electoral College Results (Kamala D. Harris)',
+            url: 'https://www.archives.gov/electoral-college/2020',
+          },
+          {
+            label: 'U.S. Senate Roll Call Vote 5 (117th Congress, Lloyd J. Austin III)',
+            url: 'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1171/vote_117_1_00005.htm',
+          },
+        ],
       },
       {
         vector: 'health',
         score: 2,
+        instrumentTier: 'statutory_judicial',
         act: '12-month postpartum Medicaid option (ARP) and ACA subsidy expansion',
         year: '2021 to 2024',
         role: 'Signed statute',
@@ -2222,6 +2483,7 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'voting',
         score: 1,
+        instrumentTier: 'executive_admin',
         act: 'Executive Order 14019 on federal voter access (federal voting bills blocked in Senate)',
         year: '2021',
         role: 'Issued executive order',
@@ -2237,68 +2499,132 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
     era: 'modern',
     enslavementFlag: 'post_emancipation',
     enslavementDetail:
-      '45th and 47th president (2017 to 2021, 2025 to present); signed the First Step Act and permanent HBCU funding (FUTURE Act) in his first term, while revoking EO 11246, eliminating federal DEI/equity programs, dismantling MBDA/CDFI components, ending disparate-impact policy, and dismissing police consent decrees in 2025.',
+      '45th president (First Term, 2017 to 2021) and 47th president (Second Term, 2025 to present; non-consecutive terms combined on one profile). First term signed the First Step Act and permanent HBCU funding (FUTURE Act). Second-term executive orders below are recorded as issued; court injunctions or subsequent litigation outcomes are not tracked in this dataset.',
     assessments: [
       {
         vector: 'education',
         score: 1,
-        act: 'FUTURE Act permanent HBCU funding (P.L. 116-91) vs. 1776 Commission & EO 14280 discipline rule',
+        instrumentTier: 'statutory_judicial',
+        act: '45th: FUTURE Act permanent HBCU funding (P.L. 116-91) vs. EO 13958; 47th: EO 14280 discipline rule',
         year: '2019 / 2020 / 2025',
         role: 'Signed statute & issued executive orders',
-        note: 'Signed the 2019 FUTURE Act making $255M/year in mandatory HBCU and MSI funding permanent, offset by creating the 1776 Commission (EO 13958) and rescinding federal racial-disparity school discipline guidance (EO 14280, April 2025).',
+        note: 'First term signed the 2019 FUTURE Act making $255M/year in mandatory HBCU and MSI funding permanent ($85M/yr HBCUs), offset by the 1776 Commission (EO 13958). Second term issued EO 14280 (April 2025, recorded as issued) targeting racial-disparity school discipline guidance.',
         sourceLabel: 'GovInfo, FUTURE Act (P.L. 116-91)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-116publ91/html/PLAW-116publ91.htm',
+        sources: [
+          {
+            label: 'GovInfo, FUTURE Act (P.L. 116-91)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-116publ91/html/PLAW-116publ91.htm',
+          },
+          {
+            label: 'Federal Register, EO 13958 (85 FR 70951, 1776 Commission)',
+            url: 'https://www.federalregister.gov/documents/2020/11/05/2020-24793/establishing-the-presidents-advisory-1776-commission',
+          },
+          {
+            label: 'Federal Register, EO 14280 (90 FR 17533, School Discipline)',
+            url: 'https://www.federalregister.gov/documents/2025/04/28/2025-07377/reinstating-commonsense-school-discipline-policies',
+          },
+        ],
       },
       {
         vector: 'justice',
         score: 0,
-        act: 'First Step Act (P.L. 115-391) vs. Sessions & 2025 DOJ police consent-decree dismissals',
+        instrumentTier: 'statutory_judicial',
+        act: '45th: First Step Act (P.L. 115-391) vs. 2020 consent-decree rule; 47th: 2025 DOJ dismissals',
         year: '2018 / 2020 / 2025',
         role: 'Signed statute vs. DOJ policy & dismissals',
-        note: 'Signed the 2018 First Step Act making Fair Sentencing Act reductions retroactive (freeing thousands of predominantly Black prisoners), while restricting police consent decrees in 2018/2020 and dismissing Louisville and Minneapolis DOJ police suits with prejudice in May 2025.',
+        note: 'First term signed the 2018 First Step Act making Fair Sentencing Act reductions retroactive while restricting police consent decrees (85 FR 84229). Second term DOJ announced dismissal of Louisville and Minneapolis police suits with prejudice in May 2025.',
         sourceLabel: 'GovInfo, First Step Act (P.L. 115-391)',
         sourceUrl: 'https://www.govinfo.gov/content/pkg/PLAW-115publ391/html/PLAW-115publ391.htm',
+        sources: [
+          {
+            label: 'GovInfo, First Step Act (P.L. 115-391)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-115publ391/html/PLAW-115publ391.htm',
+          },
+          {
+            label: 'Federal Register, 85 FR 84229 (Dec. 2020 Consent Decrees Rule)',
+            url: 'https://www.federalregister.gov/documents/2020/12/28/2020-27190/approval-of-civil-consent-decrees-with-state-and-local-governmental-entities',
+          },
+          {
+            label: 'U.S. DOJ OPA Press Release 25-534 (May 21, 2025)',
+            url: 'https://www.justice.gov/opa/pr/us-department-justices-civil-rights-division-dismisses-biden-era-police-investigations-and',
+          },
+        ],
       },
       {
         vector: 'labor',
         score: -2,
-        act: 'Executive Order 14173 revoking EO 11246 (1965) and EO 14151 terminating federal DEI offices',
-        year: '2025',
-        role: 'Issued executive orders',
-        note: "Revoked President Johnson's 1965 Executive Order 11246 governing equal employment opportunity in federal contracting and ordered every federal agency to dismantle DEI and equity offices within 60 days.",
-        sourceLabel: 'Federal Register, EO 14173 (90 FR 8633) & EO 14151 (90 FR 8339)',
+        instrumentTier: 'executive_admin',
+        act: '47th: EO 14173 revoking EO 11246 (1965) & EO 14398 contractor DEI clauses',
+        year: '2025 to 2026',
+        role: 'Issued executive orders (recorded as issued)',
+        note: "Second term revoked President Johnson's 1965 Executive Order 11246 governing equal employment opportunity in federal contracting and added federal contractor DEI certification clauses in March 2026. Recorded as issued; subsequent litigation status not tracked.",
+        sourceLabel: 'Federal Register, EO 14173 (90 FR 8633)',
         sourceUrl:
           'https://www.federalregister.gov/documents/2025/01/31/2025-02097/ending-illegal-discrimination-and-restoring-merit-based-opportunity',
+        sources: [
+          {
+            label: 'Federal Register, EO 14173 (90 FR 8633)',
+            url: 'https://www.federalregister.gov/documents/2025/01/31/2025-02097/ending-illegal-discrimination-and-restoring-merit-based-opportunity',
+          },
+          {
+            label: 'Federal Register, EO 14398 (91 FR 16147)',
+            url: 'https://www.federalregister.gov/documents/2026/03/31/2026-06286/addressing-dei-discrimination-by-federal-contractors',
+          },
+        ],
       },
       {
         vector: 'civil_rights',
         score: -2,
-        act: 'Executive Order 14281 eliminating disparate-impact liability and EO 14253 targeting NMAAHC',
+        instrumentTier: 'executive_admin',
+        act: '47th: EO 14281 eliminating disparate-impact policy and EO 14253 targeting NMAAHC',
         year: '2025',
-        role: 'Issued executive orders',
-        note: 'Directed federal agencies to eliminate use of disparate-impact civil-rights enforcement across federal programs (EO 14281, April 23, 2025) and issued EO 14253 naming the Smithsonian NMAAHC for ideological review.',
+        role: 'Issued executive orders (recorded as issued)',
+        note: 'Second term directed agencies to eliminate use of disparate-impact civil-rights enforcement across federal programs (EO 14281, April 23, 2025) and named the Smithsonian NMAAHC in EO 14253 (March 27, 2025). Recorded as issued; subsequent litigation status not tracked.',
         sourceLabel: 'Federal Register, EO 14281 (90 FR 17537)',
         sourceUrl:
           'https://www.federalregister.gov/documents/2025/04/28/2025-07378/restoring-equality-of-opportunity-and-meritocracy',
+        sources: [
+          {
+            label: 'Federal Register, EO 14281 (90 FR 17537)',
+            url: 'https://www.federalregister.gov/documents/2025/04/28/2025-07378/restoring-equality-of-opportunity-and-meritocracy',
+          },
+          {
+            label: 'Federal Register, EO 14253 (90 FR 14563, Smithsonian / NMAAHC)',
+            url: 'https://www.federalregister.gov/documents/2025/04/03/2025-05838/restoring-truth-and-sanity-to-american-history',
+          },
+        ],
       },
       {
         vector: 'funding',
         score: -2,
-        act: 'Executive Order 14238 dismantling non-statutory MBDA and CDFI Fund components (vs. 2017 Opportunity Zones)',
+        instrumentTier: 'executive_admin',
+        act: '47th: EO 14238 reducing non-statutory MBDA & CDFI Fund components (vs. 45th: 2017 Opportunity Zones)',
         year: '2017 & 2025',
         role: 'Signed 2017 tax law; issued 2025 EO',
-        note: 'Signed the 2017 Tax Cuts and Jobs Act creating Opportunity Zones, then issued EO 14238 (March 14, 2025) ordering elimination of non-statutory functions of the Minority Business Development Agency and the CDFI Fund.',
+        note: 'First term signed the 2017 Tax Cuts and Jobs Act (P.L. 115-97) creating Opportunity Zones. Second term issued EO 14238 (March 14, 2025, recorded as issued) ordering elimination of non-statutory functions of the Minority Business Development Agency and the CDFI Fund; litigation status not tracked.',
         sourceLabel: 'Federal Register, EO 14238 (90 FR 13043)',
         sourceUrl:
           'https://www.federalregister.gov/documents/2025/03/20/2025-04868/continuing-the-reduction-of-the-federal-bureaucracy',
+        sources: [
+          {
+            label: 'Federal Register, EO 14238 (90 FR 13043)',
+            url: 'https://www.federalregister.gov/documents/2025/03/20/2025-04868/continuing-the-reduction-of-the-federal-bureaucracy',
+          },
+          {
+            label: 'GovInfo, Tax Cuts and Jobs Act (P.L. 115-97)',
+            url: 'https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm',
+          },
+        ],
       },
       {
         vector: 'housing',
         score: -2,
-        act: '2020 and 2025 HUD repeal of Affirmatively Furthering Fair Housing (AFFH) regulations',
+        instrumentTier: 'executive_admin',
+        act: '45th & 47th: 2020 and 2025 HUD repeal of Affirmatively Furthering Fair Housing (AFFH) regulations',
         year: '2020 & 2025',
         role: 'HUD rulemaking',
-        note: 'Repealed the 2015 AFFH fair-housing planning rule in 2020 and again terminated interim AFFH compliance frameworks in 2025, removing federal oversight of local residential segregation.',
+        note: 'Repealed the 2015 AFFH fair-housing planning rule in 2020 and terminated interim AFFH compliance frameworks again in 2025, removing federal oversight of local residential segregation.',
         sourceLabel: 'Federal Register, HUD AFFH Repeal Rulemaking',
         sourceUrl:
           'https://www.federalregister.gov/documents/2025/03/03/2025-03360/affirmatively-furthering-fair-housing-revisions',
@@ -2306,7 +2632,8 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'courts',
         score: -2,
-        act: 'Supreme Court nominations (Gorsuch, Kavanaugh, Barrett) and lowest share of Black Article III judges since 1980s',
+        instrumentTier: 'statutory_judicial',
+        act: '45th: Supreme Court nominations (Gorsuch, Kavanaugh, Barrett) and 9 Black Article III judges',
         year: '2017 to 2021',
         role: 'Judicial nominations',
         note: 'Appointed three Supreme Court justices who formed the majority ending race-conscious college admissions (SFFA v. Harvard, 2023) and narrowing VRA Section 2 (Brnovich, 2021), with 9 Black Article III judges (~4% of first-term appointments).',
@@ -2316,12 +2643,23 @@ export const PRESIDENTIAL_SCORECARDS: readonly PresidentialScorecardRecord[] = [
       {
         vector: 'representation',
         score: 0,
-        act: 'Cabinet appointments (Ben Carson, Scott Turner at HUD) alongside federal equity-office closures',
+        instrumentTier: 'executive_admin',
+        act: 'HUD Secretaries (Ben Carson 2017, Scott Turner 2025) alongside EO 14151 DEI office terminations',
         year: '2017 to 2025',
-        role: 'Cabinet nominations & federal workforce policy',
-        note: 'Appointed Ben Carson (2017) and Scott Turner (2025) as HUD Secretaries while sharply reducing Black representation across senior executive agencies and terminating federal civil-rights/DEI offices.',
+        role: 'Cabinet nominations & federal workforce order',
+        note: 'Appointed Ben Carson (45th term, 2017) and Scott Turner (47th term, 2025) as HUD Secretaries, while EO 14151 (Jan. 20, 2025) ordered termination of federal DEI/DEIA offices and Chief Diversity Officer positions across agencies.',
         sourceLabel: 'HUD Archives, Past Secretaries',
         sourceUrl: 'https://archives.hud.gov/pastsecretaries.cfm',
+        sources: [
+          {
+            label: 'HUD Archives, Past Secretaries (Ben Carson, Scott Turner)',
+            url: 'https://archives.hud.gov/pastsecretaries.cfm',
+          },
+          {
+            label: 'Federal Register, EO 14151 (90 FR 8339, DEI Offices)',
+            url: 'https://www.federalregister.gov/documents/2025/01/29/2025-01953/ending-radical-and-wasteful-government-dei-programs-and-preferencing',
+          },
+        ],
       },
     ],
   },

@@ -13,6 +13,7 @@ import {
   CDC_EJI_DATA_DOWNLOAD_URL,
   CDC_EJI_ENVIRONMENTAL_BURDEN_RANK_COLUMNS,
   CDC_EJI_TRACT_GEOID_COLUMNS,
+  CDC_EJI_TRACT_POPULATION_COLUMNS,
   PHASE1_EJI_DATASET_VINTAGE,
   PHASE1_EJI_ENVIRONMENTAL_BURDEN_SCORE_COUNTY_METRIC_ID,
 } from './constants.js';
@@ -37,6 +38,7 @@ type ParsedEjiTractRow = {
   readonly geoid: string;
   readonly countyFips: string;
   readonly environmentalBurdenRank: number;
+  readonly population?: number;
 };
 
 type ParsedEjiCountyRollup = {
@@ -151,6 +153,7 @@ export function parseEjiTractCsv(
   const header = new Map(splitCsvLine(lines[0]!).map((name, index) => [name.trim(), index]));
   const geoidColumn = pickColumn(header, CDC_EJI_TRACT_GEOID_COLUMNS);
   const rankColumn = pickColumn(header, CDC_EJI_ENVIRONMENTAL_BURDEN_RANK_COLUMNS);
+  const popColumn = pickColumn(header, CDC_EJI_TRACT_POPULATION_COLUMNS);
   const rejected: string[] = [];
   const rows: ParsedEjiTractRow[] = [];
 
@@ -204,34 +207,56 @@ export function parseEjiTractCsv(
       continue;
     }
 
+    const populationRaw = popColumn ? parseNumber(cells[header.get(popColumn)!]) : undefined;
+    const population = populationRaw !== undefined && populationRaw > 0 ? populationRaw : undefined;
+
     rows.push({
       geoid,
       countyFips,
       environmentalBurdenRank: rank,
+      ...(population !== undefined ? { population } : {}),
     });
   }
 
   return { rows, rejected };
 }
 
-/** Rolls tract-level ranks to county means (unweighted). */
+/** Rolls tract-level ranks to county means (population-weighted by E_TOTPOP when present). */
 export function rollupEjiTractsToCounties(
   rows: readonly ParsedEjiTractRow[],
 ): readonly ParsedEjiCountyRollup[] {
-  const grouped = new Map<string, { sum: number; count: number }>();
+  const grouped = new Map<
+    string,
+    { sum: number; count: number; weightedSum: number; popSum: number; allWeighted: boolean }
+  >();
 
   for (const row of rows) {
-    const existing = grouped.get(row.countyFips) ?? { sum: 0, count: 0 };
+    const existing = grouped.get(row.countyFips) ?? {
+      sum: 0,
+      count: 0,
+      weightedSum: 0,
+      popSum: 0,
+      allWeighted: true,
+    };
+    const hasPop = typeof row.population === 'number' && row.population > 0;
     grouped.set(row.countyFips, {
       sum: existing.sum + row.environmentalBurdenRank,
       count: existing.count + 1,
+      weightedSum:
+        existing.weightedSum + (hasPop ? row.environmentalBurdenRank * row.population! : 0),
+      popSum: existing.popSum + (hasPop ? row.population! : 0),
+      allWeighted: existing.allWeighted && hasPop,
     });
   }
 
   return [...grouped.entries()]
     .map(([countyFips, stats]) => ({
       countyFips,
-      meanEnvironmentalBurdenRank: roundIndex(stats.sum / stats.count),
+      meanEnvironmentalBurdenRank: roundIndex(
+        stats.allWeighted && stats.popSum > 0
+          ? stats.weightedSum / stats.popSum
+          : stats.sum / stats.count,
+      ),
       tractCount: stats.count,
     }))
     .sort((a, b) => a.countyFips.localeCompare(b.countyFips));

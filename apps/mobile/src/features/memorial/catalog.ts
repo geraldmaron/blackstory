@@ -103,7 +103,6 @@ export function filterMemorialNames(
       row.year !== undefined ? String(row.year) : '',
       row.placeLabel ?? '',
       row.alternateNote ?? '',
-      row.locationLabel ?? '',
     ]
       .join(' ')
       .toLowerCase();

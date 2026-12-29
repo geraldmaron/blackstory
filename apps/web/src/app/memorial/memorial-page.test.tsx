@@ -90,7 +90,7 @@ test('a name with a record is a link, a name without one is not, and the differe
   const linked = entries[0]!;
 
   const withLink = renderToStaticMarkup(
-    <MemorialSections entityLinksByName={{ [linked.name]: 'ent_example_001' }} />,
+    <MemorialSections entityLinksById={{ [linked.id]: 'ent_example_001' }} />,
   );
   assert.match(withLink, /<a[^>]+href="\/entity\/ent_example_001"[^>]*>/);
   assert.match(withLink, /their name is a link to it/);
@@ -102,18 +102,21 @@ test('a name with a record is a link, a name without one is not, and the differe
   assert.doesNotMatch(withoutLinks, /their name is a link to it/);
 });
 
-test('MemorialPage wires all 62 verified entity links identically to mobile', () => {
+test('MemorialPage wires all 54 unique composite-keyed entity links identically to mobile', () => {
   const html = renderToStaticMarkup(<MemorialPage />);
-  assert.equal(
-    (html.match(/href="\/entity\//g) ?? []).length,
-    Object.keys(MEMORIAL_ENTITY_LINKS).length,
-  );
-  assert.equal(Object.keys(MEMORIAL_ENTITY_LINKS).length, 62);
+  const linkIds = Object.keys(MEMORIAL_ENTITY_LINKS);
+  const entityIds = Object.values(MEMORIAL_ENTITY_LINKS);
+  assert.equal((html.match(/href="\/entity\//g) ?? []).length, linkIds.length);
+  assert.equal(linkIds.length, 54);
+  assert.equal(new Set(entityIds).size, 54);
   assert.match(html, /their name is a link to it/);
   assert.match(html, /href="\/entity\/ent_trayvon_martin_001"/);
   assert.match(html, /href="\/entity\/ent_charles_brown_1957_001"/);
   assert.match(html, /href="\/entity\/ent_robert_johnson_1934_001"/);
   assert.match(html, /href="\/entity\/gap_addie_mae_collins"/);
+  assert.doesNotMatch(html, /ent_james_west_001/);
+  assert.doesNotMatch(html, /george-carter-usct-mount-vernon/);
+  assert.doesNotMatch(html, /gus_roberson_clarkesville_georgia/);
 });
 
 test('every documented person is server-rendered under their letter with a find field and empty state', () => {

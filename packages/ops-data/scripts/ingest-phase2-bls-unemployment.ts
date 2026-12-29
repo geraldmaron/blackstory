@@ -1,11 +1,11 @@
 /**
  * BLS CPS unemployment rate by race ingest for Phase 2 national observations.
- * Fetches monthly seasonally-adjusted (SA) unemployment rates for Black and White
- * populations from BLS CPS and computes annual averages.
+ * Fetches official BLS published annual average (period M13, not seasonally adjusted)
+ * unemployment rates for Black and White populations from BLS CPS.
  *
  * Series:
- *   LNS14000006: Black or African American unemployment rate, 16+ years, SA, monthly
- *   LNS14000003: White unemployment rate, 16+ years, SA, monthly
+ *   LNU04000006: Black or African American unemployment rate, 16+ years, NSA, annual average (M13)
+ *   LNU04000003: White unemployment rate, 16+ years, NSA, annual average (M13)
  *
  * Target metrics:
  *   bls-unemployment-rate-black-nation (1972–present)
@@ -121,11 +121,9 @@ async function fetchBlsDataFromFlatFile(
     const seriesId = (parts[0] ?? '').trim();
     if (!wanted.has(seriesId)) return;
     const period = (parts[2] ?? '').trim();
-    if (!/^M(0[1-9]|1[0-2])$/.test(period)) return;
+    if (period !== 'M13') return;
     const value = (parts[3] ?? '').trim();
-    // '-' is a month BLS lists with no value (October 2025 was not collected). Keep the row: it
-    // is how the annual average knows BLS has closed out the year.
-    if (value === '') return;
+    if (value === '' || value === '-') return;
     byySeries.get(seriesId)?.push({ year: (parts[1] ?? '').trim(), period, value });
   };
 
@@ -182,6 +180,7 @@ async function fetchBlsData(seriesIds: readonly string[]): Promise<Map<string, B
             seriesid: [seriesId],
             startyear: startYear,
             endyear: endYear,
+            annualaverage: true,
           }),
         });
 
@@ -231,45 +230,21 @@ async function fetchBlsData(seriesIds: readonly string[]): Promise<Map<string, B
   return results;
 }
 
-function computeAnnualAverages(monthlyData: BlsSeriesData['data']): Map<number, AnnualAverage> {
-  const byYear = new Map<number, number[]>();
-  const monthsListed = new Map<number, number>();
-
-  for (const record of monthlyData) {
-    const year = Number(record.year);
-    const period = record.period;
-
-    // Skip non-monthly periods
-    if (!period.startsWith('M')) continue;
-
-    const monthNum = Number(period.slice(1));
-    if (monthNum < 1 || monthNum > 12) continue;
-
-    monthsListed.set(year, (monthsListed.get(year) ?? 0) + 1);
-    const value = Number(record.value);
-    if (isNaN(value)) continue;
-
-    if (!byYear.has(year)) {
-      byYear.set(year, []);
-    }
-    byYear.get(year)!.push(value);
-  }
-
+function extractPublishedAnnualAverages(
+  seriesData: BlsSeriesData['data'],
+): Map<number, AnnualAverage> {
   const annualAverages = new Map<number, AnnualAverage>();
-  for (const [year, values] of byYear.entries()) {
-    // Require BLS to have listed all 12 months before writing an "annual average" — otherwise
-    // the in-progress current calendar year (e.g. Jan–Aug) gets averaged over a partial set of
-    // months and written as if it were a complete annual observation. A listed month with no
-    // value is left out of the average, as BLS does: "Annual estimates for 2025 are 11-month
-    // averages that exclude October."
-    if (monthsListed.get(year) === 12) {
-      const average = values.reduce((a, b) => a + b, 0) / values.length;
-      annualAverages.set(year, {
-        year,
-        rate: Number(average.toFixed(2)),
-        monthCount: values.length,
-      });
-    }
+
+  for (const record of seriesData) {
+    if (record.period !== 'M13') continue;
+    const year = Number(record.year);
+    const value = Number(record.value);
+    if (!Number.isInteger(year) || !Number.isFinite(value)) continue;
+    annualAverages.set(year, {
+      year,
+      rate: Number(value.toFixed(1)),
+      monthCount: 12,
+    });
   }
 
   return annualAverages;
@@ -319,8 +294,8 @@ function createObservations(
       contentHash,
       metadata: {
         seriesId,
-        dataType: 'unemployment rate (seasonally adjusted)',
-        methodology: `Annual average of ${annual.monthCount} monthly observations`,
+        dataType: 'unemployment rate (not seasonally adjusted, official annual average)',
+        methodology: 'Official BLS CPS published annual average (period M13)',
       },
     });
   }
@@ -352,7 +327,7 @@ async function applyObservations(
         unit: 'percent',
         sourceDataset: 'BLS Current Population Survey (CPS)',
         sourceTable: 'Table A-1',
-        sourceVariable: 'LNS14000006',
+        sourceVariable: 'LNU04000006',
         geographyType: 'nation',
         estimateType: 'percentage',
         periodType: 'annual',
@@ -367,7 +342,7 @@ async function applyObservations(
         unit: 'percent',
         sourceDataset: 'BLS Current Population Survey (CPS)',
         sourceTable: 'Table A-1',
-        sourceVariable: 'LNS14000003',
+        sourceVariable: 'LNU04000003',
         geographyType: 'nation',
         estimateType: 'percentage',
         periodType: 'annual',
@@ -465,8 +440,8 @@ async function main(): Promise<void> {
   const apply =
     process.env.INGEST_PHASE2_BLS_UNEMPLOYMENT_APPLY === '1' && process.env.DRY_RUN !== '1';
 
-  console.log('Fetching BLS unemployment data by race...');
-  const blsData = await fetchBlsData(['LNS14000006', 'LNS14000003']);
+  console.log('Fetching BLS official annual average (M13) unemployment data by race...');
+  const blsData = await fetchBlsData(['LNU04000006', 'LNU04000003']);
 
   if (blsData.size !== 2) {
     console.error(`ERROR: Expected 2 BLS series, got ${blsData.size}`);
@@ -474,23 +449,23 @@ async function main(): Promise<void> {
     return;
   }
 
-  // Process Black unemployment (LNS14000006)
-  const blackData = blsData.get('LNS14000006');
-  const blackAnnuals = blackData ? computeAnnualAverages(blackData.data) : new Map();
+  // Process Black unemployment (LNU04000006 M13)
+  const blackData = blsData.get('LNU04000006');
+  const blackAnnuals = blackData ? extractPublishedAnnualAverages(blackData.data) : new Map();
   const blackObservations = createObservations(
     'bls-unemployment-rate-black-nation',
     'black_alone',
-    'LNS14000006',
+    'LNU04000006',
     blackAnnuals,
   );
 
-  // Process White unemployment (LNS14000003)
-  const whiteData = blsData.get('LNS14000003');
-  const whiteAnnuals = whiteData ? computeAnnualAverages(whiteData.data) : new Map();
+  // Process White unemployment (LNU04000003 M13)
+  const whiteData = blsData.get('LNU04000003');
+  const whiteAnnuals = whiteData ? extractPublishedAnnualAverages(whiteData.data) : new Map();
   const whiteObservations = createObservations(
     'bls-unemployment-rate-white-nation',
     'white_alone',
-    'LNS14000003',
+    'LNU04000003',
     whiteAnnuals,
   );
 

@@ -116,7 +116,7 @@ describe('getDataPageModel', () => {
     expect(b.bundleSchemaVersion).toBe(2);
     expect(b.highSchoolCompletion.points.at(-1)?.values.black).toBe(91.3);
     expect(b.bachelorsAttainment.points.at(-1)?.values.black).toBe(29.0);
-    expect(b.maternalMortality.points.at(-1)?.values.black).toBe(50.3);
+    expect(b.maternalMortality.points.at(-1)?.values.black).toBe(44.8);
     expect(b.blackFarmOperators.points.at(-1)?.values.black).toBe(41_807);
     expect(b.blackMembersOfCongress.points.at(-1)?.values.total).toBe(71);
     expect(b.hmdaDenialRates.points.at(-1)?.values.black).toBe(17.1);

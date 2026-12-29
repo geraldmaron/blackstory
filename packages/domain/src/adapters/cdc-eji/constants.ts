@@ -40,16 +40,21 @@ export const CDC_EJI_ENVIRONMENTAL_BURDEN_RANK_COLUMNS = ['RPL_EBM', 'EPL_EBM'] 
 /** EJI tract CSV column for 11-digit census tract GEOID. */
 export const CDC_EJI_TRACT_GEOID_COLUMNS = ['GEOID', 'GEOID_20', 'GEOID20'] as const;
 
+/** EJI tract CSV column for total population weight (used when present for county rollups). */
+export const CDC_EJI_TRACT_POPULATION_COLUMNS = ['E_TOTPOP'] as const;
+
 /**
- * County rollup method stored on observations — unweighted tract mean, no alarm framing.
+ * County rollup method stored on observations — population-weighted mean by E_TOTPOP when
+ * tract population counts are present, falling back to unweighted tract mean when absent.
  * Tract GEOID prefix (first 5 digits) maps to county FIPS.
  */
 export const CDC_EJI_COUNTY_ROLLUP_METHOD_NOTE =
-  'County environmental burden score is the unweighted arithmetic mean of tract-level ' +
-  'Environmental Burden Module percentile ranks (RPL_EBM or EPL_EBM, nationally ' +
-  'comparable 0–1 scale) for all tracts whose 11-digit GEOID maps to the county FIPS ' +
-  '(state FIPS + county FIPS = first five GEOID digits). Presented as distributional ' +
-  'context beside demographic share — not a hazard heat map or individual exposure estimate.';
+  'County environmental burden score is the population-weighted mean (by E_TOTPOP when present, ' +
+  'otherwise unweighted arithmetic mean) of tract-level Environmental Burden Module percentile ' +
+  'ranks (RPL_EBM or EPL_EBM, nationally comparable 0–1 scale) for all tracts whose 11-digit ' +
+  'GEOID maps to the county FIPS (state FIPS + county FIPS = first five GEOID digits). ' +
+  'Presented as distributional context beside demographic share — not a hazard heat map or ' +
+  'individual exposure estimate.';
 
 export const CDC_EJI_FIXTURE_FILENAME = 'eji-il-counties-sample.csv';
 

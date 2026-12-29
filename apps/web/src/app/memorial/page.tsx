@@ -22,7 +22,7 @@ export const metadata = buildStaticPageMetadata({
 export default function MemorialPage() {
   return (
     <main className="bs-memorial" id="main" data-quiet="">
-      <MemorialSections entityLinksByName={MEMORIAL_ENTITY_LINKS} />
+      <MemorialSections entityLinksById={MEMORIAL_ENTITY_LINKS} />
     </main>
   );
 }

@@ -4253,7 +4253,11 @@ const RAW_BOOKS: BannedBookRecord[] = [
     id: 'bb-book-stamped-for-kids-racism-antiracism-and-you',
     slug: 'stamped-for-kids-racism-antiracism-and-you',
     title: 'Stamped (For Kids): Racism, Antiracism, and You',
-    authors: [{ name: 'Jason Reynolds', role: 'author' }],
+    authors: [
+      { name: 'Sonja Cherry-Paul', role: 'author' },
+      { name: 'Jason Reynolds', role: 'author' },
+      { name: 'Ibram X. Kendi', role: 'author' },
+    ],
     identifiers: [{ system: 'isbn-13', value: '9780316167581' }],
     description:
       'An adaptation for young readers that traces the history of racist ideas and antiracist resistance in America, presenting complex concepts about racism and the pursuit of equality in accessible language.',
@@ -5685,7 +5689,7 @@ const RAW_BOOKS: BannedBookRecord[] = [
     identifiers: [{ system: 'isbn-13', value: '9781529500615' }],
     description:
       'A guide exploring race relations and antiracism for white readers, offering personal essays and practical strategies for becoming a more attentive and accountable ally.',
-    publishedDate: '2021',
+    publishedDate: '2020',
     challenges: [
       {
         state: 'FL',
@@ -5868,7 +5872,7 @@ const RAW_BOOKS: BannedBookRecord[] = [
     identifiers: [{ system: 'isbn-13', value: '9780140184501' }],
     description:
       "A novel set in 1930s Harlem following a fourteen-year-old boy's spiritual awakening within a Pentecostal church community, exploring family trauma, religious experience, and identity.",
-    publishedDate: '1952',
+    publishedDate: '1953',
     challenges: [
       {
         state: 'FL',

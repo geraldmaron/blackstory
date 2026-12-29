@@ -173,7 +173,17 @@ export type EvidenceClaimInput = {
   readonly predicate?: string | undefined;
   /** Whether this claim is the record's own index row or evidence about its subject. */
   readonly claimRole?: string | undefined;
+  /** Retraction record when a claim was withdrawn after review (kept for transparency, excluded from grading). */
+  readonly retraction?: unknown;
+  /** Optional explicit boolean flag marking a withdrawn claim. */
+  readonly isRetracted?: boolean | undefined;
 };
+
+function isRetractedClaim(claim: EvidenceClaimInput): boolean {
+  return (
+    claim.isRetracted === true || (claim.retraction !== undefined && claim.retraction !== null)
+  );
+}
 
 /**
  * The lineage a citation belongs to, for corroboration counting.
@@ -254,18 +264,19 @@ export type RecordEvidenceInputs = {
   readonly evidenceLineageKeys: readonly string[];
 };
 
-/** Reduces a record's claims to the facts grading needs. Pure projection, no rule. */
+/** Reduces a record's active (non-retracted) claims to the facts grading needs. Pure projection, no rule. */
 export function recordEvidenceInputs(claims: readonly EvidenceClaimInput[]): RecordEvidenceInputs {
+  const activeClaims = claims.filter((claim) => !isRetractedClaim(claim));
   const cited = new Set<string>();
   const evidence = new Set<string>();
-  for (const claim of claims) {
+  for (const claim of activeClaims) {
     const key = citationLineageKey(claim);
     if (key === null) continue;
     cited.add(key);
     if (!isRecordProvenanceClaim(claim)) evidence.add(key);
   }
   return {
-    strongestClaimLevel: strongestClaimTier(claims),
+    strongestClaimLevel: strongestClaimTier(activeClaims),
     citedLineageKeys: [...cited],
     evidenceLineageKeys: [...evidence],
   };
@@ -311,7 +322,10 @@ export function confidenceTierFromEvidenceInputs(inputs: RecordEvidenceInputs): 
     (key) => key !== WIKIPEDIA_LINEAGE_KEY,
   ).length;
   if (corroborating > 1) return strongest;
-  // At most one lineage that can corroborate. Step down one grade.
+  // No non-Wikipedia evidence lineage backs this record (e.g., Wikipedia/Wikidata-only or
+  // record_index-only). Cap at low (Grade C) rather than lifting it to Grade B.
+  if (corroborating === 0) return 'low';
+  // Exactly one corroborating lineage. Step down one grade.
   return strongest === 'high' ? 'medium' : 'low';
 }
 

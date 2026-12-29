@@ -446,7 +446,8 @@ export const GREAT_MIGRATION_EXHIBIT_FIXTURE: FrozenEvidenceExhibit<GreatMigrati
           midwestPct: 20.25,
           westPct: 7.5,
           raceUniverseLabel: 'black',
-          seamNote: 'Trough of Southern national share (53.01%, down 36.02 pp from 1910).',
+          seamNote:
+            'End of the Great Migration decline in Southern national share (53.01%, down 36.02 pp from 1910; series trough 52.79% in 1990).',
         },
         {
           decade: 1980,

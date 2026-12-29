@@ -14,6 +14,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
+  assessmentSources,
   SCORE_LABELS,
   formatSignedScore,
   getPresidentialScoreBreakdown,
@@ -393,14 +394,21 @@ export function PresidentDetailScorecard({
                       {assessment.note}
                     </Text>
 
-                    <Link
-                      href={assessment.sourceUrl}
-                      textRole="caption"
-                      accessibilityLabel={`Open source: ${assessment.sourceLabel}`}
-                      testID={`detail-vector-source-${cell.vector}`}
-                    >
-                      {`Source: ${assessment.sourceLabel}`}
-                    </Link>
+                    {assessmentSources(assessment).map((src, srcIdx) => (
+                      <Link
+                        key={src.url}
+                        href={src.url}
+                        textRole="caption"
+                        accessibilityLabel={`Open source: ${src.label}`}
+                        testID={
+                          srcIdx === 0
+                            ? `detail-vector-source-${cell.vector}`
+                            : `detail-vector-source-${cell.vector}-${srcIdx}`
+                        }
+                      >
+                        {`Source: ${src.label}`}
+                      </Link>
+                    ))}
                   </View>
                 </View>
               );

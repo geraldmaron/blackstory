@@ -125,11 +125,14 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
     title: 'Civil Rights Act of 1964',
     jurisdictionId: 'us',
     lawStatus: 'amended',
-    topics: ['employment', 'education', 'housing'],
+    topics: ['employment', 'education'],
     citation: {
       canonicalCitation: 'Pub. L. 88-352, 78 Stat. 241 (July 2, 1964)',
       licenseTag: 'public-domain',
-      archive: archive('https://api.congress.gov/v3/law/88/pub/352', '1964-07-02:Signed'),
+      archive: archive(
+        'https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf',
+        '1964-07-02:Signed',
+      ),
     },
     externalIds: [{ source: 'congress-gov-v3', externalId: '88/pub/352' }],
     factId: 'BB-F-000010',
@@ -146,7 +149,10 @@ export const SEED_LEGAL_SNAPSHOTS: readonly LegalSnapshot[] = [
     citation: {
       canonicalCitation: 'Pub. L. 89-110, 79 Stat. 437 (Aug. 6, 1965)',
       licenseTag: 'public-domain',
-      archive: archive('https://api.congress.gov/v3/law/89/pub/110', '1965-08-06:Signed'),
+      archive: archive(
+        'https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf',
+        '1965-08-06:Signed',
+      ),
     },
     externalIds: [{ source: 'congress-gov-v3', externalId: '89/pub/110' }],
     factId: 'BB-F-000011',
@@ -451,19 +457,19 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
           agencyUrl: 'https://www.eeoc.gov/filing-charge-discrimination',
         },
         {
-          label: 'Report housing discrimination to HUD (Fair Housing Act)',
-          agencyUrl: 'https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint',
+          label: 'Report a civil rights violation (DOJ Civil Rights Division)',
+          agencyUrl: 'https://civilrights.justice.gov/',
         },
       ],
       [
         {
-          url: 'https://api.congress.gov/v3/law/88/pub/352',
-          label: 'Congress.gov — Pub. L. 88-352',
+          url: 'https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf',
+          label: 'Statutes at Large — 78 Stat. 241 (GovInfo)',
           licenseTag: 'public-domain',
         },
         {
-          url: 'https://www.govinfo.gov/content/pkg/STATUTE-78/pdf/STATUTE-78-Pg241.pdf',
-          label: 'Statutes at Large — 78 Stat. 241 (GovInfo)',
+          url: 'https://www.archives.gov/milestone-documents/civil-rights-act',
+          label: 'National Archives — Civil Rights Act (1964)',
           licenseTag: 'public-domain',
         },
       ],
@@ -510,13 +516,13 @@ export const SEED_LEGAL_CATALOG: readonly LegalCatalogEntry[] = [
       ],
       [
         {
-          url: 'https://api.congress.gov/v3/law/89/pub/110',
-          label: 'Congress.gov — Pub. L. 89-110',
+          url: 'https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf',
+          label: 'Statutes at Large — 79 Stat. 437 (GovInfo)',
           licenseTag: 'public-domain',
         },
         {
-          url: 'https://www.govinfo.gov/content/pkg/STATUTE-79/pdf/STATUTE-79-Pg437.pdf',
-          label: 'Statutes at Large — 79 Stat. 437 (GovInfo)',
+          url: 'https://www.archives.gov/milestone-documents/voting-rights-act',
+          label: 'National Archives — Voting Rights Act (1965)',
           licenseTag: 'public-domain',
         },
       ],

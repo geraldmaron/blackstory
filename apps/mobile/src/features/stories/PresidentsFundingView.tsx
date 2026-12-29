@@ -172,8 +172,11 @@ export function PresidentsFundingView({
                   </View>
                   <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
                     {row.avgNcsesShareNddPct.toFixed(3)}% of non-defense discretionary (OMB Table
-                    8.1) · NSF/NCSES · {row.ncsesFyCount} audited FY
+                    8.1) · NSF/NCSES · n = {row.ncsesFyCount} FY
                     {row.ncsesFyCount === 1 ? '' : 's'}
+                    {row.annualizedNcsesExStimulusRealUsd !== undefined
+                      ? ` · Ex-ARRA: ${formatUsdCompact(row.annualizedNcsesExStimulusRealUsd)}/yr (n = ${row.ncsesExStimulusFyCount})`
+                      : ''}
                   </Text>
                 </View>
 
@@ -187,13 +190,13 @@ export function PresidentsFundingView({
                     <Text variant="bodyEmphasis" style={styles.tabular}>
                       {row.annualizedEdBaselineRealUsd !== undefined
                         ? `${formatUsdCompact(row.annualizedEdBaselineRealUsd)}/yr`
-                        : 'Phase 2 backfill'}
+                        : 'Not yet compiled'}
                     </Text>
                   </View>
                   <Text variant="caption" colorRole="inkMuted" style={styles.tabular}>
                     {row.annualizedEdBaselineRealUsd !== undefined
-                      ? `Part B discretionary + Part F mandatory · ${row.edBaselineFyCount} audited FY${row.edBaselineFyCount === 1 ? '' : 's'}`
-                      : 'FY 2001 to FY 2015 annual Title III line-item backfill scheduled for Phase 2'}
+                      ? `Part B discretionary + Part F mandatory · n = ${row.edBaselineFyCount} FY${row.edBaselineFyCount === 1 ? '' : 's'}`
+                      : 'FY 2001 to FY 2015 annual Title III line items are not yet compiled'}
                   </Text>
                 </View>
 
@@ -219,6 +222,9 @@ export function PresidentsFundingView({
                       {row.isolatedEmergencyRealUsd > 0
                         ? formatUsdCompact(row.isolatedEmergencyRealUsd)
                         : 'None'}
+                      {row.enactedSplitEmergencyRealUsd > 0
+                        ? ` (+${formatUsdCompact(row.enactedSplitEmergencyRealUsd)} enacted Dec. 2020)`
+                        : ''}
                     </Text>
                   </View>
                   <View style={styles.isolatedRow}>
@@ -232,7 +238,9 @@ export function PresidentsFundingView({
                     >
                       {row.isolatedDebtDischargeRealUsd > 0
                         ? formatUsdCompact(row.isolatedDebtDischargeRealUsd)
-                        : 'None'}
+                        : row.enactedSplitDebtDischargeRealUsd > 0
+                          ? `Enacted ${formatUsdCompact(row.enactedSplitDebtDischargeRealUsd)} (exec. FY21)`
+                          : 'None'}
                     </Text>
                   </View>
                 </View>
