@@ -85,6 +85,7 @@ export async function POST(request: Request): Promise<Response> {
       {
         receivedAtMs: Date.now(),
         privacyPepper: pepper,
+        allowMissingSourceUrls: true,
         ...(clientIp ? { networkToken: networkTokenFor(clientIp, pepper) } : {}),
       },
       campaignDetector,

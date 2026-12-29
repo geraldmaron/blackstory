@@ -74,6 +74,7 @@ export type SubmissionValidationOptions = {
   readonly limits?: Partial<SubmissionValidationLimits>;
   readonly nowMs?: number;
   readonly recentSubmissionTimestamps?: readonly number[];
+  readonly allowMissingSourceUrls?: boolean;
 };
 
 export type SubmissionValidationResult =
@@ -175,6 +176,7 @@ export type SubmissionIntakeContext = {
   readonly privacyPepper: string;
   readonly retentionDays?: number;
   readonly recentSubmissionTimestamps?: readonly number[];
+  readonly allowMissingSourceUrls?: boolean;
 };
 
 const ALLOWED_KEYS = new Set([
@@ -365,11 +367,13 @@ export function validateAndNormalizeSubmission(
   }
 
   const normalizedSourceUrls: string[] = [];
-  // Abuse reports, direct contact messages, and description-only oral-history/family-paper leads
-  // may enter quarantine without an HTTPS URL. Source URLs remain required for corrections and
-  // for promoting any claim publicly.
+  // Abuse reports and direct contact messages may enter quarantine without an HTTPS URL.
+  // Contributions require a source URL by default (operator/bulk intake) unless the caller
+  // explicitly opts in for description-only oral-history/family-paper leads.
   const urlOptional =
-    input.kind === 'abuse_report' || input.kind === 'contact' || input.kind === 'contribution';
+    input.kind === 'abuse_report' ||
+    input.kind === 'contact' ||
+    (options.allowMissingSourceUrls === true && input.kind === 'contribution');
   if (!urlOptional && input.sourceUrls.length === 0) {
     issues.push(
       issue('source_url_invalid', 'sourceUrls', 'At least one HTTPS source URL is required.'),
@@ -610,6 +614,7 @@ export function createQuarantinedSubmission(
     ...(context.recentSubmissionTimestamps
       ? { recentSubmissionTimestamps: context.recentSubmissionTimestamps }
       : {}),
+    ...(context.allowMissingSourceUrls ? { allowMissingSourceUrls: true } : {}),
   });
   if (!validation.valid) {
     return {

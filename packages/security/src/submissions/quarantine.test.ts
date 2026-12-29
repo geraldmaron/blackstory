@@ -221,7 +221,7 @@ test('accepts URL-less contact messages and oral-history contribution leads with
     assert.equal(duplicateContact.record.moderationState, 'duplicate');
   }
 
-  const oralHistory = createQuarantinedSubmission(
+  const defaultUrlLessContribution = createQuarantinedSubmission(
     {
       kind: 'contribution',
       title: 'Grandmother church oral history',
@@ -230,6 +230,23 @@ test('accepts URL-less contact messages and oral-history contribution leads with
       sourceUrls: [],
     },
     { privacyPepper: 'test-only-pepper', receivedAtMs: 1_700_000_002_000 },
+    detector,
+  );
+  assert.equal(defaultUrlLessContribution.accepted, false);
+
+  const oralHistory = createQuarantinedSubmission(
+    {
+      kind: 'contribution',
+      title: 'Grandmother church oral history',
+      statement:
+        'Why it matters: Documents a Black Baptist congregation founded in 1924 with family papers.',
+      sourceUrls: [],
+    },
+    {
+      privacyPepper: 'test-only-pepper',
+      receivedAtMs: 1_700_000_002_000,
+      allowMissingSourceUrls: true,
+    },
     detector,
   );
   assert.equal(oralHistory.accepted, true);
