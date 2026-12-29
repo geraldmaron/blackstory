@@ -18,7 +18,14 @@ const SECURITY_NORMALIZED_EXACT = new Set([
   '/records',
   '/atlas/catalog',
   '/atlas/lights',
+  '/atlas/photos',
+  '/door/photos',
   '/sitemap.xml',
+  '/robots.txt',
+  '/ai.txt',
+  '/.well-known/mcp.json',
+  '/errata/feed.json',
+  '/errata/feed.xml',
   '/data',
   '/books',
   '/lives',
@@ -41,6 +48,7 @@ const SECURITY_NORMALIZED_EXACT = new Set([
   '/submit',
 ]);
 const SECURITY_NORMALIZED_PREFIXES = [
+  '/exhibits/',
   '/place/',
   '/invention/',
   '/entity/',

@@ -11,11 +11,35 @@ const EXPENSIVE_EXACT = new Set([
   '/archive',
   '/explore',
   '/records',
+  '/law',
+  '/books',
+  '/data',
+  '/lives',
+  '/near',
+  '/stories',
+  '/presidents',
+  '/lives/explorer',
   '/atlas/catalog',
   '/atlas/lights',
+  '/atlas/photos',
+  '/door/photos',
   '/sitemap.xml',
+  '/api/request-integrity',
 ]);
-const EXPENSIVE_PREFIXES = ['/explore/api', '/search/api', '/locate/api'];
+const EXPENSIVE_PREFIXES = [
+  '/explore/api',
+  '/search/api',
+  '/locate/api',
+  '/submit/api',
+  '/support/api',
+  '/corrections',
+  '/presidents',
+  '/exhibits',
+  '/authors',
+  '/entity',
+  '/place',
+  '/invention',
+];
 
 function matchesAny(userAgent, tokens) {
   const haystack = userAgent.toLowerCase();

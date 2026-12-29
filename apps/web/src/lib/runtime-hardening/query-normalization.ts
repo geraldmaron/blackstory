@@ -103,6 +103,7 @@ export function getAllowedQueryParamsForPath(pathname: string): readonly string[
   const path = normalizePathname(pathname);
   if (path === '/atlas/catalog') return ['v'];
   if (path === '/atlas/lights') return ['id', 'ids'];
+  if (path === '/atlas/photos' || path === '/door/photos') return ['ids'];
   if (path === '/stories/mosaic-credits') return ['page'];
   if (path === '/search') {
     return SEARCH_PAGE_PARAM_ALLOWLIST;
@@ -110,7 +111,7 @@ export function getAllowedQueryParamsForPath(pathname: string): readonly string[
   if (EXPLORE_SURFACE_PATHS.has(path)) {
     return EXPLORE_PAGE_PARAM_ALLOWLIST;
   }
-  if (path === ARCHIVE_PATH) {
+  if (path === ARCHIVE_PATH || path === '/near') {
     return ARCHIVE_PAGE_PARAM_ALLOWLIST;
   }
   if (path === RECORDS_PATH) {
@@ -194,23 +195,29 @@ export function normalizeQueryString(
     const version = firstString(bag.v);
     return version === '3' || version === '4' ? `v=${version}` : '';
   }
-  if (path === '/atlas/lights') {
-    // One record's id or a bounded batch of record ids, in the catalog's own alphabet.
-    const id = firstString(bag.id);
+  if (path === '/atlas/lights' || path === '/atlas/photos' || path === '/door/photos') {
+    // One record's id (lights only) or a bounded, sorted, deduplicated batch of record ids so
+    // permutations of the same ID set collapse to one CDN cache key.
+    const id = path === '/atlas/lights' ? firstString(bag.id) : undefined;
     if (id !== undefined) {
       return /^[\w-]{1,200}$/.test(id) ? `id=${id}` : '';
     }
     const ids = firstString(bag.ids);
     if (ids === undefined) return '';
-    const valid = ids
-      .split(',')
-      .map((part) => part.trim())
-      .filter((part) => /^[\w-]{1,200}$/.test(part))
+    const valid = [
+      ...new Set(
+        ids
+          .split(',')
+          .map((part) => part.trim())
+          .filter((part) => /^[\w-]{1,200}$/.test(part)),
+      ),
+    ]
+      .sort()
       .slice(0, 100);
     return valid.length > 0 ? `ids=${valid.join(',')}` : '';
   }
 
-  if (path === ARCHIVE_PATH) return normalizeArchiveQuery(bag);
+  if (path === ARCHIVE_PATH || path === '/near') return normalizeArchiveQuery(bag);
   if (EXPLORE_SURFACE_PATHS.has(path)) {
     // Reached only with the redirects switched off: the old path keeps no `view` of its own.
     const params = new URLSearchParams(buildExploreSearchParams(parseExploreSearchParams(bag)));

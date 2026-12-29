@@ -265,8 +265,41 @@ paths:
       parameters:
         - name: q
           in: query
-          required: true
+          required: false
+          description: Free-text search query (bounded to 500 chars). Optional when filtering by facets.
           schema: { type: string, maxLength: 500 }
+        - name: kind
+          in: query
+          description: Filter by public entity kind (e.g. place, person, school, organization, invention, law).
+          schema: { type: string, maxLength: 64 }
+        - name: state
+          in: query
+          description: Filter by two-letter USPS state code (e.g. NC, MS, IL).
+          schema: { type: string, maxLength: 16 }
+        - name: era
+          in: query
+          description: Filter by canonical era bucket (e.g. 1900s, 1960s).
+          schema: { type: string, maxLength: 32 }
+        - name: precision
+          in: query
+          description: Filter by geographic precision tier (exact, street, neighborhood, city, region).
+          schema: { type: string, maxLength: 32 }
+        - name: dateFrom
+          in: query
+          description: Lower bound year or ISO date filter.
+          schema: { type: string, maxLength: 32 }
+        - name: dateTo
+          in: query
+          description: Upper bound year or ISO date filter.
+          schema: { type: string, maxLength: 32 }
+        - name: releaseId
+          in: query
+          description: Optional published release identifier pin.
+          schema: { type: string, maxLength: 128 }
+        - name: pageSize
+          in: query
+          description: Maximum items returned per page (1 to 100).
+          schema: { type: integer, minimum: 1, maximum: 100 }
         - name: sort
           in: query
           schema:

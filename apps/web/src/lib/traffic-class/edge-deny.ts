@@ -20,6 +20,10 @@ const EXPENSIVE_EXACT = new Set([
   '/explore',
   '/records',
   '/law',
+  '/books',
+  '/data',
+  '/lives',
+  '/near',
   '/stories',
   '/presidents',
   '/lives/explorer',
@@ -28,13 +32,21 @@ const EXPENSIVE_EXACT = new Set([
   '/atlas/photos',
   '/door/photos',
   '/sitemap.xml',
+  '/api/request-integrity',
 ]);
 const EXPENSIVE_PREFIXES = [
   '/explore/api',
   '/search/api',
   '/locate/api',
+  '/submit/api',
+  '/support/api',
+  '/corrections',
   '/presidents',
   '/exhibits',
+  '/authors',
+  '/entity',
+  '/place',
+  '/invention',
 ] as const;
 
 function normalizePath(pathname: string): string {

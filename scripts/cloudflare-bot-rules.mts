@@ -30,17 +30,18 @@ const FREE_PLAN_RULE_LIMIT = 5;
 
 /**
  * Cloudflare's AI bot policies (Security Settings → Configure AI bot policies), which replaced the
- * single "Block AI bots" toggle (`ai_bots_protection`, deprecated 2026-09-15). Training and Agent
- * are blocked zone-wide. Search is pinned to allowed on purpose: since Cloudflare's July 2026
- * taxonomy it covers conventional search engines too (Googlebot, Bingbot), so blocking it would take
- * the site out of search. The AI search crawlers we do refuse are blocked by name in
- * `bs_bot_ai_crawlers`.
+ * single "Block AI bots" toggle (`ai_bots_protection`, deprecated 2026-09-15). Training is blocked
+ * zone-wide (including on `mcp.blackstory.app`). `ai_user` is disabled at the zone level so
+ * interactive assistants (`Claude-User`, `ChatGPT-User`, `Perplexity-User`) can query the
+ * read-only public MCP at `mcp.blackstory.app/mcp`, while `bs_bot_ai_and_seo_crawlers` continues
+ * to block those user agents on `blackstory.app` / `www.blackstory.app`. Search stays disabled so
+ * conventional search engines (Googlebot, Bingbot) continue indexing the archive.
  */
 export const AI_BOT_POLICIES = {
   fight_mode: true,
   crawler_protection: 'enabled',
   ai_training: 'block',
-  ai_user: 'block',
+  ai_user: 'disabled',
   ai_search: 'disabled',
 } as const;
 
@@ -73,8 +74,19 @@ const SCRIPTED_CLIENTS = [
   'Java/',
   'okhttp',
   'libwww-perl',
+  'Wget',
+  'axios/',
+  'node-fetch',
+  'undici',
+  'HTTPie',
+  'Apache-HttpClient',
+  'PostmanRuntime',
+  'Insomnia',
   'HeadlessChrome',
   'PhantomJS',
+  'Selenium',
+  'Playwright',
+  'Puppeteer',
 ] as const;
 
 const RETIRED_RULE_REFS = new Set(['bs_bot_ai_crawlers', 'bs_bot_seo_crawlers']);
@@ -83,9 +95,9 @@ export const BOT_RULES: readonly Rule[] = [
   {
     ref: 'bs_bot_ai_and_seo_crawlers',
     description:
-      'Block AI training/answer crawlers and SEO crawlers (agent-lists.ts AI_TRAINING_USER_AGENTS + SEO_TOOL_USER_AGENTS)',
+      'Block AI training/answer crawlers and SEO crawlers on web hosts (agent-lists.ts AI_TRAINING_USER_AGENTS + SEO_TOOL_USER_AGENTS)',
     action: 'block',
-    expression: uaContainsAny([...AI_TRAINING_USER_AGENTS, ...SEO_TOOL_USER_AGENTS]),
+    expression: `(${uaContainsAny([...AI_TRAINING_USER_AGENTS, ...SEO_TOOL_USER_AGENTS])}) and http.host ne "mcp.blackstory.app"`,
   },
   {
     ref: 'bs_bot_scanner_paths',
@@ -103,47 +115,47 @@ export const BOT_RULES: readonly Rule[] = [
   {
     ref: 'bs_bot_crawl_trap',
     description:
-      'Interactive challenge on multi-param browse/record query traps, free-text search, seed, and /data or /presidents queries',
+      'Interactive challenge on combinatorial crawl traps (3+ params, detail query chains, seed, and non-RSC /data or /presidents queries)',
     action: 'challenge',
-    // Covers combinatorial multi-param queries across browse and contextual record surfaces,
-    // unbounded single-param free-text `?q=` queries, per-visit `seed=` URLs, and `/data` +
-    // `/presidents` query strings (exempting Next.js App Router client navigations carrying
-    // `Rsc: 1` with a lone `_rsc=` query). Uses Interactive Challenge (`challenge`) because
-    // residential-proxy headless Chrome farms solved `managed_challenge` non-interactively
-    // (observed 2026-12-23).
+    // Protects against combinatorial crawl traps without CAPTCHA-blocking real humans who use
+    // single-param search (`?q=`) or 2-param filter+sort links on /law, /books, /stories, /archive.
+    // Never exempts on unauthenticated header presence (`x-maintenance-bypass`).
     expression:
-      '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/lives/explorer"}) and ' +
-      '(http.request.uri.query contains "&")) or ' +
+      '(((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/lives/explorer" "/near"}) and ' +
+      '(http.request.uri.query wildcard "*&*&*")) or ' +
       '((starts_with(http.request.uri.path, "/place/") or starts_with(http.request.uri.path, "/entity/") or starts_with(http.request.uri.path, "/invention/")) and ' +
       '(http.request.uri.query contains "&")) or ' +
-      '((http.request.uri.path in {"/records" "/explore" "/archive" "/books" "/law" "/stories" "/search"}) and ' +
-      '(http.request.uri.query contains "q=")) or ' +
       '((http.request.uri.path eq "/data" or starts_with(http.request.uri.path, "/data/") or ' +
       'http.request.uri.path eq "/presidents" or starts_with(http.request.uri.path, "/presidents/")) and ' +
       'http.request.uri.query ne "" and not (' +
       'any(http.request.headers["rsc"][*] == "1") and ' +
       'starts_with(http.request.uri.query, "_rsc=") and not (http.request.uri.query contains "&"))) or ' +
       '(http.request.uri.query contains "seed=")) ' +
-      'and not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
+      'and not cf.client.bot',
   },
   {
     ref: 'bs_bot_scripted_clients',
-    description: 'Challenge scripted HTTP clients on page routes',
+    description:
+      'Challenge scripted HTTP clients on web hosts while keeping mcp.blackstory.app open for MCP clients',
     action: 'managed_challenge',
     expression:
       `((${uaContainsAny(SCRIPTED_CLIENTS)}) or (http.user_agent eq "")) and ` +
-      'not starts_with(http.request.uri.path, "/api/") and ' +
-      'not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
+      'http.host ne "mcp.blackstory.app" and ' +
+      'not starts_with(http.request.uri.path, "/api/mcp") and ' +
+      'not starts_with(http.request.uri.path, "/api/notion") and ' +
+      'not cf.client.bot',
   },
   {
     ref: 'bs_bot_cloud_and_threat_gate',
     description:
-      'Interactive challenge for unverified cloud/hosting ASNs and elevated threat-score traffic',
+      'Interactive challenge for unverified cloud/hosting ASNs and elevated threat-score traffic on web hosts',
     action: 'challenge',
     expression:
       '((ip.geoip.asnum in {45102 132203 45090 136907 14061 16276 24940 16509 14618 15169 396982 8075 31898 20473 63949 9009 212238}) or (cf.threat_score gt 10)) and ' +
-      'not starts_with(http.request.uri.path, "/api/") and ' +
-      'not any(http.request.headers.names[*] == "x-maintenance-bypass") and not cf.client.bot',
+      'http.host ne "mcp.blackstory.app" and ' +
+      'not starts_with(http.request.uri.path, "/api/mcp") and ' +
+      'not starts_with(http.request.uri.path, "/api/notion") and ' +
+      'not cf.client.bot',
   },
 ];
 

@@ -5,27 +5,34 @@ instance, so on Vercel Fluid it bounds one instance, not a caller. The edge limi
 holds across instances is the Cloudflare rule below (2026-09-22). Shared distributed store and
 live middleware wiring remain follow-on work.
 
-## Edge rate limit (Cloudflare, live 2026-09-22)
+## Edge rate limit (Cloudflare, live — tightened 2026-12-28)
 
 Zone `blackstory.app`, Security rules → Rate limiting rules, "Expensive web endpoints - per-IP
-burst limit (2026-09-22)" (the one rule the Free plan allows): expression
-`starts_with(path, "/search/api") or "/explore/api" or "/locate/api" or "/submit/api" or path eq
-"/api/request-integrity" or (starts_with(path, "/corrections/") and ends_with(path, "/api"))`,
-counted per IP, **60 requests per 10 s**, action Block for 10 s (the Free plan's only period and
-mitigation timeout). Verified live: 80 parallel requests to `/api/request-integrity` were served,
-the next request answered `429` with `retry-after: 10`, service resumed 12 s later, and `/about`
-was untouched throughout. The threshold is deliberately generous because carrier-grade NAT puts
-many phones behind one address; it stops scripts, not people. Vercel WAF rate limiting is NOT
+burst limit" (the one rule the Free plan allows): expression covers
+`/search/api`, `/explore/api`, `/locate/api`, `/submit/api`, `/support/api`,
+`/api/request-integrity`, `/corrections/*/api`, `/corrections/status/`, `/invention/`,
+`/memorial`, `/authors/`, `/atlas/catalog`, `/atlas/photos`, `/door/photos`, `/atlas/lights`,
+and `http.host eq "mcp.blackstory.app"`, counted per IP, **20 requests per 10 s**, action Block
+for 10 s (the Free plan's only period and mitigation timeout). Vercel WAF rate limiting is NOT
 used on the web project: Vercel sees Cloudflare's addresses as the client, so a per-IP rule
 there would throttle every visitor together.
 
-## API rate limit (Vercel firewall, log mode since 2026-11-25)
+**Standing operational controls:**
+- Keep the **$100/mo Vercel Spend Management auto-pause cap** enabled (do not soften it); rely on
+  edge caching and WAF blocking to protect budget under traffic spikes.
+- Keep `scripts/cloudflare-bot-rules.mts` in sync with the live Cloudflare WAF custom rules
+  (no unauthenticated `x-maintenance-bypass` header-presence exemption; `mcp.blackstory.app`
+  exempted from web-scraping client/ASN rules so legitimate MCP clients reach the Worker).
+
+## API rate limit (Vercel firewall, active `deny` mode)
 
 `api.blackstory.app` is not behind Cloudflare, so its limit is a Vercel firewall rule on project
-`blackstory-api`: "API per-IP burst limit (2026-11-25, log mode)", host `api.blackstory.app`,
-path prefix `/v1/`, fixed window, **60 requests per 10 s per IP**. It only logs for now. After a
-week of firewall logs shows no real app traffic over the limit, change its rate-limit action to
-deny (`repo-ogo3j.7`).
+`blackstory-api`: `rule_api_v1_burst_limit`, path prefix `/v1/`, fixed window, **100 requests
+per 60 s per IP**, action **`deny`** (429). Verified live on `blackstory-api` (`2026-12-28`).
+- **Remaining Vercel Firewall dashboard review:** Managed OWASP CRS rules (`rce`, `sqli`) are
+  currently in `log` mode on `blackstory` and `blackstory-api`; inspect recent Firewall logs and
+  promote `rce`/`sqli` to `deny` once verified clean (keep `gen` in `log` to avoid false
+  positives on historical text submissions).
 **Depends on:** [ingress boundary](./ingress-armor.md), [API protocol](../../apps/api-public/src/http/README.md)
 **Threats:** [T-01](./threat-model.md#t-01-volumetric-and-application-layer-denial-of-service), [T-02](./threat-model.md#t-02-cost-exhaustion-via-search-and-geocoding), [T-05](./threat-model.md#t-05-coordinated-correction-brigading)
 

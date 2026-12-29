@@ -24,6 +24,16 @@ test('ignores cf-connecting-ip on hosts that skip Cloudflare', () => {
   assert.equal(ip, '198.51.100.2');
 });
 
+test('prefers Vercel-stamped x-vercel-forwarded-for over spoofable x-forwarded-for on non-Cloudflare hosts', () => {
+  const ip = clientIpFrom(
+    request('https://blackstory-admin.vercel.app/corrections/api', {
+      'x-vercel-forwarded-for': '203.0.113.9, 198.51.100.77',
+      'x-forwarded-for': '192.0.2.1',
+    }),
+  );
+  assert.equal(ip, '198.51.100.77');
+});
+
 test('falls back to x-forwarded-for, and to undefined when neither is set', () => {
   assert.equal(
     clientIpFrom(request('https://blackstory.app/x', { 'x-forwarded-for': '198.51.100.2' })),

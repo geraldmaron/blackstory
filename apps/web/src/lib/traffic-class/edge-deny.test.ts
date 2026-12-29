@@ -35,19 +35,32 @@ test('expensive origin paths are the catalog, Explore, and paid APIs', () => {
     true,
   );
   assert.equal(isExpensiveOriginPath('/lives/explorer'), true);
+  assert.equal(isExpensiveOriginPath('/books'), true);
+  assert.equal(isExpensiveOriginPath('/data'), true);
+  assert.equal(isExpensiveOriginPath('/lives'), true);
+  assert.equal(isExpensiveOriginPath('/near'), true);
+  assert.equal(isExpensiveOriginPath('/api/request-integrity'), true);
+  assert.equal(isExpensiveOriginPath('/support/api'), true);
+  assert.equal(isExpensiveOriginPath('/submit/api'), true);
+  assert.equal(isExpensiveOriginPath('/authors/james-baldwin'), true);
+  assert.equal(isExpensiveOriginPath('/place/dunbar-high-school'), true);
+  assert.equal(isExpensiveOriginPath('/entity/civil-rights-leaders-calvin-shirley'), true);
+  assert.equal(isExpensiveOriginPath('/invention/traffic-signal'), true);
   assert.equal(isExpensiveOriginPath('/'), false);
-  assert.equal(isExpensiveOriginPath('/place/dunbar-high-school'), false);
+  assert.equal(isExpensiveOriginPath('/about'), false);
+  assert.equal(isExpensiveOriginPath('/privacy'), false);
 });
 
 test('SEO-tool crawlers are denied on every expensive path', () => {
   const semrush = 'Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)';
   assert.equal(shouldDenyAiCrawler('/records', semrush), true);
   assert.equal(shouldDenyAiCrawler('/sitemap.xml', semrush), true);
-  assert.equal(shouldDenyAiCrawler('/place/dunbar-high-school', semrush), false);
+  assert.equal(shouldDenyAiCrawler('/place/dunbar-high-school', semrush), true);
+  assert.equal(shouldDenyAiCrawler('/about', semrush), false);
   assert.equal(shouldDenyAiCrawler('/explore', 'Mozilla/5.0 (compatible; AhrefsBot/7.0)'), true);
 });
 
-test('AI answer-engine crawlers are denied like training crawlers, sitemap included', () => {
+test('AI answer-engine crawlers are denied like training crawlers, sitemap and entity pages included', () => {
   const claude =
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +searchbot@anthropic.com)';
   const amazon =
@@ -57,8 +70,8 @@ test('AI answer-engine crawlers are denied like training crawlers, sitemap inclu
     assert.equal(shouldDenyAiCrawler('/explore', ua), true);
     assert.equal(shouldDenyAiCrawler('/search/api', ua), true);
     assert.equal(shouldDenyAiCrawler('/sitemap.xml', ua), true);
-    // Cheap cached pages are not the origin's to deny; the Cloudflare edge blocks these agents.
-    assert.equal(shouldDenyAiCrawler('/entity/civil-rights-leaders-calvin-shirley', ua), false);
+    assert.equal(shouldDenyAiCrawler('/entity/civil-rights-leaders-calvin-shirley', ua), true);
+    assert.equal(shouldDenyAiCrawler('/about', ua), false);
   }
 });
 
