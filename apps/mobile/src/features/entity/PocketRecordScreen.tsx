@@ -16,6 +16,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
 import { recordConfidenceTier, recordEvidenceInputs } from '@repo/public-contracts/evidence';
+import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import {
   formatEvidenceSummary,
   formatLocationPrecision,
@@ -226,6 +227,7 @@ export function PocketRecordScreen({
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: theme.canvas }]}
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[
         styles.scroll,
         isTablet ? { maxWidth: 760, width: '100%', alignSelf: 'center' } : undefined,
@@ -399,7 +401,7 @@ export function PocketRecordScreen({
 
           {entity.summary ? (
             <Text variant="body" style={styles.summary}>
-              {entity.summary}
+              {reflowNarrativeText(entity.summary)}
             </Text>
           ) : null}
         </View>
@@ -612,20 +614,20 @@ export function PocketRecordScreen({
                   { backgroundColor: theme.surface, borderColor: theme.border },
                 ]}
               >
-                <View style={styles.claimTop}>
-                  <Text variant="meta" colorRole="accent" style={styles.claimNum}>
-                    {String(index + 1).padStart(2, '0')}
-                  </Text>
-                  <View style={{ flex: 1, gap: 2 }}>
+                <View style={styles.claimBody}>
+                  <View style={styles.claimHeaderRow}>
+                    <Text variant="meta" colorRole="accent" style={styles.claimNum}>
+                      {String(index + 1).padStart(2, '0')}
+                    </Text>
                     {hasBothPredicateAndObject ? (
-                      <Text variant="meta" colorRole="inkMuted">
+                      <Text variant="meta" colorRole="inkMuted" style={styles.claimPredicate}>
                         {humanizeToken(claim.predicate)}
                       </Text>
                     ) : null}
-                    <Text variant="bodySmall" style={styles.claimText}>
-                      {claim.object || humanizeToken(claim.predicate)}
-                    </Text>
                   </View>
+                  <Text variant="bodySmall" style={styles.claimText}>
+                    {reflowNarrativeText(claim.object || humanizeToken(claim.predicate))}
+                  </Text>
                 </View>
 
                 {claim.retraction ? (
@@ -633,8 +635,9 @@ export function PocketRecordScreen({
                     tone="error"
                     title="Retracted claim"
                     description={
-                      claim.retraction.reason ||
-                      'This claim was retracted after source review and is kept here for transparency.'
+                      claim.retraction.reason
+                        ? reflowNarrativeText(claim.retraction.reason)
+                        : 'This claim was retracted after source review and is kept here for transparency.'
                     }
                   />
                 ) : null}
@@ -644,10 +647,10 @@ export function PocketRecordScreen({
                     tone="dispute"
                     title="Sources disagree on this detail"
                     description={[
-                      claim.dispute.note,
+                      claim.dispute.note ? reflowNarrativeText(claim.dispute.note) : undefined,
                       claim.dispute.alternates && claim.dispute.alternates.length > 0
                         ? `Other documented values: ${claim.dispute.alternates
-                            .map((alt) => alt.value)
+                            .map((alt) => reflowNarrativeText(alt.value))
                             .filter(Boolean)
                             .join('; ')}`
                         : undefined,
@@ -968,19 +971,23 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  claimTop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space['2'],
+  claimBody: {
     padding: space['3'],
+    gap: space['2'],
+  },
+  claimHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
   },
   claimNum: {
     fontWeight: '700',
-    marginTop: 2,
+  },
+  claimPredicate: {
+    flex: 1,
   },
   claimText: {
-    flex: 1,
-    lineHeight: 20,
+    lineHeight: 21,
   },
   claimFooter: {
     flexDirection: 'row',

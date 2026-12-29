@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import { EvidenceGrade, ExhibitFrame, Image, Receipt, Text, space, useThemeColors } from '@/ui';
 import type { EntityMarkShape } from '@/ui';
 import { storyDisplayImageUrl } from '@/lib/story-image';
@@ -108,7 +109,7 @@ export function IntroSection({ entity }: IntroSectionProps) {
 
       {entity.summary.trim().length > 0 ? (
         <Text variant="editorial" colorRole="ink">
-          {entity.summary}
+          {reflowNarrativeText(entity.summary)}
         </Text>
       ) : null}
 

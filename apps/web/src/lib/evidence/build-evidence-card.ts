@@ -1,4 +1,5 @@
 /** Build evidence cards without inferring scores or independent source lineages. */
+import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import { assessmentScoreNote, claimGradeLabel } from './confidence-language';
 import { buildDisputeView } from './contradiction-view';
 import { resolveCitationForDisplay, resolveExcerptForDisplay } from './rights-guard';
@@ -17,7 +18,7 @@ export function buildEvidenceCard(input: EvidenceClaimInput): EvidenceClaimView 
   return {
     id: input.id,
     predicate: input.predicate,
-    object: input.object,
+    object: reflowNarrativeText(input.object),
     confidenceLabel,
     confidenceLevel: input.confidenceLevel,
     ...(input.confidenceScore !== undefined ? { confidenceScore: input.confidenceScore } : {}),

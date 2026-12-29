@@ -9,6 +9,7 @@
  * Evidence uses the stored qualitative label; legacy numeric scores are not displayed.
  */
 import { StyleSheet, View } from 'react-native';
+import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import { EvidenceGrade, Notice, Receipt, Text, space } from '@/ui';
 import { CitationLink } from '../CitationLink';
 import { formatIsoDate, humanizeToken } from '../format';
@@ -49,7 +50,7 @@ export function ClaimCard({ claim, isOnline, number }: ClaimCardProps) {
           {humanizeToken(claim.predicate)}
         </SectionHeading>
         <Text variant="editorial" colorRole="ink">
-          {claim.object}
+          {reflowNarrativeText(claim.object)}
         </Text>
 
         <Receipt
