@@ -50,7 +50,9 @@ const CURATED_FALLBACK_COVERS: Readonly<Record<string, StoryCover>> = {
  * Resolves the story's header/hero image inside a story page, falling back to a curated
  * archival visual when the release record omits `heroImage`.
  */
-export function resolveStoryHeroImage(item: Pick<Covered, 'slug' | 'heroImage'>): Covered['heroImage'] {
+export function resolveStoryHeroImage(
+  item: Pick<Covered, 'slug' | 'heroImage'>,
+): Covered['heroImage'] {
   return item.heroImage ?? CURATED_FALLBACK_COVERS[item.slug];
 }
 

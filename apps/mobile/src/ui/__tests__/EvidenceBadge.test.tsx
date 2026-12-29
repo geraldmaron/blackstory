@@ -11,10 +11,9 @@ describe('EvidenceBadge', () => {
   });
 
   it('renders Grade A with source count and accessible summary', async () => {
-    const { getByTestId, getByText } = await render(
-      <EvidenceBadge tier="high" sourceCount={3} />,
-      { wrapper },
-    );
+    const { getByTestId, getByText } = await render(<EvidenceBadge tier="high" sourceCount={3} />, {
+      wrapper,
+    });
 
     expect(getByText('Grade A · 3 sources')).toBeTruthy();
     expect(getByTestId('evidence-badge').props.accessibilityLabel).toBe(

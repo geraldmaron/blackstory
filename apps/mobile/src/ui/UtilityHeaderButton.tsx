@@ -40,8 +40,7 @@ export function UtilityHeaderButton({
     router.push('/utility' as never);
   };
 
-  const label =
-    savedCount > 0 ? `Menu. ${savedCount} saved.` : 'Menu';
+  const label = savedCount > 0 ? `Menu. ${savedCount} saved.` : 'Menu';
 
   const icon = <NavIcon name="utility" size={19} color={overMap ? nightStage.paper : theme.ink} />;
 
