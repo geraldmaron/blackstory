@@ -48,9 +48,10 @@ MOBILE_DIR="$ROOT/apps/mobile"
 ENV_LOCAL="$MOBILE_DIR/.env.local"
 
 load_mobile_env() {
-  # Caller-provided APP_VARIANT wins over .env.local so preview/production
-  # Release smokes can force identity without editing the local env file.
+  # Caller-provided APP_VARIANT / API_BASE_URL win over .env.local so preview/production
+  # Release smokes can force identity and HTTPS API without editing the local env file.
   local requested="${APP_VARIANT:-}"
+  local requested_api="${API_BASE_URL:-}"
   if [[ -f "$ENV_LOCAL" ]]; then
     set -a
     # shellcheck disable=SC1090
@@ -61,6 +62,9 @@ load_mobile_env() {
     export APP_VARIANT="$requested"
   else
     export APP_VARIANT="${APP_VARIANT:-development}"
+  fi
+  if [[ -n "$requested_api" ]]; then
+    export API_BASE_URL="$requested_api"
   fi
   case "$APP_VARIANT" in
     preview) IOS_BUNDLE_ID="app.blackstory.mobile.preview" ;;
@@ -73,6 +77,10 @@ load_mobile_env() {
   if [[ -n "$prebuilt" && "$prebuilt" != "$IOS_BUNDLE_ID" ]]; then
     echo "mobile-ios-release: NOTE — ios/ was prebuilt for '${prebuilt}' but APP_VARIANT='${APP_VARIANT}' resolves to '${IOS_BUNDLE_ID}'; using the prebuilt bundle id (ios/ reflects the last 'expo prebuild', not .env.local)." >&2
     IOS_BUNDLE_ID="$prebuilt"
+  fi
+  if [[ "$IOS_BUNDLE_ID" == "app.blackstory.mobile" && -z "$requested_api" && "${API_BASE_URL:-}" == http://* ]]; then
+    echo "mobile-ios-release: NOTE — production ios/ enforces ATS (no cleartext http://); overriding API_BASE_URL to https://api.blackstory.app for this Release build." >&2
+    export API_BASE_URL="https://api.blackstory.app"
   fi
 }
 

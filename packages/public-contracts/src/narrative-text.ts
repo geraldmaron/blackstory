@@ -58,3 +58,24 @@ export function stripInternalIds(body: string): string {
   // as truncated content, which is a different and worse claim than the one we removed.
   return /[.!?]$/.test(stripped) ? stripped : `${stripped}.`;
 }
+
+/**
+ * Reflows OCR/PDF-extracted prose for native surfaces (React Native `<Text>` treats every single
+ * `\n` as a hard line break, unlike HTML). Rejoins hyphenated line-break wraps (`per-\nsons` ->
+ * `persons`) and collapses single line breaks inside paragraphs to spaces while preserving
+ * intentional blank-line paragraph breaks (`\n\n`).
+ */
+export function reflowNarrativeText(raw: string): string {
+  if (!raw) return '';
+  const normalized = raw.replace(/\r\n?/gu, '\n').replace(/([A-Za-z])-\s*\n+\s*([a-z])/gu, '$1$2');
+  return normalized
+    .split(/\n{2,}/u)
+    .map((paragraph) =>
+      paragraph
+        .replace(/\s*\n\s*/gu, ' ')
+        .replace(/[ \t]{2,}/gu, ' ')
+        .trim(),
+    )
+    .filter((paragraph) => paragraph.length > 0)
+    .join('\n\n');
+}

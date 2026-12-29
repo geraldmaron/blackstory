@@ -56,7 +56,7 @@ export const MAP_FAILURE_COPY: Record<MapFailureMode, MapFailureCopy> = {
   'offline-cold-start': {
     title: "You're offline",
     description:
-      'The map needs a connection the first time it loads. Reconnect to see it — your other saved content is still available.',
+      'The map needs a connection the first time it loads. Reconnect to see it. Your other saved content is still available.',
     retryable: true,
   },
   'map-canvas-unavailable': {

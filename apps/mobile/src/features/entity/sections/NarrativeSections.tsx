@@ -2,6 +2,7 @@
  * Beats 02–04: relevance, historical context, and optional further reading.
  */
 import { View } from 'react-native';
+import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import { Text, space } from '@/ui';
 import { EntityEditionPanel } from '../EntityEditionPanel';
 import { RecordGapNotice } from '../RecordGapNotice';
@@ -27,7 +28,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
         testID="entity-relevance-section"
       >
         {entity.relevanceExplanation.trim().length > 0 ? (
-          <Text variant="editorial">{entity.relevanceExplanation}</Text>
+          <Text variant="editorial">{reflowNarrativeText(entity.relevanceExplanation)}</Text>
         ) : (
           <RecordGapNotice kind="relevance" />
         )}
@@ -40,7 +41,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
         testID="entity-context-section"
       >
         {entity.historicalContext.trim().length > 0 ? (
-          <Text variant="editorial">{entity.historicalContext}</Text>
+          <Text variant="editorial">{reflowNarrativeText(entity.historicalContext)}</Text>
         ) : (
           <RecordGapNotice kind="context" />
         )}
@@ -53,7 +54,7 @@ export function NarrativeSections({ entity }: NarrativeSectionsProps) {
           icon="reader-outline"
           testID="entity-reading-section"
         >
-          <Text variant="editorial">{narrative}</Text>
+          <Text variant="editorial">{reflowNarrativeText(narrative)}</Text>
           {narrativeTruncated ? (
             <Text variant="caption" colorRole="inkMuted">
               This passage has been shortened for display.

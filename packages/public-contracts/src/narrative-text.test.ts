@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { containsInternalId, stripInternalIds } from './narrative-text.js';
+import { containsInternalId, reflowNarrativeText, stripInternalIds } from './narrative-text.js';
 
 test("strips the generator's Basis tail, ids and all", () => {
   const shipped =
@@ -63,4 +63,25 @@ test('recognizes an id, a bare id label, and neither', () => {
   assert.equal(containsInternalId('Greenwood District'), false);
   assert.equal(containsInternalId(undefined), false);
   assert.equal(containsInternalId('   '), false);
+});
+
+test('reflowNarrativeText rejoins OCR hyphenated wraps and single line breaks while keeping paragraph breaks', () => {
+  const ocrClaim =
+    'The prohibition in § 1 of the Kentucky statute of\n' +
+    '1904, against per-\n' +
+    'sons and corporations maintaining schools for both\n' +
+    'white persons\n' +
+    'and negroes is separable.';
+  assert.equal(
+    reflowNarrativeText(ocrClaim),
+    'The prohibition in § 1 of the Kentucky statute of 1904, against persons and corporations maintaining schools for both white persons and negroes is separable.',
+  );
+
+  const multiParagraph = 'First line of\nparagraph one.\n\nSecond paragraph\ncontinues cleanly.';
+  assert.equal(
+    reflowNarrativeText(multiParagraph),
+    'First line of paragraph one.\n\nSecond paragraph continues cleanly.',
+  );
+
+  assert.equal(reflowNarrativeText(''), '');
 });
