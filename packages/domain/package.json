@@ -188,6 +188,11 @@
       "development": "./src/presidents/index.ts",
       "types": "./dist/presidents/index.d.ts",
       "import": "./dist/presidents/index.js"
+    },
+    "./hbcu": {
+      "development": "./src/hbcu/index.ts",
+      "types": "./dist/hbcu/index.d.ts",
+      "import": "./dist/hbcu/index.js"
     }
   },
   "files": [

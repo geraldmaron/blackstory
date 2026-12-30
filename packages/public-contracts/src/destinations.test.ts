@@ -265,7 +265,7 @@ test('an axis destination carries an axis, and a non-axis destination does not',
 test('each family holds the destinations its group lists', () => {
   assert.deepEqual(
     semanticDestinationsInFamily('reference').map((destination) => destination.label),
-    ['Banned books'],
+    ['Banned books', 'HBCUs'],
   );
   assert.deepEqual(
     semanticDestinationsInFamily('data').map((destination) => destination.label),

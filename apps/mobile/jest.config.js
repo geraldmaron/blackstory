@@ -24,6 +24,7 @@ module.exports = {
       __dirname,
       '../../packages/domain/src/presidents/index.ts',
     ),
+    '^@repo/domain/hbcu$': path.resolve(__dirname, '../../packages/domain/src/hbcu/index.ts'),
     // file: linked public-contracts has no nested node_modules in CI; resolve zod from mobile.
     '^zod$': require.resolve('zod'),
     // Expo Video patches its native player prototype on import, including on non-video records.

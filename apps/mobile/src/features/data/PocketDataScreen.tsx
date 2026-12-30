@@ -1161,6 +1161,27 @@ function HbcuObservedLedgerVisual({
           Congress appropriates funding and the executive signs and executes it. Agency totals are
           observed federal series (OMB Tables 8.1 &amp; 10.1), not causal scores of a presidency.
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          testID="pocket-data-open-hbcus"
+          onPress={() => {
+            triggerSelectionHaptic();
+            router.push('/hbcus' as never);
+          }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space['1'],
+            paddingTop: space['1'],
+            minHeight: 34,
+          }}
+        >
+          <NavIcon name="school" size={14} color={theme.accent} />
+          <Text variant="caption" colorRole="accent" style={{ fontWeight: '600' }}>
+            Browse all 102 HBCUs
+          </Text>
+          <Ionicons name="chevron-forward" size={13} color={theme.accent} />
+        </Pressable>
       </View>
     </View>
   );

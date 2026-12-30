@@ -230,6 +230,18 @@ const DESTINATIONS: readonly SemanticDestination[] = [
     description:
       'Documented challenges to books. Each one is recorded as a challenge, and nobody here rules on the book.',
   },
+  {
+    id: 'hbcus',
+    label: 'HBCUs',
+    path: '/hbcus',
+    parent: '/',
+    family: 'reference',
+    icon: 'school',
+    isPublic: true,
+    browsable: true,
+    description:
+      'All 102 federally designated Historically Black Colleges and Universities from NCES IPEDS, linked to archive records.',
+  },
 
   /* ---------- data companions ---------- */
   {
