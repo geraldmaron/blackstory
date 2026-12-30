@@ -1,6 +1,7 @@
 import type { MapFeatureCollection } from '@/features/map';
 
 import {
+  ARGUMENT_STANCE_META,
   BASELINE_FACTS,
   buildArchiveFacts,
   buildLiveTimelineChecks,
@@ -184,15 +185,20 @@ describe('handbook-data safety and integrity', () => {
     }
 
     const seenLanes = new Set<string>();
+    const seenStances = new Set<string>();
     const seenTopics = new Set<string>();
     for (const item of RECORD_CHECKS) {
       expect(item.source.length).toBeGreaterThan(5);
       expect(item.whatItDoesNotProve.length).toBeGreaterThan(20);
       expect(item.shareReceipt.length).toBeGreaterThan(20);
+      expect(ARGUMENT_STANCE_META[item.stance]).toBeDefined();
       expect(VERDICT_LANE_META[item.verdictLane]).toBeDefined();
       seenLanes.add(item.verdictLane);
+      seenStances.add(item.stance);
       seenTopics.add(item.topic);
       allStrings.push(
+        ARGUMENT_STANCE_META[item.stance].label,
+        ARGUMENT_STANCE_META[item.stance].shortLabel,
         item.assumption,
         item.verdict,
         item.detail,
@@ -202,7 +208,8 @@ describe('handbook-data safety and integrity', () => {
       );
     }
 
-    // All four evidence lanes and all seven topics are populated across checks and briefs
+    // All three argument stances, four evidence lanes, and seven topics are populated
+    expect(seenStances).toEqual(new Set(['back_point', 'answer_pushback', 'sharpen_receipt']));
     expect(seenLanes).toEqual(new Set(['confirmed', 'nuanced', 'contradicted', 'unverified_myth']));
     const configuredTopics = RECORD_CHECK_TOPICS.filter((t) => t.id !== 'all').map((t) => t.id);
     expect(seenTopics).toEqual(new Set(configuredTopics));

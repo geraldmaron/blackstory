@@ -65,6 +65,32 @@ export type RecordCheckTopicFilter = 'all' | RecordCheckTopic;
 
 export type VerdictLane = 'confirmed' | 'nuanced' | 'contradicted' | 'unverified_myth';
 
+export type ArgumentStance = 'back_point' | 'answer_pushback' | 'sharpen_receipt';
+
+export type ArgumentStanceMeta = {
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly icon: NavIconName;
+};
+
+export const ARGUMENT_STANCE_META: Readonly<Record<ArgumentStance, ArgumentStanceMeta>> = {
+  back_point: {
+    label: 'BACK THE POINT',
+    shortLabel: 'Back the point',
+    icon: 'evidence',
+  },
+  answer_pushback: {
+    label: 'ANSWER THE PUSHBACK',
+    shortLabel: 'Answer pushback',
+    icon: 'discussion',
+  },
+  sharpen_receipt: {
+    label: 'SHARPEN THE RECEIPT',
+    shortLabel: 'Sharpen receipt',
+    icon: 'methodology',
+  },
+};
+
 export type VerdictLaneMeta = {
   readonly label: string;
   readonly shortLabel: string;
@@ -112,6 +138,7 @@ export const RECORD_CHECK_TOPICS: readonly {
 export type RecordCheckItem = {
   readonly id: string;
   readonly topic: RecordCheckTopic;
+  readonly stance: ArgumentStance;
   readonly verdictLane: VerdictLane;
   readonly assumption: string;
   readonly verdict: string;
@@ -246,7 +273,179 @@ export const BASELINE_FACTS: readonly HandbookFact[] = [
     shareText:
       'Did you know: James E. West and Gerhard M. Sessler co-patented the foil electret transducer at Bell Labs in 1964 (US Patent 3,118,022), laying the base for modern microphones. Source: BlackStory Archive / USPTO.',
   },
+  {
+    id: 'fact-cheyney-1837',
+    kicker: 'HBCU · CHEYNEY, PA · 1837',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Founded Feb. 25, 1837 as the Institute for Colored Youth, Cheyney University of Pennsylvania is the oldest HBCU in the United States.',
+    body: 'Established in Philadelphia from a bequest by Quaker philanthropist Richard Humphreys to train Black teachers and skilled tradespeople, the school moved to Cheyney in 1902 and anchors a national lineage of 102 federally designated HBCUs.',
+    source: 'Pennsylvania Historical Marker / NCES IPEDS HD2024',
+    entityId: 'ent_cheyney_university_001',
+    shareText:
+      'Did you know: Founded Feb. 25, 1837 as the Institute for Colored Youth, Cheyney University of Pennsylvania is the oldest HBCU in the United States. Source: BlackStory Archive / NCES IPEDS.',
+  },
+  {
+    id: 'fact-wilberforce-1856',
+    kicker: 'HBCU · WILBERFORCE, OH · 1856',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Wilberforce University became the first private HBCU owned and operated by African Americans when the AME Church purchased it in 1863.',
+    body: 'Founded in 1856 near Xenia, Ohio and named for abolitionist William Wilberforce, the university was bought by Bishop Daniel Payne and the African Methodist Episcopal Church during the Civil War, establishing independent Black higher-education governance.',
+    source: 'Wilberforce University Archives / NCES IPEDS HD2024',
+    entityId: 'ent_wilberforce_university_001',
+    shareText:
+      'Did you know: Founded in 1856 and purchased by Bishop Daniel Payne and the AME Church in 1863, Wilberforce University became the first private HBCU owned and operated by African Americans. Source: BlackStory Archive / NCES IPEDS.',
+  },
+  {
+    id: 'fact-fisk-1866',
+    kicker: 'HBCU · NASHVILLE, TN · 1866',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'The Fisk Jubilee Singers toured the U.S. and Europe starting in 1871 to save Fisk University from closing and introduced spirituals worldwide.',
+    body: 'Opened in January 1866 in former Union Army barracks in Nashville, Fisk faced bankruptcy within five years until student singers raised funds on tour to build Jubilee Hall (1876), the South’s first permanent structure built for Black higher education.',
+    source: 'Fisk University Special Collections / National Register of Historic Places',
+    entityId: 'ent_fisk_university_001',
+    shareText:
+      'Did you know: Founded in 1866 in Nashville, Fisk University was saved from closing by the Fisk Jubilee Singers, whose 1871 tours funded Jubilee Hall and carried Black spirituals worldwide. Source: BlackStory Archive / NRHP.',
+  },
+  {
+    id: 'fact-howard-1867',
+    kicker: 'HBCU · WASHINGTON, D.C. · 1867',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Congress chartered Howard University on March 2, 1867 as a comprehensive university with law, medical, and graduate faculties.',
+    body: 'Howard University School of Law trained Charles Hamilton Houston, Thurgood Marshall, and Pauli Murray, building the constitutional litigation pipeline that dismantled legal school segregation in Brown v. Board of Education.',
+    source: 'U.S. Statutes at Large (14 Stat. 438) / Howard University Archives',
+    entityId: 'ent_howard_university_001',
+    shareText:
+      'Did you know: Chartered by Congress on March 2, 1867, Howard University built the legal and medical training pipeline that produced Charles Hamilton Houston, Thurgood Marshall, and Pauli Murray. Source: BlackStory Archive / Howard University Archives.',
+  },
+  {
+    id: 'fact-hampton-1868',
+    kicker: 'HBCU · HAMPTON, VA · 1868',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Hampton Normal and Agricultural Institute opened in 1868 near the Emancipation Oak where formerly enslaved Virginians first gathered for schooling.',
+    body: 'Located beside Fort Monroe in Hampton, Virginia, Hampton trained generations of teachers including Booker T. Washington, who went on to lead Tuskegee Institute in Alabama in 1881.',
+    source: 'NMAAHC HBCU History / National Park Service',
+    entityId: 'ent_hampton_university_001',
+    shareText:
+      'Did you know: Opened in 1868 near the Emancipation Oak in Hampton, Virginia, Hampton University trained Booker T. Washington and generations of Southern educators. Source: BlackStory Archive / NMAAHC.',
+  },
+  {
+    id: 'fact-spelman-1881',
+    kicker: 'HBCU · ATLANTA, GA · 1881',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Spelman College began in April 1881 with eleven Black women studying in the basement of Atlanta’s Friendship Baptist Church.',
+    body: 'Opened as the Atlanta Baptist Female Seminary by Sophia B. Packard and Harriet E. Giles with support from Pastor Frank Quarles, Spelman grew into one of the nation’s premier liberal-arts colleges for Black women.',
+    source: 'Spelman College Archives / NCES IPEDS HD2024',
+    entityId: 'ent_spelman_college_001',
+    shareText:
+      'Did you know: Spelman College began in April 1881 with eleven Black women studying in the basement of Atlanta’s Friendship Baptist Church. Source: BlackStory Archive / Spelman College Archives.',
+  },
+  {
+    id: 'fact-tuskegee-1881',
+    kicker: 'HBCU · TUSKEGEE, AL · 1881',
+    kind: 'school',
+    icon: 'school',
+    headline:
+      'Former enslaved tinsmith Lewis Adams and banker George W. Campbell organized the push that chartered Tuskegee in 1881, where students built their own campus.',
+    body: 'Recruiting Booker T. Washington as principal and later George Washington Carver to lead agricultural research, Tuskegee students molded bricks and constructed campus buildings while pioneering soil science and rural extension work.',
+    source: 'National Park Service, Tuskegee Institute NHS / NCES IPEDS HD2024',
+    entityId: 'ent_tuskegee_university_001',
+    shareText:
+      'Did you know: Chartered in 1881 through local organizing by Lewis Adams and George W. Campbell, Tuskegee University students literally molded bricks to build their own campus while George Washington Carver transformed Southern agriculture. Source: BlackStory Archive / NPS.',
+  },
+  {
+    id: 'fact-fort-mose-1738',
+    kicker: 'BLACK TOWN · ST. AUGUSTINE, FL · 1738',
+    kind: 'place',
+    icon: 'place',
+    headline:
+      'Chartered in 1738 by Spanish Florida, Fort Mose was the first legally sanctioned free Black town in what is now the United States.',
+    body: 'Led by Captain Francisco Menendez, formerly enslaved Africans who escaped British Carolina established a fortified free community north of St. Augustine nearly four decades before the American Revolution.',
+    source: 'National Park Service / Florida State Parks',
+    entityId: 'ent_fort_mose_001',
+    shareText:
+      'Did you know: Chartered in 1738 north of St. Augustine, Florida, Fort Mose was the first legally sanctioned free Black settlement in what is now the United States. Source: BlackStory Archive / National Park Service.',
+  },
+  {
+    id: 'fact-princeville-1885',
+    kicker: 'BLACK TOWN · EDGECOMBE COUNTY, NC · 1885',
+    kind: 'place',
+    icon: 'place',
+    headline:
+      'Settled as Freedom Hill in 1865 and incorporated Feb. 20, 1885, Princeville, North Carolina is the oldest U.S. town incorporated by African Americans.',
+    body: 'Built by freedpeople along the Tar River after emancipation and named for carpenter Turner Prince, residents rebuilt the town repeatedly after major floods to preserve its municipal charter and community land.',
+    source: 'North Carolina State Archives / NCpedia',
+    entityId: 'ent_princeville_nc_001',
+    shareText:
+      'Did you know: Settled as Freedom Hill in 1865 and incorporated Feb. 20, 1885, Princeville, North Carolina is the oldest U.S. town incorporated by African Americans. Source: BlackStory Archive / NC State Archives.',
+  },
+  {
+    id: 'fact-boley-1903',
+    kicker: 'BLACK TOWN · OKFUSKEE COUNTY, OK · 1903',
+    kind: 'place',
+    icon: 'place',
+    headline:
+      'Founded in 1903 and incorporated in 1905, Boley, Oklahoma grew into one of the largest all-Black towns in Indian Territory with its own bank, electric plant, and newspapers.',
+    body: 'At its peak Boley supported cotton gins, a nationally chartered Black bank, hotels, and a college, earning National Historic Landmark status (NR 75001568) as a documented center of Black self-governance.',
+    source: 'Encyclopedia of Oklahoma History and Culture / NRHP 75001568',
+    entityId: 'ent_boley_historic_district_001',
+    shareText:
+      'Did you know: Founded in 1903 in Indian Territory, Boley, Oklahoma built its own bank, electric plant, and newspapers as one of the largest all-Black towns in the United States. Source: BlackStory Archive / NRHP 75001568.',
+  },
+  {
+    id: 'fact-divine-nine-origins',
+    kicker: 'CIVIC · CORNELL & HOWARD · 1906-1908',
+    kind: 'organization',
+    icon: 'organization',
+    headline:
+      'Alpha Phi Alpha (Cornell, 1906) and Alpha Kappa Alpha (Howard, 1908) launched the collegiate Greek-letter network now known as the Divine Nine.',
+    body: 'Starting as study and mutual-aid circles on campuses where Black students faced housing and social exclusion, the nine National Pan-Hellenic Council organizations built nationwide voter-registration, scholarship, and civil rights infrastructure.',
+    source: 'BlackStory Divine Nine Archive / NPHC Historical Records',
+    entityId: 'divine-nine-org-alpha-phi-alpha',
+    shareText:
+      'Did you know: Alpha Phi Alpha (Cornell, 1906) and Alpha Kappa Alpha (Howard, 1908) launched the Black collegiate Greek-letter network that became the Divine Nine. Source: BlackStory Archive.',
+  },
 ];
+
+export type FactDeckFilter = 'all' | 'hbcu' | 'inventions' | 'press' | 'civic' | 'law';
+
+export const FACT_DECK_FILTERS: readonly {
+  readonly id: FactDeckFilter;
+  readonly label: string;
+}[] = [
+  { id: 'all', label: 'All' },
+  { id: 'hbcu', label: 'HBCUs' },
+  { id: 'inventions', label: 'Inventions' },
+  { id: 'press', label: 'Press' },
+  { id: 'civic', label: 'Civic & Towns' },
+  { id: 'law', label: 'Law' },
+];
+
+export function matchesFactDeckFilter(fact: HandbookFact, filter: FactDeckFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'hbcu') {
+    return (
+      fact.kind === 'school' ||
+      fact.kicker.toUpperCase().includes('HBCU') ||
+      fact.headline.toLowerCase().includes('hbcu')
+    );
+  }
+  if (filter === 'inventions') return fact.kind === 'invention' || fact.icon === 'invention';
+  if (filter === 'press') return fact.kind === 'publication' || fact.icon === 'publication';
+  if (filter === 'law') return fact.kind === 'law' || fact.icon === 'law';
+  return fact.kind === 'place' || fact.kind === 'organization' || fact.kind === 'institution';
+}
 
 export const TIMELINE_CHECKS: readonly TimelineCheckItem[] = [
   {
@@ -373,126 +572,274 @@ export const PLACE_CHECKS: readonly PlaceCheckItem[] = [
 ];
 
 export const RECORD_CHECKS: readonly RecordCheckItem[] = [
-  // --- WEALTH & BUSINESS ---
+  // --- WEALTH & WORK ---
+  {
+    id: 'rc-income-vs-wealth',
+    topic: 'wealth',
+    stance: 'answer_pushback',
+    verdictLane: 'contradicted',
+    assumption:
+      'If Black Americans just earn more and close the income gap, the racial wealth gap will close on its own.',
+    verdict:
+      'In 2025, Black median household income stood at 62 cents per White dollar ($59,980 vs. $96,710), yet median net worth stood at 11 cents per dollar ($36,420 vs. $332,120, a 9.1x gap).',
+    detail:
+      'Annual income tracks one year of cash flow (Census Table H-5), while wealth compounds home equity, business assets, and family transfers across generations (Federal Reserve SCF). In the 2019 SCF (Table 2, Bhutta et al.), 29.9% of White families received an inheritance or substantial gift vs. 10.1% of Black families, and 71.9% vs. 40.9% could get $3,000 from family or friends in an emergency. Long-arc estimates (Derenoncourt et al., QJE 2024) show the White-to-Black per-capita wealth ratio fell from 56.3x in 1860 to 5.7x in 1983 and stalled near 6.6x by 2019.',
+    whatItDoesNotProve:
+      'Median ratios summarize the midpoint of each distribution and do not isolate individual savings choices, regional housing markets, age profiles, or debt composition on their own.',
+    source:
+      'U.S. Census Table H-5 (2025) · Federal Reserve SCF (2025 & 2019 Table 2) · Derenoncourt et al. (QJE 2024)',
+    shareReceipt:
+      'Pushback: Just earn more and the wealth gap closes.\nReceipt: In 2025, Black median household income was 62 cents per White dollar ($59,980 vs. $96,710), while median family net worth was 11 cents per dollar ($36,420 vs. $332,120, a 9.1x gap). Fed SCF Table 2 also shows 29.9% of White families received an inheritance or gift vs. 10.1% of Black families.\nSource: U.S. Census Table H-5 & Federal Reserve SCF / BlackStory.',
+    routeTarget: '/data',
+    routeLabel: 'Wealth & Income',
+  },
+  {
+    id: 'rc-last-hired-first-fired',
+    topic: 'wealth',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      'Black workers still face roughly twice the White unemployment rate across recessions and expansions alike.',
+    verdict:
+      'Confirmed in BLS CPS records from 1972 through 2025: Black annual unemployment averaged 6.9% vs. 3.8% White in 2025, keeping a roughly 2-to-1 ratio across more than five decades of business cycles.',
+    detail:
+      'Since monthly Black labor-force tracking began in 1972 (BLS CPS series LNU04000006 vs. LNU04000003), Black unemployment fell from 15.1% in 1985 to 6.9% in 2025, yet rose earlier in downturns and stayed roughly double the White rate (3.8% in 2025) in both tight and weak labor markets.',
+    whatItDoesNotProve:
+      'Both BLS race series include Hispanic origin, the 2025 annual average covers eleven months because the October survey was omitted during the federal shutdown, and national averages do not isolate industry mix, age, or local job markets.',
+    source: 'Bureau of Labor Statistics CPS (LNU04000006 / LNU04000003 M13, 1972 to 2025)',
+    shareReceipt:
+      'Point: Black workers still face roughly double the White unemployment rate.\nReceipt: Confirmed in BLS CPS records every cycle since 1972. Black annual unemployment averaged 6.9% in 2025 (down from 15.1% in 1985) vs. 3.8% White.\nSource: Bureau of Labor Statistics CPS (1972-2025) / BlackStory.',
+    routeTarget: '/data?topic=Work',
+    routeLabel: 'Work & Jobs',
+  },
+  {
+    id: 'rc-civil-rights-poverty',
+    topic: 'wealth',
+    stance: 'answer_pushback',
+    verdictLane: 'nuanced',
+    assumption:
+      'Civil Rights laws either solved Black economic inequality or changed nothing at all.',
+    verdict:
+      'Both extremes miss the Census record: Black official poverty dropped by more than two-thirds from 55.1% in 1959 to 17.3% in 2025, yet remains 2.3 times the White non-Hispanic rate (7.5%).',
+    detail:
+      'U.S. Census Bureau historical poverty tables (Table 2) record Black poverty falling from 55.1% in 1959 to 31.4% in 1973 and a historic low of 17.1% in 2022 (17.3% in 2025) following Title VII workplace openings and federal antipoverty programs. Over the same span, White non-Hispanic poverty held at 7.5% in both 1973 and 2025.',
+    whatItDoesNotProve:
+      'Census did not publish Black poverty rates for 1960 to 1965, White non-Hispanic reporting begins in 1973, and the official cash poverty line excludes housing wealth, debt, and non-cash benefits.',
+    source: 'U.S. Census Bureau Historical Poverty Table 2 (1959 to 2025) · Civil Rights Act of 1964',
+    shareReceipt:
+      'Debate: Did Civil Rights laws change Black poverty or solve the gap?\nReceipt: Both halves are on the record. Black official poverty dropped from 55.1% (1959) to 17.3% (2025), yet stayed 2.3x the White non-Hispanic rate (7.5%).\nSource: U.S. Census Bureau Poverty Table 2 / BlackStory.',
+    routeTarget: '/law/civil-rights-act-1964',
+    routeLabel: 'Civil Rights Act',
+  },
   {
     id: 'rc-six-hour-dollar-myth',
     topic: 'wealth',
+    stance: 'sharpen_receipt',
     verdictLane: 'unverified_myth',
     assumption:
       'A dollar stays in the Black community for only 6 hours, compared with 19 to 28 days in other communities.',
     verdict:
-      'No federal agency tracks dollar circulation time by race. The real 2024 Census record shows 4.92 million Black-owned firms ($425.4B revenue), but only 3.7% of U.S. employer firms.',
+      'No federal agency tracks dollar hours by race. Swap the viral stat for the stronger 2024 Census receipt: 4.92 million Black-owned firms ($425.4B revenue), yet only 3.7% of U.S. employer firms.',
     detail:
       'The "6 hours" line traces to a 1996 personal-finance book citing an unlocated study; neither the Census Bureau, BEA, BLS, nor Federal Reserve measures currency velocity by demographic group. Primary 2024 Census ABS and NES-D tables document 4,915,127 Black-owned firms generating $425.4B in revenue: 4,695,000 solo nonemployers ($138.3B) and 220,127 employer firms ($287.1B revenue, 1,984,670 workers, $82.5B payroll).',
     whatItDoesNotProve:
-      'Debunking the 6-hour stat does not mean business scale is equal: 95.5% of Black-owned firms are solo nonemployers (vs. 83.2% of White-owned firms), and average employer-firm receipts are $1.30M vs. $3.93M for White-owned employer firms. Federal Reserve SBCS reports also document higher financing denial rates for Black-owned applicants.',
+      'Dropping the 6-hour stat strengthens the real business-scale argument: 95.5% of Black-owned firms are solo nonemployers (vs. 83.2% of White-owned firms), average employer receipts are $1.30M vs. $3.93M, and Federal Reserve SBCS reports document higher financing denial rates for Black applicants.',
     source:
       'U.S. Census Bureau 2024 ABS & NES-D (AB00MYCSA01C / AB00MYNESD01C) · Federal Reserve SBCS',
     shareReceipt:
-      'Claim: A dollar stays in the Black community only 6 hours.\nRecord: Unverified myth; no agency measures dollar hours by race. Real 2024 Census ABS/NES-D data shows 4.92M Black-owned firms ($425.4B revenue), including 220,127 employer firms (3.7% of U.S. employer firms, 1.98M workers).\nSource: U.S. Census Bureau 2024 ABS & NES-D / BlackStory.',
+      'Viral claim: A dollar stays in the Black community only 6 hours.\nStronger receipt: No agency measures dollar hours by race. Primary 2024 Census ABS/NES-D data shows 4.92M Black-owned firms ($425.4B revenue), but just 220,127 employer firms (3.7% of U.S. employer firms, avg $1.30M vs. $3.93M receipts).\nSource: U.S. Census Bureau 2024 ABS & NES-D / BlackStory.',
     routeTarget: '/stories/the-gap-that-never-closed',
-    routeLabel: 'Read Wealth Gap chapter',
-  },
-  {
-    id: 'rc-income-vs-wealth',
-    topic: 'wealth',
-    verdictLane: 'contradicted',
-    assumption: 'Closing the annual income gap automatically closes the racial wealth gap.',
-    verdict:
-      'In 2025, Black median household income reached 62 cents per White dollar ($59,980 vs. $96,710), yet median net worth stood at 11 cents per dollar ($36,420 vs. $332,120, a 9.1x gap).',
-    detail:
-      'Census Table H-5 tracks one year of household cash income, while the Federal Reserve Survey of Consumer Finances measures accumulated assets minus debt. Long-arc estimates (Derenoncourt et al., QJE 2024) show the White-to-Black per-capita wealth ratio fell from 56.3x in 1860 to 5.7x in 1983 and stalled near 6.6x by 2019.',
-    whatItDoesNotProve:
-      'Median ratios summarize the midpoint of each distribution and do not isolate individual savings choices, regional housing markets, age profiles, or debt composition on their own.',
-    source:
-      'U.S. Census Table H-5 (2025) · Federal Reserve SCF (2025) · Derenoncourt et al. (QJE 2024)',
-    shareReceipt:
-      'Claim: Closing the income gap closes the wealth gap.\nRecord: In 2025, Black median household income was 62 cents per White dollar ($59,980 vs. $96,710), while median family net worth was 11 cents per dollar ($36,420 vs. $332,120, a 9.1x gap).\nSource: U.S. Census Table H-5 & Federal Reserve SCF (2025) / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Open Wealth & Income data',
-  },
-  {
-    id: 'rc-scf-inheritances',
-    topic: 'wealth',
-    verdictLane: 'contradicted',
-    assumption:
-      'Family inheritances and emergency transfers play only a minor role in the modern racial wealth gap.',
-    verdict:
-      'Federal Reserve SCF data shows White families are nearly three times as likely to receive an inheritance or gift (29.9% vs. 10.1% of Black families).',
-    detail:
-      'In the Federal Reserve Board 2019 SCF analysis (Table 2, Bhutta et al., Sept. 2020), 29.9% of White families reported receiving an inheritance or substantial gift vs. 10.1% of Black families, 17.1% vs. 6.0% expected a future inheritance, and 71.9% of White families vs. 40.9% of Black families said they could obtain $3,000 from family or friends in an emergency.',
-    whatItDoesNotProve:
-      'Receipt rates come from the 2019 SCF special FEDS Note tabulation (conditional median received: $88,500 White vs. $85,800 Black in 2019 dollars). Intergenerational transfers act alongside homeownership timing, labor earnings, and asset appreciation rather than as the sole driver.',
-    source: 'Federal Reserve Board FEDS Notes, Bhutta et al. (Sept. 28, 2020, 2019 SCF Table 2)',
-    shareReceipt:
-      'Claim: Inheritances play a minor role in the racial wealth gap.\nRecord: Federal Reserve SCF Table 2 reports 29.9% of White families received an inheritance or gift vs. 10.1% of Black families, and 71.9% vs. 40.9% could get $3,000 from family or friends.\nSource: Federal Reserve Board FEDS Notes (2019 SCF) / BlackStory.',
-    routeTarget: '/stories/the-gap-that-never-closed',
-    routeLabel: 'Read Wealth Gap chapter',
+    routeLabel: 'Wealth Gap story',
   },
 
-  // --- HOUSING & LAND ---
-  {
-    id: 'rc-hmda-denials',
-    topic: 'housing',
-    verdictLane: 'confirmed',
-    assumption:
-      'In every recent year measured by federal lending filings, mortgage lenders denied Black home-purchase applicants at more than double the White non-Hispanic rate.',
-    verdict:
-      'Confirmed in CFPB HMDA Table 4A: Black home-purchase denial rates ran 2.2x to 2.6x White non-Hispanic rates every year from 2018 through 2023 (17.1% vs. 6.8% in 2023).',
-    detail:
-      'Across closed-end first-lien home-purchase loans for site-built single-family primary residences, CFPB published Black vs. White non-Hispanic denial rates of 17.4% vs. 7.9% (2018), 15.9% vs. 7.0% (2019), 18.1% vs. 6.9% (2020), 15.3% vs. 6.3% (2021), 16.8% vs. 6.7% (2022), and 17.1% vs. 6.8% (2023).',
-    whatItDoesNotProve:
-      'Published Table 4A denial rates are raw unadjusted rates. They are not controlled for applicant credit score, debt-to-income ratio, down payment size, or loan-to-value, so they document the observed lending barrier rather than proving isolated lender bias on their own.',
-    source: 'CFPB Data Point: 2023 Mortgage Market Activity and Trends (Dec. 2024, Table 4A)',
-    shareReceipt:
-      'Claim: Mortgage lenders deny Black applicants at more than double the White rate.\nRecord: Confirmed in CFPB HMDA Table 4A every year from 2018 to 2023 (17.1% vs. 6.8% in 2023; unadjusted for credit score or DTI).\nSource: Consumer Financial Protection Bureau HMDA Table 4A (Dec. 2024) / BlackStory.',
-    routeTarget: '/law/fair-housing-act-1968',
-    routeLabel: 'Read Fair Housing Act (1968)',
-  },
+  // --- HOUSING, LAND & MIGRATION ---
   {
     id: 'rc-homeownership-peak',
     topic: 'housing',
+    stance: 'answer_pushback',
     verdictLane: 'contradicted',
-    assumption: 'Black U.S. homeownership has risen steadily every decade since 1970.',
+    assumption:
+      'The Fair Housing Act passed in 1968, so today’s Black homeownership gap is just about personal choice.',
     verdict:
-      'Black homeownership peaked at 49.1% in 2004, dropped to 41.6% by 2016, and stood at 44.7% in 2025, leaving a 29.6-point gap behind White non-Hispanic householders (74.3%).',
+      'The 2025 Black-White homeownership gap (29.6 points: 44.7% vs. 74.3%) is wider than the 26.0-point gap in 1960 before the Fair Housing Act, after 1934 FHA redlining and the 2004 to 2016 foreclosure wipeout.',
     detail:
-      'Measured across Decennial Census housing tables (21.7% in 1900, 38.4% Nonwhite in 1960, 41.5% in 1970) and Census CPS/HVS Annual Table 22 (2003 to 2025). The 29.6-point racial gap in 2025 is wider than the 26.0-point gap in 1960 before the 1968 Fair Housing Act.',
+      'Under the National Housing Act of 1934 (P.L. 73-479), FHA underwriting manuals barred insured mortgages in Black or integrated neighborhoods for decades. Black homeownership still climbed from 21.7% (1900) to a 49.1% peak in 2004 before subprime foreclosures drove it down to 41.6% by 2016; by 2025 it stood at 44.7% vs. 74.3% White non-Hispanic (Census CPS/HVS Table 22).',
     whatItDoesNotProve:
-      'Pre-1980 White rates include Hispanic householders, 1960 uses the published Nonwhite category, and 2025 averages eleven months excluding October. National averages also mask major regional and metro variation.',
-    source: 'U.S. Census Bureau Historical Housing Tables & CPS/HVS Annual Table 22 (2025)',
+      'Pre-1980 White rates include Hispanic householders, 1960 uses the published Nonwhite category, and 2025 averages eleven months excluding October. National averages also mask regional and metro variation.',
+    source:
+      'U.S. Census Bureau Historical Housing & CPS/HVS Table 22 (2025) · Federal Reserve History (FHA)',
     shareReceipt:
-      'Claim: Black homeownership rose steadily since 1970.\nRecord: Contradicted. Black homeownership peaked at 49.1% in 2004, fell to 41.6% in 2016, and stood at 44.7% in 2025 vs. 74.3% White non-Hispanic (a wider gap than 1960).\nSource: U.S. Census Bureau CPS/HVS Table 22 (2025) / BlackStory.',
+      'Pushback: The 1968 Fair Housing Act settled housing barriers.\nReceipt: Black homeownership peaked at 49.1% in 2004, fell to 41.6% in 2016, and stood at 44.7% vs. 74.3% White non-Hispanic in 2025, leaving a 29.6-point gap wider than 1960 (26.0 pts).\nSource: U.S. Census Bureau CPS/HVS Table 22 (2025) / BlackStory.',
     routeTarget: '/data?topic=Housing',
-    routeLabel: 'Open Housing figures',
+    routeLabel: 'Housing data',
+  },
+  {
+    id: 'rc-hmda-denials',
+    topic: 'housing',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      'Black homebuyers are still denied mortgages at more than twice the rate of White applicants.',
+    verdict:
+      'Confirmed in CFPB HMDA Table 4A: Black home-purchase denial rates ran 2.2x to 2.6x White non-Hispanic rates every single year from 2018 through 2023 (17.1% vs. 6.8% in 2023).',
+    detail:
+      'Across closed-end first-lien home-purchase loans for site-built single-family primary residences, CFPB published Black vs. White non-Hispanic denial rates of 17.4% vs. 7.9% (2018), 15.9% vs. 7.0% (2019), 18.1% vs. 6.9% (2020), 15.3% vs. 6.3% (2021), 16.8% vs. 6.7% (2022), and 17.1% vs. 6.8% (2023).',
+    whatItDoesNotProve:
+      'Published Table 4A denial rates are raw unadjusted rates. They do not control for credit score, debt-to-income ratio, or down payment size, so pair this receipt with credit and wealth context rather than claiming isolated overt lender bias from raw denials alone.',
+    source: 'CFPB Data Point: 2023 Mortgage Market Activity and Trends (Dec. 2024, Table 4A)',
+    shareReceipt:
+      'Point: Black homebuyers are denied mortgages at over twice the White rate.\nReceipt: Confirmed in CFPB HMDA Table 4A every year from 2018 to 2023 (17.1% vs. 6.8% in 2023; raw unadjusted rates before credit score or DTI controls).\nSource: Consumer Financial Protection Bureau HMDA Table 4A (Dec. 2024) / BlackStory.',
+    routeTarget: '/law/fair-housing-act-1968',
+    routeLabel: 'Fair Housing Act',
   },
   {
     id: 'rc-black-farms-operators',
     topic: 'housing',
+    stance: 'sharpen_receipt',
     verdictLane: 'nuanced',
     assumption: 'Black farmers owned nearly 1 million farms in 1920 and lost 90% of their land.',
     verdict:
-      'Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms) and fell to 18,451 in 1997 (1.0%), but roughly three-quarters of those 1920 operators were tenants and sharecroppers (~218,612 were owners).',
+      'Keep the collapse, sharpen the unit: Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms) and fell to 18,451 in 1997 (1.0%), but roughly three-quarters in 1920 were tenants and sharecroppers (~218,612 were owners).',
     detail:
-      'Total U.S. farms also consolidated by about 70% (6.45M in 1920 to 1.91M in 1997 and 1.90M in 2022). Even alongside broad mechanization and consolidation, Black farm share collapsed from 14.4% of U.S. farms to 1.0% in 1997 (and under expanded multi-producer counting in 2022, 41,807 Black-alone producers, or 46,738 alone or in combination, operated 32,653 farms, 1.7%).',
+      'Total U.S. farms also consolidated by about 70% (6.45M in 1920 to 1.91M in 1997 and 1.90M in 2022). Even alongside nationwide mechanization, Black farm share collapsed from 14.4% to 1.0% in 1997. Under expanded multi-producer counting in 2022, 41,807 Black-alone producers (46,738 alone or in combination) operated 32,653 farms (1.7%).',
     whatItDoesNotProve:
       'Operator headcounts are not deeded acreage counts. USDA changed small-farm definitions in 1974 and expanded from one principal operator per farm to up to four producers per farm starting in 2002, so 1997 and 2022 counts cannot be subtracted directly.',
     source: 'USDA Census of Agriculture (1900 to 2022) & NASS Highlights ACH22-10 (June 2024)',
     shareReceipt:
-      'Claim: Black farmers owned nearly 1M farms in 1920.\nRecord: Nuanced. Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), about 75% tenants/sharecroppers (~218,612 owners). Black share still collapsed to 1.0% in 1997 (41,807 Black-alone producers on 32,653 farms in 2022).\nSource: USDA Census of Agriculture / ACH22-10 / BlackStory.',
+      'Claim: Black farmers owned nearly 1M farms in 1920.\nSharper receipt: Black principal farm operators peaked at 925,708 in 1920 (14.4% of U.S. farms), ~75% tenants/sharecroppers (~218,612 owners). Black share still collapsed to 1.0% in 1997 (32,653 farms in 2022).\nSource: USDA Census of Agriculture / ACH22-10 / BlackStory.',
     routeTarget: '/data?topic=Wealth',
-    routeLabel: 'Open Farm & Wealth data',
+    routeLabel: 'Farm & Wealth',
+  },
+  {
+    id: 'rc-great-migration-segregation',
+    topic: 'housing',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      'When Black families moved north during the Great Migration, white flight and local policy pullback reshaped northern cities.',
+    verdict:
+      'Confirmed in quasi-experimental studies: Boustan (QJE 2010) estimated 2.7 White central-city departures per Black arrival across 68 non-Southern metros (1940 to 1970), and Derenoncourt (AER 2022) tied destination institutional pullback to 27% of the northern upward-mobility gap.',
+    detail:
+      'Census Working Paper 56 documents the South’s share of Black Americans falling from 89.7% (1900) to 53.0% (1970). Across 68 non-Southern SMSAs, Boustan (2010) traced postwar suburbanization partly to white flight; across 130 non-Southern Commuting Zones, Derenoncourt (2022) found higher 1940 to 1970 Black migration triggered municipal fragmentation, policing shifts, and public-investment pullback that reduced later cohorts’ upward mobility.',
+    whatItDoesNotProve:
+      'These estimates apply across 68 SMSAs and 130 Commuting Zones as aggregate effects and cannot be multiplied onto one neighborhood. Moving north still raised first-generation migrant wages relative to staying in the Jim Crow South (Collins & Wanamaker, AER 2014), and interstate highways independently accelerated suburbanization (Baum-Snow, QJE 2007).',
+    source:
+      'Boustan (QJE 2010) · Derenoncourt (AER 2022) · U.S. Census Bureau Working Paper 56',
+    shareReceipt:
+      'Point: Northern segregation after the Great Migration was driven by white flight and institutional pullback.\nReceipt: Boustan (QJE 2010, 68 non-Southern metros) estimated 2.7 White central-city departures per Black arrival (1940-1970); Derenoncourt (AER 2022, 130 commuting zones) tied municipal pullback to 27% of the northern upward-mobility gap.\nSource: Boustan (2010) & Derenoncourt (2022) / BlackStory.',
+    routeTarget: '/data?topic=Population',
+    routeLabel: 'Great Migration',
+  },
+  {
+    id: 'rc-forty-acres-reconstruction',
+    topic: 'housing',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      '"40 Acres and a Mule" was a real federal land policy that President Andrew Johnson reversed to return estates to Confederates.',
+    verdict:
+      'Confirmed: Congress’s Freedmen’s Bureau Act of March 3, 1865 authorized leasing up to 40 acres of abandoned land to freedpeople, before Andrew Johnson’s Circular No. 15 (Sept. 12, 1865) and mass pardons restored those estates to former Confederates.',
+    detail:
+      'Alongside General Sherman’s wartime coastal land directive, the March 3, 1865 Freedmen’s Bureau Act created statutory authority for up to 40-acre leases with a path to purchase. Six months later, President Andrew Johnson directed Circular No. 15 (Sept. 12, 1865) rescinding land redistribution and restoring confiscated coastal estates to pardoned Confederates, dispossessing tens of thousands of freedpeople, and later vetoed the Feb. 1866 Freedmen’s Bureau extension.',
+    whatItDoesNotProve:
+      'The statutory 40-acre authority applied to abandoned or confiscated Southern lands under Bureau jurisdiction rather than a universal grant to all four million freedpeople, and the "mule" came from surplus Union army stock rather than the March 1865 statute text.',
+    source:
+      'Freedmen’s Bureau Act (March 3, 1865, NPS) · Circular No. 15 (Sept. 12, 1865, American Presidency Project)',
+    shareReceipt:
+      'Point: "40 Acres" was a real federal policy reversed under Andrew Johnson.\nReceipt: Confirmed. The March 3, 1865 Freedmen’s Bureau Act authorized leasing up to 40 acres of abandoned land to freedpeople; Andrew Johnson’s Circular No. 15 (Sept. 12, 1865) and mass pardons restored confiscated coastal estates to Confederates.\nSource: NPS Freedmen’s Bureau & American Presidency Project / BlackStory.',
+    routeTarget: '/presidents',
+    routeLabel: 'Presidents',
+  },
+
+  // --- LAW & JUSTICE ---
+  {
+    id: 'rc-13th-clause',
+    topic: 'justice',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      'The Thirteenth Amendment ended chattel slavery but left an explicit loophole for prison labor.',
+    verdict:
+      'Confirmed in the constitutional text: Section 1 explicitly permits involuntary servitude "as a punishment for crime whereof the party shall have been duly convicted," and that clause remains in force.',
+    detail:
+      'Ratified Dec. 6, 1865, Section 1 abolished chattel slavery nationwide. Immediately afterward, Southern states relied on the criminal-punishment clause to enact Black Codes and convict leasing systems that leased arrested Black workers to private mines, railroads, and plantations.',
+    whatItDoesNotProve:
+      'Modern prison labor practices also depend on state constitutions (several states have voted to remove their own exception clauses since 2018) and statutory sentencing policy, not Section 1 alone.',
+    source: 'U.S. Const. amend. XIII · National Archives Milestone Documents',
+    shareReceipt:
+      'Point: The 13th Amendment left an explicit prison-labor loophole.\nReceipt: Confirmed. Section 1 exempts involuntary servitude "as a punishment for crime whereof the party shall have been duly convicted," which states used to build post-1865 convict leasing.\nSource: U.S. Const. amend. XIII / National Archives / BlackStory.',
+    routeTarget: '/law/thirteenth-amendment',
+    routeLabel: '13th Amendment',
+  },
+  {
+    id: 'rc-crime-bill-first-step',
+    topic: 'justice',
+    stance: 'sharpen_receipt',
+    verdictLane: 'nuanced',
+    assumption:
+      'The 1994 Crime Bill created mass incarceration, and the 2018 First Step Act fixed federal sentencing.',
+    verdict:
+      'Both pieces overstate federal reach: U.S. prison growth began in the 1970s and 1980s before 1994, and 88.1% of imprisoned Black Americans (426,601 in 2023) sit in state prisons that federal 21 U.S.C. 841 and First Step reforms never touched.',
+    detail:
+      'The 1986 Anti-Drug Abuse Act set a 100-to-1 federal crack-to-powder weight trigger (5g vs. 500g), narrowed to 18-to-1 by the 2010 Fair Sentencing Act and made retroactive by the 2018 First Step Act. Clinton’s 1994 Crime Bill (P.L. 103-322) authorized federal prison grants tied to state truth-in-sentencing laws and 100,000 police hires. Yet BJS Prisoners in 2023 (Appendix Table 1) shows 426,601 Black prisoners in state custody vs. 57,542 (11.9%) in federal custody, and Tuttle (REStud 2026) documented federal prosecutorial bunching at the new 280g threshold even after 2010.',
+    whatItDoesNotProve:
+      'Separating federal and state jurisdiction does not minimize either law: federal statutes reshaped thousands of federal cases and incentivized tougher state rules, while state prosecutors and legislatures drove the bulk of custody counts (Pfaff, FSR 2014). Local jails are counted separately (566 Black vs. 149 White per 100k all ages in 2024).',
+    source:
+      'BJS Prisoners in 2023 (Appendix Table 1) · P.L. 103-322 (1994) · 21 U.S.C. 841 · Tuttle (REStud 2026)',
+    shareReceipt:
+      'Debate: Did the 1994 Crime Bill create mass incarceration and did First Step fix it?\nReceipt: Nuanced. Prison growth began well before 1994 (including Nixon’s 1970 CSA and Reagan’s 1986 100:1 crack law), and 88.1% of imprisoned Black Americans (426,601 in 2023) are in state prisons untouched by federal First Step Act reforms (57,542 federal).\nSource: BJS Prisoners in 2023 & U.S. Statutes / BlackStory.',
+    routeTarget: '/law/anti-drug-abuse-act-1986',
+    routeLabel: '1986 Drug Act',
+  },
+  {
+    id: 'rc-state-vs-federal-offenses',
+    topic: 'justice',
+    stance: 'sharpen_receipt',
+    verdictLane: 'nuanced',
+    assumption:
+      'Releasing everyone locked up for nonviolent drug possession would empty U.S. prisons.',
+    verdict:
+      'Federal prisons are heavily drug-focused (45.2% drug, 7.6% violent), but state prisons hold nearly nine in ten prisoners and are majority violent offenses (62.3% violent, 12.6% drug; 67.7% violent and 2.4% simple possession among Black state prisoners).',
+    detail:
+      'BJS Prisoners in 2023 Table 17 (state prisoners, Dec. 31, 2022) records 62.3% sentenced for violent offenses and 12.6% for drug offenses (3.6% possession, 9.0% other; among Black state prisoners: 67.7% violent, 10.1% drug, 2.4% possession). In federal prisons (Table 20, Sept. 30, 2023), 45.2% were sentenced for drug offenses and 43.5% public order (35.6% weapons among Black federal prisoners).',
+    whatItDoesNotProve:
+      'Offense tables count the single "most serious offense" on a stock snapshot; they do not capture shorter local jail stays (largely pretrial), prior drug convictions that triggered state habitual-offender enhancements, or the 1970s to 1990s rise in state violent-offense sentence lengths.',
+    source: 'BJS Prisoners in 2023 - Statistical Tables (NCJ 310197), Tables 17 & 20',
+    shareReceipt:
+      'Claim: Nonviolent drug possession explains most U.S. prison custody.\nSharper receipt: Federal prisons are 45.2% drug / 7.6% violent (2023), but state prisons hold ~88% of prisoners and are 62.3% violent / 12.6% drug (67.7% violent, 2.4% possession for Black state prisoners). State sentencing length and county prosecutors are the main lever.\nSource: BJS Prisoners in 2023 Tables 17 & 20 / BlackStory.',
+    routeTarget: '/data',
+    routeLabel: 'Justice data',
+  },
+  {
+    id: 'rc-social-security-1935',
+    topic: 'justice',
+    stance: 'sharpen_receipt',
+    verdictLane: 'nuanced',
+    assumption:
+      'The 1935 Social Security Act excluded 65% of Black workers purely because Southern lawmakers wrote a racial carve-out.',
+    verdict:
+      'The 65% Black exclusion rate is confirmed in SSA records (vs. 27% of White workers), while historians genuinely dispute intent: SSA archives point to Treasury tax-collection objections on Title II, and contemporaries documented Southern racial pressure on Title I.',
+    detail:
+      'SSA Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1 from 1930 Census) shows agricultural and domestic carve-outs excluded 65% of Black workers (3,564,044 of 5,503,535), 27% of White workers (11,460,906 of 42,584,497, who made up 74% of all excluded workers), and 66% of other races. Congress expanded coverage to regularly employed farm and domestic workers in the 1950 Amendments.',
+    whatItDoesNotProve:
+      'This is a documented scholarly conflict. Scholars such as Ira Katznelson and Robert Lieberman stress Southern Democratic leverage over New Deal labor design; SSA historian Larry DeWitt documents Treasury Secretary Henry Morgenthau Jr.’s tax-administration testimony on Title II. Keeping both the verified 65% exclusion and the intent debate makes the argument harder to dismiss.',
+    source: 'Social Security Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1, ssa.gov)',
+    shareReceipt:
+      'Claim: The 1935 Social Security Act excluded 65% of Black workers.\nSharper receipt: SSA Table 1 confirms 65% of Black workers (vs. 27% White) fell under the agricultural/domestic carve-out until 1950, while historians debate Treasury tax feasibility (Title II) vs. Southern congressional leverage (documented on Title I).\nSource: Social Security Bulletin Vol. 70 No. 4 (2010) / BlackStory.',
+    routeTarget: '/law',
+    routeLabel: 'Law explainers',
   },
 
   // --- EDUCATION & HBCUs ---
   {
     id: 'rc-hbcu-funding-ledger',
     topic: 'education',
+    stance: 'sharpen_receipt',
     verdictLane: 'nuanced',
     assumption:
-      'One president "gave HBCUs permanent funding for the first time" vs. another "gave HBCUs far more than anyone before."',
+      'Who actually funded HBCUs more: did Trump give them permanent funding for the first time, or did Biden give more than anyone before?',
     verdict:
-      'Both viral claims merge separate streams: George W. Bush created the $85M/yr mandatory stream (2007 CCRAA), Obama extended it 10 years (2010 SAFRA), Trump made it permanent (2019 FUTURE Act) and signed $562M CARES, $863M CRRSAA (a)(2), plus a $1.6B Dec. 2020 loan discharge, and Biden raised Title III Part B to $396.0M and signed $2.7B in combined ARP relief.',
+      'Both viral claims merge separate streams: Bush created the $85M/yr mandatory stream (2007 CCRAA), Obama extended it 10 years (2010 SAFRA), Trump made it permanent (2019 FUTURE Act) and signed $562M CARES, $863M CRRSAA (a)(2), plus a $1.6B Dec. 2020 loan discharge, and Biden raised Title III Part B to $396.0M and signed $2.7B in combined ARP relief.',
     detail:
       'Audited U.S. Dept. of Education tables (FY2016 to FY2024) separate recurring Title III Part B discretionary grants ($244.7M FY16 to FY17, $279.6M FY18, $282.4M FY19, $324.8M FY20, $337.6M FY21 enacted Dec. 2020, $362.8M FY22, $396.0M FY23 to FY24) and the $85M/yr Part F mandatory stream from one-time pandemic HEERF allocations (CARES $562M and CRRSAA $863M reflect Sec. (a)(2) HBCU set-asides only, whereas ARP $2.7B reflects combined (a)(1)+(a)(2)) and the FY21 Capital Financing loan discharge executed under Biden.',
     whatItDoesNotProve:
@@ -500,15 +847,17 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
     source:
       'U.S. Dept. of Education Budget Tables (84.031B / 84.425J) · P.L. 110-84, P.L. 111-152, P.L. 116-91, P.L. 116-260, P.L. 117-2',
     shareReceipt:
-      'Claim: Who actually funded HBCUs (Bush vs. Obama vs. Trump vs. Biden)?\nRecord: Separate streams. Bush created $85M/yr mandatory HBCU funds (2007 CCRAA); Obama extended them 10 yrs (2010 SAFRA). Trump made $85M/yr permanent (2019 FUTURE Act), raised Title III Part B ($244.7M to $324.8M), and signed $562M CARES, $863M CRRSAA (a)(2), plus Dec. 2020 $1.6B debt discharge. Biden raised Title III Part B to $396.0M, executed the $1.6B discharge, and signed $2.7B combined ARP relief.\nSource: U.S. Dept. of Education Budget Tables / BlackStory.',
+      'Debate: Who actually funded HBCUs (Bush vs. Obama vs. Trump vs. Biden)?\nReceipt: Separate streams. Bush created $85M/yr mandatory HBCU funds (2007 CCRAA); Obama extended them 10 yrs (2010 SAFRA). Trump made $85M/yr permanent (2019 FUTURE Act), raised Title III Part B ($244.7M to $324.8M), and signed $562M CARES, $863M CRRSAA (a)(2), plus Dec. 2020 $1.6B debt discharge. Biden raised Title III Part B to $396.0M, executed the $1.6B discharge, and signed $2.7B combined ARP relief.\nSource: U.S. Dept. of Education Budget Tables / BlackStory.',
     routeTarget: '/presidents',
-    routeLabel: 'Open Presidential ledger',
+    routeLabel: 'Presidents',
   },
   {
     id: 'rc-hbcu-degree-share',
     topic: 'education',
+    stance: 'answer_pushback',
     verdictLane: 'contradicted',
-    assumption: 'After desegregation, HBCUs became marginal to Black college degree attainment.',
+    assumption:
+      'Now that Black students can attend any university, HBCUs barely matter for Black college degrees.',
     verdict:
       'Just 99 HBCUs enroll 9% of all Black college students yet conferred 13% of all bachelor’s degrees and 10% of all doctoral degrees earned by Black students nationwide in 2021 to 2022.',
     detail:
@@ -517,32 +866,37 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
       'Falling HBCU share of total Black degrees since 1976 reflects expansion of overall Black enrollment across all U.S. colleges rather than a collapse in HBCU graduation output (HBCU enrollment rose 47% from 1976 to 2010 before easing 11% through 2022).',
     source: 'NCES Fast Facts: Historically Black Colleges and Universities (ID 667, IPEDS 2021-22)',
     shareReceipt:
-      'Claim: HBCUs play a tiny role in Black degrees today.\nRecord: Contradicted. Just 99 HBCUs enroll 9% of Black college students yet awarded 13% of Black bachelor’s degrees and 10% of Black doctoral degrees in 2021-22 (48,800 degrees total).\nSource: NCES IPEDS Fast Facts (667) / BlackStory.',
+      'Pushback: HBCUs play a tiny role in Black degrees today.\nReceipt: Contradicted. Just 99 HBCUs enroll 9% of Black college students yet awarded 13% of Black bachelor’s degrees and 10% of Black doctoral degrees in 2021-22 (48,800 degrees total).\nSource: NCES IPEDS Fast Facts (667) / BlackStory.',
     routeTarget: '/presidents',
-    routeLabel: 'Inspect HBCU & Presidents',
+    routeLabel: 'HBCU ledger',
   },
   {
-    id: 'rc-education-nces',
+    id: 'rc-sffa-college-gap',
     topic: 'education',
+    stance: 'answer_pushback',
     verdictLane: 'contradicted',
-    assumption: 'High school completion gaps barely moved after legal school segregation ended.',
+    assumption:
+      'Now that the Supreme Court ended affirmative action, the remaining Black college degree gap is just about high school completion.',
     verdict:
-      'Black adult (25+) high school completion jumped from 7.7% in 1940 to 91.3% in 2023, shrinking the gap with White adults from 18.4 to 4.2 percentage points.',
+      'Black adult high school completion jumped from 7.7% (1940) to 91.3% (2023), shrinking the high school gap to 4.2 points, yet a 13.3-point bachelor’s degree gap remains (29.0% vs. 42.3%) as SFFA v. Harvard (2023) ended race-conscious admissions.',
     detail:
-      'Recorded in primary NCES Digest of Education Statistics Table 104.10 (Decennial Census and CPS). Over the same span, four-year college attainment among Black adults rose more than twentyfold from 1.3% to 29.0%, though a 13.3-point bachelor’s gap remains.',
+      'NCES Digest Table 104.10 tracks Black adults (25+) closing nearly the entire high school gap after Brown v. Board (1954), from 7.7% in 1940 to 91.3% in 2023 (vs. 95.5% White). Four-year college attainment rose more than twentyfold from 1.3% to 29.0%, yet trailed White attainment (42.3%) by 13.3 points. In June 2023, Students for Fair Admissions v. Harvard (600 U.S. 181) ended race-conscious admissions at Harvard (Title VI) and UNC (Fourteenth Amendment).',
     whatItDoesNotProve:
-      'Credential completion does not measure per-pupil school funding parity, curriculum access, or equal earnings and wealth returns to the same degree.',
-    source: 'NCES Digest of Education Statistics Table 104.10 (1940 to 2023)',
+      'National attainment tables do not isolate per-pupil K-12 funding, college tuition debt, or post-2023 enrollment shifts at selective campuses, where only a small share of U.S. undergraduates attend.',
+    source:
+      'NCES Digest Table 104.10 (1940 to 2023) · Students for Fair Admissions v. Harvard (600 U.S. 181, 2023)',
     shareReceipt:
-      'Claim: High school completion gaps barely moved after segregation ended.\nRecord: Contradicted. Black adult (25+) high school completion rose from 7.7% in 1940 to 91.3% in 2023, narrowing the gap with White adults from 18.4 to 4.2 points.\nSource: NCES Digest Table 104.10 / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Inspect Education data',
+      'Pushback: The college gap is just about finishing high school.\nReceipt: Black adult high school completion rose from 7.7% (1940) to 91.3% (2023, a 4.2-pt gap with White adults), yet a 13.3-point bachelor’s gap remains (29.0% vs. 42.3%) as SFFA v. Harvard (2023) ended race-conscious admissions.\nSource: NCES Digest Table 104.10 & 600 U.S. 181 / BlackStory.',
+    routeTarget: '/law/students-for-fair-admissions-v-harvard',
+    routeLabel: 'SFFA v. Harvard',
   },
   {
     id: 'rc-banned-books-classics',
     topic: 'education',
+    stance: 'answer_pushback',
     verdictLane: 'contradicted',
-    assumption: 'Only obscure or newly published titles are targeted by U.S. school book bans.',
+    assumption:
+      'School book bans are only removing obscure or explicit new titles, not classic literature.',
     verdict:
       'BlackStory’s cited catalog documents 77 challenged or removed books by Black authors across U.S. districts, spanning Pulitzer and Nobel classics alongside contemporary novels.',
     detail:
@@ -551,284 +905,188 @@ export const RECORD_CHECKS: readonly RecordCheckItem[] = [
       'Catalog totals reflect published challenge logs (such as PEN America and news records), not a centralized federal census of every local district review or temporary shelf hold.',
     source: 'BlackStory Cited Challenged Books Catalog (77 titles) / District & PEN Records',
     shareReceipt:
-      'Claim: Only obscure modern books are targeted by school book bans.\nRecord: Contradicted. Cited district records include 77 challenged books by Black authors, including Beloved, The Bluest Eye, The Color Purple, Invisible Man, and I Know Why the Caged Bird Sings.\nSource: BlackStory Books Catalog / BlackStory.',
+      'Pushback: School book bans only target obscure new books.\nReceipt: Contradicted. Cited district records include 77 challenged books by Black authors, including Beloved, The Bluest Eye, The Color Purple, Invisible Man, and I Know Why the Caged Bird Sings.\nSource: BlackStory Books Catalog / BlackStory.',
     routeTarget: '/books',
-    routeLabel: 'Browse 77 challenged books',
-  },
-
-  // --- LAW & JUSTICE ---
-  {
-    id: 'rc-13th-clause',
-    topic: 'justice',
-    verdictLane: 'contradicted',
-    assumption:
-      'The Thirteenth Amendment ended all forms of lawful involuntary servitude in the United States.',
-    verdict:
-      'The constitutional text preserves an explicit exception "as a punishment for crime whereof the party shall have been duly convicted," still in force today.',
-    detail:
-      'Ratified Dec. 6, 1865, Section 1 abolished chattel slavery nationwide. Immediately afterward, Southern states relied on the criminal-punishment clause to enact Black Codes and convict leasing systems that leased arrested Black workers to private mines, railroads, and plantations.',
-    whatItDoesNotProve:
-      'Modern prison labor practices also depend on state constitutions (several states have voted to remove their own exception clauses since 2018) and statutory sentencing policy, not Section 1 alone.',
-    source: 'U.S. Const. amend. XIII · National Archives Milestone Documents',
-    shareReceipt:
-      'Claim: The 13th Amendment banned all lawful involuntary servitude.\nRecord: Contradicted. Section 1 explicitly exempts involuntary servitude "as a punishment for crime whereof the party shall have been duly convicted," enabling post-1865 convict leasing.\nSource: U.S. Const. amend. XIII / National Archives / BlackStory.',
-    routeTarget: '/law/thirteenth-amendment',
-    routeLabel: 'Read Thirteenth Amendment',
-  },
-  {
-    id: 'rc-cocaine-state-custody',
-    topic: 'justice',
-    verdictLane: 'contradicted',
-    assumption:
-      'Reforming federal crack cocaine sentencing laws changed custody for most imprisoned Black Americans.',
-    verdict:
-      '88.1% of imprisoned Black Americans (426,601 people in 2023) are held under state correctional authorities that federal 21 U.S.C. 841 crack reforms never reached.',
-    detail:
-      'The 1986 Anti-Drug Abuse Act set a 100-to-1 federal weight threshold (5g crack vs. 500g powder for a 5-year mandatory floor), narrowed to 18-to-1 by the 2010 Fair Sentencing Act and made retroactive by the 2018 First Step Act. Federal prisons held 57,542 Black prisoners (11.9%) at year-end 2023 compared with 426,601 in state prisons.',
-    whatItDoesNotProve:
-      'Federal sentencing policy still reshaped thousands of federal cases and influenced state legislative trends; jurisdiction counts separate legal authority rather than minimizing federal harm.',
-    source: '21 U.S.C. 841 · BJS Prisoners in 2023 (Appendix Table 1) · USSC Quick Facts',
-    shareReceipt:
-      'Claim: Federal crack sentencing reform changed custody for most Black prisoners.\nRecord: Contradicted. 88.1% of imprisoned Black Americans (426,601 in 2023) are in state prisons untouched by federal 21 U.S.C. 841 reform (57,542 in federal prisons).\nSource: BJS Prisoners in 2023 (Appendix Table 1) / BlackStory.',
-    routeTarget: '/law/anti-drug-abuse-act-1986',
-    routeLabel: 'Read 1986 Anti-Drug Abuse Act',
-  },
-  {
-    id: 'rc-state-vs-federal-offenses',
-    topic: 'justice',
-    verdictLane: 'nuanced',
-    assumption:
-      'Nonviolent drug possession arrests alone account for most people in U.S. state prisons.',
-    verdict:
-      'Federal prisons are heavily drug-focused (45.2% drug, 7.6% violent), but state prisons hold nearly nine in ten prisoners and are majority violent offenses (62.3% violent, 12.6% drug; 67.7% violent and 10.1% drug among Black state prisoners).',
-    detail:
-      'BJS Prisoners in 2023 Table 17 (state prisoners, Dec. 31, 2022) records 62.3% sentenced for violent offenses and 12.6% for drug offenses (3.6% possession, 9.0% other; among Black state prisoners: 67.7% violent, 10.1% drug, 2.4% possession). In federal prisons (Table 20, Sept. 30, 2023), 45.2% were sentenced for drug offenses and 43.5% public order (35.6% weapons among Black federal prisoners).',
-    whatItDoesNotProve:
-      'Offense tables count the single "most serious offense" on a stock snapshot; they do not capture shorter jail stays, prior drug convictions that triggered state habitual-offender enhancements, or the 1970s to 1990s rise in state violent-offense sentence lengths (including states that adopted Truth-in-Sentencing statutes eligible for 1994 Crime Bill Title II grants).',
-    source: 'BJS Prisoners in 2023 - Statistical Tables (NCJ 310197), Tables 17 & 20',
-    shareReceipt:
-      'Claim: Drug arrests alone explain U.S. state prison populations.\nRecord: Nuanced. Federal prisons are 45.2% drug / 7.6% violent (2023), but state prisons hold ~88% of prisoners and are 62.3% violent / 12.6% drug (67.7% violent / 10.1% drug for Black state prisoners, 2022).\nSource: BJS Prisoners in 2023 Tables 17 & 20 / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Open Justice data',
-  },
-  {
-    id: 'rc-jails-vs-prisons',
-    topic: 'justice',
-    verdictLane: 'contradicted',
-    assumption: 'Prison and local jail incarceration statistics measure the same population.',
-    verdict:
-      'Local county and city jails are counted separately on an all-ages base (566 Black vs. 149 White per 100k in 2024, 3.8x), while state and federal prisons track sentenced adults over 1 year (1,218 vs. 231 per 100k in 2023, 5.3x).',
-    detail:
-      'Local jails hold people awaiting trial or serving short local sentences (BJS Jail Inmates 2024 Table 10: Black jail rates ran 3.2x to 3.8x White rates across 2015 to 2024). State and federal prisons hold sentenced adults (>1 year): about 1 in 82 Black adults in 2023 (BJS Prisoners in 2023 Table 6).',
-    whatItDoesNotProve:
-      'Because BJS jail rates divide by all U.S. residents (including children) while adult prison rates divide by residents aged 18+, the two published rates cannot be mechanically added together.',
-    source: 'BJS Jail Inmates 2024 (NCJ 311504, Table 10) & Prisoners in 2023 (Table 6)',
-    shareReceipt:
-      'Claim: Jail and prison numbers measure the same population.\nRecord: Contradicted. Local jails (largely pretrial, all-ages base) held 566 Black vs. 149 White per 100k in 2024 (3.8x); state/federal prisons (sentenced adults >1 yr) held 1,218 vs. 231 per 100k in 2023 (5.3x).\nSource: BJS Jail Inmates 2024 & Prisoners in 2023 / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Compare Jail & Prison rates',
-  },
-  {
-    id: 'rc-social-security-1935',
-    topic: 'justice',
-    verdictLane: 'nuanced',
-    assumption:
-      'The 1935 Social Security Act excluded 65% of Black workers purely because Southern lawmakers wrote a racial carve-out.',
-    verdict:
-      'The 65% Black exclusion rate is confirmed in SSA records (vs. 27% of White workers), but historians genuinely dispute intent: SSA archival records point to Treasury tax-collection objections on Title II, while contemporaries documented Southern racial pressure on Title I.',
-    detail:
-      'SSA Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1 from 1930 Census) shows agricultural and domestic carve-outs excluded 65% of Black workers (3,564,044 of 5,503,535), 27% of White workers (11,460,906 of 42,584,497, who made up 74% of all excluded workers), and 66% of other races. Congress expanded coverage to regularly employed farm and domestic workers in the 1950 Amendments.',
-    whatItDoesNotProve:
-      'This is a documented scholarly conflict. Scholars such as Ira Katznelson and Robert Lieberman stress Southern Democratic leverage over New Deal labor design; SSA historian Larry DeWitt documents Treasury Secretary Henry Morgenthau Jr.’s surprise tax-administration testimony on Title II. Both the disproportionate exclusion and the intent debate belong on the record.',
-    source: 'Social Security Bulletin Vol. 70 No. 4 (Larry DeWitt, 2010, Table 1, ssa.gov)',
-    shareReceipt:
-      'Claim: The 1935 Social Security Act excluded 65% of Black workers.\nRecord: Nuanced. SSA Table 1 confirms 65% of Black workers (vs. 27% White) fell under the agricultural/domestic carve-out until 1950, while historians debate Treasury administrative feasibility (Title II) vs. Southern congressional leverage (documented on Title I).\nSource: Social Security Bulletin Vol. 70 No. 4 (2010) / BlackStory.',
-    routeTarget: '/law',
-    routeLabel: 'Browse Law explainers',
+    routeLabel: '77 banned books',
   },
 
   // --- VOTING & POWER ---
   {
-    id: 'rc-vra-mississippi-surge',
-    topic: 'voting',
-    verdictLane: 'confirmed',
-    assumption:
-      'Federal enforcement under the 1965 Voting Rights Act multiplied Black voter registration in Mississippi dramatically within three years.',
-    verdict:
-      'Confirmed: nonwhite voting-age registration in Mississippi jumped from 6.7% (1962 to 1964) to 59.8% formula-adjusted (41.1% unadjusted) in 1966 to 1967 after passage of the 1965 Act.',
-    detail:
-      'The U.S. Commission on Civil Rights (Political Participation, 1968) tracked rapid gains across ten Southern states once federal examiners suspended literacy tests: Mississippi rose from 6.7% to 59.8% formula-adjusted (41.1% unadjusted), Alabama from 19.3% to 51.6%, Georgia from 27.4% to 52.6%, and Louisiana from 31.6% to 58.9%.',
-    whatItDoesNotProve:
-      'Pre-1965 figures used the "nonwhite" census category, 1966-67 Mississippi shares differ between unadjusted county rolls (41.1%) and USCCR formula-adjusted estimates (59.8%), and registration alone does not equal fair districting; federal preclearance stopped operating after Shelby County v. Holder in 2013.',
-    source: 'U.S. Commission on Civil Rights, Political Participation (1968)',
-    shareReceipt:
-      'Claim: The 1965 Voting Rights Act surged Mississippi Black registration within three years.\nRecord: Confirmed. Nonwhite voting-age registration in Mississippi jumped from 6.7% (1962-64) to 59.8% formula-adjusted (41.1% unadjusted) in 1966-67 under federal VRA enforcement.\nSource: U.S. Commission on Civil Rights (1968) / BlackStory.',
-    routeTarget: '/law/voting-rights-act-1965',
-    routeLabel: 'Read Voting Rights Act (1965)',
-  },
-  {
-    id: 'rc-turnout-2012',
-    topic: 'voting',
-    verdictLane: 'contradicted',
-    assumption:
-      'Black citizen voter turnout in U.S. presidential elections has always trailed White non-Hispanic turnout.',
-    verdict:
-      'In 2012, Black citizen turnout reached 66.2%, surpassing White non-Hispanic turnout (64.1%) in Census CPS voting records, though the gap reopened in later cycles (59.6% vs. 70.5% in 2024).',
-    detail:
-      'Recorded in U.S. Census Bureau CPS Table A-1 (1980 to 2020) and Nov. 2024 Table 4b. In 2008 the two rates were nearly level at 64.7% Black vs. 66.1% White non-Hispanic before Black turnout led in 2012 and trailed again by 2024 (59.6% vs. 70.5%).',
-    whatItDoesNotProve:
-      'CPS voting supplements rely on self-reported survey turnout, which slightly exceeds certified ballot counts across all demographic groups, and 2012 was a historic peak rather than a permanent inversion.',
-    source: 'U.S. Census Bureau CPS Table A-1 (1980 to 2020) & Nov. 2024 Table 4b',
-    shareReceipt:
-      'Claim: Black presidential voter turnout has always trailed White turnout.\nRecord: Contradicted. In 2012, Black citizen turnout reached 66.2% vs. 64.1% for White non-Hispanic citizens (nearly tied at 64.7% vs. 66.1% in 2008), before reopening to 59.6% vs. 70.5% in 2024.\nSource: U.S. Census Bureau CPS Table A-1 & Nov. 2024 Table 4b / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Inspect Voting data',
-  },
-  {
     id: 'rc-reconstruction-congress',
     topic: 'voting',
+    stance: 'answer_pushback',
     verdictLane: 'contradicted',
-    assumption: 'Black Americans did not serve in the U.S. Congress until the Civil Rights era.',
+    assumption:
+      'Once voting rights are written into the Constitution, progress moves forward and cannot be rolled back.',
     verdict:
-      'Voters elected Black members to Congress by 1870, peaking at 8 seats in the 44th Congress (1875) before disfranchisement drove representation to zero for 28 straight years (1901 to 1929).',
+      'Reconstruction voters seated 8 Black members in Congress by 1875, before Jim Crow laws erased representation to zero for 28 straight years (1901 to 1929) until federal enforcement under the 1965 VRA restored Southern registration.',
     detail:
-      'The Office of the Historian of the U.S. House tracks every Black member since the 41st Congress (1869 to 1871): 8 members in 1875 to 1877 (7 House, 1 Senate), zero from the 57th through 70th Congresses (1901 to 1929) after Jim Crow state constitutions, 1 seat from 1929 to 1945 (Oscar De Priest and successors in Chicago), and 71 members (66 House, 5 Senate) in the 119th Congress (2025 to 2027).',
+      'The Office of the Historian of the U.S. House tracks every Black member since 1869: 8 members in the 44th Congress (1875 to 1877), zero from 1901 to 1929 after Southern disfranchisement constitutions, 1 seat from 1929 to 1945 (Oscar De Priest and successors in Chicago), and 71 in the 119th Congress (2025). After the 1965 Voting Rights Act suspended literacy tests, Mississippi nonwhite voting-age registration jumped from 6.7% (1962 to 1964) to 59.8% formula-adjusted (41.1% unadjusted) by 1966 to 1967 (USCCR 1968).',
     whatItDoesNotProve:
-      'House Historian totals include non-voting delegates and partial-term service per Congress, so Congress counts are not identical to voting-member snapshots on a single date.',
-    source: 'Office of the Historian, U.S. House of Representatives (1869 to 2025)',
+      'House Historian totals include non-voting delegates and partial-term service per Congress, and pre-1965 registration figures use the published "nonwhite" census category.',
+    source:
+      'Office of the Historian, U.S. House (1869 to 2025) · U.S. Commission on Civil Rights (1968)',
     shareReceipt:
-      'Claim: Black Americans did not serve in Congress until the Civil Rights era.\nRecord: Contradicted. Reconstruction voters elected 8 Black members by the 44th Congress (1875); Jim Crow disfranchisement erased all seats for 28 years (1901-1929) before representation grew to 71 in the 119th Congress (2025).\nSource: U.S. House Office of the Historian / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Inspect Congress timeline',
+      'Pushback: Constitutional voting rights cannot be rolled back.\nReceipt: Reconstruction voters elected 8 Black members of Congress by 1875, then Jim Crow disfranchisement erased all seats for 28 straight years (1901-1929). After the 1965 VRA, Mississippi nonwhite registration jumped from 6.7% to 59.8% formula-adjusted (41.1% unadjusted).\nSource: U.S. House Historian & USCCR (1968) / BlackStory.',
+    routeTarget: '/law/voting-rights-act-1965',
+    routeLabel: 'Voting Rights Act',
   },
   {
     id: 'rc-shelby-county',
     topic: 'voting',
+    stance: 'sharpen_receipt',
     verdictLane: 'nuanced',
     assumption: 'Shelby County v. Holder (2013) repealed the entire Voting Rights Act.',
     verdict:
-      'The Supreme Court did not strike down Section 2 of the VRA. It struck down Section 4(b)’s coverage formula, which rendered Section 5 federal preclearance inoperable until Congress writes a new formula.',
+      'The Court kept Section 2 lawsuits intact, but struck down Section 4(b)’s coverage formula, disabling Section 5 advance federal preclearance until Congress enacts a new formula.',
     detail:
-      'In Shelby County v. Holder, 570 U.S. 529 (2013), the Court stated it issued "no holding on Section 5 itself," yet without an active coverage formula no state or county must seek advance federal approval before changing voting rules. Voters and DOJ now rely on after-the-fact litigation under Section 2.',
+      'In Shelby County v. Holder, 570 U.S. 529 (2013), the Supreme Court stated it issued "no holding on Section 5 itself," yet without an active coverage formula no state or county must seek advance federal approval before changing voting rules. Voters and DOJ now rely on after-the-fact litigation under Section 2.',
     whatItDoesNotProve:
-      'Distinguishing statutory repeal from invalidating an enforcement formula clarifies what law remains on the books; post-2013 turnout shifts reflect candidate enthusiasm, demographics, and state laws together.',
+      'Distinguishing statutory repeal from disabling preventive federal review keeps legal arguments accurate; post-2013 turnout shifts reflect candidate races, mobilization, and state laws together.',
     source: 'Shelby County v. Holder, 570 U.S. 529 (2013) · Library of Congress U.S. Reports',
     shareReceipt:
-      'Claim: Shelby County v. Holder repealed the Voting Rights Act.\nRecord: Nuanced. The Court kept Section 2 intact but struck down Section 4(b)’s coverage formula, disabling Section 5 federal preclearance unless Congress enacts a new formula.\nSource: 570 U.S. 529 (2013) / BlackStory.',
+      'Claim: Shelby County v. Holder repealed the Voting Rights Act.\nSharper receipt: The Court kept Section 2 intact but struck down Section 4(b)’s coverage formula, disabling Section 5 advance federal preclearance unless Congress writes a new formula.\nSource: 570 U.S. 529 (2013) / BlackStory.',
     routeTarget: '/law/shelby-county-v-holder',
-    routeLabel: 'Read Shelby County explainer',
+    routeLabel: 'Shelby County',
+  },
+  {
+    id: 'rc-voting-rules-turnout',
+    topic: 'voting',
+    stance: 'answer_pushback',
+    verdictLane: 'nuanced',
+    assumption:
+      'High turnout in recent elections proves post-Shelby state voting laws create no barriers, or proves Black voters stopped showing up.',
+    verdict:
+      'Census CPS voting records show Black citizen turnout surpassed White non-Hispanic turnout in 2012 (66.2% vs. 64.1%) before reopening to a 10.9-point gap in 2024 (59.6% vs. 70.5%), alongside state election-code rewrites enacted without federal preclearance.',
+    detail:
+      'U.S. Census Bureau CPS Table A-1 (1980 to 2020) and Nov. 2024 Table 4b record near-parity in 2008 (64.7% Black vs. 66.1% White non-Hispanic), a Black turnout lead in 2012 (66.2% vs. 64.1%), and a wider gap by 2024 (59.6% vs. 70.5%). After Shelby County (2013), states such as Georgia (S.B. 202, 2021) replaced absentee signature matching with ID-number checks, capped drop boxes to at most one per 100,000 active voters inside advance-voting sites, and expanded state oversight of county boards.',
+    whatItDoesNotProve:
+      'Aggregate turnout rises and falls with mobilization and candidate races, so high turnout in one cycle neither proves a rule imposes zero administrative cost nor isolates a single state statute as the sole cause of national turnout shifts. CPS voting supplements are also self-reported surveys.',
+    source:
+      'U.S. Census Bureau CPS Table A-1 & Nov. 2024 Table 4b · Georgia S.B. 202 (2021)',
+    shareReceipt:
+      'Debate: Turnout vs. post-Shelby state voting rules.\nReceipt: Nuanced. Census CPS shows Black citizen turnout led White non-Hispanic turnout in 2012 (66.2% vs. 64.1%) before reopening to 59.6% vs. 70.5% in 2024, while laws like Georgia S.B. 202 (2021) reshaped mail and drop-box rules without Section 5 federal pre-review.\nSource: U.S. Census CPS & Georgia S.B. 202 / BlackStory.',
+    routeTarget: '/law/georgia-sb202-2021',
+    routeLabel: 'Georgia S.B. 202',
   },
 
   // --- HEALTH ---
   {
-    id: 'rc-maternal-mortality-modern',
-    topic: 'health',
-    verdictLane: 'contradicted',
-    assumption: 'Maternal mortality disparities are a historical problem modern hospitals solved.',
-    verdict:
-      'Across 2018 to 2023, Black non-Hispanic mothers died at 2.5x to 3.5x the White non-Hispanic rate every year, reaching 50.3 vs. 14.5 deaths per 100,000 live births in 2023.',
-    detail:
-      'CDC/NCHS Health E-Stats (NVSS) reports Black maternal mortality rates of 37.3 (2018), 44.0 (2019), 55.3 (2020), 69.9 during COVID-19 (2021), 49.5 (2022), and 50.3 (2023), compared with 14.5 for White non-Hispanic mothers in 2023. Infant mortality fell more than 90% since 1915 (195.2 to 10.5 per 1,000 in 2024), yet Black infants still die at 2.3x the White rate (4.6).',
-    whatItDoesNotProve:
-      'NCHS restarted the national maternal mortality series in 2018 after all states adopted the 2003 death-certificate pregnancy checkbox, which raised recorded rates relative to pre-2018 counts and is not strictly comparable to earlier decades.',
-    source:
-      'CDC/NCHS Health E-Stats: Maternal Mortality Rates (2018-2023) & Infant Mortality (2024)',
-    shareReceipt:
-      'Claim: Modern hospitals solved racial maternal mortality gaps.\nRecord: Contradicted. In 2023, Black non-Hispanic maternal mortality stood at 50.3 vs. 14.5 per 100,000 live births for White mothers (3.5x); Black infant mortality stood at 10.5 vs. 4.6 per 1,000 in 2024 (2.3x).\nSource: CDC/NCHS Health E-Stats / BlackStory.',
-    routeTarget: '/data',
-    routeLabel: 'Open Health series',
-  },
-  {
     id: 'rc-maternal-education-pmss',
     topic: 'health',
-    verdictLane: 'contradicted',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
     assumption:
-      'Higher Black maternal mortality is simply explained by differences in education or schooling.',
+      'A college degree still does not protect Black mothers from the maternal mortality gap.',
     verdict:
-      'CDC PMSS surveillance (2007 to 2016) found college-educated Black mothers had a pregnancy-related mortality ratio of 40.2 per 100,000 births, 5.2x college-educated White mothers (7.8) and higher than White mothers without a high school diploma (25.0).',
+      'Confirmed: CDC PMSS surveillance (2007 to 2016) found college-educated Black mothers died at 40.2 per 100,000 births, 5.2x college-educated White mothers (7.8) and higher than White mothers without a high school diploma (25.0); overall 2024 NVSS maternal mortality stood at 44.8 vs. 14.2 (3.2x).',
     detail:
-      'In CDC MMWR Vol. 68 No. 35 (Sept. 6, 2019, Table 1), non-Hispanic Black pregnancy-related mortality exceeded non-Hispanic White rates at every educational tier: less than high school (45.6 vs. 25.0, 1.8x), high school (59.1 vs. 25.2, 2.3x), some college (41.0 vs. 11.7, 3.5x), and college graduate or higher (40.2 vs. 7.8, 5.2x).',
+      'In CDC MMWR Vol. 68 No. 35 (Table 1, PMSS 2007 to 2016), non-Hispanic Black pregnancy-related mortality exceeded White rates at every educational tier: less than high school (45.6 vs. 25.0), high school (59.1 vs. 25.2), some college (41.0 vs. 11.7), and college graduate or higher (40.2 vs. 7.8). In CDC/NCHS Health E-Stats (NVSS, Mar. 2026), Black non-Hispanic maternal mortality ran 2.5x to 3.5x White rates every year from 2018 through 2024 (44.8 vs. 14.2 in 2024, down from a 2021 peak of 69.9).',
     whatItDoesNotProve:
-      'PMSS measures pregnancy-related deaths up to one year after pregnancy (distinct from NVSS 42-day maternal deaths) and 687 deaths with unknown education were excluded. Education is a proxy, not direct income or hospital-quality measurement.',
-    source: 'CDC MMWR Vol. 68 No. 35 (Sept. 6, 2019, Table 1, PMSS 2007-2016)',
+      'PMSS counts pregnancy-related deaths up to one year after pregnancy (excluding 687 deaths with unknown education), while NVSS counts deaths during pregnancy or within 42 days (restarted in 2018 with a national checkbox). Education is a proxy rather than direct income or hospital-quality measurement.',
+    source:
+      'CDC MMWR 68(35) Table 1 (PMSS 2007-2016) · CDC/NCHS Health E-Stats (2018-2024, Mar. 2026)',
     shareReceipt:
-      'Claim: Maternal mortality gaps are just about education.\nRecord: Contradicted. CDC PMSS (2007-2016, Table 1) found college-educated Black mothers died at 40.2 per 100k live births vs. 7.8 for college-educated White mothers (5.2x) and 25.0 for White mothers without a high school diploma.\nSource: CDC MMWR 68(35) Table 1 / BlackStory.',
+      'Point: A college degree does not close the Black maternal mortality gap.\nReceipt: Confirmed. CDC PMSS (2007-2016) found college-educated Black mothers died at 40.2 per 100k live births vs. 7.8 for college-educated White mothers (5.2x) and 25.0 for White mothers without a high school diploma. Overall 2024 NCHS maternal mortality stood at 44.8 vs. 14.2 (3.2x).\nSource: CDC MMWR 68(35) & CDC/NCHS Health E-Stats (2024) / BlackStory.',
     routeTarget: '/data',
-    routeLabel: 'Inspect Health data',
+    routeLabel: 'Health data',
+  },
+  {
+    id: 'rc-life-expectancy-covid',
+    topic: 'health',
+    stance: 'back_point',
+    verdictLane: 'confirmed',
+    assumption:
+      'Black life expectancy gained over 40 years since 1900, yet COVID-19 hit Black communities far harder and reopened the survival gap.',
+    verdict:
+      'Confirmed in NCHS Life Tables (1900 to 2024): Black life expectancy climbed from 33.0 years (1900) to 75.5 (2015), then fell 3.6 years during COVID-19 (74.8 to 71.2) vs. 2.1 years for White Americans, before recovering to 74.8 vs. 78.9 in 2024.',
+    detail:
+      'Public sanitation, vaccines, antibiotics, and hospital desegregation cut the Black-White life expectancy gap from 14.6 years in 1900 (33.0 nonwhite vs. 47.6 White) to 3.4 years by 2015. During COVID-19 (2019 to 2021), non-Hispanic Black life expectancy dropped 3.6 years vs. 2.1 years for White non-Hispanic Americans, widening the gap back to 5.5 years before narrowing to 4.1 years in 2024. Black infant mortality also fell over 90% since 1915 (195.2 to 10.5 per 1,000 in 2024), yet stays 2.3x the White rate (4.6).',
+    whatItDoesNotProve:
+      'Pre-1970 NCHS life tables report "nonwhite" rather than Black alone, pre-1929 figures cover death-registration states only, and 2018+ uses single-race non-Hispanic definitions.',
+    source: 'CDC/NCHS United States Life Tables (1900 to 2024) & Infant Mortality (2024)',
+    shareReceipt:
+      'Point: Black life expectancy gained over 40 years since 1900, yet shocks like COVID-19 hit harder.\nReceipt: Confirmed. NCHS Life Tables show Black life expectancy rose from 33.0 (1900) to 75.5 (2015), dropped 3.6 years during COVID-19 (74.8 to 71.2) vs. 2.1 years White, and stood at 74.8 vs. 78.9 in 2024.\nSource: CDC/NCHS United States Life Tables (1900-2024) / BlackStory.',
+    routeTarget: '/data',
+    routeLabel: 'Health data',
   },
 
-  // --- MYTHS & HOAXES ---
-  {
-    id: 'rc-willie-lynch-hoax',
-    topic: 'myths',
-    verdictLane: 'unverified_myth',
-    assumption:
-      'The "1712 Willie Lynch Letter" is a real colonial speech delivered on the banks of the James River that coined the word "lynching."',
-    verdict:
-      'No 1712 colonial manuscript exists; the letter is a late-20th-century hoax filled with modern slang. The real legal blueprint in Virginia was enacted earlier in the October 1705 Virginia Slave Codes.',
-    detail:
-      'Historians note the text uses modern terms ("self-refueling", "reverse psychology") and attributes "lynching" to 1712, decades before Revolutionary-era magistrate Charles Lynch gave rise to "lynch law." By contrast, Virginia’s actual October 1705 "Act concerning Servants and Slaves" (Hening’s Statutes at Large, Vol. 3, pp. 447 to 463) formally codified lifelong hereditary racial bondage and separated rights of white servants from enslaved Africans.',
-    whatItDoesNotProve:
-      'Exposing the 1712 letter as a hoax does not deny that colonial slaveholders intentionally engineered racial and color divisions; it replaces a forged text with verifiable colonial statutes.',
-    source:
-      'Hening’s Statutes at Large, Vol. 3, Ch. XLIX (Oct. 1705, pp. 447-463) · Encyclopedia Virginia',
-    shareReceipt:
-      'Claim: The 1712 Willie Lynch Letter is an authentic colonial speech.\nRecord: Unverified hoax (late-20th-century fabrication with anachronistic terms). Real colonial statutes like Virginia’s October 1705 Slave Codes (Hening’s Statutes Vol. 3, pp. 447-463) actually codified racial slavery.\nSource: Hening’s Statutes at Large (1705) / Encyclopedia Virginia / BlackStory.',
-    routeTarget: '/law/thirteenth-amendment',
-    routeLabel: 'Read constitutional history',
-  },
+  // --- HISTORY, FAMILY & VIRAL MYTHS ---
   {
     id: 'rc-black-fathers-data',
     topic: 'myths',
+    stance: 'answer_pushback',
     verdictLane: 'nuanced',
-    assumption: 'Black fathers are largely absent or uninvolved in raising their children.',
+    assumption: 'Black fathers are mostly absent or uninvolved in raising their children.',
     verdict:
-      'Household structure and active parenting are two different measures: 50.1% of Black-alone children lived with a father in 2023 (Census CH-3), and CDC/NCHS survey data found Black coresidential fathers led or matched other groups on daily meals, bathing, and homework.',
+      'Household structure and daily parenting are two different measures: 50.1% of Black-alone children lived with a father in 2023 (Census CH-3), and CDC/NCHS data found Black coresidential fathers led or matched other groups on daily meals, bathing, and homework.',
     detail:
       'U.S. Census Table CH-3 (2023, Black alone) records 11.23M children under 18: 5.01M (44.6%) with two parents, 623k (5.5%) father-only, and 4.96M (44.2%) mother-only (down from 67.0% two-parent among Nonwhite children in 1960). In CDC/NCHS NHSR-71 (NSFG 2006 to 2010), 70% of coresidential Black fathers bathed or dressed kids under 5 daily (vs. 60% White, 45% Hispanic) and 41% helped older kids with homework daily (vs. 28% White).',
     whatItDoesNotProve:
       'NHSR-71 reflects self-reported 2006 to 2010 NSFG data for men aged 15 to 44, where a larger share of Black men also lived apart from a child (23.8% vs. 8.2% White) and coresidential White fathers were less likely to report zero reading in 4 weeks (8.4% vs. 19% Black). Both household gaps and active daily engagement belong together.',
     source: 'CDC/NCHS NHSR No. 71 (2013, NSFG 2006-2010) · U.S. Census Table CH-3 (1960-2023)',
     shareReceipt:
-      'Claim: Black fathers are mostly absent or uninvolved.\nRecord: Nuanced. Census Table CH-3 (2023) shows 50.1% of Black-alone children live with a father (44.6% two-parent, 5.5% father-only). CDC/NCHS NHSR-71 (2006-2010) found coresidential Black fathers led on daily bathing/dressing (70% vs. 60% White) and homework help (41% vs. 28% White).\nSource: U.S. Census Table CH-3 & CDC/NCHS NHSR-71 / BlackStory.',
+      'Pushback: Black fathers are mostly absent or uninvolved.\nReceipt: Nuanced. Census Table CH-3 (2023) shows 50.1% of Black-alone children live with a father (44.6% two-parent, 5.5% father-only). CDC/NCHS NHSR-71 (2006-2010) found coresidential Black fathers led on daily bathing/dressing (70% vs. 60% White) and homework help (41% vs. 28% White).\nSource: U.S. Census Table CH-3 & CDC/NCHS NHSR-71 / BlackStory.',
     routeTarget: '/data',
-    routeLabel: 'Open Population data',
+    routeLabel: 'Population data',
   },
   {
-    id: 'rc-rosa-parks-dunbar',
+    id: 'rc-willie-lynch-hoax',
     topic: 'myths',
+    stance: 'sharpen_receipt',
+    verdictLane: 'unverified_myth',
+    assumption:
+      'The "1712 Willie Lynch Letter" is the colonial blueprint that engineered divisions among enslaved people and coined "lynching."',
+    verdict:
+      'No 1712 manuscript exists; the letter is a late-20th-century hoax. Swap it for the real legal blueprint enacted seven years earlier: Virginia’s October 1705 Slave Codes.',
+    detail:
+      'Historians note the viral text uses late-20th-century terms ("self-refueling", "reverse psychology") and attributes "lynching" to 1712, decades before Revolutionary-era magistrate Charles Lynch gave rise to "lynch law." By contrast, Virginia’s actual October 1705 "Act concerning Servants and Slaves" (Hening’s Statutes at Large, Vol. 3, pp. 447 to 463) formally codified lifelong hereditary racial bondage and separated legal rights of white servants from enslaved Africans.',
+    whatItDoesNotProve:
+      'Dropping a forged speech does not deny that colonial slaveholders intentionally engineered racial and color divisions; citing real 1705 colonial statutes makes the point impossible to dismiss.',
+    source:
+      'Hening’s Statutes at Large, Vol. 3, Ch. XLIX (Oct. 1705, pp. 447-463) · Encyclopedia Virginia',
+    shareReceipt:
+      'Viral claim: The 1712 Willie Lynch Letter is an authentic colonial speech.\nStronger receipt: The 1712 letter is a late-20th-century hoax, but Virginia’s actual October 1705 Slave Codes (Hening’s Statutes Vol. 3, pp. 447-463) codified lifelong racial bondage and separated white servants from enslaved Africans seven years earlier.\nSource: Hening’s Statutes at Large (1705) / Encyclopedia Virginia / BlackStory.',
+    routeTarget: '/law/thirteenth-amendment',
+    routeLabel: '13th Amendment',
+  },
+  {
+    id: 'rc-rosa-parks-organizing',
+    topic: 'myths',
+    stance: 'sharpen_receipt',
     verdictLane: 'contradicted',
     assumption:
-      'Rosa Parks acted spontaneously because her feet hurt, and Washington’s Dunbar High School was founded in 1916.',
+      'Rosa Parks just refused to give up her bus seat on impulse because her feet hurt.',
     verdict:
-      'Both are compressed retellings: Parks was Montgomery NAACP secretary trained at Highlander Folk School before Dec. 1, 1955, and Dunbar traces to 1870 in a church basement before its 1916 renaming.',
+      'Parks was a seasoned Montgomery NAACP secretary trained in movement strategy at Highlander Folk School years before Dec. 1, 1955.',
     detail:
-      'Parks had served for years as secretary of the Montgomery NAACP investigating civil rights abuses before refusing her seat on Dec. 1, 1955. Dunbar opened in 1870 as the Preparatory High School for Colored Youth in Fifteenth Street Presbyterian’s basement, became M Street High School in 1891, and took Paul Laurence Dunbar’s name with a new building in 1916.',
+      'Reducing Rosa Parks to a tired seamstress erases a decade of organizing craft: she served as secretary of the Montgomery NAACP investigating civil rights abuses and attended civil rights workshops at Highlander Folk School in Tennessee months before her Dec. 1, 1955 arrest sparked the coordinated Montgomery Bus Boycott.',
     whatItDoesNotProve:
-      'Correcting a popular shorthand does not diminish Parks’s courage on Dec. 1, 1955 or the landmark importance of Dunbar’s 1916 building; it keeps organizing history and founding dates accurate.',
-    source: 'BlackStory Verified Fact & Entity Records / D.C. Inventory of Historic Sites',
+      'Recognizing Parks’s long organizing career does not mean her Dec. 1, 1955 refusal was staged in advance; it restores the political skill and local network behind the boycott.',
+    source: 'BlackStory Verified Entity Records · Library of Congress Rosa Parks Papers',
     shareReceipt:
-      'Claim: Rosa Parks acted spontaneously and Dunbar High School was founded in 1916.\nRecord: Contradicted. Parks was Montgomery NAACP secretary trained at Highlander Folk School; Dunbar began in 1870 (Preparatory High School for Colored Youth -> M Street 1891 -> renamed Dunbar 1916).\nSource: BlackStory Archive.',
-    routeTarget: '/entity/ent_dunbar_school_001',
-    routeLabel: 'Open Dunbar record',
+      'Claim: Rosa Parks acted on impulse because her feet hurt.\nReceipt: Contradicted. Parks was a seasoned Montgomery NAACP secretary trained at Highlander Folk School well before Dec. 1, 1955; reducing her to a tired commuter erases a decade of organizing.\nSource: Library of Congress Rosa Parks Papers / BlackStory.',
+    routeTarget: '/data',
+    routeLabel: 'Explore archive',
   },
   {
     id: 'rc-inventor-patent-scope',
     topic: 'myths',
+    stance: 'sharpen_receipt',
     verdictLane: 'nuanced',
     assumption:
       'Henry T. Sampson invented the cell phone, and Garrett A. Morgan invented the first traffic light.',
     verdict:
-      'Both patents are landmark achievements, but viral memes overstate their scope: Sampson and George H. Miley patented a gamma-electric radiation cell (1971), not a cell phone, and Morgan patented a three-position hand-operated traffic signal (1923), not the first traffic light.',
+      'Both patents are landmark breakthroughs, but viral memes overstate their scope: Sampson and George H. Miley patented a gamma-electric radiation cell (1971), not a cell phone, and Morgan patented a three-position warning traffic signal (1923), not the first traffic light.',
     detail:
       'USPTO Patent 3,591,860 (July 6, 1971) granted Henry T. Sampson and George H. Miley a "Gamma-electric cell" converting gamma radiation directly to electricity. USPTO Patent 1,475,024 (Nov. 20, 1923) granted Garrett A. Morgan a hand-operated traffic signal adding an intermediate warning position between stop and go.',
     whatItDoesNotProve:
-      'Sticking strictly to what the patent grant specifies protects Black inventors’ real scientific and engineering breakthroughs from easy debunking in public debate.',
+      'Sticking strictly to what the USPTO patent grant specifies protects Black inventors’ real scientific and engineering achievements from easy debunking in public debate.',
     source: 'USPTO Patents US3591860A (1971) & US1475024A (1923) · BlackStory Archive',
     shareReceipt:
-      'Claim: Henry Sampson invented the cell phone and Garrett Morgan invented the traffic light.\nRecord: Nuanced. Sampson & George H. Miley patented the Gamma-Electric Cell (US 3,591,860, 1971, nuclear radiation to electricity). Morgan patented a 3-position warning traffic signal (US 1,475,024, 1923).\nSource: USPTO / BlackStory Archive.',
+      'Viral claim: Henry Sampson invented the cell phone and Garrett Morgan invented the traffic light.\nSharper receipt: Sampson & George H. Miley patented the Gamma-Electric Cell (US 3,591,860, 1971, nuclear radiation to electricity). Morgan patented a 3-position warning traffic signal (US 1,475,024, 1923).\nSource: USPTO / BlackStory Archive.',
     routeTarget: '/entity/inv_sampson_miley_gamma_cell',
-    routeLabel: 'Inspect patent record',
+    routeLabel: 'Patent record',
   },
 ];
 
@@ -1611,10 +1869,10 @@ export function buildArchiveFacts(source?: MapFeatureCollection): readonly Handb
   ];
 
   let addedInPass = true;
-  while (liveFacts.length < 12 && addedInPass) {
+  while (liveFacts.length < 32 && addedInPass) {
     addedInPass = false;
     for (const kind of kindOrder) {
-      if (liveFacts.length >= 12) break;
+      if (liveFacts.length >= 32) break;
       const list = buckets.get(kind);
       if (list && list.length > 0) {
         liveFacts.push(list.shift()!);

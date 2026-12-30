@@ -78,6 +78,7 @@ describe('HandbookScreen', () => {
     await fireEvent.press(getByTestId('handbook-topic-education'));
 
     expect(queryByTestId('handbook-record-reveal')).toBeNull();
+    expect(getByTestId('handbook-record-stance')).toBeTruthy();
     await fireEvent.press(getByTestId('handbook-record-reveal-btn'));
     expect(getByTestId('handbook-record-reveal')).toBeTruthy();
     expect(getByTestId('handbook-record-verdict-lane')).toBeTruthy();
@@ -105,10 +106,15 @@ describe('HandbookScreen', () => {
     expect(getByTestId('handbook-brief-seams')).toBeTruthy();
   });
 
-  it('exposes quiet Reference quick links to Law and Banned books', async () => {
+  it('exposes quiet Reference quick links to HBCUs, Law, and Banned books', async () => {
     const { getByTestId } = await render(<HandbookScreen />, { wrapper });
 
     expect(getByTestId('handbook-reference-strip')).toBeTruthy();
+    expect(getByTestId('handbook-fact-filter-rail')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('handbook-fact-filter-hbcu'));
+    await fireEvent.press(getByTestId('handbook-reference-hbcus'));
+    expect(mockPush).toHaveBeenCalledWith('/hbcus');
 
     await fireEvent.press(getByTestId('handbook-reference-law'));
     expect(mockPush).toHaveBeenCalledWith('/law');

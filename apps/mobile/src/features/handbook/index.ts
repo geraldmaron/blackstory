@@ -1,7 +1,10 @@
 export { HandbookScreen } from './HandbookScreen';
+export { HbcuDirectoryScreen } from './HbcuDirectoryScreen';
 export {
+  ARGUMENT_STANCE_META,
   BASELINE_FACTS,
   DISCUSSION_BRIEFS,
+  FACT_DECK_FILTERS,
   PLACE_CHECKS,
   RECORD_CHECKS,
   RECORD_CHECK_TOPICS,
@@ -10,7 +13,11 @@ export {
   buildArchiveFacts,
   buildLiveTimelineChecks,
   isHandbookSafeFeature,
+  matchesFactDeckFilter,
+  type ArgumentStance,
+  type ArgumentStanceMeta,
   type DiscussionBrief,
+  type FactDeckFilter,
   type HandbookFact,
   type PlaceCheckItem,
   type RecordCheckItem,
