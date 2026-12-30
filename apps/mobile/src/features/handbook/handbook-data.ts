@@ -10,20 +10,31 @@
  *   paired with explicit "what this does not prove" limits and primary agency/statute receipts.
  * - Zero em dashes in user-facing copy (brand.md / AGENTS.md rule 6).
  */
+import {
+  BASELINE_FACTS,
+  FACT_DECK_FILTERS,
+  FACT_DOMAIN_ROTATION,
+  classifyHandbookFactDomain,
+  matchesFactDeckFilter,
+  type FactDeckDomain,
+  type FactDeckFilter,
+  type HandbookFact,
+  type HandbookFactIcon,
+} from '@repo/domain/handbook-facts';
 import type { MapFeatureCollection, MapPointFeature } from '@/features/map';
 import { resolveMapTone } from '@/features/map/kind-encoding';
 import type { NavIconName } from '@/ui';
 
-export type HandbookFact = {
-  readonly id: string;
-  readonly kicker: string;
-  readonly kind: string;
-  readonly icon: NavIconName;
-  readonly headline: string;
-  readonly body: string;
-  readonly source: string;
-  readonly entityId?: string;
-  readonly shareText: string;
+export {
+  BASELINE_FACTS,
+  FACT_DECK_FILTERS,
+  FACT_DOMAIN_ROTATION,
+  classifyHandbookFactDomain,
+  matchesFactDeckFilter,
+  type FactDeckDomain,
+  type FactDeckFilter,
+  type HandbookFact,
+  type HandbookFactIcon,
 };
 
 export type TimelineCheckItem = {
@@ -168,285 +179,6 @@ export type DiscussionBrief = {
   readonly relatedRouteLabel?: string;
 };
 
-export const BASELINE_FACTS: readonly HandbookFact[] = [
-  {
-    id: 'fact-mf-bank',
-    kicker: 'BANKING · DURHAM, NC · 1933',
-    kind: 'organization',
-    icon: 'institution',
-    headline:
-      'Mechanics and Farmers Bank reopened without restrictions after the 1933 federal bank holiday and became the first North Carolina institution certified for FHA lending in 1935.',
-    body: 'Chartered by nine Black incorporators in 1907, its policy of small loans to farmers, laborers, and homebuyers saved more than 500 Black-owned farms and homes in the 1920s and carried it through the Depression as one of eight surviving Black banks.',
-    source: 'NC General Assembly Charter / Federal Reserve Bank of Richmond',
-    entityId: 'ent_research_case_20260902_mechanics-and-farmers-bank-durham',
-    shareText:
-      'Did you know: Mechanics and Farmers Bank (Durham, NC, chartered by nine Black incorporators in 1907) reopened without restrictions after the 1933 bank holiday, became North Carolina’s first FHA-certified lender in 1935, and saved over 500 Black farms and homes in the 1920s. Source: BlackStory Archive / Federal Reserve Bank of Richmond.',
-  },
-  {
-    id: 'fact-marjorie-browne',
-    kicker: 'COMPUTING · DURHAM, NC · 1960',
-    kind: 'person',
-    icon: 'person',
-    headline:
-      'Mathematician Marjorie Lee Browne brought an early IBM electronic computer to North Carolina College in 1960.',
-    body: 'Following Euphemia Lofton Haynes (the first Black woman to earn a U.S. math PhD, 1943), Browne (dissertation 1949; degree conferred Feb. 1950) and Evelyn Boyd Granville (1949) became the second and third. A decade later, Browne secured an IBM grant so her students could train on computing hardware years before most campuses had it.',
-    source: 'University of Michigan Rackham Archives / NCCU Archives',
-    entityId: 'ent_marjorie_lee_browne_001',
-    shareText:
-      'Did you know: Marjorie Lee Browne, among the earliest Black women to earn a U.S. math PhD (following Euphemia Lofton Haynes in 1943 and alongside Evelyn Boyd Granville in 1949-50), secured an IBM grant in 1960 to install an early electronic computer for her students at North Carolina College. Source: BlackStory Archive / NCCU Archives.',
-  },
-  {
-    id: 'fact-pauli-murray',
-    kicker: 'LEGAL STRATEGY · 1944',
-    kind: 'person',
-    icon: 'law',
-    headline:
-      'Pauli Murray wrote the 1944 law thesis that helped shape the NAACP strategy behind Brown v. Board of Education.',
-    body: 'A decade before the 1954 ruling, Murray argued at Howard Law School that civil rights litigators should attack "separate but equal" directly under the Fourteenth Amendment rather than arguing solely for equalized funding.',
-    source: 'Schlesinger Library, Harvard University / Pauli Murray Center',
-    entityId: 'ent_pauli_murray_001',
-    shareText:
-      'Did you know: Pauli Murray’s 1944 Howard Law thesis laid out the constitutional argument to attack "separate but equal" directly, influencing the NAACP brief in Brown v. Board (1954). Source: BlackStory Archive / Schlesinger Library.',
-  },
-  {
-    id: 'fact-mark-dean',
-    kicker: 'INVENTION · U.S. PATENT 4,528,626 · 1985',
-    kind: 'invention',
-    icon: 'invention',
-    headline:
-      'Mark E. Dean co-invented the microcomputer bus-control architecture that let personal computers run plug-in expansion cards.',
-    body: 'Patented in 1985 with Dennis L. Moeller (US Patent 4,528,626), the microcomputer bus-control architecture allowed peripheral cards to request direct control of a microcomputer’s shared wiring.',
-    source: 'USPTO / Google Patents US4528626A',
-    entityId: 'inv_dean_isa_bus_controller',
-    shareText:
-      'Did you know: Mark E. Dean and Dennis L. Moeller patented the microcomputer bus-control architecture (US Patent 4,528,626, 1985) that allowed personal computers to accept plug-in expansion cards. Source: BlackStory Archive / USPTO.',
-  },
-  {
-    id: 'fact-green-book',
-    kicker: 'PUBLICATION · HARLEM, NY · 1936',
-    kind: 'publication',
-    icon: 'publication',
-    headline:
-      'Postal worker Victor Hugo Green launched The Negro Motorist Green Book in 1936; his wife Alma D. Green and successors kept it publishing through 1966-67.',
-    body: 'Starting with listings in the New York metro area and growing nationwide, the annual travel guide directed Black motorists to hotels, restaurants, and service stations that welcomed them during Jim Crow. After Victor Green died in October 1960, Alma D. Green and later publishers continued the guide through its final 1966-67 edition.',
-    source: 'New York Public Library Schomburg Center Digital Collections',
-    entityId: 'ent_green_book_001',
-    shareText:
-      'Did you know: Harlem postal worker Victor Hugo Green launched The Negro Motorist Green Book in 1936, and after his death in 1960 his wife Alma D. Green and successors kept the guide running through 1966-67. Source: BlackStory Archive / NYPL Schomburg Center.',
-  },
-  {
-    id: 'fact-chicago-defender',
-    kicker: 'PUBLICATION · CHICAGO, IL · 1905',
-    kind: 'publication',
-    icon: 'publication',
-    headline:
-      'Robert S. Abbott launched the Chicago Defender in 1905 with an initial press run of 300 copies.',
-    body: 'Carried south by Pullman porters, the paper paired job listings, train schedules, and editorials to become one of the leading voices encouraging Southern Black families to move north during the Great Migration.',
-    source: 'Chicago History Museum / Library of Congress Chronicling America',
-    entityId: 'ent_chicago_defender_001',
-    shareText:
-      'Did you know: Founded in 1905 with 300 copies, Robert S. Abbott’s Chicago Defender used job listings, train schedules, and Pullman porter distribution to reach readers across the South during the Great Migration. Source: BlackStory Archive / Library of Congress.',
-  },
-  {
-    id: 'fact-rillieux-evaporator',
-    kicker: 'INVENTION · U.S. PATENT 3,237 · 1843',
-    kind: 'invention',
-    icon: 'invention',
-    headline:
-      'Norbert Rillieux patented the multiple-effect evaporator in 1843, transforming industrial sugar refining.',
-    body: 'His 1843 and 1846 vacuum-pan patents reused steam vapor from one boiling pan to heat the next in enclosed stages, cutting fuel demand and replacing hazardous open-kettle ladling.',
-    source: 'USPTO US3237A (1843) & US4879A (1846) / ACS National Historic Chemical Landmark',
-    entityId: 'inv_rillieux_evaporator',
-    shareText:
-      'Did you know: Norbert Rillieux patented the multiple-effect vacuum evaporator (US Patent 3,237, 1843), reusing vapor across enclosed pans to modernize sugar refining. Source: BlackStory Archive / USPTO.',
-  },
-  {
-    id: 'fact-west-sessler-mic',
-    kicker: 'INVENTION · U.S. PATENT 3,118,022 · 1964',
-    kind: 'invention',
-    icon: 'invention',
-    headline:
-      'James E. West and Gerhard M. Sessler co-patented the foil electret microphone at Bell Labs in 1964.',
-    body: 'Built on permanently charged electret film, the compact electroacoustic transducer became the standard design behind modern telephones, hearing aids, and recording devices.',
-    source: 'USPTO US3118022A (Jan. 14, 1964) / National Inventors Hall of Fame',
-    entityId: 'inv_west_sessler_electret_microphone',
-    shareText:
-      'Did you know: James E. West and Gerhard M. Sessler co-patented the foil electret transducer at Bell Labs in 1964 (US Patent 3,118,022), laying the base for modern microphones. Source: BlackStory Archive / USPTO.',
-  },
-  {
-    id: 'fact-cheyney-1837',
-    kicker: 'HBCU · CHEYNEY, PA · 1837',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Founded Feb. 25, 1837 as the Institute for Colored Youth, Cheyney University of Pennsylvania is the oldest HBCU in the United States.',
-    body: 'Established in Philadelphia from a bequest by Quaker philanthropist Richard Humphreys to train Black teachers and skilled tradespeople, the school moved to Cheyney in 1902 and anchors a national lineage of 102 federally designated HBCUs.',
-    source: 'Pennsylvania Historical Marker / NCES IPEDS HD2024',
-    entityId: 'ent_cheyney_university_001',
-    shareText:
-      'Did you know: Founded Feb. 25, 1837 as the Institute for Colored Youth, Cheyney University of Pennsylvania is the oldest HBCU in the United States. Source: BlackStory Archive / NCES IPEDS.',
-  },
-  {
-    id: 'fact-wilberforce-1856',
-    kicker: 'HBCU · WILBERFORCE, OH · 1856',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Wilberforce University became the first private HBCU owned and operated by African Americans when the AME Church purchased it in 1863.',
-    body: 'Founded in 1856 near Xenia, Ohio and named for abolitionist William Wilberforce, the university was bought by Bishop Daniel Payne and the African Methodist Episcopal Church during the Civil War, establishing independent Black higher-education governance.',
-    source: 'Wilberforce University Archives / NCES IPEDS HD2024',
-    entityId: 'ent_wilberforce_university_001',
-    shareText:
-      'Did you know: Founded in 1856 and purchased by Bishop Daniel Payne and the AME Church in 1863, Wilberforce University became the first private HBCU owned and operated by African Americans. Source: BlackStory Archive / NCES IPEDS.',
-  },
-  {
-    id: 'fact-fisk-1866',
-    kicker: 'HBCU · NASHVILLE, TN · 1866',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'The Fisk Jubilee Singers toured the U.S. and Europe starting in 1871 to save Fisk University from closing and introduced spirituals worldwide.',
-    body: 'Opened in January 1866 in former Union Army barracks in Nashville, Fisk faced bankruptcy within five years until student singers raised funds on tour to build Jubilee Hall (1876), the South’s first permanent structure built for Black higher education.',
-    source: 'Fisk University Special Collections / National Register of Historic Places',
-    entityId: 'ent_fisk_university_001',
-    shareText:
-      'Did you know: Founded in 1866 in Nashville, Fisk University was saved from closing by the Fisk Jubilee Singers, whose 1871 tours funded Jubilee Hall and carried Black spirituals worldwide. Source: BlackStory Archive / NRHP.',
-  },
-  {
-    id: 'fact-howard-1867',
-    kicker: 'HBCU · WASHINGTON, D.C. · 1867',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Congress chartered Howard University on March 2, 1867 as a comprehensive university with law, medical, and graduate faculties.',
-    body: 'Howard University School of Law trained Charles Hamilton Houston, Thurgood Marshall, and Pauli Murray, building the constitutional litigation pipeline that dismantled legal school segregation in Brown v. Board of Education.',
-    source: 'U.S. Statutes at Large (14 Stat. 438) / Howard University Archives',
-    entityId: 'ent_howard_university_001',
-    shareText:
-      'Did you know: Chartered by Congress on March 2, 1867, Howard University built the legal and medical training pipeline that produced Charles Hamilton Houston, Thurgood Marshall, and Pauli Murray. Source: BlackStory Archive / Howard University Archives.',
-  },
-  {
-    id: 'fact-hampton-1868',
-    kicker: 'HBCU · HAMPTON, VA · 1868',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Hampton Normal and Agricultural Institute opened in 1868 near the Emancipation Oak where formerly enslaved Virginians first gathered for schooling.',
-    body: 'Located beside Fort Monroe in Hampton, Virginia, Hampton trained generations of teachers including Booker T. Washington, who went on to lead Tuskegee Institute in Alabama in 1881.',
-    source: 'NMAAHC HBCU History / National Park Service',
-    entityId: 'ent_hampton_university_001',
-    shareText:
-      'Did you know: Opened in 1868 near the Emancipation Oak in Hampton, Virginia, Hampton University trained Booker T. Washington and generations of Southern educators. Source: BlackStory Archive / NMAAHC.',
-  },
-  {
-    id: 'fact-spelman-1881',
-    kicker: 'HBCU · ATLANTA, GA · 1881',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Spelman College began in April 1881 with eleven Black women studying in the basement of Atlanta’s Friendship Baptist Church.',
-    body: 'Opened as the Atlanta Baptist Female Seminary by Sophia B. Packard and Harriet E. Giles with support from Pastor Frank Quarles, Spelman grew into one of the nation’s premier liberal-arts colleges for Black women.',
-    source: 'Spelman College Archives / NCES IPEDS HD2024',
-    entityId: 'ent_spelman_college_001',
-    shareText:
-      'Did you know: Spelman College began in April 1881 with eleven Black women studying in the basement of Atlanta’s Friendship Baptist Church. Source: BlackStory Archive / Spelman College Archives.',
-  },
-  {
-    id: 'fact-tuskegee-1881',
-    kicker: 'HBCU · TUSKEGEE, AL · 1881',
-    kind: 'school',
-    icon: 'school',
-    headline:
-      'Former enslaved tinsmith Lewis Adams and banker George W. Campbell organized the push that chartered Tuskegee in 1881, where students built their own campus.',
-    body: 'Recruiting Booker T. Washington as principal and later George Washington Carver to lead agricultural research, Tuskegee students molded bricks and constructed campus buildings while pioneering soil science and rural extension work.',
-    source: 'National Park Service, Tuskegee Institute NHS / NCES IPEDS HD2024',
-    entityId: 'ent_tuskegee_university_001',
-    shareText:
-      'Did you know: Chartered in 1881 through local organizing by Lewis Adams and George W. Campbell, Tuskegee University students literally molded bricks to build their own campus while George Washington Carver transformed Southern agriculture. Source: BlackStory Archive / NPS.',
-  },
-  {
-    id: 'fact-fort-mose-1738',
-    kicker: 'BLACK TOWN · ST. AUGUSTINE, FL · 1738',
-    kind: 'place',
-    icon: 'place',
-    headline:
-      'Chartered in 1738 by Spanish Florida, Fort Mose was the first legally sanctioned free Black town in what is now the United States.',
-    body: 'Led by Captain Francisco Menendez, formerly enslaved Africans who escaped British Carolina established a fortified free community north of St. Augustine nearly four decades before the American Revolution.',
-    source: 'National Park Service / Florida State Parks',
-    entityId: 'ent_fort_mose_001',
-    shareText:
-      'Did you know: Chartered in 1738 north of St. Augustine, Florida, Fort Mose was the first legally sanctioned free Black settlement in what is now the United States. Source: BlackStory Archive / National Park Service.',
-  },
-  {
-    id: 'fact-princeville-1885',
-    kicker: 'BLACK TOWN · EDGECOMBE COUNTY, NC · 1885',
-    kind: 'place',
-    icon: 'place',
-    headline:
-      'Settled as Freedom Hill in 1865 and incorporated Feb. 20, 1885, Princeville, North Carolina is the oldest U.S. town incorporated by African Americans.',
-    body: 'Built by freedpeople along the Tar River after emancipation and named for carpenter Turner Prince, residents rebuilt the town repeatedly after major floods to preserve its municipal charter and community land.',
-    source: 'North Carolina State Archives / NCpedia',
-    entityId: 'ent_princeville_nc_001',
-    shareText:
-      'Did you know: Settled as Freedom Hill in 1865 and incorporated Feb. 20, 1885, Princeville, North Carolina is the oldest U.S. town incorporated by African Americans. Source: BlackStory Archive / NC State Archives.',
-  },
-  {
-    id: 'fact-boley-1903',
-    kicker: 'BLACK TOWN · OKFUSKEE COUNTY, OK · 1903',
-    kind: 'place',
-    icon: 'place',
-    headline:
-      'Founded in 1903 and incorporated in 1905, Boley, Oklahoma grew into one of the largest all-Black towns in Indian Territory with its own bank, electric plant, and newspapers.',
-    body: 'At its peak Boley supported cotton gins, a nationally chartered Black bank, hotels, and a college, earning National Historic Landmark status (NR 75001568) as a documented center of Black self-governance.',
-    source: 'Encyclopedia of Oklahoma History and Culture / NRHP 75001568',
-    entityId: 'ent_boley_historic_district_001',
-    shareText:
-      'Did you know: Founded in 1903 in Indian Territory, Boley, Oklahoma built its own bank, electric plant, and newspapers as one of the largest all-Black towns in the United States. Source: BlackStory Archive / NRHP 75001568.',
-  },
-  {
-    id: 'fact-divine-nine-origins',
-    kicker: 'CIVIC · CORNELL & HOWARD · 1906-1908',
-    kind: 'organization',
-    icon: 'organization',
-    headline:
-      'Alpha Phi Alpha (Cornell, 1906) and Alpha Kappa Alpha (Howard, 1908) launched the collegiate Greek-letter network now known as the Divine Nine.',
-    body: 'Starting as study and mutual-aid circles on campuses where Black students faced housing and social exclusion, the nine National Pan-Hellenic Council organizations built nationwide voter-registration, scholarship, and civil rights infrastructure.',
-    source: 'BlackStory Divine Nine Archive / NPHC Historical Records',
-    entityId: 'divine-nine-org-alpha-phi-alpha',
-    shareText:
-      'Did you know: Alpha Phi Alpha (Cornell, 1906) and Alpha Kappa Alpha (Howard, 1908) launched the Black collegiate Greek-letter network that became the Divine Nine. Source: BlackStory Archive.',
-  },
-];
-
-export type FactDeckFilter = 'all' | 'hbcu' | 'inventions' | 'press' | 'civic' | 'law';
-
-export const FACT_DECK_FILTERS: readonly {
-  readonly id: FactDeckFilter;
-  readonly label: string;
-}[] = [
-  { id: 'all', label: 'All' },
-  { id: 'hbcu', label: 'HBCUs' },
-  { id: 'inventions', label: 'Inventions' },
-  { id: 'press', label: 'Press' },
-  { id: 'civic', label: 'Civic & Towns' },
-  { id: 'law', label: 'Law' },
-];
-
-export function matchesFactDeckFilter(fact: HandbookFact, filter: FactDeckFilter): boolean {
-  if (filter === 'all') return true;
-  if (filter === 'hbcu') {
-    return (
-      fact.kind === 'school' ||
-      fact.kicker.toUpperCase().includes('HBCU') ||
-      fact.headline.toLowerCase().includes('hbcu')
-    );
-  }
-  if (filter === 'inventions') return fact.kind === 'invention' || fact.icon === 'invention';
-  if (filter === 'press') return fact.kind === 'publication' || fact.icon === 'publication';
-  if (filter === 'law') return fact.kind === 'law' || fact.icon === 'law';
-  return fact.kind === 'place' || fact.kind === 'organization' || fact.kind === 'institution';
-}
-
 export const TIMELINE_CHECKS: readonly TimelineCheckItem[] = [
   {
     id: 'tl-stjoseph-mfbank',
@@ -508,6 +240,66 @@ export const TIMELINE_CHECKS: readonly TimelineCheckItem[] = [
       'Mississippi elected Hiram Revels to the U.S. Senate in 1870 during Reconstruction, forty years before James E. Shepard founded what is now North Carolina Central University in 1910.',
     source: 'U.S. Senate Historical Office / NCCU Archives',
   },
+  {
+    id: 'tl-true-reformers-negro-league',
+    prompt: 'Which milestone entered the record first?',
+    optionA: {
+      title: 'True Reformers Bank opens in Richmond',
+      subtitle: 'Jackson Ward, Richmond, VA',
+      year: 1889,
+      icon: 'wealth',
+    },
+    optionB: {
+      title: 'Negro National League founded at Paseo YMCA',
+      subtitle: 'Kansas City, MO',
+      year: 1920,
+      icon: 'organization',
+    },
+    earlierOption: 'A',
+    explanation:
+      'True Reformers Bank opened on April 3, 1889 as the first bank chartered and run by African Americans, thirty-one years before Rube Foster and seven team owners organized the Negro National League on February 13, 1920.',
+    source: 'Federal Reserve History / Negro Leagues Baseball Museum',
+  },
+  {
+    id: 'tl-north-star-coleman',
+    prompt: 'Which happened first?',
+    optionA: {
+      title: 'Frederick Douglass launches The North Star',
+      subtitle: 'Rochester, New York',
+      year: 1847,
+      icon: 'publication',
+    },
+    optionB: {
+      title: 'Bessie Coleman earns international pilot license',
+      subtitle: 'Trained in France',
+      year: 1921,
+      icon: 'person',
+    },
+    earlierOption: 'A',
+    explanation:
+      'Frederick Douglass launched The North Star on December 3, 1847, seventy-four years before Bessie Coleman became the first Black woman to earn a pilot’s license on June 15, 1921.',
+    source: 'Library of Congress / Smithsonian National Air and Space Museum',
+  },
+  {
+    id: 'tl-drew-apollo16',
+    prompt: 'Which STEM milestone came first?',
+    optionA: {
+      title: 'Charles R. Drew completes blood banking thesis',
+      subtitle: 'Columbia University',
+      year: 1940,
+      icon: 'health',
+    },
+    optionB: {
+      title: 'George R. Carruthers far-UV camera operates on Moon',
+      subtitle: 'Apollo 16 · Naval Research Lab',
+      year: 1972,
+      icon: 'invention',
+    },
+    earlierOption: 'A',
+    explanation:
+      'Dr. Charles R. Drew completed his landmark Columbia thesis on blood plasma banking in 1940, thirty-two years before Apollo 16 astronauts operated Dr. George R. Carruthers’s far-ultraviolet camera on the Moon in 1972.',
+    source: 'National Library of Medicine / NASA Technical Reports',
+  },
 ];
 
 export const PLACE_CHECKS: readonly PlaceCheckItem[] = [
@@ -568,6 +360,36 @@ export const PLACE_CHECKS: readonly PlaceCheckItem[] = [
       'Victor Hugo Green launched The Negro Motorist Green Book out of Harlem in 1936; after his death in October 1960, his wife Alma D. Green and successors continued publishing it through 1966-67.',
     source: 'NYPL Schomburg Center for Research in Black Culture',
     entityId: 'ent_green_book_001',
+  },
+  {
+    id: 'pl-nicodemus-ks',
+    clue: 'Founded in 1877 by Black homesteaders from Kentucky, it is the oldest surviving Black town west of the Mississippi River.',
+    choices: ['Nicodemus, KS', 'Boley, OK', 'Mound Bayou, MS'],
+    answer: 'Nicodemus, KS',
+    explanation:
+      'Settled during the Exoduster migration on the high plains of Graham County, Kansas, Nicodemus is preserved today as Nicodemus National Historic Site.',
+    source: 'National Park Service, Nicodemus NHS',
+    entityId: 'ent_nicodemus_001',
+  },
+  {
+    id: 'pl-paseo-ymca',
+    clue: 'Inside this building on February 13, 1920, Andrew "Rube" Foster and seven Black team owners met to organize the Negro National League.',
+    choices: ['Kansas City, MO', 'Birmingham, AL', 'Pittsburgh, PA'],
+    answer: 'Kansas City, MO',
+    explanation:
+      'The Paseo YMCA in Kansas City’s 18th & Vine district hosted the founding meeting of the Negro National League and now houses the Negro Leagues Baseball Museum’s research center.',
+    source: 'Negro Leagues Baseball Museum / NRHP',
+    entityId: 'ent_negro_national_league_001',
+  },
+  {
+    id: 'pl-motown-detroit',
+    clue: 'At 2648 West Grand Boulevard, Berry Gordy converted a house and garage into Hitsville U.S.A.’s Studio A in 1959.',
+    choices: ['Detroit, MI', 'Memphis, TN', 'Chicago, IL'],
+    answer: 'Detroit, MI',
+    explanation:
+      'Esther Gordy Edwards founded the Motown Museum at 2648 West Grand Boulevard in Detroit in 1985 to preserve Studio A where the Supremes, Temptations, and Stevie Wonder recorded.',
+    source: 'Motown Historical Museum / Michigan Historic Preservation Office',
+    entityId: 'ent_motown_museum_001',
   },
 ];
 
@@ -1742,10 +1564,17 @@ const HARM_TOPIC_TAGS = new Set([
   'plantation',
   'memorial',
   'atrocity',
+  'police-violence',
+  'mob-violence',
+  'racial-terror',
+  'hate-crime',
+  'convict-leasing',
+  'cemetery',
+  'burial-ground',
 ]);
 
 const HARM_TEXT_RE =
-  /\b(massacre|lynch(?:ed|ing)?|pogrom|atrocity|race\s+riot|murder(?:ed)?|assassinat(?:ed|ion)|slaughter|enslaved|plantation|klan|shot\s+by|killed|bombing|execution)\b/i;
+  /\b(massacre|lynch(?:ed|ing)?|pogrom|atrocity|race\s+riots?|murders?|assassinat(?:ed|ion)|slaughter|enslaved|plantation|klan|shot\s+(?:by|him|her|them|to\s+death|at\s+close\s+range|dead|in\s+the)|(?:was|were)\s+shot|killed|killing|bombing|execution|beaten|beat\s+and\s+fire-hosed|cemetery|burial\s+ground)\b/i;
 
 const TIMELINE_SAFE_KINDS = new Set([
   'invention',
@@ -1763,9 +1592,14 @@ const FACT_KIND_ROTATION = [
   'institution',
   'organization',
   'law',
+  'case',
+  'event',
+  'movement',
   'place',
   'person',
 ] as const;
+
+const MAX_LIVE_ARCHIVE_FACTS = 140;
 
 /**
  * Defense-in-depth P-01 / P-04 safety gate for Handbook swipeable trivia and timeline exercises.
@@ -1808,13 +1642,13 @@ export function isHandbookSafeFeature(
 
 /**
  * Pulls additional safe, well-evidenced "Did you know" cards from the live `/v1/map` release,
- * balanced round-robin across non-harm kinds (P-01 / P-04).
+ * balanced round-robin across all 10 knowledge domains and non-harm kinds (P-01 / P-04).
  */
 export function buildArchiveFacts(source?: MapFeatureCollection): readonly HandbookFact[] {
   if (!source || source.features.length === 0) return BASELINE_FACTS;
 
   const seenIds = new Set(BASELINE_FACTS.map((f) => f.entityId).filter(Boolean));
-  const buckets = new Map<string, HandbookFact[]>();
+  const domainKindBuckets = new Map<FactDeckDomain, Map<string, HandbookFact[]>>();
 
   for (const feature of source.features) {
     const props = feature.properties;
@@ -1826,56 +1660,101 @@ export function buildArchiveFacts(source?: MapFeatureCollection): readonly Handb
     const era = props.eraBuckets?.[0] ?? 'Documented';
     const place = props.stateName ?? props.statePostalCode ?? 'United States';
     const kind = props.kind || 'place';
+    const cleanSummary = summary.replace(/\s*—\s*/g, ', ');
+    const domain = classifyHandbookFactDomain({
+      kind,
+      topicTags: props.topicTags,
+      headline: props.displayName,
+      body: cleanSummary,
+    });
+
+    const icon: HandbookFactIcon =
+      domain === 'sports'
+        ? 'person'
+        : domain === 'business'
+          ? 'wealth'
+          : domain === 'arts'
+            ? 'story'
+            : kind === 'person'
+              ? 'person'
+              : kind === 'invention'
+                ? 'invention'
+                : kind === 'law'
+                  ? 'law'
+                  : kind === 'case'
+                    ? 'case'
+                    : kind === 'school'
+                      ? 'school'
+                      : kind === 'institution'
+                        ? 'institution'
+                        : kind === 'publication'
+                          ? 'publication'
+                          : kind === 'organization'
+                            ? 'organization'
+                            : kind === 'event'
+                              ? 'event'
+                              : kind === 'movement'
+                                ? 'movement'
+                                : 'place';
 
     const fact: HandbookFact = {
       id: `live-${props.entityId}`,
+      domain,
       kicker: `${kind.toUpperCase()} · ${place.toUpperCase()} · ${era.toUpperCase()}`,
       kind,
-      icon:
-        kind === 'person'
-          ? 'person'
-          : kind === 'invention'
-            ? 'invention'
-            : kind === 'law'
-              ? 'law'
-              : kind === 'school'
-                ? 'school'
-                : kind === 'institution'
-                  ? 'institution'
-                  : kind === 'publication'
-                    ? 'publication'
-                    : kind === 'organization'
-                      ? 'organization'
-                      : 'place',
+      icon,
       headline: props.displayName,
-      body: summary.replace(/\s*—\s*/g, ', '),
+      body: cleanSummary,
       source:
         typeof props.evidenceCount === 'number' && props.evidenceCount > 0
           ? `High confidence · ${props.evidenceCount} verified ${props.evidenceCount === 1 ? 'source' : 'sources'}`
           : 'High confidence · Verified archive record',
       entityId: props.entityId,
-      shareText: `${props.displayName} (${era}, ${place}): ${summary.replace(/\s*—\s*/g, ', ')} Source: BlackStory Archive.`,
+      shareText: `${props.displayName} (${era}, ${place}): ${cleanSummary} Source: BlackStory Archive.`,
     };
     seenIds.add(props.entityId);
-    const list = buckets.get(kind) ?? [];
+    let kindMap = domainKindBuckets.get(domain);
+    if (!kindMap) {
+      kindMap = new Map<string, HandbookFact[]>();
+      domainKindBuckets.set(domain, kindMap);
+    }
+    const list = kindMap.get(kind) ?? [];
     list.push(fact);
-    buckets.set(kind, list);
+    kindMap.set(kind, list);
+  }
+
+  const domainQueues = new Map<FactDeckDomain, HandbookFact[]>();
+  for (const domain of FACT_DOMAIN_ROTATION) {
+    const kindMap = domainKindBuckets.get(domain);
+    if (!kindMap) continue;
+    const flattened: HandbookFact[] = [];
+    const kindOrder = [
+      ...FACT_KIND_ROTATION,
+      ...[...kindMap.keys()].filter((k) => !(FACT_KIND_ROTATION as readonly string[]).includes(k)),
+    ];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const kind of kindOrder) {
+        const list = kindMap.get(kind);
+        if (list && list.length > 0) {
+          flattened.push(list.shift()!);
+          added = true;
+        }
+      }
+    }
+    domainQueues.set(domain, flattened);
   }
 
   const liveFacts: HandbookFact[] = [];
-  const kindOrder = [
-    ...FACT_KIND_ROTATION,
-    ...[...buckets.keys()].filter((k) => !(FACT_KIND_ROTATION as readonly string[]).includes(k)),
-  ];
-
   let addedInPass = true;
-  while (liveFacts.length < 32 && addedInPass) {
+  while (liveFacts.length < MAX_LIVE_ARCHIVE_FACTS && addedInPass) {
     addedInPass = false;
-    for (const kind of kindOrder) {
-      if (liveFacts.length >= 32) break;
-      const list = buckets.get(kind);
-      if (list && list.length > 0) {
-        liveFacts.push(list.shift()!);
+    for (const domain of FACT_DOMAIN_ROTATION) {
+      if (liveFacts.length >= MAX_LIVE_ARCHIVE_FACTS) break;
+      const queue = domainQueues.get(domain);
+      if (queue && queue.length > 0) {
+        liveFacts.push(queue.shift()!);
         addedInPass = true;
       }
     }

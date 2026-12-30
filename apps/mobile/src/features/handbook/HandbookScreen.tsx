@@ -132,6 +132,7 @@ export function HandbookScreen() {
   const [activeBrief, setActiveBrief] = useState<DiscussionBrief | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deckListRef = useRef<FlatList<HandbookFact> | null>(null);
 
   useEffect(() => {
     return () => {
@@ -143,6 +144,16 @@ export function HandbookScreen() {
     () => facts.filter((fact) => matchesFactDeckFilter(fact, factFilter)),
     [facts, factFilter],
   );
+
+  const factCountsByFilter = useMemo(() => {
+    const counts = new Map<FactDeckFilter, number>();
+    counts.set('all', facts.length);
+    for (const f of FACT_DECK_FILTERS) {
+      if (f.id === 'all') continue;
+      counts.set(f.id, facts.filter((fact) => matchesFactDeckFilter(fact, f.id)).length);
+    }
+    return counts;
+  }, [facts]);
 
   const filteredRecordChecks = useMemo(
     () =>
@@ -233,7 +244,8 @@ export function HandbookScreen() {
 
   function handleDeckMomentumEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const offset = event.nativeEvent.contentOffset.x;
-    const next = Math.max(0, Math.min(facts.length - 1, Math.round(offset / snapStride)));
+    const maxIdx = Math.max(0, filteredFacts.length - 1);
+    const next = Math.max(0, Math.min(maxIdx, Math.round(offset / snapStride)));
     if (next !== deckIndex) {
       triggerLightImpact();
       setDeckIndex(next);
@@ -397,13 +409,14 @@ export function HandbookScreen() {
             {FACT_DECK_FILTERS.map((f) => (
               <Chip
                 key={f.id}
-                label={f.label}
+                label={`${f.label} (${factCountsByFilter.get(f.id) ?? 0})`}
                 selected={factFilter === f.id}
                 testID={`handbook-fact-filter-${f.id}`}
                 onPress={() => {
                   triggerSelectionHaptic();
                   setFactFilter(f.id);
                   setDeckIndex(0);
+                  deckListRef.current?.scrollToOffset({ offset: 0, animated: false });
                 }}
               />
             ))}
@@ -415,6 +428,7 @@ export function HandbookScreen() {
             </View>
           ) : (
             <FlatList
+              ref={deckListRef}
               data={filteredFacts}
               horizontal
               keyExtractor={(item) => item.id}

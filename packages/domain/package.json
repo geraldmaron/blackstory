@@ -193,6 +193,11 @@
       "development": "./src/hbcu/index.ts",
       "types": "./dist/hbcu/index.d.ts",
       "import": "./dist/hbcu/index.js"
+    },
+    "./handbook-facts": {
+      "development": "./src/handbook-facts/index.ts",
+      "types": "./dist/handbook-facts/index.d.ts",
+      "import": "./dist/handbook-facts/index.js"
     }
   },
   "files": [

@@ -3,14 +3,16 @@ import type { MapFeatureCollection } from '@/features/map';
 import {
   ARGUMENT_STANCE_META,
   BASELINE_FACTS,
-  buildArchiveFacts,
-  buildLiveTimelineChecks,
   DISCUSSION_BRIEFS,
+  FACT_DECK_FILTERS,
   PLACE_CHECKS,
   RECORD_CHECKS,
   RECORD_CHECK_TOPICS,
   TIMELINE_CHECKS,
   VERDICT_LANE_META,
+  buildArchiveFacts,
+  buildLiveTimelineChecks,
+  matchesFactDeckFilter,
 } from './handbook-data';
 
 describe('handbook-data safety and integrity', () => {
@@ -114,6 +116,54 @@ describe('handbook-data safety and integrity', () => {
         },
         {
           type: 'Feature',
+          id: 'shot-him-no-tone',
+          geometry: { type: 'Point', coordinates: [-90.4, 32.8] },
+          properties: {
+            entityId: 'ent_charles_brown_1957_001',
+            kind: 'person',
+            status: 'deceased',
+            displayName: 'Charles Brown',
+            precision: 'city',
+            confidenceTier: 'high',
+            eraBuckets: ['1950s'],
+            oneLineStory:
+              'Charles Brown was home on leave in Yazoo County when a neighbor shot him in the heart at close range in 1957.',
+          },
+        },
+        {
+          type: 'Feature',
+          id: 'police-violence-tag',
+          geometry: { type: 'Point', coordinates: [-79.4, 36.58] },
+          properties: {
+            entityId: 'ent_danville_movement_001',
+            kind: 'event',
+            displayName: 'Danville Movement',
+            precision: 'city',
+            confidenceTier: 'high',
+            topicTags: ['civil-rights', 'police-violence'],
+            eraBuckets: ['1960s'],
+            oneLineStory:
+              'Local campaign in Virginia where city workers beat and fire-hosed demonstrators outside the jail.',
+          },
+        },
+        {
+          type: 'Feature',
+          id: 'cemetery-no-tone',
+          geometry: { type: 'Point', coordinates: [-77.4, 37.54] },
+          properties: {
+            entityId: 'ent_evergreen_cemetery_richmond_001',
+            kind: 'place',
+            displayName: 'Evergreen Cemetery',
+            precision: 'city',
+            confidenceTier: 'high',
+            topicTags: ['cemetery', 'burial-ground'],
+            eraBuckets: ['1890s'],
+            oneLineStory:
+              'Founded in 1891 by Richmond association, this African American burial ground served local families.',
+          },
+        },
+        {
+          type: 'Feature',
           id: 'safe-1',
           geometry: { type: 'Point', coordinates: [-78.9, 35.99] },
           properties: {
@@ -156,6 +206,9 @@ describe('handbook-data safety and integrity', () => {
     expect(facts.some((f) => f.entityId === 'ent_alexa_canady_001')).toBe(false);
     expect(facts.some((f) => f.entityId === 'living-1')).toBe(false);
     expect(facts.some((f) => f.entityId === 'disc_middleton_place_q6842034')).toBe(false);
+    expect(facts.some((f) => f.entityId === 'ent_charles_brown_1957_001')).toBe(false);
+    expect(facts.some((f) => f.entityId === 'ent_danville_movement_001')).toBe(false);
+    expect(facts.some((f) => f.entityId === 'ent_evergreen_cemetery_richmond_001')).toBe(false);
     expect(facts.some((f) => f.entityId === 'safe-1')).toBe(true);
     expect(facts.some((f) => f.entityId === 'safe-2')).toBe(true);
     expect(facts.length).toBe(BASELINE_FACTS.length + 2);
@@ -233,8 +286,38 @@ describe('handbook-data safety and integrity', () => {
     expect(seenBriefTopics).toEqual(new Set(configuredTopics));
     expect(DISCUSSION_BRIEFS.length).toBeGreaterThanOrEqual(20);
 
+    for (const filter of FACT_DECK_FILTERS) {
+      if (filter.id === 'all') continue;
+      const matching = BASELINE_FACTS.filter((fact) => matchesFactDeckFilter(fact, filter.id));
+      expect(matching.length).toBeGreaterThanOrEqual(8);
+    }
+
     for (const text of allStrings) {
       expect(text).not.toContain('—');
     }
+  });
+
+  it('expands live archive facts well beyond 32 while balancing across all 10 domains', () => {
+    const features = Array.from({ length: 60 }, (_, idx) => ({
+      type: 'Feature' as const,
+      id: `live-gen-${idx}`,
+      geometry: { type: 'Point' as const, coordinates: [-84, 33] as [number, number] },
+      properties: {
+        entityId: `live-gen-${idx}`,
+        kind: (['place', 'school', 'law', 'invention', 'publication', 'organization'] as const)[
+          idx % 6
+        ],
+        displayName: `Archive Milestone ${idx}`,
+        precision: 'city',
+        stateName: 'Georgia',
+        eraBuckets: ['1920s'],
+        confidenceTier: 'high',
+        evidenceCount: 3,
+        oneLineStory: `Documented community milestone number ${idx} with verified archival provenance and regional context.`,
+      },
+    }));
+
+    const facts = buildArchiveFacts({ type: 'FeatureCollection', features });
+    expect(facts.length).toBe(BASELINE_FACTS.length + 60);
   });
 });

@@ -26,6 +26,7 @@
       "@repo/domain/era": ["../../packages/domain/src/era.ts"],
       "@repo/domain/presidents": ["../../packages/domain/src/presidents/index.ts"],
       "@repo/domain/hbcu": ["../../packages/domain/src/hbcu/index.ts"],
+      "@repo/domain/handbook-facts": ["../../packages/domain/src/handbook-facts/index.ts"],
       "@repo/domain-core/era": ["../../packages/domain-core/src/era.ts"],
       "zod": ["./node_modules/zod"]
     }

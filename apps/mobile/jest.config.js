@@ -25,8 +25,16 @@ module.exports = {
       '../../packages/domain/src/presidents/index.ts',
     ),
     '^@repo/domain/hbcu$': path.resolve(__dirname, '../../packages/domain/src/hbcu/index.ts'),
-    // file: linked public-contracts has no nested node_modules in CI; resolve zod from mobile.
+    '^@repo/domain/handbook-facts$': path.resolve(
+      __dirname,
+      '../../packages/domain/src/handbook-facts/index.ts',
+    ),
+    // file: linked public-contracts and domain packages have no nested mobile runtime deps; resolve from mobile.
     '^zod$': require.resolve('zod'),
+    '^@babel/runtime/(.+)$': path.join(
+      path.dirname(require.resolve('@babel/runtime/package.json')),
+      '$1',
+    ),
     // Expo Video patches its native player prototype on import, including on non-video records.
     '^expo-video$': path.join(__dirname, 'test/mocks/expo-video.js'),
     // Haptics, SF Symbols, and CoreLocation have no native runtime under Jest; suites override per case.
