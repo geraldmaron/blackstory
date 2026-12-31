@@ -19,7 +19,7 @@ import {
   PRESIDENTIAL_SCORECARDS,
   getPresidentialScoreBreakdown,
 } from '../../../lib/presidents/presidential-scorecards';
-import { PresidentsGallery } from './PresidentsGallery';
+import { PresidentsGallery, type PresidentViewMode } from './PresidentsGallery';
 
 void React;
 
@@ -30,7 +30,17 @@ export const metadata: Metadata = buildStaticPageMetadata({
     'Every U.S. president, ordered from most recent to oldest, evaluated across 12 documented impact areas on Black Americans with transparent scoring calculus and primary sources.',
 });
 
-export default async function PresidentsPage() {
+const VALID_VIEWS = new Set<PresidentViewMode>(['index', 'plot', 'matrix', 'funding']);
+
+type PresidentsPageProps = {
+  readonly searchParams?: Promise<{ readonly view?: string | string[] }>;
+};
+
+export default async function PresidentsPage({ searchParams }: PresidentsPageProps = {}) {
+  const params = searchParams ? await searchParams : {};
+  const rawParam = Array.isArray(params.view) ? params.view[0] : params.view;
+  const rawView = (rawParam ?? '').trim().toLowerCase() as PresidentViewMode;
+  const initialView: PresidentViewMode = VALID_VIEWS.has(rawView) ? rawView : 'index';
   const stories = await resolveStoryCollection('presidents', { hydrateLinkedData: false });
   const thisYear = new Date().getFullYear();
   const context = buildPresidentialEraContext(stories, 1789, thisYear);
@@ -94,7 +104,7 @@ export default async function PresidentsPage() {
               The live presidential archive could not be loaded. Reload to try again.
             </Notice>
           ) : (
-            <PresidentsGallery items={items} />
+            <PresidentsGallery key={initialView} items={items} initialView={initialView} />
           )}
         </div>
       </div>

@@ -6,7 +6,15 @@
  * institutions not yet in the map release retain full IPEDS HD2024 metadata and official site link.
  */
 import { useMemo, useState } from 'react';
-import { FlatList, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 
@@ -27,6 +35,7 @@ import {
   Text,
   radius,
   space,
+  typeScale,
   useScreenScrollInsets,
   useThemeColors,
 } from '@/ui';
@@ -194,8 +203,8 @@ export function HbcuDirectoryScreen() {
               </Text>
             ) : (
               <Text variant="caption" colorRole="inkMuted" numberOfLines={2}>
-                {item.address}, {item.city}, {item.stateCode} {item.zip}. Official NCES IPEDS
-                HD2024 listing; archive profile queued.
+                {item.address}, {item.city}, {item.stateCode} {item.zip}. Official NCES IPEDS HD2024
+                listing; archive profile queued.
               </Text>
             )}
           </Pressable>
@@ -263,7 +272,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: typeScale.body.size,
     paddingVertical: space['2'],
   },
   stateRail: {

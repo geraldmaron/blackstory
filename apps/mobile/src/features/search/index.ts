@@ -1,8 +1,7 @@
 /**
- * Bounded mobile search feature (MOB-013). Self-contained: the route
- * (`src/app/(tabs)/search.tsx`) imports only `SearchScreen` from here.
+ * Bounded mobile search feature (MOB-013). Shared search hook, controller, contracts,
+ * and result row primitives mounted by Explore (`PocketExploreScreen`).
  */
-export { SearchScreen, type SearchScreenProps } from './SearchScreen';
 export { useSearch, type UseSearchOptions, type UseSearchResult } from './useSearch';
 export {
   createSearchController,
@@ -58,5 +57,4 @@ export {
   type SearchResultCardProps,
   type SearchResultCardHandlers,
 } from './SearchResultCard';
-export { BROWSE_CATEGORIES, type BrowseCategory } from './browse-categories';
-export { BrowseCategoryList, type BrowseCategoryListProps } from './BrowseCategoryList';
+export { BROWSE_CATEGORIES, labelForEntityKind, type BrowseCategory } from './browse-categories';

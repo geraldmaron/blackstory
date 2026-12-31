@@ -83,6 +83,16 @@ test('PresidentsGallery renders streamlined ledger views, weight lens toggle, co
   assert.equal(html.includes('—'), false, 'no em dashes on touched presidents UI');
 });
 
+test('PresidentsGallery opens directly on the funding ledger when initialView is funding', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(PresidentsGallery, { items: sampleItems, initialView: 'funding' }),
+  );
+  assert.ok(
+    html.includes('id="pres-funding-heading"'),
+    'expected funding ledger heading to render when initialView="funding"',
+  );
+});
+
 test('PresidentsReliefExhibit renders visible P-02 rubric framing when standalone and no em dashes', () => {
   const html = renderToStaticMarkup(
     React.createElement(PresidentsReliefExhibit, {

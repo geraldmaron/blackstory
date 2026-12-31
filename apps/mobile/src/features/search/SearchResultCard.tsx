@@ -56,6 +56,8 @@ export interface SearchResultCardProps {
   readonly distanceA11y?: string;
   readonly onPress?: (id: string) => void;
   readonly onShowOnMap?: (id: string, kind: string) => void;
+  /** Marks a server search result with no coordinate pin in the active map source (P-03 honesty). */
+  readonly noMapPin?: boolean;
   /**
    * Where this row sits in the rendered results. Neither VoiceOver nor TalkBack reads a position
    * for a plain row list, so the row says it. `partial` marks a page with more results to load,
@@ -104,6 +106,7 @@ export function SearchResultCard({
   distanceA11y,
   onPress,
   onShowOnMap,
+  noMapPin,
   position,
 }: SearchResultCardProps) {
   const theme = useThemeColors();
@@ -126,8 +129,9 @@ export function SearchResultCard({
   const positionSentence = position
     ? ` ${position.index + 1} of ${position.total}${position.partial ? ' loaded' : ''}.`
     : '';
-  const accessibilityLabel = `${displayName}. ${accessibilitySlug}. ${body}${evidenceSentence}${positionSentence}`;
-  const hasFooterRow = Boolean(onShowOnMap);
+  const mapPinSentence = !onShowOnMap && noMapPin ? ' No map pin.' : '';
+  const accessibilityLabel = `${displayName}. ${accessibilitySlug}. ${body}${evidenceSentence}${mapPinSentence}${positionSentence}`;
+  const hasFooterRow = Boolean(onShowOnMap || noMapPin);
 
   const evidenceLine =
     confidenceTier !== undefined ? (
@@ -238,34 +242,46 @@ export function SearchResultCard({
           {mainContent}
         </View>
       )}
-      {onShowOnMap ? (
+      {hasFooterRow ? (
         <View style={styles.footerRow}>
           {evidenceLine ?? <View />}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Show ${displayName} on map`}
-            onPress={() => onShowOnMap(id, kind)}
-            hitSlop={MAP_PILL_HIT_SLOP}
-            testID="search-result-map-pill"
-            style={({ pressed }) => [
-              styles.mapPill,
-              {
-                borderColor: 'transparent',
-                backgroundColor: pressed ? theme.surfacePressed : 'transparent',
-              },
-            ]}
-          >
-            <Ionicons
-              name="location-outline"
-              size={14}
-              color={theme.accent}
+          {onShowOnMap ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${displayName} on map`}
+              onPress={() => onShowOnMap(id, kind)}
+              hitSlop={MAP_PILL_HIT_SLOP}
+              testID="search-result-map-pill"
+              style={({ pressed }) => [
+                styles.mapPill,
+                {
+                  borderColor: 'transparent',
+                  backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                },
+              ]}
+            >
+              <Ionicons
+                name="location-outline"
+                size={14}
+                color={theme.accent}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <Text variant="caption" colorRole="accent" style={styles.mapPillLabel}>
+                Locate
+              </Text>
+            </Pressable>
+          ) : (
+            <Text
+              variant="meta"
+              colorRole="inkMuted"
+              testID="search-result-no-map-pin"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
-            />
-            <Text variant="caption" colorRole="accent" style={styles.mapPillLabel}>
-              Locate
+            >
+              List only · No map pin
             </Text>
-          </Pressable>
+          )}
         </View>
       ) : null}
       <Divider />

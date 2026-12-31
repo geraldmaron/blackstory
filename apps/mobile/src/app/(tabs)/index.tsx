@@ -12,17 +12,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useExploreMapSource } from '@/features/explore';
 import { PocketExploreScreen } from '@/features/explore/PocketExploreScreen';
 import { hasSeenOpening } from '@/features/opening';
-import type { KindFilterValue } from '@/lib/route-params';
+import type { EntityKind } from '@/lib/route-params';
+import { ENTITY_KINDS } from '@/lib/route-params';
 import { BrandLaunchScreen, nightStage } from '@/ui';
 
-const VALID_KINDS = new Set<KindFilterValue>([
-  'place',
-  'person',
-  'school',
-  'organization',
-  'invention',
-  'law',
-]);
+const VALID_KINDS = new Set<string>(ENTITY_KINDS);
 
 function firstParam(raw: string | string[] | undefined): string | undefined {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -34,10 +28,19 @@ export default function ExploreTabRoute() {
   const [seen, setSeen] = useState<boolean | undefined>(undefined);
   const mapSource = useExploreMapSource();
   const focused = useIsFocused();
-  const params = useLocalSearchParams<{ q?: string | string[]; kind?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    q?: string | string[];
+    kind?: string | string[];
+    era?: string | string[];
+    status?: string | string[];
+    state?: string | string[];
+  }>();
   const initialQuery = firstParam(params.q);
-  const rawKind = firstParam(params.kind)?.toLowerCase() as KindFilterValue | undefined;
-  const initialKind = rawKind && VALID_KINDS.has(rawKind) ? rawKind : undefined;
+  const rawKind = firstParam(params.kind)?.toLowerCase();
+  const initialKind = rawKind && VALID_KINDS.has(rawKind) ? (rawKind as EntityKind) : undefined;
+  const initialEra = firstParam(params.era);
+  const initialStatus = firstParam(params.status);
+  const initialState = firstParam(params.state);
 
   useEffect(() => {
     let live = true;
@@ -73,6 +76,9 @@ export default function ExploreTabRoute() {
         onRetryMap={mapSource.retry}
         initialQuery={initialQuery}
         initialKind={initialKind}
+        initialEra={initialEra}
+        initialStatus={initialStatus}
+        initialState={initialState}
         onOpenEntity={(id) => router.push({ pathname: '/entity/[id]', params: { id } })}
         onOpenUtility={() => router.push('/utility' as never)}
       />

@@ -23,7 +23,12 @@ import {
   isAreaPrecision,
   maxZoomForPrecision,
 } from '../../../components/studio/StudioMapCanvas';
-import { EntityRecordView, mapPrecisionFor, typedConnections } from './EntityRecordPage';
+import {
+  alsoConnectedLeads,
+  EntityRecordView,
+  mapPrecisionFor,
+  typedConnections,
+} from './EntityRecordPage';
 
 void React;
 
@@ -576,4 +581,36 @@ test('RecordAuthoritySeals omits redundant domain when issuer equals domain', ()
   assert.equal(html.match(/smithsonianmag\.com/g)?.length, 1);
   // Library of Congress still shows its distinct loc.gov domain.
   assert.match(html, /class="ds-seal__domain">loc\.gov</);
+});
+
+test('two-hop continueLearning renders under Also connected without implying a direct edge', () => {
+  const church = seed('ent_15th_st_church_001');
+  const leads = alsoConnectedLeads(church);
+  assert.ok(leads.length > 0, 'seed church has a two-hop lead');
+  const html = render(church, { point: POINT });
+  assert.match(html, /id="also-connected"/);
+  assert.match(html, /Also connected/);
+  assert.match(
+    html,
+    /Reached in two steps through this record&#x27;s cited connections, not a direct link to this record\./,
+  );
+  // The two-hop slice must not leak the intermediate edge's relationType as a direct claim.
+  const alsoSectionStart = html.indexOf('id="also-connected"');
+  const alsoSectionEnd = html.indexOf('</section>', alsoSectionStart);
+  const alsoSection = html.slice(alsoSectionStart, alsoSectionEnd);
+  assert.ok(alsoSection.includes(leads[0]!.name));
+  assert.doesNotMatch(alsoSection, /occurred at|located at|commemorates/i);
+  assert.match(alsoSection, /two steps away through connected records/);
+
+  // Empty continueLearning omits the beat.
+  const withoutLeads: PublicEntityView = { ...church, continueLearning: [] };
+  assert.doesNotMatch(render(withoutLeads, { point: POINT }), /id="also-connected"|Also connected/);
+});
+
+test('the record page offers a local Save button with no account required', () => {
+  const church = seed('ent_15th_st_church_001');
+  const html = render(church, { point: POINT, canonicalPath: '/place/fifteenth-street-church' });
+  assert.match(html, /aria-pressed="false"/);
+  assert.match(html, /Save Fifteenth Street Presbyterian Church on this device/);
+  assert.match(html, />Save<\/span>/);
 });

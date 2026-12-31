@@ -910,9 +910,7 @@ export function HandbookScreen() {
                     </View>
                   ) : currentRecordCheck ? (
                     <View style={styles.exerciseBody}>
-                      <View
-                        style={[styles.promptBox, { backgroundColor: theme.surfaceSunken }]}
-                      >
+                      <View style={[styles.promptBox, { backgroundColor: theme.surfaceSunken }]}>
                         <Text
                           variant="meta"
                           colorRole="accent"

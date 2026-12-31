@@ -137,6 +137,9 @@ export const DATA_PAGE_LEGACY_PARAM_ALLOWLIST = ['s', 'area', 'race', 'decade'] 
 /** Allowed view param on individual `/data/[figure]` pages. */
 export const DATA_FIGURE_PAGE_PARAM_ALLOWLIST = ['view'] as const;
 
+/** Allowed view param on `/presidents` (`index` is default and omitted). */
+export const PRESIDENTS_PAGE_PARAM_ALLOWLIST = ['view'] as const;
+
 /** Allowed milestone question key on `/lives` (`lives-milestones.ts`). */
 export const LIVES_PAGE_PARAM_ALLOWLIST = ['milestone'] as const;
 

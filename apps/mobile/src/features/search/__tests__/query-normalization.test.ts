@@ -118,8 +118,10 @@ describe('getSearchMode — the query threshold gate', () => {
     expect(getSearchMode('a'.repeat(MIN_QUERY_LENGTH + 10))).toBe('query');
   });
 
-  it('is "query" for an era filter on its own, even with no typed text (a `/history` deep link with no `q`)', () => {
+  it('is "query" for an era, status, or state filter on its own, even with no typed text', () => {
     expect(getSearchMode('', undefined, '1950s')).toBe('query');
+    expect(getSearchMode('', undefined, undefined, 'active')).toBe('query');
+    expect(getSearchMode('', undefined, undefined, undefined, 'Alabama')).toBe('query');
   });
 
   it('is "browse" for an empty/whitespace-only era, same as an absent one', () => {

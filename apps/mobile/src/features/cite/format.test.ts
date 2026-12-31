@@ -16,6 +16,12 @@ const cases: app.StyledCitationInput[] = [
     published: new Date('2026-09-18'),
   },
   { title: 'Who counts?', url: 'https://blackstory.app/stories/q', accessed },
+  {
+    title: 'Nolan Wells and the weight of "no foul play"',
+    url: 'https://blackstory.app/stories/nolan-wells-and-the-weight-of-no-foul-play',
+    accessed,
+    published: new Date('2026-12-21'),
+  },
   { title: 'A title.', url: 'https://blackstory.app/entity/y', accessed, siteName: 'BlackStory' },
 ];
 
@@ -32,8 +38,8 @@ describe('citation formats', () => {
 });
 
 describe('Cite on the share sheet', () => {
-  it('is off until the owner has reviewed the formats', () => {
-    expect(CITE_ENABLED).toBe(false);
+  it('is enabled after owner format sign-off', () => {
+    expect(CITE_ENABLED).toBe(true);
   });
 
   it('shares the three styles as plain text, dated by the page and not the subject', () => {

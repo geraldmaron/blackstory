@@ -54,7 +54,8 @@ export type PresidentGalleryItem = {
   readonly scorecard?: PresidentialScoreBreakdown | undefined;
 };
 
-type ViewMode = 'index' | 'plot' | 'matrix' | 'funding';
+export type PresidentViewMode = 'index' | 'plot' | 'matrix' | 'funding';
+type ViewMode = PresidentViewMode;
 type SortMode = 'newest' | 'oldest' | 'highest_index' | 'lowest_index' | 'most_harms';
 type FilterMode = 'all' | 'enslaved_any' | ImpactVectorKey;
 
@@ -125,8 +126,14 @@ function ScoreBalanceBar({ score }: { readonly score: StructuralScoreView }) {
   );
 }
 
-export function PresidentsGallery({ items }: { readonly items: readonly PresidentGalleryItem[] }) {
-  const [view, setView] = useState<ViewMode>('index');
+export function PresidentsGallery({
+  items,
+  initialView = 'index',
+}: {
+  readonly items: readonly PresidentGalleryItem[];
+  readonly initialView?: ViewMode;
+}) {
+  const [view, setView] = useState<ViewMode>(initialView);
   const [lens, setLens] = useState<ScoringLens>('structural');
   const [sort, setSort] = useState<SortMode>('newest');
   const [filter, setFilter] = useState<FilterMode>('all');

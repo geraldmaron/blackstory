@@ -24,6 +24,7 @@ import { usePathname } from 'next/navigation';
 import { syncThemeColorMeta } from '@repo/ui';
 import { MapMomentStage } from './map-stage/MapMoment';
 import { MapStageProvider } from './map-stage/MapStage';
+import { CollectionsProvider } from './collections/CollectionsProvider';
 import { NightStage } from './night/NightStage';
 import { OfflineNotice } from './OfflineNotice';
 import { SiteShellFooter } from './SiteShellFooter';
@@ -54,20 +55,22 @@ export function SiteShellProviders({ children }: SiteShellProvidersProps) {
   return (
     <MapMomentStage>
       <MapStageProvider>
-        <div className="ds-shell">
-          <Suspense fallback={null}>
-            <NavigationProgress />
-          </Suspense>
-          <SiteShellHeader />
-          {/* Straight after the bar: the switches that stop motion mount only on live globe routes.
-              Still reading, reference, and memorial surfaces have no motion to hold. */}
-          {globeRoute ? <WorldControls /> : null}
-          <OfflineNotice />
-          <div className="ds-shell-body">
-            {globeRoute ? <NightStage>{children}</NightStage> : children}
+        <CollectionsProvider>
+          <div className="ds-shell">
+            <Suspense fallback={null}>
+              <NavigationProgress />
+            </Suspense>
+            <SiteShellHeader />
+            {/* Straight after the bar: the switches that stop motion mount only on live globe routes.
+                Still reading, reference, and memorial surfaces have no motion to hold. */}
+            {globeRoute ? <WorldControls /> : null}
+            <OfflineNotice />
+            <div className="ds-shell-body">
+              {globeRoute ? <NightStage>{children}</NightStage> : children}
+            </div>
+            <SiteShellFooter />
           </div>
-          <SiteShellFooter />
-        </div>
+        </CollectionsProvider>
       </MapStageProvider>
     </MapMomentStage>
   );

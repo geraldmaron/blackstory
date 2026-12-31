@@ -835,6 +835,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 }
 
 .bs-dossier-actions .bs-btn:not(.bs-btn--primary):hover,
+.bs-dossier-actions .bs-btn[aria-pressed='true'],
 .bs-dossier-actions .ds-cite__toggle:hover,
 .bs-dossier-actions .ds-button:hover,
 .bs-dossier-actions .ds-cite[open] .ds-cite__toggle {

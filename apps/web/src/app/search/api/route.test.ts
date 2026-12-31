@@ -194,17 +194,21 @@ test('facets=0 leaves the facet counts out of the response, and omitting it keep
   assert.equal('facets' in full, true);
 });
 
-test('hybrid=1 is ignored when ENABLE_PUBLIC_HYBRID_SEARCH is unset (prevents pseudo-embedding CPU burn)', async () => {
+test('hybrid=1 is always ignored and never emits hybrid retrieval telemetry', async () => {
   const prev = process.env.ENABLE_PUBLIC_HYBRID_SEARCH;
-  delete process.env.ENABLE_PUBLIC_HYBRID_SEARCH;
+  process.env.ENABLE_PUBLIC_HYBRID_SEARCH = '1';
   try {
     const deps = await buildDeps();
-    const response = await handleSearchRequest(searchRequest('?q=dunbar&hybrid=1'), deps);
+    const response = await handleSearchRequest(
+      searchRequest('?q=dunbar&hybrid=1&vectorUnavailable=1'),
+      deps,
+    );
     assert.equal(response.status, 200);
     const body = (await response.json()) as Record<string, unknown>;
     assert.equal('retrieval' in body, false);
   } finally {
     if (prev !== undefined) process.env.ENABLE_PUBLIC_HYBRID_SEARCH = prev;
+    else delete process.env.ENABLE_PUBLIC_HYBRID_SEARCH;
   }
 });
 

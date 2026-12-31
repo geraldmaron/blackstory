@@ -46,6 +46,10 @@ export type StorageLike = {
   removeItem(key: string): void;
 };
 
+function isSafeRecordHref(value: unknown): value is string {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//');
+}
+
 function isSavedRecord(value: unknown): value is SavedRecord {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Record<string, unknown>;
@@ -53,7 +57,7 @@ function isSavedRecord(value: unknown): value is SavedRecord {
     typeof record.id === 'string' &&
     record.id.length > 0 &&
     typeof record.name === 'string' &&
-    typeof record.href === 'string'
+    isSafeRecordHref(record.href)
   );
 }
 
@@ -165,7 +169,13 @@ export function toGeoJson(collection: SavedCollection): {
   return {
     type: 'FeatureCollection',
     features: collection.records
-      .filter((record) => typeof record.lng === 'number' && typeof record.lat === 'number')
+      .filter(
+        (record) =>
+          typeof record.lng === 'number' &&
+          Number.isFinite(record.lng) &&
+          typeof record.lat === 'number' &&
+          Number.isFinite(record.lat),
+      )
       .map((record) => ({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [record.lng, record.lat] },
@@ -185,6 +195,10 @@ export function toGeoJson(collection: SavedCollection): {
 /** How many saved records `toGeoJson` had to leave out, so the reader can be told. */
 export function unmappableCount(collection: SavedCollection): number {
   return collection.records.filter(
-    (record) => typeof record.lng !== 'number' || typeof record.lat !== 'number',
+    (record) =>
+      typeof record.lng !== 'number' ||
+      !Number.isFinite(record.lng) ||
+      typeof record.lat !== 'number' ||
+      !Number.isFinite(record.lat),
   ).length;
 }

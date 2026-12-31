@@ -531,6 +531,7 @@ const SEARCH_QUERY_KEYS = [
   'state',
   'precision',
   'releaseId',
+  'status',
   'era',
   'sort',
   'pageSize',

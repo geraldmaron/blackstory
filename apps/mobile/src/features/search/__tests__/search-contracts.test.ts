@@ -41,6 +41,13 @@ describe('buildSearchRequestPath', () => {
     expect(url.searchParams.get('era')).toBe('1950s');
   });
 
+  it('sends `status` and `state` filter params when provided', () => {
+    const path = buildSearchRequestPath({ query: 'school', status: 'active', state: 'Alabama' });
+    const url = new URL(`https://example.test${path}`);
+    expect(url.searchParams.get('status')).toBe('active');
+    expect(url.searchParams.get('state')).toBe('Alabama');
+  });
+
   it('uses the same default page size as the server guardrail', () => {
     expect(DEFAULT_SEARCH_PAGE_SIZE).toBe(20);
   });
@@ -59,6 +66,15 @@ describe('buildQueryShapeKey', () => {
     const withEra = buildQueryShapeKey({ query: 'school', era: '1950s' });
     expect(noFilter).not.toBe(withEra);
     expect(buildQueryShapeKey({ query: 'school', era: '1950s' })).toBe(withEra);
+  });
+
+  it('preserves base key shape when status/state are absent and distinguishes them when present', () => {
+    const base = buildQueryShapeKey({ query: 'school', kind: 'school', era: '1950s' });
+    expect(base).toBe('q=school&kind=school&era=1950s');
+    const withStatus = buildQueryShapeKey({ query: 'school', status: 'active' });
+    const withState = buildQueryShapeKey({ query: 'school', state: 'Alabama' });
+    expect(withStatus).not.toBe(withState);
+    expect(withStatus).not.toBe(buildQueryShapeKey({ query: 'school' }));
   });
 });
 
