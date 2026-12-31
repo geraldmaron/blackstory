@@ -98,13 +98,16 @@ function nameFactor(candidate: ResolutionCandidate, entity: CanonicalEntity): Ma
 
 function identifierFactor(candidate: ResolutionCandidate, entity: CanonicalEntity): MatchFactor {
   const candidateIdentifiers = Object.entries(candidate.identifiers ?? {});
-  const match = candidateIdentifiers.find(([system, value]) =>
-    entity.identifiers?.some(
+  const match = candidateIdentifiers.find(([system, value]) => {
+    const normSystem = normalizeAlias(system);
+    const normValue = normalizeAlias(value);
+    if (!normSystem || !normValue) return false;
+    return entity.identifiers?.some(
       (identifier) =>
-        normalizeAlias(identifier.system) === normalizeAlias(system) &&
-        normalizeAlias(identifier.value) === normalizeAlias(value),
-    ),
-  );
+        normalizeAlias(identifier.system) === normSystem &&
+        normalizeAlias(identifier.value) === normValue,
+    );
+  });
   if (!match) {
     return {
       factor: 'identifier',
@@ -188,8 +191,15 @@ function geographyFactor(
     }
     return values;
   });
+  const geoTokenMatch = (hint: string, value: string): boolean => {
+    if (hint === value) return true;
+    if (hint.length < 2 || value.length < 2) return false;
+    const paddedValue = ` ${value} `;
+    const paddedHint = ` ${hint} `;
+    return paddedValue.includes(paddedHint) || paddedHint.includes(paddedValue);
+  };
   const matches = hints.some((hint) =>
-    locationValues.some((value) => value.includes(hint) || hint.includes(value)),
+    locationValues.some((value) => Boolean(value) && geoTokenMatch(hint, value)),
   );
   return {
     factor: 'geography',
@@ -400,11 +410,17 @@ export function reverseResolutionDecision(
   if (decision.status !== 'applied') {
     throw new Error(`Resolution decision ${decision.id} is not applied`);
   }
+  if (!input.reversedBy.trim()) {
+    throw new Error('reversedBy is required to reverse a resolution decision');
+  }
+  if (!input.reason.trim()) {
+    throw new Error('reason is required to reverse a resolution decision');
+  }
   return {
     ...decision,
     status: 'reversed',
     reversedAt: input.reversedAt,
-    reversedBy: input.reversedBy,
-    reverseReason: input.reason,
+    reversedBy: input.reversedBy.trim(),
+    reverseReason: input.reason.trim(),
   };
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
 from .models import (
@@ -19,6 +20,21 @@ from .normalization import name_similarity, normalize_alias, parse_address
 PROPOSE_THRESHOLD = 0.86
 REVIEW_THRESHOLD = 0.55
 AMBIGUITY_MARGIN = 0.12
+EXACT_TRUSTED_IDENTIFIER_SCORE = 0.65
+EXACT_UNTRUSTED_IDENTIFIER_SCORE = 0.1
+TRUSTED_IDENTIFIER_NAMESPACES = frozenset(
+    {
+        "wikidata",
+        "loc",
+        "viaf",
+        "nps",
+        "nrhp",
+        "nces",
+        "ushmm",
+        "snac",
+        "fast",
+    }
+)
 ORGANIZATION_SUFFIXES = frozenset(
     {
         "association",
@@ -95,17 +111,29 @@ def _score_identifier(
     canonical = {
         (normalize_alias(system), normalize_alias(value))
         for system, value in entity.identifiers
+        if normalize_alias(system) and normalize_alias(value)
     }
     match = next(
         (
             system
             for system, value in candidate.identifiers
-            if (normalize_alias(system), normalize_alias(value)) in canonical
+            if normalize_alias(system)
+            and normalize_alias(value)
+            and (normalize_alias(system), normalize_alias(value)) in canonical
         ),
         None,
     )
     if match:
-        return MatchFactor("identifier", 0.1, f"exact identifier match for {match}")
+        trusted = normalize_alias(match) in TRUSTED_IDENTIFIER_NAMESPACES
+        return MatchFactor(
+            "identifier",
+            EXACT_TRUSTED_IDENTIFIER_SCORE
+            if trusted
+            else EXACT_UNTRUSTED_IDENTIFIER_SCORE,
+            f"exact identifier match on trusted namespace {match} outranks name similarity"
+            if trusted
+            else f"exact identifier match for {match}",
+        )
     rationale = (
         "no identifier match"
         if candidate.identifiers
@@ -130,26 +158,38 @@ def _score_geography(
     ]
     if not normalized_hints:
         return MatchFactor("geography", 0.05, "no geographic evidence supplied")
-    valid_jurisdictions = {
-        jurisdiction.id: jurisdiction.name
-        for jurisdiction in jurisdictions
-        if candidate.year is None
-        or _active(candidate.year, jurisdiction.valid_from, jurisdiction.valid_to)
-    }
+    valid_jurisdictions: dict[str, str] = {}
+    for jurisdiction in jurisdictions:
+        if candidate.year is not None and not _active(
+            candidate.year, jurisdiction.valid_from, jurisdiction.valid_to
+        ):
+            continue
+        normalized_name = normalize_alias(jurisdiction.name)
+        valid_jurisdictions[normalize_alias(jurisdiction.id)] = normalized_name
+        valid_jurisdictions[normalized_name] = normalized_name
     values: list[str] = []
     for location in entity.locations:
         if candidate.year is not None and not _active(
             candidate.year, location.valid_from, location.valid_to
         ):
             continue
-        values.append(normalize_alias(location.label))
-        values.extend(
-            normalize_alias(valid_jurisdictions[jurisdiction_id])
-            for jurisdiction_id in location.jurisdiction_ids
-            if jurisdiction_id in valid_jurisdictions
-        )
+        combined = " ".join(part for part in (location.label, *location.jurisdiction_ids) if part)
+        values.append(normalize_alias(combined))
+        for jurisdiction_id in location.jurisdiction_ids:
+            name = valid_jurisdictions.get(normalize_alias(jurisdiction_id))
+            if name:
+                values.append(name)
+    def _geo_token_match(hint: str, value: str) -> bool:
+        if hint == value:
+            return True
+        if len(hint) < 2 or len(value) < 2:
+            return False
+        padded_value = f" {value} "
+        padded_hint = f" {hint} "
+        return padded_hint in padded_value or padded_value in padded_hint
+
     matches = any(
-        hint in value or value in hint
+        _geo_token_match(hint, value)
         for hint in normalized_hints
         for value in values
         if value
@@ -209,7 +249,8 @@ def score_entity_match(
         _score_geography(candidate, entity, jurisdictions),
         _score_temporal(candidate, entity),
     )
-    confidence = round(max(0.0, min(1.0, sum(factor.score for factor in factors))), 4)
+    raw_confidence = max(0.0, min(1.0, sum(factor.score for factor in factors)))
+    confidence = math.floor(raw_confidence * 10_000 + 0.5) / 10_000
     return RankedEntityMatch(entity.id, confidence, factors)
 
 
@@ -299,10 +340,14 @@ def reverse_resolution_decision(
 ) -> ResolutionDecision:
     if decision.status != "applied":
         raise ValueError(f"Resolution decision {decision.id} is not applied")
+    if not reversed_by.strip():
+        raise ValueError("reversed_by is required to reverse a resolution decision")
+    if not reason.strip():
+        raise ValueError("reason is required to reverse a resolution decision")
     return replace(
         decision,
         status="reversed",
         reversed_at=reversed_at,
-        reversed_by=reversed_by,
-        reverse_reason=reason,
+        reversed_by=reversed_by.strip(),
+        reverse_reason=reason.strip(),
     )

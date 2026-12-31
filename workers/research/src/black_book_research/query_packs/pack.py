@@ -57,7 +57,7 @@ def compute_query_pack_content_hash(
     }
     if notes:
         payload["notes"] = notes.strip()
-    canonical = json.dumps(payload, separators=(",", ":"))
+    canonical = json.dumps(payload, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 

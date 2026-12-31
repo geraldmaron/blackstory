@@ -10,6 +10,7 @@ from .engine import (
     CONFIDENCE_COMPONENT_VERSION,
     CONFIDENCE_ENGINE_VERSION,
     confidence_input_fingerprints,
+    enforce_crowdsourced_cannot_publish_alone,
     evaluate_public_language,
     recalculate_confidence,
 )
@@ -33,6 +34,7 @@ __all__ = [
     "ConfidenceResult",
     "PublicLanguageEvaluation",
     "confidence_input_fingerprints",
+    "enforce_crowdsourced_cannot_publish_alone",
     "evaluate_public_language",
     "export_confidence_calibration_dataset",
     "recalculate_confidence",

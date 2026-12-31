@@ -56,8 +56,8 @@ function levenshtein(left: string, right: string): number {
 export function nameSimilarity(left: string, right: string): number {
   const normalizedLeft = normalizeAlias(left);
   const normalizedRight = normalizeAlias(right);
+  if (!normalizedLeft || !normalizedRight) return 0;
   const length = Math.max(normalizedLeft.length, normalizedRight.length);
-  if (length === 0) return 1;
   return Math.max(0, 1 - levenshtein(normalizedLeft, normalizedRight) / length);
 }
 

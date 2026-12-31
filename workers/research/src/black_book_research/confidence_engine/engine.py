@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+from dataclasses import replace
 from typing import Any
 
 from black_book_constitution import (
@@ -71,8 +73,13 @@ CRIMINAL_PROCEDURAL_STRENGTH = {
 }
 
 
+CROWDSOURCED_CLAIM_SOURCE_TIERS: frozenset[str] = frozenset(
+    {"community_oral", "self_published", "news_reportage"}
+)
+
+
 def _round4(value: float) -> float:
-    return round(value + 0.0, 4)
+    return math.floor(value * 10_000 + 0.5) / 10_000
 
 
 def _clamp(value: float) -> float:
@@ -84,9 +91,21 @@ def _assert_unit_interval(value: float, name: str) -> None:
         raise ValueError(f"{name} must be between 0 and 1")
 
 
+def _normalize_json_numbers(value: object) -> object:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {k: _normalize_json_numbers(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_normalize_json_numbers(item) for item in value]
+    return value
+
+
 def _fingerprint(value: object) -> str:
     encoded = json.dumps(
-        value,
+        _normalize_json_numbers(value),
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -127,7 +146,6 @@ def confidence_input_fingerprints(
             "role": item.role,
             "lineageRootId": item.lineage_root_id,
             "credible": item.credible,
-            "sourceClassification": item.source_classification,
             "directness": item.directness,
             "temporalProximity": item.temporal_proximity,
             "geographicPrecision": item.geographic_precision,
@@ -136,6 +154,12 @@ def confidence_input_fingerprints(
             **(
                 {"assertedValue": item.asserted_value}
                 if item.asserted_value is not None
+                else {}
+            ),
+            **({"bridgeSource": True} if item.bridge_source else {}),
+            **(
+                {"unassessedDimensions": sorted(item.unassessed_dimensions)}
+                if item.unassessed_dimensions
                 else {}
             ),
         }
@@ -196,15 +220,14 @@ def _unique_lineages(
     for item in _ordered(evidence):
         if item.role != role or not item.credible:
             continue
-        key = (
-            item.lineage_root_id
-            if block_syndicated
-            else f"{item.lineage_root_id}::{item.evidence_id}"
-        )
+        root = item.lineage_root_id.strip().lower()
+        if not root:
+            continue
+        key = root if block_syndicated else f"{root}::{item.evidence_id.strip().lower()}"
         current = by_root.get(key)
         if current is None or _quality(item) > _quality(current):
             by_root[key] = item
-    return tuple(sorted(by_root.values(), key=lambda item: item.lineage_root_id))
+    return tuple(sorted(by_root.values(), key=lambda item: item.lineage_root_id.strip().lower()))
 
 
 def _mean(values: tuple[float, ...]) -> float:
@@ -222,6 +245,9 @@ def recalculate_confidence(
     """Recalculate a score and record which audited input classes changed."""
     if claim_class not in {"standard", "high_impact"}:
         raise ValueError(f"Unknown claim class: {claim_class}")
+    claim_targets = {(item.claim_id, item.claim_version_id) for item in evidence}
+    if len(claim_targets) > 1:
+        raise ValueError("All evidence items must target the same claim_id and claim_version_id")
     for item in evidence:
         for name in (
             "directness",
@@ -242,6 +268,14 @@ def recalculate_confidence(
     contradicting = _unique_lineages(
         evidence, "contradicting", block_syndicated=block_syndicated
     )
+    corroborating = tuple(item for item in supporting if not item.bridge_source)
+    scored = corroborating if corroborating else supporting
+    temporal_assessed = tuple(
+        item for item in scored if "temporalProximity" not in item.unassessed_dimensions
+    )
+    extraction_assessed = tuple(
+        item for item in scored if "extractionQuality" not in item.unassessed_dimensions
+    )
     components = ConfidenceComponents(
         source_authority=_round4(
             _mean(
@@ -249,36 +283,47 @@ def recalculate_confidence(
                     SOURCE_AUTHORITY.get(
                         item.source_classification, SOURCE_AUTHORITY["unknown"]
                     )
-                    for item in supporting
+                    for item in scored
                 )
             )
         ),
-        directness=_round4(_mean(tuple(item.directness for item in supporting))),
-        lineage_independence=_round4(_lineage_independence(len(supporting))),
+        directness=_round4(_mean(tuple(item.directness for item in scored))),
+        lineage_independence=_round4(_lineage_independence(len(corroborating))),
         temporal_proximity=_round4(
-            _mean(tuple(item.temporal_proximity for item in supporting))
+            _mean(tuple(item.temporal_proximity for item in temporal_assessed))
         ),
         geographic_precision=_round4(
-            _mean(tuple(item.geographic_precision for item in supporting))
+            _mean(tuple(item.geographic_precision for item in scored))
         ),
         entity_match_quality=_round4(
-            _mean(tuple(item.entity_match_quality for item in supporting))
+            _mean(tuple(item.entity_match_quality for item in scored))
         ),
         extraction_quality=_round4(
-            _mean(tuple(item.extraction_quality for item in supporting))
+            _mean(tuple(item.extraction_quality for item in extraction_assessed))
         ),
         contradiction_penalty=_round4(min(0.45, len(contradicting) * 0.12)),
     )
-    weighted = (
+    included_weight = (
+        COMPONENT_WEIGHTS["sourceAuthority"]
+        + COMPONENT_WEIGHTS["directness"]
+        + COMPONENT_WEIGHTS["lineageIndependence"]
+        + COMPONENT_WEIGHTS["geographicPrecision"]
+        + COMPONENT_WEIGHTS["entityMatchQuality"]
+    )
+    weighted_sum = (
         components.source_authority * COMPONENT_WEIGHTS["sourceAuthority"]
         + components.directness * COMPONENT_WEIGHTS["directness"]
-        + components.lineage_independence
-        * COMPONENT_WEIGHTS["lineageIndependence"]
-        + components.temporal_proximity * COMPONENT_WEIGHTS["temporalProximity"]
+        + components.lineage_independence * COMPONENT_WEIGHTS["lineageIndependence"]
         + components.geographic_precision * COMPONENT_WEIGHTS["geographicPrecision"]
         + components.entity_match_quality * COMPONENT_WEIGHTS["entityMatchQuality"]
-        + components.extraction_quality * COMPONENT_WEIGHTS["extractionQuality"]
     )
+    if temporal_assessed:
+        included_weight += COMPONENT_WEIGHTS["temporalProximity"]
+        weighted_sum += components.temporal_proximity * COMPONENT_WEIGHTS["temporalProximity"]
+    if extraction_assessed:
+        included_weight += COMPONENT_WEIGHTS["extractionQuality"]
+        weighted_sum += components.extraction_quality * COMPONENT_WEIGHTS["extractionQuality"]
+    weighted = weighted_sum / included_weight if included_weight > 0 else 0.0
     score = _round4(_clamp(weighted - components.contradiction_penalty))
     threshold = evaluate_claim_confidence(score, claim_class, document)
     fingerprints = confidence_input_fingerprints(evidence, document)
@@ -296,12 +341,12 @@ def recalculate_confidence(
         score=score,
         components=components,
         policy_version=str(threshold["policyVersion"]),
-        independent_lineage_count=len(supporting),
+        independent_lineage_count=len(corroborating),
         supporting_evidence_count=sum(item.role == "supporting" for item in evidence),
         contradicting_evidence_count=sum(
             item.role == "contradicting" for item in evidence
         ),
-        contributing_evidence_ids=tuple(item.evidence_id for item in supporting),
+        contributing_evidence_ids=tuple(item.evidence_id for item in scored),
         calculated_at=calculated_at,
         passes_publish_threshold=bool(threshold["passesPublishThreshold"]),
         threshold=float(threshold["threshold"]),
@@ -340,11 +385,16 @@ def evaluate_public_language(
     evidence_strength = CRIMINAL_PROCEDURAL_STRENGTH.get(
         evidence_procedural_status
     )
+    distinct_stage_pair = {requested_procedural_status, evidence_procedural_status} == {
+        "indicted",
+        "arraigned",
+    }
     status_supported = (
         requested_procedural_status == evidence_procedural_status
         or requested_procedural_status == "unknown_procedural"
         or (
-            requested_strength is not None
+            not distinct_stage_pair
+            and requested_strength is not None
             and evidence_strength is not None
             and requested_strength <= evidence_strength
         )
@@ -366,3 +416,15 @@ def evaluate_public_language(
         violations=violations,
         policy_version=str(evaluated["policyVersion"]),
     )
+
+
+def enforce_crowdsourced_cannot_publish_alone(
+    result: ConfidenceResult,
+    supporting_classifications: tuple[str, ...],
+) -> ConfidenceResult:
+    """Mirror TS hard override: purely crowdsourced evidence cannot pass publish threshold alone."""
+    if supporting_classifications and all(
+        c in CROWDSOURCED_CLAIM_SOURCE_TIERS for c in supporting_classifications
+    ):
+        return replace(result, passes_publish_threshold=False)
+    return result

@@ -14,7 +14,7 @@ def normalize_alias(value: str) -> str:
     normalized = (
         without_marks.lower().replace("&", " and ").replace("’", "").replace("'", "")
     )
-    return " ".join(re.sub(r"[^\w]+", " ", normalized, flags=re.UNICODE).split())
+    return " ".join(re.sub(r"[^\w]+|_", " ", normalized, flags=re.UNICODE).split())
 
 
 def _levenshtein(left: str, right: str) -> int:
@@ -36,12 +36,10 @@ def _levenshtein(left: str, right: str) -> int:
 def name_similarity(left: str, right: str) -> float:
     normalized_left = normalize_alias(left)
     normalized_right = normalize_alias(right)
+    if not normalized_left or not normalized_right:
+        return 0.0
     length = max(len(normalized_left), len(normalized_right))
-    return (
-        1.0
-        if length == 0
-        else max(0.0, 1 - _levenshtein(normalized_left, normalized_right) / length)
-    )
+    return max(0.0, 1 - _levenshtein(normalized_left, normalized_right) / length)
 
 
 def parse_address(raw: str) -> dict[str, str]:

@@ -45,9 +45,9 @@ def assert_adapter_candidate_valid(
         )
     if candidate.canonical_url is not None:
         parsed = urlparse(candidate.canonical_url)
-        if not parsed.scheme or not parsed.netloc:
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             raise ValueError(
-                f"Candidate canonical_url is not a valid URL: {candidate.canonical_url}"
+                f"Candidate canonical_url is not a valid HTTP(S) URL: {candidate.canonical_url}"
             )
 
 

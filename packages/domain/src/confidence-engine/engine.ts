@@ -84,6 +84,10 @@ const CRIMINAL_PROCEDURAL_STRENGTH: Readonly<Record<string, number>> = {
   convicted: 4,
 };
 
+function compareCodepoints(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(canonicalize);
@@ -91,7 +95,7 @@ function canonicalize(value: unknown): unknown {
   if (value !== null && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>)
-        .sort(([left], [right]) => left.localeCompare(right))
+        .sort(([left], [right]) => compareCodepoints(left, right))
         .map(([key, child]) => [key, canonicalize(child)]),
     );
   }
@@ -107,9 +111,9 @@ function fingerprint(value: unknown): string {
 function sortedLinks(links: readonly ClaimEvidenceLink[]): ClaimEvidenceLink[] {
   return [...links].sort(
     (left, right) =>
-      left.lineageRootId.localeCompare(right.lineageRootId) ||
-      left.evidenceId.localeCompare(right.evidenceId) ||
-      left.id.localeCompare(right.id),
+      compareCodepoints(left.lineageRootId, right.lineageRootId) ||
+      compareCodepoints(left.evidenceId, right.evidenceId) ||
+      compareCodepoints(left.id, right.id),
   );
 }
 
@@ -143,6 +147,8 @@ export function confidenceInputFingerprints(
           entityMatchQuality,
           extractionQuality,
           assertedValue,
+          bridgeSource,
+          unassessedDimensions,
         }) => ({
           id,
           claimId,
@@ -157,6 +163,10 @@ export function confidenceInputFingerprints(
           entityMatchQuality,
           extractionQuality,
           ...(assertedValue !== undefined ? { assertedValue } : {}),
+          ...(bridgeSource === true ? { bridgeSource: true } : {}),
+          ...(unassessedDimensions && unassessedDimensions.length > 0
+            ? { unassessedDimensions: [...unassessedDimensions].sort(compareCodepoints) }
+            : {}),
         }),
       ),
     ),
@@ -185,6 +195,12 @@ function changedInputs(
 
 function isProceduralStatusSupported(requested: string, evidence: string): boolean {
   if (requested === evidence || requested === 'unknown_procedural') return true;
+  if (
+    (requested === 'indicted' && evidence === 'arraigned') ||
+    (requested === 'arraigned' && evidence === 'indicted')
+  ) {
+    return false;
+  }
   const requestedStrength = CRIMINAL_PROCEDURAL_STRENGTH[requested];
   const evidenceStrength = CRIMINAL_PROCEDURAL_STRENGTH[evidence];
   return (

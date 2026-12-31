@@ -26,6 +26,8 @@ class ConfidenceEvidence:
     entity_match_quality: float
     extraction_quality: float
     asserted_value: str | None = None
+    bridge_source: bool = False
+    unassessed_dimensions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

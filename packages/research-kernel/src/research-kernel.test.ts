@@ -330,3 +330,29 @@ test('validateExecutionPlan admits benchmarked modes only when explicitly listed
   const validated = validateExecutionPlan(plan, { admittedModes: new Set(['paid-research']) });
   assert.equal(validated.run.mode, 'paid-research');
 });
+
+test('isHostAllowedByProfile enforces http/https and rejects case/whitespace-equivalent self-approval', () => {
+  const loaded = loadResearchProfile('black-history');
+  assert.equal(isHostAllowedByProfile('file://www.loc.gov/etc/passwd', loaded), false);
+  assert.equal(isHostAllowedByProfile('javascript://www.loc.gov/%0aalert(1)', loaded), false);
+  assert.equal(isHostAllowedByProfile('https://www.loc.gov/item/1', loaded), true);
+
+  assert.throws(
+    () =>
+      assertIndependentApproval({
+        schemaVersion: '1.0.0',
+        id: 'rev-case',
+        artifactId: 'art-1',
+        decision: 'approve',
+        reviewerActorId: '  Operator-1 ',
+        reviewerModelFamily: 'qwen',
+        producerActorId: 'operator-1',
+        producerModelFamily: 'kimi',
+        findings: [],
+        decidedAt: '2026-07-21T00:00:00.000Z',
+        reviewMode: 'independent_review',
+        independenceBasis: 'Separate pass',
+      }),
+    /different actors/,
+  );
+});

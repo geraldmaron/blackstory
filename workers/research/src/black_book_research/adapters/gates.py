@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from .types import RUNNABLE_REGISTRY_STATES, SourceKillSwitchState, SourceRegistryEntry
 
 
@@ -26,7 +28,7 @@ def can_adapter_run(
 ) -> bool:
     if entry.registry_state not in RUNNABLE_REGISTRY_STATES:
         return False
-    if not entry.approved_at or not entry.approved_by:
+    if not (entry.approved_at or "").strip() or not (entry.approved_by or "").strip():
         return False
     return not _kill_switch_blocks(entry, kill_switch)
 
@@ -38,7 +40,7 @@ def assert_adapter_may_run(
         raise ValueError(
             f'Source adapter "{entry.contract.adapter_id}" cannot run in registry state "{entry.registry_state}"'
         )
-    if not entry.approved_at or not entry.approved_by:
+    if not (entry.approved_at or "").strip() or not (entry.approved_by or "").strip():
         raise ValueError(
             f'Source adapter "{entry.contract.adapter_id}" has no approved source policy'
         )
@@ -55,9 +57,9 @@ def is_canary_mode(entry: SourceRegistryEntry) -> bool:
 def select_canary_record_indices(total_records: int, sample_fraction: float) -> tuple[int, ...]:
     if total_records <= 0:
         return ()
-    if sample_fraction <= 0 or sample_fraction > 1:
+    if not math.isfinite(sample_fraction) or sample_fraction <= 0 or sample_fraction > 1:
         raise ValueError("canary sample_fraction must be in (0, 1]")
-    target = max(1, int(total_records * sample_fraction + 0.999999))
+    target = max(1, math.ceil(total_records * sample_fraction))
     step = total_records / target
     indices = {min(total_records - 1, int(i * step)) for i in range(target)}
     return tuple(sorted(indices))

@@ -207,3 +207,18 @@ def test_python_content_hash_matches_typescript_fixture() -> None:
         notes=pack.notes,
     )
     assert recomputed == pack.version.content_hash
+
+
+def test_infinite_term_weight_rejected() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        build_query_pack(
+            BuildQueryPackInput(
+                id="qp-inf",
+                display_name="Inf weight",
+                entity_kind="person",
+                theme="civil_rights",
+                semver="1.0.0",
+                created_at=FIXED_NOW,
+                terms=(QueryTerm(text="activist", term_class="positive", weight=float("inf")),),
+            )
+        )

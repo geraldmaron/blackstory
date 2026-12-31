@@ -185,3 +185,72 @@ def test_calibration_export_is_stable_and_versioned() -> None:
     assert [row["claimId"] for row in rows] == ["claim_a", "claim_b"]
     assert rows[0]["engineVersion"] == "confidence-engine.v1"
     assert rows[0]["inputFingerprints"]["evidence"].startswith("sha256:")
+
+
+def test_blank_lineage_cannot_inflate_independence_and_mixed_claims_rejected() -> None:
+    import pytest
+
+    result = _score(
+        (
+            _evidence("blank_1", ""),
+            _evidence("blank_2", "   "),
+            _evidence("valid_1", "Root_A"),
+            _evidence("valid_2", " root_a "),
+        )
+    )
+    assert result.independent_lineage_count == 1
+
+    with pytest.raises(ValueError, match="same claim_id"):
+        _score((_evidence("a", "root_a", claim_id="c1"), _evidence("b", "root_b", claim_id="c2")))
+
+
+def test_indicted_and_arraigned_are_not_mutually_substitutable() -> None:
+    denied = evaluate_public_language(
+        text="The person was arraigned.",
+        requested_procedural_status="arraigned",
+        evidence_procedural_status="indicted",
+    )
+    assert denied.allowed is False
+    assert "procedural_status_exceeds_evidence" in denied.violations
+
+    denied_reverse = evaluate_public_language(
+        text="The person was indicted.",
+        requested_procedural_status="indicted",
+        evidence_procedural_status="arraigned",
+    )
+    assert denied_reverse.allowed is False
+
+
+def test_bridge_exclusion_unassessed_renormalization_and_crowdsourced_cap() -> None:
+    from black_book_research.confidence_engine import enforce_crowdsourced_cannot_publish_alone
+
+    real = _evidence("gov", "root_gov", source_classification="government_record")
+    wiki = _evidence("wiki", "root_wiki", source_classification="unknown", bridge_source=True)
+    with_bridge = _score((real, wiki))
+    without_bridge = _score((real,))
+    assert with_bridge.independent_lineage_count == 1
+    assert with_bridge.score == without_bridge.score
+
+    unassessed = _score(
+        (
+            _evidence(
+                "gov_u",
+                "root_gov",
+                temporal_proximity=0.0,
+                unassessed_dimensions=("temporalProximity",),
+            ),
+        )
+    )
+    assert unassessed.components.temporal_proximity == 0.0
+    assert unassessed.score > _score((_evidence("gov_0", "root_gov", temporal_proximity=0.0),)).score
+
+    crowdsourced = _score(
+        (
+            _evidence("oral_1", "root_1", source_classification="community_oral"),
+            _evidence("oral_2", "root_2", source_classification="news_reportage"),
+        )
+    )
+    capped = enforce_crowdsourced_cannot_publish_alone(
+        crowdsourced, ("community_oral", "news_reportage")
+    )
+    assert capped.passes_publish_threshold is False

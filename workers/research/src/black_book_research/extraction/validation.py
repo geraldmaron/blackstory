@@ -49,6 +49,10 @@ def decide_claim_extraction(
 ) -> ExtractionDecision:
     reasons: list[str] = []
     stored = list(uncertainties)
+    if not claim_text.strip():
+        detail = "Claim text must be non-empty"
+        reasons.append(detail)
+        stored.append(ExtractionUncertainty("atomicity", detail, "validator"))
     if atomicity.assertion_count != 1 or not atomicity.independently_supportable:
         detail = "A claim must contain one independently supportable assertion"
         reasons.append(detail)

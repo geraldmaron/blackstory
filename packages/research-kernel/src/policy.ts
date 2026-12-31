@@ -86,7 +86,9 @@ export function evaluateStopping(input: StopEvaluationInput): StopEvaluation {
 }
 
 export function assertIndependentApproval(decision: ReviewDecision): void {
-  if (decision.reviewerActorId === decision.producerActorId) {
+  const reviewer = decision.reviewerActorId.trim().toLowerCase();
+  const producer = decision.producerActorId.trim().toLowerCase();
+  if (!reviewer || !producer || reviewer === producer) {
     throw new Error('Producer and reviewer must be different actors');
   }
   if (decision.reviewMode !== 'independent_review' || !decision.independenceBasis?.trim()) {

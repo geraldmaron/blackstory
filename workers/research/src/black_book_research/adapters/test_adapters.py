@@ -188,3 +188,41 @@ def test_stamp_candidate_provenance() -> None:
     )
     assert candidate.provenance.source_id == "src_nara"
     assert candidate.provenance.parser_version == "parser-1.2.0"
+
+
+def test_nan_and_non_http_urls_fail_closed() -> None:
+    from .candidates import assert_adapter_candidate_valid
+    from .gates import select_canary_record_indices
+
+    with pytest.raises(ValueError, match="sample_fraction"):
+        select_canary_record_indices(10, float("nan"))
+
+    health = evaluate_run_health(
+        expected_count=10,
+        actual_count=10,
+        expected_schema_version=ADAPTER_CANDIDATE_SCHEMA_VERSION,
+        observed_schema_version=ADAPTER_CANDIDATE_SCHEMA_VERSION,
+        null_field_rate=float("nan"),
+        max_null_field_rate=0.2,
+    )
+    assert health.outcome == "quarantined"
+    assert "null_field_spike" in health.issues
+
+    entry = _approved_entry()
+    with pytest.raises(ValueError, match="HTTP"):
+        stamp_candidate_provenance(
+            entry,
+            run_id="run_bad_url",
+            captured_at=FIXED_NOW,
+            stable_identifier="naid-bad",
+            canonical_url="file:///etc/passwd",
+        )
+    # Smoke-check assert_adapter_candidate_valid directly on non-HTTP scheme.
+    good = stamp_candidate_provenance(
+        entry,
+        run_id="run_ok",
+        captured_at=FIXED_NOW,
+        stable_identifier="naid-ok",
+        canonical_url="https://catalog.archives.gov/id/1",
+    )
+    assert_adapter_candidate_valid(good)

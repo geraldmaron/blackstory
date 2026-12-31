@@ -36,12 +36,14 @@ export function loadResearchProfile(idOrPath: string): ResearchProfile {
 export function isHostAllowedByProfile(url: string, profile: ResearchProfile): boolean {
   const policy = profile.standingCaptureHosts;
   if (!policy) return false;
-  let host: string;
+  let parsed: URL;
   try {
-    host = new URL(url).hostname.toLowerCase();
+    parsed = new URL(url);
   } catch {
     return false;
   }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+  const host = parsed.hostname.toLowerCase();
   const matches = (domain: string): boolean => {
     const normalized = domain.toLowerCase().replace(/^\./u, '');
     return host === normalized || host.endsWith(`.${normalized}`);

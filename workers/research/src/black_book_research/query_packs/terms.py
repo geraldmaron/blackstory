@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from .types import PublicSafeTerm, QueryTerm, TermClass
 
 TERM_CLASSES: frozenset[TermClass] = frozenset(
@@ -24,7 +26,7 @@ def assert_query_term_valid(term: QueryTerm) -> None:
         raise ValueError(f"Unknown term class: {term.term_class}")
     if term.term_class == "source_specific" and not (term.source_id or "").strip():
         raise ValueError("source_specific terms require source_id")
-    if term.weight is not None and (term.weight < 0 or term.weight != term.weight):
+    if term.weight is not None and (not math.isfinite(term.weight) or term.weight < 0):
         raise ValueError("Query term weight must be a non-negative finite number")
 
 

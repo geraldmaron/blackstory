@@ -160,3 +160,96 @@ def test_resolution_decisions_are_reversible() -> None:
     assert reversed_decision.status == "reversed"
     assert reversed_decision.selected_entity_id == "school-1"
     assert reversed_decision.reverse_reason == "new contradictory evidence"
+
+
+def test_empty_names_empty_identifiers_and_short_geo_substrings_do_not_match() -> None:
+    import pytest
+    from .normalization import name_similarity
+
+    assert name_similarity("", "---") == 0.0
+    assert name_similarity("   ", "Bethel") == 0.0
+
+    blank_id_entity = EntityProfile(
+        id="blank-a",
+        kind="person",
+        display_name="Jordan Smith",
+        identifiers=(("wikidata", ""),),
+        locations=(
+            LocationEvidence(
+                role="current",
+                label="Atlanta, Georgia",
+                jurisdiction_ids=(),
+            ),
+        ),
+    )
+    homonym_candidate = ResolutionCandidate(
+        id="cand-blank",
+        name="Jordan Smith",
+        kind="person",
+        identifiers=(("wikidata", "   "),),
+        geographic_hints=("al",),
+        source_reference_ids=("src:1",),
+    )
+    result = resolve_entity_candidate(homonym_candidate, (blank_id_entity,))
+    factors = {factor.factor: factor.score for factor in result.ranked_matches[0].factors}
+    assert factors["identifier"] == 0.0
+    assert factors["geography"] < 0
+    assert result.outcome != "proposed_match"
+
+    ga_entity = EntityProfile(
+        id="blank-ga",
+        kind="person",
+        display_name="Jordan Smith",
+        locations=(LocationEvidence(role="current", label="Atlanta, GA", jurisdiction_ids=()),),
+    )
+    state_code_candidate = ResolutionCandidate(
+        id="cand-state",
+        name="Jordan Smith",
+        kind="person",
+        geographic_hints=("GA",),
+        source_reference_ids=("src:2",),
+    )
+    state_result = resolve_entity_candidate(state_code_candidate, (ga_entity,))
+    state_factors = {
+        factor.factor: factor.score for factor in state_result.ranked_matches[0].factors
+    }
+    assert state_factors["geography"] > 0
+
+    assert normalize_alias("Bethel_AME_Church") == "bethel ame church"
+    wikidata_entity = EntityProfile(
+        id="wd-1",
+        kind="person",
+        display_name="Different Name",
+        identifiers=(("wikidata", "Q42"),),
+    )
+    wd_result = resolve_entity_candidate(
+        ResolutionCandidate(
+            id="cand-wd",
+            name="Other Spelling",
+            kind="person",
+            identifiers=(("wikidata", "Q42"),),
+            source_reference_ids=("src:wd",),
+        ),
+        (wikidata_entity,),
+    )
+    wd_factors = {factor.factor: factor.score for factor in wd_result.ranked_matches[0].factors}
+    assert wd_factors["identifier"] == 0.65
+
+    applied = apply_resolution_decision(
+        ResolutionDecision(
+            id="decision-blank",
+            candidate_id="cand-blank",
+            selected_entity_id="blank-a",
+            status="proposed",
+            confidence=0.6,
+            rationale=("manual",),
+            decided_by="r1",
+            decided_at=NOW,
+            source_reference_ids=("src:1",),
+        ),
+        NOW,
+    )
+    with pytest.raises(ValueError, match="reversed_by"):
+        reverse_resolution_decision(applied, reversed_at=NOW, reversed_by="  ", reason="fix")
+    with pytest.raises(ValueError, match="reason"):
+        reverse_resolution_decision(applied, reversed_at=NOW, reversed_by="r2", reason="   ")

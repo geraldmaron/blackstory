@@ -24,5 +24,5 @@ def should_continue_campaign(
     max_quarantined: int,
 ) -> bool:
     if not continue_on_quarantine:
-        return quarantined_count <= max_quarantined
+        return False
     return quarantined_count < max_quarantined

@@ -160,11 +160,13 @@ export function uniqueLineageAggregates(
   const byRoot = new Map<string, LineageAggregate>();
 
   for (const link of eligible) {
+    const normalizedRoot = link.lineageRootId.trim().toLowerCase();
+    if (!normalizedRoot) continue;
     const root = options.blockSyndicatedCopiesAsIndependent
-      ? link.lineageRootId
-      : `${link.lineageRootId}::${link.evidenceId}`;
+      ? normalizedRoot
+      : `${normalizedRoot}::${link.evidenceId.trim().toLowerCase()}`;
     const candidate: LineageAggregate = {
-      lineageRootId: link.lineageRootId,
+      lineageRootId: normalizedRoot,
       evidenceId: link.evidenceId,
       bridge: link.bridgeSource === true,
       sourceAuthority: sourceAuthorityForClassification(link.sourceClassification),
@@ -182,7 +184,9 @@ export function uniqueLineageAggregates(
     }
   }
 
-  return [...byRoot.values()].sort((a, b) => a.lineageRootId.localeCompare(b.lineageRootId));
+  return [...byRoot.values()].sort((a, b) =>
+    a.lineageRootId < b.lineageRootId ? -1 : a.lineageRootId > b.lineageRootId ? 1 : 0,
+  );
 }
 
 function mean(values: readonly number[]): number {

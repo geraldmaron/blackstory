@@ -116,7 +116,7 @@ export function shouldContinueCampaign(
   maxQuarantined: number,
 ): boolean {
   if (!continueOnQuarantine) {
-    return quarantinedCount <= maxQuarantined;
+    return false;
   }
   return quarantinedCount < maxQuarantined;
 }

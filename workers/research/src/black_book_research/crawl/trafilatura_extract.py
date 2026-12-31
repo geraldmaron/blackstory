@@ -17,8 +17,11 @@ from __future__ import annotations
 
 import json
 import sys
+from urllib.parse import urlparse
 
 import trafilatura
+
+MAX_INPUT_BYTES = 10 * 1024 * 1024
 
 
 def extract_page(html: str, url: str | None = None) -> dict[str, str | None]:
@@ -40,11 +43,22 @@ def extract_page(html: str, url: str | None = None) -> dict[str, str | None]:
 
 
 def main() -> None:
-    raw = sys.stdin.read()
+    raw_bytes = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
+    if len(raw_bytes) > MAX_INPUT_BYTES:
+        json.dump({"error": f"input exceeds maximum size ({MAX_INPUT_BYTES} bytes)"}, sys.stdout)
+        sys.exit(1)
+    try:
+        raw = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as error:
+        json.dump({"error": f"invalid UTF-8 input: {error}"}, sys.stdout)
+        sys.exit(1)
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as error:
         json.dump({"error": f"invalid JSON input: {error}"}, sys.stdout)
+        sys.exit(1)
+    if not isinstance(payload, dict):
+        json.dump({"error": "payload must be a JSON object"}, sys.stdout)
         sys.exit(1)
 
     html = payload.get("html")
@@ -52,7 +66,17 @@ def main() -> None:
         json.dump({"error": "payload.html must be a non-empty string"}, sys.stdout)
         sys.exit(1)
 
-    result = extract_page(html, payload.get("url"))
+    url = payload.get("url")
+    if url is not None:
+        if not isinstance(url, str):
+            json.dump({"error": "payload.url must be a string"}, sys.stdout)
+            sys.exit(1)
+        parsed = urlparse(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            json.dump({"error": "payload.url must be an http(s) URL"}, sys.stdout)
+            sys.exit(1)
+
+    result = extract_page(html, url)
     json.dump(result, sys.stdout)
 
 

@@ -280,3 +280,69 @@ def test_ingest_api_candidate_with_fixture_pack_if_present() -> None:
     candidate = ingest_api_candidate(_sample_record(), pack, candidate_id="disc_test")
     assert candidate.schema_version == "discovery-candidate.v1"
     assert candidate.signals.strength in {"strong", "medium", "weak"}
+
+
+def test_should_continue_campaign_stops_immediately_when_continue_disabled() -> None:
+    from .quarantine import should_continue_campaign
+
+    assert (
+        should_continue_campaign(
+            continue_on_quarantine=False,
+            quarantined_count=1,
+            max_quarantined=10,
+        )
+        is False
+    )
+    assert (
+        should_continue_campaign(
+            continue_on_quarantine=True,
+            quarantined_count=9,
+            max_quarantined=10,
+        )
+        is True
+    )
+    assert (
+        should_continue_campaign(
+            continue_on_quarantine=True,
+            quarantined_count=10,
+            max_quarantined=10,
+        )
+        is False
+    )
+
+
+def test_merge_duplicate_identities_refuses_distinct_candidates() -> None:
+    left = build_candidate_identity(_sample_record(run_id="run_a"))
+    distinct = _sample_record(run_id="run_b")
+    distinct = type(distinct)(
+        stable_identifier="naid-different",
+        provenance=distinct.provenance,
+        title=distinct.title,
+        canonical_url=distinct.canonical_url,
+        classification=distinct.classification,
+        payload=distinct.payload,
+    )
+    right = build_candidate_identity(distinct)
+    with pytest.raises(ValueError, match="distinct candidate identities"):
+        merge_duplicate_identities(left, right)
+
+
+def test_campaign_enforces_max_candidates_budget() -> None:
+    pack = _sample_pack()
+    record = _sample_record()
+    with pytest.raises(ValueError, match="at least 1"):
+        run_discovery_campaign(
+            config=DiscoveryCampaignConfig(
+                campaign_id="camp_zero",
+                budget=DiscoveryCampaignBudget(0, 10, 5, 2),
+                boundaries=DiscoveryCampaignBoundaries(countries=("US",)),
+            ),
+            records=(record,),
+            pack=pack,
+            run_context=DiscoveryRunContext(
+                run_id="run_zero",
+                adapter_id="nara-catalog-v1",
+                started_at=FIXED_NOW,
+            ),
+            stamped_at=FIXED_NOW,
+        )
