@@ -11,7 +11,7 @@ import { getPlainMeaning, type PlainMeaningKey } from '@repo/public-contracts/pl
 
 import { triggerSelectionHaptic } from '@/lib/haptics';
 import { Text } from './Text';
-import { MIN_TOUCH_TARGET, duration, radius, space, useThemeColors } from './tokens';
+import { MIN_TOUCH_TARGET, duration, space, useThemeColors } from './tokens';
 import { useReduceMotion } from './useReduceMotion';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -42,6 +42,8 @@ export type WhatThisMeansProps = {
   readonly learnMoreHref?: string;
   readonly learnMoreLabel?: string;
   readonly defaultOpen?: boolean;
+  /** Inline compact trigger for embedding inside section headers without occupying a full row. */
+  readonly inline?: boolean;
   readonly testID?: string;
 };
 
@@ -53,6 +55,7 @@ export function WhatThisMeans({
   learnMoreHref,
   learnMoreLabel,
   defaultOpen = false,
+  inline = false,
   testID,
 }: WhatThisMeansProps) {
   const [expanded, setExpanded] = useState(defaultOpen);
@@ -79,36 +82,31 @@ export function WhatThisMeans({
   return (
     <View
       testID={testID ?? (meaningKey ? `what-this-means-${meaningKey}` : 'what-this-means')}
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-        },
-      ]}
+      style={inline ? styles.inlineContainer : styles.container}
     >
       <Pressable
         onPress={handleToggle}
         accessibilityRole="button"
         accessibilityLabel={resolvedTrigger}
         accessibilityState={{ expanded }}
-        style={({ pressed }) => [styles.trigger, pressed && { opacity: 0.72 }]}
+        style={({ pressed }) => [
+          inline ? styles.inlineTrigger : styles.trigger,
+          pressed && { opacity: 0.65 },
+        ]}
       >
-        <View style={styles.triggerLeft}>
-          <Ionicons name="information-circle-outline" size={16} color={theme.inkMuted} />
-          <Text variant="caption" colorRole="ink" style={styles.triggerText}>
-            {resolvedTrigger}
-          </Text>
-        </View>
+        <Ionicons name="information-circle-outline" size={14} color={theme.inkMuted} />
+        <Text variant="caption" colorRole="inkMuted" style={styles.triggerText}>
+          {resolvedTrigger}
+        </Text>
         <Ionicons
           name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={16}
+          size={13}
           color={theme.inkMuted}
         />
       </Pressable>
 
       {expanded ? (
-        <View style={[styles.body, { borderTopColor: theme.border }]}>
+        <View style={[styles.body, { borderLeftColor: theme.borderControl }]}>
           {resolvedSummary ? (
             <Text variant="bodySmall" colorRole="ink">
               {resolvedSummary}
@@ -120,7 +118,7 @@ export function WhatThisMeans({
               {resolvedBullets.map((item) => (
                 <View key={item} style={styles.bulletRow}>
                   <Text variant="bodySmall" colorRole="inkMuted" style={styles.bulletDot}>
-                    •
+                    ·
                   </Text>
                   <Text variant="bodySmall" colorRole="inkMuted" style={styles.bulletText}>
                     {item}
@@ -154,32 +152,34 @@ export function WhatThisMeans({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
+    alignItems: 'flex-start',
+  },
+  inlineContainer: {
+    alignItems: 'flex-end',
   },
   trigger: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['2'],
+    paddingVertical: space['1'],
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space['2'],
+    gap: space['1'],
   },
-  triggerLeft: {
+  inlineTrigger: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingVertical: space['1'],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['2'],
-    flex: 1,
+    gap: 4,
   },
   triggerText: {
-    fontWeight: '600',
+    fontWeight: '500',
   },
   body: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['3'],
+    alignSelf: 'stretch',
+    marginTop: space['1'],
+    borderLeftWidth: 2,
+    paddingLeft: space['3'],
+    paddingVertical: space['1'],
     gap: space['2'],
   },
   bulletList: {

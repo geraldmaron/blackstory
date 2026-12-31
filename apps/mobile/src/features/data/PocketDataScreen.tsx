@@ -1929,15 +1929,15 @@ export function PocketDataScreen() {
                         : active
                           ? theme.surfaceRaised
                           : theme.surface,
-                      borderColor: active ? theme.accent : theme.borderControl,
-                      borderLeftColor: theme.accent,
+                      borderColor: active ? theme.accent : theme.border,
+                      borderTopColor: active ? theme.accent : theme.borderStrong,
                     },
                   ]}
                 >
                   <Text variant="meta" colorRole="accent">
                     {q.topic.toUpperCase()}
                   </Text>
-                  <Text variant="bodyEmphasis" numberOfLines={2}>
+                  <Text variant="bodyEmphasis" numberOfLines={3}>
                     {q.prompt}
                   </Text>
                 </Pressable>
@@ -1947,12 +1947,7 @@ export function PocketDataScreen() {
         </View>
 
         {/* Collapsible "How to read these figures" Disclosure + Snapshot Date */}
-        <View
-          style={[
-            styles.disclosureCard,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
-        >
+        <View style={styles.disclosureWrap}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={DATA_METHOD_DISCLOSURE.title}
@@ -1961,12 +1956,10 @@ export function PocketDataScreen() {
               triggerSelectionHaptic();
               setMethodDisclosureOpen((prev) => !prev);
             }}
-            style={({ pressed }) => [
-              styles.disclosureTrigger,
-              { backgroundColor: pressed ? theme.surfacePressed : 'transparent' },
-            ]}
+            style={({ pressed }) => [styles.disclosureTrigger, pressed ? { opacity: 0.65 } : null]}
             testID="pocket-data-method-toggle"
           >
+            <Ionicons name="information-circle-outline" size={15} color={theme.inkMuted} />
             <View style={styles.disclosureTriggerText}>
               <Text variant="caption" colorRole="ink" style={styles.boldText}>
                 {DATA_METHOD_DISCLOSURE.title}
@@ -1977,12 +1970,12 @@ export function PocketDataScreen() {
                 style={styles.tabular}
                 testID="pocket-data-snapshot-date"
               >
-                Snapshot as of {snapshotAsOf}
+                {` · Snapshot as of ${snapshotAsOf}`}
               </Text>
             </View>
             <Ionicons
               name={methodDisclosureOpen ? 'chevron-up' : 'chevron-down'}
-              size={16}
+              size={15}
               color={theme.inkMuted}
               accessibilityElementsHidden
             />
@@ -1990,10 +1983,7 @@ export function PocketDataScreen() {
 
           {methodDisclosureOpen ? (
             <View
-              style={[
-                styles.disclosureBody,
-                { borderTopColor: theme.border, backgroundColor: theme.surfaceSunken },
-              ]}
+              style={[styles.disclosureBody, { borderLeftColor: theme.borderControl }]}
               testID="pocket-data-method-body"
             >
               <View style={styles.disclosureItem}>
@@ -2112,12 +2102,7 @@ export function PocketDataScreen() {
                     </View>
                     <Text variant="title">{card.title}</Text>
                   </View>
-                  <View
-                    style={[
-                      styles.ratioBadge,
-                      { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-                    ]}
-                  >
+                  <View style={[styles.ratioBadge, { backgroundColor: theme.surfaceSunken }]}>
                     <Text variant="meta" colorRole="accent" style={styles.tabular}>
                       {card.badge}
                     </Text>
@@ -2229,10 +2214,10 @@ export function PocketDataScreen() {
                   <Text
                     variant="meta"
                     colorRole="inkMuted"
-                    numberOfLines={1}
-                    style={{ marginTop: space['1'] }}
+                    numberOfLines={2}
+                    style={styles.sourceLine}
                   >
-                    Source: {card.sources[0].label} · blackstory.app/data
+                    Source: {card.sources[0].label}
                   </Text>
                 ) : null}
 
@@ -2284,15 +2269,16 @@ export function PocketDataScreen() {
                         }}
                         style={styles.sourceLinkRow}
                       >
-                        <Ionicons name="shield-checkmark" size={13} color={confidence.high.fg} />
+                        <Ionicons name="document-text-outline" size={13} color={theme.accent} />
                         <Text
                           variant="meta"
-                          style={[styles.sourceLinkText, { color: confidence.high.fg }]}
+                          colorRole="accent"
+                          style={styles.sourceLinkText}
                           numberOfLines={2}
                         >
                           {src.label}
                         </Text>
-                        <Ionicons name="open-outline" size={13} color={confidence.high.fg} />
+                        <Ionicons name="open-outline" size={13} color={theme.accent} />
                       </Pressable>
                     ))}
                   </View>
@@ -2329,27 +2315,26 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: 1.1,
   },
-  disclosureCard: {
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+  disclosureWrap: {
+    gap: space['1'],
   },
   disclosureTrigger: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['2'],
+    paddingVertical: space['1'],
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: space['2'],
   },
   disclosureTriggerText: {
     flex: 1,
-    gap: 2,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
   },
   disclosureBody: {
-    padding: space['3'],
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingLeft: space['3'],
+    paddingVertical: space['1'],
+    borderLeftWidth: 2,
     gap: space['3'],
   },
   disclosureItem: {
@@ -2404,9 +2389,13 @@ const styles = StyleSheet.create({
   ratioBadge: {
     paddingHorizontal: space['2'],
     paddingVertical: space['1'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.none,
     flexShrink: 0,
+  },
+  sourceLine: {
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
+    lineHeight: 17,
   },
   heroRow: {
     paddingHorizontal: space['4'],
@@ -2711,11 +2700,11 @@ const styles = StyleSheet.create({
     paddingRight: space['2'],
   },
   questionCard: {
-    width: 236,
+    width: 248,
     padding: space['3'],
-    borderRadius: radius.sm,
+    borderRadius: radius.none,
     borderWidth: StyleSheet.hairlineWidth,
-    borderLeftWidth: 3,
+    borderTopWidth: 2,
     gap: space['1'],
   },
 });

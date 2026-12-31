@@ -1,11 +1,10 @@
 /**
- * Canonical flat-matte Evidence Grade & Source Count visual badge.
+ * Canonical flat-matte archival Evidence Grade & Source Count readout.
  *
- * Pairs a semantic shield glyph, the 3-segment canonical `RecordMeter`, and the shared
- * `evidenceLabel(tier, sourceCount)` text ("Grade A · 3 sources", "Not graded") so confidence is
- * never communicated by color alone and reads identically across Explore, Search, and Record detail.
+ * Pairs the rising 3-bar `RecordMeter` with plain `evidenceLabel(tier, sourceCount)` text
+ * ("Grade A · 3 sources", "Not graded") directly on the surface — zero bordered pill clutter,
+ * zero duplicate shield icons, and never communicated by color alone.
  */
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
 import type { ConfidenceTier } from '@repo/public-contracts/evidence';
@@ -13,7 +12,7 @@ import { evidenceLabel, evidenceMeterLabel } from '@/lib/evidence-words';
 
 import { RecordMeter } from './RecordMeter';
 import { Text } from './Text';
-import { radius, space, useConfidenceColors, useThemeColors } from './tokens';
+import { space, useThemeColors } from './tokens';
 
 export type EvidenceBadgeProps = {
   readonly tier: ConfidenceTier | string;
@@ -24,18 +23,6 @@ export type EvidenceBadgeProps = {
   readonly testID?: string;
 };
 
-function shieldIconForTier(tier: ConfidenceTier | string): keyof typeof Ionicons.glyphMap {
-  switch (tier) {
-    case 'high':
-    case 'medium':
-      return 'shield-checkmark';
-    case 'low':
-      return 'shield-outline';
-    default:
-      return 'help-circle-outline';
-  }
-}
-
 export function EvidenceBadge({
   tier,
   sourceCount,
@@ -43,21 +30,7 @@ export function EvidenceBadge({
   testID = 'evidence-badge',
 }: EvidenceBadgeProps) {
   const theme = useThemeColors();
-  const confidence = useConfidenceColors();
-
-  const palette =
-    tier === 'high'
-      ? confidence.high
-      : tier === 'medium'
-        ? confidence.medium
-        : tier === 'low'
-          ? confidence.low
-          : {
-              bg: theme.surfaceSunken,
-              border: theme.borderControl,
-              fg: theme.inkMuted,
-            };
-
+  const isGraded = tier === 'high' || tier === 'medium' || tier === 'low';
   const textLabel = evidenceLabel(tier, sourceCount);
   const spokenLabel = evidenceMeterLabel(tier, sourceCount);
 
@@ -69,23 +42,13 @@ export function EvidenceBadge({
       accessibilityElementsHidden={decorative}
       importantForAccessibility={decorative ? 'no-hide-descendants' : undefined}
       testID={testID}
-      style={[
-        styles.pill,
-        {
-          backgroundColor: palette.bg,
-          borderColor: palette.border,
-        },
-      ]}
+      style={styles.inline}
     >
-      <Ionicons
-        name={shieldIconForTier(tier)}
-        size={13}
-        color={palette.fg}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
       <RecordMeter tier={tier} decorative />
-      <Text variant="meta" style={[styles.label, { color: palette.fg }]}>
+      <Text
+        variant="caption"
+        style={[styles.label, { color: isGraded ? theme.ink : theme.inkMuted }]}
+      >
         {textLabel}
       </Text>
     </View>
@@ -93,17 +56,15 @@ export function EvidenceBadge({
 }
 
 const styles = StyleSheet.create({
-  pill: {
+  inline: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: space['1'],
-    paddingHorizontal: space['2'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: space['2'],
   },
   label: {
-    fontWeight: '600',
+    fontWeight: '500',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.1,
   },
 });

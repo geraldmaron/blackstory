@@ -541,4 +541,102 @@ describe('PocketExploreScreen', () => {
     });
     expect(queryByText('List only · No map pin')).toBeNull();
   });
+
+  it('reverses sort order when tapping the active sort pill again (A to Z <-> Z to A, Earliest <-> Latest)', async () => {
+    const { runtime } = buildRuntime(
+      makeControllableTransport({ cooperative: true }).transport,
+      fakeReleaseCache('r1'),
+    );
+    const multiSource = {
+      type: 'FeatureCollection' as const,
+      features: [
+        {
+          type: 'Feature' as const,
+          id: 'e-alpha',
+          geometry: { type: 'Point' as const, coordinates: [-76.6, 39.2] as [number, number] },
+          properties: {
+            entityId: 'e-alpha',
+            displayName: 'Alpha Hall',
+            kind: 'place',
+            precision: 'exact',
+            confidenceTier: 'low' as const,
+            evidenceCount: 1,
+            eraBuckets: ['1950s'],
+          },
+        },
+        {
+          type: 'Feature' as const,
+          id: 'e-zeta',
+          geometry: { type: 'Point' as const, coordinates: [-77.0, 38.9] as [number, number] },
+          properties: {
+            entityId: 'e-zeta',
+            displayName: 'Zeta School',
+            kind: 'school',
+            precision: 'exact',
+            confidenceTier: 'high' as const,
+            evidenceCount: 8,
+            eraBuckets: ['1870s'],
+          },
+        },
+        {
+          type: 'Feature' as const,
+          id: 'e-undated',
+          geometry: { type: 'Point' as const, coordinates: [-78.0, 37.5] as [number, number] },
+          properties: {
+            entityId: 'e-undated',
+            displayName: 'Middle Church',
+            kind: 'place',
+            precision: 'exact',
+            confidenceTier: 'medium' as const,
+            evidenceCount: 3,
+            eraBuckets: [],
+          },
+        },
+      ],
+    };
+
+    const { getByTestId, getByText } = await render(
+      <PocketExploreScreen
+        source={multiSource}
+        loadState={{ kind: 'ready' }}
+        searchRuntime={runtime}
+        onOpenEntity={jest.fn()}
+        onOpenUtility={jest.fn()}
+      />,
+      { wrapper },
+    );
+
+    const listIds = () =>
+      (getByTestId('pocket-explore-sheet-list').props.data as { entityId: string }[]).map(
+        (item) => item.entityId,
+      );
+
+    // Default: Strongest evidence
+    expect(listIds()).toEqual(['e-zeta', 'e-undated', 'e-alpha']);
+
+    // Tap active Strongest evidence again -> Least evidenced
+    await fireEvent.press(getByTestId('pocket-explore-sort-evidence'));
+    expect(getByText('Least evidenced')).toBeTruthy();
+    expect(listIds()).toEqual(['e-alpha', 'e-undated', 'e-zeta']);
+
+    // Tap A to Z -> ascending title
+    await fireEvent.press(getByTestId('pocket-explore-sort-title'));
+    expect(getByText('A to Z')).toBeTruthy();
+    expect(listIds()).toEqual(['e-alpha', 'e-undated', 'e-zeta']);
+
+    // Tap A to Z again -> Z to A
+    await fireEvent.press(getByTestId('pocket-explore-sort-title'));
+    expect(getByText('Z to A')).toBeTruthy();
+    expect(listIds()).toEqual(['e-zeta', 'e-undated', 'e-alpha']);
+
+    // Tap Earliest -> 1870s, 1950s, then undated at the end
+    await fireEvent.press(getByTestId('pocket-explore-sort-earliest'));
+    expect(getByText('Earliest')).toBeTruthy();
+    expect(listIds()).toEqual(['e-zeta', 'e-alpha', 'e-undated']);
+
+    // Tap Earliest again -> Latest (1950s, 1870s), undated STILL at the end
+    await fireEvent.press(getByTestId('pocket-explore-sort-earliest'));
+    expect(getByText('Latest')).toBeTruthy();
+    expect(listIds()).toEqual(['e-alpha', 'e-zeta', 'e-undated']);
+  });
 });

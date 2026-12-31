@@ -15,7 +15,7 @@ import {
 } from '@repo/public-contracts/evidence';
 import { evidenceMeterLabel } from '@/lib/evidence-words';
 
-import { space, useConfidenceColors, useThemeColors } from './tokens';
+import { radius, space, useConfidenceColors, useThemeColors } from './tokens';
 
 export type ResearchCoverageLevel = 'minimal' | 'partial' | 'substantial';
 
@@ -49,6 +49,7 @@ export type RecordMeterProps = RecordMeterSubject & {
 };
 
 const FILLED_BORDER_BY_TIER = { high: 'high', medium: 'medium', low: 'low' } as const;
+const BAR_HEIGHTS = [5, 8, 11] as const;
 
 export function RecordMeter({
   tier,
@@ -82,12 +83,23 @@ export function RecordMeter({
       testID={testID}
     >
       <View style={styles.bars}>
-        {Array.from({ length: EVIDENCE_METER_SEGMENTS }, (_, index) => (
-          <View
-            key={index}
-            style={[styles.segment, { backgroundColor: index < level ? filled : theme.border }]}
-          />
-        ))}
+        {Array.from({ length: EVIDENCE_METER_SEGMENTS }, (_, index) => {
+          const lit = index < level;
+          const height = BAR_HEIGHTS[index] ?? 11;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.segment,
+                {
+                  height,
+                  backgroundColor: lit ? filled : 'transparent',
+                  borderColor: lit ? filled : theme.borderControl,
+                },
+              ]}
+            />
+          );
+        })}
       </View>
     </View>
   );
@@ -100,14 +112,16 @@ const styles = StyleSheet.create({
     gap: space['1'],
   },
   bars: {
-    alignItems: 'center',
+    alignItems: 'flex-end',
     flexDirection: 'row',
     gap: 2,
+    height: 12,
   },
   segment: {
-    // 1dp, below the token scale (which starts at 8dp): this is a hairline on a 3dp bar, not a
-    // corner treatment, and it matches the web meter's own 1px.
-    height: 3,
-    width: 7,
+    // 3dp rising archival signal bars matching web `Confidence` (5/8/11px).
+    // Unlit bars remain hollow 1dp outlines in `borderControl` (>= 3:1) so level reads without color.
+    width: 3,
+    borderRadius: radius.none,
+    borderWidth: 1,
   },
 });

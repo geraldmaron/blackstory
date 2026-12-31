@@ -30,7 +30,7 @@ describe('Notice', () => {
     expect(info.getByRole('alert').props.accessibilityLiveRegion).toBe('polite');
   });
 
-  it('applies compact spacing and readable description type', async () => {
+  it('applies calm archival hairline left-accent geometry instead of a boxed alert', async () => {
     const { getByRole, getByText } = await render(
       <Notice
         compact
@@ -41,18 +41,16 @@ describe('Notice', () => {
     );
 
     const banner = getByRole('alert');
-    expect(banner.props.style).toEqual(
+    expect(flattenStyle(banner.props.style)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          paddingHorizontal: space['3'],
-          paddingVertical: space['3'],
+          borderLeftWidth: 2,
+          paddingLeft: space['3'],
+          paddingVertical: 2,
         }),
       ]),
     );
-
-    const description = getByText('Start api-public');
-    expect(flattenStyle(description.props.style)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ marginTop: space['2'] })]),
-    );
+    expect(getByText('Live data unavailable')).toBeTruthy();
+    expect(getByText('Start api-public')).toBeTruthy();
   });
 });

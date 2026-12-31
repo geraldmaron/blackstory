@@ -9,7 +9,7 @@ import { triggerSelectionHaptic } from '@/lib/haptics';
 import { Text } from './Text';
 import { CHROME_MAX_FONT_SCALE, MIN_TOUCH_TARGET, radius, space, useThemeColors } from './tokens';
 
-const SEGMENT_VISUAL_HEIGHT = 30;
+const SEGMENT_VISUAL_HEIGHT = 36;
 const SEGMENT_HIT_SLOP = Math.max(0, Math.ceil((MIN_TOUCH_TARGET - SEGMENT_VISUAL_HEIGHT) / 2));
 
 export type SegmentedOption<T extends string> = {
@@ -78,20 +78,23 @@ const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     borderWidth: 1,
-    borderRadius: radius.full,
-    padding: 2,
+    borderRadius: radius.sm,
     overflow: 'hidden',
   },
   segment: {
-    minHeight: 30,
+    minHeight: 36,
     minWidth: 52,
+    flexShrink: 1,
     paddingHorizontal: space['3'],
-    borderRadius: radius.full,
+    paddingVertical: space['1'],
+    borderRadius: radius.none,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     fontWeight: '600',
+    textAlign: 'center',
   },
 });

@@ -37,14 +37,13 @@ import {
   Image,
   MIN_TOUCH_TARGET,
   NavIcon,
-  NightClothStrip,
   Notice,
+  RecordMeter,
   Text,
   WhatThisMeans,
   navIconForEntityKind,
   radius,
   space,
-  useConfidenceColors,
   useLayoutSize,
   useThemeColors,
 } from '@/ui';
@@ -74,19 +73,6 @@ export type PocketRecordScreenProps = {
 };
 
 const SITED_PRECISIONS = new Set(['exact', 'street', 'address', 'site', 'institution', 'building']);
-
-function confidenceGlyph(level?: string): string {
-  switch (level) {
-    case 'high':
-      return '●●●';
-    case 'medium':
-      return '●●○';
-    case 'low':
-      return '●○○';
-    default:
-      return '○○○';
-  }
-}
 
 function claimConfidenceLabel(level?: string, retracted?: boolean): string {
   if (retracted) return 'Retracted';
@@ -125,7 +111,6 @@ export function PocketRecordScreen({
   onReportCorrection,
 }: PocketRecordScreenProps) {
   const theme = useThemeColors();
-  const confidence = useConfidenceColors();
   const { widthClass } = useLayoutSize();
   const isTablet = widthClass !== 'compact';
   const { isSaved, toggleSaved } = useReaderLibrary();
@@ -260,11 +245,8 @@ export function PocketRecordScreen({
         />
       ) : null}
 
-      {/* Hero Visual Card (Photo when present, crisp kind-encoded NightCloth header otherwise) */}
-      <View
-        style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-      >
-        <NightClothStrip kind={entity.kind} quiet={quiet} height={5} />
+      {/* Open Editorial Hero (Photo edge-to-edge when present, crisp typographic hierarchy otherwise) */}
+      <View style={[styles.heroSection, { borderBottomColor: theme.border }]}>
         {entity.primaryImage ? (
           <View style={styles.photoWrap}>
             <Pressable
@@ -314,7 +296,6 @@ export function PocketRecordScreen({
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Open photograph of ${entity.displayName} in full screen`}
-                      hitSlop={6}
                       onPress={() => {
                         triggerLightImpact();
                         setHeroLightboxOpen(true);
@@ -332,7 +313,6 @@ export function PocketRecordScreen({
                     <Pressable
                       accessibilityRole="link"
                       accessibilityLabel={`Open source image for ${entity.displayName}`}
-                      hitSlop={6}
                       onPress={() => {
                         triggerSelectionHaptic();
                         void openInAppWeb(entity.primaryImage!.url);
@@ -444,23 +424,25 @@ export function PocketRecordScreen({
 
       {/* Precision Honesty Note when record is city/county/state/area level (P-03) */}
       {precision && !canNavigate ? (
-        <View
-          style={[
-            styles.precisionNote,
-            {
-              backgroundColor: theme.surface,
-              borderLeftColor: theme.accent,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <NavIcon name="place" size={16} color={theme.accent} />
-          <Text variant="caption" colorRole="inkMuted" style={styles.precisionText}>
-            {formatLocationPrecisionNote(precision)}
-          </Text>
+        <View style={styles.precisionGroup}>
+          <View
+            style={[
+              styles.precisionNote,
+              {
+                borderLeftColor: theme.borderControl,
+              },
+            ]}
+          >
+            <NavIcon name="place" size={14} color={theme.inkMuted} />
+            <Text variant="caption" colorRole="inkMuted" style={styles.precisionText}>
+              {formatLocationPrecisionNote(precision)}
+            </Text>
+          </View>
+          <WhatThisMeans meaningKey="locationPrecision" triggerLabel="About map precision" />
         </View>
+      ) : publicCoords || precision ? (
+        <WhatThisMeans meaningKey="locationPrecision" triggerLabel="About map precision" />
       ) : null}
-      {publicCoords || precision ? <WhatThisMeans meaningKey="locationPrecision" /> : null}
 
       {/* Clean Action Bar */}
       <View style={styles.actionRow}>
@@ -609,155 +591,158 @@ export function PocketRecordScreen({
         <SchematicExhibit exhibit={schematic} isOnline={isOnline} />
       ) : null}
 
-      {/* Numbered Documented Claims with Source Receipts */}
+      {/* Numbered Documented Claims as an Archival Hairline Ledger */}
       {entity.claims && entity.claims.length > 0 ? (
         <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <NavIcon name="evidence" size={17} color={theme.accent} />
-            <Text variant="title" isHeading>
-              Documented claims
-            </Text>
-            <Text variant="meta" colorRole="inkMuted">
-              {entity.claims.length} {entity.claims.length === 1 ? 'claim' : 'claims'}
-            </Text>
+          <View style={[styles.sectionHeadBlock, { borderBottomColor: theme.borderStrong }]}>
+            <View style={styles.sectionHead}>
+              <Text variant="title" isHeading style={styles.sectionTitle}>
+                Documented claims
+              </Text>
+              <Text variant="meta" colorRole="inkMuted" style={styles.tabular}>
+                {entity.claims.length} {entity.claims.length === 1 ? 'claim' : 'claims'}
+              </Text>
+            </View>
+            <WhatThisMeans meaningKey="evidenceGrades" triggerLabel="About evidence grades" />
           </View>
-
-          <WhatThisMeans meaningKey="evidenceGrades" />
 
           {linkNotice ? <Notice tone="warning" title={linkNotice} /> : null}
 
-          {entity.claims.map((claim, index) => {
-            const cColors =
-              claim.confidenceLevel === 'high'
-                ? confidence.high
-                : claim.confidenceLevel === 'medium'
-                  ? confidence.medium
-                  : confidence.low;
-            const claimCitation = claim.citation;
-            const hasBothPredicateAndObject = Boolean(
-              claim.predicate && claim.object && claim.predicate !== claim.object,
-            );
-            return (
-              <View
-                key={claim.id}
-                style={[
-                  styles.claimCard,
-                  { backgroundColor: theme.surface, borderColor: theme.border },
-                ]}
-              >
-                <View style={styles.claimBody}>
-                  <View style={styles.claimHeaderRow}>
-                    <Text variant="meta" colorRole="accent" style={styles.claimNum}>
-                      {String(index + 1).padStart(2, '0')}
+          <View>
+            {entity.claims.map((claim, index) => {
+              const claimCitation = claim.citation;
+              const hasBothPredicateAndObject = Boolean(
+                claim.predicate && claim.object && claim.predicate !== claim.object,
+              );
+              const isLast = index === entity.claims!.length - 1;
+              return (
+                <View
+                  key={claim.id}
+                  style={[
+                    styles.claimRow,
+                    !isLast
+                      ? {
+                          borderBottomWidth: StyleSheet.hairlineWidth,
+                          borderBottomColor: theme.border,
+                        }
+                      : null,
+                  ]}
+                >
+                  <View style={styles.claimBody}>
+                    <View style={styles.claimHeaderRow}>
+                      <Text variant="meta" colorRole="accent" style={styles.claimNum}>
+                        {String(index + 1).padStart(2, '0')}
+                      </Text>
+                      {hasBothPredicateAndObject ? (
+                        <Text variant="meta" colorRole="inkMuted" style={styles.claimPredicate}>
+                          {humanizeToken(claim.predicate)}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text variant="bodySmall" style={styles.claimText}>
+                      {reflowNarrativeText(claim.object || humanizeToken(claim.predicate))}
                     </Text>
-                    {hasBothPredicateAndObject ? (
-                      <Text variant="meta" colorRole="inkMuted" style={styles.claimPredicate}>
-                        {humanizeToken(claim.predicate)}
+                  </View>
+
+                  {claim.retraction ? (
+                    <Notice
+                      tone="error"
+                      compact
+                      title="Retracted claim"
+                      description={
+                        claim.retraction.reason
+                          ? reflowNarrativeText(claim.retraction.reason)
+                          : 'This claim was retracted after source review and is kept here for transparency.'
+                      }
+                    />
+                  ) : null}
+
+                  {claim.dispute?.hasDispute ? (
+                    <Notice
+                      tone="dispute"
+                      compact
+                      title="Sources disagree on this detail"
+                      description={[
+                        claim.dispute.note ? reflowNarrativeText(claim.dispute.note) : undefined,
+                        claim.dispute.alternates && claim.dispute.alternates.length > 0
+                          ? `Other documented values: ${claim.dispute.alternates
+                              .map((alt) => reflowNarrativeText(alt.value))
+                              .filter(Boolean)
+                              .join('; ')}`
+                          : undefined,
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    />
+                  ) : null}
+
+                  {claimCitation?.withheldReason ? (
+                    <Text variant="caption" colorRole="inkMuted">
+                      Source note: {claimCitation.withheldReason}
+                    </Text>
+                  ) : null}
+
+                  <View style={styles.claimFooter}>
+                    <View style={styles.claimConfidence}>
+                      <RecordMeter
+                        tier={claim.retraction ? 'unrated' : (claim.confidenceLevel ?? 'unrated')}
+                        decorative
+                      />
+                      <Text
+                        variant="caption"
+                        colorRole={claim.retraction ? 'inkMuted' : 'ink'}
+                        style={styles.claimConfidenceLabel}
+                      >
+                        {claimConfidenceLabel(claim.confidenceLevel, Boolean(claim.retraction))}
+                      </Text>
+                    </View>
+
+                    {claimCitation && claimCitation.href ? (
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={`${claimCitation.label || claimCitation.source || 'Primary source'}. Opens source link.`}
+                        onPress={() => {
+                          triggerSelectionHaptic();
+                          setLinkNotice(null);
+                          const href = claimCitation.href;
+                          if (!href) return;
+                          void (async () => {
+                            if (!isOnline) {
+                              setLinkNotice(
+                                'Offline right now. Connect to open this external source.',
+                              );
+                              return;
+                            }
+                            const status = await openInAppWeb(href);
+                            if (status === 'opened') return;
+                            const fallback = await openExternalLink(href, { isOnline });
+                            if (fallback !== 'opened') {
+                              setLinkNotice('Could not open this source link on this device.');
+                            }
+                          })();
+                        }}
+                        style={styles.sourceChip}
+                      >
+                        <Text
+                          variant="caption"
+                          colorRole="accent"
+                          numberOfLines={1}
+                          style={styles.sourceChipText}
+                        >
+                          {claimCitation.label || claimCitation.source || 'Primary source'}
+                        </Text>
+                        <Ionicons name="open-outline" size={13} color={theme.accent} />
+                      </Pressable>
+                    ) : claimCitation ? (
+                      <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                        {claimCitation.label || claimCitation.source || 'Source on file'}
                       </Text>
                     ) : null}
                   </View>
-                  <Text variant="bodySmall" style={styles.claimText}>
-                    {reflowNarrativeText(claim.object || humanizeToken(claim.predicate))}
-                  </Text>
                 </View>
-
-                {claim.retraction ? (
-                  <Notice
-                    tone="error"
-                    title="Retracted claim"
-                    description={
-                      claim.retraction.reason
-                        ? reflowNarrativeText(claim.retraction.reason)
-                        : 'This claim was retracted after source review and is kept here for transparency.'
-                    }
-                  />
-                ) : null}
-
-                {claim.dispute?.hasDispute ? (
-                  <Notice
-                    tone="dispute"
-                    title="Sources disagree on this detail"
-                    description={[
-                      claim.dispute.note ? reflowNarrativeText(claim.dispute.note) : undefined,
-                      claim.dispute.alternates && claim.dispute.alternates.length > 0
-                        ? `Other documented values: ${claim.dispute.alternates
-                            .map((alt) => reflowNarrativeText(alt.value))
-                            .filter(Boolean)
-                            .join('; ')}`
-                        : undefined,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  />
-                ) : null}
-
-                {claimCitation?.withheldReason ? (
-                  <Text variant="caption" colorRole="inkMuted">
-                    Source note: {claimCitation.withheldReason}
-                  </Text>
-                ) : null}
-
-                <View style={[styles.claimFooter, { borderTopColor: theme.border }]}>
-                  <View
-                    style={[
-                      styles.confidencePill,
-                      { backgroundColor: cColors.bg, borderColor: cColors.border },
-                    ]}
-                  >
-                    <Text variant="meta" style={{ color: cColors.fg }} accessibilityElementsHidden>
-                      {confidenceGlyph(claim.retraction ? undefined : claim.confidenceLevel)}
-                    </Text>
-                    <Text variant="meta" style={{ color: cColors.fg }}>
-                      {claimConfidenceLabel(claim.confidenceLevel, Boolean(claim.retraction))}
-                    </Text>
-                  </View>
-
-                  {claimCitation && claimCitation.href ? (
-                    <Pressable
-                      accessibilityRole="link"
-                      accessibilityLabel={`${claimCitation.label || claimCitation.source || 'Primary source'}. Opens source link.`}
-                      hitSlop={8}
-                      onPress={() => {
-                        triggerSelectionHaptic();
-                        setLinkNotice(null);
-                        const href = claimCitation.href;
-                        if (!href) return;
-                        void (async () => {
-                          if (!isOnline) {
-                            setLinkNotice(
-                              'Offline right now. Connect to open this external source.',
-                            );
-                            return;
-                          }
-                          const status = await openInAppWeb(href);
-                          if (status === 'opened') return;
-                          const fallback = await openExternalLink(href, { isOnline });
-                          if (fallback !== 'opened') {
-                            setLinkNotice('Could not open this source link on this device.');
-                          }
-                        })();
-                      }}
-                      style={styles.sourceChip}
-                    >
-                      <Text
-                        variant="meta"
-                        colorRole="accent"
-                        numberOfLines={1}
-                        style={styles.sourceChipText}
-                      >
-                        {claimCitation.label || claimCitation.source || 'Primary source'}
-                      </Text>
-                      <Ionicons name="open-outline" size={13} color={theme.accent} />
-                    </Pressable>
-                  ) : claimCitation ? (
-                    <Text variant="meta" colorRole="inkMuted" numberOfLines={1}>
-                      {claimCitation.label || claimCitation.source || 'Source on file'}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
         </View>
       ) : null}
 
@@ -788,7 +773,6 @@ export function PocketRecordScreen({
                   { backgroundColor: theme.surface, borderColor: theme.border },
                 ]}
               >
-                <NightClothStrip kind={neighbor.kind} height={3} />
                 <View style={styles.relatedBody}>
                   <Text variant="meta" colorRole="accent" numberOfLines={1}>
                     {formatRelationLabel(neighbor.relationType, neighbor.direction)}
@@ -880,18 +864,18 @@ const styles = StyleSheet.create({
   scroll: {
     padding: space['4'],
     paddingBottom: space['12'],
-    gap: space['4'],
+    gap: space['5'],
   },
-  heroCard: {
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+  heroSection: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: space['4'],
+    gap: space['3'],
   },
   photoWrap: {
-    width: '100%',
+    marginHorizontal: -space['4'],
   },
   creditBar: {
-    paddingHorizontal: space['3'],
+    paddingHorizontal: space['4'],
     paddingVertical: space['2'],
     gap: 4,
   },
@@ -902,14 +886,13 @@ const styles = StyleSheet.create({
     gap: space['4'],
   },
   creditLinkBtn: {
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     alignSelf: 'flex-start',
-    paddingVertical: 2,
   },
   heroBody: {
-    padding: space['4'],
     gap: space['3'],
   },
   heroMetaRow: {
@@ -918,8 +901,8 @@ const styles = StyleSheet.create({
     gap: space['3'],
   },
   heroIconBox: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -938,16 +921,18 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   summary: {
-    lineHeight: 23,
+    lineHeight: 24,
+  },
+  precisionGroup: {
+    gap: space['1'],
   },
   precisionNote: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: space['2'],
-    padding: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderLeftWidth: 3,
+    paddingLeft: space['3'],
+    paddingVertical: 2,
+    borderLeftWidth: 2,
   },
   precisionText: {
     flex: 1,
@@ -998,19 +983,28 @@ const styles = StyleSheet.create({
   section: {
     gap: space['2'],
   },
+  sectionHeadBlock: {
+    borderBottomWidth: 2,
+    paddingBottom: space['1'],
+  },
   sectionHead: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
     gap: space['2'],
   },
-  claimCard: {
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+  sectionTitle: {
+    flex: 1,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
+  },
+  claimRow: {
+    paddingVertical: space['4'],
+    gap: space['3'],
   },
   claimBody: {
-    padding: space['3'],
-    gap: space['2'],
+    gap: space['1'],
   },
   claimHeaderRow: {
     flexDirection: 'row',
@@ -1019,39 +1013,41 @@ const styles = StyleSheet.create({
   },
   claimNum: {
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   claimPredicate: {
     flex: 1,
   },
   claimText: {
-    lineHeight: 21,
+    lineHeight: 22,
   },
   claimFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space['2'],
-    paddingHorizontal: space['3'],
-    paddingVertical: space['2'],
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  confidencePill: {
+  claimConfidence: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
-    paddingHorizontal: space['2'],
-    paddingVertical: 2,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: space['2'],
+    flexShrink: 1,
+  },
+  claimConfidenceLabel: {
+    fontWeight: '500',
+    flexShrink: 1,
   },
   sourceChip: {
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space['1'],
+    gap: 4,
     flexShrink: 1,
   },
   sourceChipText: {
     flexShrink: 1,
+    fontWeight: '600',
   },
   relatedRail: {
     gap: space['2'],

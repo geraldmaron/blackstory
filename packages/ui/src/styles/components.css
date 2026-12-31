@@ -91,44 +91,80 @@
   font-size: var(--ds-text-micro);
 }
 
+/* Flat-matte inline archival confidence indicator: rising 3-bar signal mark + ink label. */
 .ds-confidence {
+  --ds-confidence-bar: var(--ds-border-control);
+
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border: var(--ds-border-width) solid transparent;
-  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink);
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-caption);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
 }
 
-/* Confidence badges use tokenized green→orange ramp; glyph mark remains. */
 .ds-confidence--high {
-  color: var(--ds-confidence-high-fg);
-  font-weight: 600;
-  background: var(--ds-confidence-high-bg);
-  border-color: var(--ds-confidence-high-border);
+  --ds-confidence-bar: var(--ds-confidence-high-border);
 }
 
 .ds-confidence--medium {
-  color: var(--ds-confidence-medium-fg);
-  font-weight: 500;
-  background: var(--ds-confidence-medium-bg);
-  border-color: var(--ds-confidence-medium-border);
+  --ds-confidence-bar: var(--ds-confidence-medium-border);
 }
 
 .ds-confidence--low {
-  color: var(--ds-confidence-low-fg);
-  font-weight: 500;
-  background: var(--ds-confidence-low-bg);
-  border-color: var(--ds-confidence-low-border);
+  --ds-confidence-bar: var(--ds-confidence-low-border);
 }
 
 .ds-confidence__mark {
-  font-family: var(--ds-font-mono);
-  font-weight: inherit;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.ds-confidence__bar {
+  box-sizing: border-box;
+  width: 3px;
+  border-radius: 0;
+  border: var(--ds-border-width) solid var(--ds-border-control);
+  background: transparent;
+}
+
+.ds-confidence__bar:nth-child(1) {
+  height: 5px;
+}
+
+.ds-confidence__bar:nth-child(2) {
+  height: 8px;
+}
+
+.ds-confidence__bar:nth-child(3) {
+  height: 11px;
+}
+
+.ds-confidence__bar[data-lit='true'] {
+  border-color: var(--ds-confidence-bar);
+  background: var(--ds-confidence-bar);
+}
+
+.ds-confidence__label {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .ds-confidence__bar[data-lit='true'] {
+    background: CanvasText;
+    border-color: CanvasText;
+  }
+}
+
+/* On copper or sand grounds, keep filled confidence bars high-contrast in ground ink. */
+[data-ground='copper'] .ds-confidence,
+[data-ground='sand'] .ds-confidence {
+  --ds-confidence-bar: var(--ds-ink);
 }
 
 .ds-timeline {

@@ -15,11 +15,15 @@ import { Notice } from '../components/Notice.tsx';
 import { ResultList } from '../components/ResultList.tsx';
 import { Timeline } from '../components/Timeline.tsx';
 
-test('Confidence is a static label with a non-color mark, not a live region', () => {
-  const html = renderToStaticMarkup(createElement(Confidence, { level: 'high' }));
+test('Confidence is a static label with a rising geometric bar mark, not a live region or bullets', () => {
+  const html = renderToStaticMarkup(createElement(Confidence, { level: 'medium' }));
   assert.doesNotMatch(html, /role="status"/);
-  assert.match(html, /High confidence/);
+  assert.match(html, /Medium confidence/);
   assert.match(html, /aria-hidden="true"/);
+  assert.match(html, /ds-confidence__bar/);
+  assert.equal((html.match(/data-lit="true"/g) ?? []).length, 2);
+  assert.equal((html.match(/data-lit="false"/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /[●○]/);
 });
 
 test('Notice error uses alert role and visible cue text', () => {

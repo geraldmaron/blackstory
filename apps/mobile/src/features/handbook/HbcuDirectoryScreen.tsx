@@ -78,7 +78,7 @@ export function HbcuDirectoryScreen() {
           { paddingBottom: scrollInsets.paddingBottom + space['6'] },
         ]}
         ListHeaderComponent={
-          <View style={styles.headerBlock}>
+          <View style={[styles.headerBlock, { borderBottomColor: theme.borderStrong }]}>
             <View style={styles.titleBlock}>
               <Text variant="meta" colorRole="accent" style={styles.kicker}>
                 REFERENCE · {HBCU_ROSTER_PROVENANCE.totalInstitutions} INSTITUTIONS
@@ -169,17 +169,18 @@ export function HbcuDirectoryScreen() {
             </Text>
           </View>
         }
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${item.name}, ${item.city}, ${item.stateCode}`}
             testID={`hbcu-row-${item.unitId}`}
             onPress={() => handleOpenInstitution(item)}
             style={({ pressed }) => [
-              styles.rowCard,
+              styles.rowItem,
               {
-                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                borderColor: theme.border,
+                backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                borderBottomWidth: index < filtered.length - 1 ? StyleSheet.hairlineWidth : 0,
+                borderBottomColor: theme.border,
               },
             ]}
           >
@@ -193,12 +194,12 @@ export function HbcuDirectoryScreen() {
                 color={theme.inkMuted}
               />
             </View>
-            <Text variant="meta" colorRole="accent">
+            <Text variant="meta" colorRole="accent" style={styles.rowMeta}>
               {item.city}, {item.stateCode}
               {item.earliestEra ? ` · ${item.earliestEra}` : ''} · IPEDS {item.unitId}
             </Text>
             {item.archiveSummary ? (
-              <Text variant="caption" colorRole="inkMuted" numberOfLines={3}>
+              <Text variant="caption" colorRole="inkMuted" numberOfLines={2}>
                 {item.archiveSummary}
               </Text>
             ) : (
@@ -232,11 +233,11 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: space['4'],
     paddingTop: space['3'],
-    gap: space['2'],
   },
   headerBlock: {
     gap: space['3'],
-    marginBottom: space['2'],
+    paddingBottom: space['3'],
+    borderBottomWidth: 2,
   },
   titleBlock: {
     gap: space['1'],
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['1'],
     paddingHorizontal: space['3'],
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -279,11 +280,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space['2'],
   },
-  rowCard: {
-    padding: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+  rowItem: {
+    paddingVertical: space['3'],
     gap: space['1'],
+  },
+  rowMeta: {
+    fontVariant: ['tabular-nums'],
   },
   rowHeader: {
     flexDirection: 'row',
@@ -296,6 +298,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: space['4'],
+    marginTop: space['3'],
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     gap: space['1'],

@@ -39,8 +39,8 @@ import {
   Logo,
   MIN_TOUCH_TARGET,
   NavIcon,
-  NightClothStrip,
   ScreenCanvas,
+  Segmented,
   Text,
   UtilityHeaderButton,
   brandCore,
@@ -265,7 +265,6 @@ export function HandbookScreen() {
       ]}
       testID="handbook-fact-card"
     >
-      <NightClothStrip kind={item.kind} height={4} />
       <View style={styles.cardBody}>
         <View style={styles.cardTopRow}>
           <View style={styles.kickerBadge}>
@@ -287,12 +286,8 @@ export function HandbookScreen() {
           style={[styles.receiptRow, { borderTopColor: theme.border }]}
           testID="handbook-fact-receipt"
         >
-          <Ionicons name="shield-checkmark" size={14} color={confidence.high.fg} />
-          <Text
-            variant="caption"
-            style={[styles.receiptText, { color: confidence.high.fg }]}
-            numberOfLines={2}
-          >
+          <Ionicons name="document-text-outline" size={14} color={theme.inkMuted} />
+          <Text variant="caption" colorRole="inkMuted" style={styles.receiptText} numberOfLines={2}>
             {item.source}
           </Text>
         </View>
@@ -545,18 +540,8 @@ export function HandbookScreen() {
             <LedgerSectionLabel>02 · Receipts for the conversation</LedgerSectionLabel>
           </View>
           <View style={styles.hPad}>
-            <View
-              style={[
-                styles.card,
-                styles.cardBody,
-                { backgroundColor: theme.surface, borderColor: theme.borderControl },
-              ]}
-              testID="handbook-exercises-section"
-            >
+            <View style={styles.exercisesOpen} testID="handbook-exercises-section">
               <View style={styles.sectionTitleRow}>
-                <View style={[styles.sectionIconBox, { backgroundColor: theme.surfaceSunken }]}>
-                  <NavIcon name="handbook" size={18} color={theme.accent} />
-                </View>
                 <View style={styles.sectionTitleCopy}>
                   <Text variant="title" isHeading>
                     Quick checks
@@ -567,31 +552,13 @@ export function HandbookScreen() {
                 </View>
               </View>
 
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.modeRow}
-              >
-                {EXERCISE_MODES.map((mode) => {
-                  const active = exerciseMode === mode.id;
-                  return (
-                    <Chip
-                      key={mode.id}
-                      label={
-                        mode.id === 'record'
-                          ? `${mode.label} (${RECORD_CHECKS.length})`
-                          : mode.label
-                      }
-                      selected={active}
-                      testID={`handbook-mode-${mode.id}`}
-                      onPress={() => {
-                        triggerSelectionHaptic();
-                        setExerciseMode(mode.id);
-                      }}
-                    />
-                  );
-                })}
-              </ScrollView>
+              <Segmented
+                options={EXERCISE_MODES}
+                value={exerciseMode}
+                onChange={setExerciseMode}
+                accessibilityLabel="Quick check mode"
+                testID="handbook-mode"
+              />
 
               {exerciseMode === 'timeline' && currentTimeline ? (
                 <View style={styles.exerciseBody}>
@@ -911,7 +878,7 @@ export function HandbookScreen() {
                     </View>
                   ) : currentRecordCheck ? (
                     <View style={styles.exerciseBody}>
-                      <View style={[styles.promptBox, { backgroundColor: theme.surfaceSunken }]}>
+                      <View style={[styles.promptBox, { borderLeftColor: theme.accent }]}>
                         <Text
                           variant="meta"
                           colorRole="accent"
@@ -992,13 +959,14 @@ export function HandbookScreen() {
 
                               <View style={[styles.receiptRow, { borderTopColor: theme.border }]}>
                                 <Ionicons
-                                  name="shield-checkmark"
+                                  name="document-text-outline"
                                   size={14}
-                                  color={confidence.high.fg}
+                                  color={theme.inkMuted}
                                 />
                                 <Text
                                   variant="caption"
-                                  style={[styles.receiptText, { color: confidence.high.fg }]}
+                                  colorRole="inkMuted"
+                                  style={styles.receiptText}
                                 >
                                   {currentRecordCheck.source}
                                 </Text>
@@ -1257,7 +1225,6 @@ export function HandbookScreen() {
                     },
                   ]}
                 >
-                  <NightClothStrip kind="law" height={3} />
                   <View style={styles.briefCardBody}>
                     <View style={styles.cardTopRow}>
                       <View style={styles.kickerBadge}>
@@ -1598,13 +1565,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space['3'],
   },
-  sectionIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   sectionTitleCopy: {
     flex: 1,
     gap: 2,
@@ -1679,9 +1639,14 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3,
     gap: space['1'],
   },
+  exercisesOpen: {
+    paddingTop: space['1'],
+    gap: space['3'],
+  },
   promptBox: {
-    padding: space['3'],
-    borderRadius: radius.sm,
+    paddingLeft: space['3'],
+    paddingVertical: space['1'],
+    borderLeftWidth: 2,
     gap: space['1'],
   },
   recordRevealSection: {

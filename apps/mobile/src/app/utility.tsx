@@ -274,61 +274,8 @@ export default function UtilitySheetScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.canvas }]}>
-      <View style={[styles.headerBorder, { borderBottomColor: theme.border }]}>
-        <View style={[styles.header, isTablet ? styles.tabletFrame : undefined]}>
-          <View style={styles.headerBrand}>
-            <View
-              style={[
-                styles.headerIconBadge,
-                { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-              ]}
-              testID="utility-header-icon"
-            >
-              <NavIcon name="utility" size={18} color={theme.accent} />
-            </View>
-            <Text variant="title" isHeading>
-              Menu
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open Settings"
-              onPress={() => navigateFromSheet('/settings')}
-              testID="utility-settings-button"
-              style={({ pressed }) => [
-                styles.headerIconButton,
-                {
-                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <NavIcon name="settings" size={18} color={theme.ink} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close Menu"
-              onPress={() => {
-                triggerLightImpact();
-                router.dismiss();
-              }}
-              testID="utility-close-button"
-              style={({ pressed }) => [
-                styles.headerIconButton,
-                {
-                  backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <Ionicons name="close" size={18} color={theme.ink} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
-
       <ScrollView
+        stickyHeaderIndices={[0]}
         contentContainerStyle={[
           styles.scroll,
           isTablet ? styles.tabletFrame : undefined,
@@ -337,6 +284,69 @@ export default function UtilitySheetScreen() {
         showsVerticalScrollIndicator={false}
         testID="utility-scroll"
       >
+        <View
+          style={[
+            styles.headerBorder,
+            {
+              backgroundColor: theme.canvas,
+              borderBottomColor: theme.border,
+              paddingTop: Math.max(insets.top, space['4']),
+            },
+          ]}
+        >
+          <View style={[styles.header, isTablet ? styles.tabletFrame : undefined]}>
+            <View style={styles.headerBrand}>
+              <View
+                style={[
+                  styles.headerIconBadge,
+                  { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
+                ]}
+                testID="utility-header-icon"
+              >
+                <NavIcon name="utility" size={18} color={theme.accent} />
+              </View>
+              <Text variant="title" isHeading>
+                Menu
+              </Text>
+            </View>
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open Settings"
+                onPress={() => navigateFromSheet('/settings')}
+                testID="utility-settings-button"
+                style={({ pressed }) => [
+                  styles.headerIconButton,
+                  {
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <NavIcon name="settings" size={18} color={theme.ink} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close Menu"
+                onPress={() => {
+                  triggerLightImpact();
+                  router.dismiss();
+                }}
+                testID="utility-close-button"
+                style={({ pressed }) => [
+                  styles.headerIconButton,
+                  {
+                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <Ionicons name="close" size={18} color={theme.ink} />
+              </Pressable>
+            </View>
+          </View>
+        </View>
+
         {/* Quick return to Home & local library */}
         <View style={styles.section} testID="utility-library-section">
           <Text variant="meta" colorRole="inkMuted" style={styles.sectionLabel}>
@@ -429,6 +439,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   headerBorder: {
+    marginHorizontal: -space['4'],
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   header: {
@@ -466,7 +477,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: space['4'],
-    paddingTop: space['4'],
     gap: space['5'],
   },
   memorialCard: {

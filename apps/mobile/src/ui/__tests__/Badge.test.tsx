@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 import { Badge } from '../Badge';
-import { confidenceColors, statusColors } from '../tokens';
+import { statusColors, themeColors } from '../tokens';
 
 describe('Badge', () => {
   it('renders the non-color cue text for a status badge (never relies on color alone)', async () => {
@@ -13,17 +13,22 @@ describe('Badge', () => {
     expect(getByText('High confidence')).toBeTruthy();
   });
 
-  it('pulls its colors from the generated status tokens, not a hardcoded hex', async () => {
-    const { getByText } = await render(<Badge kind="status" status="dispute" />);
+  it('keeps cue label in theme ink and drives the status rule from generated tokens', async () => {
+    const { getByText, getByTestId } = await render(<Badge kind="status" status="dispute" />);
     const style = getByText('Disputed').props.style;
     const flattened = Array.isArray(style) ? Object.assign({}, ...style) : style;
-    expect(flattened.color).toBe(statusColors.dark.dispute.fg);
+    expect(flattened.color).toBe(themeColors.dark.ink);
+    const rule = getByTestId('badge-status-rule', { includeHiddenElements: true });
+    const ruleStyle = Array.isArray(rule.props.style)
+      ? Object.assign({}, ...rule.props.style)
+      : rule.props.style;
+    expect(ruleStyle.backgroundColor).toBe(statusColors.dark.dispute.border);
   });
 
-  it('pulls confidence colors from the generated tokens', async () => {
+  it('keeps confidence label in theme ink alongside the rising 3-bar meter', async () => {
     const { getByText } = await render(<Badge kind="confidence" level="low" />);
     const style = getByText('Low confidence').props.style;
     const flattened = Array.isArray(style) ? Object.assign({}, ...style) : style;
-    expect(flattened.color).toBe(confidenceColors.dark.low.fg);
+    expect(flattened.color).toBe(themeColors.dark.ink);
   });
 });

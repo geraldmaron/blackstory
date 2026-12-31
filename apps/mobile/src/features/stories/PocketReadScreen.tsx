@@ -24,9 +24,7 @@ import {
   ErrorState,
   Image,
   LedgerSectionLabel,
-  MIN_TOUCH_TARGET,
   NavIcon,
-  NightClothStrip,
   Notice,
   ScreenCanvas,
   Text,
@@ -34,7 +32,6 @@ import {
   nightStage,
   radius,
   space,
-  useConfidenceColors,
   useLayoutSize,
   useScreenScrollInsets,
   useThemeColors,
@@ -58,7 +55,6 @@ function formatKindLabel(story: StoryListItemV1): string {
 
 export function PocketReadScreen() {
   const theme = useThemeColors();
-  const confidence = useConfidenceColors();
   const safeInsets = useSafeAreaInsets();
   const scrollInsets = useScreenScrollInsets();
   const { widthClass } = useLayoutSize();
@@ -196,7 +192,6 @@ export function PocketReadScreen() {
               />
             ) : (
               <View style={[styles.featuredPlate, { backgroundColor: nightStage.indigo }]}>
-                <NightClothStrip kind="place" height={4} />
                 <View style={styles.featuredPlateBody}>
                   <View style={styles.featuredPlateTop}>
                     <Text variant="meta" style={{ color: nightStage.sand }}>
@@ -232,11 +227,12 @@ export function PocketReadScreen() {
               ) : null}
               <View style={[styles.featuredFooter, { borderTopColor: theme.border }]}>
                 <View style={styles.receiptRow}>
-                  <Ionicons name="shield-checkmark" size={14} color={confidence.high.fg} />
+                  <NavIcon name="place" size={14} color={theme.inkMuted} />
                   <Text
-                    variant="meta"
+                    variant="caption"
+                    colorRole="inkMuted"
                     numberOfLines={1}
-                    style={[styles.receiptText, { color: confidence.high.fg }]}
+                    style={styles.receiptText}
                   >
                     {lead.placeLabel}
                   </Text>
@@ -252,10 +248,10 @@ export function PocketReadScreen() {
           </Pressable>
         ) : null}
 
-        {/* Spacious Article Cards */}
+        {/* Hairline Editorial Reading Shelf */}
         {rest.length > 0 ? (
           <View style={styles.listStack}>
-            {rest.map((story) => (
+            {rest.map((story, index) => (
               <Pressable
                 key={story.slug}
                 accessibilityRole="button"
@@ -265,18 +261,17 @@ export function PocketReadScreen() {
                   router.push(storyHref(story) as never);
                 }}
                 style={({ pressed }) => [
-                  styles.storyCard,
+                  styles.storyRow,
                   {
-                    backgroundColor: pressed ? theme.surfacePressed : theme.surface,
-                    borderColor: theme.border,
+                    backgroundColor: pressed ? theme.surfacePressed : 'transparent',
+                    borderBottomWidth: index < rest.length - 1 ? StyleSheet.hairlineWidth : 0,
+                    borderBottomColor: theme.border,
                   },
                 ]}
               >
-                <NightClothStrip kind="person" height={3} />
                 <View style={styles.storyBody}>
                   <View style={styles.storyMetaTop}>
                     <View style={styles.storyMetaLeft}>
-                      <NavIcon name="stories" size={14} color={theme.accent} />
                       <Text variant="meta" colorRole="accent">
                         {formatKindLabel(story).toUpperCase()} · {story.eraLabel}
                       </Text>
@@ -294,7 +289,7 @@ export function PocketReadScreen() {
                       {story.summary}
                     </Text>
                   ) : null}
-                  <Text variant="meta" colorRole="inkMuted">
+                  <Text variant="caption" colorRole="inkMuted">
                     {story.placeLabel}
                   </Text>
                 </View>
@@ -348,33 +343,6 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     gap: space['2'],
-  },
-  collectionsSection: {
-    marginHorizontal: -space['4'],
-    paddingHorizontal: space['4'],
-    paddingVertical: space['3'],
-    borderTopWidth: 2,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: space['2'],
-  },
-  collectionsKicker: {
-    letterSpacing: 1.1,
-  },
-  collectionsRow: {
-    flexDirection: 'row',
-    gap: space['2'],
-  },
-  collectionPill: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: space['3'],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['1'],
-  },
-  collectionLabel: {
-    fontWeight: '600',
   },
   featuredCard: {
     borderRadius: radius.sm,
@@ -430,15 +398,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   listStack: {
-    gap: space['3'],
+    gap: 0,
   },
-  storyCard: {
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+  storyRow: {
+    paddingVertical: space['4'],
   },
   storyBody: {
-    padding: space['4'],
     gap: space['2'],
   },
   storyMetaTop: {

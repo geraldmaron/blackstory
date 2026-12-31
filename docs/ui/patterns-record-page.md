@@ -113,7 +113,8 @@ A pin on a jurisdiction record is a false claim with a coordinate attached. A bo
   claims, or substitute a policy definition for evidence about the record. Report a missing
   explanation as a research gap. General criterion definitions contain no internal tokens or
   migration history.
-- Color is never the only signal; confidence stays glyph encoded.
+- Color is never the only signal; confidence stays glyph encoded via three rising flat-matte geometric bars (zero Unicode bullets, zero thick colored bordered pills) on both web (`Confidence`) and mobile (`RecordMeter` / `EvidenceBadge`).
+- Status notices, sensitivity context, and saved-copy indicators stay calm and flat-matte: a 2dp left accent rule with ink-first copy (never filled alert boxes that steal vertical space above the hero), keeping honest timestamps visible at rest.
 - A coarsened point is never labeled as an exact address.
 - A refused camera move states its reason in visible text.
 - No red or alarm hues for violence-adjacent records, and no crime-heat rendering.

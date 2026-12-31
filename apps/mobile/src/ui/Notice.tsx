@@ -1,16 +1,8 @@
 /**
- * Inline banner for warning/dispute/error/info messaging. Errors and
- * disputes use accessibilityLiveRegion="assertive" (interrupt) since they
- * represent a state change the user needs immediately; plain info notices
- * use "polite" (announced without interrupting).
- *
- * `accessibilityLiveRegion` is Android-only (see React Native's own docs), so this also fires
- * `useAnnounceOnMount` — a cross-platform `AccessibilityInfo.announceForAccessibility` call —
- * once per mount, which is what actually carries the same "you were just told about this"
- * behavior to VoiceOver on iOS (MOB-017). Forwards its ref to the underlying `View` so a caller
- * that also wants explicit assistive-tech FOCUS (not just an announcement) — e.g. a form's error
- * banner appearing above the fold, via `useAccessibilityFocus` — can still target this element
- * directly instead of needing a second wrapper.
+ * Calm archival inline notice (mirrors web `.ds-notice`): a 2dp left accent rule signals tone,
+ * the cue word/title stays in high-contrast ink, and body copy stays muted — never a loud filled
+ * alert box that steals the viewport. Errors and disputes retain assertive live-region semantics
+ * and VoiceOver mount announcements via `useAnnounceOnMount`.
  */
 import { forwardRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -19,14 +11,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useReduceMotion } from '@/features/explore/useReduceMotion';
 
 import { Text } from './Text';
-import {
-  duration,
-  radius,
-  space,
-  useStatusColors,
-  useThemeColors,
-  type StatusName,
-} from './tokens';
+import { duration, space, useStatusColors, useThemeColors, type StatusName } from './tokens';
 import { useAnnounceOnMount } from './useAnnounceOnMount';
 
 export type NoticeTone = StatusName | 'info';
@@ -35,7 +20,7 @@ export type NoticeProps = {
   tone: NoticeTone;
   title: string;
   description?: string;
-  /** Tighter padding and type for inline dev/status strips. */
+  /** Tighter spacing for compact inline status strips. */
   compact?: boolean;
 };
 
@@ -46,10 +31,7 @@ export const Notice = forwardRef<View, NoticeProps>(function Notice(
   const status = useStatusColors();
   const theme = useThemeColors();
   const reduceMotion = useReduceMotion();
-  const palette =
-    tone === 'info'
-      ? { fg: theme.ink, bg: theme.surfaceRaised, border: theme.border }
-      : status[tone];
+  const accentColor = tone === 'info' ? theme.borderControl : status[tone].border;
   const isUrgent = tone === 'error' || tone === 'dispute';
 
   useAnnounceOnMount(`${title}${description ? `. ${description}` : ''}`);
@@ -61,24 +43,20 @@ export const Notice = forwardRef<View, NoticeProps>(function Notice(
       accessible
       accessibilityRole="alert"
       accessibilityLiveRegion={isUrgent ? 'assertive' : 'polite'}
-      style={[
-        compact ? styles.compact : styles.base,
-        { backgroundColor: palette.bg, borderColor: palette.border },
-      ]}
+      style={[compact ? styles.compact : styles.base, { borderLeftColor: accentColor }]}
     >
       <Text
-        variant={compact ? 'bodySmall' : 'bodyEmphasis'}
-        style={[compact ? styles.compactTitle : undefined, { color: palette.fg }]}
+        variant={compact ? 'caption' : 'bodySmall'}
+        colorRole="ink"
+        style={compact ? styles.compactTitle : styles.baseTitle}
       >
         {title}
       </Text>
       {description ? (
         <Text
-          variant={compact ? 'bodySmall' : 'caption'}
-          style={[
-            { color: palette.fg },
-            compact ? styles.compactDescription : styles.baseDescription,
-          ]}
+          variant="caption"
+          colorRole="inkMuted"
+          style={compact ? styles.compactDescription : styles.baseDescription}
         >
           {description}
         </Text>
@@ -89,23 +67,31 @@ export const Notice = forwardRef<View, NoticeProps>(function Notice(
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    padding: space['4'],
+    borderLeftWidth: 2,
+    paddingLeft: space['3'],
+    paddingRight: space['1'],
+    paddingVertical: space['1'],
+    gap: 2,
   },
   compact: {
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    paddingHorizontal: space['3'],
-    paddingVertical: space['3'],
+    borderLeftWidth: 2,
+    paddingLeft: space['3'],
+    paddingRight: space['1'],
+    paddingVertical: 2,
+    gap: 2,
+  },
+  baseTitle: {
+    fontWeight: '600',
+    lineHeight: 20,
   },
   compactTitle: {
     fontWeight: '600',
+    lineHeight: 18,
   },
   baseDescription: {
-    marginTop: space['1'],
+    lineHeight: 18,
   },
   compactDescription: {
-    marginTop: space['2'],
+    lineHeight: 17,
   },
 });

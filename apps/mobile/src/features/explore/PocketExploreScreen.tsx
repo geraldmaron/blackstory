@@ -67,7 +67,6 @@ import {
   EvidenceBadge,
   MIN_TOUCH_TARGET,
   NavIcon,
-  NightClothStrip,
   NightGlassSurface,
   Text,
   UtilityHeaderButton,
@@ -108,10 +107,14 @@ export type PocketExploreScreenProps = {
 
 type ExploreSortMode = 'evidence' | 'earliest' | 'title';
 
-const EXPLORE_SORT_OPTIONS: readonly { readonly id: ExploreSortMode; readonly label: string }[] = [
-  { id: 'evidence', label: 'Strongest evidence' },
-  { id: 'earliest', label: 'Earliest' },
-  { id: 'title', label: 'A to Z' },
+const EXPLORE_SORT_OPTIONS: readonly {
+  readonly id: ExploreSortMode;
+  readonly label: string;
+  readonly reversedLabel: string;
+}[] = [
+  { id: 'evidence', label: 'Strongest evidence', reversedLabel: 'Least evidenced' },
+  { id: 'earliest', label: 'Earliest', reversedLabel: 'Latest' },
+  { id: 'title', label: 'A to Z', reversedLabel: 'Z to A' },
 ];
 
 const BROWSE_PAGE_STEP = 40;
@@ -135,26 +138,36 @@ function confidenceRank(tier: string | undefined): number {
   return 0;
 }
 
-function sortExploreFeatures(
+export function sortExploreFeatures(
   features: readonly ExploreFeature[],
   sortMode: ExploreSortMode,
+  reversed = false,
 ): readonly ExploreFeature[] {
   const copy = [...features];
+  const dir = reversed ? -1 : 1;
   switch (sortMode) {
     case 'earliest':
       return copy.sort((a, b) => {
-        const diff = earliestYearForFeature(a) - earliestYearForFeature(b);
-        return diff !== 0 ? diff : a.label.localeCompare(b.label);
+        const aYr = earliestYearForFeature(a);
+        const bYr = earliestYearForFeature(b);
+        const aFinite = Number.isFinite(aYr);
+        const bFinite = Number.isFinite(bYr);
+        if (aFinite !== bFinite) return aFinite ? -1 : 1;
+        if (aFinite && bFinite && aYr !== bYr) return (aYr - bYr) * dir;
+        return a.label.localeCompare(b.label);
       });
     case 'title':
-      return copy.sort((a, b) => a.label.localeCompare(b.label));
+      return copy.sort((a, b) => a.label.localeCompare(b.label) * dir);
     case 'evidence':
     default:
       return copy.sort((a, b) => {
         const tierDiff =
-          confidenceRank(b.properties.confidenceTier) - confidenceRank(a.properties.confidenceTier);
+          (confidenceRank(b.properties.confidenceTier) -
+            confidenceRank(a.properties.confidenceTier)) *
+          dir;
         if (tierDiff !== 0) return tierDiff;
-        const countDiff = (b.properties.evidenceCount ?? 0) - (a.properties.evidenceCount ?? 0);
+        const countDiff =
+          ((b.properties.evidenceCount ?? 0) - (a.properties.evidenceCount ?? 0)) * dir;
         if (countDiff !== 0) return countDiff;
         return a.label.localeCompare(b.label);
       });
@@ -209,183 +222,169 @@ const PlaceCard = memo(function PlaceCard({
   const canNavigate = isSitedPrecision(feature.properties.precision);
 
   return (
-    <View style={styles.cardOuter}>
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: selected ? theme.surfaceRaised : theme.surface,
-            borderColor: selected ? theme.accent : theme.border,
-          },
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: selected ? theme.surfaceRaised : 'transparent',
+          borderBottomColor: theme.border,
+          borderLeftColor: selected ? theme.accent : 'transparent',
+        },
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${feature.label}. ${story.caption}. Open record`}
+        onPress={() => {
+          triggerSelectionHaptic();
+          onOpen(feature.entityId);
+        }}
+        style={({ pressed }) => [
+          styles.cardMain,
+          pressed ? { backgroundColor: theme.surfacePressed } : null,
         ]}
       >
-        <NightClothStrip kind={feature.kind} height={4} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${feature.label}. ${story.caption}. Open record`}
-          onPress={() => {
-            triggerSelectionHaptic();
-            onOpen(feature.entityId);
-          }}
-          style={({ pressed }) => [
-            styles.cardMain,
-            pressed ? { backgroundColor: theme.surfacePressed } : null,
-          ]}
-        >
-          <View style={styles.cardTop}>
-            <View style={[styles.kindBadge, { backgroundColor: theme.surfaceSunken }]}>
-              <NavIcon
-                name={navIconForEntityKind(feature.kind)}
-                size={16}
-                color={theme.accent}
-                selected={selected}
-              />
-            </View>
-            <View style={styles.cardHeading}>
-              <View style={styles.cardMetaRow}>
-                <Text variant="meta" colorRole="accent" numberOfLines={1} style={styles.kindLabel}>
-                  {feature.kind.toUpperCase()}
-                  {feature.properties.eraBuckets?.[0]
-                    ? ` · ${feature.properties.eraBuckets[0]}`
-                    : ''}
-                </Text>
-                {distanceLabel ? (
-                  <View
-                    style={[
-                      styles.distanceChip,
-                      { backgroundColor: theme.surfaceSunken, borderColor: theme.accent },
-                    ]}
-                  >
-                    <Text variant="meta" colorRole="accent" style={styles.distanceChipText}>
-                      {distanceLabel}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text variant="title" numberOfLines={2}>
-                {feature.label}
-              </Text>
-            </View>
+        <View style={styles.cardTop}>
+          <View style={[styles.kindBadge, { backgroundColor: theme.surfaceSunken }]}>
+            <NavIcon
+              name={navIconForEntityKind(feature.kind)}
+              size={16}
+              color={theme.accent}
+              selected={selected}
+            />
           </View>
-
-          {snippet ? (
-            <Text
-              variant="bodySmall"
-              colorRole="inkMuted"
-              numberOfLines={2}
-              style={styles.cardBody}
-            >
-              {snippet}
-            </Text>
-          ) : story.caption ? (
-            <Text
-              variant="bodySmall"
-              colorRole="inkMuted"
-              numberOfLines={2}
-              style={styles.cardBody}
-            >
-              {story.caption}
-            </Text>
-          ) : null}
-
-          <View style={styles.cardReceiptRow}>
-            <EvidenceBadge tier={story.confidenceTier} sourceCount={story.sourceCount} decorative />
-            <Text variant="meta" colorRole="inkMuted">
-              {canNavigate ? 'Exact site' : 'Area record'}
+          <View style={styles.cardHeading}>
+            <View style={styles.cardMetaRow}>
+              <Text variant="meta" colorRole="accent" numberOfLines={1} style={styles.kindLabel}>
+                {feature.kind.toUpperCase()}
+                {feature.properties.eraBuckets?.[0] ? ` · ${feature.properties.eraBuckets[0]}` : ''}
+              </Text>
+              {distanceLabel ? (
+                <View
+                  style={[
+                    styles.distanceChip,
+                    { backgroundColor: theme.surfaceSunken, borderColor: theme.accent },
+                  ]}
+                >
+                  <Text variant="meta" colorRole="accent" style={styles.distanceChipText}>
+                    {distanceLabel}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <Text variant="title" numberOfLines={2}>
+              {feature.label}
             </Text>
           </View>
-        </Pressable>
+        </View>
 
-        <View style={[styles.cardActions, { borderTopColor: theme.border }]}>
-          {canNavigate ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Directions to ${feature.label}`}
-              onPress={() => {
-                triggerLightImpact();
-                void openExternalMaps({
-                  lat: feature.coordinates[1],
-                  lng: feature.coordinates[0],
-                  label: feature.label,
-                });
-              }}
-              style={styles.cardActionBtn}
-            >
-              <NavIcon name="directions" size={15} color={theme.accent} />
-              <Text variant="caption" colorRole="accent" style={styles.cardActionText}>
-                Directions
-              </Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Focus ${feature.label} on map`}
-              onPress={() => {
-                triggerLightImpact();
-                onSelectOnMap(feature);
-              }}
-              style={styles.cardActionBtn}
-            >
-              <NavIcon name="place" size={15} color={theme.inkMuted} />
-              <Text variant="caption" colorRole="inkMuted" style={styles.cardActionText}>
-                Pin on map
-              </Text>
-            </Pressable>
-          )}
+        {snippet ? (
+          <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2} style={styles.cardBody}>
+            {snippet}
+          </Text>
+        ) : story.caption ? (
+          <Text variant="bodySmall" colorRole="inkMuted" numberOfLines={2} style={styles.cardBody}>
+            {story.caption}
+          </Text>
+        ) : null}
 
-          <View style={[styles.actionSep, { backgroundColor: theme.border }]} />
+        <View style={styles.cardReceiptRow}>
+          <EvidenceBadge tier={story.confidenceTier} sourceCount={story.sourceCount} decorative />
+          <Text variant="meta" colorRole="inkMuted">
+            {canNavigate ? 'Exact site' : 'Area record'}
+          </Text>
+        </View>
+      </Pressable>
 
+      <View style={styles.cardActions}>
+        {canNavigate ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={saved ? 'Remove from Saved' : 'Save record'}
+            accessibilityLabel={`Directions to ${feature.label}`}
             onPress={() => {
-              if (saved) {
-                triggerLightImpact();
-              } else {
-                triggerSuccessHaptic();
-              }
-              toggleSaved({
-                id: feature.entityId,
-                kind: 'entity',
-                title: feature.label,
-                subtitle: story.caption || undefined,
-                route: entityLibraryRoute(feature.entityId),
+              triggerLightImpact();
+              void openExternalMaps({
+                lat: feature.coordinates[1],
+                lng: feature.coordinates[0],
+                label: feature.label,
               });
             }}
             style={styles.cardActionBtn}
           >
-            <NavIcon
-              name="bookmark"
-              size={15}
-              selected={saved}
-              color={saved ? theme.accent : theme.inkMuted}
-            />
-            <Text
-              variant="caption"
-              colorRole={saved ? 'accent' : 'inkMuted'}
-              style={styles.cardActionText}
-            >
-              {saved ? 'Saved' : 'Save'}
+            <NavIcon name="directions" size={15} color={theme.accent} />
+            <Text variant="caption" colorRole="accent" style={styles.cardActionText}>
+              Directions
             </Text>
           </Pressable>
-
-          <View style={[styles.actionSep, { backgroundColor: theme.border }]} />
-
+        ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Open details for ${feature.label}`}
+            accessibilityLabel={`Focus ${feature.label} on map`}
             onPress={() => {
-              triggerSelectionHaptic();
-              onOpen(feature.entityId);
+              triggerLightImpact();
+              onSelectOnMap(feature);
             }}
             style={styles.cardActionBtn}
           >
-            <Text variant="caption" style={styles.cardActionText}>
-              Open
+            <NavIcon name="place" size={15} color={theme.inkMuted} />
+            <Text variant="caption" colorRole="inkMuted" style={styles.cardActionText}>
+              Pin on map
             </Text>
-            <Ionicons name="chevron-forward" size={14} color={theme.ink} />
           </Pressable>
-        </View>
+        )}
+
+        <View style={[styles.actionSep, { backgroundColor: theme.border }]} />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? 'Remove from Saved' : 'Save record'}
+          onPress={() => {
+            if (saved) {
+              triggerLightImpact();
+            } else {
+              triggerSuccessHaptic();
+            }
+            toggleSaved({
+              id: feature.entityId,
+              kind: 'entity',
+              title: feature.label,
+              subtitle: story.caption || undefined,
+              route: entityLibraryRoute(feature.entityId),
+            });
+          }}
+          style={styles.cardActionBtn}
+        >
+          <NavIcon
+            name="bookmark"
+            size={15}
+            selected={saved}
+            color={saved ? theme.accent : theme.inkMuted}
+          />
+          <Text
+            variant="caption"
+            colorRole={saved ? 'accent' : 'inkMuted'}
+            style={styles.cardActionText}
+          >
+            {saved ? 'Saved' : 'Save'}
+          </Text>
+        </Pressable>
+
+        <View style={[styles.actionSep, { backgroundColor: theme.border }]} />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open details for ${feature.label}`}
+          onPress={() => {
+            triggerSelectionHaptic();
+            onOpen(feature.entityId);
+          }}
+          style={styles.cardActionBtn}
+        >
+          <Text variant="caption" style={styles.cardActionText}>
+            Open
+          </Text>
+          <Ionicons name="chevron-forward" size={14} color={theme.ink} />
+        </Pressable>
       </View>
     </View>
   );
@@ -476,6 +475,7 @@ export function PocketExploreScreen({
   ]);
 
   const [sortMode, setSortMode] = useState<ExploreSortMode>('evidence');
+  const [sortReversed, setSortReversed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [viewportBbox, setViewportBbox] = useState<Bbox | null>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
@@ -653,7 +653,7 @@ export function PocketExploreScreen({
       const scoped = isViewportScoped
         ? filteredFeatures.filter((f) => insideBbox(f, viewportBbox!))
         : filteredFeatures;
-      const sorted = sortExploreFeatures(scoped, sortMode);
+      const sorted = sortExploreFeatures(scoped, sortMode, sortReversed);
       const emptyViewport = isViewportScoped && scoped.length === 0 && filteredFeatures.length > 0;
 
       if (selectedId) {
@@ -679,13 +679,14 @@ export function PocketExploreScreen({
       selectedId,
       selectedKind,
       sortMode,
+      sortReversed,
       spatial.anchor,
       spatial.radiusId,
       viewportBbox,
     ]);
 
   // Progressive paging for map-browse mode so no row past 120 is silently dropped.
-  const browsePageKey = `${selectedKind ?? ''}|${sortMode}|${spatial.anchor?.label ?? ''}`;
+  const browsePageKey = `${selectedKind ?? ''}|${sortMode}|${sortReversed ? 'rev' : 'fwd'}|${spatial.anchor?.label ?? ''}`;
   const [browsePager, setBrowsePager] = useState<{ readonly key: string; readonly limit: number }>(
     () => ({ key: browsePageKey, limit: BROWSE_PAGE_STEP }),
   );
@@ -965,7 +966,7 @@ export function PocketExploreScreen({
                     sheetRef.current?.snapToIndex(2);
                   }
                 }}
-                placeholder="Search mapped and unmapped records..."
+                placeholder="Search the archive..."
                 placeholderTextColor={nightStage.paperMuted}
                 returnKeyType="search"
                 onSubmitEditing={() => Keyboard.dismiss()}
@@ -1241,35 +1242,51 @@ export function PocketExploreScreen({
               >
                 {EXPLORE_SORT_OPTIONS.map((option) => {
                   const active = sortMode === option.id;
+                  const displayLabel = active && sortReversed ? option.reversedLabel : option.label;
                   return (
                     <Pressable
                       key={option.id}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      accessibilityLabel={`Sort records by ${option.label}`}
+                      accessibilityLabel={`Sort records by ${displayLabel}`}
+                      accessibilityHint={active ? 'Tap again to reverse sort order' : undefined}
                       hitSlop={6}
                       testID={`pocket-explore-sort-${option.id}`}
                       onPress={() => {
                         triggerSelectionHaptic();
-                        setSortMode(option.id);
+                        if (active) {
+                          setSortReversed((prev) => !prev);
+                        } else {
+                          setSortMode(option.id);
+                          setSortReversed(false);
+                        }
                       }}
                       style={[
                         styles.sortPill,
                         {
-                          backgroundColor: active ? theme.accent : theme.surface,
-                          borderColor: active ? theme.accent : theme.border,
+                          backgroundColor: active ? theme.ink : theme.surface,
+                          borderColor: active ? theme.ink : theme.borderControl,
                         },
                       ]}
                     >
                       <Text
-                        variant="meta"
+                        variant="caption"
                         style={{
-                          color: active ? theme.inverseInk : theme.inkMuted,
-                          fontWeight: active ? '700' : '500',
+                          color: active ? theme.inverseInk : theme.ink,
+                          fontWeight: active ? '600' : '500',
                         }}
                       >
-                        {option.label}
+                        {displayLabel}
                       </Text>
+                      {active ? (
+                        <Ionicons
+                          name={sortReversed ? 'arrow-up' : 'arrow-down'}
+                          size={12}
+                          color={theme.inverseInk}
+                          accessibilityElementsHidden
+                          importantForAccessibility="no-hide-descendants"
+                        />
+                      ) : null}
                     </Pressable>
                   );
                 })}
@@ -1337,8 +1354,6 @@ export function PocketExploreScreen({
                 </Text>
               </View>
             ) : null}
-
-            <WhatThisMeans meaningKey="locationPrecision" />
           </View>
         </View>
 
@@ -1480,6 +1495,11 @@ export function PocketExploreScreen({
             testID="pocket-explore-sheet-list"
             onEndReachedThreshold={0.5}
             onEndReached={handleLoadMoreBrowse}
+            ListHeaderComponent={
+              <View style={styles.listMeaningRow}>
+                <WhatThisMeans meaningKey="locationPrecision" triggerLabel="About map pins" />
+              </View>
+            }
             ListFooterComponent={
               hasMoreBrowse ? (
                 <View style={styles.footerBox}>
@@ -1605,8 +1625,8 @@ const styles = StyleSheet.create({
     paddingVertical: space['2'],
   },
   clearBtn: {
-    width: 32,
-    height: 32,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1643,8 +1663,8 @@ const styles = StyleSheet.create({
   },
   sheetMeaningWrap: {
     paddingHorizontal: space['4'],
-    paddingBottom: space['3'],
-    gap: space['2'],
+    paddingBottom: space['1'],
+    gap: 0,
   },
   resetFabInner: {
     width: MIN_TOUCH_TARGET,
@@ -1687,7 +1707,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sheetListContent: {
-    paddingTop: space['3'],
+    paddingTop: space['1'],
     paddingBottom: space['12'],
   },
   alsoHeader: {
@@ -1702,17 +1722,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
     textTransform: 'uppercase',
   },
-  cardOuter: {
-    paddingHorizontal: space['3'],
-    paddingBottom: space['3'],
-  },
   card: {
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: 2,
+    paddingHorizontal: space['2'],
+    paddingVertical: space['1'],
   },
   cardMain: {
-    padding: space['3'],
+    paddingHorizontal: space['2'],
+    paddingTop: space['3'],
+    paddingBottom: space['1'],
     gap: space['2'],
   },
   cardTop: {
@@ -1764,7 +1783,7 @@ const styles = StyleSheet.create({
   cardActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingBottom: space['1'],
   },
   cardActionBtn: {
     flex: 1,
@@ -1822,8 +1841,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  listMeaningRow: {
+    paddingHorizontal: space['4'],
+  },
   recentClearBtn: {
-    minHeight: 32,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: space['2'],
   },
@@ -1834,7 +1856,10 @@ const styles = StyleSheet.create({
     paddingBottom: space['2'],
   },
   sortPill: {
-    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 36,
     paddingHorizontal: space['3'],
     paddingVertical: space['1'],
     borderRadius: radius.full,

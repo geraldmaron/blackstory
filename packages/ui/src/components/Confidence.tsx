@@ -1,5 +1,5 @@
 /**
- * Confidence indicator with text/mono cue so status is never color-only.
+ * Confidence indicator with rising 3-bar geometric mark and text cue so status is never color-only.
  */
 
 import React from 'react';
@@ -17,10 +17,10 @@ export type ConfidenceProps = {
   readonly className?: string;
 };
 
-const MARKS: Record<ConfidenceLevel, string> = {
-  high: '●●●',
-  medium: '●●○',
-  low: '●○○',
+const FILLED_BARS: Record<ConfidenceLevel, number> = {
+  high: 3,
+  medium: 2,
+  low: 1,
 };
 
 const DEFAULT_LABELS: Record<ConfidenceLevel, string> = {
@@ -31,12 +31,19 @@ const DEFAULT_LABELS: Record<ConfidenceLevel, string> = {
 
 export function Confidence({ level, label, className }: ConfidenceProps) {
   const text = label ?? DEFAULT_LABELS[level];
+  const filled = FILLED_BARS[level];
   return (
     <span className={cx('ds-confidence', `ds-confidence--${level}`, className)} data-tier={level}>
       <span className="ds-confidence__mark" aria-hidden="true">
-        {MARKS[level]}
+        {[0, 1, 2].map((index) => (
+          <span
+            key={index}
+            className="ds-confidence__bar"
+            data-lit={index < filled ? 'true' : 'false'}
+          />
+        ))}
       </span>
-      <span>{text}</span>
+      <span className="ds-confidence__label">{text}</span>
     </span>
   );
 }
