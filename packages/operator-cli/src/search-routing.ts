@@ -19,8 +19,6 @@
  * a lead, and nothing here turns one into evidence; that is the caller's next step and it goes
  * through safe-fetch.
  */
-import { lookup } from 'node:dns/promises';
-import { request as httpsRequest } from 'node:https';
 import {
   runRoutedWebSearch,
   type RoutedSearchBudget,
@@ -30,11 +28,8 @@ import {
   type WebSearchProvider,
   type WebSearchProviderConfig,
 } from '@repo/domain';
-import {
-  createOperatorEndpointClient,
-  evaluateExternalUrl,
-  resolveAndPinDestination,
-} from '@repo/security/url-safety';
+import { createOperatorEndpointClient } from '@repo/security/url-safety';
+import { pinnedHttpsRequest } from './pinned-https.js';
 
 const BRAVE_API_HOST = 'api.search.brave.com';
 const BRAVE_TIMEOUT_MS = 15_000;
@@ -66,79 +61,27 @@ export type ResolvedSearchProvider =
       readonly reason: string;
     };
 
-/** Production SafeHttpClient for api.search.brave.com only. Mirrors census-http.ts. */
+/** Production SafeHttpClient for api.search.brave.com only. */
 const braveSearchClient: RoutedSearchHttpClient = async (request) => {
   if (request.method !== undefined && request.method !== 'GET') {
     throw new Error(`braveSearchClient only supports GET; got "${request.method}"`);
   }
-  const parsed = evaluateExternalUrl(request.url, { allowedDomains: [BRAVE_API_HOST] });
-  if (!parsed.allowed) {
-    throw new Error(`Brave search URL rejected by safe-fetch policy: ${parsed.reason}`);
-  }
-  const destination = await resolveAndPinDestination(parsed.value, async (hostname) => {
-    const answers = await lookup(hostname, { all: true, verbatim: true });
-    return answers.map((answer) => ({ address: answer.address, family: answer.family as 4 | 6 }));
+  const response = await pinnedHttpsRequest({
+    url: request.url,
+    allowedHostnames: [BRAVE_API_HOST],
+    method: 'GET',
+    ...(request.headers !== undefined ? { headers: request.headers } : {}),
+    allowedContentTypes: request.allowedContentTypes ?? ['application/json', 'text/json'],
+    enforceContentTypeOnErrors: true,
+    maxBytes: BRAVE_MAX_RESPONSE_BYTES,
+    timeoutMs: BRAVE_TIMEOUT_MS,
   });
-  if (!destination.allowed) {
-    throw new Error(`Brave search URL rejected by safe-fetch DNS pinning: ${destination.reason}`);
-  }
-  const allowedContentTypes = request.allowedContentTypes ?? ['application/json', 'text/json'];
-  const target = new URL(destination.value.normalizedUrl);
-  return new Promise((resolve, reject) => {
-    const clientRequest = httpsRequest(
-      {
-        host: destination.value.pinnedAddress,
-        port: destination.value.port,
-        path: `${target.pathname}${target.search}`,
-        method: 'GET',
-        servername: destination.value.hostname,
-        // Pinned Host last: a caller-supplied `host` must not override the allowlisted one.
-        headers: { ...(request.headers ?? {}), host: destination.value.hostname },
-        timeout: BRAVE_TIMEOUT_MS,
-      },
-      (response) => {
-        const chunks: Buffer[] = [];
-        let byteLength = 0;
-        response.on('data', (chunk: Buffer) => {
-          byteLength += chunk.byteLength;
-          if (byteLength > BRAVE_MAX_RESPONSE_BYTES) {
-            clientRequest.destroy(new Error('brave_response_too_large'));
-            return;
-          }
-          chunks.push(chunk);
-        });
-        response.on('end', () => {
-          const headers: Record<string, string | undefined> = {};
-          for (const [key, value] of Object.entries(response.headers)) {
-            headers[key.toLowerCase()] = Array.isArray(value) ? value.join(', ') : value;
-          }
-          // The caller declares what it will accept; honor it rather than trusting the body to
-          // be what was asked for. wayback-http.ts and the operator-endpoint client both assert
-          // this, and a Brave error page served as HTML must not be parsed as a result set.
-          const essence = (headers['content-type'] ?? '').split(';', 1)[0]!.trim().toLowerCase();
-          if (essence === '' || !allowedContentTypes.some((c) => c.toLowerCase() === essence)) {
-            reject(
-              new Error(
-                `Brave search returned content-type "${headers['content-type'] ?? 'none'}"; ` +
-                  `expected one of ${allowedContentTypes.join(', ')}`,
-              ),
-            );
-            return;
-          }
-          resolve({
-            status: response.statusCode ?? 0,
-            headers,
-            bodyText: Buffer.concat(chunks).toString('utf8'),
-            finalUrl: destination.value.normalizedUrl,
-          });
-        });
-        response.on('error', reject);
-      },
-    );
-    clientRequest.on('timeout', () => clientRequest.destroy(new Error('brave_request_timeout')));
-    clientRequest.on('error', reject);
-    clientRequest.end();
-  });
+  return {
+    status: response.status,
+    headers: response.headers,
+    bodyText: response.body.toString('utf8'),
+    finalUrl: response.finalUrl,
+  };
 };
 
 /**

@@ -48,9 +48,10 @@ export async function loadEditorialCatalogFromPostgres(
       name: string | null;
       aliases: string[] | null;
     }>(
-      `SELECT entity_id, name, aliases
-       FROM published.search_index
-       WHERE entity_id = ANY($1::text[])`,
+      `SELECT si.entity_id, si.name, si.aliases
+       FROM published.search_index si
+       JOIN published.v_active_release_id v ON v.release_id = si.release_id
+       WHERE si.entity_id = ANY($1::text[])`,
       [ids],
     );
     for (const row of searchResult.rows) {

@@ -871,3 +871,4 @@ export * from './statistics/index.js';
 export * from './demographics/index.js';
 export * from './geography/earned-precision.js';
 export * from './research-tags/index.js';
+export { redactSecretText } from '@repo/security';

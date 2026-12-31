@@ -79,6 +79,7 @@ export async function gatherSourceSnippet(
 ): Promise<GatheredSourceSnippet | undefined> {
   const result = await runQuickAddFetch(url, dependencies);
   if (!result.ok || !result.parser.safe) return undefined;
+  if (result.status !== undefined && result.status !== 200) return undefined;
   return okFetchToSnippet(url, result, maxChars);
 }
 

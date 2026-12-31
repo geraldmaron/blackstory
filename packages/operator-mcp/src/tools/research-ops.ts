@@ -6,23 +6,61 @@
  * typed verbs and never see secrets, `.env` files, or arbitrary shell execution.
  */
 import { execFile } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { lstatSync, readlinkSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { redactSecretText } from '@repo/domain';
 import { z } from 'zod';
 
 const execFileAsync = promisify(execFile);
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const REPO_ROOT = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../../..'));
+const DEFAULT_EXEC_TIMEOUT_MS = 180_000;
 
-/** Redacts connection strings, Supabase secret keys, JWTs, and Bearer tokens before returning output. */
-export function redactSensitiveOutput(text: string): string {
-  return text
-    .replace(/postgres(?:ql)?:\/\/[^\s"']+/giu, 'postgresql://[REDACTED]')
-    .replace(/sb_secret_[A-Za-z0-9._-]+/gu, 'sb_secret_[REDACTED]')
-    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gu, '[REDACTED_JWT]')
-    .replace(/Bearer\s+[A-Za-z0-9._-]+/giu, 'Bearer [REDACTED]');
+function resolveCanonicalPath(target: string, depth = 0): string {
+  if (depth > 16) {
+    throw new Error('Too many symbolic links while resolving path');
+  }
+  const abs = resolve(target);
+  try {
+    const stat = lstatSync(abs);
+    if (stat.isSymbolicLink()) {
+      const linkTarget = readlinkSync(abs);
+      return resolveCanonicalPath(resolve(dirname(abs), linkTarget), depth + 1);
+    }
+    return realpathSync(abs);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  const parent = dirname(abs);
+  if (parent === abs) return abs;
+  const baseName = abs.slice(parent.length + (parent.endsWith('/') ? 0 : 1));
+  return join(resolveCanonicalPath(parent, depth + 1), baseName);
 }
+
+function assertSafePathArg(
+  value: string,
+  label: string,
+  options: { readonly mustBeOutsideRepo?: boolean } = {},
+): string {
+  const trimmed = value.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f]/u.test(trimmed)) {
+    throw new Error(`${label} must be a non-empty path without control characters`);
+  }
+  if (options.mustBeOutsideRepo) {
+    const resolved = resolveCanonicalPath(trimmed);
+    const rel = relative(REPO_ROOT, resolved);
+    const insideRepo = rel === '' || (!rel.startsWith('../') && rel !== '..' && !isAbsolute(rel));
+    if (insideRepo) {
+      throw new Error(`${label} must resolve outside the repository root`);
+    }
+  }
+  return trimmed;
+}
+
+/** Redacts connection strings, API keys, secret tokens, JWTs, auth headers, and query secrets. */
+export const redactSensitiveOutput = redactSecretText;
 
 export type ResearchOpCommand = {
   readonly script: string;
@@ -83,7 +121,11 @@ export function buildSweepCommand(input: {
   }
   if (input.limit !== undefined) args.push(`--limit=${input.limit}`);
   if (input.refetch === true) args.push('--refetch');
-  if (input.websearchLeadsPath) args.push(`--websearch-leads=${input.websearchLeadsPath}`);
+  if (input.websearchLeadsPath) {
+    args.push(
+      `--websearch-leads=${assertSafePathArg(input.websearchLeadsPath, 'websearchLeadsPath')}`,
+    );
+  }
   return {
     script: 'packages/ops-data/scripts/sweep-entity-evidence.ts',
     args,
@@ -107,7 +149,7 @@ export function buildEnrichApplyCommand(input: {
 }): ResearchOpCommand {
   return {
     script: 'packages/ops-data/scripts/session-enrich-apply.ts',
-    args: [`--answers-file=${input.inputPath}`],
+    args: [`--answers-file=${assertSafePathArg(input.inputPath, 'inputPath')}`],
     env: input.apply === true ? { DRY_RUN: '0', ENRICH_ENTITIES_LLM_APPLY: '1' } : { DRY_RUN: '1' },
   };
 }
@@ -171,7 +213,10 @@ export function buildExportLiveCommand(input: {
 }): ResearchOpCommand {
   return {
     script: 'packages/ops-data/scripts/export-live-records.ts',
-    args: [`--entity-ids=${input.entityIds.join(',')}`, `--out=${input.outPath}`],
+    args: [
+      `--entity-ids=${input.entityIds.join(',')}`,
+      `--out=${assertSafePathArg(input.outPath, 'outPath', { mustBeOutsideRepo: true })}`,
+    ],
     env: {},
   };
 }
@@ -183,7 +228,7 @@ export function buildStagePersonCommand(input: {
 }): ResearchOpCommand {
   return {
     script: 'packages/ops-data/scripts/stage-person-file.ts',
-    args: [`--file=${input.inputPath}`],
+    args: [`--file=${assertSafePathArg(input.inputPath, 'inputPath')}`],
     env: {
       PERSON_REVIEW_APPROVED_BY: input.approvedBy,
       ...(input.apply === true ? { DRY_RUN: '0', APPLY: '1' } : { DRY_RUN: '1' }),
@@ -199,9 +244,9 @@ export function buildFetchPagesCommand(input: {
   return {
     script: 'packages/ops-data/scripts/fetch-outside-pages.ts',
     args: [
-      `--leads=${input.leadsPath}`,
-      `--out=${input.outPath}`,
-      ...(input.basePath ? [`--base=${input.basePath}`] : []),
+      `--leads=${assertSafePathArg(input.leadsPath, 'leadsPath')}`,
+      `--out=${assertSafePathArg(input.outPath, 'outPath', { mustBeOutsideRepo: true })}`,
+      ...(input.basePath ? [`--base=${assertSafePathArg(input.basePath, 'basePath')}`] : []),
     ],
     env: {},
   };
@@ -226,7 +271,7 @@ export function buildStageBatchCommand(input: {
 }): ResearchOpCommand {
   const args = [
     `--ids=${input.entityIds.join(',')}`,
-    `--work-dir=${input.workDir}`,
+    `--work-dir=${assertSafePathArg(input.workDir, 'workDir', { mustBeOutsideRepo: true })}`,
     `--drafter-actor=${input.drafterActor}`,
     `--drafter-family=${input.drafterFamily}`,
   ];
@@ -234,7 +279,11 @@ export function buildStageBatchCommand(input: {
   if (input.reviewerModel) args.push(`--reviewer-model=${input.reviewerModel}`);
   if (input.webCheckBackend) args.push(`--web-check-backend=${input.webCheckBackend}`);
   if (input.webCheckModel) args.push(`--web-check-model=${input.webCheckModel}`);
-  if (input.webCheckPagesPath) args.push(`--web-check-pages=${input.webCheckPagesPath}`);
+  if (input.webCheckPagesPath) {
+    args.push(
+      `--web-check-pages=${assertSafePathArg(input.webCheckPagesPath, 'webCheckPagesPath')}`,
+    );
+  }
   if (input.max !== undefined) args.push(`--max=${input.max}`);
   if (input.waveTag) args.push(`--wave-tag=${input.waveTag}`);
   if (input.apply === true) args.push('--apply');
@@ -290,6 +339,7 @@ const defaultExecutor: ResearchOpExecutor = async (cmd) => {
         cwd: REPO_ROOT,
         env: { ...process.env, DATABASE_SSL: '1', ...cmd.env },
         maxBuffer: 10 * 1024 * 1024,
+        timeout: DEFAULT_EXEC_TIMEOUT_MS,
       },
     );
     return {

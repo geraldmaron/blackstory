@@ -35,10 +35,17 @@ old branch, passing mock, or repeated comment is not evidence that a requirement
 
 ## Research and discovery cannot publish
 
-Research may fetch permitted sources and write private evidence, proposals, tasks, and audit
-records. It cannot write public projections, create public entities, activate releases, or publish
-snapshots. The CLI exposes no publication verb. Test both the CLI boundary and database grants;
-string-based guard calls alone do not establish isolation.
+Autonomous research workers, discovery adapters, and the `research_worker` database role may fetch
+permitted sources and write private evidence, proposals, tasks, and audit records. They cannot write
+public projections, create public entities, activate releases, or publish snapshots. The `operator-cli`
+research CLI exposes no publication verb (staff-authorized `locate --commit` writes canonical
+Census-verified entity locations only, never public releases). Single-operator session publication
+is a separate authenticated step through the claim-review ledger (`research-batch.ts` with a
+distinct reviewing actor and verbatim source-passage check, or `decide_work` + `pnpm work:publish`
+against an exact approved proposal hash; self-review is labeled as self-review — see
+[Research](./research/README.md#publication-authority)).
+Test both the CLI/MCP boundary and database grants; string-based guard calls alone do not establish
+isolation.
 
 Citations must support the assertion they accompany. Edge evidence must support the connection,
 not just its endpoints. Co-occurrence and semantic similarity produce hypotheses. A causal claim
@@ -95,7 +102,7 @@ stay out of that cache. The explicit recent-search feature uses bounded, user-cl
 SecureStore storage and clears on fresh install. OTA releases follow signing, channel,
 compatibility, and rollback checks in `apps/mobile/src/updates/`.
 
-Map and interface behavior follows `docs/ui/archive/design-direction-v10.md`, protected experiences,
+Map and interface behavior follows `docs/ui/DESIGN.md`, protected experiences,
 brand tokens, and the existing components. Dark theme, focus behavior, precision context, and
 map dignity are requirements. Code comments explain behavior or constraints; session narration,
 issue IDs, old-state comparisons, and incidental verification dates belong in Git or Beads.

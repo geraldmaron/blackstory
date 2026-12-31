@@ -140,7 +140,11 @@ function captureStorageFromEnv(
   return {
     kind: 'policy-controlled',
     async store(input) {
-      const candidate = decisions.find((decision) => decision.sourceUrl === input.url);
+      const matches = decisions.filter((decision) => decision.sourceUrl === input.url);
+      if (matches.length > 1) {
+        throw new Error(`Duplicate preservation decisions for ${input.url}`);
+      }
+      const candidate = matches[0];
       const decision = candidate
         ? validatePreservationDecision(candidate, input.url, new Date().toISOString())
         : undefined;
@@ -1258,7 +1262,13 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
             ? {
                 waybackAnchor: createWaybackAnchor({
                   client: waybackSafeHttpClient,
-                  decisionForUrl: (url) => decisions.find((decision) => decision.sourceUrl === url),
+                  decisionForUrl: (url) => {
+                    const matches = decisions.filter((decision) => decision.sourceUrl === url);
+                    if (matches.length > 1) {
+                      throw new Error(`Duplicate preservation decisions for ${url}`);
+                    }
+                    return matches[0];
+                  },
                   jobs: createPostgresWaybackJobStore(pool),
                   credentials: waybackCredentials,
                   now: () => new Date().toISOString(),
@@ -1554,24 +1564,35 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
             urlToScrape,
             deps.fetchDependencies ?? createNodeSafeFetchDependencies(),
           );
-          if (fetchResult.ok) {
+          if (
+            fetchResult.ok &&
+            fetchResult.parser.safe &&
+            (fetchResult.status === undefined || fetchResult.status === 200)
+          ) {
+            const citedUrl = fetchResult.finalUrl;
             const text = fetchResult.parser.extractedText;
             const firstLine = text.split(/(?<=[.!?])\s|\n/u)[0]?.trim() ?? '';
             const title = firstLine.slice(0, 80) || 'Scraped Live Page';
             rawSubjects.push({
-              id: `scraped:${createHash('sha256').update(urlToScrape).digest('hex').slice(0, 24)}`,
+              id: `scraped:${createHash('sha256').update(citedUrl).digest('hex').slice(0, 24)}`,
               connectorKind: 'web_page',
               title: title.trim(),
               description: text.trim().slice(0, 1200),
-              cites: [urlToScrape],
+              cites: [citedUrl],
               rawRecord: {
-                scrapedUrl: urlToScrape,
+                requestedUrl: urlToScrape,
+                scrapedUrl: citedUrl,
                 fullTextLength: text.length,
                 textTruncated: text.trim().length > 1200,
               },
             });
           } else {
-            stderr(`Failed to scrape live URL "${urlToScrape}": ${fetchResult.reason}\n`);
+            const reason = fetchResult.ok
+              ? fetchResult.parser.safe
+                ? `unexpected_http_status_${fetchResult.status}`
+                : 'unsafe_parser_result'
+              : fetchResult.reason;
+            stderr(`Failed to scrape live URL "${urlToScrape}": ${reason}\n`);
           }
         }
 
@@ -1718,6 +1739,9 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
         if (flags.booleans.has('--enrich')) {
           const providerName = (optionalFlag(flags, '--provider') ?? 'mock') as
             'mock' | 'openrouter' | 'ollama' | 'hybrid';
+          if (!['mock', 'openrouter', 'ollama', 'hybrid'].includes(providerName)) {
+            throw new Error('--provider must be mock|openrouter|ollama|hybrid');
+          }
           const model = optionalFlag(flags, '--model');
           const ollamaModel = optionalFlag(flags, '--ollama-model');
 
@@ -1818,7 +1842,14 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
         if (flags.booleans.has('--commit') && successfulAdjudications.length > 0) {
           const pool = getOpsPostgresPool(process.env);
           const client = await pool.connect();
-          const runId = `harness-adjudication-${theme}-${Date.now()}`;
+          const themeSlug =
+            theme
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/gu, '-')
+              .replace(/^-+|-+$/gu, '')
+              .slice(0, 40) || 'theme';
+          const themeHash = createHash('sha256').update(theme).digest('hex').slice(0, 12);
+          const runId = `harness-adjudication-${themeSlug}-${themeHash}-${Date.now()}`;
           try {
             await client.query('BEGIN');
             await ensureSourceProgramRun(
@@ -1943,7 +1974,13 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
 
         const pool = getOpsPostgresPool(process.env);
         const seed = await loadExpansionSeed(pool, entityId);
-        const candidates = await expandEntityNetwork(seed, { depth, maxCandidates });
+        const meta: { seedBirthDeathYears?: { birthYear?: number; deathYear?: number } } = {};
+        const candidates = await expandEntityNetwork(
+          seed,
+          { depth, maxCandidates },
+          undefined,
+          meta,
+        );
 
         if (flags.booleans.has('--commit')) {
           const client = await pool.connect();
@@ -1955,12 +1992,26 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
               runId,
               'wikidata-network-expansion',
               'Operator CLI expand verb',
-              { entityId, depth, candidateCount: candidates.length },
+              {
+                entityId,
+                depth,
+                candidateCount: candidates.length,
+                ...(meta.seedBirthDeathYears !== undefined
+                  ? { seedBirthDeathYears: meta.seedBirthDeathYears }
+                  : {}),
+              },
               candidates.length,
             );
-            const staged = await stageNetworkCandidates(seed, candidates, runId, async (rows) => {
-              await insertLandscapeCandidateRows(client, rows);
-            });
+            const staged = await stageNetworkCandidates(
+              seed,
+              candidates,
+              runId,
+              async (rows) => {
+                await insertLandscapeCandidateRows(client, rows);
+              },
+              undefined,
+              meta.seedBirthDeathYears,
+            );
             await client.query('COMMIT');
             stdout(
               JSON.stringify(
@@ -2058,6 +2109,9 @@ export async function runCli(argv: readonly string[], deps: CliDependencies = {}
         }
         const providerName = (optionalFlag(flags, '--provider') ?? 'mock') as
           'mock' | 'openrouter' | 'ollama' | 'hybrid';
+        if (!['mock', 'openrouter', 'ollama', 'hybrid'].includes(providerName)) {
+          throw new Error('--provider must be mock|openrouter|ollama|hybrid');
+        }
         const model = optionalFlag(flags, '--model');
         const provider = createLlmProvider({ provider: providerName, ...(model ? { model } : {}) });
         const pool = getOpsPostgresPool(process.env);

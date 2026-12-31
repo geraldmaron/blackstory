@@ -92,7 +92,7 @@ export const LANE_ROUTING_POLICY: Readonly<Record<ResearchLane, LaneRoutingPolic
       lane: 'entity-depth-enrichment',
       tier: 'free-batch',
       rationale:
-        'repo-n7p6.4 (WS4): drafting short cited prose from evidence already captured by WS3 is ' +
+        'Drafting short cited prose from already-captured evidence is ' +
         'bounded extraction, not open-ended judgment — free/cheap roster, same tier as editorial ' +
         'enrichment. Escalation is per-item on quarantine (deterministic validator rejection), not ' +
         'confidence-scored, so it is handled by the harness rather than escalateBelowConfidence.',
@@ -214,14 +214,37 @@ export function shouldEscalateToPaid(
 ): boolean {
   const policy = LANE_ROUTING_POLICY[lane];
   if (policy.escalateBelowConfidence === undefined) return false;
-  if (verdict.confidence < policy.escalateBelowConfidence) return true;
+  if (
+    !Number.isFinite(verdict.confidence) ||
+    verdict.confidence < 0 ||
+    verdict.confidence > 1 ||
+    verdict.confidence < policy.escalateBelowConfidence
+  ) {
+    return true;
+  }
   if (secondOpinion && secondOpinion.decision !== verdict.decision) return true;
   return false;
 }
 
+const ROUTER_PREFIXES = new Set([
+  'openrouter',
+  'azure',
+  'vertex',
+  'bedrock',
+  'together',
+  'fireworks',
+]);
+
 function modelFamily(modelId: string): string {
-  // e.g. "deepseek/deepseek-v3.2" -> "deepseek"; "moonshotai/kimi-k2.5" -> "moonshotai".
-  return modelId.split('/')[0]?.toLowerCase() ?? modelId.toLowerCase();
+  // Strip aggregator/cloud routing prefixes so e.g. "openrouter/anthropic/claude" resolves to "anthropic".
+  const parts = modelId
+    .split('/')
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+  while (parts.length > 1 && ROUTER_PREFIXES.has(parts[0]!)) {
+    parts.shift();
+  }
+  return parts[0] ?? modelId.toLowerCase();
 }
 
 /**
@@ -239,7 +262,7 @@ export function pickIndependentVerifierModel(
   if (!independent) {
     throw new Error(
       `no model in the candidate roster is independent of producer family "${producerFamily}" ` +
-        '(repo-4sg5 requires producer and approver lineages to differ)',
+        '(independent review requires distinct producer and approver lineages)',
     );
   }
   return independent;

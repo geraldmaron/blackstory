@@ -43,7 +43,12 @@ export function runDeterministicClaimGate(
       rejected.push({ claimId: candidate.id, reason: 'quote_not_verbatim_in_capture' });
       continue;
     }
-    const dedupeKey = `${candidate.entityId}|${candidate.statement.trim().toLowerCase()}|${candidate.lineageClusterId}`;
+    const normalizedLineage = candidate.lineageClusterId.trim().toLowerCase();
+    if (!normalizedLineage) {
+      rejected.push({ claimId: candidate.id, reason: 'missing_lineage_cluster' });
+      continue;
+    }
+    const dedupeKey = `${candidate.entityId}|${candidate.statement.trim().toLowerCase()}|${normalizedLineage}`;
     if (seenStatementLineage.has(dedupeKey)) {
       rejected.push({ claimId: candidate.id, reason: 'duplicate_lineage_syndication' });
       continue;
@@ -52,7 +57,8 @@ export function runDeterministicClaimGate(
     passed.push(candidate);
   }
 
-  const distinctLineageCount = new Set(passed.map((c) => c.lineageClusterId)).size;
+  const distinctLineageCount = new Set(passed.map((c) => c.lineageClusterId.trim().toLowerCase()))
+    .size;
   return { passed, rejected, distinctLineageCount };
 }
 
@@ -83,11 +89,19 @@ export interface TieredWorkerResult {
 }
 
 function parseEntailmentJson(raw: string, claimId: string): WorkerEntailmentVerdict {
-  const parsed = JSON.parse(raw) as Record<string, unknown>;
-  if (typeof parsed.entailed !== 'boolean' || typeof parsed.rationale !== 'string') {
+  const parsed = JSON.parse(raw) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Malformed entailment verdict JSON');
   }
-  return { claimId, entailed: parsed.entailed, rationale: parsed.rationale };
+  const record = parsed as Record<string, unknown>;
+  if (
+    typeof record.entailed !== 'boolean' ||
+    typeof record.rationale !== 'string' ||
+    !record.rationale.trim()
+  ) {
+    throw new Error('Malformed entailment verdict JSON');
+  }
+  return { claimId, entailed: record.entailed, rationale: record.rationale.trim() };
 }
 
 /**
@@ -163,13 +177,17 @@ export function buildBlindReviewerPackets(
   producerModelFamily: string,
   profile: ResearchProfile,
 ): readonly BlindReviewPacket[] {
-  const reviewerFamily = profile.reviewer?.modelFamily;
+  const reviewerFamily = profile.reviewer?.modelFamily?.trim();
+  const producerFamily = producerModelFamily.trim();
   if (!reviewerFamily) {
     throw new Error(`Profile ${profile.id} has no configured independent reviewer`);
   }
-  if (reviewerFamily.toLowerCase() === producerModelFamily.toLowerCase()) {
+  if (!producerFamily) {
+    throw new Error('Producer model family is required for cross-vendor review');
+  }
+  if (reviewerFamily.toLowerCase() === producerFamily.toLowerCase()) {
     throw new Error(
-      `Cross-vendor review requires distinct model family (producer=${producerModelFamily}, reviewer=${reviewerFamily})`,
+      `Cross-vendor review requires distinct model family (producer=${producerFamily}, reviewer=${reviewerFamily})`,
     );
   }
   return survivors.map((claim) => ({

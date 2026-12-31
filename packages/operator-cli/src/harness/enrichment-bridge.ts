@@ -66,7 +66,9 @@ export function buildEntityDossier(
     seenIds.add(claim.claimId);
     deduped.push(claim);
   }
-  const distinctLineages = [...new Set(deduped.map((c) => c.lineageClusterId).filter(Boolean))];
+  const distinctLineages = [
+    ...new Set(deduped.map((c) => c.lineageClusterId.trim().toLowerCase()).filter(Boolean)),
+  ];
   const blockingReasons: string[] = [];
   if (deduped.length === 0) {
     blockingReasons.push('No verified atomic claims in dossier');
@@ -124,6 +126,7 @@ export function assertQuoteAttached(
 ): void {
   if (!/^https?:\/\//u.test(quote.citationUrl))
     throw new Error('Evidence must cite an HTTP source');
+  if (!quote.quote.trim()) throw new Error('Evidence quote must not be empty or whitespace');
   if (
     !subjects.some(
       (s) => s.cites.includes(quote.citationUrl) && s.description.includes(quote.quote),
@@ -193,10 +196,11 @@ Records: ${JSON.stringify([overlap.subjectA, overlap.subjectB])}
 Candidate signals only: ${JSON.stringify({ signals: overlap.signals, temporalWindows: overlap.temporalWindows, distanceMeters: overlap.distanceMeters })}
 `.trim(),
     (value) => {
-      if (value.relationType !== 'none' && value.evidence.length === 0) {
+      const normalizedType = value.relationType.trim().toLowerCase();
+      if (normalizedType !== 'none' && value.evidence.length === 0) {
         throw new Error('A relationship proposal requires evidence of the edge');
       }
-      if (value.relationType === 'none' && value.evidence.length > 0) {
+      if (normalizedType === 'none' && value.evidence.length > 0) {
         throw new Error('A none decision must not carry supporting edge evidence');
       }
       for (const quote of value.evidence)

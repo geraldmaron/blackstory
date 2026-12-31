@@ -1,5 +1,6 @@
 /** Private, content-addressed extracted-text storage. Raw-source and text hashes stay distinct. */
 import { createHash } from 'node:crypto';
+import { redactSecretText } from '@repo/security';
 import type { CaptureStorage } from './source-capture.js';
 
 export type SupabaseStorageConfig = {
@@ -41,10 +42,31 @@ async function isAlreadyExistsResponse(response: Response): Promise<boolean> {
   }
 }
 
+function assertValidStorageConfig(config: SupabaseStorageConfig): string {
+  if (!config.bucket || !/^[a-z0-9._-]+$/iu.test(config.bucket) || config.bucket.includes('..')) {
+    throw new Error(`Invalid Supabase storage bucket name: ${config.bucket}`);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(config.url);
+  } catch {
+    throw new Error('Invalid Supabase storage URL');
+  }
+  const isLoopback =
+    parsed.hostname === '127.0.0.1' ||
+    parsed.hostname === 'localhost' ||
+    parsed.hostname === '[::1]';
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLoopback)) {
+    throw new Error('Supabase storage URL must use https: (http: allowed only on loopback)');
+  }
+  return config.url.replace(/\/+$/, '');
+}
+
 export function createSupabaseStorage(config: SupabaseStorageConfig): CaptureStorage {
   if (config.retentionRevision && !/^[a-f0-9]{64}$/.test(config.retentionRevision))
     throw new Error('Invalid retention revision');
-  const base = config.url.replace(/\/+$/, '');
+  const base = assertValidStorageConfig(config);
+  const encodedBucket = encodeURIComponent(config.bucket);
   const transport = config.transport ?? fetch;
   return {
     kind: 'supabase-storage',
@@ -52,7 +74,7 @@ export function createSupabaseStorage(config: SupabaseStorageConfig): CaptureSto
       const snapshotSha256 = createHash('sha256').update(text, 'utf8').digest('hex');
       const path = `captures/${config.retentionRevision ? `${config.retentionRevision}/` : ''}${snapshotSha256}.txt`;
       const send = () =>
-        transport(`${base}/storage/v1/object/${config.bucket}/${path}`, {
+        transport(`${base}/storage/v1/object/${encodedBucket}/${path}`, {
           method: 'POST',
           headers: {
             authorization: `Bearer ${config.secretKey}`,
@@ -61,6 +83,7 @@ export function createSupabaseStorage(config: SupabaseStorageConfig): CaptureSto
             'x-upsert': 'false',
           },
           body: text,
+          redirect: 'error',
           signal: AbortSignal.timeout(30_000),
         });
       // A large first upload can finish while its response is dropped ("other side closed").
@@ -76,8 +99,9 @@ export function createSupabaseStorage(config: SupabaseStorageConfig): CaptureSto
       const alreadyExists = response.status === 409 || (await isAlreadyExistsResponse(response));
       if (!response.ok && !alreadyExists) {
         const detail = await response.text().catch(() => '');
+        const safeDetail = redactSecretText(detail).slice(0, 200);
         throw new Error(
-          `supabase storage upload failed (${response.status}) for ${path}: ${detail.slice(0, 200)}`,
+          `supabase storage upload failed (${response.status}) for ${path}: ${safeDetail}`,
         );
       }
       return {

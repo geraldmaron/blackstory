@@ -69,3 +69,38 @@ test('only the NPS asset path gets the larger nomination PDF limit', async () =>
   assert.equal(isNpgalleryNomination('https://npgallery.nps.gov/other/x'), false);
   assert.equal(isNpgalleryNomination('http://npgallery.nps.gov/NRHP/GetAsset/x'), false);
 });
+
+test('nrhpRegistryRowUrl rejects malformed refnums and untrusted dataset hosts', () => {
+  assert.throws(() => nrhpRegistryRowUrl('123&extra=1'), /Invalid NRHP reference number/);
+  assert.throws(
+    () =>
+      nrhpRegistryRowUrl('123456', 'https://evil.example/national-register-listed_20260522.xlsx'),
+    /Invalid NRHP dataset URL/,
+  );
+});
+
+test('restricted address redaction handles whitespace and non-numeric flags conservatively', () => {
+  const header = { A: 'Ref#', B: 'Property Name', C: 'Street & Number', D: 'Restricted Address' };
+  for (const flag of ['1', ' 1 ', 'yes', 'TRUE', 'Y']) {
+    const rendered = renderNrhpRegistryRows(
+      header,
+      [{ A: '9', B: 'Protected', C: '42 Secret Ln', D: flag }],
+      '9',
+    )!;
+    assert.doesNotMatch(rendered, /Secret Ln/u, `flag=${JSON.stringify(flag)}`);
+  }
+  const open = renderNrhpRegistryRows(
+    header,
+    [{ A: '10', B: 'Open', C: '42 Public Ave', D: ' 0 ' }],
+    '10',
+  )!;
+  assert.match(open, /42 Public Ave/u);
+});
+
+test('unescapeXml preserves out-of-range, surrogate, and NUL entities instead of decoding', async () => {
+  const { unescapeXml } = await import('./nrhp-registry-row.ts');
+  assert.equal(
+    unescapeXml('&#x110000; &#99999999; &#xD800; &#x0; &amp;'),
+    '&#x110000; &#99999999; &#xD800; &#x0; &',
+  );
+});

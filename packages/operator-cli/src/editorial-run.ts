@@ -22,6 +22,7 @@ import {
 import { createLlmProvider, type LlmProvider } from './llm-provider.js';
 import type { OperatorIdentity } from './identity.js';
 import { mapPool } from './map-pool.js';
+import { pinnedHttpsRequest } from './pinned-https.js';
 
 export type EditorialSubject = {
   readonly subjectId: string;
@@ -279,22 +280,26 @@ function extractJsonObject(content: string): ModelJson {
   throw new Error('Model response did not contain a JSON object');
 }
 
-/** Minimal SafeHttpClient for the two free/keyless DOI-resolution APIs only. */
+/** DNS-pinned SafeHttpClient for the two free/keyless DOI-resolution APIs only. */
 const doiHttpClient: SafeHttpClient = async (request) => {
-  const url = new URL(request.url);
-  if (!['api.crossref.org', 'api.openalex.org'].includes(url.hostname)) {
-    throw new Error(`doiHttpClient only supports crossref/openalex; got ${url.hostname}`);
+  if (request.method !== undefined && request.method !== 'GET') {
+    throw new Error(`doiHttpClient only supports GET; got ${request.method}`);
   }
-  const response = await fetch(request.url, {
-    method: request.method ?? 'GET',
+  const response = await pinnedHttpsRequest({
+    url: request.url,
+    allowedHostnames: ['api.crossref.org', 'api.openalex.org'],
+    method: 'GET',
     ...(request.headers !== undefined ? { headers: request.headers } : {}),
+    allowedContentTypes: request.allowedContentTypes ?? ['application/json', 'text/json'],
+    maxBytes: 2 * 1024 * 1024,
+    timeoutMs: 15_000,
   });
-  const bodyText = await response.text();
-  const headers: Record<string, string | undefined> = {};
-  response.headers.forEach((value, key) => {
-    headers[key.toLowerCase()] = value;
-  });
-  return { status: response.status, headers, bodyText, finalUrl: response.url };
+  return {
+    status: response.status,
+    headers: response.headers,
+    bodyText: response.body.toString('utf8'),
+    finalUrl: response.finalUrl,
+  };
 };
 
 /**
@@ -453,10 +458,38 @@ async function judgeOneSubject(input: {
           : {};
       })(),
     };
+    const stripTrailingUrlPunctuation = (href: string): string => {
+      let cleaned = href;
+      while (cleaned.length > 0) {
+        const last = cleaned[cleaned.length - 1]!;
+        if (/[.,;:!?\]"'>]/u.test(last)) {
+          cleaned = cleaned.slice(0, -1);
+          continue;
+        }
+        if (last === ')') {
+          const opens = (cleaned.match(/\(/gu) ?? []).length;
+          const closes = (cleaned.match(/\)/gu) ?? []).length;
+          if (closes > opens) {
+            cleaned = cleaned.slice(0, -1);
+            continue;
+          }
+        }
+        break;
+      }
+      return cleaned;
+    };
     // Claims may cite only URLs the judge was actually shown — fabricated hrefs fail validation.
-    const allowedCitationHrefs = (subject.sourceSnippets ?? []).flatMap(
-      (snippet) => snippet.match(/https?:\/\/\S+/gu) ?? [],
+    const allowedCitationHrefs = (subject.sourceSnippets ?? []).flatMap((snippet) =>
+      (snippet.match(/https?:\/\/\S+/gu) ?? []).map(stripTrailingUrlPunctuation),
     );
+    const confidenceValid =
+      typeof parsed.confidence === 'number' &&
+      Number.isFinite(parsed.confidence) &&
+      parsed.confidence >= 0 &&
+      parsed.confidence <= 1;
+    const confidenceIssues = confidenceValid
+      ? []
+      : ['invalid_confidence: model confidence must be a finite number in [0, 1]'];
     const validation = validateEditorialDrafts(drafts, { allowedCitationHrefs });
     // Live network call so gated behind CHECK_DOIS=1 rather
     // than run unconditionally like the offline checks above — mirrors stories.ts/
@@ -490,12 +523,12 @@ async function judgeOneSubject(input: {
       subjectTitle: subject.title,
       decision: parseDecision(parsed.decision),
       rationale: parsed.rationale?.trim() || 'No rationale returned.',
-      confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.4,
+      confidence: confidenceValid ? parsed.confidence! : 0,
       drafts: {
         ...drafts,
         ...(relatedIds.length > 0 ? { relatedEntityIds: relatedIds } : {}),
       },
-      validationIssues: [...validation.issues, ...doiIssues],
+      validationIssues: [...validation.issues, ...doiIssues, ...confidenceIssues],
       model: {
         provider: completion.servedBy ?? completion.provider,
         modelId: completion.modelId,

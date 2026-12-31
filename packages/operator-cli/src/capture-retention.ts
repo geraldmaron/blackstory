@@ -54,7 +54,12 @@ export async function sweepCaptureRetention(pool: ExecutionPool, input: Retentio
           storage_object->'preservationDecision' IS NULL OR
           storage_object->'preservationDecision'='null'::jsonb OR
           coalesce(storage_object->'preservationDecision'->>'allowTextRetention','false') <> 'true' OR
-          (storage_object->'preservationDecision'->>'expiresAt')::timestamptz <= clock_timestamp()))
+          CASE
+            WHEN coalesce(storage_object->'preservationDecision'->>'expiresAt','') ~
+              '^(((?!0000)[0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01]))|((?!0000)[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30))|((?!0000)[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8]))|(([0-9]{2}(0[48]|[2468][048]|[13579][26])|(0[48]|[2468][048]|[13579][26])00)-02-29))T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]+)?(Z|[+-](0[0-9]|1[0-5]):[0-5][0-9])$'
+            THEN (storage_object->'preservationDecision'->>'expiresAt')::timestamptz <= clock_timestamp()
+            ELSE true
+          END))
       ORDER BY observed_at,capture_id,source_item_id LIMIT $2`,
         [input.sourceItemId ?? null, limit],
       )
@@ -249,11 +254,24 @@ export async function drainCaptureDisposals(
         [limit],
       )
     ).rows;
+    if (!config.bucket || !/^[a-z0-9._-]+$/iu.test(config.bucket) || config.bucket.includes('..')) {
+      throw new Error(`Invalid capture disposal bucket name: ${config.bucket}`);
+    }
+    const baseUrl = new URL(config.url);
+    const isLoopback =
+      baseUrl.hostname === '127.0.0.1' ||
+      baseUrl.hostname === 'localhost' ||
+      baseUrl.hostname === '[::1]';
+    if (baseUrl.protocol !== 'https:' && !(baseUrl.protocol === 'http:' && isLoopback)) {
+      throw new Error(
+        'Capture disposal storage URL must use https: (http: allowed only on loopback)',
+      );
+    }
     for (const row of rows) {
       if (
         row.bucket !== config.bucket ||
         typeof row.object_path !== 'string' ||
-        !/^captures\/[a-z0-9/.-]+\.txt$/.test(row.object_path)
+        !/^captures\/(?:[a-f0-9]{64}\/)?[a-f0-9]{64}\.txt$/.test(row.object_path)
       )
         throw new Error('Disposal object is outside the configured capture storage boundary');
       await db.query('BEGIN');
@@ -289,6 +307,7 @@ export async function drainCaptureDisposals(
               'content-type': 'application/json',
             },
             body: JSON.stringify({ prefixes: [row.object_path] }),
+            redirect: 'error',
             signal: AbortSignal.timeout(30_000),
           },
         );

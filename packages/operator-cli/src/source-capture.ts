@@ -269,7 +269,7 @@ export async function buildCaptureFromFetch(
       sourceId: sourceIdForUrl(ref.url)?.id ?? ref.refId,
       adapterId,
       status: 'success',
-      httpStatus: 200,
+      httpStatus: result.status ?? 200,
       detail: {
         url: ref.url,
         surface: ref.surface,

@@ -391,3 +391,33 @@ export function createSensitiveDataRedactor(
 export function redactSensitiveValues(value: unknown): unknown {
   return createSensitiveDataRedactor()(value);
 }
+
+/**
+ * Redacts connection strings, API keys, secret tokens, JWTs, auth headers, and query-string
+ * credentials from free-text logs, error messages, and subprocess output.
+ */
+export function redactSecretText(text: string): string {
+  return text
+    .replace(/postgres(?:ql)?:\/\/[^\s"'`]+/giu, 'postgresql://[REDACTED]')
+    .replace(
+      /(?:mongodb(?:\+srv)?|redis(?:s)?|mysql|amqps?|mssql):\/\/[^\s"'`]+/giu,
+      '[REDACTED_URI]',
+    )
+    .replace(/(https?:\/\/)[^\s/@"'`]+:[^\s/@"'`]+@/giu, '$1[REDACTED]@')
+    .replace(/sb_secret_[A-Za-z0-9._-]+/gu, 'sb_secret_[REDACTED]')
+    .replace(/sbp_[A-Za-z0-9._-]+/gu, 'sbp_[REDACTED]')
+    .replace(/gh[pousr]_[A-Za-z0-9]+/gu, 'gh_[REDACTED]')
+    .replace(/github_pat_[A-Za-z0-9_]+/gu, 'github_pat_[REDACTED]')
+    .replace(/(?<![A-Za-z0-9_-])sk-[A-Za-z0-9._-]{12,}/gu, 'sk-[REDACTED]')
+    .replace(/AIza[A-Za-z0-9_-]{20,}/gu, 'AIza[REDACTED]')
+    .replace(/BSA[A-Za-z0-9_-]{16,}/gu, 'BSA[REDACTED]')
+    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gu, '[REDACTED_JWT]')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/giu, 'Bearer [REDACTED]')
+    .replace(/(authorization["']?\s*[:=]\s*["']?Basic\s+)[A-Za-z0-9+/=_-]+/giu, '$1[REDACTED]')
+    .replace(/\bLOW\s+[A-Za-z0-9_-]+:[A-Za-z0-9_-]+/gu, 'LOW [REDACTED]')
+    .replace(/((?:x-api-key|apikey)["']?\s*[:=]\s*["']?)[^\s"',;}]+/giu, '$1[REDACTED]')
+    .replace(
+      /([?&](?:api[_-]?key|access[_-]?token|token|secret|password|sig|signature)=)[^&\s"'`]+/giu,
+      '$1[REDACTED]',
+    );
+}

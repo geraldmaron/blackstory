@@ -22,6 +22,7 @@ export {
   redactLocationForPublic,
   createSensitiveDataRedactor,
   redactSensitiveValues,
+  redactSecretText,
   PROTECTED_FIELD_KEYS,
 } from './redaction.js';
 export type {

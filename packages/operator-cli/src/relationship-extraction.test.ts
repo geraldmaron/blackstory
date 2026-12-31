@@ -237,3 +237,43 @@ test('evidence attachment: never stages a row with zero evidence ids', async () 
   });
   assert.ok((staged[0]?.provenance.claim_ids.length ?? 0) > 0);
 });
+
+test('findEntityMention enforces word boundaries so substrings never match unrelated names', () => {
+  const york: ClaimEntity = { id: 'p-york', kind: 'place', displayName: 'York' };
+  const hale: ClaimEntity = { id: 'p-hale', kind: 'person', displayName: 'Hale' };
+  assert.equal(findEntityMention('occurred in New York City', [york], 'ev1')?.id, york.id);
+  assert.equal(findEntityMention('moved to Yorkshire in 1920', [york], 'ev1'), undefined);
+  assert.equal(findEntityMention('worked with Haley on the case', [hale], 'ev1'), undefined);
+});
+
+test('was_part_of maps to part_of instead of being shadowed by member_of', () => {
+  const event: ClaimEntity = { id: 'ev-1', kind: 'event', displayName: 'Montgomery Bus Boycott' };
+  const movement: ClaimEntity = {
+    id: 'mv-1',
+    kind: 'movement',
+    displayName: 'Civil Rights Movement',
+  };
+  const result = extractCandidate(
+    { claimId: 'c-part', entity: event, predicate: 'was_part_of', object: 'Civil Rights Movement' },
+    [event, movement],
+  );
+  assert.equal('reason' in result, false);
+  if (!('reason' in result)) {
+    assert.equal(result.relationshipType, 'part_of');
+  }
+});
+
+test('temporal gate rejects currency amounts and bare quantities as historical years', () => {
+  for (const object of [
+    '$1800 in losses in Sweet Auburn',
+    '$ 1800 in losses in Sweet Auburn',
+    '£1800 in losses in Sweet Auburn',
+    '1200 members displaced in Sweet Auburn',
+  ]) {
+    const result = extractCandidate(
+      { claimId: 'c-non-year', entity: lawEntity, predicate: 'caused', object },
+      [lawEntity, placeEntity],
+    );
+    assert.equal('reason' in result && result.reason, 'needs_temporal_context', object);
+  }
+});

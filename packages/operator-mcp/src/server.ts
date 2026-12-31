@@ -14,7 +14,7 @@ import type {
   LookupSeriesInput,
 } from './types.js';
 import { getEntityContext, getLawTimeline, getObservations, lookupSeries } from './tools/index.js';
-import { registerResearchOpsTools } from './tools/research-ops.js';
+import { redactSensitiveOutput, registerResearchOpsTools } from './tools/research-ops.js';
 
 function toolErrorResult(error: unknown): {
   readonly content: [{ readonly type: 'text'; readonly text: string }];
@@ -26,7 +26,8 @@ function toolErrorResult(error: unknown): {
       isError: true,
     };
   }
-  const message = error instanceof Error ? error.message : String(error);
+  const rawMessage = error instanceof Error ? error.message : String(error);
+  const message = redactSensitiveOutput(rawMessage);
   return {
     content: [{ type: 'text', text: JSON.stringify({ code: 'internal_error', message }, null, 2) }],
     isError: true,

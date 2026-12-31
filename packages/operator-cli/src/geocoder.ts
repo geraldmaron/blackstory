@@ -1,6 +1,7 @@
 import { fetchCensusAddressGeocode, type SafeHttpClient } from '@repo/domain';
 import type { ResearchProfile } from '@repo/research-kernel';
 import { censusSafeHttpClient } from './census-http.js';
+import { pinnedHttpsRequest } from './pinned-https.js';
 
 export type GeocodePrecision =
   'site' | 'institution' | 'neighborhood' | 'city' | 'county' | 'state' | 'country';
@@ -87,23 +88,59 @@ export async function geocodeAddressForProfile(
     );
   }
 
-  const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchImpl(url.toString(), {
-    headers: {
-      accept: 'application/json',
-      'user-agent': options.userAgent ?? DEFAULT_USER_AGENT,
-    },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) {
-    throw new Error(`Geocoder (${adapter}) failed with HTTP ${response.status}`);
+  const headers = {
+    accept: 'application/json',
+    'user-agent': options.userAgent ?? DEFAULT_USER_AGENT,
+  };
+  let hits: unknown;
+  if (options.fetchImpl) {
+    const response = await options.fetchImpl(url.toString(), {
+      headers,
+      redirect: 'error',
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      throw new Error(`Geocoder (${adapter}) failed with HTTP ${response.status}`);
+    }
+    hits = await response.json();
+  } else {
+    if (url.protocol !== 'https:') {
+      throw new Error(`Geocoder (${adapter}) endpoint must use https:`);
+    }
+    const response = await pinnedHttpsRequest({
+      url: url.toString(),
+      allowedHostnames: [url.hostname.toLowerCase()],
+      method: 'GET',
+      headers,
+      allowedContentTypes: ['application/json', 'text/json'],
+      maxBytes: 2 * 1024 * 1024,
+      timeoutMs: 15_000,
+    });
+    if (response.status !== 200) {
+      throw new Error(`Geocoder (${adapter}) failed with HTTP ${response.status}`);
+    }
+    hits = JSON.parse(response.body.toString('utf8'));
   }
-  const hits = (await response.json()) as Record<string, unknown>[];
-  const top = hits[0];
-  if (!top) return null;
-  const lat = Number(top.lat);
-  const lon = Number(top.lon);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (!Array.isArray(hits)) return null;
+  const top = hits[0] as Record<string, unknown> | undefined;
+  if (!top || typeof top !== 'object') return null;
+  const parseCoord = (value: unknown, maxAbs: number): number | undefined => {
+    if (typeof value === 'number') {
+      return Number.isFinite(value) && Math.abs(value) <= maxAbs ? value : undefined;
+    }
+    if (typeof value === 'string') {
+      const s = value.trim();
+      if (!s) return undefined;
+      const n = Number(s);
+      return Number.isFinite(n) && Math.abs(n) <= maxAbs ? n : undefined;
+    }
+    return undefined;
+  };
+  const lat = parseCoord(top.lat, 90);
+  const lon = parseCoord(top.lon, 180);
+  if (lat === undefined || lon === undefined) {
+    return null;
+  }
   const addressObj = (top.address ?? {}) as Record<string, unknown>;
   const countryCode =
     typeof addressObj.country_code === 'string' ? addressObj.country_code.toUpperCase() : undefined;

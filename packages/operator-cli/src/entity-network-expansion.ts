@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import type { RelationshipType } from '@repo/domain';
 import type { ResearchProfile } from '@repo/research-kernel';
+import { pinnedHttpsRequest } from './pinned-https.js';
 
 const WIKIDATA_ENTITY_DATA = (qid: string) =>
   `https://www.wikidata.org/wiki/Special:EntityData/${qid}.json`;
@@ -42,14 +43,25 @@ export type WikidataFetcher = (url: string) => Promise<unknown>;
 const USER_AGENT =
   'blackstory-entity-network-expansion/0.1 (research staging lane; proposals only)';
 
+const WIKIDATA_ALLOWED_HOSTS = ['www.wikidata.org', 'query.wikidata.org'] as const;
+const WIKIDATA_ALLOWED_CONTENT_TYPES = [
+  'application/json',
+  'application/sparql-results+json',
+] as const;
+
 const defaultFetcher: WikidataFetcher = async (url) => {
-  const response = await fetch(url, {
+  const response = await pinnedHttpsRequest({
+    url,
+    allowedHostnames: WIKIDATA_ALLOWED_HOSTS,
     headers: { accept: 'application/json', 'user-agent': USER_AGENT },
-    redirect: 'error',
-    signal: AbortSignal.timeout(15000),
+    allowedContentTypes: WIKIDATA_ALLOWED_CONTENT_TYPES,
+    maxBytes: 4 * 1024 * 1024,
+    timeoutMs: 15_000,
   });
-  if (!response.ok) throw new Error(`Wikidata request failed: ${response.status} ${url}`);
-  return response.json();
+  if (response.status !== 200) {
+    throw new Error(`Wikidata request failed: ${response.status} ${url}`);
+  }
+  return JSON.parse(response.body.toString('utf8'));
 };
 
 type WikidataClaim = {
@@ -384,6 +396,13 @@ function sparqlUrl(query: string): string {
   return `${WIKIDATA_SPARQL}?query=${encodeURIComponent(query)}&format=json`;
 }
 
+function safeSparqlLanguages(languages: readonly string[]): string {
+  const valid = languages
+    .map((lang) => lang.trim().toLowerCase())
+    .filter((lang) => /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/u.test(lang));
+  return valid.length > 0 ? valid.join(',') : 'en';
+}
+
 async function expandReverseClaims(
   seedQid: string,
   queries: readonly SparqlReverseQuery[],
@@ -391,10 +410,12 @@ async function expandReverseClaims(
   hop: 1 | 2,
   sourceLabel: string,
   limit = 50,
+  languages: readonly string[] = ['en'],
 ): Promise<NetworkCandidate[]> {
   const out: NetworkCandidate[] = [];
+  const labelLangs = safeSparqlLanguages(languages);
   for (const q of queries) {
-    const query = `SELECT ?item ?itemLabel WHERE { ?item wdt:${q.property} wd:${seedQid} . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT ${limit}`;
+    const query = `SELECT ?item ?itemLabel WHERE { ?item wdt:${q.property} wd:${seedQid} . SERVICE wikibase:label { bd:serviceParam wikibase:language "${labelLangs}". } } LIMIT ${limit}`;
     const result = (await fetcher(sparqlUrl(query))) as SparqlResult;
     const bindings = result.results?.bindings ?? [];
     for (const binding of bindings) {
@@ -461,6 +482,16 @@ function reverseQueriesFor(kind: EntityKindForExpansion): readonly SparqlReverse
   return [];
 }
 
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalizeJson).join(',')}]`;
+  const record = value as Record<string, unknown>;
+  const entries = Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeJson(record[key])}`);
+  return `{${entries.join(',')}}`;
+}
+
 function dedupeCandidates(candidates: readonly NetworkCandidate[]): NetworkCandidate[] {
   const byEdge = new Map<string, NetworkCandidate>();
   for (const candidate of candidates) {
@@ -469,7 +500,7 @@ function dedupeCandidates(candidates: readonly NetworkCandidate[]): NetworkCandi
       candidate.qid,
       candidate.hypothesis.relationshipType,
       candidate.hypothesis.direction,
-      ...candidate.provenance.map((hop) => JSON.stringify(hop)),
+      ...candidate.provenance.map((hop) => canonicalizeJson(hop)),
     ].join('|');
     if (!byEdge.has(key)) byEdge.set(key, candidate);
   }
@@ -541,23 +572,33 @@ export async function expandEntityNetwork(
           1,
           seed.displayName,
           config.maxCandidates - hop1Forward.length,
+          languages,
         )
       : [];
   let all = dedupeCandidates([...hop1Forward, ...hop1Reverse]);
 
   if (config.depth === 2) {
     const parents = all;
+    const hop2Mappings = config.profile?.wikidataProperties?.length
+      ? config.profile.wikidataProperties.map((entry): PropertyMapping => ({
+          propertyId: entry.propertyId,
+          relationshipType: entry.predicate as RelationshipType,
+          direction: entry.direction,
+          ...(entry.note !== undefined ? { note: entry.note } : {}),
+        }))
+      : [...PERSON_FORWARD_PROPERTIES, ...ORG_FORWARD_PROPERTIES];
     const hop2Batches: NetworkCandidate[] = [];
     for (const parent of parents) {
       const remaining = config.maxCandidates - all.length - hop2Batches.length;
       if (remaining <= 0) break;
       const forward = await expandForwardClaims(
         parent.qid,
-        [...PERSON_FORWARD_PROPERTIES, ...ORG_FORWARD_PROPERTIES],
+        hop2Mappings,
         fetcher,
         2,
         undefined,
         remaining,
+        languages,
       );
       for (const child of forward) {
         if (child.qid === seed.qid) continue;

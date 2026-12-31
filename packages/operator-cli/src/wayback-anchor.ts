@@ -100,9 +100,15 @@ export function validatePreservationDecision(
   const decision = assertContract('PreservationDecision', value);
   if (decision.sourceUrl !== url)
     throw new Error('Preservation decision belongs to a different source URL');
+  const reviewedMs = Date.parse(decision.reviewedAt);
+  const expiresMs = Date.parse(decision.expiresAt);
+  const nowMs = Date.parse(now);
   if (
-    Date.parse(decision.reviewedAt) > Date.parse(now) ||
-    Date.parse(decision.expiresAt) <= Date.parse(now)
+    !Number.isFinite(reviewedMs) ||
+    !Number.isFinite(expiresMs) ||
+    !Number.isFinite(nowMs) ||
+    reviewedMs > nowMs ||
+    expiresMs <= nowMs
   ) {
     throw new Error('Preservation decision is not current');
   }

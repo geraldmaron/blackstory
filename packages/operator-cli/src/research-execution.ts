@@ -93,7 +93,11 @@ export async function startResearchExecution(
       if (action.operation === 'acquire')
         for (const decision of action.decisions) {
           sourceUrls.add(decision.sourceUrl);
-          payloadRetentionUntil = Math.min(payloadRetentionUntil, Date.parse(decision.expiresAt));
+          const expiresMs = Date.parse(decision.expiresAt);
+          if (!Number.isFinite(expiresMs)) {
+            throw new Error(`Invalid preservation decision expiresAt for ${decision.sourceUrl}`);
+          }
+          payloadRetentionUntil = Math.min(payloadRetentionUntil, expiresMs);
         }
     }
   }
@@ -455,10 +459,12 @@ export async function completeResearchTask(
             'PreservationDecision',
             source.rawRecord.preservationDecision,
           );
+          const decisionExpiresMs = Date.parse(decision.expiresAt);
           if (
             !decision.allowTextRetention ||
             !source.cites.includes(decision.sourceUrl) ||
-            Date.parse(decision.expiresAt) <= Date.now()
+            !Number.isFinite(decisionExpiresMs) ||
+            decisionExpiresMs <= Date.now()
           )
             throw new Error('Acquired text requires current permission for its exact source');
         }
@@ -497,7 +503,10 @@ export async function completeResearchTask(
           FROM research.frontier_task_dependencies dependency
           JOIN research.frontier_tasks parent ON parent.id=dependency.depends_on_task_id
           JOIN research.artifacts artifact ON artifact.id=parent.result_artifact_id
-          WHERE dependency.task_id=$1 AND parent.output_contract IN ('HarnessSourceRecord','ResearchAcquisitionResult')`,
+          WHERE dependency.task_id=$1
+            AND artifact.payload_disposed_at IS NULL
+            AND (artifact.retention_until IS NULL OR artifact.retention_until>clock_timestamp())
+            AND parent.output_contract IN ('HarnessSourceRecord','ResearchAcquisitionResult')`,
           [spec.frontier.id],
         );
         for (const source of captured.rows) {
@@ -512,7 +521,12 @@ export async function completeResearchTask(
               'PreservationDecision',
               source.rawRecord.preservationDecision,
             );
-            if (!decision.allowTextRetention || Date.parse(decision.expiresAt) <= Date.now())
+            const decisionExpiresMs = Date.parse(decision.expiresAt);
+            if (
+              !decision.allowTextRetention ||
+              !Number.isFinite(decisionExpiresMs) ||
+              decisionExpiresMs <= Date.now()
+            )
               throw new Error('Source retention permission expired before synthesis');
           }
         }
@@ -525,8 +539,14 @@ export async function completeResearchTask(
                   { citationUrl: evidence.sourceUrl, quote: evidence.quote },
                   sources,
                 );
-                const source = sources.find((source) => source.cites.includes(evidence.sourceUrl));
-                if (source?.rawRecord.contentHash !== evidence.contentHash)
+                const matchingRevision = sources.find(
+                  (source) =>
+                    source.cites.includes(evidence.sourceUrl) &&
+                    typeof source.rawRecord.contentHash === 'string' &&
+                    source.rawRecord.contentHash === evidence.contentHash &&
+                    source.description.includes(evidence.quote),
+                );
+                if (!matchingRevision)
                   throw new Error('Proposal evidence does not match the acquired source revision');
               }
           }
@@ -580,7 +600,7 @@ export async function completeResearchTask(
           [
             randomUUID(),
             invocation.id,
-            rawOutput,
+            model.providerRawResponse ?? rawOutput,
             [error],
             plan.profile.retention.failedModelPayloadDays,
           ],

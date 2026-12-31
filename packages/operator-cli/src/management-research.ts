@@ -1,5 +1,6 @@
 /** Hosted management work uses the existing execution ledger and lease/completion protocol. */
 import { createHash } from 'node:crypto';
+import { normalizeCitationUrl } from '@repo/domain';
 import {
   assertContract,
   contractSchema,
@@ -310,26 +311,36 @@ async function acquire(
       continue;
     }
     const policyDb = await pool.connect();
-    let preservationDecision: unknown;
+    let policyRows: readonly { decision: unknown }[] = [];
     try {
+      const normalizedUrl = normalizeCitationUrl(result.finalUrl) ?? result.finalUrl;
       const policy = await policyDb.query(
         `SELECT metadata->'preservationDecision' AS decision FROM evidence.source_items
-        WHERE url=$1 AND metadata ? 'preservationDecision' ORDER BY updated_at DESC LIMIT 1`,
-        [result.finalUrl],
+        WHERE (url=$1 OR url=$2 OR lower(regexp_replace(url, '#.*$', ''))=lower($2))
+          AND metadata ? 'preservationDecision'
+        ORDER BY updated_at DESC`,
+        [result.finalUrl, normalizedUrl],
       );
-      preservationDecision = policy.rows[0]?.decision;
+      policyRows = policy.rows as { decision: unknown }[];
     } finally {
       policyDb.release();
     }
-    if (preservationDecision) {
+    if (policyRows.length > 0) {
       try {
-        const decision = validatePreservationDecision(
-          preservationDecision,
-          result.finalUrl,
-          new Date().toISOString(),
-        );
-        if (!decision.allowTextRetention || decision.sensitivity !== 'public')
-          throw new Error('Retention denied');
+        let strictest: ReturnType<typeof validatePreservationDecision> | undefined;
+        for (const row of policyRows) {
+          const decision = validatePreservationDecision(
+            row.decision,
+            result.finalUrl,
+            new Date().toISOString(),
+          );
+          if (!decision.allowTextRetention || decision.sensitivity !== 'public')
+            throw new Error('Retention denied');
+          if (!strictest || Date.parse(decision.expiresAt) < Date.parse(strictest.expiresAt)) {
+            strictest = decision;
+          }
+        }
+        const decision = strictest!;
         sources.push({
           id: `source-${hash(result.finalUrl)}`,
           connectorKind: 'management-safe-fetch',

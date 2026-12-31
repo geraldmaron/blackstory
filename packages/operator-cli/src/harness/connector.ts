@@ -10,30 +10,36 @@ export interface ConnectorFetchOptions {
   readonly county?: string;
 }
 
+function parseCoordinate(raw: string | undefined, maxAbs: number): number | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const value = Number(trimmed);
+  return Number.isFinite(value) && Math.abs(value) <= maxAbs ? value : undefined;
+}
+
 /** Normalizes a supplied NPS Network to Freedom record. */
 export function parseNpsNetworkToFreedomRow(row: Record<string, string>): HarnessRawSubject {
-  const latitude = row.latitude ? Number(row.latitude) : undefined;
-  const longitude = row.longitude ? Number(row.longitude) : undefined;
+  const latitude = parseCoordinate(row.latitude, 90);
+  const longitude = parseCoordinate(row.longitude, 180);
   const coords =
-    latitude !== undefined &&
-    longitude !== undefined &&
-    Number.isFinite(latitude) &&
-    Math.abs(latitude) <= 90 &&
-    Number.isFinite(longitude) &&
-    Math.abs(longitude) <= 180
-      ? { latitude, longitude }
-      : undefined;
+    latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
+  const stablePart = (row.id?.trim() || row.name?.trim() || '').trim();
+  if (!stablePart) {
+    throw new Error('NPS Network to Freedom row requires an id or name');
+  }
+  const sourceUrl = row.source_url?.trim();
+  const cites = sourceUrl && /^https?:\/\//iu.test(sourceUrl) ? [sourceUrl] : [];
 
   return {
-    id: `nps-ntf:${row.id || row.name}`,
+    id: `nps-ntf:${stablePart}`,
     connectorKind: 'nps_network_to_freedom',
-    title: row.name || 'Untitled NTF Site',
+    title: row.name?.trim() || 'Untitled NTF Site',
     description: row.abstract || row.description || '',
     ...(coords ? { coordinates: coords } : {}),
     ...(row.address || row.city ? { locationName: row.address || row.city } : {}),
     ...(row.county ? { county: row.county } : {}),
     ...(row.state ? { state: row.state } : {}),
-    cites: row.source_url ? [row.source_url] : [],
+    cites,
     rawRecord: row as unknown as Record<string, unknown>,
   };
 }
@@ -86,7 +92,10 @@ export function fetchDplaItems(
         ? sourceResource.description.join(' ')
         : sourceResource.description || '';
 
-      const isShownAt = item.isShownAt ? [String(item.isShownAt)] : [];
+      const isShownAt =
+        typeof item.isShownAt === 'string' && /^https?:\/\//iu.test(item.isShownAt.trim())
+          ? [item.isShownAt.trim()]
+          : [];
 
       return {
         id: `dpla:${item.id}`,

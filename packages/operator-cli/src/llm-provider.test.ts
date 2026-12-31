@@ -445,3 +445,33 @@ test('successful retry reports the known charge without concealing unaccounted a
   assert.equal(result.accounting?.costUsd, 0.01);
   assert.equal(result.accounting?.incomplete, true);
 });
+
+test('createLlmProvider fails closed on unknown provider names instead of falling back to mock', async () => {
+  const { createLlmProvider } = await import('./llm-provider.ts');
+  assert.throws(
+    () => createLlmProvider({ provider: 'openroutr' as 'openrouter' }),
+    /Unknown LLM provider/,
+  );
+});
+
+test('openrouter fails fast on 401 without rotating the rest of the roster and redacts secrets', async () => {
+  let calls = 0;
+  const provider = createOpenRouterLlmProvider({
+    apiKey: 'fixture',
+    models: ['model/a', 'model/b', 'model/c'],
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response('bad key sk-1234567890abcdef123456', { status: 401 });
+    },
+  });
+  await assert.rejects(
+    provider.complete({ model: '', messages: [{ role: 'user', content: 'hi' }] }),
+    (error: unknown) => {
+      const msg = error instanceof Error ? error.message : String(error);
+      assert.doesNotMatch(msg, /sk-1234567890abcdef/);
+      assert.match(msg, /sk-\[REDACTED\]/);
+      return true;
+    },
+  );
+  assert.equal(calls, 1);
+});

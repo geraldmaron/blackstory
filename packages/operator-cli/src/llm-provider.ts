@@ -1,4 +1,5 @@
 import type { ModelAccounting } from '@repo/research-kernel';
+import { redactSecretText } from '@repo/security';
 
 /**
  * Pluggable LLM completion port for editorial/enrichment runs.
@@ -73,6 +74,54 @@ const DEFAULT_OLLAMA_MODEL = 'qwen3:8b';
 const DEFAULT_MOCK_MODEL = 'mock-editorial-v1';
 /** A stalled/dead connection must not hang a caller forever every retry path assumes this. */
 const REQUEST_TIMEOUT_MS = 90_000;
+const MAX_LLM_RESPONSE_BYTES = 4 * 1024 * 1024;
+
+function redactErrorDetail(text: string): string {
+  return redactSecretText(text).slice(0, 400);
+}
+
+function parseJsonRedacted<T>(rawBody: string, providerId: string): T {
+  try {
+    return JSON.parse(rawBody) as T;
+  } catch (error) {
+    throw new Error(
+      `${providerId} returned invalid JSON: ${redactErrorDetail(
+        error instanceof Error ? error.message : String(error),
+      )}`,
+    );
+  }
+}
+
+async function readBoundedText(
+  response: Response,
+  maxBytes = MAX_LLM_RESPONSE_BYTES,
+): Promise<string> {
+  const declared = Number(response.headers?.get('content-length') ?? 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new Error(`LLM response exceeded byte limit (${declared} > ${maxBytes})`);
+  }
+  if (!response.body) {
+    const text = await response.text();
+    if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+      throw new Error(`LLM response exceeded byte limit (${maxBytes})`);
+    }
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error(`LLM response exceeded byte limit (${maxBytes})`);
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(Buffer.concat(chunks));
+}
 
 export function createMockLlmProvider(modelId = DEFAULT_MOCK_MODEL): LlmProvider {
   return {
@@ -218,6 +267,7 @@ async function completeOpenAiCompatible(
     response = await fetchImpl(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       headers,
+      redirect: 'error',
       // Without this, a stalled request (dead connection, provider hang) blocks the caller
       // forever every retry/rotation path below assumes a fetch eventually settles.
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -242,18 +292,18 @@ async function completeOpenAiCompatible(
     });
   } catch (error) {
     const err = new Error(
-      `${providerId} request timed out or failed before a response: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `${providerId} request timed out or failed before a response: ${redactErrorDetail(
+        error instanceof Error ? error.message : String(error),
+      )}`,
       { cause: error },
     ) as Error & { retryable?: boolean };
     err.retryable = true;
     throw err;
   }
   if (!response.ok) {
-    const body = await response.text();
+    const body = await readBoundedText(response, 8_192).catch(() => '');
     const err = new Error(
-      `${providerId} completion failed (${response.status}): ${body.slice(0, 400)}`,
+      `${providerId} completion failed (${response.status}): ${redactErrorDetail(body)}`,
     ) as Error & { status?: number; retryable?: boolean };
     err.status = response.status;
     // A roster is tried model-by-model regardless of status (see createOpenRouterLlmProvider);
@@ -261,11 +311,12 @@ async function completeOpenAiCompatible(
     err.retryable = isRetryableStatus(response.status);
     throw err;
   }
-  const json = (await response.json()) as {
+  const rawBody = await readBoundedText(response);
+  const json = parseJsonRedacted<{
     choices?: Array<{ message?: ChatMessagePayload }>;
     model?: string;
     usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; cost?: unknown };
-  };
+  }>(rawBody, providerId);
   const content = extractMessageContent(
     json.choices?.[0]?.message,
     request.responseSchema !== undefined,
@@ -322,6 +373,7 @@ async function completeOllamaNative(
     response = await fetchImpl(`${root}/api/chat`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
+      redirect: 'error',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       body: JSON.stringify({
         model: request.model,
@@ -337,27 +389,28 @@ async function completeOllamaNative(
     });
   } catch (error) {
     const err = new Error(
-      `ollama request timed out or failed before a response: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `ollama request timed out or failed before a response: ${redactErrorDetail(
+        error instanceof Error ? error.message : String(error),
+      )}`,
       { cause: error },
     ) as Error & { retryable?: boolean };
     err.retryable = true;
     throw err;
   }
   if (!response.ok) {
-    const body = await response.text();
+    const body = await readBoundedText(response, 8_192).catch(() => '');
     const err = new Error(
-      `ollama completion failed (${response.status}): ${body.slice(0, 400)}`,
+      `ollama completion failed (${response.status}): ${redactErrorDetail(body)}`,
     ) as Error & { status?: number; retryable?: boolean };
     err.status = response.status;
     err.retryable = isRetryableStatus(response.status);
     throw err;
   }
-  const json = (await response.json()) as {
+  const rawBody = await readBoundedText(response);
+  const json = parseJsonRedacted<{
     message?: ChatMessagePayload;
     model?: string;
-  };
+  }>(rawBody, 'ollama');
   const content = extractMessageContent(json.message, request.responseSchema !== undefined);
   if (!content) {
     const err = new Error('ollama returned empty completion content') as Error & {
@@ -472,7 +525,13 @@ export function createOpenRouterLlmProvider(options: {
           };
         } catch (error) {
           lastError = error;
-          if (attempt >= maxAttempts) break;
+          const status =
+            error instanceof Error && 'status' in error
+              ? (error as { status?: number }).status
+              : undefined;
+          // 401 authentication failure applies to every model on the same key; 403 may be
+          // per-model moderation or region denial, so still allow roster rotation on 403.
+          if (status === 401 || attempt >= maxAttempts) break;
           // A different model next is a fresh attempt regardless of error kind — a 400
           // "this model doesn't support X" from one router says nothing about the next
           // one, so don't gate rotation on `retryable` (that flag only means "worth
@@ -590,14 +649,15 @@ export function createHybridLlmProvider(options: {
             },
           };
         } catch (fallbackError) {
-          const primaryMsg =
-            primaryError instanceof Error ? primaryError.message : String(primaryError);
-          const fallbackMsg =
-            fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
-          throw new Error(
-            `hybrid failed (openrouter: ${primaryMsg.slice(0, 200)}; ollama: ${fallbackMsg.slice(0, 200)})`,
-            { cause: fallbackError },
-          );
+          const primaryMsg = redactErrorDetail(
+            primaryError instanceof Error ? primaryError.message : String(primaryError),
+          ).slice(0, 200);
+          const fallbackMsg = redactErrorDetail(
+            fallbackError instanceof Error ? fallbackError.message : String(fallbackError),
+          ).slice(0, 200);
+          throw new Error(`hybrid failed (openrouter: ${primaryMsg}; ollama: ${fallbackMsg})`, {
+            cause: fallbackError,
+          });
         }
       }
     },
@@ -640,8 +700,11 @@ export function createLlmProvider(options: CreateLlmProviderOptions = {}): LlmPr
         ...(options.maxAttempts !== undefined ? { maxAttempts: options.maxAttempts } : {}),
       });
     case 'mock':
-    default:
       return createMockLlmProvider(options.model ?? DEFAULT_MOCK_MODEL);
+    default:
+      throw new Error(
+        `Unknown LLM provider "${String(provider)}"; expected mock, openrouter, ollama, or hybrid`,
+      );
   }
 }
 

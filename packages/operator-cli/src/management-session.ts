@@ -1,5 +1,6 @@
 /** Session tools supply research; the existing ledger validates and retains each checkpoint. */
 import { createHash } from 'node:crypto';
+import { normalizeCitationUrl } from '@repo/domain';
 import { assertContract, contractSchema } from '@repo/research-kernel';
 import { type ManagementWorkStore, WorkConflict, type WorkActor } from '@repo/ops-data/management';
 import { sessionResearchSchema, workExecutionMode } from '@repo/ops-data/management/contracts';
@@ -70,26 +71,35 @@ export async function sessionManagementResearch(
     const plan = await loadResearchExecutionPlan(store.pool, runId);
     const task = plan.tasks.find((row) => row.frontier.id === taskLease.task.frontier.id);
     if (!task) throw new WorkConflict('Unknown research task');
+    if (typeof input.output !== 'string')
+      throw new WorkConflict('Task output is required when completing a research task');
     let output = input.output;
     if (task.outputContract === 'ResearchAcquisitionResult') {
       const acquisition = assertContract('ResearchAcquisitionResult', JSON.parse(output));
       const sources = [];
       for (const source of acquisition.sources) {
         const retainedPassage =
-          source.excerpts
-            ?.map(
-              (excerpt) =>
-                `[${excerpt.locator}]\n${excerpt.prefix ?? ''}${excerpt.exact}${excerpt.suffix ?? ''}`,
-            )
-            .join('\n\n') ?? source.description;
-        if (retainedPassage.length > 6000)
-          throw new WorkConflict('Retained source passages exceed the bounded context limit');
+          source.excerpts && source.excerpts.length > 0
+            ? source.excerpts
+                .map(
+                  (excerpt) =>
+                    `[${excerpt.locator}]\n${excerpt.prefix ?? ''}${excerpt.exact}${excerpt.suffix ?? ''}`,
+                )
+                .join('\n\n')
+            : source.description;
+        if (!retainedPassage.trim() || retainedPassage.length > 6000)
+          throw new WorkConflict(
+            'Retained source passages must be non-empty and within the bounded context limit',
+          );
         let decision = assertContract(
           'PreservationDecision',
           source.rawRecord.preservationDecision,
         );
         const observation = source.rawRecord.sessionObservation as
           Record<string, unknown> | undefined;
+        const retrievedMs =
+          typeof observation?.retrievedAt === 'string' ? Date.parse(observation.retrievedAt) : NaN;
+        const expiresMs = Date.parse(decision.expiresAt);
         if (
           source.description.length > 1000 ||
           Object.keys(source.rawRecord).some(
@@ -106,38 +116,43 @@ export async function sessionManagementResearch(
           Object.keys(observation).some(
             (key) => !['tool', 'reference', 'retrievedAt'].includes(key),
           ) ||
-          typeof observation.retrievedAt !== 'string' ||
-          !Number.isFinite(Date.parse(observation.retrievedAt)) ||
-          Date.parse(observation.retrievedAt) > Date.now() ||
-          Date.parse(observation.retrievedAt) < Date.now() - 30 * 86400000 ||
+          !Number.isFinite(retrievedMs) ||
+          retrievedMs > Date.now() ||
+          retrievedMs < Date.now() - 30 * 86400000 ||
           decision.sensitivity !== 'public' ||
           decision.allowArchive ||
           !decision.allowTextRetention ||
           decision.sourceUrl !== source.cites[0] ||
           decision.basis.trim().length < 40 ||
           decision.basis.length > 4000 ||
-          Date.parse(decision.expiresAt) > Date.now() + 30 * 86400000 ||
-          Date.parse(decision.expiresAt) <= Date.now()
+          !Number.isFinite(expiresMs) ||
+          expiresMs > Date.now() + 30 * 86400000 ||
+          expiresMs <= Date.now()
         )
           throw new WorkConflict(
             'Session evidence needs a bounded passage, tool reference and current source-specific private retention assessment',
           );
+        const normalizedUrl = normalizeCitationUrl(decision.sourceUrl) ?? decision.sourceUrl;
         const policy = await store.pool.query(
           `SELECT metadata->'preservationDecision' AS decision FROM evidence.source_items
-           WHERE url=$1 AND metadata ? 'preservationDecision' ORDER BY updated_at DESC LIMIT 1`,
-          [decision.sourceUrl],
+           WHERE (url=$1 OR url=$2 OR lower(regexp_replace(url, '#.*$', ''))=lower($2))
+             AND metadata ? 'preservationDecision'
+           ORDER BY updated_at DESC`,
+          [decision.sourceUrl, normalizedUrl],
         );
-        if (policy.rows[0]) {
-          const existing = assertContract('PreservationDecision', policy.rows[0].decision);
+        for (const row of policy.rows) {
+          const existing = assertContract('PreservationDecision', row.decision);
+          const existingExpiresMs = Date.parse(existing.expiresAt);
           if (
             !existing.allowTextRetention ||
             existing.sensitivity !== 'public' ||
-            Date.parse(existing.expiresAt) <= Date.now()
+            !Number.isFinite(existingExpiresMs) ||
+            existingExpiresMs <= Date.now()
           )
             throw new WorkConflict(
               'Existing source restrictions cannot be overridden by session research',
             );
-          if (Date.parse(existing.expiresAt) < Date.parse(decision.expiresAt))
+          if (existingExpiresMs < Date.parse(decision.expiresAt))
             decision = { ...decision, expiresAt: existing.expiresAt };
         }
         sources.push({

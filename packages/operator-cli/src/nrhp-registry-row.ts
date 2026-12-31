@@ -9,21 +9,38 @@
  * reviewer can check the listing claims against what the register itself records.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { closeSync, mkdirSync, openSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedHttpsRequest } from './pinned-https.js';
 
 const CACHE_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../../.cache/landscape-intake');
 const DATASET_PATH = /^\/subjects\/nationalregister\/upload\/national-register-listed_\d+\.xlsx$/u;
 const QUERY = /^\?refnum=([A-Za-z0-9]+)$/u;
+const REFNUM_RE = /^[A-Za-z0-9]+$/u;
+const MAX_XLSX_BYTES = 64 * 1024 * 1024;
+const MAX_UNCOMPRESSED_XML_BYTES = 256 * 1024 * 1024;
+const MAX_ZIP_ENTRIES = 1000;
+const NPS_ALLOWED_CONTENT_TYPES = [
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/octet-stream',
+  'application/zip',
+] as const;
 
 /** The dataset the lane's current rows were checked against. */
 export const NRHP_LISTED_DATASET_URL =
   'https://www.nps.gov/subjects/nationalregister/upload/national-register-listed_20260522.xlsx';
 
 export function nrhpRegistryRowUrl(refnum: string, datasetUrl = NRHP_LISTED_DATASET_URL): string {
-  return `${datasetUrl}?refnum=${refnum}`;
+  if (!REFNUM_RE.test(refnum)) {
+    throw new Error(`Invalid NRHP reference number: ${refnum}`);
+  }
+  const candidate = `${datasetUrl}?refnum=${refnum}`;
+  if (!parseNrhpRegistryRowUrl(candidate)) {
+    throw new Error(`Invalid NRHP dataset URL: ${datasetUrl}`);
+  }
+  return candidate;
 }
 
 /** Dataset URL and reference number when `url` is a registry row URL on nps.gov, else undefined. */
@@ -43,6 +60,22 @@ export function parseNrhpRegistryRowUrl(
   return { datasetUrl: `${parsed.origin}${parsed.pathname}`, refnum };
 }
 
+function decodeNumericXmlEntity(match: string, codePoint: number): string {
+  const isSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
+  const isDisallowedControl =
+    codePoint < 0x20 && codePoint !== 0x09 && codePoint !== 0x0a && codePoint !== 0x0d;
+  if (
+    !Number.isInteger(codePoint) ||
+    codePoint < 0 ||
+    codePoint > 0x10ffff ||
+    isSurrogate ||
+    isDisallowedControl
+  ) {
+    return match;
+  }
+  return String.fromCodePoint(codePoint);
+}
+
 export function unescapeXml(text: string): string {
   const entities: Record<string, string> = {
     '&amp;': '&',
@@ -53,8 +86,10 @@ export function unescapeXml(text: string): string {
   };
   return text
     .replace(/&(?:amp|lt|gt|quot|apos);/gu, (m) => entities[m] ?? m)
-    .replace(/&#x([0-9a-f]+);/giu, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/gu, (_, dec: string) => String.fromCodePoint(Number(dec)));
+    .replace(/&#x([0-9a-f]+);/giu, (match, hex: string) =>
+      decodeNumericXmlEntity(match, parseInt(hex, 16)),
+    )
+    .replace(/&#(\d+);/gu, (match, dec: string) => decodeNumericXmlEntity(match, Number(dec)));
 }
 
 /** Pure — parses xl/sharedStrings.xml into the ordered string table. */
@@ -133,7 +168,12 @@ export function renderNrhpRegistryRows(
   const blocks = matches.map((row) =>
     Object.keys(header)
       .filter((column) => (row[column] ?? '').trim().length > 0)
-      .filter((column) => !(column === street && restricted && row[restricted] === '1'))
+      .filter((column) => {
+        if (column !== street || !restricted) return true;
+        const flag = (row[restricted] ?? '').trim().toLowerCase();
+        // Treat empty, "0", "n", "no", "false" as unrestricted; hold everything else conservatively.
+        return flag === '' || flag === '0' || flag === 'n' || flag === 'no' || flag === 'false';
+      })
       .map((column) => {
         const name = label(header, column);
         const value = (row[column] ?? '').trim();
@@ -158,21 +198,54 @@ async function loadSheet(
   mkdirSync(CACHE_DIR, { recursive: true });
   // basename of a path already matched against DATASET_PATH, so it cannot leave CACHE_DIR.
   const local = join(CACHE_DIR, basename(new URL(datasetUrl).pathname));
-  try {
-    const handle = openSync(local, 'wx');
+  if (!existsSync(local)) {
+    const tmp = `${local}.${process.pid}.${randomUUID()}.tmp`;
     try {
-      const response = await fetch(datasetUrl, { headers: { 'user-agent': 'Mozilla/5.0' } });
-      if (!response.ok) throw new Error(`spreadsheet download failed: ${response.status}`);
-      writeFileSync(handle, Buffer.from(await response.arrayBuffer()));
-    } finally {
-      closeSync(handle);
+      const response = await pinnedHttpsRequest({
+        url: datasetUrl,
+        allowedHostnames: ['www.nps.gov'],
+        headers: { 'user-agent': 'blackstory-nrhp-registry/1.0' },
+        allowedContentTypes: NPS_ALLOWED_CONTENT_TYPES,
+        maxBytes: MAX_XLSX_BYTES,
+        timeoutMs: 60_000,
+      });
+      if (response.status !== 200) {
+        throw new Error(`spreadsheet download failed: ${response.status}`);
+      }
+      writeFileSync(tmp, response.body);
+      renameSync(tmp, local);
+    } catch (error) {
+      try {
+        unlinkSync(tmp);
+      } catch {
+        // Temp file may not exist yet.
+      }
+      throw error;
     }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }
-  const maxBuffer = 512 * 1024 * 1024;
+  const listing = execFileSync('unzip', ['-l', local], {
+    timeout: 15_000,
+    maxBuffer: 2 * 1024 * 1024,
+  }).toString('utf8');
+  const summaryMatch = /^\s*(\d+)\s+(\d+)\s+files?\s*$/imu.exec(listing);
+  if (!summaryMatch) {
+    throw new Error('Could not verify NRHP spreadsheet archive size');
+  }
+  const totalBytes = Number(summaryMatch[1]);
+  const totalEntries = Number(summaryMatch[2]);
+  if (
+    !Number.isFinite(totalBytes) ||
+    !Number.isFinite(totalEntries) ||
+    totalBytes > MAX_UNCOMPRESSED_XML_BYTES ||
+    totalEntries > MAX_ZIP_ENTRIES
+  ) {
+    throw new Error('NRHP spreadsheet archive exceeds safe extraction limits');
+  }
   const part = (name: string): string =>
-    execFileSync('unzip', ['-p', local, name], { maxBuffer }).toString('utf8');
+    execFileSync('unzip', ['-p', local, name], {
+      maxBuffer: MAX_UNCOMPRESSED_XML_BYTES,
+      timeout: 30_000,
+    }).toString('utf8');
   const all = parseSheetRows(
     part('xl/worksheets/sheet1.xml'),
     parseSharedStrings(part('xl/sharedStrings.xml')),

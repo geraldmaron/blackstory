@@ -101,7 +101,7 @@ const PREDICATE_PATTERNS: readonly PredicatePattern[] = [
   },
   {
     name: 'member_of',
-    test: /\bmember of\b|\bmember_of\b|\bjoined\b|\bbelonged to\b|\bwas_part_of\b/,
+    test: /\bmember of\b|\bmember_of\b|\bjoined\b|\bbelonged to\b/,
     relationshipType: 'member_of',
     orientation: 'entity_to_mention',
     personOriented: true,
@@ -295,10 +295,11 @@ function normalize(text: string): string {
   return text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').trim();
 }
 
-/** A four-digit year (1600-2099), the only temporal signal we trust from free claim text —
- * matching e.g. "(1954 decision date)" or "in 1963". Does not accept claim_versions.created_at
- * as a substitute; that is ingestion metadata, not historical timespan. */
-const YEAR_RE = /\b(1[6-9]\d{2}|20\d{2})\b/;
+/** A four-digit year (1000-2099), excluding currency amounts and common bare quantities,
+ * as the only temporal signal we trust from free claim text. Does not accept
+ * claim_versions.created_at as a substitute; that is ingestion metadata, not historical timespan. */
+const YEAR_RE =
+  /(?<![$£€])(?<![$£€]\s)\b(1\d{3}|20\d{2})\b(?!\s+(?:members?|people|dollars?|acres?|miles?|feet|percent|votes?|residents?|students?|families)\b)/iu;
 
 function findYear(...texts: readonly string[]): string | undefined {
   for (const text of texts) {
@@ -314,6 +315,17 @@ function findYear(...texts: readonly string[]): string | undefined {
  * Memorial Church") that also matches. Excludes `excludeEntityId` (the claim's own subject) so a
  * claim never proposes a self-edge.
  */
+function includesWordBounded(haystack: string, needle: string): boolean {
+  let offset = haystack.indexOf(needle);
+  while (offset >= 0) {
+    const before = haystack.slice(0, offset).at(-1) ?? '';
+    const after = haystack.slice(offset + needle.length)[0] ?? '';
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) return true;
+    offset = haystack.indexOf(needle, offset + 1);
+  }
+  return false;
+}
+
 export function findEntityMention(
   text: string,
   entities: readonly ClaimEntity[],
@@ -326,9 +338,9 @@ export function findEntityMention(
     if (candidate.id === excludeEntityId) continue;
     const names = [candidate.displayName, ...(candidate.aliases ?? [])];
     for (const name of names) {
-      if (name.length < 4) continue; // avoid noisy short-name false positives
       const normalizedName = normalize(name);
-      if (normalizedText.includes(normalizedName) && normalizedName.length > bestLen) {
+      if (normalizedName.length < 4) continue; // avoid noisy short-name false positives
+      if (includesWordBounded(normalizedText, normalizedName) && normalizedName.length > bestLen) {
         best = candidate;
         bestLen = normalizedName.length;
       }

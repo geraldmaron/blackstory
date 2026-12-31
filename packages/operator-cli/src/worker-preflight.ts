@@ -62,7 +62,10 @@ async function endpointCheck(
 ): Promise<WorkerPreflightCheck> {
   for (const url of urls) {
     try {
-      const response = await fetcher(url, { signal: AbortSignal.timeout(5_000) });
+      const response = await fetcher(url, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(5_000),
+      });
       if (response.ok) return { name, ok: true, detail: 'reachable' };
     } catch {
       // Try the next health endpoint without leaking URLs or response bodies.
@@ -170,12 +173,55 @@ export async function runWorkerPreflight(
 
   const ollamaRaw = environment.OLLAMA_BASE_URL?.trim() || 'http://127.0.0.1:11434/v1';
   const ollama = normalizedBaseUrl(ollamaRaw.replace(/\/v1$/u, ''));
-  const ollamaCheck = await endpointCheck(fetcher, 'ollama', [`${ollama}/api/tags`]);
+  let ollamaResponse: Response | null = null;
+  try {
+    const response = await fetcher(`${ollama}/api/tags`, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (response.ok) {
+      ollamaResponse = response;
+    } else {
+      await response.body?.cancel?.().catch(() => {});
+    }
+  } catch {
+    // Unreachable; reported below without leaking URLs or bodies.
+  }
+  const ollamaCheck: WorkerPreflightCheck = ollamaResponse
+    ? { name: 'ollama', ok: true, detail: 'reachable' }
+    : { name: 'ollama', ok: false, detail: 'unreachable' };
   checks.push(ollamaCheck);
-  if (ollamaCheck.ok) {
+  if (ollamaResponse) {
     try {
-      const response = await fetcher(`${ollama}/api/tags`, { signal: AbortSignal.timeout(5_000) });
-      const payload = (await response.json()) as {
+      const maxBytes = 2 * 1024 * 1024;
+      const declared = Number(ollamaResponse.headers?.get('content-length') ?? 0);
+      if (Number.isFinite(declared) && declared > maxBytes) {
+        await ollamaResponse.body?.cancel?.().catch(() => {});
+        throw new Error('ollama model inventory exceeded byte limit');
+      }
+      let text: string;
+      if (!ollamaResponse.body) {
+        text = await ollamaResponse.text();
+        if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+          throw new Error('ollama model inventory exceeded byte limit');
+        }
+      } else {
+        const reader = ollamaResponse.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error('ollama model inventory exceeded byte limit');
+          }
+          chunks.push(value);
+        }
+        text = new TextDecoder('utf-8', { fatal: false }).decode(Buffer.concat(chunks));
+      }
+      const payload = JSON.parse(text) as {
         models?: readonly { name?: string; model?: string }[];
       };
       const expected = environment.OLLAMA_MODEL?.trim() || 'qwen3:8b';

@@ -701,13 +701,16 @@ The seed is read from `canonical.entities`. The row's `identifiers` must carry a
 QID, or the command fails with `Entity <id> has no Wikidata QID in identifiers`
 (`expand-verb.ts`, `loadExpansionSeed`). Traversal is live Wikidata, not a fixture
 (`entity-network-expansion.ts`): forward claims come off the seed's own `Special:EntityData`
-document (P108 employer, P69 educated at → `member_of`, P463 member of, P485 archives at →
-`other`), and the claims Wikidata records only on the _neighbor's_ item (P112 founded by, P50
-author) come from the public SPARQL service. `--depth 2` expands each first-hop neighbor once,
-applying the person forward-property set to all of them because the neighbor's canonical kind
-isn't resolved at that point; any `--depth` other than `2` is treated as `1`.
-`--max-candidates` (default 50) caps the whole run across hops. A neighbor reached by two
-properties is deduped, keeping the first hypothesis and merging both provenance hops.
+document (default set when no profile is passed: P108 employer, P69 educated at → `other` with
+review note, P463 member of, P485 archives at → `other`; note the `black-history` profile maps P69
+→ `attended` and P485 → `documented_by`, and `expand` currently invokes the default set), and the
+claims Wikidata records only on the _neighbor's_ item (P112 founded by, P50 author) come from the
+public SPARQL service. `--depth 2` expands each first-hop neighbor once,
+applying the profile's Wikidata property set (or both person and organization forward properties when
+no profile is passed); any `--depth` other than `2` is treated as `1`.
+`--max-candidates` (default 50) caps the whole run across hops. Distinct predicates and directions to
+the same neighbor remain separate hypotheses; exact duplicate edges (canonicalized provenance) are
+deduped.
 
 A dry run prints `{ verb, entityId, depth, status: "dry_run", candidateCount, seed,
 candidates }`. Each candidate carries `qid`, `label`, `hop`, a `hypothesis` (a
@@ -720,18 +723,11 @@ where a Wikidata property has no exact taxonomy type, a `note` explaining the ma
 `lane = 'wikidata'`, `research_lane_only = true`, `status = 'pending'`. Output becomes
 `{ verb, entityId, depth, status: "staged", candidateCount, stagedCount, seed }`. Nothing
 reaches `canonical.*`: `entity-network-expansion.test.ts` asserts the staging function has
-no code path that could.
-
-**Current limitations.** Both are wiring gaps in the CLI call site, not missing engine work:
-
-- The CLI calls `expandEntityNetwork(seed, config)` and leaves the module's injectable fetcher
-  at its default, so live traffic goes out through a bare global `fetch` rather than the
-  SSRF-safe path the rest of the CLI uses. The tests inject a mock fetcher; the shipped command
-  does not inject anything.
-- The CLI passes neither the traversal's `meta` out-param nor `seedBirthDeathYears` to
-  `stageNetworkCandidates`, so the seed's P569/P570 birth and death years are read during
-  traversal and then dropped. Staged rows carry no `seed_birth_year`/`seed_death_year`, which
-  is exactly what a reviewer would use to reject an anachronistic neighbor.
+no code path that could. The default Wikidata fetcher routes through DNS-pinned HTTPS
+(`pinned-https.ts`: exact hosts `www.wikidata.org` and `query.wikidata.org`, HTTPS only, no
+redirects, byte cap, timeout, and JSON content-type check), and `expand` forwards `meta` and
+`seedBirthDeathYears` into `stageNetworkCandidates` so staged rows carry `seed_birth_year` /
+`seed_death_year` when unambiguous P569/P570 values exist.
 
 **Do:** read the dry run before committing; treat a staged row as a hypothesis for the normal
 review path.

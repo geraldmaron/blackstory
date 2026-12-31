@@ -20,26 +20,30 @@ function asStringArray(value: unknown): string[] | undefined {
   return aliases.length > 0 ? aliases : undefined;
 }
 
-/** Extracts a numeric embedding vector from Admin SDK VectorValue or a plain array. */
+function isValidEmbeddingArray(value: unknown): value is EmbeddingVector {
+  if (!Array.isArray(value) || value.length === 0) return false;
+  let nonZero = false;
+  for (const entry of value) {
+    if (typeof entry !== 'number' || !Number.isFinite(entry)) return false;
+    if (entry !== 0) nonZero = true;
+  }
+  return nonZero;
+}
+
+/** Extracts a finite, non-zero embedding vector from Admin SDK VectorValue or a plain array. */
 export function extractEmbeddingVector(value: unknown): EmbeddingVector | undefined {
   if (!value) return undefined;
-  if (Array.isArray(value) && value.every((entry) => typeof entry === 'number')) {
-    return value;
-  }
+  if (isValidEmbeddingArray(value)) return value;
   if (typeof value === 'object' && value !== null && 'toArray' in value) {
     const maybe = (value as { toArray?: () => unknown }).toArray;
     if (typeof maybe === 'function') {
       const array = maybe.call(value);
-      if (Array.isArray(array) && array.every((entry) => typeof entry === 'number')) {
-        return array;
-      }
+      if (isValidEmbeddingArray(array)) return array;
     }
   }
   if (typeof value === 'object' && value !== null && 'value' in value) {
     const inner = (value as { value?: unknown }).value;
-    if (Array.isArray(inner) && inner.every((entry) => typeof entry === 'number')) {
-      return inner;
-    }
+    if (isValidEmbeddingArray(inner)) return inner;
   }
   return undefined;
 }

@@ -4,6 +4,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { z } from 'zod';
 
 import type { ManagementClient } from '@repo/ops-data/management/client';
+import { redactSensitiveOutput } from './tools/research-ops.js';
 export function registerManagementTools(server: McpServer, call: ManagementClient): void {
   const result = async (path: string, body?: unknown) => {
     try {
@@ -15,7 +16,9 @@ export function registerManagementTools(server: McpServer, call: ManagementClien
         content: [
           {
             type: 'text' as const,
-            text: error instanceof Error ? error.message : 'Work request failed',
+            text: redactSensitiveOutput(
+              error instanceof Error ? error.message : 'Work request failed',
+            ),
           },
         ],
       };

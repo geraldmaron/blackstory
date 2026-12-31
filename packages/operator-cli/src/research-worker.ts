@@ -89,7 +89,12 @@ async function acquire(
   const sources: HarnessSourceRecord[] = [];
   const limitations: string[] = [];
   for (const url of urls.slice(0, input.limit)) {
-    const policy = input.decisions.find((decision) => decision.sourceUrl === url);
+    const matchingDecisions = input.decisions.filter((decision) => decision.sourceUrl === url);
+    if (matchingDecisions.length > 1) {
+      limitations.push(`Conflicting duplicate retention decisions for: ${url}`);
+      continue;
+    }
+    const policy = matchingDecisions[0];
     if (!policy) {
       limitations.push(`Text retention not reviewed: ${url}`);
       continue;
@@ -101,7 +106,11 @@ async function acquire(
     }
     await renew(pool, lease);
     const fetched = await deps.fetch(url);
-    if (!fetched.ok || !fetched.parser.safe) {
+    if (
+      !fetched.ok ||
+      !fetched.parser.safe ||
+      (fetched.status !== undefined && fetched.status !== 200)
+    ) {
       limitations.push(`Source unavailable or unsafe: ${url}`);
       continue;
     }

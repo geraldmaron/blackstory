@@ -102,8 +102,9 @@ WHERE claim.entity_id=$1 AND claim.workflow_status='accepted'
       AND passage.withdrawn_at IS NULL
       AND passage.retention_expires_at>clock_timestamp()
       AND (
-        (selector.exact_text IS NOT NULL AND position(selector.exact_text IN passage.body)>0)
+        (nullif(btrim(selector.exact_text),'') IS NOT NULL AND position(selector.exact_text IN passage.body)>0)
         OR (selector.start_offset IS NOT NULL AND selector.end_offset IS NOT NULL
+            AND selector.start_offset<selector.end_offset
             AND selector.start_offset>=passage.start_offset
             AND selector.end_offset<=passage.end_offset)
       )
@@ -118,8 +119,14 @@ WHERE claim.entity_id=$1 AND claim.workflow_status='accepted'
       ORDER BY decision.decided_at DESC, decision.id DESC LIMIT 1
     ) review ON true
     WHERE membership.claim_version_id=version.id
-      AND artifact.status='accepted' AND review.decision='approve'
-      AND review.reviewer_actor_id<>review.producer_actor_id
+      AND artifact.status='accepted'
+      AND artifact.payload_disposed_at IS NULL
+      AND review.decision='approve'
+      AND review.review_mode='independent_review'
+      AND nullif(btrim(review.independence_basis),'') IS NOT NULL
+      AND nullif(btrim(review.reviewer_actor_id),'') IS NOT NULL
+      AND nullif(btrim(review.producer_actor_id),'') IS NOT NULL
+      AND lower(btrim(review.reviewer_actor_id))<>lower(btrim(review.producer_actor_id))
       AND review.decided_at>=assignment.created_at
   )
   AND NOT EXISTS (
@@ -157,8 +164,14 @@ WITH current_claims AS (
     WHERE decision.artifact_id=artifact.id
     ORDER BY decision.decided_at DESC, decision.id DESC LIMIT 1
   ) review ON true
-  WHERE artifact.status='accepted' AND review.decision='approve'
-    AND review.reviewer_actor_id<>review.producer_actor_id
+  WHERE artifact.status='accepted'
+    AND artifact.payload_disposed_at IS NULL
+    AND review.decision='approve'
+    AND review.review_mode='independent_review'
+    AND nullif(btrim(review.independence_basis),'') IS NOT NULL
+    AND nullif(btrim(review.reviewer_actor_id),'') IS NOT NULL
+    AND nullif(btrim(review.producer_actor_id),'') IS NOT NULL
+    AND lower(btrim(review.reviewer_actor_id))<>lower(btrim(review.producer_actor_id))
     AND NOT EXISTS (
       SELECT 1 FROM current_claims claim
       WHERE NOT EXISTS (
