@@ -36,7 +36,7 @@
   align-items: center;
   gap: var(--ds-space-1);
   min-height: 2.75rem;
-  padding: var(--ds-space-1) var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-2);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-raised);
@@ -44,6 +44,7 @@
   font-family: var(--ds-font-sans), system-ui, sans-serif;
   font-size: var(--ds-text-micro);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color 180ms ease,
@@ -137,15 +138,17 @@
   align-items: center;
   align-self: flex-start;
   gap: var(--ds-space-2);
-  padding: 2px var(--ds-space-3);
-  border-radius: var(--ds-radius-full);
+  max-width: 100%;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-border);
   background: var(--ds-surface-sunken);
   font-family: var(--ds-font-mono), monospace;
   font-size: var(--ds-text-micro);
   font-weight: 700;
+  line-height: 1.35;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--ds-accent);
 }
 

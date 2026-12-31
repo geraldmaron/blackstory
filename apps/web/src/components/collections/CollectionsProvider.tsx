@@ -30,8 +30,8 @@ import {
   type SavedCollection,
   type SavedRecord,
 } from '../../lib/collections/store';
-import { formatMla } from '../../lib/citation/format';
-import { CollectionsDrawer } from '../patterns/CollectionsDrawer';
+import { formatApa, formatChicago, formatMla } from '../../lib/citation/format';
+import { CollectionsDrawer, type CitationStyle } from '../patterns/CollectionsDrawer';
 import { ToastStack, useToasts } from '../patterns/Toast';
 
 void React;
@@ -79,14 +79,19 @@ function recordUrl(href: string): string {
   }
 }
 
-function formatPlainMla(record: SavedRecord, accessed: Date): string {
-  return formatMla({
+function formatPlainCitation(record: SavedRecord, style: CitationStyle, accessed: Date): string {
+  const input = {
     title: record.name,
     url: recordUrl(record.href),
     accessed,
-  })
-    .map((part) => (typeof part === 'string' ? part : part.i))
-    .join('');
+  };
+  const parts =
+    style === 'APA'
+      ? formatApa(input)
+      : style === 'Chicago'
+        ? formatChicago(input)
+        : formatMla(input);
+  return parts.map((part) => (typeof part === 'string' ? part : part.i)).join('');
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -103,6 +108,7 @@ export function CollectionsProvider({ children }: { readonly children: ReactNode
   const [collection, setCollection] = useState<SavedCollection>(EMPTY_COLLECTION);
   const [hydrated, setHydrated] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [citationStyle, setCitationStyle] = useState<CitationStyle>('MLA');
   const [undoRecords, setUndoRecords] = useState<readonly SavedRecord[] | null>(null);
   const { toasts, show, dismiss } = useToasts();
   const collectionRef = useRef<SavedCollection>(collection);
@@ -215,20 +221,25 @@ export function CollectionsProvider({ children }: { readonly children: ReactNode
 
   const savedSet = useMemo(() => savedIds(collection), [collection]);
 
-  const handleCopyCitations = useCallback(async () => {
-    const snapshot = collectionRef.current.records;
-    if (snapshot.length === 0) return;
-    const accessed = new Date();
-    const text = snapshot.map((record) => formatPlainMla(record, accessed)).join('\n');
-    const ok = await copyText(text);
-    notify(
-      ok
-        ? snapshot.length === 1
-          ? 'Copied 1 MLA citation.'
-          : `Copied ${snapshot.length} MLA citations.`
-        : 'Clipboard is unavailable in this browser.',
-    );
-  }, [notify]);
+  const handleCopyCitations = useCallback(
+    async (style: CitationStyle) => {
+      const snapshot = collectionRef.current.records;
+      if (snapshot.length === 0) return;
+      const accessed = new Date();
+      const text = snapshot
+        .map((record) => formatPlainCitation(record, style, accessed))
+        .join('\n');
+      const ok = await copyText(text);
+      notify(
+        ok
+          ? snapshot.length === 1
+            ? `Copied 1 ${style} citation.`
+            : `Copied ${snapshot.length} ${style} citations.`
+          : 'Clipboard is unavailable in this browser.',
+      );
+    },
+    [notify],
+  );
 
   const handleCopyGeoJson = useCallback(
     async (text: string, unmappable: number) => {
@@ -270,8 +281,10 @@ export function CollectionsProvider({ children }: { readonly children: ReactNode
         onClear={clear}
         undoClearedCount={undoRecords?.length ?? 0}
         onUndoClear={undoClear}
-        onCopyCitations={() => {
-          void handleCopyCitations();
+        citationStyle={citationStyle}
+        onChangeCitationStyle={setCitationStyle}
+        onCopyCitations={(_text, style) => {
+          void handleCopyCitations(style);
         }}
         onCopyGeoJson={(text, unmappable) => {
           void handleCopyGeoJson(text, unmappable);

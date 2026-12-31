@@ -30,6 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HBCU_ROSTER } from '@repo/domain/hbcu';
 import { useExploreMapSource } from '@/features/explore';
 import { formatShortReceipt } from '@/features/cite/receipt';
+import { buildHandbookReceiptCardUrl, shareReceiptCardLink } from '@/features/cite/receipt-card';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
   Chip,
@@ -1029,6 +1030,40 @@ export function HandbookScreen() {
                                     style={styles.actionLabel}
                                   >
                                     Copy receipt
+                                  </Text>
+                                </Pressable>
+
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel="Share archival receipt card"
+                                  testID="handbook-record-card-btn"
+                                  hitSlop={4}
+                                  onPress={() => {
+                                    triggerLightImpact();
+                                    void shareReceiptCardLink({
+                                      title: currentRecordCheck.assumption,
+                                      cardUrl: buildHandbookReceiptCardUrl(
+                                        currentRecordCheck.id,
+                                        themeName === 'dark' ? 'dark' : 'light',
+                                      ),
+                                    });
+                                  }}
+                                  style={[
+                                    styles.actionButton,
+                                    {
+                                      backgroundColor: theme.surface,
+                                      borderColor: theme.borderControl,
+                                    },
+                                  ]}
+                                >
+                                  <NavIcon name="cite" size={14} color={theme.ink} />
+                                  <Text
+                                    variant="caption"
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    style={styles.actionLabel}
+                                  >
+                                    Receipt card
                                   </Text>
                                 </Pressable>
 

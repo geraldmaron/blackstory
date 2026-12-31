@@ -65,3 +65,35 @@ test('CollectionsDrawer preserves strict aria-modal trapping, wrapping names, an
   assert.doesNotMatch(toastCss, /box-shadow:|ds-shadow-float|--ds-accent-muted/);
   assert.doesNotMatch(drawerCss, /box-shadow:|backdrop-filter:/);
 });
+
+test('CollectionsDrawer renders MLA, APA, and Chicago bibliography selector for saved records', () => {
+  const html = renderToStaticMarkup(
+    <CollectionsDrawer
+      open
+      onClose={() => {}}
+      collection={{
+        version: 1,
+        records: [
+          {
+            id: 'ent_dunbar_school_001',
+            name: 'Paul Laurence Dunbar High School',
+            kind: 'school',
+            place: 'Washington, D.C.',
+            era: '1870s',
+            grade: null,
+            href: '/place/paul-laurence-dunbar-high-school',
+            savedAt: '2026-12-31T00:00:00.000Z',
+          },
+        ],
+      }}
+      citationStyle="Chicago"
+      onChangeCitationStyle={() => {}}
+      onCopyCitations={() => {}}
+    />,
+  );
+  assert.match(html, /aria-label="Bibliography citation style"/);
+  assert.match(html, /Copy Chicago bibliography/);
+  assert.match(html, />MLA<\/button>/);
+  assert.match(html, />APA<\/button>/);
+  assert.match(html, />Chicago<\/button>/);
+});

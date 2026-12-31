@@ -231,9 +231,12 @@ export function NightStage({ children }: { readonly children: React.ReactNode })
         </div>
         {children}
         {status === 'unavailable' ? (
-          <p className="ds-night__note" role="status">
-            The map could not start in this browser. Everything on this page still works.
-          </p>
+          <>
+            <div className="ds-night__fallback-atlas" aria-hidden="true" />
+            <p className="ds-night__note" role="status">
+              The map could not start in this browser. Everything on this page still works.
+            </p>
+          </>
         ) : null}
       </div>
     </NightContext.Provider>

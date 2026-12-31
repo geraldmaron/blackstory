@@ -242,12 +242,38 @@ html:has(.ds-night-near) {
   fill: var(--ds-night-sand);
 }
 
+.ds-night__fallback-atlas {
+  position: fixed;
+  top: 50%;
+  right: var(--ds-space-8);
+  width: min(56vw, 48rem);
+  aspect-ratio: 960 / 500;
+  transform: translateY(-50%);
+  z-index: 2; /* local: night stage fallback silhouette behind foreground cards */
+  pointer-events: none;
+  background-color: rgba(233, 191, 133, 0.16);
+  -webkit-mask-image: url('/geo/us-locator.svg');
+  mask-image: url('/geo/us-locator.svg');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+@media (max-width: 64rem) {
+  .ds-night__fallback-atlas {
+    display: none;
+  }
+}
+
 .ds-night__note {
   position: fixed;
-  bottom: calc(var(--night-bottom) + var(--ds-space-3));
-  left: var(--ds-space-3);
-  z-index: 13; /* local: night stage layer: the unavailable note over the captions and timeline */
-  max-width: calc(100% - var(--ds-space-3) * 2);
+  top: calc(var(--night-bar, 56px) + var(--ds-space-3));
+  right: var(--ds-space-4);
+  z-index: 13; /* local: night stage layer: the unavailable note docked clear of foreground copy */
+  max-width: min(26rem, calc(100% - var(--ds-space-6)));
   padding: var(--ds-space-2) var(--ds-space-3);
   border: 1px solid var(--night-line);
   border-radius: var(--ds-radius-sm);

@@ -25,6 +25,8 @@ import './collections-drawer.css';
 
 void React;
 
+export type CitationStyle = 'MLA' | 'APA' | 'Chicago';
+
 export type CollectionsDrawerProps = {
   readonly open: boolean;
   readonly onClose: () => void;
@@ -33,10 +35,13 @@ export type CollectionsDrawerProps = {
   readonly onRemove?: (id: string) => void;
   readonly onClear?: () => void;
   /** Both copy actions hand the text back so the caller owns the clipboard and the toast. */
-  readonly onCopyCitations?: (text: string) => void;
+  readonly onCopyCitations?: (text: string, style: CitationStyle) => void;
   readonly onCopyGeoJson?: (text: string, unmappable: number) => void;
   /** One citation per saved record, in list order. Built by the caller with the accessed date. */
   readonly citations?: readonly string[];
+  /** Selected citation format for bibliography export (defaults to MLA). */
+  readonly citationStyle?: CitationStyle;
+  readonly onChangeCitationStyle?: (style: CitationStyle) => void;
   /** Number of records just cleared that can be restored inside the modal dialog. */
   readonly undoClearedCount?: number;
   readonly onUndoClear?: () => void;
@@ -53,6 +58,8 @@ export function CollectionsDrawer({
   onCopyCitations,
   onCopyGeoJson,
   citations,
+  citationStyle = 'MLA',
+  onChangeCitationStyle,
   undoClearedCount = 0,
   onUndoClear,
   className,
@@ -258,13 +265,34 @@ export function CollectionsDrawer({
 
         {count > 0 ? (
           <footer className="ds-saved__foot">
+            {onCopyCitations && onChangeCitationStyle ? (
+              <div
+                className="ds-saved__styles"
+                role="group"
+                aria-label="Bibliography citation style"
+              >
+                {(['MLA', 'APA', 'Chicago'] as const).map((style) => (
+                  <button
+                    key={style}
+                    type="button"
+                    className="ds-saved__style-btn"
+                    aria-pressed={citationStyle === style}
+                    onClick={() => onChangeCitationStyle(style)}
+                  >
+                    {style}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {onCopyCitations ? (
               <button
                 type="button"
                 className="ds-saved__action"
-                onClick={() => onCopyCitations((citations ?? []).join('\n'))}
+                onClick={() => onCopyCitations((citations ?? []).join('\n'), citationStyle)}
               >
-                Copy all citations
+                {onChangeCitationStyle
+                  ? `Copy ${citationStyle} bibliography`
+                  : 'Copy all citations'}
               </button>
             ) : null}
             {onCopyGeoJson ? (

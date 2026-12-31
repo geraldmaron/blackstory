@@ -323,7 +323,7 @@ export default async function HomePage() {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong data-total="">{total}</strong> sourced records
+                    <strong data-total="">{total}</strong> mapped records
                   </span>
                 </p>
                 {fresh && lastAdded ? (
