@@ -84,6 +84,7 @@ import { buildExternalMapsSearchUrl } from '../../../lib/geography/external-maps
 import { shouldShowVisitBlock } from '../../../lib/geography/visit-handoff';
 import { isDisplayableJurisdictionLabel } from '../../../lib/public-data/map-projection';
 import { absolutePublicUrl } from '../../../lib/seo/metadata-builders';
+import { receiptCardHrefForEntity } from '../../../lib/receipt-card/receipt-card-model';
 import {
   discoveryHasNarrowing,
   EMPTY_DISCOVERY_STATE,
@@ -162,6 +163,29 @@ export function typedConnections(entity: PublicEntityView): readonly RecordConne
       name: neighbor.displayName,
       relation,
       kind: humanizeToken(String(neighbor.kind)),
+    });
+  }
+  return rows;
+}
+
+/**
+ * Two-hop leads from cited connected records. Kept separate from `typedConnections` and never
+ * prints the intermediate edge's `relationType` as a direct link to this record (P-02).
+ */
+export function alsoConnectedLeads(entity: PublicEntityView): readonly RecordConnection[] {
+  const seen = new Set<string>([
+    entity.id,
+    ...(entity.relatedNeighbors ?? []).map((neighbor) => neighbor.id),
+  ]);
+  const rows: RecordConnection[] = [];
+  for (const lead of entity.continueLearning ?? []) {
+    if (seen.has(lead.id) || !readable(lead.displayName)) continue;
+    seen.add(lead.id);
+    rows.push({
+      href: neighborRecordHref(lead),
+      name: lead.displayName,
+      relation: 'two steps away through connected records',
+      kind: humanizeToken(String(lead.kind)),
     });
   }
   return rows;
@@ -402,6 +426,7 @@ export function EntityRecordView({
   const impact = paragraphs(entity.impactStatement);
   const timeline = readableTimeline(entity.timeline);
   const connections = typedConnections(entity);
+  const alsoConnected = alsoConnectedLeads(entity);
   const writtenAbout = [
     ...citing
       .filter((story) => readable(story.title))
@@ -438,6 +463,7 @@ export function EntityRecordView({
     ...new Set((entity.notabilityBasis ?? []).map((basis) => basis.note.trim())),
   ].filter((note) => note.length > 0 && readable(note) && !isAlreadyPrinted(note));
   const updated = formatRecordDate(entity.revision.recordUpdatedAt);
+  const receiptCardHref = receiptCardHrefForEntity(entity.id);
   const file: RecordFileRow[] = [
     // When the map bento is rendered (`light`), precision + methodology link sit beside the map.
     ...(point && !quiet && !light
@@ -556,6 +582,17 @@ export function EntityRecordView({
             ? { published: entity.revision.recordUpdatedAt }
             : {}),
         },
+        ...(receiptCardHref ? { receiptCardHref } : {}),
+        save: {
+          id: entity.id,
+          name: entity.displayName,
+          kind: String(entity.kind),
+          place: place ?? '',
+          era: eraKnown ? anatomy.eraLabel : '',
+          grade: null,
+          href: canonicalPath ?? `/entity/${entity.id}`,
+          ...(point ? { lng: point.lng, lat: point.lat } : {}),
+        },
       }}
       file={file}
       {...(fromList && (returns.previousHref || returns.nextHref)
@@ -661,6 +698,19 @@ export function EntityRecordView({
       {connections.length > 0 ? (
         <RecordBeat id="connections" title="Connected records">
           <RecordConnections connections={connections} />
+        </RecordBeat>
+      ) : null}
+
+      {alsoConnected.length > 0 ? (
+        <RecordBeat id="also-connected" title="Also connected">
+          <p
+            className="ds-recpage__aside"
+            style={{ marginTop: 0, marginBottom: 'var(--ds-space-4)' }}
+          >
+            Reached in two steps through this record&apos;s cited connections, not a direct link to
+            this record.
+          </p>
+          <RecordConnections connections={alsoConnected} />
         </RecordBeat>
       ) : null}
 

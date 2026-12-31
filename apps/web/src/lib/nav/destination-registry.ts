@@ -133,6 +133,14 @@ const WEB_PRESENTATION: Readonly<Record<string, WebPresentation>> = Object.freez
     kind: 'CATALOG',
     crawl: { changeFrequency: 'weekly', priority: 0.6 },
   },
+  hbcus: {
+    kind: 'DIRECTORY',
+    crawl: { changeFrequency: 'weekly', priority: 0.7 },
+  },
+  handbook: {
+    kind: 'HANDBOOK',
+    crawl: { changeFrequency: 'weekly', priority: 0.7 },
+  },
   presidents: {
     kind: 'SERIES',
     crawl: { changeFrequency: 'weekly', priority: 0.7 },
@@ -375,8 +383,8 @@ const NAV_SECTION_SPEC: readonly {
     id: 'reference',
     destinationId: 'law',
     label: 'Reference',
-    items: [['law'], ['books']],
-    own: ['/law', '/books'],
+    items: [['law'], ['books'], ['hbcus'], ['handbook']],
+    own: ['/law', '/books', '/hbcus', '/handbook'],
   },
   {
     id: 'data',
@@ -496,6 +504,8 @@ export function footerColumns(): readonly FooterColumn[] {
       ['near', 'Near me'],
       ['law'],
       ['books'],
+      ['hbcus'],
+      ['handbook'],
     ]),
     column('Data & Read', [
       ['data', 'Data & indicators'],

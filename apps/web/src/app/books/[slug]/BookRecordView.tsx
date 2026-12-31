@@ -30,6 +30,7 @@ import { BooksCoverArt } from '../BooksCoverArt';
 import { coverIsbnForBook } from '../books-cover';
 import { BOOKS_DETAIL } from '../books-copy';
 import { absolutePublicUrl } from '../../../lib/seo/metadata-builders';
+import { receiptCardHrefForBook } from '../../../lib/receipt-card/receipt-card-model';
 
 void React;
 
@@ -187,6 +188,7 @@ export function BookRecordView({
     })),
   ];
 
+  const receiptCardHref = receiptCardHrefForBook(book.slug, book.canonicalEntityId);
   return (
     <RecordPage
       crumb={{ href: '/books', label: 'Books' }}
@@ -243,6 +245,16 @@ export function BookRecordView({
           : {}),
         correctionHref: `/corrections?target=${encodeURIComponent(book.id)}`,
         cite: { title: book.title, url: absolutePublicUrl(`/books/${book.slug}`) },
+        ...(receiptCardHref ? { receiptCardHref } : {}),
+        save: {
+          id: book.id,
+          name: book.title,
+          kind: 'book',
+          place: states.length > 0 ? states.map((state) => state.name).join(', ') : '',
+          era: typeof when.value === 'string' && when.value !== 'Not dated yet' ? when.value : '',
+          grade: null,
+          href: `/books/${book.slug}`,
+        },
       }}
       file={file}
     >

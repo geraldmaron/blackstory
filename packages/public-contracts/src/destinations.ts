@@ -242,6 +242,18 @@ const DESTINATIONS: readonly SemanticDestination[] = [
     description:
       'All 102 federally designated Historically Black Colleges and Universities from NCES IPEDS, linked to archive records.',
   },
+  {
+    id: 'handbook',
+    label: 'Handbook',
+    path: '/handbook',
+    parent: '/',
+    family: 'reference',
+    icon: 'handbook',
+    isPublic: true,
+    browsable: true,
+    description:
+      'Primary-sourced claim checks, discussion briefs, curated facts, and self-paced place checks.',
+  },
 
   /* ---------- data companions ---------- */
   {

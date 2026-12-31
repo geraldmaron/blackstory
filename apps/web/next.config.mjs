@@ -63,6 +63,12 @@ const nextConfig = {
     '/place/*': ['./public/geo/us-counties-20m.geojson'],
     '/invention/*': ['./public/geo/us-counties-20m.geojson'],
     '/admin/stories/*': ['./public/geo/us-counties-20m.geojson'],
+    // `/receipt-card` reads Outfit Regular and official lockup PNGs from disk at runtime.
+    '/receipt-card': [
+      '../../brand/fonts/Outfit-Regular.ttf',
+      './public/brand/lockup-light.png',
+      './public/brand/lockup-dark.png',
+    ],
   },
   turbopack: {
     root: monorepoRoot,

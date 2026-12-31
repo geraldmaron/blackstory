@@ -2,6 +2,9 @@
  * A challenged book at `/books/{slug}`, on the shared record anatomy (`BookRecordView`).
  */
 import { notFound } from 'next/navigation';
+import { PRODUCT_NAME } from '@repo/config';
+import { absolutePublicUrl } from '../../../lib/seo/metadata-builders';
+import { receiptCardHrefForBook } from '../../../lib/receipt-card/receipt-card-model';
 import { resolvePublicEntityView } from '../../../lib/public-data/source';
 import { loadBannedBooksListing } from '../../../lib/banned-books/public-source';
 import {
@@ -29,9 +32,28 @@ export async function generateMetadata({ params }: BooksDetailPageProps) {
   if (view.kind !== 'ok') {
     return { title: 'Book entry not found' };
   }
+  const title = view.book.title;
+  const description = view.book.description;
+  const canonicalUrl = absolutePublicUrl(`/books/${view.book.slug}`);
+  const cardHref = receiptCardHrefForBook(view.book.slug, view.book.canonicalEntityId);
+  const cardUrl = cardHref ? absolutePublicUrl(cardHref) : undefined;
   return {
-    title: view.book.title,
-    description: view.book.description,
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      siteName: PRODUCT_NAME,
+      title,
+      description,
+      url: canonicalUrl,
+      ...(cardUrl ? { images: [{ url: cardUrl, width: 1200, height: 630, alt: title }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title,
+      description,
+      ...(cardUrl ? { images: [cardUrl] } : {}),
+    },
   };
 }
 

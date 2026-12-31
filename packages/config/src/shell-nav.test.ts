@@ -87,6 +87,8 @@ test('overflow holds companion catalogs, Memorial, trust pages, and take part', 
     OVERFLOW_NAV.map((item) => item.href),
     [
       '/books',
+      '/hbcus',
+      '/handbook',
       '/presidents',
       '/lives',
       '/memorial',
@@ -117,7 +119,7 @@ test('footer columns align with the four-pillar hierarchy, About, and Take part'
   assert.deepEqual(
     FOOTER_NAV_COLUMNS.map((column) => column.items.map((item) => item.href)),
     [
-      ['/archive', '/law', '/books'],
+      ['/archive', '/law', '/books', '/hbcus', '/handbook'],
       ['/data', '/presidents', '/lives', '/stories', '/memorial'],
       ['/about', '/faq', '/methodology', '/sources', '/errata'],
       ['/submit', '/corrections', '/support'],

@@ -20,8 +20,8 @@ describe('receipt formatting for X/Twitter and chat', () => {
     expect(xCharacterLength(formatted)).toBeLessThanOrEqual(X_CHAR_LIMIT);
   });
 
-  it('maps /handbook to /data for canonical web links', () => {
-    expect(canonicalWebUrl('/handbook')).toBe('https://blackstory.app/data');
+  it('resolves /handbook directly to the canonical web route', () => {
+    expect(canonicalWebUrl('/handbook')).toBe('https://blackstory.app/handbook');
     expect(canonicalWebUrl('/law/voting-rights-act-1965')).toBe(
       'https://blackstory.app/law/voting-rights-act-1965',
     );

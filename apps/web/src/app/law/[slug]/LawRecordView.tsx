@@ -34,9 +34,10 @@ import {
 } from '../../../components/legal/format';
 import { buildLensHandoff } from '../../../lib/map-experience/lens-handoff';
 import { absolutePublicUrl } from '../../../lib/seo/metadata-builders';
+import { receiptCardHrefForLaw } from '../../../lib/receipt-card/receipt-card-model';
 import type { LegalSnapshotDocument } from '../../../lib/legal/public-source';
 import { jurisdictionLabel, statePostalForJurisdiction } from '../LawBrowseSections';
-import type { LawDetailViewModel } from '../law-view-model';
+import { canonicalEntityIdOf, type LawDetailViewModel } from '../law-view-model';
 
 void React;
 
@@ -192,6 +193,7 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
     },
   ];
 
+  const receiptCardHref = receiptCardHrefForLaw(snapshot.slug, canonicalEntityIdOf(snapshot));
   return (
     <RecordPage
       crumb={{ href: '/law', label: 'Law' }}
@@ -251,6 +253,16 @@ export function LawRecordView({ snapshot, explainer, previous, next }: LawView) 
           title: snapshot.title,
           url: absolutePublicUrl(`/law/${snapshot.slug}`),
           ...(explainer?.reviewedAt ? { published: explainer.reviewedAt } : {}),
+        },
+        ...(receiptCardHref ? { receiptCardHref } : {}),
+        save: {
+          id: canonicalEntityIdOf(snapshot) ?? snapshot.id,
+          name: snapshot.title,
+          kind: 'law',
+          place: jurisdiction,
+          era: snapshot.effectiveYear ? String(snapshot.effectiveYear) : '',
+          grade: null,
+          href: `/law/${snapshot.slug}`,
         },
       }}
       file={file}
