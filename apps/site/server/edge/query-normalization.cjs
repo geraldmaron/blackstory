@@ -53,6 +53,7 @@ const CORRECTIONS_PAGE_PARAM_ALLOWLIST = ['target', 'targetType'];
 const BOOKS_PAGE_PARAM_ALLOWLIST = ['q', 'state', 'author', 'sort', 'dir', 'view'];
 const DATA_PAGE_LEGACY_PARAM_ALLOWLIST = ['s', 'area', 'race', 'decade'];
 const DATA_FIGURE_PAGE_PARAM_ALLOWLIST = ['view'];
+const PRESIDENTS_PAGE_PARAM_ALLOWLIST = ['view'];
 const LIVES_EXPLORER_PARAM_ALLOWLIST = ['area', 'race', 'decade'];
 const PLACE_PAGE_PARAM_ALLOWLIST = [
   'from',
@@ -130,6 +131,7 @@ function getAllowedQueryParamsForPath(pathname) {
   if (path === '/data') return DATA_PAGE_LEGACY_PARAM_ALLOWLIST;
   if (path.startsWith('/data/')) return DATA_FIGURE_PAGE_PARAM_ALLOWLIST;
   if (path === '/lives/explorer') return LIVES_EXPLORER_PARAM_ALLOWLIST;
+  if (path === '/presidents') return PRESIDENTS_PAGE_PARAM_ALLOWLIST;
   if (isPublicRecordPath(path)) return PLACE_PAGE_PARAM_ALLOWLIST;
   return [];
 }
@@ -191,6 +193,10 @@ function normalizeQueryString(pathname, input) {
   if (path.startsWith('/data/')) {
     const view = firstString(bag.view)?.toLowerCase();
     return view === 'portrait' || view === 'numbers' ? `view=${view}` : '';
+  }
+  if (path === '/presidents') {
+    const view = firstString(bag.view)?.toLowerCase();
+    return view === 'plot' || view === 'matrix' || view === 'funding' ? `view=${view}` : '';
   }
   if (path === '/books') {
     const books = new URLSearchParams();

@@ -23,6 +23,18 @@ export interface UseSearchOptions {
   readonly initialKind?: string;
   /** Decade-bucket label (e.g. `1950s`) a `/history`/`/records` deep link carries. */
   readonly initialEra?: string;
+  readonly initialStatus?: string;
+  readonly initialState?: string;
+  /** When false, resets the controller to browse without firing network calls. */
+  readonly enabled?: boolean;
+  /** Optional predicate to keep map-only quick filters in browse mode without hitting `/v1/search`. */
+  readonly shouldQuery?: (params: {
+    readonly query: string;
+    readonly kind?: string;
+    readonly era?: string;
+    readonly status?: string;
+    readonly state?: string;
+  }) => boolean;
   /** Test-only injection point -- production code always omits this and gets the lazily-built
    * real runtime from `getSearchRuntime()`. */
   readonly runtime?: SearchRuntime;
@@ -35,6 +47,10 @@ export interface UseSearchResult {
   readonly setFilterKind: (kind: string | undefined) => void;
   readonly filterEra: string | undefined;
   readonly setFilterEra: (era: string | undefined) => void;
+  readonly filterStatus: string | undefined;
+  readonly setFilterStatus: (status: string | undefined) => void;
+  readonly filterState: string | undefined;
+  readonly setFilterState: (state: string | undefined) => void;
   readonly state: SearchControllerState;
   readonly loadMore: () => void;
   readonly retry: () => void;
@@ -45,9 +61,16 @@ export interface UseSearchResult {
 }
 
 export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
+  const enabled = options.enabled ?? true;
+  const shouldQueryRef = useRef(options.shouldQuery);
+  useEffect(() => {
+    shouldQueryRef.current = options.shouldQuery;
+  }, [options.shouldQuery]);
   const [draft, setDraft] = useState(() => normalizeSearchQuery(options.initialQuery ?? ''));
   const [filterKind, setFilterKind] = useState<string | undefined>(options.initialKind);
   const [filterEra, setFilterEra] = useState<string | undefined>(options.initialEra);
+  const [filterStatus, setFilterStatus] = useState<string | undefined>(options.initialStatus);
+  const [filterState, setFilterState] = useState<string | undefined>(options.initialState);
   const [state, setState] = useState<SearchControllerState>({ kind: 'browse' });
   const [recentSearches, setRecentSearches] = useState<readonly RecentSearchEntry[]>([]);
 
@@ -105,8 +128,30 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
         },
       );
     }
-    controllerRef.current.setQuery(debouncedQuery, filterKind, filterEra);
-  }, [runtime, debouncedQuery, filterKind, filterEra]);
+    const predicate = shouldQueryRef.current;
+    const allowFetch =
+      enabled &&
+      (predicate
+        ? predicate({
+            query: debouncedQuery,
+            kind: filterKind,
+            era: filterEra,
+            status: filterStatus,
+            state: filterState,
+          })
+        : true);
+    if (!allowFetch) {
+      controllerRef.current.setQuery('', undefined, undefined, undefined, undefined);
+      return;
+    }
+    controllerRef.current.setQuery(
+      debouncedQuery,
+      filterKind,
+      filterEra,
+      filterStatus,
+      filterState,
+    );
+  }, [runtime, enabled, debouncedQuery, filterKind, filterEra, filterStatus, filterState]);
 
   const loadMore = useCallback(() => controllerRef.current?.loadMore(), []);
   const retry = useCallback(() => controllerRef.current?.retry(), []);
@@ -140,6 +185,10 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
       setFilterKind,
       filterEra,
       setFilterEra,
+      filterStatus,
+      setFilterStatus,
+      filterState,
+      setFilterState,
       state,
       loadMore,
       retry,
@@ -152,6 +201,8 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
       draft,
       filterKind,
       filterEra,
+      filterStatus,
+      filterState,
       state,
       loadMore,
       retry,

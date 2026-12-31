@@ -171,7 +171,7 @@ describe('destination registry · the footer is derived, not authored', () => {
     );
     assert.deepEqual(
       destinationsInGroup('reference').map((destination) => destination.path),
-      ['/books'],
+      ['/books', '/hbcus', '/handbook'],
     );
     assert.deepEqual(
       destinationsInGroup('data').map((destination) => destination.path),
@@ -200,7 +200,7 @@ describe('destination registry · the footer is derived, not authored', () => {
     assert.deepEqual(
       columns.map((column) => column.items.map((item) => item.href)),
       [
-        ['/archive', '/archive#map', '/near', '/law', '/books'],
+        ['/archive', '/archive#map', '/near', '/law', '/books', '/hbcus', '/handbook'],
         ['/data', '/presidents', '/lives', '/stories', '/memorial'],
         ['/about', '/faq', '/methodology', '/sources', '/errata'],
         ['/submit', '/corrections', '/support'],
@@ -294,7 +294,7 @@ describe('destination registry · the main menu', () => {
       NAV_SECTIONS.map((section) => [section.label, section.href, section.items.length]),
       [
         ['Explore', '/archive', 3],
-        ['Reference', '/law', 2],
+        ['Reference', '/law', 4],
         ['Data', '/data', 3],
         ['Read', '/stories', 0],
         ['Memorial', '/memorial', 0],
@@ -318,6 +318,8 @@ describe('destination registry · the main menu', () => {
     assert.deepEqual(panel('reference'), [
       ['Law', '/law'],
       ['Banned books', '/books'],
+      ['HBCUs', '/hbcus'],
+      ['Handbook', '/handbook'],
     ]);
     assert.deepEqual(panel('data'), [
       ['Data & indicators', '/data'],
@@ -346,6 +348,8 @@ describe('destination registry · the main menu', () => {
     assert.equal(at('/law/plessy'), 'reference');
     assert.equal(at('/books'), 'reference');
     assert.equal(at('/books/beloved'), 'reference');
+    assert.equal(at('/hbcus'), 'reference');
+    assert.equal(at('/handbook'), 'reference');
     assert.equal(at('/data'), 'data');
     assert.equal(at('/data/D-09'), 'data');
     assert.equal(at('/presidents'), 'data');

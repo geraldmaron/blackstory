@@ -112,6 +112,27 @@ test('a title that already ends a sentence gets no second period', () => {
   assert.match(text(formatMla({ ...PAGE, title: 'Who Counts?' })), /^"Who Counts\?" BlackStory/);
 });
 
+test('quoted titles nest single quotes in MLA/Chicago and place periods inside closing quotes', () => {
+  const quoted: StyledCitationInput = {
+    title: 'Nolan Wells and the weight of "no foul play" ',
+    url: 'https://blackstory.app/stories/nolan-wells-and-the-weight-of-no-foul-play',
+    accessed: new Date('2026-12-31T05:00:00Z'),
+    published: new Date('2026-12-21T00:00:00Z'),
+  };
+  assert.equal(
+    text(formatMla(quoted)),
+    `"Nolan Wells and the weight of 'no foul play.'" BlackStory, 21 Dec. 2026, https://blackstory.app/stories/nolan-wells-and-the-weight-of-no-foul-play. Accessed 31 Dec. 2026.`,
+  );
+  assert.equal(
+    text(formatApa(quoted)),
+    'BlackStory. (2026, December 21). Nolan Wells and the weight of "no foul play." Retrieved December 31, 2026, from https://blackstory.app/stories/nolan-wells-and-the-weight-of-no-foul-play',
+  );
+  assert.equal(
+    text(formatChicago(quoted)),
+    `BlackStory. "Nolan Wells and the weight of 'no foul play.'" Last modified December 21, 2026. Accessed December 31, 2026. https://blackstory.app/stories/nolan-wells-and-the-weight-of-no-foul-play.`,
+  );
+});
+
 test('dates are UTC and an invalid access date is refused', () => {
   const late = { ...PAGE, accessed: new Date('2026-11-23T23:59:59.000Z') };
   assert.match(text(formatChicago(late)), /Accessed November 23, 2026/);

@@ -144,7 +144,7 @@ describe('CommandBar destinations', () => {
     assert.match(markup, /value="church"/);
     const header = code('components/SiteShellHeader.tsx');
     assert.match(header, /useSearchParams\(\)\?\.get\('q'\)/);
-    assert.match(header, /<CommandBar query=\{query\} \/>/);
+    assert.match(header, /<CommandBar\b[\s\S]*query=\{query\}/);
   });
 });
 

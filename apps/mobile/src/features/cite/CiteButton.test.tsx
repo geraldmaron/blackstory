@@ -8,8 +8,13 @@ const source = { title: 'The Count', url: 'https://blackstory.app/stories/the-co
 describe('CiteButton', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it('renders nothing by default: Cite is off', async () => {
-    const { queryByTestId } = await render(<CiteButton source={source} />);
+  it('renders the Cite button by default once enabled', async () => {
+    const { getByTestId } = await render(<CiteButton source={source} />);
+    expect(getByTestId('cite-button')).toBeTruthy();
+  });
+
+  it('renders nothing when explicitly disabled', async () => {
+    const { queryByTestId } = await render(<CiteButton source={source} enabled={false} />);
     expect(queryByTestId('cite-button')).toBeNull();
   });
 

@@ -62,12 +62,16 @@ export type SearchControllerState =
       readonly query: string;
       readonly filterKind?: string;
       readonly filterEra?: string;
+      readonly filterStatus?: string;
+      readonly filterState?: string;
     }
   | {
       readonly kind: 'results';
       readonly query: string;
       readonly filterKind?: string;
       readonly filterEra?: string;
+      readonly filterStatus?: string;
+      readonly filterState?: string;
       readonly results: readonly SearchResultV1[];
       readonly facets: SearchFacetCountsV1;
       readonly totalMatched: number;
@@ -83,6 +87,8 @@ export type SearchControllerState =
       readonly query: string;
       readonly filterKind?: string;
       readonly filterEra?: string;
+      readonly filterStatus?: string;
+      readonly filterState?: string;
       readonly degraded: boolean;
     }
   | {
@@ -90,6 +96,8 @@ export type SearchControllerState =
       readonly query: string;
       readonly filterKind?: string;
       readonly filterEra?: string;
+      readonly filterStatus?: string;
+      readonly filterState?: string;
       readonly message: string;
     }
   | {
@@ -97,14 +105,21 @@ export type SearchControllerState =
       readonly query: string;
       readonly filterKind?: string;
       readonly filterEra?: string;
+      readonly filterStatus?: string;
+      readonly filterState?: string;
     };
 
 export interface SearchController {
   getState(): SearchControllerState;
   /** `query` MUST already be normalized + debounced by the caller (useSearch.ts owns that).
-   * `filterEra` is the decade-bucket label (e.g. `1950s`) a `/history`/`/records` deep link
-   * carries -- optional, like `filterKind`. */
-  setQuery(query: string, filterKind: string | undefined, filterEra?: string | undefined): void;
+   * `filterEra`, `filterStatus`, and `filterState` are optional server-filter facets. */
+  setQuery(
+    query: string,
+    filterKind: string | undefined,
+    filterEra?: string | undefined,
+    filterStatus?: string | undefined,
+    filterState?: string | undefined,
+  ): void;
   loadMore(): void;
   retry(): void;
   dispose(): void;
@@ -203,15 +218,25 @@ async function fetchPage(
     readonly query: string;
     readonly kind?: string;
     readonly era?: string;
+    readonly status?: string;
+    readonly state?: string;
     readonly cursor?: string;
   },
 ): Promise<FetchedPage> {
-  const shapeKey = buildQueryShapeKey({ query: params.query, kind: params.kind, era: params.era });
+  const shapeKey = buildQueryShapeKey({
+    query: params.query,
+    kind: params.kind,
+    era: params.era,
+    status: params.status,
+    state: params.state,
+  });
   const cacheKey = `${runtime.hashQueryShape(shapeKey)}${params.cursor ? `:p:${params.cursor}` : ''}`;
   const path = buildSearchRequestPath({
     query: params.query,
     kind: params.kind,
     era: params.era,
+    status: params.status,
+    state: params.state,
     cursor: params.cursor,
     pageSize: DEFAULT_SEARCH_PAGE_SIZE,
   });
@@ -292,10 +317,18 @@ export function createSearchController(
     query: string,
     filterKind: string | undefined,
     filterEra: string | undefined,
+    filterStatus: string | undefined,
+    filterState: string | undefined,
     gen: number,
   ): Promise<void> {
     try {
-      const page = await fetchPage(runtime, { query, kind: filterKind, era: filterEra });
+      const page = await fetchPage(runtime, {
+        query,
+        kind: filterKind,
+        era: filterEra,
+        status: filterStatus,
+        state: filterState,
+      });
       if (!isCurrent(gen)) return; // superseded by a newer call -- discard even a "successful" result
       if (page.results.length === 0) {
         setState({
@@ -303,6 +336,8 @@ export function createSearchController(
           query,
           filterKind,
           filterEra,
+          filterStatus,
+          filterState,
           degraded: page.freshness.degraded,
         });
         return;
@@ -312,6 +347,8 @@ export function createSearchController(
         query,
         filterKind,
         filterEra,
+        filterStatus,
+        filterState,
         results: page.results,
         facets: page.facets,
         totalMatched: page.totalMatched,
@@ -324,19 +361,36 @@ export function createSearchController(
       // Record the term only on a real, successful, non-empty result -- never on every keystroke,
       // never on an error/offline outcome. Reflect the refreshed list back so the UI updates the
       // recent-searches strip immediately (no remount required).
-      void runtime.recentSearches
-        .add(query)
-        .then((list) => {
-          if (!disposed) onRecentSearchesChanged?.(list);
-        })
-        .catch(() => {});
+      if (query.trim().length > 0) {
+        void runtime.recentSearches
+          .add(query)
+          .then((list) => {
+            if (!disposed) onRecentSearchesChanged?.(list);
+          })
+          .catch(() => {});
+      }
     } catch (err) {
       if (!isCurrent(gen)) return;
       if (isSupersededAbort(err)) return; // intentional supersession, not a user-facing failure
       if (err instanceof OfflineNoCacheError) {
-        setState({ kind: 'offline-empty', query, filterKind, filterEra });
+        setState({
+          kind: 'offline-empty',
+          query,
+          filterKind,
+          filterEra,
+          filterStatus,
+          filterState,
+        });
       } else {
-        setState({ kind: 'error', query, filterKind, filterEra, message: describeError(err) });
+        setState({
+          kind: 'error',
+          query,
+          filterKind,
+          filterEra,
+          filterStatus,
+          filterState,
+          message: describeError(err),
+        });
       }
     }
   }
@@ -345,14 +399,16 @@ export function createSearchController(
     query: string,
     filterKind: string | undefined,
     filterEra: string | undefined = undefined,
+    filterStatus: string | undefined = undefined,
+    filterState: string | undefined = undefined,
   ): void {
     const gen = bumpGeneration(); // always bump: cancels whatever (search or load-more) was in flight
-    if (getSearchMode(query, filterKind, filterEra) === 'browse') {
+    if (getSearchMode(query, filterKind, filterEra, filterStatus, filterState) === 'browse') {
       setState({ kind: 'browse' });
       return;
     }
-    setState({ kind: 'loading', query, filterKind, filterEra });
-    void runFreshQuery(query, filterKind, filterEra, gen);
+    setState({ kind: 'loading', query, filterKind, filterEra, filterStatus, filterState });
+    void runFreshQuery(query, filterKind, filterEra, filterStatus, filterState, gen);
   }
 
   function loadMore(): void {
@@ -369,7 +425,14 @@ export function createSearchController(
         if (!currentStamp || currentStamp !== current.cursorStamp) {
           // T5: the release advanced (or we never had a stamp) since this cursor was minted.
           // Never send it -- reset to a fresh page 1 for the same query/filter instead.
-          await runFreshQuery(current.query, current.filterKind, current.filterEra, gen);
+          await runFreshQuery(
+            current.query,
+            current.filterKind,
+            current.filterEra,
+            current.filterStatus,
+            current.filterState,
+            gen,
+          );
           return;
         }
 
@@ -377,6 +440,8 @@ export function createSearchController(
           query: current.query,
           kind: current.filterKind,
           era: current.filterEra,
+          status: current.filterStatus,
+          state: current.filterState,
           cursor: current.cursor,
         });
         if (!isCurrent(gen)) return;
@@ -385,6 +450,8 @@ export function createSearchController(
           query: current.query,
           filterKind: current.filterKind,
           filterEra: current.filterEra,
+          filterStatus: current.filterStatus,
+          filterState: current.filterState,
           results: [...current.results, ...page.results],
           facets: page.facets,
           totalMatched: page.totalMatched,
@@ -406,7 +473,13 @@ export function createSearchController(
 
   function retry(): void {
     if (state.kind === 'error' || state.kind === 'offline-empty' || state.kind === 'empty') {
-      setQuery(state.query, state.filterKind, state.filterEra);
+      setQuery(
+        state.query,
+        state.filterKind,
+        state.filterEra,
+        state.filterStatus,
+        state.filterState,
+      );
     } else if (state.kind === 'results' && state.loadMoreError) {
       loadMore();
     }

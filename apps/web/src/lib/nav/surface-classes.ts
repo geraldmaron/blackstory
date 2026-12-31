@@ -44,6 +44,8 @@ const SURFACE_CLASS_BY_PATH: ReadonlyMap<string, SurfaceClass> = new Map([
   ['/presidents', 'reading'],
   ['/stories', 'reading'],
   ['/books', 'reading'],
+  ['/hbcus', 'reading'],
+  ['/handbook', 'reading'],
   ['/law', 'reading'],
   ['/data', 'reading'],
   // Lives Across the Decades: immersive cited decade world on /lives.
@@ -121,6 +123,7 @@ export const ENDPOINT_ROUTES: readonly string[] = [
   '/.well-known/security.txt',
   '/robots.txt',
   '/sitemap.xml',
+  '/receipt-card',
   // Retired merged trust hub and its escape hatches. Thin redirect routes only.
   '/how-it-works',
   '/apparatus',

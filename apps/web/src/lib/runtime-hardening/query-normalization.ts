@@ -31,6 +31,7 @@ import {
   LIVES_EXPLORER_PARAM_ALLOWLIST,
   LIVES_PAGE_PARAM_ALLOWLIST,
   PLACE_PAGE_PARAM_ALLOWLIST,
+  PRESIDENTS_PAGE_PARAM_ALLOWLIST,
   SEARCH_PAGE_PARAM_ALLOWLIST,
   TRACKING_QUERY_KEYS,
   TRACKING_QUERY_PREFIXES,
@@ -146,6 +147,9 @@ export function getAllowedQueryParamsForPath(pathname: string): readonly string[
   if (path === '/lives/explorer') {
     return LIVES_EXPLORER_PARAM_ALLOWLIST;
   }
+  if (path === '/presidents') {
+    return PRESIDENTS_PAGE_PARAM_ALLOWLIST;
+  }
   // `/invention/` is the same reading room as `/place/` and carries the same DiscoveryState,
   // so it must keep the same arrival keys or the edge strips return state before the page runs.
   if (isPublicRecordPath(path)) {
@@ -248,6 +252,10 @@ export function normalizeQueryString(
   if (path.startsWith('/data/')) {
     const view = firstString(bag.view)?.toLowerCase();
     return view === 'portrait' || view === 'numbers' ? `view=${view}` : '';
+  }
+  if (path === '/presidents') {
+    const view = firstString(bag.view)?.toLowerCase();
+    return view === 'plot' || view === 'matrix' || view === 'funding' ? `view=${view}` : '';
   }
   if (path === '/books') {
     const books = new URLSearchParams();

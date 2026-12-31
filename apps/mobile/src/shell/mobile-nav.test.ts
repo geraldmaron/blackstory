@@ -87,6 +87,7 @@ describe('MOBILE_MORE_SECTIONS', () => {
     expect(MOBILE_MORE_SECTIONS[0]?.rows.map((row) => row.title)).toEqual([
       'Law',
       'Banned books',
+      'HBCUs',
       'Presidents',
       'Lives',
       'Memorial',

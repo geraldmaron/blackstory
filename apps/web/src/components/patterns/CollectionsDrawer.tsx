@@ -11,6 +11,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { cx } from '@repo/ui';
 import { useFocusTrap } from '../../lib/keyboard/use-focus-trap';
 import {
@@ -24,6 +25,8 @@ import './collections-drawer.css';
 
 void React;
 
+export type CitationStyle = 'MLA' | 'APA' | 'Chicago';
+
 export type CollectionsDrawerProps = {
   readonly open: boolean;
   readonly onClose: () => void;
@@ -32,10 +35,16 @@ export type CollectionsDrawerProps = {
   readonly onRemove?: (id: string) => void;
   readonly onClear?: () => void;
   /** Both copy actions hand the text back so the caller owns the clipboard and the toast. */
-  readonly onCopyCitations?: (text: string) => void;
+  readonly onCopyCitations?: (text: string, style: CitationStyle) => void;
   readonly onCopyGeoJson?: (text: string, unmappable: number) => void;
   /** One citation per saved record, in list order. Built by the caller with the accessed date. */
   readonly citations?: readonly string[];
+  /** Selected citation format for bibliography export (defaults to MLA). */
+  readonly citationStyle?: CitationStyle;
+  readonly onChangeCitationStyle?: (style: CitationStyle) => void;
+  /** Number of records just cleared that can be restored inside the modal dialog. */
+  readonly undoClearedCount?: number;
+  readonly onUndoClear?: () => void;
   readonly className?: string;
 };
 
@@ -49,11 +58,19 @@ export function CollectionsDrawer({
   onCopyCitations,
   onCopyGeoJson,
   citations,
+  citationStyle = 'MLA',
+  onChangeCitationStyle,
+  undoClearedCount = 0,
+  onUndoClear,
   className,
 }: CollectionsDrawerProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const undoBtnRef = useRef<HTMLButtonElement | null>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
+  const pendingFocusAfterRemove = useRef<number | null>(null);
+  const pendingFocusUndo = useRef(false);
   useFocusTrap(dialogRef, open, { overlayRef });
 
   const close = useCallback(() => onClose(), [onClose]);
@@ -85,10 +102,35 @@ export function CollectionsDrawer({
       window.removeEventListener('keydown', onKeyDown);
       // Restored in cleanup, not in the click handler: at click time the drawer is still mounted
       // and React unmounts it immediately after, which drops focus to <body> and undoes the move.
-      restoreTo.current?.focus();
+      // If a Suspense header swap replaced the captured button, fall back to the live header trigger.
+      const target = restoreTo.current?.isConnected
+        ? restoreTo.current
+        : document.querySelector<HTMLElement>('button[aria-label^="Saved records"]');
+      target?.focus();
       restoreTo.current = null;
     };
   }, [open]);
+
+  // Keep keyboard focus inside the drawer after removing a row or clearing the list.
+  useEffect(() => {
+    if (!open) return;
+    if (pendingFocusUndo.current) {
+      pendingFocusUndo.current = false;
+      (undoBtnRef.current ?? closeBtnRef.current)?.focus();
+      return;
+    }
+    if (pendingFocusAfterRemove.current !== null) {
+      const requested = pendingFocusAfterRemove.current;
+      pendingFocusAfterRemove.current = null;
+      const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('.ds-saved__remove');
+      if (buttons && buttons.length > 0) {
+        const nextIndex = Math.min(requested, buttons.length - 1);
+        buttons[nextIndex]?.focus();
+      } else {
+        closeBtnRef.current?.focus();
+      }
+    }
+  }, [open, collection.records.length, undoClearedCount]);
 
   if (!open) return null;
 
@@ -114,6 +156,7 @@ export function CollectionsDrawer({
             {count === 1 ? '1 record' : `${count.toLocaleString('en-US')} records`}
           </span>
           <button
+            ref={closeBtnRef}
             type="button"
             className="ds-saved__close"
             onClick={close}
@@ -132,14 +175,35 @@ export function CollectionsDrawer({
 
         <div className="ds-saved__body">
           {count === 0 ? (
-            <p className="ds-saved__empty">
-              Nothing saved yet. Press <kbd className="ds-kbd">S</kbd> on a record, or use the
-              bookmark on any row in the results rail, and it will collect here for citing and
-              export.
-            </p>
+            <div className="ds-saved__empty-wrap">
+              {undoClearedCount > 0 && onUndoClear ? (
+                <div className="ds-saved__undo" role="status" aria-live="polite">
+                  <span>
+                    {undoClearedCount === 1
+                      ? 'Cleared 1 saved record.'
+                      : `Cleared ${undoClearedCount} saved records.`}
+                  </span>
+                  <button
+                    ref={undoBtnRef}
+                    type="button"
+                    className="ds-saved__action"
+                    onClick={() => {
+                      onUndoClear();
+                      pendingFocusAfterRemove.current = 0;
+                    }}
+                  >
+                    Undo
+                  </button>
+                </div>
+              ) : null}
+              <p className="ds-saved__empty">
+                Nothing saved yet. Choose Save on any record page to keep it on this device for
+                citing and export. No account required.
+              </p>
+            </div>
           ) : (
             <ul className="ds-saved__list">
-              {collection.records.map((record) => (
+              {collection.records.map((record, index) => (
                 <li key={record.id} className="ds-saved__row">
                   <KindGlyph kind={record.kind} size={13} className="ds-saved__glyph" />
                   <span className="ds-saved__text">
@@ -152,9 +216,14 @@ export function CollectionsDrawer({
                         {record.name}
                       </button>
                     ) : (
-                      <a className="ds-saved__name" href={record.href}>
+                      <Link
+                        className="ds-saved__name"
+                        href={record.href}
+                        prefetch={false}
+                        onClick={close}
+                      >
                         {record.name}
-                      </a>
+                      </Link>
                     )}
                     <span className="ds-saved__rowmeta">
                       {[record.place, record.era, record.grade ? `Grade ${record.grade}` : null]
@@ -166,7 +235,10 @@ export function CollectionsDrawer({
                     <button
                       type="button"
                       className="ds-saved__remove"
-                      onClick={() => onRemove(record.id)}
+                      onClick={() => {
+                        pendingFocusAfterRemove.current = index;
+                        onRemove(record.id);
+                      }}
                       aria-label={`Remove ${record.name} from saved`}
                     >
                       <svg
@@ -193,13 +265,34 @@ export function CollectionsDrawer({
 
         {count > 0 ? (
           <footer className="ds-saved__foot">
+            {onCopyCitations && onChangeCitationStyle ? (
+              <div
+                className="ds-saved__styles"
+                role="group"
+                aria-label="Bibliography citation style"
+              >
+                {(['MLA', 'APA', 'Chicago'] as const).map((style) => (
+                  <button
+                    key={style}
+                    type="button"
+                    className="ds-saved__style-btn"
+                    aria-pressed={citationStyle === style}
+                    onClick={() => onChangeCitationStyle(style)}
+                  >
+                    {style}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {onCopyCitations ? (
               <button
                 type="button"
                 className="ds-saved__action"
-                onClick={() => onCopyCitations((citations ?? []).join('\n'))}
+                onClick={() => onCopyCitations((citations ?? []).join('\n'), citationStyle)}
               >
-                Copy all citations
+                {onChangeCitationStyle
+                  ? `Copy ${citationStyle} bibliography`
+                  : 'Copy all citations'}
               </button>
             ) : null}
             {onCopyGeoJson ? (
@@ -217,7 +310,10 @@ export function CollectionsDrawer({
               <button
                 type="button"
                 className="ds-saved__action ds-saved__action--quiet"
-                onClick={onClear}
+                onClick={() => {
+                  pendingFocusUndo.current = true;
+                  onClear();
+                }}
               >
                 Clear list
               </button>

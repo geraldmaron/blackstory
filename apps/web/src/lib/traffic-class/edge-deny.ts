@@ -23,6 +23,7 @@ const EXPENSIVE_EXACT = new Set([
   '/books',
   '/data',
   '/lives',
+  '/handbook',
   '/near',
   '/stories',
   '/presidents',
@@ -31,6 +32,7 @@ const EXPENSIVE_EXACT = new Set([
   '/atlas/lights',
   '/atlas/photos',
   '/door/photos',
+  '/receipt-card',
   '/sitemap.xml',
   '/api/request-integrity',
 ]);

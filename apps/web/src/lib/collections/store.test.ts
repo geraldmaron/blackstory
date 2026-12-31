@@ -186,3 +186,22 @@ test('the storage key is namespaced and versioned', () => {
   assert.match(COLLECTIONS_STORAGE_KEY, /^blackstory\./);
   assert.match(COLLECTIONS_STORAGE_KEY, /v1$/);
 });
+
+test('unsafe hrefs and non-finite coordinates are rejected safely', () => {
+  const mixed = JSON.stringify({
+    version: 1,
+    records: [
+      { id: 'bad1', name: 'JS', href: 'javascript:alert(1)' },
+      { id: 'bad2', name: 'Proto', href: '//evil.example/path' },
+      { id: 'ok1', name: 'Safe', href: '/place/safe' },
+    ],
+  });
+  const read = readCollection(memoryStorage(mixed));
+  assert.deepEqual(
+    read.records.map((r) => r.id),
+    ['ok1'],
+  );
+  const badCoords = saveRecord(EMPTY_COLLECTION, { ...MOTEL, lng: Number.NaN, lat: 33.5 });
+  assert.equal(toGeoJson(badCoords).features.length, 0);
+  assert.equal(unmappableCount(badCoords), 1);
+});

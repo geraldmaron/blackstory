@@ -53,6 +53,8 @@ export interface SearchRequestParams {
   /** Decade-bucket label (e.g. `1950s`), same vocabulary as `@repo/public-contracts/discovery`'s
    * `decadeParamToEra` -- the `/history` and `/records` deep links carry this same shape. */
   readonly era?: string;
+  readonly status?: string;
+  readonly state?: string;
   readonly cursor?: string;
   readonly pageSize?: number;
 }
@@ -68,6 +70,8 @@ export function buildSearchRequestPath(params: SearchRequestParams): string {
   search.set('q', params.query);
   if (params.kind) search.set('kind', params.kind);
   if (params.era) search.set('era', params.era);
+  if (params.status) search.set('status', params.status);
+  if (params.state) search.set('state', params.state);
   if (params.pageSize !== undefined) search.set('pageSize', String(params.pageSize));
   if (params.cursor) search.set('cursor', params.cursor);
   return `${SEARCH_PATH}?${search.toString()}`;
@@ -78,6 +82,10 @@ export function buildQueryShapeKey(params: {
   readonly query: string;
   readonly kind?: string;
   readonly era?: string;
+  readonly status?: string;
+  readonly state?: string;
 }): string {
-  return `q=${params.query}&kind=${params.kind ?? ''}&era=${params.era ?? ''}`;
+  const base = `q=${params.query}&kind=${params.kind ?? ''}&era=${params.era ?? ''}`;
+  if (!params.status && !params.state) return base;
+  return `${base}&status=${params.status ?? ''}&state=${params.state ?? ''}`;
 }

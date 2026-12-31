@@ -1,16 +1,12 @@
 /**
  * Cite a record or a story through the system share sheet (docs/ui/DESIGN.md section 11), with
  * the strings the web's Cite control builds.
- *
- * OFF by default. The owner has not reviewed the MLA, APA and Chicago formats (DESIGN.md
- * section 15 item 5; section 7.6 gates Cite on that review). Turn this one constant on when
- * they have; nothing else needs to change.
  */
 import { Share } from 'react-native';
 
 import { formatStyledCitations, type StyledCitationInput } from './format';
 
-export const CITE_ENABLED: boolean = false;
+export const CITE_ENABLED: boolean = true;
 
 export type CiteSource = {
   /** The page's title: a record's name, a story's title. */

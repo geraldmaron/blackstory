@@ -1,9 +1,9 @@
-/** Collections drawer — overlay, z 90. Shares the shortcut sheet's overlay geometry. */
+/** Collections drawer overlay. Shares the modal sheet geometry above the fixed topbar. */
 
 .ds-saved {
   position: fixed;
   inset: 0;
-  z-index: var(--ds-z-modal-sheet);
+  z-index: 900; /* local: modal drawer sits above fixed topbar (400) and below fullscreen exhibits (950) */
   display: grid;
   align-content: center;
   justify-items: center;
@@ -82,9 +82,27 @@
   overscroll-behavior: contain;
 }
 
+.ds-saved__empty-wrap {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-5);
+}
+
+.ds-saved__undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--ds-border-strong);
+  background: var(--ds-surface);
+  font-size: var(--ds-text-caption);
+  color: var(--ds-ink);
+}
+
 .ds-saved__empty {
   margin: 0;
-  padding: var(--ds-space-5);
   font-size: var(--ds-text-body-sm);
   line-height: 1.55;
   color: var(--ds-ink-muted);
@@ -127,11 +145,11 @@
   font-family: inherit;
   font-size: var(--ds-text-body-sm);
   font-weight: 550;
+  line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ds-saved__name:hover {
@@ -172,6 +190,36 @@
   border-top: var(--ds-border-width) solid var(--ds-rule);
 }
 
+.ds-saved__styles {
+  flex-basis: 100%;
+  display: inline-flex;
+  gap: var(--ds-space-1);
+}
+
+.ds-saved__style-btn {
+  min-height: 2.25rem;
+  padding: 0 var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-border-control);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-ink-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-micro);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.ds-saved__style-btn[aria-pressed='true'] {
+  background: var(--ds-ink);
+  border-color: var(--ds-ink);
+  color: var(--ds-canvas);
+}
+
+.ds-saved__style-btn:focus-visible {
+  outline: var(--ds-border-width-strong) solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
 .ds-saved__action {
   min-height: 36px;
   padding: 0 var(--ds-space-3);
@@ -192,7 +240,22 @@
 .ds-saved__action--quiet {
   margin-left: auto;
   border-color: transparent;
+  background: transparent;
   color: var(--ds-ink-muted);
+}
+
+.ds-saved__action--quiet:hover {
+  border-color: var(--ds-border);
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+}
+
+.ds-saved__close:focus-visible,
+.ds-saved__name:focus-visible,
+.ds-saved__remove:focus-visible,
+.ds-saved__action:focus-visible {
+  outline: var(--ds-border-width-strong) solid var(--ds-accent);
+  outline-offset: 2px;
 }
 
 .ds-saved__note {

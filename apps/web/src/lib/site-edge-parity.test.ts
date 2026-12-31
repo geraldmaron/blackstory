@@ -99,6 +99,8 @@ const PATHS = [
   '/explore',
   '/records',
   '/records/',
+  '/handbook',
+  '/receipt-card',
   '/methodology',
   '/atlas/catalog',
   '/sitemap.xml',

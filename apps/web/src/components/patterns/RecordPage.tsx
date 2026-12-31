@@ -20,6 +20,7 @@ import {
 import { SITED_RANK, type Light } from '../../lib/night/lights';
 import { LocateGlyph, NearLink } from '../night/NearLink';
 import { DossierMapBento } from '../dossier/DossierMapBento';
+import { SaveRecordButton, type SaveRecordInput } from '../collections/CollectionsProvider';
 import { RecordCite, type RecordCiteSource } from './RecordCite';
 
 void React;
@@ -43,6 +44,8 @@ export type RecordActions = {
   };
   readonly correctionHref: string;
   readonly cite?: RecordCiteSource;
+  readonly receiptCardHref?: string;
+  readonly save?: SaveRecordInput;
 };
 
 export type RecordFileRow = { readonly label: string; readonly value: ReactNode };
@@ -120,7 +123,7 @@ export function RecordConnections({
 }) {
   return (
     <ul className="bs-ledger-list">
-      {connections.map((connection) => {
+      {connections.map((connection, index) => {
         const relation = [connection.kind, connection.relation].filter(Boolean).join(' · ');
         const content = (
           <>
@@ -139,7 +142,7 @@ export function RecordConnections({
           </>
         );
         return (
-          <li key={`${connection.href}|${connection.name}`} className="bs-ledger-item">
+          <li key={`${connection.href}|${connection.name}|${index}`} className="bs-ledger-item">
             {connection.external ? (
               <a className="bs-ledger-link" href={connection.href} rel="noopener noreferrer">
                 {content}
@@ -314,7 +317,18 @@ export function RecordPage({
             />
           </a>
         ) : null}
+        {actions.save ? <SaveRecordButton record={actions.save} /> : null}
         {actions.cite ? <RecordCite {...actions.cite} accessed={new Date().toISOString()} /> : null}
+        {actions.receiptCardHref ? (
+          <a
+            className="bs-btn"
+            href={actions.receiptCardHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Receipt card</span>
+          </a>
+        ) : null}
         <Link className="bs-btn" href={actions.correctionHref} prefetch={false}>
           <span>Request a correction</span>
         </Link>

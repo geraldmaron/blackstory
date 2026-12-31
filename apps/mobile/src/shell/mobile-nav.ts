@@ -102,6 +102,11 @@ const MORE_PRESENTATION: Readonly<Record<string, MoreRowPresentation>> = Object.
   law: { line: 'Statutes and rulings, in plain language', route: '/law', icon: 'law' },
   lives: { line: 'One question about daily life, decade by decade' },
   books: { line: 'Documented challenges, with the reports cited', route: '/books' },
+  hbcus: {
+    line: 'All 102 federally designated HBCUs, linked to archive records',
+    route: '/hbcus',
+    icon: 'school',
+  },
   memorial: { line: 'Names, held quietly', route: '/memorial' },
 
   about: { line: 'What this is for, and what it won’t do', route: '/about' },

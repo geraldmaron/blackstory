@@ -172,6 +172,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   for (const { key, value } of securityHeaders) {
     response.headers.set(key, value);
   }
+  // `/receipt-card` emits public, rights-safe typographic PNGs intended for link previews and
+  // third-party embeds; preserve cross-origin resource loading instead of clamping to same-site.
+  if (request.nextUrl.pathname === '/receipt-card') {
+    response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  }
   if (framing) {
     response.headers.set('Content-Security-Policy', policy);
     if (framing.frameOptions) response.headers.set('X-Frame-Options', framing.frameOptions);

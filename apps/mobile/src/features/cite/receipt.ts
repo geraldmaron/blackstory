@@ -20,8 +20,6 @@ export function canonicalWebUrl(route?: string): string {
   if (!route) return CANONICAL_WEB_ORIGIN;
   if (/^https?:\/\//i.test(route)) return route;
   const normalized = route.startsWith('/') ? route : `/${route}`;
-  // `/handbook` does not have a standalone web route; anchor on `/data`.
-  if (normalized === '/handbook') return `${CANONICAL_WEB_ORIGIN}/data`;
   return `${CANONICAL_WEB_ORIGIN}${normalized}`;
 }
 

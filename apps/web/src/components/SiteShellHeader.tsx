@@ -16,6 +16,7 @@ import { Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { surfaceClassFor } from '../lib/nav/surface-classes';
 import { useSurfaceClass } from '../lib/nav/use-surface-class';
+import { useCollections } from './collections/CollectionsProvider';
 import { CommandBar } from './shell/CommandBar';
 
 export function SiteShellHeader() {
@@ -29,13 +30,23 @@ export function SiteShellHeader() {
 function SiteShellHeaderFromPath() {
   const pathname = usePathname() || '/';
   const surface = surfaceClassFor(pathname);
+  const { collection, hydrated, openDrawer } = useCollections();
   if (surface === 'instrument' || surface === null) return null;
-  return <CommandBar />;
+  return (
+    <CommandBar savedCount={hydrated ? collection.records.length : 0} onOpenSaved={openDrawer} />
+  );
 }
 
 function SiteShellHeaderFromSearch() {
   const surface = useSurfaceClass();
   const query = useSearchParams()?.get('q')?.trim() || undefined;
+  const { collection, hydrated, openDrawer } = useCollections();
   if (surface === 'instrument' || surface === null) return null;
-  return <CommandBar query={query} />;
+  return (
+    <CommandBar
+      query={query}
+      savedCount={hydrated ? collection.records.length : 0}
+      onOpenSaved={openDrawer}
+    />
+  );
 }

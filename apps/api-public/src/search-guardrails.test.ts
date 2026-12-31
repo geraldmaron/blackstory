@@ -38,6 +38,11 @@ test('parsePublicSearchQuery accepts an era filter already in bucket form', () =
   assert.deepEqual(parsed.filters, { era: '1950s' });
 });
 
+test('parsePublicSearchQuery forwards status and state filters', () => {
+  const parsed = parsePublicSearchQuery({ q: 'school', status: 'active', state: 'Alabama' });
+  assert.deepEqual(parsed.filters, { status: 'active', state: 'Alabama' });
+});
+
 test('parsePublicSearchQuery normalizes a bare decade to the same bucket vocabulary the web deep link uses', () => {
   const parsed = parsePublicSearchQuery({ q: 'school', era: '1950' });
   assert.deepEqual(parsed.filters, { era: '1950s' });

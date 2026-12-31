@@ -27,8 +27,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HBCU_ROSTER } from '@repo/domain/hbcu';
 import { useExploreMapSource } from '@/features/explore';
 import { formatShortReceipt } from '@/features/cite/receipt';
+import { buildHandbookReceiptCardUrl, shareReceiptCardLink } from '@/features/cite/receipt-card';
 import { triggerLightImpact, triggerSelectionHaptic, triggerSuccessHaptic } from '@/lib/haptics';
 import {
   Chip,
@@ -53,14 +55,18 @@ import {
 } from '@/ui';
 
 import {
+  ARGUMENT_STANCE_META,
   buildArchiveFacts,
   buildLiveTimelineChecks,
   DISCUSSION_BRIEFS,
+  FACT_DECK_FILTERS,
+  matchesFactDeckFilter,
   PLACE_CHECKS,
   RECORD_CHECKS,
   RECORD_CHECK_TOPICS,
   VERDICT_LANE_META,
   type DiscussionBrief,
+  type FactDeckFilter,
   type HandbookFact,
   type RecordCheckItem,
   type RecordCheckTopicFilter,
@@ -112,6 +118,7 @@ export function HandbookScreen() {
   const snapStride = cardWidth + space['3'];
 
   const [deckIndex, setDeckIndex] = useState(0);
+  const [factFilter, setFactFilter] = useState<FactDeckFilter>('all');
   const [exerciseMode, setExerciseMode] = useState<ExerciseMode>('record');
   const [timelineIndex, setTimelineIndex] = useState(0);
   const [timelinePicked, setTimelinePicked] = useState<'A' | 'B' | null>(null);
@@ -126,12 +133,28 @@ export function HandbookScreen() {
   const [activeBrief, setActiveBrief] = useState<DiscussionBrief | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deckListRef = useRef<FlatList<HandbookFact> | null>(null);
 
   useEffect(() => {
     return () => {
       if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     };
   }, []);
+
+  const filteredFacts = useMemo(
+    () => facts.filter((fact) => matchesFactDeckFilter(fact, factFilter)),
+    [facts, factFilter],
+  );
+
+  const factCountsByFilter = useMemo(() => {
+    const counts = new Map<FactDeckFilter, number>();
+    counts.set('all', facts.length);
+    for (const f of FACT_DECK_FILTERS) {
+      if (f.id === 'all') continue;
+      counts.set(f.id, facts.filter((fact) => matchesFactDeckFilter(fact, f.id)).length);
+    }
+    return counts;
+  }, [facts]);
 
   const filteredRecordChecks = useMemo(
     () =>
@@ -222,7 +245,8 @@ export function HandbookScreen() {
 
   function handleDeckMomentumEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const offset = event.nativeEvent.contentOffset.x;
-    const next = Math.max(0, Math.min(facts.length - 1, Math.round(offset / snapStride)));
+    const maxIdx = Math.max(0, filteredFacts.length - 1);
+    const next = Math.max(0, Math.min(maxIdx, Math.round(offset / snapStride)));
     if (next !== deckIndex) {
       triggerLightImpact();
       setDeckIndex(next);
@@ -372,17 +396,41 @@ export function HandbookScreen() {
               </Text>
             </View>
             <Text variant="meta" colorRole="inkMuted">
-              {deckIndex + 1} of {facts.length} · swipe
+              {Math.min(deckIndex + 1, Math.max(filteredFacts.length, 1))} of {filteredFacts.length}{' '}
+              · swipe
             </Text>
           </View>
 
-          {mapSource.loadState.kind === 'loading' && facts.length === 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[styles.modeRow, styles.hPad]}
+            testID="handbook-fact-filter-rail"
+          >
+            {FACT_DECK_FILTERS.map((f) => (
+              <Chip
+                key={f.id}
+                label={`${f.label} (${factCountsByFilter.get(f.id) ?? 0})`}
+                selected={factFilter === f.id}
+                testID={`handbook-fact-filter-${f.id}`}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setFactFilter(f.id);
+                  setDeckIndex(0);
+                  deckListRef.current?.scrollToOffset({ offset: 0, animated: false });
+                }}
+              />
+            ))}
+          </ScrollView>
+
+          {mapSource.loadState.kind === 'loading' && filteredFacts.length === 0 ? (
             <View style={styles.hPad}>
               <EditorialSkeleton variant="handbook" label="Loading archive deck" />
             </View>
           ) : (
             <FlatList
-              data={facts}
+              ref={deckListRef}
+              data={filteredFacts}
               horizontal
               keyExtractor={(item) => item.id}
               renderItem={renderFactCard}
@@ -396,11 +444,37 @@ export function HandbookScreen() {
           )}
         </View>
 
-        {/* Quiet Reference quick-link strip bridging Handbook to Law and Banned books */}
+        {/* Quiet Reference quick-link strip bridging Handbook to HBCUs, Law, and Banned books */}
         <View style={[styles.hPad, styles.referenceSection]} testID="handbook-reference-strip">
           <Text variant="meta" colorRole="inkMuted" style={styles.referenceKicker}>
             REFERENCE
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open HBCU directory"
+            testID="handbook-reference-hbcus"
+            onPress={() => {
+              triggerSelectionHaptic();
+              router.push('/hbcus' as never);
+            }}
+            style={({ pressed }) => [
+              styles.referenceCardFull,
+              {
+                backgroundColor: pressed ? theme.surfacePressed : theme.surface,
+                borderColor: theme.border,
+              },
+            ]}
+          >
+            <NavIcon name="school" size={18} color={theme.accent} />
+            <View style={styles.referenceCopy}>
+              <Text variant="bodyEmphasis">HBCU Directory ({HBCU_ROSTER.length})</Text>
+              <Text variant="caption" colorRole="inkMuted" numberOfLines={1}>
+                All {HBCU_ROSTER.length} federally designated HBCUs across 19 states, D.C. &amp;
+                U.S.V.I.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={theme.inkMuted} />
+          </Pressable>
           <View style={styles.referenceRow}>
             <Pressable
               accessibilityRole="button"
@@ -468,7 +542,7 @@ export function HandbookScreen() {
           ]}
         >
           <View style={styles.hPad}>
-            <LedgerSectionLabel>02 · Ask &amp; check the record</LedgerSectionLabel>
+            <LedgerSectionLabel>02 · Receipts for the conversation</LedgerSectionLabel>
           </View>
           <View style={styles.hPad}>
             <View
@@ -488,7 +562,7 @@ export function HandbookScreen() {
                     Quick checks
                   </Text>
                   <Text variant="caption" colorRole="inkMuted">
-                    Primary sources and limits · zero scores, real receipts
+                    Back a point, answer pushback, or sharpen a viral claim with primary receipts
                   </Text>
                 </View>
               </View>
@@ -791,6 +865,7 @@ export function HandbookScreen() {
                   {recordBrowseOpen ? (
                     <View style={styles.browseList} testID="handbook-record-browse-list">
                       {filteredRecordChecks.map((item, idx) => {
+                        const stanceMeta = ARGUMENT_STANCE_META[item.stance];
                         const laneMeta = VERDICT_LANE_META[item.verdictLane];
                         const palette = verdictPalette(item.verdictLane);
                         return (
@@ -818,7 +893,12 @@ export function HandbookScreen() {
                                 { backgroundColor: palette.bg, borderColor: palette.border },
                               ]}
                             >
-                              <Text variant="meta" style={{ color: palette.fg }}>
+                              <Text
+                                variant="meta"
+                                numberOfLines={1}
+                                style={[styles.pillText, { color: palette.fg }]}
+                              >
+                                {stanceMeta.shortLabel.toUpperCase()} ·{' '}
                                 {laneMeta.shortLabel.toUpperCase()}
                               </Text>
                             </View>
@@ -831,14 +911,14 @@ export function HandbookScreen() {
                     </View>
                   ) : currentRecordCheck ? (
                     <View style={styles.exerciseBody}>
-                      <View
-                        style={[
-                          styles.clueBox,
-                          { backgroundColor: theme.surfaceSunken, borderColor: theme.border },
-                        ]}
-                      >
-                        <Text variant="meta" colorRole="accent" style={styles.assumptionKicker}>
-                          COMMON ARGUMENT
+                      <View style={[styles.promptBox, { backgroundColor: theme.surfaceSunken }]}>
+                        <Text
+                          variant="meta"
+                          colorRole="accent"
+                          style={styles.assumptionKicker}
+                          testID="handbook-record-stance"
+                        >
+                          {ARGUMENT_STANCE_META[currentRecordCheck.stance].label}
                         </Text>
                         <Text variant="bodyEmphasis">{currentRecordCheck.assumption}</Text>
                       </View>
@@ -855,7 +935,7 @@ export function HandbookScreen() {
                         >
                           <NavIcon name="evidence" size={16} color={theme.inverseInk} />
                           <Text variant="bodyEmphasis" style={{ color: theme.inverseInk }}>
-                            Check the archive record
+                            See the primary receipt
                           </Text>
                         </Pressable>
                       ) : (
@@ -865,11 +945,8 @@ export function HandbookScreen() {
                           return (
                             <View
                               style={[
-                                styles.clueBox,
-                                {
-                                  backgroundColor: theme.surfaceRaised,
-                                  borderColor: palette.border,
-                                },
+                                styles.recordRevealSection,
+                                { borderTopColor: palette.border },
                               ]}
                               testID="handbook-record-reveal"
                             >
@@ -880,8 +957,12 @@ export function HandbookScreen() {
                                 ]}
                                 testID="handbook-record-verdict-lane"
                               >
-                                <NavIcon name={laneMeta.icon} size={14} color={palette.fg} />
-                                <Text variant="meta" style={{ color: palette.fg }}>
+                                <NavIcon name={laneMeta.icon} size={13} color={palette.fg} />
+                                <Text
+                                  variant="meta"
+                                  numberOfLines={1}
+                                  style={[styles.pillText, { color: palette.fg }]}
+                                >
                                   {laneMeta.label}
                                 </Text>
                               </View>
@@ -928,6 +1009,7 @@ export function HandbookScreen() {
                                   accessibilityRole="button"
                                   accessibilityLabel="Copy sourced receipt for chat"
                                   testID="handbook-record-copy-btn"
+                                  hitSlop={4}
                                   onPress={() => {
                                     void handleCopyReceipt(currentRecordCheck);
                                   }}
@@ -939,13 +1021,49 @@ export function HandbookScreen() {
                                     },
                                   ]}
                                 >
-                                  <NavIcon name="share" size={15} color={theme.accent} />
+                                  <NavIcon name="share" size={14} color={theme.accent} />
                                   <Text
                                     variant="caption"
                                     colorRole="accent"
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
                                     style={styles.actionLabel}
                                   >
                                     Copy receipt
+                                  </Text>
+                                </Pressable>
+
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel="Share archival receipt card"
+                                  testID="handbook-record-card-btn"
+                                  hitSlop={4}
+                                  onPress={() => {
+                                    triggerLightImpact();
+                                    void shareReceiptCardLink({
+                                      title: currentRecordCheck.assumption,
+                                      cardUrl: buildHandbookReceiptCardUrl(
+                                        currentRecordCheck.id,
+                                        themeName === 'dark' ? 'dark' : 'light',
+                                      ),
+                                    });
+                                  }}
+                                  style={[
+                                    styles.actionButton,
+                                    {
+                                      backgroundColor: theme.surface,
+                                      borderColor: theme.borderControl,
+                                    },
+                                  ]}
+                                >
+                                  <NavIcon name="cite" size={14} color={theme.ink} />
+                                  <Text
+                                    variant="caption"
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    style={styles.actionLabel}
+                                  >
+                                    Receipt card
                                   </Text>
                                 </Pressable>
 
@@ -953,6 +1071,7 @@ export function HandbookScreen() {
                                   <Pressable
                                     accessibilityRole="button"
                                     testID="handbook-record-deeplink-btn"
+                                    hitSlop={4}
                                     onPress={() => {
                                       triggerSelectionHaptic();
                                       router.push(
@@ -970,10 +1089,11 @@ export function HandbookScreen() {
                                       },
                                     ]}
                                   >
-                                    <NavIcon name="explore" size={15} color={theme.ink} />
+                                    <NavIcon name="explore" size={14} color={theme.ink} />
                                     <Text
                                       variant="caption"
                                       numberOfLines={1}
+                                      ellipsizeMode="tail"
                                       style={styles.actionLabel}
                                     >
                                       {currentRecordCheck.routeLabel ?? 'Inspect source'}
@@ -982,16 +1102,10 @@ export function HandbookScreen() {
                                 ) : null}
                               </View>
 
-                              <View style={styles.revealFooter}>
-                                <Text
-                                  variant="meta"
-                                  colorRole="inkMuted"
-                                  style={styles.revealSource}
-                                >
-                                  Primary agency and statutory records
-                                </Text>
+                              <View style={styles.recordRevealFooter}>
                                 <Pressable
                                   accessibilityRole="button"
+                                  hitSlop={6}
                                   onPress={() => {
                                     triggerSelectionHaptic();
                                     setRecordIndex(
@@ -999,7 +1113,7 @@ export function HandbookScreen() {
                                     );
                                     setRecordRevealed(false);
                                   }}
-                                  style={styles.nextLink}
+                                  style={styles.nextLinkCompact}
                                 >
                                   <Text
                                     variant="caption"
@@ -1348,6 +1462,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space['2'],
   },
+  referenceCardFull: {
+    minHeight: MIN_TOUCH_TARGET + space['2'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+  },
   referenceCard: {
     flex: 1,
     minHeight: MIN_TOUCH_TARGET + space['2'],
@@ -1451,7 +1575,8 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
+    minWidth: 0,
+    minHeight: 38,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
@@ -1459,9 +1584,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space['1'],
     paddingHorizontal: space['2'],
+    overflow: 'hidden',
   },
   actionLabel: {
     fontWeight: '600',
+    flexShrink: 1,
+  },
+  pillText: {
+    flexShrink: 1,
   },
   sectionTitleRow: {
     flexDirection: 'row',
@@ -1498,15 +1628,15 @@ const styles = StyleSheet.create({
     gap: space['2'],
   },
   toolbarIconBtn: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
+    minWidth: 36,
+    minHeight: 36,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
   toolbarTextBtn: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: 36,
     paddingHorizontal: space['3'],
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
@@ -1519,12 +1649,13 @@ const styles = StyleSheet.create({
   browseRow: {
     padding: space['3'],
     borderRadius: radius.sm,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     gap: space['1'],
     minHeight: MIN_TOUCH_TARGET,
   },
   lanePillInline: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     paddingHorizontal: space['2'],
     paddingVertical: 2,
     borderRadius: radius.sm,
@@ -1532,19 +1663,42 @@ const styles = StyleSheet.create({
   },
   verdictBadge: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'],
     paddingHorizontal: space['2'],
-    paddingVertical: space['1'],
+    paddingVertical: 3,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
   },
   limitsBox: {
-    padding: space['3'],
+    paddingVertical: space['2'],
+    paddingHorizontal: space['3'],
     borderRadius: radius.sm,
     borderLeftWidth: 3,
     gap: space['1'],
+  },
+  promptBox: {
+    padding: space['3'],
+    borderRadius: radius.sm,
+    gap: space['1'],
+  },
+  recordRevealSection: {
+    paddingTop: space['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: space['2'],
+  },
+  recordRevealFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingTop: space['1'],
+  },
+  nextLinkCompact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'],
+    minHeight: 32,
   },
   choiceCard: {
     flexDirection: 'row',

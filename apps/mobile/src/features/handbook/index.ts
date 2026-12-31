@@ -1,7 +1,11 @@
 export { HandbookScreen } from './HandbookScreen';
+export { HbcuDirectoryScreen } from './HbcuDirectoryScreen';
 export {
+  ARGUMENT_STANCE_META,
   BASELINE_FACTS,
   DISCUSSION_BRIEFS,
+  FACT_DECK_FILTERS,
+  FACT_DOMAIN_ROTATION,
   PLACE_CHECKS,
   RECORD_CHECKS,
   RECORD_CHECK_TOPICS,
@@ -9,9 +13,16 @@ export {
   VERDICT_LANE_META,
   buildArchiveFacts,
   buildLiveTimelineChecks,
+  classifyHandbookFactDomain,
   isHandbookSafeFeature,
+  matchesFactDeckFilter,
+  type ArgumentStance,
+  type ArgumentStanceMeta,
   type DiscussionBrief,
+  type FactDeckDomain,
+  type FactDeckFilter,
   type HandbookFact,
+  type HandbookFactIcon,
   type PlaceCheckItem,
   type RecordCheckItem,
   type RecordCheckTopic,

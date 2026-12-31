@@ -15,6 +15,7 @@ import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { cabinetBed } from '@repo/public-contracts/cabinet-bed';
+import { buildEntityReceiptCardUrl, shareReceiptCardLink } from '@/features/cite/receipt-card';
 import { recordConfidenceTier, recordEvidenceInputs } from '@repo/public-contracts/evidence';
 import { reflowNarrativeText } from '@repo/public-contracts/narrative-text';
 import {
@@ -578,6 +579,25 @@ export function PocketRecordScreen({
               {copiedMsg ?? 'Copy citation'}
             </Text>
           </Pressable>
+          {buildEntityReceiptCardUrl(entity.id) ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Share archival receipt card for ${entity.displayName}`}
+              onPress={() => {
+                triggerLightImpact();
+                void shareReceiptCardLink({
+                  title: entity.displayName,
+                  cardUrl: buildEntityReceiptCardUrl(entity.id),
+                });
+              }}
+              style={[styles.copyCiteBtn, { backgroundColor: theme.surfaceSunken }]}
+            >
+              <NavIcon name="share" size={15} color={theme.ink} />
+              <Text variant="caption" style={styles.actionLabel}>
+                Share receipt card
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 

@@ -254,6 +254,41 @@ test('GET /v1/search carries an `era` deep-link param through to the data-access
   );
 });
 
+test('GET /v1/search carries `status` and `state` filter params through to the data-access canonical query', async () => {
+  let seenCanonical: CanonicalSearchQuery | undefined;
+  const spyDataAccess: PublicDataAccess = {
+    async getReleasePointer() {
+      return SAMPLE_POINTER;
+    },
+    async getEntity() {
+      return undefined;
+    },
+    async listEntities() {
+      return [];
+    },
+    async search(canonical): Promise<SearchPage> {
+      seenCanonical = canonical;
+      return { results: [], facets: EMPTY_FACETS, totalMatched: 0, hasMore: false };
+    },
+  };
+  const res = await dispatch(
+    makeRequest('/v1/search', {
+      query: 'q=school&status=active&state=Alabama',
+      headers: CLIENT_HEADER,
+    }),
+    makeDeps({ dataAccess: spyDataAccess }),
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(
+    [...(seenCanonical?.filters ?? [])],
+    [
+      { field: 'state', value: 'Alabama' },
+      { field: 'status', value: 'active' },
+    ],
+    'status and state must both reach the canonical query',
+  );
+});
+
 test('ADVERSARIAL: SQL-injection-shaped query param is denied 400 by the shared guardrail', async () => {
   const res = await dispatch(
     makeRequest('/v1/search', {

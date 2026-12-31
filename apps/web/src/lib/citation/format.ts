@@ -107,9 +107,20 @@ function longDate(date: Date): string {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
 
-/** A title that already ends a sentence does not get a second mark. */
-function closed(title: string): string {
-  return /[.?!]$/.test(title) ? title : `${title}.`;
+/** Trims and closes a title with a period (inside a trailing quote, when present). */
+function closed(rawTitle: string): string {
+  const title = rawTitle.trim();
+  if (/[.?!]["'”’]?$/.test(title)) return title;
+  if (/["'”’]$/.test(title)) {
+    return `${title.slice(0, -1)}.${title.slice(-1)}`;
+  }
+  return `${title}.`;
+}
+
+/** Converts inner double quotes to single quotes when the title itself is wrapped in quotes. */
+function quotedTitle(rawTitle: string): string {
+  const nested = rawTitle.trim().replace(/[“”"]/g, "'");
+  return `"${closed(nested)}"`;
 }
 
 export function formatMla(input: StyledCitationInput): StyledCitationPart[] {
@@ -117,7 +128,7 @@ export function formatMla(input: StyledCitationInput): StyledCitationPart[] {
   const site = input.siteName ?? 'BlackStory';
   const published = input.published ? `${mlaDate(input.published)}, ` : '';
   return [
-    `"${closed(input.title)}" `,
+    `${quotedTitle(input.title)} `,
     { i: site },
     `, ${published}${input.url}. Accessed ${mlaDate(input.accessed)}.`,
   ];
@@ -141,7 +152,7 @@ export function formatChicago(input: StyledCitationInput): StyledCitationPart[] 
   const site = input.siteName ?? 'BlackStory';
   const published = input.published ? `Last modified ${longDate(input.published)}. ` : '';
   return [
-    `${site}. "${closed(input.title)}" ${published}Accessed ${longDate(input.accessed)}. ${input.url}.`,
+    `${site}. ${quotedTitle(input.title)} ${published}Accessed ${longDate(input.accessed)}. ${input.url}.`,
   ];
 }
 

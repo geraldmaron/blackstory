@@ -95,6 +95,14 @@ function EditionStack() {
         {/* Legacy `/learn/...` addresses redirect on mount and render nothing. */}
         <Stack.Screen name="learn" options={{ headerShown: false }} />
         <Stack.Screen
+          name="hbcus/index"
+          options={{
+            title: 'HBCUs',
+            headerBackTitle: 'Back',
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen
           name="entity/[id]"
           options={{
             title: 'Record',

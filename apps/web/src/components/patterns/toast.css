@@ -1,13 +1,12 @@
 /**
- * Toast stack: bottom center, above the Time panel (z 95 per the canvas law).
- * It floats: solid ground, keyline edge, the float shadow.
+ * Toast stack: bottom center above the viewport edge, flat matte.
  */
 
 .ds-toast-stack {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--ds-space-4) + 148px);
-  z-index: var(--ds-z-toast);
+  bottom: var(--ds-space-5);
+  z-index: 920; /* local: toast feedback sits above fixed topbar (400) and saved drawer (900) */
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-2);
@@ -24,11 +23,8 @@
   gap: var(--ds-space-3);
   width: 100%;
   padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3) var(--ds-space-4);
-  background: var(--ds-canvas);
-  box-shadow:
-    inset 0 0 0 var(--ds-border-width) var(--ds-float-edge),
-    var(--ds-shadow-float);
-  border: 0;
+  background: var(--ds-surface-raised);
+  border: var(--ds-border-width) solid var(--ds-border-strong);
   border-radius: var(--ds-radius-sm);
   pointer-events: auto;
   animation: ds-toast-in var(--ds-duration-fast) var(--ds-ease-entrance);
@@ -57,7 +53,9 @@
 }
 
 .ds-toast__action:hover {
-  background: var(--ds-accent-muted);
+  background: var(--ds-surface);
+  border-color: var(--ds-border-strong);
+  color: var(--ds-ink);
 }
 
 .ds-toast__close {
@@ -97,10 +95,10 @@
   }
 }
 
-/* Narrow: the Time panel gets shorter, so the stack sits closer to the edge. */
+/* Narrow: keep comfortable inset from viewport edges. */
 @media (max-width: 47.9375rem) {
   .ds-toast-stack {
-    bottom: calc(var(--ds-space-4) + 96px);
+    bottom: var(--ds-space-4);
     max-width: calc(100vw - 2 * var(--ds-space-3));
   }
 }

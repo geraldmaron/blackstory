@@ -18,6 +18,7 @@ export type PublicSearchHttpQuery = {
   readonly state?: string;
   readonly precision?: string;
   readonly releaseId?: string;
+  readonly status?: string;
   readonly era?: string;
   readonly sort?: string;
   readonly pageSize?: string;
@@ -77,6 +78,9 @@ export function parsePublicSearchQuery(raw: PublicSearchHttpQuery): SearchQueryI
   }
   if (raw.releaseId !== undefined) {
     filters.releaseId = raw.releaseId;
+  }
+  if (raw.status !== undefined) {
+    filters.status = raw.status;
   }
   if (raw.era !== undefined) {
     // Normalized through the shared discovery vocabulary (`@repo/public-contracts/discovery`) —

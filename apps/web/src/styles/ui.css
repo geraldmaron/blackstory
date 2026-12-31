@@ -73,7 +73,7 @@
   --ds-accent: var(--ds-reg-copper-ink);
   --ds-accent-graphic: var(--ds-reg-copper);
   --ds-border: rgba(12, 12, 12, 0.14);
-  --ds-border-control: rgba(12, 12, 12, 0.32);
+  --ds-border-control: rgba(12, 12, 12, 0.46);
   --ds-border-strong: var(--ds-reg-ink);
   --ds-rule: rgba(12, 12, 12, 0.14);
   --night-text: var(--ds-reg-ink);
@@ -835,6 +835,7 @@ footer.ds-shell-footer .ds-shell-footer__operator:hover {
 }
 
 .bs-dossier-actions .bs-btn:not(.bs-btn--primary):hover,
+.bs-dossier-actions .bs-btn[aria-pressed='true'],
 .bs-dossier-actions .ds-cite__toggle:hover,
 .bs-dossier-actions .ds-button:hover,
 .bs-dossier-actions .ds-cite[open] .ds-cite__toggle {

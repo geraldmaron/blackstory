@@ -20,12 +20,8 @@ import {
   evaluateSearchQueryGuardrails,
   type SearchQueryInput,
 } from '@repo/security';
-import type { PublicSearchIndexDoc } from '@repo/domain';
-import {
-  readHybridFlagFromParams,
-  readLaneKillSwitchParams,
-  runWebHybridSearch,
-} from '../../../lib/search/hybrid-search';
+import { runPublicSearch, type PublicSearchIndexDoc } from '@repo/domain';
+import { getSnapshotSearchIndex } from '../../../lib/search/snapshot-search-index';
 import type { SearchRequestIntegrityGuard } from './request-integrity-guard';
 import type { createSearchRateLimitGuard } from './rate-limit-guard';
 
@@ -160,21 +156,7 @@ export async function handleSearchRequest(
     };
 
     const searchIndex = deps.loadSearchIndex ? await deps.loadSearchIndex() : deps.searchIndex;
-    const hybridEnabledInRuntime = process.env.ENABLE_PUBLIC_HYBRID_SEARCH === '1';
-    const hybridFlag = hybridEnabledInRuntime ? readHybridFlagFromParams(url.searchParams) : null;
-    const laneKillSwitchParams = hybridEnabledInRuntime
-      ? readLaneKillSwitchParams(url.searchParams)
-      : {};
-    const hybridResponse = await runWebHybridSearch(searchInput, {
-      ...(searchIndex !== undefined ? { searchIndex } : {}),
-      ...(hybridFlag !== null ? { hybridFlag } : {}),
-      laneKillSwitchParams,
-      ...(hybridEnabledInRuntime && url.searchParams.get('vectorUnavailable') === '1'
-        ? { vectorLaneUnavailable: true }
-        : {}),
-    });
-    const result = hybridResponse.result;
-    const retrievalTelemetry = hybridResponse.telemetry;
+    const result = runPublicSearch(searchInput, searchIndex ?? getSnapshotSearchIndex());
 
     // Deviation from spec step 6: the cursor embeds `depth: canonical.depth`, NOT
     // `canonical.depth + 1`. `evaluateSearchQueryGuardrails` already increments a decoded cursor's
@@ -218,15 +200,6 @@ export async function handleSearchRequest(
         totalMatched: result.totalMatched,
         hasMore: result.hasMore,
         ...(nextCursor !== undefined ? { nextCursor } : {}),
-        ...(retrievalTelemetry !== undefined
-          ? {
-              retrieval: {
-                mode: retrievalTelemetry.mode,
-                degraded: retrievalTelemetry.degraded,
-                lanes: retrievalTelemetry.lanes,
-              },
-            }
-          : {}),
       },
       { status: 200 },
     );
